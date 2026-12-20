@@ -35,7 +35,9 @@ func TestCloseStations_ClosesAndForgetsEveryStation(t *testing.T) {
 	state.RegisterStation("CP01", first)
 	state.RegisterStation("CP02", second)
 
-	state.closeStations()
+	if got := state.closeStations(); got != 2 {
+		t.Errorf("closeStations: closed %d stations, want 2", got)
+	}
 
 	if !first.closed || !second.closed {
 		t.Errorf("closed: CP01=%t CP02=%t, want both true", first.closed, second.closed)

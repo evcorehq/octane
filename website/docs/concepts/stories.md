@@ -52,7 +52,9 @@ Teardown
 When a story ends, after `Teardown`, the runner closes every station
 connection the story left open. The next story can then connect with the
 same station identity: a CSMS may refuse a second connection for a station
-that is still connected.
+that is still connected. When it closed a connection, the runner waits one
+second before the next story, because a CSMS can free the station identity
+a little after the close handshake.
 
 :::warning Indentation is significant — and tabs are forbidden
 The parser is whitespace-sensitive and rejects tab characters. Indent with
