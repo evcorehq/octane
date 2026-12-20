@@ -6,10 +6,10 @@ Container Registry (GHCR).
 ## Image coordinates
 
 ```
-ghcr.io/evcoredotco/octane:<version>    # exact release, e.g. v0.1.1
-ghcr.io/evcoredotco/octane:v<major>     # latest stable release in a major series, e.g. v0
-ghcr.io/evcoredotco/octane:v<major>.<minor>
-ghcr.io/evcoredotco/octane:latest
+ghcr.io/evcorehq/octane:<version>    # exact release, e.g. v0.1.1
+ghcr.io/evcorehq/octane:v<major>     # latest stable release in a major series, e.g. v0
+ghcr.io/evcorehq/octane:v<major>.<minor>
+ghcr.io/evcorehq/octane:latest
 ```
 
 Use an exact version (e.g. `v0.1.1`) in any automated pipeline. The `v0`
@@ -50,7 +50,7 @@ silently change the binary your pipeline runs:
 
 ```yaml
 variables:
-  OCTANE_IMAGE: "ghcr.io/evcoredotco/octane:v0.1.1"
+  OCTANE_IMAGE: "ghcr.io/evcorehq/octane:v0.1.1"
   OCTANE_CACHE_DIR: "${CI_PROJECT_DIR}/.octane-cache"
 
 conformance:
@@ -75,7 +75,7 @@ Mount the directory that holds your stories and `octane.yml`, then run
 ```
 docker run --rm -v "$(pwd)":/work -w /work \
   --add-host=host.docker.internal:host-gateway \
-  ghcr.io/evcoredotco/octane:v0.1.1 \
+  ghcr.io/evcorehq/octane:v0.1.1 \
   octane run scenarios/ --csms-endpoint ws://host.docker.internal:9210
 ```
 
@@ -99,7 +99,7 @@ For fully reproducible CI where even a tag re-push must not change the image,
 pull by digest:
 
 ```
-docker pull ghcr.io/evcoredotco/octane@sha256:<digest>
+docker pull ghcr.io/evcorehq/octane@sha256:<digest>
 ```
 
 Digests are stable across architectures for a given manifest list. Record the

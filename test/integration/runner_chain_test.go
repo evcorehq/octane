@@ -14,8 +14,8 @@ import (
 	"testing"
 
 	// registers primitive keywords
-	_ "github.com/evcoredotco/octane/pkg/keywords/primitive"
-	"github.com/evcoredotco/octane/pkg/runner"
+	_ "github.com/evcorehq/octane/pkg/keywords/primitive"
+	"github.com/evcorehq/octane/pkg/runner"
 )
 
 const (

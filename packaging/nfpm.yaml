@@ -82,7 +82,7 @@ contents:
 deb:
   compression: xz
   fields:
-    Bugs: https://github.com/evcoredotco/octane/issues
+    Bugs: https://github.com/evcorehq/octane/issues
 
 rpm:
   group: Development/Tools

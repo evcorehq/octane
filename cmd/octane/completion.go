@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/evcoredotco/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
 )
 
 const (

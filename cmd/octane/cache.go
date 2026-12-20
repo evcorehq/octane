@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/evcoredotco/octane/cmd/octane/internal/exitcode"
-	"github.com/evcoredotco/octane/pkg/cache"
+	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/pkg/cache"
 )
 
 // dirMode is the permission bits for directories created by cache commands.

@@ -7,7 +7,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/cache/internal/lock"
+	"github.com/evcorehq/octane/pkg/cache/internal/lock"
 )
 
 // ErrLockTimeout is returned by [AcquireLock] or [TryLock] when the

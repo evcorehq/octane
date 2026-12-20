@@ -3,8 +3,8 @@ package story_test
 import (
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/story"
-	"github.com/evcoredotco/octane/pkg/story/ast"
+	"github.com/evcorehq/octane/pkg/story"
+	"github.com/evcorehq/octane/pkg/story/ast"
 )
 
 // continuationStory has a step that wraps onto two more lines, followed by

@@ -83,7 +83,7 @@ The published action wraps the binary in a container:
 
 ```yaml
       - name: Run OCTANE
-        uses: evcoredotco/octane/action@v0
+        uses: evcorehq/octane/action@v0
         with:
           csms-endpoint: wss://csms.example.org/ocpp
           stories: scenarios/v16/
@@ -114,7 +114,7 @@ The published action wraps the binary in a container:
 | `report-path` | Directory containing the generated reports. |
 | `exit-code` | Numeric exit code from `octane run`. |
 
-The action runs the image `ghcr.io/evcoredotco/octane:v0`, which follows the
+The action runs the image `ghcr.io/evcorehq/octane:v0`, which follows the
 latest stable v0.x release. The action runs in its own container, so
 `localhost` refers to that container: to reach a CSMS started on the runner
 host, use the host's Docker bridge address (for example
@@ -124,7 +124,7 @@ host, use the host's Docker bridge address (for example
 
 ```yaml
 ocpp-conformance:
-  image: ghcr.io/evcoredotco/octane:v0
+  image: ghcr.io/evcorehq/octane:v0
   services:
     - name: citrineos/citrineos:latest
       alias: csms

@@ -12,8 +12,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
 // ── Named constants ──────────────────────────────────────────────────────────

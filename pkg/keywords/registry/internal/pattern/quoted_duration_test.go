@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/registry/internal/pattern"
+	"github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 )
 
 // resolveStep parses pat, matches step against it and coerces the

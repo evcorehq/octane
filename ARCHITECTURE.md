@@ -90,8 +90,8 @@ principles in section 2.
 | Guarantee distributed cross-machine cache coherence | Delegated to CI infrastructure (cache artifacts, shared runners) |
 | Validate CSMS-internal business logic beyond the wire spec | Out of scope; OCTANE tests OCPP-J protocol conformance only |
 | Require any deployment changes on the CSMS side | Zero-cooperation-cost adoption is a hard constraint, not a goal |
-| Encode OCPP payload types or message constructors locally | Delegated to `github.com/evcoreco/ocpp16types` and `ocpp16messages` (ADR 0020) |
-| Parse or frame OCPP-J JSON arrays inline | Delegated to `github.com/evcoreco/ocpp16j` (ADR 0020) |
+| Encode OCPP payload types or message constructors locally | Delegated to `github.com/evcorehq/ocpp16types` and `ocpp16messages` (ADR 0020) |
+| Parse or frame OCPP-J JSON arrays inline | Delegated to `github.com/evcorehq/ocpp16j` (ADR 0020) |
 | Implement OCPP 2.0.1 or 2.1 | Out of scope; OCTANE targets OCPP 1.6J only |
 
 ## 3. The three-layer model
@@ -264,8 +264,8 @@ data structures in OCTANE. Neither module carries external transitive
 dependencies.
 
 ```text
-github.com/evcoreco/ocpp16types     — field types, enumerations, sub-objects
-github.com/evcoreco/ocpp16messages  — request / response message constructors
+github.com/evcorehq/ocpp16types     — field types, enumerations, sub-objects
+github.com/evcorehq/ocpp16messages  — request / response message constructors
 ```
 
 These are **hard architectural rules**, not conventions. Every EVCore
@@ -287,7 +287,7 @@ sub-objects whenever no message construction is involved.
 | Error sentinels               | `ErrEmptyValue`, `ErrInvalidValue`                                                                                                                                                      |
 
 ```go
-import ocpp16 "github.com/evcoreco/ocpp16types"
+import ocpp16 "github.com/evcorehq/ocpp16types"
 
 // Usage in keyword functions:
 //   ocpp16.AuthorizationStatus
@@ -304,9 +304,9 @@ return a joined error for every violation — catching malformed messages at
 construction time, not on the wire.
 
 ```go
-import "github.com/evcoreco/ocpp16messages/bootnotification"
-import "github.com/evcoreco/ocpp16messages/authorize"
-import "github.com/evcoreco/ocpp16messages/starttransaction"
+import "github.com/evcorehq/ocpp16messages/bootnotification"
+import "github.com/evcorehq/ocpp16messages/authorize"
+import "github.com/evcorehq/ocpp16messages/starttransaction"
 // ... one import per message sub-package as needed
 
 // Building a request:
@@ -692,10 +692,10 @@ artefacts:
 |------------------|-----------------------------------------------------------|
 | Debian/Ubuntu    | `.deb` package (nfpm)                                     |
 | Fedora/RHEL      | `.rpm` package (nfpm)                                     |
-| macOS / Linux    | Homebrew formula in `evcoredotco/homebrew-octane` (tap not created yet) |
-| Docker           | `ghcr.io/evcoredotco/octane` images for amd64 and arm64   |
+| macOS / Linux    | Homebrew formula in `evcorehq/homebrew-octane` (tap not created yet) |
+| Docker           | `ghcr.io/evcorehq/octane` images for amd64 and arm64   |
 | Direct           | archives with SBOMs and cosign-signed checksums           |
-| Go               | `go install github.com/evcoredotco/octane/cmd/octane@latest` |
+| Go               | `go install github.com/evcorehq/octane/cmd/octane@latest` |
 
 Releases are published from `vX.Y.Z` tags, starting with `v0.1.1`.
 Release artefacts include man pages, shell completions, and the
@@ -875,7 +875,7 @@ Decisions that are implemented but not yet recorded as ADRs:
 | OCPP 1.6 stories in `scenarios/v16/`                                   | 23 stories                                     |
 | CI: lint, tests, CodeQL, website deployment                            | Done                                           |
 | Releases (`.goreleaser.yaml`, `packaging/nfpm.yaml`)                   | Published from `v0.1.1`; no Homebrew tap yet   |
-| GitHub Action (`action/`)                                              | `evcoredotco/octane/action@v0`                 |
+| GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |
 | Docusaurus website                                                     | Deployed to GitHub Pages                       |
 | Connection profiles (ADR 0010)                                         | Sample profile only; the CLI does not load it |
 | Shared OCPP 1.6 modules (ADR 0020)                                     | Not adopted                                    |

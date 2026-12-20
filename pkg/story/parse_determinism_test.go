@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/story"
-	"github.com/evcoredotco/octane/pkg/story/internal/serialize"
+	"github.com/evcorehq/octane/pkg/story"
+	"github.com/evcorehq/octane/pkg/story/internal/serialize"
 )
 
 const (

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/transport"
-	"github.com/evcoredotco/octane/pkg/wire"
+	"github.com/evcorehq/octane/pkg/transport"
+	"github.com/evcorehq/octane/pkg/wire"
 )
 
 // TestBootNotificationHandshake asserts that a BootNotification CALL sent to

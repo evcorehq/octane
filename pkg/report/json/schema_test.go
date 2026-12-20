@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/report"
-	reportjson "github.com/evcoredotco/octane/pkg/report/json"
-	"github.com/evcoredotco/octane/pkg/runner"
+	"github.com/evcorehq/octane/pkg/report"
+	reportjson "github.com/evcorehq/octane/pkg/report/json"
+	"github.com/evcorehq/octane/pkg/runner"
 )
 
 // schemaTestYear is the year used in buildMinimalResult time fixtures.

@@ -1,7 +1,7 @@
 package reportjson
 
 import (
-	"github.com/evcoredotco/octane/pkg/report/model"
+	"github.com/evcorehq/octane/pkg/report/model"
 )
 
 // emptyCauseChain is the minimum chain length that triggers defensive

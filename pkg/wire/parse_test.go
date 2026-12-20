@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/wire"
+	"github.com/evcorehq/octane/pkg/wire"
 )
 
 // testUniqueID is the correlation identifier used in happy-path test frames.

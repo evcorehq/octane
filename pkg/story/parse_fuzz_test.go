@@ -7,7 +7,7 @@ package story_test
 import (
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/story"
+	"github.com/evcorehq/octane/pkg/story"
 )
 
 // FuzzParse is a property-based fuzz test: any byte sequence fed to

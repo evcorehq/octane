@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/story/ast"
-	"github.com/evcoredotco/octane/pkg/story/diag"
-	"github.com/evcoredotco/octane/pkg/story/lex"
+	"github.com/evcorehq/octane/pkg/story/ast"
+	"github.com/evcorehq/octane/pkg/story/diag"
+	"github.com/evcorehq/octane/pkg/story/lex"
 )
 
 // fmtPosExpected is the shared positional error format string used across

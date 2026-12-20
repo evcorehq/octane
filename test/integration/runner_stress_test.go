@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	_ "github.com/evcoredotco/octane/pkg/keywords/primitive"
-	"github.com/evcoredotco/octane/pkg/runner"
+	_ "github.com/evcorehq/octane/pkg/keywords/primitive"
+	"github.com/evcorehq/octane/pkg/runner"
 )
 
 // stressPrereqStory is the single shared prerequisite for all stress leaves.

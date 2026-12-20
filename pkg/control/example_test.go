@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/evcoredotco/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/control"
 )
 
 // This example asks the CSMS, through a control adapter, to send
