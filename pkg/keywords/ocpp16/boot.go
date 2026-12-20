@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/evcoredotco/octane/pkg/keywords/api"
@@ -150,7 +151,7 @@ func stationIsInRegisteredState(
 //
 // It inspects the most recently stashed CALLRESULT payload for the
 // interval field and validates that it falls within [min, max]. OCPP 1.6
-// section 6.5 names the heartbeat interval of BootNotification.conf
+// section 6.4 names the heartbeat interval of BootNotification.conf
 // "interval"; "heartbeatInterval" is the OCPP 2.x name.
 func responseIncludesHeartbeatInterval(
 	_ context.Context,
@@ -179,6 +180,13 @@ func responseIncludesHeartbeatInterval(
 		return fmt.Errorf(
 			"ocpp16: BootNotification.conf interval has unexpected type %T (want number)",
 			rawInterval,
+		)
+	}
+
+	if interval != math.Trunc(interval) {
+		return fmt.Errorf(
+			"ocpp16: BootNotification.conf interval %v is not an integer",
+			interval,
 		)
 	}
 

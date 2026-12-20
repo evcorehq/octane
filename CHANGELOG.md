@@ -25,8 +25,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   port 8080, the REST API, which does not accept OCPP-J connections.
 - Keyword `the response includes a heartbeatInterval between {min:int}
   and {max:int}` reads the BootNotification.conf field `interval`, the
-  name OCPP 1.6 section 6.5 uses. It read `heartbeatInterval`, the
-  OCPP 2.x name, so it failed against every OCPP 1.6 CSMS.
+  name OCPP 1.6 section 6.4 uses. It read `heartbeatInterval`, the
+  OCPP 2.x name, so it failed against every OCPP 1.6 CSMS. It also
+  rejects an interval that is not an integer.
 
 ## [0.1.1] - 2026-10-23
 

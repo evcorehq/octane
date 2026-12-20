@@ -291,6 +291,32 @@ func Test_responseIncludesHeartbeatInterval_ignoresOCPP2xName(t *testing.T) {
 	}
 }
 
+// Test_responseIncludesHeartbeatInterval_failsFraction verifies that the
+// keyword rejects an interval that is not an integer (OCPP 1.6 section 6.4
+// types it as integer).
+func Test_responseIncludesHeartbeatInterval_failsFraction(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+	state.Stash(lastPayloadKeyTest, map[string]any{
+		"interval": float64(heartbeatIntervalInRange) + 0.5,
+	})
+
+	fn := resolveFunc(t, patternHBInterval)
+	args := api.NewArgs(map[string]any{
+		"min": heartbeatIntervalMin,
+		"max": heartbeatIntervalMax,
+	})
+
+	err := fn(context.Background(), state, args)
+	if err == nil {
+		t.Error(
+			"responseIncludesHeartbeatInterval: want error for a fractional interval, got nil",
+		)
+	}
+}
+
 // ── responseIncludesCurrentTime tests ────────────────────────────────────────
 
 // Test_responseIncludesCurrentTime_passesValidISO8601 verifies that the keyword
