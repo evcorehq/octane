@@ -148,7 +148,7 @@ is recursive-descent with no third-party dependency.
 Meta
     Name:        Connector reservation faulted
     Id:          connector_reservation_faulted
-    Spec-Ref:    OCPP-J 1.6 -6.40 ReserveNow
+    Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow
     Tags:        reservation, csms-initiated, wire-only
     Stations:    1
     Timeout:     30s
@@ -399,7 +399,7 @@ cases**. Every story can be a prerequisite for another via the
 Meta
     Name:     Connector reservation faulted
     Id:       connector_reservation_faulted
-    Spec-Ref: OCPP-J 1.6 -6.40 ReserveNow
+    Spec-Ref: OCPP-J 1.6 -5.13 ReserveNow
     Stations: 1
     Depends:
       - id:    connector_status_available
@@ -592,7 +592,7 @@ two or more simulated stations. A story declares the count in `Meta`:
 
 ```yml
 Meta
-    Spec-Ref:    OCPP-J 1.6 -6.2 Authorize
+    Spec-Ref:    OCPP-J 1.6 -4.1 Authorize
     Stations:    2
 ```
 

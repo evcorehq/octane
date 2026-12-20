@@ -73,6 +73,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- OCPP 1.6 section numbers in the stories, keyword comments and docs now
+  match the specification. For example, GetConfiguration is section 5.8,
+  not 5.7. Operations cite chapters 4 and 5, not the message tables of
+  chapter 6.
 - `make test-reference` passes against CitrineOS v2.1.0. The primitives
   smoke test and `examples/stories/primitives_only.story` sent an OCPP
   2.0.1 BootNotification payload on `ocpp1.6`; they now send the OCPP 1.6

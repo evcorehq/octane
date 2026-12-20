@@ -18,7 +18,7 @@ A story is made of sections. `Meta` and `Scenario` are required;
 Meta
     Name:        Cold boot sequence accepted
     Id:          boot_sequence_accepted
-    Spec-Ref:    OCPP-J 1.6 §6.5 BootNotification, §6.7 Heartbeat
+    Spec-Ref:    OCPP-J 1.6 §4.2 BootNotification, §4.6 Heartbeat
     Tags:        boot, lifecycle, wire-only
     Stations:    1
     Timeout:     90s

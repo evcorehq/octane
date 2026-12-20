@@ -50,7 +50,7 @@ change in observed behavior.
   "stories": [
     {
       "id": "boot_sequence_accepted",
-      "specRef": "OCPP-J 1.6 §6.5 BootNotification",
+      "specRef": "OCPP-J 1.6 §4.2 BootNotification",
       "status": "passed",
       "durationMs": 82,
       "steps": [ /* … with attached wire frames … */ ]

@@ -17,7 +17,7 @@ Any story can require another via the `Depends` Meta key:
 ```text
 Meta
     Id:       connector_reservation_faulted
-    Spec-Ref: OCPP-J 1.6 §6.40 ReserveNow
+    Spec-Ref: OCPP-J 1.6 §5.13 ReserveNow
     Stations: 1
     Depends:
       - id:    connector_status_available

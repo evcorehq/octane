@@ -125,7 +125,7 @@ Meta
 testing tool. The format is one of:
 
 - `OCPP 1.6 -B01 BootNotification`
-- `OCPP-J 1.6 -6.40 ReserveNow`
+- `OCPP-J 1.6 -5.13 ReserveNow`
 - `OCPP 1.6 -C01 Authorize`
 
 ### Required prose comment block

@@ -73,7 +73,7 @@ func Test_sendStopTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 // ── csmsAcceptsStopTransaction tests ──────────────────────────────────────────
 
 // Test_csmsAcceptsStopTransaction_passesOnEmptyConf verifies that the keyword
-// passes when the CSMS returns an empty CALLRESULT (OCPP 1.6 §6.47).
+// passes when the CSMS returns an empty CALLRESULT (OCPP 1.6 §6.50).
 func Test_csmsAcceptsStopTransaction_passesOnEmptyConf(t *testing.T) {
 	t.Parallel()
 

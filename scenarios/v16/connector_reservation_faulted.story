@@ -1,6 +1,6 @@
 # Connector reservation faulted.
 #
-# Validates that a CSMS implementing OCPP-J 1.6 -6.40 ReserveNow
+# Validates that a CSMS implementing OCPP-J 1.6 -5.13 ReserveNow
 # correctly handles the case where a charging station rejects a
 # reservation request by responding with status "Faulted". The CSMS
 # must accept the response without raising an OCPP-level error;
@@ -9,14 +9,14 @@
 #
 # This is a CSMS-initiated, single-station scenario. The dependency
 # chain ensures the connector under test is in the "Available" state
-# (per OCPP-J 1.6 -4.7) before the reservation request is sent;
+# (per OCPP-J 1.6 -4.9) before the reservation request is sent;
 # without that prerequisite, the CSMS may legitimately respond
 # differently and the test would fail for the wrong reason.
 
 Meta
     Name:        Connector reservation faulted
     Id:          connector_reservation_faulted
-    Spec-Ref:    OCPP-J 1.6 -6.40 ReserveNow
+    Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow
     Tags:        reservation, csms-initiated, wire-only
     Stations:    1
     Timeout:     30s

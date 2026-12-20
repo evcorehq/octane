@@ -16,7 +16,7 @@
 Meta
     Name:        EV-side disconnect stops transaction and unlocks connector
     Id:          transaction_evside_disconnect_true_true
-    Spec-Ref:    OCPP-J 1.6 -6.13 StatusNotification, -6.2 Authorize, -6.16 StartTransaction, -6.47 StopTransaction
+    Spec-Ref:    OCPP-J 1.6 -4.9 StatusNotification, -4.1 Authorize, -4.8 StartTransaction, -4.10 StopTransaction
     Tags:        transaction, charging, disconnect, wire-only
     Stations:    1
     Timeout:     180s

@@ -17,7 +17,7 @@ A story declares how many stations it needs in `Meta`:
 ```text
 Meta
     Name:     Concurrent transactions stay independent
-    Spec-Ref: OCPP-J 1.6 §6.16 StartTransaction
+    Spec-Ref: OCPP-J 1.6 §4.8 StartTransaction
     Stations: 2
 ```
 
