@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package ocpp16 provides OCPP 1.6J domain-layer keywords for OCTANE
 // conformance stories. It covers the message exchanges defined in
 // OCPP-J 1.6: BootNotification, StatusNotification, Heartbeat,

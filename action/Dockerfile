@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+#
 # Multi-stage build for the published octane-action image.
 #
 # Stage 1 builds a static linux binary for the target platform.

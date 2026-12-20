@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package dag implements a directed acyclic graph for story dependency
 // resolution. The graph enforces acyclicity at edge-insertion time and
 // produces a stable topological ordering with ties broken by

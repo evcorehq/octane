@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package config loads, validates, and resolves the octane CLI
 // configuration from three sources in ascending priority order:
 //

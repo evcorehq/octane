@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package ast
 
 // Scope controls how many times a prerequisite story runs relative to its

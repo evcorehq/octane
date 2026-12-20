@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package story_test — fuzz test for the story parser (T-001-43).
 //
 // FuzzParse feeds random byte sequences to Parse and asserts that the parser

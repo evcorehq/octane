@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package primitive_test — domain-vs-primitive precedence tests (T-004-32).
 //
 // Validates spec 004 AC7: when a domain keyword and a primitive keyword share

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package diag defines typed diagnostic errors returned by the .story file
 // parser. Every error type carries source location (file, line, column) and
 // a human-readable suggestion so tooling can render actionable messages.

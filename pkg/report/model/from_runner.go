@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // from_runner.go implements the projection from runner.RunResult
 // to model.Report.
 //

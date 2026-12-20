@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package rand defines the Rand interface and its implementations.
 //
 // Code that depends on randomness must consume a Rand injected via function

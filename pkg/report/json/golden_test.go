@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package reportjson_test contains tests for the JSON emitter.
 // Task: T-007-23.
 package reportjson_test

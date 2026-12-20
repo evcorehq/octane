@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package ast
 
 // Position records a source location within a .story file.

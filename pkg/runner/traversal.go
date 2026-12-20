@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // T-005-41: scope-aware traversal.
 //
 // This file implements the scheduler's eligibility computation and

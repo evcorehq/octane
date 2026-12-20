@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package reportjson implements the JSON emitter for OCTANE run reports.
 // The public entry point is [WriteJSON], which projects a
 // [runner.RunResult] into a byte-deterministic octane.json file.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package primitive_test exercises the close primitive keyword
 // (spec 004 -10, item 3) against mock.MockState and mock.MockStation.
 //

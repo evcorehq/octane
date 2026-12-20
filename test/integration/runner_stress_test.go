@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package integration_test — runner integration tests for Spec 005 Phase 6.
 //
 // Stress test: 100 leaf stories all depending on a single shared prereq.

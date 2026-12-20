@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Task: T-007-24.
 
 package reportjson_test

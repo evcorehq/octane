@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 

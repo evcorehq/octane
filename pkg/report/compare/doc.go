@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package compare compares two OCTANE JSON run reports (octane.json).
 //
 // Use it to check that two CSMSes, or two versions of one CSMS, behave the

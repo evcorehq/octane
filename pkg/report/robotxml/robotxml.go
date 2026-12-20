@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package robotxml implements the Robot Framework output.xml emitter for
 // OCTANE run reports.
 //

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package dag_test contains property-based tests for the DAG package
 // (T-005-12). These tests verify that TopologicalOrder either returns
 // a valid, deterministic topological order or returns *ErrCycle as

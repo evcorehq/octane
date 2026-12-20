@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package story parses .story DSL files into an abstract syntax tree.
 // It is the public entry point for the OCTANE story parser (T-001-26).
 //

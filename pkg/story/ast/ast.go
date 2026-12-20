@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package ast defines the typed abstract syntax tree produced by parsing
 // .story files. Every exported type uses ordered slices rather than maps
 // to guarantee deterministic serialization (constitution principle IV).
