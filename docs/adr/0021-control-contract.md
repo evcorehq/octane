@@ -88,9 +88,10 @@ before this ADR.
 The contract is JSON over HTTP. All paths sit under the configured
 base URL and start with `/v1`. Field names follow the OCPP 1.6 spec
 names where one exists. Values that OCPP defines (statuses, message
-names, payloads) use the spec's own spelling and are validated in
-OCTANE with the shared OCPP 1.6 modules before they are sent
-(ADR 0020).
+names, payloads) use the spec's own spelling. OCTANE passes them as
+the story writes them and builds no OCPP message of its own
+(ADR 0020); the adapter answers `400 invalid_request` for a value the
+spec does not allow.
 
 | Operation | Method and path | Body | Success |
 |-----------|-----------------|------|---------|
@@ -131,10 +132,9 @@ Rules for every operation:
   sends it as `Authorization: Bearer <token>`. The token never appears
   in a report, log or cache key (principle X).
 - TLS verification stays on for `https` endpoints (principle X).
-- Each control call has a timeout of 10 seconds, taken from the
-  injected clock's context (principle IV). The call and its HTTP status
-  appear in the story log; the request body appears in the log, the
-  token does not.
+- Each control call has a timeout of 10 seconds. The operation, the
+  request body and the HTTP status appear in the story log; the token
+  does not.
 
 ### 7. Principle XI, amended
 
