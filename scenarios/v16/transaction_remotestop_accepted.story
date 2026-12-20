@@ -27,6 +27,8 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS remotely stops a running transaction; station accepts
+    Given the operator asks the CSMS to send RemoteStopTransaction to station "CP01"
+          with fields transactionId={transactionId}
     When  the CSMS sends RemoteStopTransaction with transactionId {transactionId}
           to station "CP01" within 30 seconds
     Then  station "CP01" responds to RemoteStopTransaction with status "Accepted"

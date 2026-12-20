@@ -53,10 +53,18 @@
       "name": "CSMS changes connector availability to Operative; station accepts",
       "steps": [
         {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send ChangeAvailability to station \"CP01\" with fields connectorId={connectorId},type=\"Operative\"",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
           "kind": 2,
           "text": "the CSMS sends ChangeAvailability with connectorId {connectorId} and type \"Operative\" to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 27,
+            "line": 29,
             "column": 5
           }
         },
@@ -64,7 +72,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to ChangeAvailability with status \"Accepted\"",
           "position": {
-            "line": 29,
+            "line": 31,
             "column": 5
           }
         }
@@ -80,7 +88,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 32,
+        "line": 34,
         "column": 5
       }
     }

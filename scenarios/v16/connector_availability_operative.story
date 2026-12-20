@@ -24,6 +24,8 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS changes connector availability to Operative; station accepts
+    Given the operator asks the CSMS to send ChangeAvailability to station "CP01"
+          with fields connectorId={connectorId},type="Operative"
     When  the CSMS sends ChangeAvailability with connectorId {connectorId}
           and type "Operative" to station "CP01" within 30 seconds
     Then  station "CP01" responds to ChangeAvailability with status "Accepted"

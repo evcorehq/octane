@@ -26,6 +26,8 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS tries to unlock a connector; station reports UnlockFailed
+    Given the operator asks the CSMS to send UnlockConnector to station "CP01"
+          with fields connectorId={connectorId}
     When  the CSMS sends UnlockConnector with connectorId {connectorId}
           to station "CP01" within 30 seconds
     Then  station "CP01" responds to UnlockConnector with status "UnlockFailed"

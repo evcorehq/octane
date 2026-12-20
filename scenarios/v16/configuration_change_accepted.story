@@ -26,6 +26,8 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS changes a configuration parameter; station accepts
+    Given the operator asks the CSMS to send ChangeConfiguration to station "CP01"
+          with fields key="{key}",value="{value}"
     When  the CSMS sends ChangeConfiguration with key "{key}"
           and value "{value}" to station "CP01" within 30 seconds
     Then  station "CP01" responds to ChangeConfiguration with status "Accepted"

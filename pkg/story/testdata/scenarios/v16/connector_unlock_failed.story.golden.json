@@ -53,10 +53,18 @@
       "name": "CSMS tries to unlock a connector; station reports UnlockFailed",
       "steps": [
         {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send UnlockConnector to station \"CP01\" with fields connectorId={connectorId}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
           "kind": 2,
           "text": "the CSMS sends UnlockConnector with connectorId {connectorId} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 29,
+            "line": 31,
             "column": 5
           }
         },
@@ -64,7 +72,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to UnlockConnector with status \"UnlockFailed\"",
           "position": {
-            "line": 31,
+            "line": 33,
             "column": 5
           }
         }
@@ -80,7 +88,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 34,
+        "line": 36,
         "column": 5
       }
     }
