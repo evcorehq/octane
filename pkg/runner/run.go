@@ -158,6 +158,22 @@ func (rs *runnerState) RegisterStation(handle string, station api.Station) {
 	rs.stations[handle] = station
 }
 
+// closeStations closes every registered station and forgets it. The
+// runner calls it when a story ends, after Teardown. A CSMS may refuse
+// a new connection for a station identity that still has one open, so
+// a connection left open would fail the next story that uses the same
+// station. Close errors are ignored: the story result is already set.
+func (rs *runnerState) closeStations() {
+	rs.mu.Lock()
+	defer rs.mu.Unlock()
+
+	for handle, station := range rs.stations {
+		_ = station.Close()
+
+		delete(rs.stations, handle)
+	}
+}
+
 // Now implements api.State. It delegates to the injected clock so
 // that the runner satisfies constitution principle IV (no direct
 // calls to time.Now in keyword/runner code).
@@ -814,6 +830,10 @@ func executeStory(
 		cfg.Parameters,
 		&findings,
 	)
+
+	// Close every connection the story left open, so the next story
+	// can connect with the same station identity.
+	state.closeStations()
 
 	// Merge any Logf lines from the runnerState as info findings.
 	for _, line := range state.logLines {

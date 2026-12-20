@@ -49,6 +49,11 @@ Teardown
 | `Scenario` | yes | The `When`/`Then`/`And` steps that drive and assert. |
 | `Teardown` | no | Cleanup steps, run regardless of outcome. |
 
+When a story ends, after `Teardown`, the runner closes every station
+connection the story left open. The next story can then connect with the
+same station identity: a CSMS may refuse a second connection for a station
+that is still connected.
+
 :::warning Indentation is significant — and tabs are forbidden
 The parser is whitespace-sensitive and rejects tab characters. Indent with
 spaces. Run `octane validate stories` to catch structural problems before
