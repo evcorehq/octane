@@ -2,6 +2,10 @@
 
 - **Status:** Accepted
 - **Date:** 2026-04-26
+- **Amended:** 2026-12-20 — a step may wrap onto lines indented deeper
+  than its keyword; quoted values and durations in words ("30 seconds")
+  are what the man page already promised, now enforced by the parser and
+  the keyword matcher
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** VI (Test Cases as Code), XII
   (Declarative scenarios)
