@@ -61,11 +61,21 @@ inputs:
     required: false
     default: "false"
 
+  compare-to:
+    description: >
+      Path to a baseline octane.json report, or a report directory. When
+      set, the action compares the new report with it after the run
+      (octane compare) and fails when they differ.
+    required: false
+    default: ""
+
 outputs:
   report-path:
     description: "Path to the directory containing generated reports."
   exit-code:
     description: "Numeric exit code returned by the octane run command."
+  compare-exit-code:
+    description: "Numeric exit code returned by octane compare; empty when compare-to is not set."
 
 runs:
   using: "docker"

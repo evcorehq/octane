@@ -45,6 +45,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | `max-parallel`         | no       | `1`          | Maximum number of stories run concurrently.                    |
 | `no-cache`             | no       | `false`      | Set to `true` to bypass the result cache.                      |
 | `insecure-skip-verify` | no       | `false`      | Set to `true` to disable TLS verification (never in production). |
+| `compare-to`           | no       | `""`         | Baseline `octane.json` or report directory. After the run, `octane compare` checks the new report against it; the step fails when they differ. |
 
 Story parameters come from the `parameters` map in `octane.yml`.
 
@@ -54,6 +55,7 @@ Story parameters come from the `parameters` map in `octane.yml`.
 |---------------|----------------------------------------------|
 | `report-path` | Directory containing the generated reports.  |
 | `exit-code`   | Numeric exit code returned by `octane run`.  |
+| `compare-exit-code` | Exit code of `octane compare`; empty when `compare-to` is not set. |
 
 ## Pinning
 

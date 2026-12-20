@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "octaneVersion": "0.1.1",
+  "runId": "01JFAAAAAAAAAAAAAAAAAAAAAA",
+  "startedAt": "2026-12-20T10:00:00Z",
+  "finishedAt": "2026-12-20T10:00:30Z",
+  "summary": {"total": 2, "passed": 2, "failed": 0, "skipped": 0, "cacheHits": 0},
+  "stories": [
+    {
+      "testId": "boot_notification_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "miss",
+      "startedAt": "2026-12-20T10:00:00Z",
+      "finishedAt": "2026-12-20T10:00:10Z",
+      "durationMs": 10000,
+      "findings": null,
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [2, "a1", "BootNotification", {"chargePointModel": "Model", "chargePointVendor": "Vendor"}],
+          [3, "a1", {"currentTime": "2026-12-20T10:00:01Z", "interval": 300, "status": "Accepted"}],
+          [2, "a2", "StatusNotification", {"connectorId": 0, "errorCode": "NoError", "status": "Available", "timestamp": "2026-12-20T10:00:02Z"}],
+          [3, "a2", {}]
+        ]
+      }
+    },
+    {
+      "testId": "transaction_pluginfirst_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "miss",
+      "startedAt": "2026-12-20T10:00:10Z",
+      "finishedAt": "2026-12-20T10:00:20Z",
+      "durationMs": 10000,
+      "findings": null,
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [2, "b1", "StartTransaction", {"connectorId": 1, "idTag": "AABBCC", "meterStart": 0, "timestamp": "2026-12-20T10:00:11Z"}],
+          [3, "b1", {"idTagInfo": {"status": "Accepted"}, "transactionId": 17}]
+        ]
+      }
+    }
+  ]
+}

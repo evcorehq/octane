@@ -28,6 +28,9 @@ use.
   flag yields `64`; a cache/file/report I/O problem yields `74`.
 - **`octane validate stories`** exits `0` when every file is valid and
   `64` when any file fails to parse.
+- **`octane compare`** exits `0` when the two reports match, `1` when
+  they differ, and `64` when a report cannot be read or is not an
+  `octane.json` report.
 - **`octane keywords list` / `resolve`** exit `0`. A "no match" from
   `resolve` is reported in the output, not via a non-zero code.
 - **`octane cache …`** exits `0` on success and `74` on I/O error.
