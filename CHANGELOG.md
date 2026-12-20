@@ -9,6 +9,21 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Changed
+
+- Reference CSMS: the pin moves from CitrineOS v1.9.0 (`5925f33`) to
+  v2.1.0 (`4fd7599`, released 2026-10-21), the latest release.
+  `test/reference/docker-compose.yaml` uses the
+  `ghcr.io/citrineos/citrineos-server:v2.1.0` image and the
+  `CITRINEOS_*` settings that v2.0.0 introduced. MinIO is no longer
+  needed: v2.x reads its files from the image.
+
+### Fixed
+
+- Reference rig: host port 9210 now maps to CitrineOS's OCPP-J
+  WebSocket (container port 8081, security profile 0). It mapped to
+  port 8080, the REST API, which does not accept OCPP-J connections.
+
 ## [0.1.1] - 2026-10-23
 
 First release with published artefacts.
