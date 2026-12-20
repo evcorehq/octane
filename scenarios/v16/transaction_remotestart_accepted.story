@@ -27,6 +27,8 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS initiates a remote start; station accepts
+    Given the operator asks the CSMS to send RemoteStartTransaction to station "CP01"
+          with fields connectorId={connectorId},idTag="{idTag}"
     When  the CSMS sends RemoteStartTransaction with connectorId {connectorId}
           and idTag "{idTag}" to station "CP01" within 30 seconds
     Then  station "CP01" responds to RemoteStartTransaction with status "Accepted"

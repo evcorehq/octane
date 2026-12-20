@@ -24,6 +24,8 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS sends Soft reset; station accepts
+    Given the operator asks the CSMS to send Reset to station "CP01"
+          with fields type="Soft"
     When  the CSMS sends Reset with type "Soft" to station "CP01" within 30 seconds
     Then  station "CP01" responds to Reset with status "Accepted"
 

@@ -23,6 +23,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   step for a person.
 - `api.State.Control` and `api.Controller`; `mock.Controller` and
   `mock.State.SetControl` for keyword tests.
+- The 12 CSMS-initiated OCPP 1.6 stories start with the operator step
+  `the operator asks the CSMS to send ...`. With `--control-endpoint`
+  they run unattended; without it the step is logged and the story
+  waits for the CALL as before. ReserveNow is left out: its story
+  lacks the `reservationId` and `expiryDate` the request needs.
 
 ### Changed
 

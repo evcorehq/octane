@@ -51,10 +51,18 @@
       "name": "CSMS retrieves station configuration; station responds with one key",
       "steps": [
         {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send GetConfiguration to station \"CP01\"",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
           "kind": 2,
           "text": "the CSMS sends GetConfiguration to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 29,
+            "line": 30,
             "column": 5
           }
         },
@@ -62,7 +70,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to GetConfiguration with 1 configuration keys",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         }
@@ -78,7 +86,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 33,
+        "line": 34,
         "column": 5
       }
     }

@@ -55,10 +55,18 @@
       "name": "CSMS cancels a reservation; station accepts",
       "steps": [
         {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send CancelReservation to station \"CP01\" with fields reservationId={reservationId}",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
           "kind": 2,
           "text": "the CSMS sends CancelReservation with reservationId {reservationId} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 31,
+            "line": 33,
             "column": 5
           }
         },
@@ -66,7 +74,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to CancelReservation with status \"Accepted\"",
           "position": {
-            "line": 33,
+            "line": 35,
             "column": 5
           }
         }
@@ -82,7 +90,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 36,
+        "line": 38,
         "column": 5
       }
     }

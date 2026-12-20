@@ -28,6 +28,8 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS cancels a reservation; station accepts
+    Given the operator asks the CSMS to send CancelReservation to station "CP01"
+          with fields reservationId={reservationId}
     When  the CSMS sends CancelReservation with reservationId {reservationId}
           to station "CP01" within 30 seconds
     Then  station "CP01" responds to CancelReservation with status "Accepted"
