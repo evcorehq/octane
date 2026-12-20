@@ -10,6 +10,8 @@
 # Outputs written to $GITHUB_OUTPUT:
 #   exit-code   — numeric exit code from octane run
 #   report-path — the report directory (INPUT_REPORT_DIR or "reports/")
+#   compare-exit-code — exit code of octane compare, when INPUT_COMPARE_TO
+#                       names a baseline report
 
 set -euo pipefail
 
@@ -90,9 +92,27 @@ set -e
 
 REPORT_DIR="${INPUT_REPORT_DIR:-reports/}"
 
+# ---------------------------------------------------------------------------
+# Compare with a baseline report, when one is given
+# ---------------------------------------------------------------------------
+
+COMPARE_EXIT=""
+
+if [[ -n "${INPUT_COMPARE_TO:-}" ]]; then
+    set +e
+    /usr/local/bin/octane compare "${INPUT_COMPARE_TO}" "${REPORT_DIR}"
+    COMPARE_EXIT=$?
+    set -e
+fi
+
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     printf 'exit-code=%d\n' "${OCTANE_EXIT}" >> "${GITHUB_OUTPUT}"
     printf 'report-path=%s\n' "${REPORT_DIR}"   >> "${GITHUB_OUTPUT}"
+    printf 'compare-exit-code=%s\n' "${COMPARE_EXIT}" >> "${GITHUB_OUTPUT}"
 fi
 
-exit "${OCTANE_EXIT}"
+if [[ "${OCTANE_EXIT}" -ne 0 ]]; then
+    exit "${OCTANE_EXIT}"
+fi
+
+exit "${COMPARE_EXIT:-0}"

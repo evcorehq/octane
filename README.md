@@ -136,6 +136,7 @@ Main commands:
 |---|---|
 | `octane run [story-paths...]` | Run `.story` files or directories against a CSMS. |
 | `octane validate stories [paths...]` | Parse and validate stories without executing them. |
+| `octane compare <base-report> <other-report>` | Compare two run reports on the wire, ignoring free values. |
 | `octane keywords list` | Print registered primitive and OCPP 1.6 keywords. |
 | `octane keywords resolve <step-text>` | Resolve a story step to a keyword pattern. |
 | `octane cache info` | Print the effective cache location. |

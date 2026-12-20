@@ -632,6 +632,11 @@ identity and version, the SHA-256 of the configuration, the seed,
 and a per-scenario tree of steps with wire frames attached. Identical
 inputs produce byte-identical reports modulo timestamps.
 
+`octane compare` reads two `octane.json` reports and lists every story
+whose status, message sequence or payloads differ once free values
+(message ids, timestamps, transaction ids, intervals) are removed. It
+checks a CSMS against the pinned CitrineOS run. Defined in **ADR 0022**.
+
 The Robot XML emitter pins to the Robot Framework 7.x schema. A
 golden test asserts the produced XML matches a fixed file; a CI step
 pipes the XML through Robot's own `rebot` tool to verify upstream
@@ -649,6 +654,7 @@ The canonical invocation is:
 octane run --csms-endpoint ws://localhost:9210                        # stories in storiesDir
 octane run scenarios/v16/station_boot_accepted.story --csms-endpoint ws://localhost:9210
 octane validate stories scenarios/v16                                 # no CSMS connection
+octane compare reports/citrineos reports/engine                       # same behaviour on the wire?
 ```
 
 Configuration resolves in this order, each level overriding the
@@ -816,10 +822,9 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0023. Number 0017 is not used. Number 0022
-is reserved for the run-report compare command, still in review. ADR
-0001 is superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the
-others are Accepted.
+The ADRs are numbered 0001–0023. Number 0017 is not used. ADR 0001 is
+superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
+are Accepted.
 
 | #    | Title                                                                          |
 |------|--------------------------------------------------------------------------------|
@@ -843,6 +848,7 @@ others are Accepted.
 | 0019 | Runner Concurrency Model                                                       |
 | 0020 | Shared OCPP 1.6 Data Types and Messages via `ocpp16types` and `ocpp16messages` |
 | 0021 | Control Contract for Operator Steps                                            |
+| 0022 | Compare Two Run Reports on the Wire                                            |
 | 0023 | MIT License With a Contributor License Agreement                               |
 
 Decisions that are implemented but not yet recorded as ADRs:

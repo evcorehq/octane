@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "octaneVersion": "0.1.1",
+  "runId": "01JFCCCCCCCCCCCCCCCCCCCCCC",
+  "startedAt": "2026-12-21T09:00:00Z",
+  "finishedAt": "2026-12-21T09:00:30Z",
+  "summary": {"total": 2, "passed": 1, "failed": 1, "skipped": 0, "cacheHits": 0},
+  "stories": [
+    {
+      "testId": "boot_notification_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "failed",
+      "cacheStatus": "miss",
+      "startedAt": "2026-12-21T09:00:00Z",
+      "finishedAt": "2026-12-21T09:00:10Z",
+      "durationMs": 10000,
+      "findings": [{"message": "status mismatch", "severity": "error"}],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [2, "a1", "BootNotification", {"chargePointModel": "Model", "chargePointVendor": "Vendor"}],
+          [3, "a1", {"currentTime": "2026-12-21T09:00:01Z", "interval": 300, "status": "Pending"}]
+        ]
+      }
+    },
+    {
+      "testId": "heartbeat_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "miss",
+      "startedAt": "2026-12-21T09:00:10Z",
+      "finishedAt": "2026-12-21T09:00:20Z",
+      "durationMs": 10000,
+      "findings": null,
+      "tracePresent": false
+    }
+  ]
+}

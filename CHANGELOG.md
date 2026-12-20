@@ -28,6 +28,16 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   they run unattended; without it the step is logged and the story
   waits for the CALL as before. ReserveNow is left out: its story
   lacks the `reservationId` and `expiryDate` the request needs.
+- `octane compare <base-report> <other-report>` checks that two runs
+  behave the same on the wire: same stories, same status, same message
+  sequence, and equal payloads once free values (message ids, timestamps,
+  `transactionId`, `interval`, CALLERROR descriptions) are removed.
+  `--ignore-field` names more free fields. Exit code 1 when the reports
+  differ (ADR 0022).
+- Library package `pkg/report/compare` with `Compare`, `Options` and
+  `Difference`.
+- GitHub Action input `compare-to` and output `compare-exit-code`: compare
+  the new report with a baseline report after the run.
 
 ### Changed
 

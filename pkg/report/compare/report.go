@@ -1,0 +1,65 @@
+package compare
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+)
+
+// schemaVersion is the only octane.json schema version that Compare reads.
+const schemaVersion = 1
+
+// ErrSchemaVersion is returned when a report has a schema version that
+// Compare does not read.
+var ErrSchemaVersion = errors.New("unsupported report schema version")
+
+// report holds the parts of an octane.json report that Compare uses.
+type report struct {
+	SchemaVersion int     `json:"schemaVersion"`
+	Stories       []story `json:"stories"`
+}
+
+// story holds the parts of one story result that Compare uses.
+type story struct {
+	TestID       string `json:"testId"`
+	ScopeKey     string `json:"scopeKey"`
+	Status       string `json:"status"`
+	TracePresent bool   `json:"tracePresent"`
+	Trace        *trace `json:"trace"`
+}
+
+// trace holds the raw wire frames of one story.
+type trace struct {
+	Frames []json.RawMessage `json:"frames"`
+}
+
+// key returns the name Compare uses for a story in its differences.
+func (s story) key() string {
+	return s.TestID + "/" + s.ScopeKey
+}
+
+// hasTrace reports whether the story carries its wire trace.
+func (s story) hasTrace() bool {
+	return s.TracePresent && s.Trace != nil
+}
+
+// parseReport decodes an octane.json report. The name is used in errors.
+func parseReport(name string, data []byte) (report, error) {
+	var rep report
+
+	err := json.Unmarshal(data, &rep)
+	if err != nil {
+		return report{}, fmt.Errorf("%s: %w", name, err)
+	}
+
+	if rep.SchemaVersion != schemaVersion {
+		return report{}, fmt.Errorf(
+			"%s: %w: %d",
+			name,
+			ErrSchemaVersion,
+			rep.SchemaVersion,
+		)
+	}
+
+	return rep, nil
+}

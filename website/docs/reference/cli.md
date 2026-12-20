@@ -96,6 +96,25 @@ ERROR: scenarios/v16/broken.story: <message>
 **Exit codes.** `0` when every file is valid; `64` when any file fails to
 parse.
 
+## `octane compare`
+
+Compare two run reports on the wire, for example a CitrineOS run and a run
+against another CSMS.
+
+```text
+octane compare <base-report> <other-report> [--ignore-field name]...
+```
+
+Each argument is an `octane.json` file or a report directory. For every
+story, both reports must have the same status, the same message sequence,
+and equal payloads once free values are removed: message ids, RFC 3339
+timestamps, `transactionId`, `interval`, CALLERROR descriptions and
+details, and each `--ignore-field`. One line is printed per difference, or
+`reports match`. Run both without `--no-trace-on-pass`.
+
+**Exit codes.** `0` when the reports match; `1` when they differ; `64`
+when a report cannot be read or is not a report.
+
 ## `octane keywords`
 
 Inspect the keyword registry.
