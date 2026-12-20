@@ -127,9 +127,15 @@ Rules for every operation:
   says nothing about what the CSMS sends.
 - An error answer has a JSON body `{"error": "<code>", "message":
   "<text>"}`. Codes: `400 invalid_request` (the body breaks the
-  contract), `404 unknown_station`, `501 not_supported` (the adapter
-  cannot do this operation for this CSMS), `502 csms_refused` (the CSMS
-  refused the operator request).
+  contract), `401 unauthorized` (the adapter expects a bearer token and
+  the request has none, or a wrong one), `404 unknown_station`,
+  `501 not_supported` (the adapter cannot do this operation, this
+  value or this OCPP version for this CSMS), `502 csms_refused` (the
+  CSMS refused the operator request, for example a `parentIdTag` it
+  does not know), `503 csms_unavailable` (the adapter cannot reach the
+  CSMS).
+- An optional field that the adapter cannot apply for this CSMS gets
+  `501 not_supported`. The adapter never ignores a field it was sent.
 - The contract has no read operation. OCTANE never reads CSMS state
   through it; all evidence comes from the wire.
 
