@@ -24,7 +24,7 @@ Meta
 Scenario: Open, send BootNotification CALL, expect CALLRESULT, close
     When  open a WebSocket to "ws://localhost:9210/CP001" as station "CP001" with subprotocol "ocpp1.6"
     Then  the connection on station "CP001" is open
-    When  send raw frame [2, "msg-001", "BootNotification", {"reason": "PowerUp", "chargingStation": {"model": "ACME", "vendorName": "Test"}}] on station "CP001"
+    When  send raw frame [2, "msg-001", "BootNotification", {"chargePointVendor": "Test", "chargePointModel": "ACME"}] on station "CP001"
     Then  expect any frame on station "CP001" within 30s
     When  close station "CP001"
     Then  the connection on station "CP001" is closed

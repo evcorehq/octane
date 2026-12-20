@@ -23,7 +23,10 @@ func TestBootNotificationHandshake(t *testing.T) {
 
 	sta, err := transport.Dial(
 		ctx,
-		"ws://localhost:9210/CP001",
+		// CP002, not CP001: the primitives smoke test uses CP001 in
+		// parallel, and a CSMS may refuse a second connection for a
+		// station identity that is already connected.
+		"ws://localhost:9210/CP002",
 		transport.DialOptions{
 			Subprotocols: []string{"ocpp1.6"},
 		},

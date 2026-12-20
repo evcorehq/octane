@@ -135,11 +135,8 @@ func TestPrimitivesSmoke_BootNotificationCALLRESULT(t *testing.T) {
 		messageIDSmoke,
 		"BootNotification",
 		map[string]any{
-			"reason": "PowerUp",
-			"chargingStation": map[string]any{
-				"model":      "ACME",
-				"vendorName": "Test",
-			},
+			"chargePointVendor": "Test",
+			"chargePointModel":  "ACME",
 		},
 	}
 

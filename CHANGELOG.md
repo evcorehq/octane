@@ -50,6 +50,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- `make test-reference` passes against CitrineOS v2.1.0. The primitives
+  smoke test and `examples/stories/primitives_only.story` sent an OCPP
+  2.0.1 BootNotification payload on `ocpp1.6`; they now send the OCPP 1.6
+  fields `chargePointVendor` and `chargePointModel`. The handshake test
+  uses station `CP002`, so it no longer competes with the smoke test for
+  `CP001`. The subprotocol mismatch test expects the empty subprotocol: a
+  WebSocket server cannot select one the client did not offer.
 - Reference rig: host port 9210 now maps to CitrineOS's OCPP-J
   WebSocket (container port 8081, security profile 0). It mapped to
   port 8080, the REST API, which does not accept OCPP-J connections.

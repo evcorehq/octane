@@ -16,14 +16,17 @@ import (
 	"github.com/evcoredotco/octane/pkg/transport"
 )
 
-// TestSubprotocolMismatch asserts that when the server negotiates a different
-// subprotocol than the one requested, Dial returns *transport.SubprotocolMismatchError
-// with the Got field set to the server-selected subprotocol.
+// TestSubprotocolMismatch asserts that when the server negotiates none of the
+// subprotocols requested, Dial returns *transport.SubprotocolMismatchError
+// with the Got field set to the negotiated subprotocol: empty, because the
+// server selected none.
 func TestSubprotocolMismatch(t *testing.T) {
 	t.Parallel()
 
-	// A fake CSMS that accepts WebSocket but returns an unsupported subprotocol,
-	// simulating a server that does not speak OCPP 1.6.
+	// A server that only speaks another subprotocol. A WebSocket server may
+	// only select a subprotocol the client offered (RFC 6455 section 4.2.2),
+	// so it accepts the connection without one, as a CSMS that does not speak
+	// OCPP 1.6 would.
 	const wrongSubprotocol = "ocpp_unsupported"
 
 	srv := httptest.NewServer(
@@ -56,7 +59,7 @@ func TestSubprotocolMismatch(t *testing.T) {
 		)
 	}
 
-	if mismatch.Got != wrongSubprotocol {
-		t.Errorf("Got = %q, want %q", mismatch.Got, wrongSubprotocol)
+	if mismatch.Got != "" {
+		t.Errorf("Got = %q, want the empty subprotocol", mismatch.Got)
 	}
 }
