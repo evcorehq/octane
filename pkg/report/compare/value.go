@@ -1,10 +1,12 @@
 package compare
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // diffValues returns the first difference between two decoded JSON values,
@@ -100,12 +102,18 @@ func mismatch(path string, base, other any) string {
 	return fmt.Sprintf("%s is %s in base, %s in other", path, render(base), render(other))
 }
 
-// render writes a decoded JSON value as compact JSON.
+// render writes a decoded JSON value as compact JSON, without escaping
+// <, > and &, so placeholders such as "<date-time>" read as written.
 func render(value any) string {
-	data, err := json.Marshal(value)
+	var buf bytes.Buffer
+
+	encoder := json.NewEncoder(&buf)
+	encoder.SetEscapeHTML(false)
+
+	err := encoder.Encode(value)
 	if err != nil {
 		return fmt.Sprint(value)
 	}
 
-	return string(data)
+	return strings.TrimSuffix(buf.String(), "\n")
 }

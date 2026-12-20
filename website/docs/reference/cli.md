@@ -107,9 +107,10 @@ octane compare <base-report> <other-report> [--ignore-field name]...
 
 Each argument is an `octane.json` file or a report directory. For every
 story, both reports must have the same status, the same message sequence,
-and equal payloads once free values are removed: message ids, RFC 3339
-timestamps, `transactionId`, `interval`, CALLERROR descriptions and
-details, and each `--ignore-field`. One line is printed per difference, or
+and equal payloads once free values are removed: RFC 3339 timestamps,
+`interval`, CALLERROR descriptions and details, and each `--ignore-field`.
+Message ids and transaction ids are compared by their order of first use,
+so a later message must carry the same `transactionId`. One line is printed per difference, or
 `reports match`. Run both without `--no-trace-on-pass`.
 
 **Exit codes.** `0` when the reports match; `1` when they differ; `64`

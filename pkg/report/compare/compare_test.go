@@ -159,6 +159,32 @@ func TestCompare_frames(t *testing.T) {
 			want:  []string{"s/CP01: frame 1: CALL Authorize: payload.x is only in base"},
 		},
 		{
+			name: "transaction id keeps its link",
+			base: report(
+				`[3, "1", {"idTagInfo": {"status": "Accepted"}, "transactionId": 17}]`,
+				`[2, "2", "StopTransaction", {"meterStop": 10, "timestamp": "2026-12-20T10:00:00Z", "transactionId": 17}]`,
+			),
+			other: report(
+				`[3, "1", {"idTagInfo": {"status": "Accepted"}, "transactionId": 4242}]`,
+				`[2, "2", "StopTransaction", {"meterStop": 10, "timestamp": "2026-12-21T10:00:00Z", "transactionId": 4242}]`,
+			),
+		},
+		{
+			name: "transaction id link broken",
+			base: report(
+				`[3, "1", {"idTagInfo": {"status": "Accepted"}, "transactionId": 17}]`,
+				`[2, "2", "RemoteStopTransaction", {"transactionId": 17}]`,
+			),
+			other: report(
+				`[3, "1", {"idTagInfo": {"status": "Accepted"}, "transactionId": 4242}]`,
+				`[2, "2", "RemoteStopTransaction", {"transactionId": 99}]`,
+			),
+			want: []string{
+				`s/CP01: frame 2: CALL RemoteStopTransaction: payload.transactionId is ` +
+					`"<transactionId #1>" in base, "<transactionId #2>" in other`,
+			},
+		},
+		{
 			name:  "ignored field",
 			base:  report(`[2, "1", "Authorize", {"idTag": "A"}]`),
 			other: report(`[2, "1", "Authorize", {"idTag": "B"}]`),

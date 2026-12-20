@@ -8,7 +8,7 @@ import (
 // Options changes what Compare treats as a free value.
 type Options struct {
 	// IgnoreFields names more payload fields whose value is free, on top of
-	// transactionId and interval. Compare checks that such a field is
+	// interval. Naming transactionId turns off its first-use check. Compare checks that such a field is
 	// present in both payloads, not its value. A name matches the field at
 	// any depth.
 	IgnoreFields []string

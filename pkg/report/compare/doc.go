@@ -19,9 +19,13 @@
 //     its order of first use in the trace, so it still checks which
 //     CALLRESULT answers which CALL;
 //   - timestamps: every string that is an RFC 3339 date-time;
-//   - the fields transactionId and interval, and any field named in
-//     [Options.IgnoreFields]. Compare checks that the field is present in
-//     both payloads, not its value;
+//   - transaction ids. The Central System picks the transactionId, and the
+//     same value must come back in later messages (OCPP 1.6 sections 5.12,
+//     6.35). Compare replaces each value by its order of first use in the
+//     trace, so a message with the wrong transaction id still differs;
+//   - the field interval, and any field named in [Options.IgnoreFields].
+//     Compare checks that the field is present in both payloads, not its
+//     value;
 //   - the error description and error details of a CALLERROR, which
 //     OCPP-J 1.6, section 4.2.3, leaves to the implementation.
 //

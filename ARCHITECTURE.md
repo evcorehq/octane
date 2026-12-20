@@ -634,8 +634,9 @@ inputs produce byte-identical reports modulo timestamps.
 
 `octane compare` reads two `octane.json` reports and lists every story
 whose status, message sequence or payloads differ once free values
-(message ids, timestamps, transaction ids, intervals) are removed. It
-checks a CSMS against the pinned CitrineOS run. Defined in **ADR 0022**.
+(timestamps, intervals) are removed. Message ids and transaction ids are
+compared by their order of first use. It checks a CSMS against the
+pinned CitrineOS run. Defined in **ADR 0022**.
 
 The Robot XML emitter pins to the Robot Framework 7.x schema. A
 golden test asserts the produced XML matches a fixed file; a CI step

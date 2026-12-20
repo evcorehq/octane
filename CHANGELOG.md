@@ -30,8 +30,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   lacks the `reservationId` and `expiryDate` the request needs.
 - `octane compare <base-report> <other-report>` checks that two runs
   behave the same on the wire: same stories, same status, same message
-  sequence, and equal payloads once free values (message ids, timestamps,
-  `transactionId`, `interval`, CALLERROR descriptions) are removed.
+  sequence, and equal payloads once free values (timestamps, `interval`,
+  CALLERROR descriptions) are removed. Message ids and transaction ids are
+  compared by their order of first use in the trace.
   `--ignore-field` names more free fields. Exit code 1 when the reports
   differ (ADR 0022).
 - Library package `pkg/report/compare` with `Compare`, `Options` and

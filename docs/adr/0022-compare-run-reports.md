@@ -37,8 +37,14 @@ transaction ids, heartbeat intervals) differ on every run.
    - message ids (OCPP-J 1.6, section 4.1.4) are replaced by their order
      of first use, so the CALL a response answers is still checked;
    - every string that is an RFC 3339 date-time (the 1.6 `dateTime`);
-   - the fields `transactionId` and `interval`, chosen by the Central
-     System; only their presence is compared;
+   - transaction ids: the Central System picks the `transactionId` in
+     StartTransaction.conf, and the same value must come back in
+     MeterValues.req, StopTransaction.req and RemoteStopTransaction.req
+     (OCPP 1.6 sections 5.12, 6.35). Like message ids, each value is
+     replaced by its order of first use in the trace, so a message that
+     carries the wrong transaction id still shows as a difference;
+   - the field `interval`, chosen by the Central System and referred to
+     by no other message; only its presence is compared;
    - the error description and error details of a CALLERROR, which
      OCPP-J 1.6, section 4.2.3, leaves to the implementation;
    - every field the caller names in `Options.IgnoreFields`.
@@ -70,6 +76,9 @@ transaction ids, heartbeat intervals) differ on every run.
 
 ### Negative
 
+- Every RFC 3339 string is free at any depth, including date-times a
+  CSMS sets on purpose, such as `expiryDate` in `idTagInfo` or in
+  ReserveNow. A wrong value there does not show as a difference.
 - A free value that is not in the default list (for example a
   `reservationId` a CSMS picks) shows as a difference until the caller
   names it with `--ignore-field`.

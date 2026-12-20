@@ -34,9 +34,11 @@ message sequence (message type and action at each position, each
 CALLRESULT answering the same CALL, each CALLERROR with the same error
 code), and equal payloads once free values are removed.
 
-Free values are ignored: message ids, RFC 3339 timestamps, the fields
-transactionId and interval, the description and details of a CALLERROR,
-and every field named with --ignore-field.
+Free values are ignored: RFC 3339 timestamps, the field interval, the
+description and details of a CALLERROR, and every field named with
+--ignore-field. Message ids and transaction ids are compared by their
+order of first use in the trace, so a response must answer the same CALL
+and a later message must carry the same transaction id.
 
 Run both reports without --no-trace-on-pass: with no trace, compare only
 checks the story status.

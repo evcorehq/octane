@@ -108,10 +108,11 @@ Each argument is an `octane.json` file, or a report directory that holds
 one. Run both reports without `--no-trace-on-pass`: a story with no trace
 is compared by status only.
 
-Free values are ignored: message ids (compared by order of first use, so a
-CALLRESULT must still answer the same CALL), RFC 3339 timestamps, the
-fields `transactionId` and `interval`, and the description and details of
-a CALLERROR.
+Free values are ignored: RFC 3339 timestamps, the field `interval`, and
+the description and details of a CALLERROR. Message ids and transaction
+ids are compared by their order of first use in the trace: a CALLRESULT
+must answer the same CALL, and a later message must carry the same
+`transactionId`.
 
 **Flags**
 
