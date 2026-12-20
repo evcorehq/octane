@@ -26,6 +26,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `api.State` gains the method `Control() api.Controller`. An outside
+  implementation of `api.State` must add it; returning nil keeps the
+  old behaviour.
 - Reference CSMS: the pin moves from CitrineOS v1.9.0 (`5925f33`) to
   v2.1.0 (`4fd7599`, released 2026-10-21), the latest release.
   `test/reference/docker-compose.yaml` uses the
