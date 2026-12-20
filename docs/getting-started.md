@@ -45,21 +45,20 @@ make build          # binary lands at ./bin/octane
 Create a minimal `octane.yml` in the directory where you will run OCTANE:
 
 ```yaml
-schema_version: "1"
-csms:
-  url: ws://localhost:8080/ocpp/CP001
-  ocpp_version: "1.6"
-  subprotocol: ocpp1.6
+storiesDir:  scenarios/v16
+ocppVersion: "1.6"
 ```
 
-`csms.url` is the only required field. All other settings have built-in
-defaults. For the full configuration reference see
+Every setting has a built-in default. Give the CSMS endpoint with
+`--csms-endpoint` when you run OCTANE: it is the base WebSocket URL,
+without a station path. For the reference CitrineOS rig in
+`test/reference` it is `ws://localhost:9210`. For the full configuration reference see
 [`docs/configuration.md`](./configuration.md).
 
 ## Run the v16 suite
 
 ```bash
-octane run scenarios/v16/
+octane run scenarios/v16/ --csms-endpoint ws://localhost:9210
 ```
 
 OCTANE discovers every `.story` file under `scenarios/v16/`, builds the

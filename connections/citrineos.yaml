@@ -1,15 +1,16 @@
 # Connection profile for a locally running CitrineOS instance.
 #
 # Usage:
-#   docker compose -f citrineos-core/Server/docker-compose.yml up -d
+#   (cd test/reference && docker compose up -d --wait)
 #   octane run --csms-endpoint ws://localhost:9210 scenarios/v16/
 #
 # The base WebSocket URL is the CSMS endpoint without a station path.
 # OCTANE appends /<stationHandle> for each station (e.g. /CP01).
 #
-# CitrineOS default ports:
-#   9210 — OCPP-J WebSocket
-#   8080 — REST/admin API (not used by OCTANE)
+# Ports of the reference rig (test/reference/docker-compose.yaml):
+#   9210 — OCPP-J WebSocket (CitrineOS security profile 0, container port 8081)
+#   8080 — CitrineOS REST/admin API inside the container (not published,
+#          not used by OCTANE)
 
 csmsEndpoint: ws://localhost:9210
 ocppVersion: "1.6"

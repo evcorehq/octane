@@ -55,6 +55,17 @@ reviewed action, not an automatic update.
   3. A maintainer review of the diff (defects in upstream may shift
      OCTANE expectations).
 
+## History
+
+- 2026-12-20: the pin moved from v1.9.0 (`5925f33`) to v2.1.0
+  (`4fd7599`) with `make test-reference` red. None of the three failing
+  tests is caused by the pin: the smoke test sends an OCPP 2.0.1
+  payload on `ocpp1.6`, two tests share station `CP001` in parallel,
+  and the subprotocol test fails without any CSMS. `make
+  test-reference` was not green on v1.9.0 either, because the rig
+  mapped the REST port instead of the OCPP-J WebSocket. The story
+  results against v2.1.0 are recorded in pull request #10.
+
 ## Alternatives considered
 
 - **SteVe** — mature OCPP 1.6 server (Java), Apache-2.0. Strong 1.6

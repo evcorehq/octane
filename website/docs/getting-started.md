@@ -42,7 +42,7 @@ go run ./cmd/octane run --csms-endpoint ws://localhost:9210
 OCTANE tests an existing CSMS — it does not provide one. During
 development the reference target is [CitrineOS](https://citrineos.github.io/).
 Its OCPP-J WebSocket listens on port **9210** (the REST/admin API on 8080
-is not used by OCTANE).
+stays inside the container and is not used by OCTANE).
 
 ```bash
 # From the OCTANE repo — brings up the pinned reference CSMS.
