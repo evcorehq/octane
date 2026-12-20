@@ -1,0 +1,247 @@
+package control
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
+// Timeout is the longest time one control call may take.
+const Timeout = 10 * time.Second
+
+// maxErrorBody is the largest error body the client reads from an adapter.
+const maxErrorBody = 64 << 10
+
+// Contract operation names, used in [Error.Operation] and in logs.
+const (
+	OpRegisterStation             = "register station"
+	OpSetBootNotificationResponse = "set BootNotification answer"
+	OpProvisionIDToken            = "provision id token"
+	OpSendCommand                 = "send command"
+)
+
+var (
+	// ErrInvalidEndpoint is returned by [New] when the base URL is not an
+	// absolute http or https URL.
+	ErrInvalidEndpoint = errors.New("control: endpoint must be an absolute http or https URL")
+
+	// ErrInvalidArgument is returned when an argument is empty or a command
+	// payload is not a JSON object. No request is sent.
+	ErrInvalidArgument = errors.New("control: invalid argument")
+)
+
+// Error is the error a control call returns when the adapter answers with
+// a status other than the one the contract defines for success.
+type Error struct {
+	// Operation is the contract operation, for example [OpSendCommand].
+	Operation string
+
+	// StatusCode is the HTTP status of the adapter's answer.
+	StatusCode int
+
+	// Code is the "error" field of the answer, for example
+	// "not_supported". It is empty when the body held no such field.
+	Code string
+
+	// Message is the "message" field of the answer.
+	Message string
+}
+
+// Error implements the error interface.
+func (e *Error) Error() string {
+	text := fmt.Sprintf("control: %s: adapter answered HTTP %d", e.Operation, e.StatusCode)
+	if e.Code != "" {
+		text += " " + e.Code
+	}
+
+	if e.Message != "" {
+		text += ": " + e.Message
+	}
+
+	return text
+}
+
+// Client calls a control adapter. It is safe for concurrent use.
+type Client struct {
+	base  *url.URL
+	token string
+	http  *http.Client
+}
+
+// New returns a client for the adapter at baseURL. When token is not empty,
+// every request carries it as "Authorization: Bearer <token>". When httpClient
+// is nil, the client uses [http.DefaultClient], which verifies TLS
+// certificates.
+func New(baseURL, token string, httpClient *http.Client) (*Client, error) {
+	base, err := url.Parse(baseURL)
+	if err != nil || base.Host == "" || (base.Scheme != "http" && base.Scheme != "https") {
+		return nil, fmt.Errorf("%w: %q", ErrInvalidEndpoint, baseURL)
+	}
+
+	if httpClient == nil {
+		httpClient = http.DefaultClient
+	}
+
+	base.Path = strings.TrimRight(base.Path, "/")
+
+	return &Client{base: base, token: token, http: httpClient}, nil
+}
+
+// RegisterStation registers the station with the given identity (OCPP-J 1.6
+// section 3.1.1) and OCPP version, for example "1.6".
+func (c *Client) RegisterStation(ctx context.Context, stationID, ocppVersion string) error {
+	if stationID == "" || ocppVersion == "" {
+		return fmt.Errorf("%w: %s: station id and OCPP version are required", ErrInvalidArgument, OpRegisterStation)
+	}
+
+	body := struct {
+		OCPPVersion string `json:"ocppVersion"`
+	}{OCPPVersion: ocppVersion}
+
+	return c.do(ctx, OpRegisterStation, http.MethodPut, http.StatusNoContent, body, "stations", stationID)
+}
+
+// SetBootNotificationResponse sets how the CSMS answers the next
+// BootNotification of the station: status "Accepted", "Pending" or
+// "Rejected", and the interval in seconds (OCPP 1.6 section 6.4).
+func (c *Client) SetBootNotificationResponse(ctx context.Context, stationID, status string, interval int) error {
+	if stationID == "" || status == "" || interval < 0 {
+		return fmt.Errorf(
+			"%w: %s: station id and status are required, interval must not be negative",
+			ErrInvalidArgument, OpSetBootNotificationResponse,
+		)
+	}
+
+	body := struct {
+		Status   string `json:"status"`
+		Interval int    `json:"interval"`
+	}{Status: status, Interval: interval}
+
+	return c.do(
+		ctx, OpSetBootNotificationResponse, http.MethodPut, http.StatusNoContent, body,
+		"stations", stationID, "boot-notification",
+	)
+}
+
+// ProvisionIDToken makes the CSMS know idTag (OCPP 1.6 section 7.28) with the
+// given AuthorizationStatus (OCPP 1.6 section 7.2), for example "Blocked".
+func (c *Client) ProvisionIDToken(ctx context.Context, idTag, status string) error {
+	if idTag == "" || status == "" {
+		return fmt.Errorf("%w: %s: id tag and status are required", ErrInvalidArgument, OpProvisionIDToken)
+	}
+
+	body := struct {
+		Status string `json:"status"`
+	}{Status: status}
+
+	return c.do(ctx, OpProvisionIDToken, http.MethodPut, http.StatusNoContent, body, "id-tokens", idTag)
+}
+
+// SendCommand asks the CSMS to send the OCPP 1.6 action, for example
+// "RemoteStartTransaction", to the station. payload is the request payload,
+// a JSON object. A nil error means the adapter accepted the request. It says
+// nothing about what the CSMS sends: the story checks that on the wire.
+func (c *Client) SendCommand(ctx context.Context, stationID, action string, payload json.RawMessage) error {
+	if stationID == "" || action == "" {
+		return fmt.Errorf("%w: %s: station id and action are required", ErrInvalidArgument, OpSendCommand)
+	}
+
+	var object map[string]json.RawMessage
+	if err := json.Unmarshal(payload, &object); err != nil || object == nil {
+		return fmt.Errorf("%w: %s: payload must be a JSON object", ErrInvalidArgument, OpSendCommand)
+	}
+
+	return c.do(
+		ctx, OpSendCommand, http.MethodPost, http.StatusAccepted, payload,
+		"stations", stationID, "commands", action,
+	)
+}
+
+// do sends one request with a JSON body and checks the status.
+func (c *Client) do(
+	ctx context.Context,
+	operation, method string,
+	want int,
+	body any,
+	segments ...string,
+) error {
+	encoded, err := json.Marshal(body)
+	if err != nil {
+		return fmt.Errorf("control: %s: encode body: %w", operation, err)
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, Timeout)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, method, c.endpoint(segments...), bytes.NewReader(encoded))
+	if err != nil {
+		return fmt.Errorf("control: %s: build request: %w", operation, err)
+	}
+
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+
+	if c.token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.token)
+	}
+
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return fmt.Errorf("control: %s: %w", operation, err)
+	}
+
+	defer func() { _ = resp.Body.Close() }()
+
+	if resp.StatusCode == want {
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxErrorBody))
+
+		return nil
+	}
+
+	return decodeError(operation, resp)
+}
+
+// endpoint joins escaped path segments to the base URL under /v1.
+func (c *Client) endpoint(segments ...string) string {
+	escaped := make([]string, 0, len(segments)+1)
+	escaped = append(escaped, "v1")
+
+	for _, segment := range segments {
+		escaped = append(escaped, url.PathEscape(segment))
+	}
+
+	target := *c.base
+	target.RawPath = c.base.EscapedPath() + "/" + strings.Join(escaped, "/")
+
+	path, err := url.PathUnescape(target.RawPath)
+	if err == nil {
+		target.Path = path
+	}
+
+	return target.String()
+}
+
+// decodeError builds an *Error from an adapter answer.
+func decodeError(operation string, resp *http.Response) error {
+	ctrlErr := &Error{Operation: operation, StatusCode: resp.StatusCode}
+
+	var body struct {
+		Error   string `json:"error"`
+		Message string `json:"message"`
+	}
+
+	raw, readErr := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
+	if readErr == nil && json.Unmarshal(raw, &body) == nil {
+		ctrlErr.Code = body.Error
+		ctrlErr.Message = body.Message
+	}
+
+	return ctrlErr
+}

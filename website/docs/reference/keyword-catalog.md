@@ -55,6 +55,10 @@ behavior you need.
 [domain] the CSMS responds to the Heartbeat within {timeout:duration}
 [domain] the Heartbeat response includes a currentTime in ISO-8601 format
 [domain] the operator has provisioned id token {idTag:string} with status {status:string}
+[domain] the operator has registered station {station:string}
+[domain] the operator has set the BootNotification answer for station {station:string} to status {status:string} with interval {interval:int}
+[domain] the operator asks the CSMS to send {action:string} to station {station:string}
+[domain] the operator asks the CSMS to send {action:string} to station {station:string} with fields {fields:string}
 [domain] Disconnect station {station:string}
 ```
 

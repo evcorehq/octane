@@ -149,6 +149,7 @@ Useful `run` flags:
 | Flag | Purpose |
 |---|---|
 | `--csms-endpoint` | Base WebSocket URL of the CSMS under test. |
+| `--control-endpoint` | Base URL of the control adapter for operator steps (ADR 0021). Token in `OCTANE_CONTROL_TOKEN`. |
 | `--max-parallel` | Maximum concurrently executing stories. |
 | `--shard N/M` | Run one shard of the selected story set in CI. |
 | `--ocpp-version` | Restrict execution to a declared OCPP version, such as `1.6`. |

@@ -9,14 +9,35 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Added
+
+- `pkg/control`: the HTTP client for the control contract of ADR 0021.
+- `octane run --control-endpoint` and the Action input `control-endpoint`
+  point OCTANE at a control adapter. `OCTANE_CONTROL_TOKEN` holds its
+  bearer token.
+- Keywords for operator steps: `the operator has registered station ...`,
+  `the operator has set the BootNotification answer for station ...`, and
+  `the operator asks the CSMS to send ... to station ...`, optionally
+  `with fields name=value,...`.
+  With a control endpoint they call the adapter; without one they log the
+  step for a person.
+- `api.State.Control` and `api.Controller`; `mock.Controller` and
+  `mock.State.SetControl` for keyword tests.
+
 ### Changed
 
+- `api.State` gains the method `Control() api.Controller`. An outside
+  implementation of `api.State` must add it; returning nil keeps the
+  old behaviour.
 - Reference CSMS: the pin moves from CitrineOS v1.9.0 (`5925f33`) to
   v2.1.0 (`4fd7599`, released 2026-10-21), the latest release.
   `test/reference/docker-compose.yaml` uses the
   `ghcr.io/citrineos/citrineos-server:v2.1.0` image and the
   `CITRINEOS_*` settings that v2.0.0 introduced. MinIO is no longer
   needed: v2.x reads its files from the image.
+- `the operator has provisioned id token ... with status ...` provisions
+  the token through the control contract when `--control-endpoint` is
+  set.
 - ADR 0021 amends constitution principle XI. OCTANE may call an
   optional HTTP control contract for operator steps: register a
   station, set the BootNotification answer, provision an id token, and

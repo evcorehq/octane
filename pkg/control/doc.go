@@ -1,0 +1,25 @@
+// Package control is the client for OCTANE's control contract (ADR 0021).
+//
+// The control contract is a small HTTP and JSON API that a control adapter
+// serves next to the CSMS under test. A story step that stands for an
+// operator action calls it: register a station, set the BootNotification
+// answer, provision an id token, or ask the CSMS to send a command. The
+// story then checks the OCPP wire as before. A control call only sets up the
+// test; the verdict always comes from the wire.
+//
+// The contract is the same for every CSMS. An adapter implements it with the
+// public APIs of one CSMS. OCTANE ships no adapter.
+//
+// Every operation of contract version 1 lives under the base URL, at a path
+// that starts with /v1:
+//
+//	PUT  /v1/stations/{stationId}                    register a station
+//	PUT  /v1/stations/{stationId}/boot-notification  set the BootNotification answer
+//	PUT  /v1/id-tokens/{idTag}                       provision an id token
+//	POST /v1/stations/{stationId}/commands/{action}  ask the CSMS to send a command
+//
+// The client passes OCPP values (statuses, action names, payloads) as the
+// caller gives them. It builds no OCPP message. The adapter rejects a value
+// the specification does not allow with an [*Error] whose Code is
+// "invalid_request".
+package control
