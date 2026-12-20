@@ -156,7 +156,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Apache-2.0 · © ${new Date().getFullYear()} The OCTANE Authors · OCTANE is not affiliated with or endorsed by the Open Charge Alliance.`,
+      copyright: `MIT · © ${new Date().getFullYear()} Alexis Sánchez · OCTANE is not affiliated with or endorsed by the Open Charge Alliance.`,
     },
     prism: {
       additionalLanguages: ['bash', 'yaml', 'json', 'go'],

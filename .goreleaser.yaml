@@ -72,13 +72,13 @@ nfpms:
     formats:
       - deb
       - rpm
-    vendor: "The OCTANE Authors"
+    vendor: "Alexis Sánchez"
     homepage: "https://octane.dev"
-    maintainer: "OCTANE Authors <maintainers@octane.dev>"
+    maintainer: "Alexis Sánchez <maintainers@octane.dev>"
     description: |
       OCPP Conformance Testing & Network Evaluation.
       Wire-only conformance harness for OCPP 1.6J.
-    license: "Apache-2.0"
+    license: "MIT"
     section: net
     priority: optional
     contents:
@@ -112,7 +112,7 @@ brews:
       token: '{{ index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}'
     homepage: "https://octane.dev"
     description: "OCPP Conformance Testing & Network Evaluation"
-    license: "Apache-2.0"
+    license: "MIT"
     install: |
       bin.install "octane"
       man1.install Dir["man/man1/*.1"]
@@ -140,7 +140,7 @@ dockers:
       - "--label=org.opencontainers.image.revision={{ .FullCommit }}"
       - "--label=org.opencontainers.image.version={{ .Version }}"
       - "--label=org.opencontainers.image.source=https://github.com/evcoredotco/octane"
-      - "--label=org.opencontainers.image.licenses=Apache-2.0"
+      - "--label=org.opencontainers.image.licenses=MIT"
 
   - id: octane-linux-arm64
     goos: linux
@@ -158,7 +158,7 @@ dockers:
       - "--label=org.opencontainers.image.revision={{ .FullCommit }}"
       - "--label=org.opencontainers.image.version={{ .Version }}"
       - "--label=org.opencontainers.image.source=https://github.com/evcoredotco/octane"
-      - "--label=org.opencontainers.image.licenses=Apache-2.0"
+      - "--label=org.opencontainers.image.licenses=MIT"
 
 docker_manifests:
   # Exact version tag (vX.Y.Z) — always pushed (except snapshots)

@@ -2,7 +2,7 @@
 
 **OCPP Conformance Testing and Network Evaluation**
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8.svg)](https://go.dev)
 
 OCTANE is a Go CLI for running declarative `.story` conformance tests against
@@ -277,7 +277,8 @@ The CI workflows currently live in `.github/workflows/ci.yml`,
 
 ## License
 
-Apache-2.0. See [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE). Contributions are accepted under the
+[Contributor License Agreement](./CLA.md).
 
 OCTANE is not affiliated with or endorsed by the Open Charge Alliance, LF
 Energy, or CitrineOS.

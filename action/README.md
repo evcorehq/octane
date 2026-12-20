@@ -73,4 +73,4 @@ not supported yet. It is planned with connection profiles (ADR 0010).
 
 ## License
 
-Apache-2.0. See [`LICENSE`](../LICENSE).
+MIT. See [`LICENSE`](../LICENSE).
