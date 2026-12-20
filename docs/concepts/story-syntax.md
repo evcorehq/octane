@@ -173,7 +173,7 @@ in step text with `{name}` syntax.
 Meta
     Name:       Connector reservation faulted
     Id:         connector_reservation_faulted
-    Spec-Ref:   OCPP-J 1.6 -6.40 ReserveNow
+    Spec-Ref:   OCPP-J 1.6 -5.13 ReserveNow
     Tags:       reservation, wire-only
     Stations:   1
     Parameters: connectorId, idTag

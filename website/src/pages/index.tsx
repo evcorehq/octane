@@ -235,7 +235,7 @@ type StoryLine = {indent?: number; parts: {text: string; cls?: string}[]};
 const STORY_LINES: StoryLine[] = [
   {parts: [{text: 'Meta', cls: styles.key}]},
   {indent: 4, parts: [{text: 'Id:        ', cls: styles.key}, {text: 'boot_sequence_accepted'}]},
-  {indent: 4, parts: [{text: 'Spec-Ref:  ', cls: styles.key}, {text: 'OCPP-J 1.6 §6.5 BootNotification'}]},
+  {indent: 4, parts: [{text: 'Spec-Ref:  ', cls: styles.key}, {text: 'OCPP-J 1.6 §4.2 BootNotification'}]},
   {indent: 4, parts: [{text: 'Stations:  ', cls: styles.key}, {text: '1'}]},
   {indent: 4, parts: [{text: 'Depends:', cls: styles.key}]},
   {indent: 6, parts: [{text: '- id: station_connection_established'}]},

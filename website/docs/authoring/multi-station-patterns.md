@@ -18,7 +18,7 @@ address each by handle.
 ```text
 Meta
     Name:     Independent concurrent transactions
-    Spec-Ref: OCPP-J 1.6 §6.16 StartTransaction
+    Spec-Ref: OCPP-J 1.6 §4.8 StartTransaction
     Stations: 2
     Timeout:  90s
     Depends:
