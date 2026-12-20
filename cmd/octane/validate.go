@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/evcoredotco/octane/cmd/octane/internal/exitcode"
-	"github.com/evcoredotco/octane/pkg/story"
+	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/pkg/story"
 )
 
 // noStoryPaths is the default search root when no paths are given.

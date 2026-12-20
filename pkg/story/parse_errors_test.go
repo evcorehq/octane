@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/story"
-	"github.com/evcoredotco/octane/pkg/story/diag"
+	"github.com/evcorehq/octane/pkg/story"
+	"github.com/evcorehq/octane/pkg/story/diag"
 )
 
 const (

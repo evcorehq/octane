@@ -42,6 +42,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- The project moved to the `evcorehq` GitHub organization. The Go module
+  path is now `github.com/evcorehq/octane`, the container image is
+  `ghcr.io/evcorehq/octane`, the Homebrew tap is `evcorehq/homebrew-octane`,
+  and the GitHub Action is `evcorehq/octane/action@v0`. Update your
+  imports, `go install` commands, image references and `uses:` lines.
+  The first image under the new name comes with the next release.
+- ADR 0020 names the shared OCPP 1.6 modules by their `evcorehq` paths.
 - License: OCTANE moves from Apache-2.0 to MIT, with a Contributor
   License Agreement (`CLA.md`). The copyright holder is Alexis Sánchez.
   ADR 0023 supersedes ADR 0001. Release packages, the container image

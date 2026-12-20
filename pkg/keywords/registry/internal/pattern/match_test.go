@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/registry/internal/pattern"
+	"github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 )
 
 // ── Named test-value constants ───────────────────────────────────────────

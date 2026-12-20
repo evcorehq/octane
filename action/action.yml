@@ -84,5 +84,5 @@ runs:
   # that is unavailable when action.yml is the build context root).
   # release.yml publishes the image on every vX.Y.Z tag push; the v0 tag
   # follows the latest stable v0.x release.
-  image: "docker://ghcr.io/evcoredotco/octane:v0"
+  image: "docker://ghcr.io/evcorehq/octane:v0"
   entrypoint: "/entrypoint.sh"

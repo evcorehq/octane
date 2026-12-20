@@ -3,9 +3,9 @@
 # Produces (per ADR 0020):
 #   - Static binaries for linux/{amd64,arm64}, darwin/{amd64,arm64}, windows/amd64
 #   - .deb and .rpm packages via nfpm using packaging/nfpm.yaml
-#   - Homebrew formula update in the evcoredotco/homebrew-octane tap, when
+#   - Homebrew formula update in the evcorehq/homebrew-octane tap, when
 #     the HOMEBREW_TAP_GITHUB_TOKEN secret is set
-#   - Multi-arch container images on ghcr.io/evcoredotco/octane
+#   - Multi-arch container images on ghcr.io/evcorehq/octane
 #   - SBOMs and cosign signatures
 #
 # Invoked by .github/workflows/release.yml on tag push.
@@ -106,7 +106,7 @@ brews:
     # Skip the tap update until the tap repository and its token exist.
     skip_upload: '{{ if index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}false{{ else }}true{{ end }}'
     repository:
-      owner: evcoredotco
+      owner: evcorehq
       name: homebrew-octane
       branch: main
       token: '{{ index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}'
@@ -128,7 +128,7 @@ dockers:
     goos: linux
     goarch: amd64
     image_templates:
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-amd64"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-amd64"
     dockerfile: Dockerfile
     extra_files:
       - action/entrypoint.sh
@@ -139,14 +139,14 @@ dockers:
       - "--label=org.opencontainers.image.title={{ .ProjectName }}"
       - "--label=org.opencontainers.image.revision={{ .FullCommit }}"
       - "--label=org.opencontainers.image.version={{ .Version }}"
-      - "--label=org.opencontainers.image.source=https://github.com/evcoredotco/octane"
+      - "--label=org.opencontainers.image.source=https://github.com/evcorehq/octane"
       - "--label=org.opencontainers.image.licenses=MIT"
 
   - id: octane-linux-arm64
     goos: linux
     goarch: arm64
     image_templates:
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-arm64v8"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-arm64v8"
     dockerfile: Dockerfile
     extra_files:
       - action/entrypoint.sh
@@ -157,35 +157,35 @@ dockers:
       - "--label=org.opencontainers.image.title={{ .ProjectName }}"
       - "--label=org.opencontainers.image.revision={{ .FullCommit }}"
       - "--label=org.opencontainers.image.version={{ .Version }}"
-      - "--label=org.opencontainers.image.source=https://github.com/evcoredotco/octane"
+      - "--label=org.opencontainers.image.source=https://github.com/evcorehq/octane"
       - "--label=org.opencontainers.image.licenses=MIT"
 
 docker_manifests:
   # Exact version tag (vX.Y.Z) — always pushed (except snapshots)
-  - name_template: "ghcr.io/evcoredotco/octane:{{ .Tag }}"
+  - name_template: "ghcr.io/evcorehq/octane:{{ .Tag }}"
     image_templates:
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-amd64"
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-arm64v8"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-amd64"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-arm64v8"
     skip_push: "{{ .IsSnapshot }}"
 
   # Floating tags — only for stable releases (no prerelease segment).
   # vX is the tag action/action.yml runs; vX.Y is the minor series.
-  - name_template: "ghcr.io/evcoredotco/octane:v{{ .Major }}"
+  - name_template: "ghcr.io/evcorehq/octane:v{{ .Major }}"
     image_templates:
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-amd64"
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-arm64v8"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-amd64"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-arm64v8"
     skip_push: "{{ if or .IsSnapshot .Prerelease }}true{{ else }}false{{ end }}"
 
-  - name_template: "ghcr.io/evcoredotco/octane:v{{ .Major }}.{{ .Minor }}"
+  - name_template: "ghcr.io/evcorehq/octane:v{{ .Major }}.{{ .Minor }}"
     image_templates:
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-amd64"
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-arm64v8"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-amd64"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-arm64v8"
     skip_push: "{{ if or .IsSnapshot .Prerelease }}true{{ else }}false{{ end }}"
 
-  - name_template: "ghcr.io/evcoredotco/octane:latest"
+  - name_template: "ghcr.io/evcorehq/octane:latest"
     image_templates:
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-amd64"
-      - "ghcr.io/evcoredotco/octane:{{ .Tag }}-arm64v8"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-amd64"
+      - "ghcr.io/evcorehq/octane:{{ .Tag }}-arm64v8"
     skip_push: "{{ if or .IsSnapshot .Prerelease }}true{{ else }}false{{ end }}"
 
 sboms:
@@ -225,7 +225,7 @@ changelog:
 
 release:
   github:
-    owner: evcoredotco
+    owner: evcorehq
     name: octane
   draft: false
   prerelease: auto
@@ -240,7 +240,7 @@ release:
     ```
     cosign verify-blob \
       --bundle checksums.txt.sigstore.json \
-      --certificate-identity-regexp '^https://github.com/evcoredotco/octane/' \
+      --certificate-identity-regexp '^https://github.com/evcorehq/octane/' \
       --certificate-oidc-issuer https://token.actions.githubusercontent.com \
       checksums.txt
     ```

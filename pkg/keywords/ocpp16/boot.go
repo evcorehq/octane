@@ -7,7 +7,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // errBootNotAccepted is returned by stationIsInRegisteredState when the

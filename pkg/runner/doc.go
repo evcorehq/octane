@@ -44,5 +44,5 @@
 // This package does NOT parse .story files (that is pkg/story),
 // emit report artefacts (that is pkg/report, spec 007), manage
 // WebSocket sessions (that is pkg/transport), or validate OCPP
-// payload fields (that is github.com/evcoreco/ocpp16messages).
+// payload fields (that is github.com/evcorehq/ocpp16messages).
 package runner

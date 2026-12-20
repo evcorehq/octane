@@ -14,8 +14,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
 // ── Package-level sentinel errors ────────────────────────────────────────────

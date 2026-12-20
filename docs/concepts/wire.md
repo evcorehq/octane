@@ -93,7 +93,7 @@ import (
     "context"
     "log"
 
-    "github.com/evcoredotco/octane/pkg/transport"
+    "github.com/evcorehq/octane/pkg/transport"
 )
 
 func connect(ctx context.Context) (transport.Station, error) {

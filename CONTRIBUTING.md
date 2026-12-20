@@ -36,16 +36,16 @@ make dev-setup
 
 This installs the tools at the versions CI pins (`golangci-lint`,
 `staticcheck`) plus `goreleaser`, and configures `GOPRIVATE` to include
-`github.com/evcoreco/*`.
+`github.com/evcorehq/*`.
 
-The `GOPRIVATE` setting is needed for `github.com/evcoreco/ocpp16types`,
+The `GOPRIVATE` setting is needed for `github.com/evcorehq/ocpp16types`,
 the EVCore shared OCPP 1.6 type module (ADR 0020). Without it,
 `go mod tidy` and `go get` cannot resolve the module. Run
 `go env GOPRIVATE` to confirm the setting persisted.
 
 `go.mod` does not depend on `ocpp16types` yet. Once the module publishes
 a tagged release, add it with
-`go get github.com/evcoreco/ocpp16types@<tag>` and commit the result.
+`go get github.com/evcorehq/ocpp16types@<tag>` and commit the result.
 
 ## Design decisions
 
@@ -224,7 +224,7 @@ deviation surfaces as a finding — not as a different keyword.
 ```go
 import (
     "context"
-    "github.com/evcoredotco/octane/pkg/keywords/api"
+    "github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 func myKeyword(ctx context.Context, state api.State, args api.Args) error {
@@ -276,8 +276,8 @@ package boot
 import (
     "context"
 
-    "github.com/evcoredotco/octane/pkg/keywords/api"
-    "github.com/evcoredotco/octane/pkg/keywords/registry"
+    "github.com/evcorehq/octane/pkg/keywords/api"
+    "github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 func init() {
@@ -349,8 +349,8 @@ import (
     "testing"
     "time"
 
-    "github.com/evcoredotco/octane/pkg/keywords/api"
-    "github.com/evcoredotco/octane/pkg/keywords/api/mock"
+    "github.com/evcorehq/octane/pkg/keywords/api"
+    "github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
 func TestSendBootNotification_Accepted(t *testing.T) {
@@ -426,7 +426,7 @@ The file carries `//go:build ignore` and is not compiled by
 
 ## OCPP 1.6 data types
 
-**All OCPP 1.6 data types must come from `github.com/evcoreco/ocpp16types`
+**All OCPP 1.6 data types must come from `github.com/evcorehq/ocpp16types`
 (ADR 0020).** This is an absolute rule: never declare a local struct,
 type alias, or constant for any type defined by the OCPP 1.6
 specification.
@@ -444,7 +444,7 @@ Types covered by this rule:
 Import the module with the project-standard alias:
 
 ```go
-import ocpp16 "github.com/evcoreco/ocpp16types"
+import ocpp16 "github.com/evcorehq/ocpp16types"
 
 // Use as:
 req := ocpp16.BootNotificationRequest{
@@ -455,10 +455,10 @@ req := ocpp16.BootNotificationRequest{
 
 If the type you need is absent from `ocpp16types`:
 
-1. Open a PR against `github.com/evcoreco/ocpp16types` with the type.
+1. Open a PR against `github.com/evcorehq/ocpp16types` with the type.
 2. Reference that upstream PR in your OCTANE task.
 3. Do **not** merge the OCTANE task until the upstream release is tagged.
-4. Run `go get github.com/evcoreco/ocpp16types@<tag>` once the release
+4. Run `go get github.com/evcorehq/ocpp16types@<tag>` once the release
    lands to update the pin.
 
 Reviewers request changes on any locally declared OCPP type.

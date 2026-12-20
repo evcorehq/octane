@@ -15,7 +15,7 @@ endpoint and want to verify its OCPP wire behavior.
 ### Option A: Go toolchain
 
 ```bash
-go install github.com/evcoredotco/octane/cmd/octane@latest
+go install github.com/evcorehq/octane/cmd/octane@latest
 ```
 
 The binary is placed in `$GOPATH/bin/octane` (or `$HOME/go/bin/octane`).
@@ -23,19 +23,19 @@ The binary is placed in `$GOPATH/bin/octane` (or `$HOME/go/bin/octane`).
 ### Option B: Docker
 
 ```bash
-docker pull ghcr.io/evcoredotco/octane:latest
+docker pull ghcr.io/evcorehq/octane:latest
 ```
 
 Use the image in place of the binary:
 
 ```bash
-docker run --rm ghcr.io/evcoredotco/octane:latest octane --version
+docker run --rm ghcr.io/evcorehq/octane:latest octane --version
 ```
 
 ### Option C: Build from source
 
 ```bash
-git clone https://github.com/evcoredotco/octane
+git clone https://github.com/evcorehq/octane
 cd octane
 make build          # binary lands at ./bin/octane
 ```

@@ -18,8 +18,8 @@ Current implementation status:
   optional parallelism, and cached by content-addressed keys.
 - Reports are written as JSON and Robot Framework-compatible XML.
 - Releases are published on GitHub Releases from `v0.1.1`: binaries, `.deb`
-  and `.rpm` packages, and the `ghcr.io/evcoredotco/octane` image. You can
-  also run `go install github.com/evcoredotco/octane/cmd/octane@latest` or
+  and `.rpm` packages, and the `ghcr.io/evcorehq/octane` image. You can
+  also run `go install github.com/evcorehq/octane/cmd/octane@latest` or
   build from source.
 
 Last reviewed: 2026-06-29.

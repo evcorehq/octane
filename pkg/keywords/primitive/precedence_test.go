@@ -17,9 +17,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/primitive"
-	"github.com/evcoredotco/octane/pkg/keywords/registry"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/primitive"
+	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // ── Named constants ──────────────────────────────────────────────────────────

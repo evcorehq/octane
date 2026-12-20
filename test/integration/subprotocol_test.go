@@ -13,7 +13,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/evcoredotco/octane/pkg/transport"
+	"github.com/evcorehq/octane/pkg/transport"
 )
 
 // TestSubprotocolMismatch asserts that when the server negotiates none of the

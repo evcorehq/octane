@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/evcoredotco/octane/cmd/octane/internal/exitcode"
-	"github.com/evcoredotco/octane/pkg/report/compare"
+	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/pkg/report/compare"
 )
 
 // compareFixtures is the directory of the compare package's fixture
