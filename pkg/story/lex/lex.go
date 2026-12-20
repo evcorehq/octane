@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package lex defines the token types and lexer interface for the .story
 // DSL. This package is a leaf in the dependency graph: it imports nothing
 // from the octane module and relies only on the standard library.

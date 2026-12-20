@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package mock_test exercises the public surface of pkg/keywords/api/mock
 // to verify that State and Station satisfy the api.State and api.Station
 // interfaces respectively, and that the mock package carries zero imports

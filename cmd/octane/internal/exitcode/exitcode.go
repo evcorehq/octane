@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package exitcode
 
 // Process exit codes used by the octane CLI (spec 006 -10).

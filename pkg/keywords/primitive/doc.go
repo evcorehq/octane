@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package primitive registers the transport-level primitive keywords for
 // OCTANE's story DSL (spec 004).
 //

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 //go:build reference
 
 // Package integration_test contains integration tests that run against the

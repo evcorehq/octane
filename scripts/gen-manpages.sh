@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 #
 # gen-manpages.sh — produce roff man pages for OCTANE.
 #

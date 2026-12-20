@@ -479,6 +479,8 @@ Formatting and linting are defined in `golangci.yml`:
   unused directive is an error (`nolintlint`).
 - No `time.Now()` in engine code; use the injected clock (principle IV).
 - No global state outside the keyword registry.
+- Every source file (Go, shell, TypeScript, CSS, Dockerfile) starts with
+  `SPDX-License-Identifier: MIT` in its comment style (ADR 0023).
 
 Run before pushing:
 

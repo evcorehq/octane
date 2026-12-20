@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package registry provides the global keyword registry for OCTANE's
 // story DSL.
 //

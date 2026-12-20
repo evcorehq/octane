@@ -53,6 +53,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   License Agreement (`CLA.md`). The copyright holder is Alexis Sánchez.
   ADR 0023 supersedes ADR 0001. Release packages, the container image
   label and the website carry the new license.
+- Every source file (Go, shell, TypeScript, CSS, Dockerfiles) now starts
+  with `SPDX-License-Identifier: MIT`, as in virtual-evse (ADR 0023).
 - `api.State` gains the method `Control() api.Controller`. An outside
   implementation of `api.State` must add it; returning nil keeps the
   old behaviour.

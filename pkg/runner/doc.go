@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package runner orchestrates the execution of .story files by
 // walking the test dependency graph (ADR 0015), consulting the
 // content-addressed cache (ADR 0016), and returning structured

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package clock_test covers the DeterministicClock implementation (AC5).
 package clock_test
 

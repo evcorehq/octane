@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package lock_test contains cross-platform black-box tests for the
 // double-checked lock acquire pattern (T-005-32, T-005-33).
 //

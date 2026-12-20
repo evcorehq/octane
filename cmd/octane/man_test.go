@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // T-006-51: golden man-page test.
 // Set the environment variable UPDATE_GOLDEN=1 to regenerate the
 // testdata/man/ golden files instead of comparing them.

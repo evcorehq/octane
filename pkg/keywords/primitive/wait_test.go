@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package primitive_test exercises the wait primitive keyword
 // (spec 004 -10, item 8) against a [clock.DeterministicClock].
 //

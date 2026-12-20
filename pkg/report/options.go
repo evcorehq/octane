@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package report provides the emitter layer that converts a
 // runner.RunResult into operator-facing output formats (JSON, Robot XML).
 // Callers obtain an emitter-specific options struct (JSONOptions,

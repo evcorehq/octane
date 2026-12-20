@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package story_test — black-box tests for the story parser (T-001-31).
 
 package story_test

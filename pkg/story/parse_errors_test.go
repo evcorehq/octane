@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package story_test — negative-case tests for the story parser.
 // Each test loads a fixture from testdata/negative/ and asserts that
 // the parser returns the correct typed error (AC2–AC7).
