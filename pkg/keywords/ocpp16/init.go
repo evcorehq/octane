@@ -13,6 +13,7 @@ const csmsSendsSuffix = " to station {station:string} within {timeout:duration}"
 // Call this once from the CLI entry point (Execute) before running any stories.
 func Register() {
 	registerPreconditionKeywords()
+	registerControlKeywords()
 	registerBootKeywords()
 	registerStatusKeywords()
 	registerHeartbeatKeywords()
@@ -39,13 +40,6 @@ func registerPreconditionKeywords() {
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        csmsIsReachable,
-	})
-
-	registry.Register(api.Keyword{
-		Pattern:     "the operator has provisioned id token {idTag:string} with status {status:string}",
-		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
-		Func:        operatorProvisionedIDTag,
 	})
 
 	registry.Register(api.Keyword{

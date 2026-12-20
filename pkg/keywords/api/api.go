@@ -36,6 +36,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 )
 
@@ -187,6 +188,31 @@ type State interface {
 	// keywords must return a descriptive error in that case rather than
 	// attempting a connection.
 	CSMSBaseURL() string
+
+	// Control returns the client for the control contract (ADR 0021),
+	// or nil when no control endpoint is configured. Keywords that
+	// stand for an operator step call it when it is not nil; when it is
+	// nil they log the step for a person, as before ADR 0021.
+	Control() Controller
+}
+
+// Controller is the control contract of ADR 0021, as keywords see it.
+// pkg/control provides the HTTP implementation. A control call only sets
+// up a test; keywords decide every verdict from the wire.
+type Controller interface {
+	// RegisterStation registers the station identity with the CSMS.
+	RegisterStation(ctx context.Context, stationID, ocppVersion string) error
+
+	// SetBootNotificationResponse sets how the CSMS answers the next
+	// BootNotification of the station.
+	SetBootNotificationResponse(ctx context.Context, stationID, status string, interval int) error
+
+	// ProvisionIDToken makes the CSMS know idTag with the given status.
+	ProvisionIDToken(ctx context.Context, idTag, status string) error
+
+	// SendCommand asks the CSMS to send action to the station with the
+	// given request payload, a JSON object.
+	SendCommand(ctx context.Context, stationID, action string, payload json.RawMessage) error
 }
 
 // Func is the function signature every keyword author implements.

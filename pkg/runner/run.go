@@ -116,13 +116,17 @@ type runnerState struct {
 	// sourced from Config.CSMSEndpoint. Exposed via CSMSBaseURL() to
 	// lifecycle domain keywords.
 	csmsBaseURL string
+
+	// control is the control contract client (ADR 0021), or nil when
+	// no control endpoint is configured.
+	control api.Controller
 }
 
 // newRunnerState creates a fresh runnerState backed by the given
 // clock and CSMS base URL. The clock must be non-nil; use clock.Real()
 // in production. csmsBaseURL may be empty if no CSMS endpoint is
 // configured (lifecycle keywords will return a descriptive error).
-func newRunnerState(clk clock.Clock, csmsBaseURL string) *runnerState {
+func newRunnerState(clk clock.Clock, csmsBaseURL string, control api.Controller) *runnerState {
 	return &runnerState{
 		mu:          sync.Mutex{},
 		stations:    make(map[string]api.Station),
@@ -130,6 +134,7 @@ func newRunnerState(clk clock.Clock, csmsBaseURL string) *runnerState {
 		stash:       make(map[string]any),
 		logLines:    nil,
 		csmsBaseURL: csmsBaseURL,
+		control:     control,
 	}
 }
 
@@ -212,6 +217,12 @@ func (rs *runnerState) Logf(format string, args ...any) {
 // the CSMS under test, as sourced from Config.CSMSEndpoint at run time.
 func (rs *runnerState) CSMSBaseURL() string {
 	return rs.csmsBaseURL
+}
+
+// Control implements api.State. It returns Config.Control, which is nil
+// when no control endpoint is configured.
+func (rs *runnerState) Control() api.Controller {
+	return rs.control
 }
 
 // Run is the single public entry point for the runner.
@@ -799,7 +810,7 @@ func executeStory(
 	clk clock.Clock,
 	storyIdx storyIndex,
 ) StoryResult {
-	state := newRunnerState(clk, cfg.CSMSEndpoint)
+	state := newRunnerState(clk, cfg.CSMSEndpoint, cfg.Control)
 
 	ocppVer := resolveOCPPVersion(storyNodeVal.story.Meta.Tags, cfg.OCPPVersion)
 

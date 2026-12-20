@@ -11,6 +11,13 @@ inputs:
   csms-endpoint:
     description: "Base WebSocket URL of the CSMS under test (e.g. 'wss://csms.example.org/ocpp')."
     required: true
+  control-endpoint:
+    description: >
+      Base URL of the control adapter for operator steps (ADR 0021).
+      Empty means no control endpoint. Pass the adapter's bearer token in
+      the OCTANE_CONTROL_TOKEN environment variable of the step.
+    required: false
+    default: ""
   stories:
     description: "Path or glob of .story files to run (e.g. 'scenarios/' or 'scenarios/boot*.story')."
     required: true

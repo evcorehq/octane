@@ -60,6 +60,9 @@ type State struct {
 	// csmsBaseURL is the mock CSMS base URL returned by [State.CSMSBaseURL].
 	// Set it via [State.SetCSMSBaseURL].
 	csmsBaseURL string
+
+	// control is the controller returned by [State.Control].
+	control api.Controller
 }
 
 // NewMockState returns a ready-to-use *[State] with an empty station map,
@@ -184,6 +187,18 @@ func (s *State) CSMSBaseURL() string {
 // the per-station WebSocket URL without a real runner config.
 func (s *State) SetCSMSBaseURL(url string) {
 	s.csmsBaseURL = url
+}
+
+// Control implements [api.State]. It returns the controller set with
+// [State.SetControl], or nil when none is set.
+func (s *State) Control() api.Controller {
+	return s.control
+}
+
+// SetControl sets the controller returned by [State.Control]. Use it with
+// [Controller] to test keywords that stand for operator steps.
+func (s *State) SetControl(control api.Controller) {
+	s.control = control
 }
 
 // Logs returns a copy of all messages passed to [State.Logf] in the order

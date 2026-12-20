@@ -14,6 +14,8 @@ import (
 
 	"github.com/evcoredotco/octane/cmd/octane/internal/config"
 	"github.com/evcoredotco/octane/cmd/octane/internal/exitcode"
+	"github.com/evcoredotco/octane/pkg/control"
+	"github.com/evcoredotco/octane/pkg/keywords/api"
 	reportpkg "github.com/evcoredotco/octane/pkg/report"
 	reportjson "github.com/evcoredotco/octane/pkg/report/json"
 	"github.com/evcoredotco/octane/pkg/report/robotxml"
@@ -41,6 +43,7 @@ type runFlagsT struct {
 	reportDir          string
 	noTraceOnPass      bool
 	csmsEndpoint       string
+	controlEndpoint    string
 	params             []string
 }
 
@@ -53,6 +56,10 @@ const (
 
 	// defaultReportDir is the default value for the --report-dir flag.
 	defaultReportDir = "reports/"
+
+	// controlTokenEnv names the environment variable that holds the
+	// bearer token for the control adapter (ADR 0021).
+	controlTokenEnv = "OCTANE_CONTROL_TOKEN"
 
 	// emptyFlagValue is the zero string used to detect unset string flags.
 	emptyFlagValue = ""
@@ -160,6 +167,14 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 		`base WebSocket URL of the CSMS under test (e.g. "ws://localhost:9210")`,
 	)
 
+	cmdFlags.StringVar(
+		&flags.controlEndpoint,
+		"control-endpoint",
+		emptyFlagValue,
+		`base URL of the control adapter for operator steps (ADR 0021); `+
+			`bearer token from `+controlTokenEnv,
+	)
+
 	cmdFlags.StringArrayVar(
 		&flags.params,
 		"param",
@@ -223,6 +238,7 @@ func runStories(
 		OCPPVersion:        cfg.OCPPVersion,
 		InsecureSkipVerify: cfg.InsecureSkipVerify,
 		CSMSEndpoint:       flags.csmsEndpoint,
+		Control:            newControlClient(flags.controlEndpoint),
 		Parameters:         cfg.Parameters,
 	}
 
@@ -469,4 +485,22 @@ func errShardIndex(numerator, denominator int) error {
 		denominator,
 		errShardIndexRange,
 	)
+}
+
+// newControlClient returns the control contract client for endpoint, or
+// nil when endpoint is empty (no control endpoint, ADR 0021). It exits
+// with a configuration error when endpoint is not a valid URL.
+func newControlClient(endpoint string) api.Controller {
+	if endpoint == emptyFlagValue {
+		return nil
+	}
+
+	client, err := control.New(endpoint, os.Getenv(controlTokenEnv), nil)
+	if err != nil {
+		dieErrf(exitcode.ConfigError, "octane: --control-endpoint: %v\n", err)
+
+		return nil
+	}
+
+	return client
 }
