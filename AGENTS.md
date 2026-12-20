@@ -19,7 +19,7 @@ for all of them.
   `test/reference/citrineos.version`); a sample connection profile
   ships at `connections/citrineos.yaml`.
 - **Language:** Go 1.26
-- **License target:** Apache-2.0
+- **License:** MIT, contributions under the CLA (`CLA.md`, ADR 0023)
 
 ## Non-negotiable rules
 

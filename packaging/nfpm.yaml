@@ -13,16 +13,16 @@ platform: linux
 version: "${OCTANE_VERSION}"
 section: net
 priority: optional
-maintainer: "OCTANE Authors <maintainers@octane.dev>"
+maintainer: "Alexis Sánchez <maintainers@octane.dev>"
 description: |
   OCPP Conformance Testing & Network Evaluation.
   A wire-only conformance harness for OCPP 1.6J
   Charging Station Management Systems. Drives an unmodified CSMS
   by impersonating one or more charging stations and matching wire
   responses against the OCPP specification.
-vendor: "The OCTANE Authors"
+vendor: "Alexis Sánchez"
 homepage: "https://octane.dev"
-license: "Apache-2.0"
+license: "MIT"
 
 contents:
   # Binary

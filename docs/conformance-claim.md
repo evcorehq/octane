@@ -83,7 +83,7 @@ normative text, and authoring mistakes in OCTANE itself can all
 cause an OCTANE story to assert something the specification does
 not actually require, or to miss something it does.
 
-The Apache-2.0 license under which OCTANE is distributed disclaims
+The MIT license under which OCTANE is distributed disclaims
 all warranties. This document does not narrow that disclaimer.
 
 ## How to read an OCTANE report
