@@ -51,10 +51,18 @@
       "name": "CSMS clears the authorization cache; station accepts",
       "steps": [
         {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send ClearCache to station \"CP01\"",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
           "kind": 2,
           "text": "the CSMS sends ClearCache to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 27,
+            "line": 28,
             "column": 5
           }
         },
@@ -62,7 +70,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to ClearCache with status \"Accepted\"",
           "position": {
-            "line": 28,
+            "line": 29,
             "column": 5
           }
         }
@@ -78,7 +86,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 31,
+        "line": 32,
         "column": 5
       }
     }

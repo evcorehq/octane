@@ -26,6 +26,7 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS retrieves station configuration; station responds with one key
+    Given the operator asks the CSMS to send GetConfiguration to station "CP01"
     When  the CSMS sends GetConfiguration to station "CP01" within 30 seconds
     Then  station "CP01" responds to GetConfiguration with 1 configuration keys
 

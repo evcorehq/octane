@@ -24,6 +24,7 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS clears the authorization cache; station accepts
+    Given the operator asks the CSMS to send ClearCache to station "CP01"
     When  the CSMS sends ClearCache to station "CP01" within 30 seconds
     Then  station "CP01" responds to ClearCache with status "Accepted"
 
