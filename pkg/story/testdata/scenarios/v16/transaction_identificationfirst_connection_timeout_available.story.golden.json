@@ -3,7 +3,7 @@
   "meta": {
     "name": "Transaction identification-first timeout returns connector available",
     "id": "transaction_identificationfirst_connection_timeout_available",
-    "specRef": "OCPP-J 1.6 -6.13 StatusNotification, -6.2 Authorize",
+    "specRef": "OCPP-J 1.6 -4.9 StatusNotification, -4.1 Authorize",
     "tags": [
       "transaction",
       "charging",

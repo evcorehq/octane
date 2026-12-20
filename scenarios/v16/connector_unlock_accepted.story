@@ -1,6 +1,6 @@
 # Connector unlock accepted.
 #
-# Validates that a CSMS implementing OCPP-J 1.6 -5.15 UnlockConnector
+# Validates that a CSMS implementing OCPP-J 1.6 -5.18 UnlockConnector
 # sends a well-formed UnlockConnector.req CALL to the station and that
 # the station can respond with status "Unlocked".
 #
@@ -10,7 +10,7 @@
 Meta
     Name:        Connector unlock accepted
     Id:          connector_unlock_accepted
-    Spec-Ref:    OCPP-J 1.6 -5.15 UnlockConnector
+    Spec-Ref:    OCPP-J 1.6 -5.18 UnlockConnector
     Tags:        connector, csms-initiated, wire-only
     Stations:    1
     Timeout:     30s

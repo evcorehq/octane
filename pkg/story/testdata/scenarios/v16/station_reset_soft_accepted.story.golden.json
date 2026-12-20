@@ -3,7 +3,7 @@
   "meta": {
     "name": "Station reset soft accepted",
     "id": "station_reset_soft_accepted",
-    "specRef": "OCPP-J 1.6 -5.13 Reset",
+    "specRef": "OCPP-J 1.6 -5.14 Reset",
     "tags": [
       "station",
       "csms-initiated",
