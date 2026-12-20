@@ -34,6 +34,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | Input                  | Required | Default      | Description                                                    |
 |------------------------|----------|--------------|----------------------------------------------------------------|
 | `csms-endpoint`        | yes      | —            | Base WebSocket URL of the CSMS under test.                     |
+| `control-endpoint`     | no       | `""`         | Base URL of the control adapter for operator steps (ADR 0021). Set the token in `OCTANE_CONTROL_TOKEN`. |
 | `stories`              | yes      | `scenarios/` | Paths of `.story` files or directories, separated by spaces.   |
 | `fail-on`              | no       | `major`      | Threshold that fails the step: `any` or `major`.               |
 | `config`               | no       | `octane.yml` | Path to the configuration file in the workspace.               |

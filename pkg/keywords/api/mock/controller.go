@@ -1,0 +1,69 @@
+package mock
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"sync"
+)
+
+// ControlCall is one call recorded by [Controller].
+type ControlCall struct {
+	// Operation is the controller method name, for example "SendCommand".
+	Operation string
+
+	// Args holds the string form of the call's arguments, in order.
+	// The context is left out.
+	Args []string
+}
+
+// Controller is an in-memory implementation of [api.Controller]. It records
+// every call and returns Err from each of them. The zero value is ready to
+// use and safe for concurrent use.
+type Controller struct {
+	// Err is returned by every call. Nil means success.
+	Err error
+
+	mu    sync.Mutex
+	calls []ControlCall
+}
+
+// Calls returns a copy of the recorded calls, in call order.
+func (c *Controller) Calls() []ControlCall {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	calls := make([]ControlCall, len(c.calls))
+	copy(calls, c.calls)
+
+	return calls
+}
+
+// RegisterStation implements [api.Controller].
+func (c *Controller) RegisterStation(_ context.Context, stationID, ocppVersion string) error {
+	return c.record("RegisterStation", stationID, ocppVersion)
+}
+
+// SetBootNotificationResponse implements [api.Controller].
+func (c *Controller) SetBootNotificationResponse(_ context.Context, stationID, status string, interval int) error {
+	return c.record("SetBootNotificationResponse", stationID, status, fmt.Sprint(interval))
+}
+
+// ProvisionIDToken implements [api.Controller].
+func (c *Controller) ProvisionIDToken(_ context.Context, idTag, status string) error {
+	return c.record("ProvisionIDToken", idTag, status)
+}
+
+// SendCommand implements [api.Controller].
+func (c *Controller) SendCommand(_ context.Context, stationID, action string, payload json.RawMessage) error {
+	return c.record("SendCommand", stationID, action, string(payload))
+}
+
+func (c *Controller) record(operation string, args ...string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	c.calls = append(c.calls, ControlCall{Operation: operation, Args: args})
+
+	return c.Err
+}

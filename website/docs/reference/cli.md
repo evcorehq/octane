@@ -47,6 +47,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | Flag | Type | Default | Description |
 |---|---|---|---|
 | `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS under test, e.g. `ws://localhost:9210`. |
+| `--control-endpoint` | string | `` | Base URL of the control adapter for operator steps (ADR 0021), e.g. `http://localhost:9300`. The bearer token comes from `OCTANE_CONTROL_TOKEN`. Empty: operator steps are logged for a person. |
 | `--max-parallel` | int | `1` | Maximum stories to run concurrently. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`); selects a subset by `sha256(test_id) % M`. |
 | `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (e.g. `1.6`). |

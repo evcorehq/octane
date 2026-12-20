@@ -24,6 +24,10 @@ Sharding splits the story set across CI workers:
 
 
 .SH OPTIONS
+\fB--control-endpoint\fP=""
+	base URL of the control adapter for operator steps (ADR 0021); bearer token from OCTANE_CONTROL_TOKEN
+
+.PP
 \fB--csms-endpoint\fP=""
 	base WebSocket URL of the CSMS under test (e.g. "ws://localhost:9210")
 

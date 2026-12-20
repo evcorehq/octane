@@ -44,27 +44,6 @@ func Test_csmsIsReachable_failsWhenStationClosed(t *testing.T) {
 	}
 }
 
-// ── operatorProvisionedIdTag tests ────────────────────────────────────────────
-
-// Test_operatorProvisionedIdTag_alwaysPasses verifies that the documentation-only
-// precondition keyword always returns nil regardless of idTag or status values.
-func Test_operatorProvisionedIdTag_alwaysPasses(t *testing.T) {
-	t.Parallel()
-
-	state := mock.NewMockState()
-
-	fn := resolveFunc(t, patternOperatorProvisioned)
-	args := api.NewArgs(map[string]any{
-		"idTag":  idTagValue,
-		"status": statusAccepted,
-	})
-
-	err := fn(context.Background(), state, args)
-	if err != nil {
-		t.Errorf("operatorProvisionedIdTag: want nil (no-op), got %v", err)
-	}
-}
-
 // ── stationIsRegistered tests ─────────────────────────────────────────────────
 
 // Test_stationIsRegistered_passesWhenStashSet verifies that the keyword passes

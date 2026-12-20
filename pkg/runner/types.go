@@ -1,6 +1,10 @@
 package runner
 
-import "time"
+import (
+	"time"
+
+	"github.com/evcoredotco/octane/pkg/keywords/api"
+)
 
 // statusUnknown is the string label returned by String() methods when the
 // enum value has not been recognised (i.e. falls into the default branch).
@@ -174,6 +178,11 @@ type Config struct {
 	// means no endpoint is configured; lifecycle keywords will return
 	// a descriptive error if they need it.
 	CSMSEndpoint string
+
+	// Control is the control contract client (ADR 0021) that keywords
+	// for operator steps call. Nil means no control endpoint: those
+	// keywords log the step for a person instead.
+	Control api.Controller
 
 	// Parameters supplies runtime values for placeholders declared by
 	// story Meta Parameters. The runner substitutes these into step text

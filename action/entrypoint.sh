@@ -45,6 +45,10 @@ fi
 RUN_ARGS+=(--csms-endpoint "${INPUT_CSMS_ENDPOINT}")
 RUN_ARGS+=(--report-dir "${INPUT_REPORT_DIR:-reports/}")
 
+if [[ -n "${INPUT_CONTROL_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--control-endpoint "${INPUT_CONTROL_ENDPOINT}")
+fi
+
 if [[ -n "${INPUT_FAIL_ON:-}" ]]; then
     RUN_ARGS+=(--fail-on "${INPUT_FAIL_ON}")
 fi

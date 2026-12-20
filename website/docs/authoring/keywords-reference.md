@@ -82,7 +82,19 @@ truth for what is actually loaded.
 | `the CSMS responds to the Heartbeat within {timeout:duration}` |
 | `the Heartbeat response includes a currentTime in ISO-8601 format` |
 | `the operator has provisioned id token {idTag:string} with status {status:string}` |
+| `the operator has registered station {station:string}` |
+| `the operator has set the BootNotification answer for station {station:string} to status {status:string} with interval {interval:int}` |
+| `the operator asks the CSMS to send {action:string} to station {station:string}` |
+| `the operator asks the CSMS to send {action:string} to station {station:string} with fields {fields:string}` |
 | `Disconnect station {station:string}` |
+
+The `the operator ...` keywords stand for operator steps. With
+`--control-endpoint` set, they call the control contract (ADR 0021);
+without it, they log the step for a person and pass. `with fields` lists
+the top-level fields of the request payload as `name=value` pairs,
+separated by commas, without spaces; each value is a JSON value, for
+example `connectorId={connectorId},idTag="{idTag}"`. Without `with fields`
+the payload is an empty object.
 
 ## Domain keywords — authorize, transactions & metering
 

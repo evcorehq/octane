@@ -37,30 +37,6 @@ func csmsIsReachable(
 	return nil
 }
 
-// operatorProvisionedIDTag implements:
-//
-//	the operator has provisioned id token {idTag:string} with status {status:string}
-//
-// OCTANE cannot provision idTags over the wire (constitution principle XII).
-// This keyword is a documentation-only precondition that logs which idTag
-// the operator must have configured in the CSMS before the run.
-func operatorProvisionedIDTag(
-	_ context.Context,
-	state api.State,
-	args api.Args,
-) error {
-	idTag := args.String("idTag")
-	status := args.String("status")
-
-	state.Logf(
-		"precondition: operator must provision idTag %q with status %q in the CSMS",
-		idTag,
-		status,
-	)
-
-	return nil
-}
-
 // stationIsRegistered implements:
 //
 //	station {station:string} is registered to the CSMS

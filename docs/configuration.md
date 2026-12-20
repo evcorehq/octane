@@ -84,6 +84,7 @@ parameters:
 | `OCTANE_OCPP_VERSION` | string | `--ocpp-version` | `ocpp_version` | Restrict run to this OCPP version. |
 | `OCTANE_LOCK_TIMEOUT` | duration | `--lock-timeout` | `lock_timeout` | Cache-lock acquisition timeout. |
 | `OCTANE_FAIL_ON` | string | `--fail-on` | `fail_on` | Failure threshold (`any` or `major`). |
+| `OCTANE_CONTROL_TOKEN` | string | — | — | Bearer token for the control adapter set with `--control-endpoint` (ADR 0021). Never written to reports or the cache. |
 
 Duration variables use Go's duration syntax: `60s`, `5m`, `1h30m`.
 
