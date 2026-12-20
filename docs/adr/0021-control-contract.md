@@ -151,7 +151,9 @@ Rules for every operation:
 - Each control call has a timeout of 10 seconds. The story log names
   the operator step and the values sent (station, id token, status,
   action and payload). A failed call adds the HTTP status and the
-  adapter's error code. The token never appears in the log.
+  adapter's error code. The token never appears in the log, and the
+  value of `basicAuthPassword` appears only as the fixed mask `***`
+  (principle X).
 
 ### 7. Principle XI, amended
 
