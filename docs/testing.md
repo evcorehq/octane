@@ -229,9 +229,8 @@ CI runs the same commands. Run `make check` before pushing.
   OCTANE writes. It runs `docker` itself and reads
   `TESTDB_REQUIRE_DOCKER`; OCTANE has no database, so it does not use
   `testdb`.
-  The test is skipped today for a known defect: rebot 7 refuses the file
-  ("Incompatible child element 'msg' for 'status'"). The fix changes a
-  report format, so it needs an ADR first. This is open work.
+  It checks that rebot reads the report of a run with a failed story and
+  counts its stories right (ADR 0024).
 - End-to-end tests: `test/e2e/*_e2e_test.go` (`//go:build e2e`) run OCTANE
   against the CitrineOS version pinned in `test/reference/`
   (`docker compose`). `make test-e2e` starts CitrineOS, runs them and

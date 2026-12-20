@@ -638,12 +638,12 @@ whose status, message sequence or payloads differ once free values
 compared by their order of first use. It checks a CSMS against the
 pinned CitrineOS run. Defined in **ADR 0022**.
 
-The Robot XML emitter pins to the Robot Framework 7.x schema. A
-golden test asserts the produced XML matches a fixed file; a CI step
-pipes the XML through Robot's own `rebot` tool to verify upstream
-consumability.
+The Robot XML emitter pins to the Robot Framework 7.x schema, version
+5. A golden test asserts the produced XML matches a fixed file; an
+integration test pipes the XML through Robot's own `rebot` tool to
+verify upstream consumability.
 
-Defined in **ADR 0009**.
+Defined in **ADR 0009** and **ADR 0024**.
 
 ## 12. Distribution and operator surface
 
@@ -851,6 +851,7 @@ are Accepted.
 | 0021 | Control Contract for Operator Steps                                            |
 | 0022 | Compare Two Run Reports on the Wire                                            |
 | 0023 | MIT License With a Contributor License Agreement                               |
+| 0024 | Robot XML Follows Output Schema Version 5                                      |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

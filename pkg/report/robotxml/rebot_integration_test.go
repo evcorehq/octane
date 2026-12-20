@@ -116,19 +116,12 @@ func buildRebotResult() *runner.RunResult {
 }
 
 // TestRebot_RobotXML pipes the Robot XML output through Docker rebot and
-// asserts that rebot exits cleanly, validating the output.xml schema.
+// asserts that rebot reads it: rebot exits cleanly and counts one passed and
+// one failed test (ADR 0024).
 //
 // It skips when no Docker daemon answers, unless TESTDB_REQUIRE_DOCKER=1.
-//
-// Known failure: rebot 7 refuses the file ("Incompatible child element 'msg'
-// for 'status'"), because WriteRobotXML puts the findings of a failed story
-// in <msg> elements inside <status>. Fixing it changes a report format, so it
-// needs an ADR first (AGENTS.md rule 2). Until then the test skips.
 func TestRebot_RobotXML(t *testing.T) {
 	t.Parallel()
-
-	t.Skip("known failure: rebot 7 refuses <msg> inside <status>; " +
-		"the report format fix needs an ADR")
 
 	requireDocker(t)
 
@@ -153,8 +146,12 @@ func TestRebot_RobotXML(t *testing.T) {
 	// Run: docker run --rm --user <uid>:<gid> --entrypoint rebot \
 	//   -v <inDir>:/in:ro \
 	//   -v <outDir>:/out \
-	//   <image> --report /out/report.html /in/output.xml
+	//   <image> --nostatusrc --outputdir /out --output rebot.xml \
+	//   /in/output.xml
 	// The container runs as the test's user, so it can write to outDir.
+	// Without --nostatusrc the exit code of rebot is the number of failed
+	// tests; with it, a code other than zero means rebot could not read the
+	// file.
 	user := strconv.Itoa(os.Getuid()) + ":" + strconv.Itoa(os.Getgid())
 
 	cmd := exec.CommandContext(
@@ -165,7 +162,8 @@ func TestRebot_RobotXML(t *testing.T) {
 		"-v", inDir+":/in:ro",
 		"-v", outDir+":/out",
 		rebotImage,
-		"--report", "/out/report.html", "/in/output.xml",
+		"--nostatusrc", "--outputdir", "/out", "--output", "rebot.xml",
+		"/in/output.xml",
 	)
 
 	out, err := cmd.CombinedOutput()
@@ -176,11 +174,27 @@ func TestRebot_RobotXML(t *testing.T) {
 		)
 	}
 
-	// Assert no unexpected stderr output: rebot writes its summary to stdout;
-	// any content on stderr indicates a problem.
+	// rebot reports a file it cannot read, or reads only in part, with an
+	// [ ERROR ] or [ WARN ] line.
 	combined := string(out)
-	if strings.Contains(combined, "Error") ||
-		strings.Contains(combined, "ERROR") {
+	if strings.Contains(combined, "ERROR") ||
+		strings.Contains(combined, "WARN") {
 		t.Errorf("rebot output contained error indicators:\n%s", combined)
+	}
+
+	// rebot writes what it read to rebot.xml, with its own statistics: one
+	// passed story, one failed story, and the finding as the failure message.
+	rebotXML, readErr := os.ReadFile(filepath.Join(outDir, "rebot.xml"))
+	if readErr != nil {
+		t.Fatalf("reading the output of rebot: %v", readErr)
+	}
+
+	for _, want := range []string{
+		`<stat pass="1" fail="1" skip="0">All Tests</stat>`,
+		"heartbeat interval mismatch: got 600, want 300</status>",
+	} {
+		if !strings.Contains(string(rebotXML), want) {
+			t.Errorf("the output of rebot lacks %q:\n%s", want, rebotXML)
+		}
 	}
 }
