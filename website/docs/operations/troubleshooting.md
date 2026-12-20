@@ -51,7 +51,8 @@ writable.
 
 - Confirm the CSMS is up and listening.
 - Confirm the **endpoint and port**. For CitrineOS the OCPP-J WebSocket is
-  `ws://<host>:9210` — **not** the REST/admin port `8080`.
+  `ws://<host>:9210` — **not** the REST/admin port `8080`, which the
+  reference rig keeps inside the container.
 - Remember OCTANE appends `/<stationHandle>` per station, so the
   `--csms-endpoint` value is the **base** URL with no station path.
 

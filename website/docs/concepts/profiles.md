@@ -59,8 +59,8 @@ octane run scenarios/v16 --csms-endpoint ws://localhost:9210
 
 | Port | Purpose | Used by OCTANE |
 |---|---|---|
-| `9210` | OCPP-J WebSocket | yes — this is the endpoint |
-| `8080` | REST / admin API | no |
+| `9210` | OCPP-J WebSocket (container port 8081) | yes — this is the endpoint |
+| `8080` | REST / admin API, inside the container only (not published) | no |
 
 :::info Richer connection metadata
 Connection profiles are designed to grow into a fuller description of
