@@ -342,7 +342,7 @@ function FinalCta(): ReactNode {
         </Link>
       </div>
       <div>
-        <span className={styles.noteBadge}>pre-alpha · build from source · Apache-2.0</span>
+        <span className={styles.noteBadge}>pre-alpha · build from source · MIT</span>
       </div>
     </section>
   );

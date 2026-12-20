@@ -1,6 +1,6 @@
 # ADR 0001: Adopt Apache-2.0 License
 
-- **Status:** Proposed
+- **Status:** Superseded by [ADR 0023](0023-mit-license-and-cla.md)
 - **Date:** 2026-04-26
 - **Deciders:** Project maintainer
 - **Constitution principles touched:** I (Conformance Above Convenience),

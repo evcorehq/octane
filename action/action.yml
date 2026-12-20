@@ -2,7 +2,7 @@ name: "OCTANE — OCPP Conformance Check"
 description: >
   Run OCTANE against a CSMS endpoint and produce a deterministic OCPP
   conformance report. Supports OCPP 1.6J.
-author: "The OCTANE Authors"
+author: "Alexis Sánchez"
 branding:
   icon: zap
   color: green

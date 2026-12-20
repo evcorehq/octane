@@ -807,7 +807,7 @@ octane/
 ├── CLAUDE.md                        # Claude Code project rules
 ├── CONTRIBUTING.md                  # author / contributor guide
 ├── Dockerfile                       # release image (binary supplied by goreleaser)
-├── LICENSE                          # Apache-2.0
+├── LICENSE                          # MIT
 ├── Makefile                         # format, lint, test, build, docs, packaging
 ├── golangci.yml                     # lint and formatter configuration
 ├── octane.yml                       # starter configuration
@@ -821,7 +821,7 @@ The ADRs are numbered 0001–0020. Number 0017 is not used. ADRs
 
 | #    | Title                                                                          |
 |------|--------------------------------------------------------------------------------|
-| 0001 | Adopt Apache-2.0 License                                                       |
+| 0001 | Adopt Apache-2.0 License (superseded by ADR 0023)                              |
 | 0002 | Go as the Engine Language                                                      |
 | 0003 | WebSocket Library (`nhooyr.io/websocket`, now `github.com/coder/websocket`)     |
 | 0004 | CitrineOS as the Reference CSMS                                                |
@@ -840,6 +840,7 @@ The ADRs are numbered 0001–0020. Number 0017 is not used. ADRs
 | 0018 | Determinism Primitives (Clock and Rand interfaces)                             |
 | 0019 | Runner Concurrency Model                                                       |
 | 0020 | Shared OCPP 1.6 Data Types and Messages via `ocpp16types` and `ocpp16messages` |
+| 0023 | MIT License With a Contributor License Agreement                               |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

@@ -39,7 +39,7 @@ RUN apk add --no-cache bash ca-certificates
 LABEL org.opencontainers.image.source="https://github.com/evcoredotco/octane"
 LABEL org.opencontainers.image.title="octane-action"
 LABEL org.opencontainers.image.description="OCPP Conformance Testing & Network Evaluation"
-LABEL org.opencontainers.image.licenses="Apache-2.0"
+LABEL org.opencontainers.image.licenses="MIT"
 
 COPY --from=builder /src/bin/octane /usr/local/bin/octane
 
