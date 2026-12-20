@@ -12,7 +12,7 @@
 >
 > **Audience:** engineers, certification reviewers, and contributors.
 >
-> **Scope:** OCTANE v0 (pre-alpha). Decisions tracked through ADR 0020.
+> **Scope:** OCTANE v0 (pre-alpha). Decisions tracked through ADR 0021.
 > **Last reviewed:** 2026-10-21
 
 ---
@@ -61,8 +61,15 @@ for the principles that ADRs, code comments, and other documents cite as
 | VIII | Spec-Driven Development                                 | Architectural decisions are recorded as ADRs before the code lands.                                 |
 | IX   | AI Agents Are Bounded Contributors                      | Agents have declared scopes; agent commits get human sign-off.                                      |
 | X    | Security and Compliance Are Continuous                  | TLS on by default, secrets never in artefacts, dependencies scanned on every PR.                    |
-| XI   | Conformance Is Verified On the Wire                     | OCTANE never demands changes to the CSMS, never uses admin APIs, never depends on a vendor adapter. |
+| XI   | Conformance Is Verified On the Wire                     | Every verdict comes from the wire. OCTANE never demands CSMS changes; operator steps may use the control contract (ADR 0021). |
 | XII  | Scenarios Are Declarative; Adaptation Lives in Profiles | Stories carry no CSMS-specific assumptions; profiles carry no conformance logic.                    |
+
+ADR 0021 amends principle XI: OCTANE may call a control contract for
+operator steps, such as asking the CSMS to send a command or
+provisioning an id token. A control adapter outside the CSMS
+implements the contract with the CSMS's public APIs. The verdict still
+comes from the wire only, and without a control endpoint OCTANE runs
+on the wire alone.
 
 Principles XI and XII are the two pivots that distinguish the current
 design from earlier drafts. They emerged from a deliberate rejection
@@ -78,7 +85,7 @@ principles in section 2.
 
 | OCTANE does NOT… | Responsibility delegated to |
 |------------------|-----------------------------|
-| Modify CSMS state or call CSMS admin APIs | Ruled out by principle XI; OCTANE is read-only on the wire |
+| Modify CSMS state or call CSMS admin APIs directly | Ruled out by principle XI; operator steps go through the optional control contract and a third-party control adapter (ADR 0021) |
 | Accept per-CSMS keyword overrides or behavioral tolerance layers | Ruled out by principle XII; adaptation belongs in connection profiles |
 | Guarantee distributed cross-machine cache coherence | Delegated to CI infrastructure (cache artifacts, shared runners) |
 | Validate CSMS-internal business logic beyond the wire spec | Out of scope; OCTANE tests OCPP-J protocol conformance only |
@@ -748,7 +755,11 @@ ecosystem compatibility while keeping the core in Go.
 ### What survived
 
 - **The wire-only conformance model**, codified in constitution
-  principle XI.
+  principle XI. ADR 0021 later added an optional control contract for
+  operator steps. It differs from the rejected sidecar: OCTANE owns
+  the contract, a third party writes the adapter against the CSMS's
+  public APIs, the CSMS stays unchanged, and the verdict stays
+  wire-only.
 - **The Robot Framework structural metaphor** — declarative scenarios,
   layered keyword library, machine-readable reports — without the
   Python runtime.
