@@ -96,6 +96,28 @@ step = ( "Given" | "When" | "Then" | "And" ) WS step-text
 Each step's text is matched against the [keyword](../authoring/keywords-reference.md)
 registry. A step that matches no keyword fails preflight.
 
+### Values in step text
+
+- A quoted value is one word, even when it holds spaces. The keyword
+  gets it without the quotes: `station "CP01"` and `station CP01` give
+  the same value. A backslash escapes a quote inside the value.
+- A duration is a number and a unit in words, such as `30 seconds`,
+  `1 minute` or `500 milliseconds`, or a Go duration such as `30s`.
+  The units are millisecond, second, minute and hour, singular or plural.
+
+### Long steps
+
+A step may wrap onto the next lines. A line with no step keyword that is
+indented deeper than the keyword above it continues that step:
+
+```text
+    When  the CSMS sends RemoteStopTransaction with transactionId {transactionId}
+          to station "CP01" within 30 seconds
+```
+
+A line with no step keyword at the same indent as the steps, such as
+`Disconnect station "CP01"` in `Teardown`, is a step of its own.
+
 ### Parameter interpolation
 
 Parameters declared in `Meta` are substituted where they appear in step

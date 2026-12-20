@@ -60,6 +60,17 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   with HTTP 401. After it closes a connection, the runner waits one
   second before the next story: CitrineOS v2.1.0 frees the station
   identity about 40 ms after the close handshake.
+- No shipped OCPP 1.6 story could run: the keyword matcher kept the quotes
+  around values (station `"CP01"` reached the keyword as `"CP01"` with
+  quotes) and did not read durations in words (`within 30 seconds` matched
+  no keyword). Quoted values now reach keywords without their quotes, may
+  hold spaces, and durations accept a number and a unit in words
+  (millisecond, second, minute, hour). The Go form (`30s`) still works.
+- A step that wraps onto a deeper-indented line is now one step. Before,
+  the parser made each wrapped line a step of its own, so the 10 stories
+  with wrapped steps failed with "no keyword matches".
+- A test now resolves every step of every shipped OCPP 1.6 story, so a
+  story that matches no keyword fails CI.
 
 ## [0.1.1] - 2026-10-23
 

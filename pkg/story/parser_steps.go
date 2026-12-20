@@ -255,10 +255,28 @@ func (p *parser) parseSteps() ([]ast.Step, error) {
 			return steps, nil
 		}
 
-		if step != nil {
-			steps = append(steps, *step)
+		if step == nil {
+			continue
 		}
+
+		if last := len(steps) - 1; last >= 0 && isContinuation(*step, steps[last]) {
+			steps[last].Text += " " + step.Text
+
+			continue
+		}
+
+		steps = append(steps, *step)
 	}
+}
+
+// isContinuation reports whether step continues the text of prev. A long
+// step may wrap onto the next lines: a line with no step keyword that is
+// indented deeper than the keyword of the step above it is part of that
+// step. A bare action at the same indent as the steps, such as
+// "Disconnect station "CP01"" in Teardown, is a step of its own.
+func isContinuation(step, prev ast.Step) bool {
+	return step.Kind == ast.StepAction &&
+		step.Position.Column > prev.Position.Column
 }
 
 // parseOneStep reads the next step from the token stream.

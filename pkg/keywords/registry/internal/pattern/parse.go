@@ -99,7 +99,9 @@ func (k Kind) String() string {
 type PlaceholderType string
 
 const (
-	// TypeString accepts any whitespace-delimited token.
+	// TypeString accepts any whitespace-delimited token, or a
+	// double-quoted value that may hold spaces. Coerce removes the
+	// quotes.
 	TypeString PlaceholderType = "string"
 
 	// TypeInt accepts a token that can be parsed as a base-10
@@ -115,7 +117,8 @@ const (
 	TypeBool PlaceholderType = "bool"
 
 	// TypeDuration accepts tokens parseable by
-	// [time.ParseDuration] (e.g., "30s", "1m30s", "500ms").
+	// [time.ParseDuration] (e.g., "30s", "1m30s", "500ms"), or a
+	// number and a unit in words (e.g., "30 seconds", "1 minute").
 	TypeDuration PlaceholderType = "duration"
 
 	// TypeStation accepts any whitespace-delimited token and

@@ -55,18 +55,10 @@
       "steps": [
         {
           "kind": 2,
-          "text": "the CSMS sends ChangeConfiguration with key \"{key}\"",
+          "text": "the CSMS sends ChangeConfiguration with key \"{key}\" and value \"{value}\" to station \"CP01\" within 30 seconds",
           "position": {
             "line": 29,
             "column": 5
-          }
-        },
-        {
-          "kind": 6,
-          "text": "and value \"{value}\" to station \"CP01\" within 30 seconds",
-          "position": {
-            "line": 30,
-            "column": 11
           }
         },
         {

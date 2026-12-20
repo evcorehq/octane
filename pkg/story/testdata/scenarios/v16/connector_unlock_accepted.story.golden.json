@@ -54,18 +54,10 @@
       "steps": [
         {
           "kind": 2,
-          "text": "the CSMS sends UnlockConnector with connectorId {connectorId}",
+          "text": "the CSMS sends UnlockConnector with connectorId {connectorId} to station \"CP01\" within 30 seconds",
           "position": {
             "line": 27,
             "column": 5
-          }
-        },
-        {
-          "kind": 6,
-          "text": "to station \"CP01\" within 30 seconds",
-          "position": {
-            "line": 28,
-            "column": 11
           }
         },
         {
