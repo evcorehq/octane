@@ -148,8 +148,10 @@ func stationIsInRegisteredState(
 //
 //	the response includes a heartbeatInterval between {min:int} and {max:int}
 //
-// It inspects the most recently stashed CALLRESULT payload for a
-// heartbeatInterval field and validates that it falls within [min, max].
+// It inspects the most recently stashed CALLRESULT payload for the
+// interval field and validates that it falls within [min, max]. OCPP 1.6
+// section 6.5 names the heartbeat interval of BootNotification.conf
+// "interval"; "heartbeatInterval" is the OCPP 2.x name.
 func responseIncludesHeartbeatInterval(
 	_ context.Context,
 	state api.State,
@@ -165,17 +167,17 @@ func responseIncludesHeartbeatInterval(
 		)
 	}
 
-	rawInterval, exists := payload["heartbeatInterval"]
+	rawInterval, exists := payload["interval"]
 	if !exists {
 		return errors.New(
-			"ocpp16: BootNotification.conf payload missing heartbeatInterval field",
+			"ocpp16: BootNotification.conf payload missing interval field",
 		)
 	}
 
 	interval, ok := rawInterval.(float64)
 	if !ok {
 		return fmt.Errorf(
-			"ocpp16: heartbeatInterval has unexpected type %T (want number)",
+			"ocpp16: BootNotification.conf interval has unexpected type %T (want number)",
 			rawInterval,
 		)
 	}
@@ -183,7 +185,7 @@ func responseIncludesHeartbeatInterval(
 	intVal := int(interval)
 	if intVal < minInterval || intVal > maxInterval {
 		return fmt.Errorf(
-			"ocpp16: heartbeatInterval %d not in [%d, %d]",
+			"ocpp16: BootNotification.conf interval %d not in [%d, %d]",
 			intVal, minInterval, maxInterval,
 		)
 	}
