@@ -92,6 +92,47 @@ parse.
 
 ---
 
+## octane compare
+
+Compare two run reports on the wire: the same stories, the same status,
+the same message sequence, and equal payloads once free values are
+removed. See ADR 0022.
+
+**Synopsis**
+
+```
+octane compare <base-report> <other-report> [flags]
+```
+
+Each argument is an `octane.json` file, or a report directory that holds
+one. Run both reports without `--no-trace-on-pass`: a story with no trace
+is compared by status only.
+
+Free values are ignored: RFC 3339 timestamps, the field `interval`, and
+the description and details of a CALLERROR. Message ids and transaction
+ids are compared by their order of first use in the trace: a CALLRESULT
+must answer the same CALL, and a later message must carry the same
+`transactionId`.
+
+**Flags**
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--ignore-field` | stringArray | `` | Payload field whose value is free, at any depth. Its presence is still compared. May be repeated. |
+
+**Output**
+
+One line per difference, or `reports match`:
+
+```
+boot_notification_accepted/CP01: frame 2: CALLRESULT BootNotification: payload.status is "Accepted" in base, "Pending" in other
+```
+
+**Exit codes:** `0` when the reports match; `1` when they differ; `64`
+when a report cannot be read or is not an `octane.json` report.
+
+---
+
 ## octane keywords list
 
 Print all keywords registered in the global keyword registry.
