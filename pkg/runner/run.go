@@ -41,6 +41,14 @@ const placeholderSHA = "00000000"
 // errStationNotRegistered is returned when a station handle is not registered.
 var errStationNotRegistered = errors.New("runner: station not registered")
 
+// stationReleaseDelay is how long the runner waits after it closes a
+// story's stations, before the next story starts. A CSMS can free a
+// station identity a little after the WebSocket close handshake ends:
+// CitrineOS v2.1.0 does it about 40 ms later and refuses a new
+// connection for that identity until then (HTTP 401). One second covers
+// that with a wide margin and stays short next to a story's run time.
+const stationReleaseDelay = time.Second
+
 // defaultMaxParallel is the fallback parallelism when Config.MaxParallel
 // is zero or negative (sequential execution mode).
 const defaultMaxParallel = 1
@@ -161,6 +169,27 @@ func (rs *runnerState) RegisterStation(handle string, station api.Station) {
 	defer rs.mu.Unlock()
 
 	rs.stations[handle] = station
+}
+
+// closeStations closes every registered station and forgets it. The
+// runner calls it when a story ends, after Teardown. A CSMS may refuse
+// a new connection for a station identity that still has one open, so
+// a connection left open would fail the next story that uses the same
+// station. Close errors are ignored: the story result is already set.
+// It returns the number of stations it closed.
+func (rs *runnerState) closeStations() int {
+	rs.mu.Lock()
+	defer rs.mu.Unlock()
+
+	closed := len(rs.stations)
+
+	for handle, station := range rs.stations {
+		_ = station.Close()
+
+		delete(rs.stations, handle)
+	}
+
+	return closed
 }
 
 // Now implements api.State. It delegates to the injected clock so
@@ -825,6 +854,14 @@ func executeStory(
 		cfg.Parameters,
 		&findings,
 	)
+
+	// Close every connection the story left open, so the next story
+	// can connect with the same station identity. The CSMS may free the
+	// identity a little after the close handshake, so wait before the
+	// next story connects.
+	if state.closeStations() > emptyLen {
+		_ = clk.Sleep(ctx, stationReleaseDelay)
+	}
 
 	// Merge any Logf lines from the runnerState as info findings.
 	for _, line := range state.logLines {

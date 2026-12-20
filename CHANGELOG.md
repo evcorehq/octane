@@ -54,6 +54,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   name OCPP 1.6 section 6.4 uses. It read `heartbeatInterval`, the
   OCPP 2.x name, so it failed against every OCPP 1.6 CSMS. It also
   rejects an interval that is not an integer.
+- Runner: close every station connection a story left open when the
+  story ends, after Teardown. Before, the connection stayed open, and
+  CitrineOS refused the next story's connection for the same station
+  with HTTP 401. After it closes a connection, the runner waits one
+  second before the next story: CitrineOS v2.1.0 frees the station
+  identity about 40 ms after the close handshake.
 
 ## [0.1.1] - 2026-10-23
 
