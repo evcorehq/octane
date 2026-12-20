@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package report_test contains black-box tests for the report emitter layer.
 //
 // Task: T-007-40.

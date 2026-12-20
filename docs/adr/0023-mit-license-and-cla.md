@@ -32,6 +32,9 @@ consent is needed.
   repositories. Opening a pull request accepts it (`CONTRIBUTING.md`).
 - The SPDX identifier is `MIT`. Release metadata (goreleaser, nfpm, the
   container image label, the GitHub Action) and the website use it.
+- Source files (Go, shell, TypeScript, CSS, Dockerfiles) start with the
+  header `SPDX-License-Identifier: MIT`, in the comment style of the file,
+  as in virtual-evse. A shell script keeps its shebang on the first line.
 
 ## Consequences
 

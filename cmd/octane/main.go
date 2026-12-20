@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Command octane is the OCTANE conformance test runner CLI.
 //
 // It provides commands for running .story test suites against a CSMS

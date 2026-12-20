@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package pattern implements the {name:type} placeholder parser
 // for OCTANE keyword patterns.
 //

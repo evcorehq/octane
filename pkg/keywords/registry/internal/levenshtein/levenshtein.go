@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package levenshtein provides edit-distance helpers used by the
 // keyword registry to produce "did you mean?" suggestions when a
 // step text does not match any registered pattern.

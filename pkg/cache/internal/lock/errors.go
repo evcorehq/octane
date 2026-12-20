@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package lock provides a platform-specific flock-based exclusive
 // lock for individual cache key paths.
 //

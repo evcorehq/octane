@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package model defines the in-memory representation of an OCTANE run
 // result. Both the JSON and Robot XML emitters operate on [Report] and
 // its nested types. The struct is populated by [FromRunner] from a

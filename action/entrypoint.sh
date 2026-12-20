@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+#
 # entrypoint.sh — Docker ENTRYPOINT for the octane-action.
 #
 # Translates GitHub Actions INPUT_* environment variables into

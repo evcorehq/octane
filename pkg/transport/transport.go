@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package transport provides the WebSocket client used by OCTANE to simulate
 // OCPP charging stations. It wraps nhooyr.io/websocket (ADR 0003) and exposes
 // a single [Station] interface that keyword authors (spec 003) call without

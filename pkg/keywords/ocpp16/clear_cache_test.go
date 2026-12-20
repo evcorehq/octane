@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package ocpp16_test
 
 import (

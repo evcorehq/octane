@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package wire provides OCPP-J frame parsing and serialization for CALL
 // (type 2), CALLRESULT (type 3), and CALLERROR (type 4) frames per
 // OCPP-J -3.4.

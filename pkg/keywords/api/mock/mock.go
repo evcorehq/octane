@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package mock provides in-memory test doubles for the [api.State] and
 // [api.Station] interfaces defined in pkg/keywords/api.
 //

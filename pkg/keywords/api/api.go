@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package api defines the public types and interfaces that every
 // OCTANE keyword library consumes. It is the contract surface
 // between story authors, keyword authors, and the runtime.

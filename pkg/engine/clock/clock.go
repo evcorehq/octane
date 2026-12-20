@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package clock defines the Clock interface and its implementations.
 //
 // Code that depends on the passage of time must consume a Clock injected via

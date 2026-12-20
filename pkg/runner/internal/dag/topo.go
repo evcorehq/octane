@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package dag
 
 // Topological ordering via Kahn's algorithm.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package lifecycle provides OCPP 1.6 domain-layer keywords that manage
 // the WebSocket connection lifecycle between a simulated charging station
 // and the CSMS under test.

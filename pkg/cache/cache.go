@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package cache defines the types and interface for OCTANE's
 // content-addressed file tree cache per ADR 0016.
 //

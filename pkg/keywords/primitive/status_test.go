@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package primitive_test exercises the connection-status assertion keywords
 // (spec 004 -10, items 9–10) against mock.MockState and mock.MockStation.
 //

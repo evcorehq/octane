@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package serialize provides a test-only JSON serializer for ast.Story values.
 // It is internal to pkg/story and must not be imported by production code.
 //

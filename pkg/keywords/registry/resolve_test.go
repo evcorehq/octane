@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package registry — white-box resolver unit tests (T-003-33).
 //
 // Covers AC3, AC4, AC6, AC7 and the related resolution paths:

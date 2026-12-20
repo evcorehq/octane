@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package redact provides deny-by-default credential scrubbers for
 // connection profile auth blocks and HTTP headers. Every field in an
 // auth block is considered a credential; every sensitive HTTP header

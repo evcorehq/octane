@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package registry — white-box test for sort determinism (T-003-22, AC1).
 //
 // This file uses package registry (not registry_test) so that

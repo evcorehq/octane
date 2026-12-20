@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+#
 # Release image, built by goreleaser (see .goreleaser.yaml `dockers`).
 #
 # goreleaser places the cross-compiled `octane` binary and the files listed

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package rand_test contains black-box tests for the rand package (T-002-24).
 package rand_test
 

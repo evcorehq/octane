@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package cache_test contains black-box contract tests for pkg/cache.
 //
 // These tests verify the atomic write protocol (spec 005 AC2, AC8, AC10)

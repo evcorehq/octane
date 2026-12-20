@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package control is the client for OCTANE's control contract (ADR 0021).
 //
 // The control contract is a small HTTP and JSON API that a control adapter

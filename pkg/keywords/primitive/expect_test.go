@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package primitive_test exercises the expect primitive keywords
 // (spec 004 -10, items 6–7) against mock.MockState and mock.MockStation.
 //

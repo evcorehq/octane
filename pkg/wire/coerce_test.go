@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package wire_test contains the JSON float64-as-int coercion tests for the
 // wire package (T-002-13).
 //

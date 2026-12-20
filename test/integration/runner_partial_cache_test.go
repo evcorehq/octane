@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package integration_test — runner integration tests for Spec 005 Phase 6.
 //
 // Task: T-005-55

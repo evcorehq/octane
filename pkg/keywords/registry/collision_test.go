@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package registry exercises collision detection in the global keyword
 // registry. Tests run in the same package (white-box) so that
 // resetGlobalRegistry can be called to isolate each scenario.

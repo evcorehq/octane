@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 #
 # test-gitlab-example.sh — Local smoke test for the GitLab CI example.
 # T-006-61

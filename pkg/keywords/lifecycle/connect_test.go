@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package lifecycle_test exercises the lifecycle keyword functions against
 // local httptest WebSocket servers and mock states.
 
