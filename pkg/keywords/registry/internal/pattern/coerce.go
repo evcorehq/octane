@@ -3,6 +3,7 @@ package pattern
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -213,11 +214,11 @@ var durationUnits = map[string]time.Duration{
 const durationWords = 2
 
 // coerceDuration parses raw with time.ParseDuration, or as a number and a
-// unit in words, such as "5 seconds". A negative duration in words is
-// rejected.
+// unit in words, such as "5 seconds". A negative duration is rejected in
+// both forms: a timeout or a pause below zero has no meaning.
 func coerceDuration(name, raw string) (any, error) {
 	durVal, err := time.ParseDuration(raw)
-	if err == nil {
+	if err == nil && durVal >= 0 {
 		return durVal, nil
 	}
 
@@ -241,8 +242,8 @@ func parseWordDuration(raw string) (time.Duration, bool) {
 		return 0, false
 	}
 
-	amount, err := strconv.ParseFloat(words[0], float64BitSize)
-	if err != nil || amount < 0 {
+	amount, ok := parseDurationAmount(words[0])
+	if !ok {
 		return 0, false
 	}
 
@@ -251,7 +252,29 @@ func parseWordDuration(raw string) (time.Duration, bool) {
 		return 0, false
 	}
 
-	return time.Duration(amount * float64(unit)), true
+	nanos := amount * float64(unit)
+	if nanos >= maxDurationNanos {
+		return 0, false
+	}
+
+	return time.Duration(nanos), true
+}
+
+// maxDurationNanos is the first float64 above the largest time.Duration.
+// A product at or above it would overflow the conversion, whose result Go
+// leaves to the platform.
+const maxDurationNanos = float64(math.MaxInt64)
+
+// parseDurationAmount parses the number of a duration in words. It accepts
+// a finite number that is not negative, and rejects Inf and NaN, which
+// strconv.ParseFloat would otherwise accept.
+func parseDurationAmount(word string) (float64, bool) {
+	amount, err := strconv.ParseFloat(word, float64BitSize)
+	if err != nil || amount < 0 || math.IsInf(amount, 0) || math.IsNaN(amount) {
+		return 0, false
+	}
+
+	return amount, true
 }
 
 // unquote removes the double quotes around a quoted step value and

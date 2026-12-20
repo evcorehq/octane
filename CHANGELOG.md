@@ -66,6 +66,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   no keyword). Quoted values now reach keywords without their quotes, may
   hold spaces, and durations accept a number and a unit in words
   (millisecond, second, minute, hour). The Go form (`30s`) still works.
+  A negative, infinite, NaN or overflowing duration is a coercion error
+  in both forms.
 - A step that wraps onto a deeper-indented line is now one step. Before,
   the parser made each wrapped line a step of its own, so the 10 stories
   with wrapped steps failed with "no keyword matches".

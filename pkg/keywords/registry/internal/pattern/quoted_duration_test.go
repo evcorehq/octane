@@ -125,8 +125,9 @@ func Test_pattern_durationInWords(t *testing.T) {
 	}
 }
 
-// Test_pattern_durationInWordsRejected checks durations in words that are
-// not valid: a negative amount, an unknown unit or a missing number.
+// Test_pattern_durationInWordsRejected checks durations that are not
+// valid: a negative amount in either form, an unknown unit, a missing
+// number, Inf, NaN, and an amount too large for a time.Duration.
 func Test_pattern_durationInWordsRejected(t *testing.T) {
 	t.Parallel()
 
@@ -137,6 +138,8 @@ func Test_pattern_durationInWordsRejected(t *testing.T) {
 
 	for _, raw := range []string{
 		`"-5 seconds"`, `"5 fortnights"`, `"many seconds"`, `"5 seconds later"`,
+		`"Inf seconds"`, `"NaN seconds"`, `"+Inf minutes"`, `"1e300 hours"`,
+		`"2562048 hours"`, `"-5s"`,
 	} {
 		_, coerceErr := pattern.Coerce(map[string]string{"timeout": raw}, tokens)
 		if coerceErr == nil {
@@ -158,5 +161,39 @@ func Test_pattern_durationUnitOnlyForDurations(t *testing.T) {
 	captures, ok := pattern.Match(tokens, "wait 5 seconds")
 	if !ok || captures["n"] != "5" {
 		t.Errorf("Match = %v, %v; want n=5", captures, ok)
+	}
+}
+
+// Test_pattern_nonFiniteDurationDoesNotMatch checks that a step with a
+// non-finite amount is not read as a duration in words, so "Inf" stays a
+// word of its own and the step does not match the pattern.
+func Test_pattern_nonFiniteDurationDoesNotMatch(t *testing.T) {
+	t.Parallel()
+
+	tokens, err := pattern.Parse("it happens within {timeout:duration}")
+	if err != nil {
+		t.Fatalf(fmtParseErr, err)
+	}
+
+	for _, step := range []string{"it happens within Inf seconds", "it happens within NaN seconds"} {
+		if _, ok := pattern.Match(tokens, step); ok {
+			t.Errorf("Match(%q): want no match", step)
+		}
+	}
+}
+
+// Test_pattern_largestDurationInWords checks the largest amount that still
+// fits: 2562047 hours is below the time.Duration limit (about 2562047.8
+// hours), and 2562048 hours is above it.
+func Test_pattern_largestDurationInWords(t *testing.T) {
+	t.Parallel()
+
+	got, err := resolveStep(t, "it happens within {timeout:duration}", "it happens within 2562047 hours")
+	if err != nil {
+		t.Fatalf(fmtCoerceUnexpectedErr, err)
+	}
+
+	if want := 2562047 * time.Hour; got["timeout"] != want {
+		t.Errorf("timeout = %v, want %v", got["timeout"], want)
 	}
 }

@@ -1,7 +1,6 @@
 package pattern
 
 import (
-	"strconv"
 	"strings"
 	"unicode"
 )
@@ -166,8 +165,7 @@ func isWordDuration(stepWords []string, pos int) bool {
 		return false
 	}
 
-	_, err := strconv.ParseFloat(stepWords[pos], float64BitSize)
-	if err != nil {
+	if _, ok := parseDurationAmount(stepWords[pos]); !ok {
 		return false
 	}
 
