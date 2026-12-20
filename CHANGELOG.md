@@ -17,6 +17,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `ghcr.io/citrineos/citrineos-server:v2.1.0` image and the
   `CITRINEOS_*` settings that v2.0.0 introduced. MinIO is no longer
   needed: v2.x reads its files from the image.
+- ADR 0021 amends constitution principle XI. OCTANE may call an
+  optional HTTP control contract for operator steps: register a
+  station, set the BootNotification answer, provision an id token, and
+  ask the CSMS to send a command. The verdict stays wire-only, and
+  without a control endpoint OCTANE behaves as before.
 
 ### Fixed
 

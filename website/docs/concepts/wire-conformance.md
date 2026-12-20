@@ -18,7 +18,7 @@ It observes only what the CSMS sends back on that connection.
 It never:
 
 - reads CSMS databases, queues, or internal job state;
-- calls an administrative or vendor API;
+- calls an administrative or vendor API directly;
 - requires a sidecar, an adapter, or any change to the system under test.
 
 This is **zero-cooperation-cost** adoption: any team can point OCTANE at an
@@ -39,6 +39,24 @@ If a behavior cannot be observed on the wire, OCTANE makes no claim about
 it. Scenarios that genuinely require external setup (for example,
 provisioning an `idTag` in the CSMS) declare that precondition explicitly
 and leave it to the operator.
+
+## Operator steps and the control contract
+
+Some behaviors start with an operator action, for example "send
+RemoteStartTransaction to this station". To run those scenarios without a
+person at the CSMS console, OCTANE can call an optional **control
+contract** (ADR 0021): a small HTTP API that registers a station, sets the
+BootNotification answer, provisions an id token, or asks the CSMS to send
+a command.
+
+- A **control adapter**, written by anyone and run outside the CSMS,
+  implements the contract with the CSMS's public APIs. The CSMS under test
+  stays unchanged.
+- The contract only sets up the test. The verdict still comes from the
+  wire alone.
+- The contract is the same for every CSMS, so scenarios stay identical.
+- Without a control endpoint, OCTANE behaves as described above: it logs
+  each operator step for a person.
 
 ## A deviation is a finding, not a tolerance
 
