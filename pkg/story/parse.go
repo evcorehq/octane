@@ -10,9 +10,9 @@
 package story
 
 import (
-	"github.com/evcoredotco/octane/pkg/story/ast"
-	"github.com/evcoredotco/octane/pkg/story/diag"
-	"github.com/evcoredotco/octane/pkg/story/lex"
+	"github.com/evcorehq/octane/pkg/story/ast"
+	"github.com/evcorehq/octane/pkg/story/diag"
+	"github.com/evcorehq/octane/pkg/story/lex"
 )
 
 // noScenarios is the zero-length sentinel used to detect a missing Scenario

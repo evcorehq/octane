@@ -65,7 +65,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Optional. When set, goreleaser updates the Homebrew tap; when unset,
-          # it skips the tap. Create the evcoredotco/homebrew-octane repository
+          # it skips the tap. Create the evcorehq/homebrew-octane repository
           # and a fine-grained PAT with Contents: write on it, then add the PAT
           # as the HOMEBREW_TAP_GITHUB_TOKEN secret.
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}

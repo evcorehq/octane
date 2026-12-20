@@ -295,7 +295,7 @@ jobs:
             octane-${{ runner.os }}-
 
       - name: Run OCTANE
-        uses: evcoredotco/octane/action@v0
+        uses: evcorehq/octane/action@v0
         with:
           csms-endpoint: ws://172.17.0.1:9210
           stories: scenarios/v16/
@@ -333,7 +333,7 @@ variables:
 
 conformance:
   stage: conformance
-  image: ghcr.io/evcoredotco/octane:latest
+  image: ghcr.io/evcorehq/octane:latest
   cache:
     key:
       files:

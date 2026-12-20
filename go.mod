@@ -1,4 +1,4 @@
-module github.com/evcoredotco/octane
+module github.com/evcorehq/octane
 
 go 1.26
 

@@ -13,7 +13,7 @@ DOCS_PORT     ?= 3000
 
 PKG    := ./...
 BIN    := ./bin/octane
-MODULE := github.com/evcoredotco/octane
+MODULE := github.com/evcorehq/octane
 
 .DEFAULT_GOAL := help
 
@@ -88,17 +88,17 @@ install-tools: ## Install development tooling.
 
 .PHONY: dev-setup
 dev-setup: install-tools ## One-time dev environment setup (runs install-tools + configures GOPRIVATE).
-	$(GO) env -w GOPRIVATE=github.com/evcoreco/*
-	@echo "GOPRIVATE set to github.com/evcoreco/* (required for ocpp16types — ADR 0020)"
+	$(GO) env -w GOPRIVATE=github.com/evcorehq/*
+	@echo "GOPRIVATE set to github.com/evcorehq/* (required for ocpp16types — ADR 0020)"
 	@echo "Run 'go env GOPRIVATE' to verify."
 
-# Run this once github.com/evcoreco/ocpp16types publishes its first tagged release.
+# Run this once github.com/evcorehq/ocpp16types publishes its first tagged release.
 # Replace vX.Y.Z with the actual release tag.
 .PHONY: pin-ocpp16types
-pin-ocpp16types: ## Pin github.com/evcoreco/ocpp16types to its latest release (ADR 0020).
+pin-ocpp16types: ## Pin github.com/evcorehq/ocpp16types to its latest release (ADR 0020).
 	@echo "Checking GOPRIVATE..."
-	@go env GOPRIVATE | grep -q "evcoreco" || (echo "ERROR: run 'make dev-setup' first to configure GOPRIVATE" && exit 1)
-	$(GO) get github.com/evcoreco/ocpp16types@latest
+	@go env GOPRIVATE | grep -q "evcorehq" || (echo "ERROR: run 'make dev-setup' first to configure GOPRIVATE" && exit 1)
+	$(GO) get github.com/evcorehq/ocpp16types@latest
 	$(GO) mod tidy
 	@echo "ocpp16types pinned. Commit go.mod and go.sum."
 

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/report"
-	"github.com/evcoredotco/octane/pkg/report/robotxml"
-	"github.com/evcoredotco/octane/pkg/runner"
+	"github.com/evcorehq/octane/pkg/report"
+	"github.com/evcorehq/octane/pkg/report/robotxml"
+	"github.com/evcorehq/octane/pkg/runner"
 )
 
 const (

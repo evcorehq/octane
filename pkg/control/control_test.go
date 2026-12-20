@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/control"
 )
 
 // request is one request seen by the fake adapter.

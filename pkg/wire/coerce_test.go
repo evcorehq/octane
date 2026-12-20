@@ -12,7 +12,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/wire"
+	"github.com/evcorehq/octane/pkg/wire"
 )
 
 const (

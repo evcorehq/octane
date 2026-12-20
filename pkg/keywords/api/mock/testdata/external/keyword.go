@@ -24,17 +24,17 @@ import (
 	"os"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
 // bootNotificationFrame is a minimal OCPP 1.6 BootNotification CALL frame
 // expressed as a decoded Go []any value per ADR 0006.
 //
-// NOTE (ADR 0020): When github.com/evcoreco/ocpp16types is available, the
+// NOTE (ADR 0020): When github.com/evcorehq/ocpp16types is available, the
 // payload map[string]any below should be replaced with the typed struct:
 //
-//	import ocpp16 "github.com/evcoreco/ocpp16types"
+//	import ocpp16 "github.com/evcorehq/ocpp16types"
 //	payload := ocpp16.BootNotificationRequest{
 //	    ChargePointModel:  "ACME-500",
 //	    ChargePointVendor: "ACME Corp",

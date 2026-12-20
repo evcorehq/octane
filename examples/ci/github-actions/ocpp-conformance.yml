@@ -78,7 +78,7 @@ jobs:
       # use either this or `octane run` directly via the CLI step
       # below.
       - name: Run OCTANE
-        uses: evcoredotco/octane/action@v0
+        uses: evcorehq/octane/action@v0
         with:
           csms-endpoint: ${{ env.CSMS_ENDPOINT }}
           stories: scenarios/v${{ matrix.ocpp-version }}/

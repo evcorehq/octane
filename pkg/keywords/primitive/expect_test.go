@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/api/mock"
-	"github.com/evcoredotco/octane/pkg/keywords/primitive" // exposes TimeoutError
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/primitive" // exposes TimeoutError
 )
 
 // ── Named constants ──────────────────────────────────────────────────────────

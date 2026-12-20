@@ -11,8 +11,8 @@ import (
 	"context"
 	"testing"
 
-	_ "github.com/evcoredotco/octane/pkg/keywords/primitive"
-	"github.com/evcoredotco/octane/pkg/runner"
+	_ "github.com/evcorehq/octane/pkg/keywords/primitive"
+	"github.com/evcorehq/octane/pkg/runner"
 )
 
 // storyPerRunPrereq is a per-run-scoped prereq used by three stories.

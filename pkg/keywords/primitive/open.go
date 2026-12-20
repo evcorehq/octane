@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/transport"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/transport"
 )
 
 // openWebSocket implements the primitive keyword:

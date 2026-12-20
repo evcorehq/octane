@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/report/compare"
+	"github.com/evcorehq/octane/pkg/report/compare"
 )
 
 // readFixture reads a report from testdata.

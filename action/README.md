@@ -5,7 +5,7 @@ harness. Runs the same engine as the `octane` CLI; outputs are byte-identical
 for identical inputs (constitutional principle IV).
 
 The action lives in the `action/` directory of the OCTANE repository and runs
-the `ghcr.io/evcoredotco/octane` container image.
+the `ghcr.io/evcorehq/octane` container image.
 
 ## Usage
 
@@ -15,7 +15,7 @@ The stories and `octane.yml` come from your repository's workspace.
 - uses: actions/checkout@v4
 
 - name: OCPP conformance
-  uses: evcoredotco/octane/action@v0
+  uses: evcorehq/octane/action@v0
   with:
     csms-endpoint: wss://csms.example.org/ocpp
     stories: scenarios/v16/
@@ -61,8 +61,8 @@ Story parameters come from the `parameters` map in `octane.yml`.
 
 The action follows the GitHub convention of a movable major-version tag:
 
-- `evcoredotco/octane/action@v0` — latest in the v0.x line (recommended)
-- `evcoredotco/octane/action@v0.1.1` — pins the action definition
+- `evcorehq/octane/action@v0` — latest in the v0.x line (recommended)
+- `evcorehq/octane/action@v0.1.1` — pins the action definition
 
 Both forms run the `v0` tag of the container image, which follows the
 latest stable v0.x release. For a fully pinned run, use the CLI image

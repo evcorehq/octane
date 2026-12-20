@@ -5,7 +5,7 @@ sidebar_position: 3
 # Installation
 
 OCTANE is **pre-alpha**. Releases are published on
-[GitHub Releases](https://github.com/evcoredotco/octane/releases) from
+[GitHub Releases](https://github.com/evcorehq/octane/releases) from
 `v0.1.1` onwards, as binaries, `.deb` and `.rpm` packages, and a container
 image. You can also install with `go install` or build from source.
 
@@ -13,11 +13,11 @@ image. You can also install with `go install` or build from source.
 
 ```bash
 # Go toolchain (Go 1.26 or newer)
-go install github.com/evcoredotco/octane/cmd/octane@latest
+go install github.com/evcorehq/octane/cmd/octane@latest
 
 # Container image (linux/amd64 and linux/arm64)
-docker pull ghcr.io/evcoredotco/octane:v0
-docker run --rm ghcr.io/evcoredotco/octane:v0 octane --version
+docker pull ghcr.io/evcorehq/octane:v0
+docker run --rm ghcr.io/evcorehq/octane:v0 octane --version
 ```
 
 For Debian/Ubuntu and Fedora/RHEL, download the `.deb` or `.rpm` file from
@@ -31,7 +31,7 @@ Verify a download against the signed checksums:
 ```bash
 cosign verify-blob \
   --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/evcoredotco/octane/' \
+  --certificate-identity-regexp '^https://github.com/evcorehq/octane/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   checksums.txt
 sha256sum --ignore-missing -c checksums.txt
@@ -46,7 +46,7 @@ sha256sum --ignore-missing -c checksums.txt
 ## Build from source
 
 ```bash
-git clone https://github.com/evcoredotco/octane
+git clone https://github.com/evcorehq/octane
 cd octane
 go build ./cmd/octane          # produces ./octane in the repo root
 ```
@@ -112,7 +112,7 @@ man 7 octane          # concepts overview
 ## Not yet available
 
 - **Homebrew:** the release can update a tap at
-  `evcoredotco/homebrew-octane`, but the tap does not exist yet.
+  `evcorehq/homebrew-octane`, but the tap does not exist yet.
 - **APT and DNF repositories:** packages are attached to each release; there
   is no package repository to add.
 - **Scoop:** not configured.

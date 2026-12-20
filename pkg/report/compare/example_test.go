@@ -3,7 +3,7 @@ package compare_test
 import (
 	"fmt"
 
-	"github.com/evcoredotco/octane/pkg/report/compare"
+	"github.com/evcorehq/octane/pkg/report/compare"
 )
 
 // ExampleCompare compares a CitrineOS run with another CSMS's run of the

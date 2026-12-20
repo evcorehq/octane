@@ -1,8 +1,8 @@
 package story
 
 import (
-	"github.com/evcoredotco/octane/pkg/story/ast"
-	"github.com/evcoredotco/octane/pkg/story/diag"
+	"github.com/evcorehq/octane/pkg/story/ast"
+	"github.com/evcorehq/octane/pkg/story/diag"
 )
 
 // validateParameters implements T-001-25.

@@ -36,7 +36,7 @@ FROM alpine:3.23
 
 RUN apk add --no-cache bash ca-certificates
 
-LABEL org.opencontainers.image.source="https://github.com/evcoredotco/octane"
+LABEL org.opencontainers.image.source="https://github.com/evcorehq/octane"
 LABEL org.opencontainers.image.title="octane-action"
 LABEL org.opencontainers.image.description="OCPP Conformance Testing & Network Evaluation"
 LABEL org.opencontainers.image.licenses="MIT"

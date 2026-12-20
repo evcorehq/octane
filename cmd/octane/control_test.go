@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/control"
 )
 
 func TestNewControlClient(t *testing.T) {

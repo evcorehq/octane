@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // errNoPendingConnect is returned when the handshake step runs without a

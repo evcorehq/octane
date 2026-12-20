@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/registry"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // controlOCPPVersion is the OCPP version that OCPP 1.6 keywords register

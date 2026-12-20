@@ -1,8 +1,8 @@
 package primitive
 
 import (
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/registry"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // Register adds every primitive keyword to the global registry.

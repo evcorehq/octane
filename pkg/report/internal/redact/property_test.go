@@ -7,7 +7,7 @@ import (
 	mrand "math/rand/v2"
 	"testing"
 
-	"github.com/evcoredotco/octane/pkg/report/internal/redact"
+	"github.com/evcorehq/octane/pkg/report/internal/redact"
 )
 
 // propertyIterations is the number of random inputs tested.

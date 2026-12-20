@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/registry"
-	"github.com/evcoredotco/octane/pkg/story"
-	"github.com/evcoredotco/octane/pkg/story/ast"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/registry"
+	"github.com/evcorehq/octane/pkg/story"
+	"github.com/evcorehq/octane/pkg/story/ast"
 )
 
 // scenariosV16Glob finds every OCPP 1.6 story shipped with OCTANE.

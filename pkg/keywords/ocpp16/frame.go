@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/wire"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/wire"
 )
 
 // sendCall constructs an OCPP-J CALL frame from the given unique ID,

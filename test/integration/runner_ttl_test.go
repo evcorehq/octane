@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/cache"
-	_ "github.com/evcoredotco/octane/pkg/keywords/primitive"
-	"github.com/evcoredotco/octane/pkg/runner"
+	"github.com/evcorehq/octane/pkg/cache"
+	_ "github.com/evcorehq/octane/pkg/keywords/primitive"
+	"github.com/evcorehq/octane/pkg/runner"
 )
 
 const (

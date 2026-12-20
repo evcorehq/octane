@@ -15,12 +15,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 	// Blank import registers all primitive keywords at init() time.
-	_ "github.com/evcoredotco/octane/pkg/keywords/primitive"
-	"github.com/evcoredotco/octane/pkg/keywords/registry"
-	"github.com/evcoredotco/octane/pkg/wire"
+	_ "github.com/evcorehq/octane/pkg/keywords/primitive"
+	"github.com/evcorehq/octane/pkg/keywords/registry"
+	"github.com/evcorehq/octane/pkg/wire"
 )
 
 // ── Named constants ───────────────────────────────────────────────────────────

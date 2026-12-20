@@ -25,16 +25,16 @@
 - Mark a test case stable before it has passed against the pinned CitrineOS.
 - Push directly to `master`. Work on a branch and open a pull request.
 - Declare any OCPP 1.6 data type (struct, enum, sub-object) locally in OCTANE.
-  All OCPP 1.6 types **must** come from `github.com/evcoreco/ocpp16types`
+  All OCPP 1.6 types **must** come from `github.com/evcorehq/ocpp16types`
   (ADR 0020). If the required type is missing from that module, stop and
   instruct the user to contribute it upstream first.
 - Construct any OCPP 1.6 request or response message outside of the
-  constructors exported by `github.com/evcoreco/ocpp16messages` (ADR 0020).
+  constructors exported by `github.com/evcorehq/ocpp16messages` (ADR 0020).
   Raw struct literals for OCPP 1.6 messages are forbidden. If the required
   message sub-package is missing, stop and instruct the user to contribute
   it upstream first.
 - Parse, construct, or marshal any OCPP-J JSON message (Call, CallResult,
-  CallError) outside of `github.com/evcoreco/ocpp16j` (ADR 0020).
+  CallError) outside of `github.com/evcorehq/ocpp16j` (ADR 0020).
   Specifically forbidden: calling `json.Unmarshal` directly against OCPP-J
   arrays, hand-assembling `[2,"id","Action",{...}]` literals, and building
   `UniqueId` values via raw string casts. All JSON framing **must** go through
@@ -58,9 +58,9 @@ JSON bytes  →  ocpp16j (Parse/Marshal/Validate)  →  ocpp16messages (Req/Conf
 
 | Layer | Module | Scope |
 |-------|--------|-------|
-| JSON framing | `github.com/evcoreco/ocpp16j` | Call / CallResult / CallError envelopes, UniqueId, ErrorCode, Registry |
-| Message construction | `github.com/evcoreco/ocpp16messages` | `Req()` / `Conf()` constructor pairs per OCPP action |
-| Data types | `github.com/evcoreco/ocpp16types` | CiString, DateTime, enums, sub-objects |
+| JSON framing | `github.com/evcorehq/ocpp16j` | Call / CallResult / CallError envelopes, UniqueId, ErrorCode, Registry |
+| Message construction | `github.com/evcorehq/ocpp16messages` | `Req()` / `Conf()` constructor pairs per OCPP action |
+| Data types | `github.com/evcorehq/ocpp16types` | CiString, DateTime, enums, sub-objects |
 
 All three are first-party EVCore infrastructure and must be pinned as direct
 `go.mod` dependencies (never `// indirect`).

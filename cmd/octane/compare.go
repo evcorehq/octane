@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/evcoredotco/octane/cmd/octane/internal/exitcode"
-	"github.com/evcoredotco/octane/pkg/report/compare"
+	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/pkg/report/compare"
 )
 
 // reportFileName is the JSON report file inside a report directory.

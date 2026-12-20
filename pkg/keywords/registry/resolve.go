@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/evcoredotco/octane/pkg/keywords/api"
-	"github.com/evcoredotco/octane/pkg/keywords/registry/internal/levenshtein"
-	"github.com/evcoredotco/octane/pkg/keywords/registry/internal/pattern"
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/registry/internal/levenshtein"
+	"github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 )
 
 const (

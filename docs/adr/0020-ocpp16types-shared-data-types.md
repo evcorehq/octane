@@ -4,6 +4,7 @@
 - **Date:** 2026-04-27
 - **Amended:** 2026-04-29 — expanded to mandate `ocpp16messages` for all OCPP 1.6 message construction
 - **Amended:** 2026-04-29 — expanded to mandate `ocpp16j` for all OCPP-J JSON framing, validation, and marshaling; completing the three-layer EVCore standard
+- **Amended:** 2026-12-20 — the three modules moved to the `evcorehq` organization; every import path now reads `github.com/evcorehq/...`
 - **Deciders:** Project maintainer, Architect, Backend, Keyword Author
 - **Constitution principles touched:** I (Conformance Above Convenience),
   V (Go-First, Stdlib-Heavy), VI (Test Cases Are Code, Not Configuration),
@@ -25,9 +26,9 @@ The EVCore organisation maintains three dedicated, versioned Go modules that
 together form the **complete OCPP 1.6 infrastructure layer**:
 
 ```text
-github.com/evcoreco/ocpp16types     — primitive types, enumerations, sub-objects
-github.com/evcoreco/ocpp16messages  — complete request / response message constructors
-github.com/evcoreco/ocpp16j         — OCPP-J JSON framing, parsing, validation, marshaling
+github.com/evcorehq/ocpp16types     — primitive types, enumerations, sub-objects
+github.com/evcorehq/ocpp16messages  — complete request / response message constructors
+github.com/evcorehq/ocpp16j         — OCPP-J JSON framing, parsing, validation, marshaling
 ```
 
 These three modules are the **single source of truth** for all OCPP 1.6 data
@@ -82,25 +83,25 @@ dependencies.
 ### Rule 1 — All OCPP 1.6 data types MUST come from `ocpp16types`
 
 **All OCPP 1.6 data types used anywhere in OCTANE MUST come from
-`github.com/evcoreco/ocpp16types`.**
+`github.com/evcorehq/ocpp16types`.**
 
 This rule is absolute. There are no exceptions.
 
 Concretely:
 
 - Any Go struct that represents an OCPP 1.6 field type, enumeration, or
-  composite sub-object **must** be imported from `github.com/evcoreco/ocpp16types`,
+  composite sub-object **must** be imported from `github.com/evcorehq/ocpp16types`,
   not declared locally.
 - Local re-declarations, type aliases, and shadow copies of OCPP 1.6
   types are **forbidden**, even for test-only packages.
-- When `github.com/evcoreco/ocpp16types` does not yet expose a type that
+- When `github.com/evcorehq/ocpp16types` does not yet expose a type that
   OCTANE needs, the correct action is to **contribute that type upstream**
   to the shared module, not to declare it locally as a stopgap.
 
 ### Rule 2 — All OCPP 1.6 message construction MUST use `ocpp16messages`
 
 **All construction and use of OCPP 1.6 request and response messages anywhere
-in OCTANE MUST go through `github.com/evcoreco/ocpp16messages`.**
+in OCTANE MUST go through `github.com/evcorehq/ocpp16messages`.**
 
 This rule is absolute. There are no exceptions.
 
@@ -120,7 +121,7 @@ Concretely:
 ### Rule 3 — All OCPP-J JSON framing MUST use `ocpp16j`
 
 **All parsing, construction, validation, and marshaling of OCPP-J JSON
-messages anywhere in OCTANE MUST go through `github.com/evcoreco/ocpp16j`.**
+messages anywhere in OCTANE MUST go through `github.com/evcorehq/ocpp16j`.**
 
 This rule is absolute. There are no exceptions.
 
@@ -201,15 +202,15 @@ Any value or operation defined in OCPP-J 1.6 section 4 (the JSON RPC layer):
 
 ```go
 // For field types, enumerations, and sub-objects only:
-import ocpp16 "github.com/evcoreco/ocpp16types"
+import ocpp16 "github.com/evcorehq/ocpp16types"
 
 // For message construction (Req / Conf):
-import "github.com/evcoreco/ocpp16messages/authorize"
-import "github.com/evcoreco/ocpp16messages/bootnotification"
+import "github.com/evcorehq/ocpp16messages/authorize"
+import "github.com/evcorehq/ocpp16messages/bootnotification"
 // ... one import per message sub-package as needed
 
 // For JSON framing, parsing, and marshaling:
-import ocpp16json "github.com/evcoreco/ocpp16j"
+import ocpp16json "github.com/evcorehq/ocpp16j"
 
 // ocpp16messages re-exports ocpp16types; when a file uses both
 // message constructors and field types, the types can be reached via
@@ -343,9 +344,9 @@ upstream module:
 
 ## References
 
-- `github.com/evcoreco/ocpp16types` — primitive types, enumerations, sub-objects
-- `github.com/evcoreco/ocpp16messages` — request / response message constructors
-- `github.com/evcoreco/ocpp16j` — OCPP-J JSON framing, parsing, validation, marshaling
+- `github.com/evcorehq/ocpp16types` — primitive types, enumerations, sub-objects
+- `github.com/evcorehq/ocpp16messages` — request / response message constructors
+- `github.com/evcorehq/ocpp16j` — OCPP-J JSON framing, parsing, validation, marshaling
 - OCPP-J 1.6 specification, section 4 (JSON RPC message structures)
 - Constitution principle I (Conformance Above Convenience)
 - Constitution principle V (Go-First, Stdlib-Heavy)
