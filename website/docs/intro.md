@@ -13,6 +13,9 @@ WebSocket protocol, drives your CSMS through real message exchanges, and
 asserts that it responds exactly as the specification requires. It tests
 your system **from the charging-station side, at the wire** — the CSMS
 under test needs no modification, no admin API, and no sidecar service.
+For operator steps, such as asking the CSMS to send a command, OCTANE can
+call an optional [control contract](./concepts/wire-conformance.md#operator-steps-and-the-control-contract)
+(ADR 0021) that a third-party adapter implements outside the CSMS.
 
 ```bash
 octane run scenarios/v16 --csms-endpoint ws://localhost:9210

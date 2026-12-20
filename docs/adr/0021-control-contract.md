@@ -64,8 +64,10 @@ story still fails if no conforming CALL arrives on the wire in time.
 
 A control call that fails (the endpoint is unreachable, or answers
 with an error) is a setup error. The story ends as `failed`, and the
-failure message names the control operation and the HTTP status, so
-a reader can tell it apart from a conformance failure.
+failure message names the control operation, the HTTP status and the
+adapter's error code, so a reader can tell "the adapter cannot do
+this" (`not_supported`) and "the endpoint is down" apart from a
+conformance failure.
 
 ### 3. One contract for every CSMS
 
@@ -95,16 +97,24 @@ spec does not allow.
 
 | Operation | Method and path | Body | Success |
 |-----------|-----------------|------|---------|
-| Register a station | `PUT /v1/stations/{stationId}` | `{"ocppVersion": "1.6"}` | `204` |
+| Register a station | `PUT /v1/stations/{stationId}` | `{"ocppVersion": "1.6", "basicAuthPassword": "..."}` | `204` |
 | Set the BootNotification answer | `PUT /v1/stations/{stationId}/boot-notification` | `{"status": "Accepted" \| "Pending" \| "Rejected", "interval": 300}` | `204` |
-| Provision an id token | `PUT /v1/id-tokens/{idTag}` | `{"status": "Accepted" \| "Blocked" \| "Expired" \| "Invalid" \| "ConcurrentTx", "expiryDate": "...", "parentIdTag": "..."}` | `204` |
+| Provision an id token | `PUT /v1/id-tokens/{idTag}` | `{"status": "Accepted" \| "Blocked" \| "Expired" \| "Invalid", "expiryDate": "...", "parentIdTag": "..."}` | `204` |
 | Ask the CSMS to send a command | `POST /v1/stations/{stationId}/commands/{action}` | the request payload of `{action}`, as a JSON object | `202` |
 
 Rules for every operation:
 
 - `{stationId}` is the station identity that OCTANE uses in the
   WebSocket URL (OCPP-J 1.6 section 3.1.1). `{idTag}` is the
-  `IdToken` value (OCPP 1.6 section 7.28).
+  `IdToken` value (OCPP 1.6 section 7.28). Both are path segments,
+  escaped as RFC 3986 section 3.3 requires; an adapter decodes them
+  before use, because an `IdToken` may hold `/`, `?` or `%`.
+- `basicAuthPassword` is optional. When present, the adapter sets the
+  station's password for HTTP Basic authentication (OCPP 1.6 Security
+  Whitepaper, `AuthorizationKey`).
+- The token status is a stored state of the token. `ConcurrentTx`
+  (OCPP 1.6 section 7.2) is left out: it comes from a running
+  transaction, not from token data.
 - `expiryDate` and `parentIdTag` are optional and follow
   `IdTagInfo` (OCPP 1.6 section 7.27). `interval` is in seconds, as
   in `BootNotification.conf` (OCPP 1.6 section 6.4).

@@ -13,7 +13,7 @@
 > **Audience:** engineers, certification reviewers, and contributors.
 >
 > **Scope:** OCTANE v0 (pre-alpha). Decisions tracked through ADR 0021.
-> **Last reviewed:** 2026-10-21
+> **Last reviewed:** 2026-12-20
 
 ---
 
