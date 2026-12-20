@@ -142,9 +142,10 @@ Rules for every operation:
   sends it as `Authorization: Bearer <token>`. The token never appears
   in a report, log or cache key (principle X).
 - TLS verification stays on for `https` endpoints (principle X).
-- Each control call has a timeout of 10 seconds. The operation, the
-  request body and the HTTP status appear in the story log; the token
-  does not.
+- Each control call has a timeout of 10 seconds. The story log names
+  the operator step and the values sent (station, id token, status,
+  action and payload). A failed call adds the HTTP status and the
+  adapter's error code. The token never appears in the log.
 
 ### 7. Principle XI, amended
 
