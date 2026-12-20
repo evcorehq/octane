@@ -57,18 +57,10 @@
       "steps": [
         {
           "kind": 2,
-          "text": "the CSMS sends RemoteStopTransaction with transactionId {transactionId}",
+          "text": "the CSMS sends RemoteStopTransaction with transactionId {transactionId} to station \"CP01\" within 30 seconds",
           "position": {
             "line": 30,
             "column": 5
-          }
-        },
-        {
-          "kind": 6,
-          "text": "to station \"CP01\" within 30 seconds",
-          "position": {
-            "line": 31,
-            "column": 11
           }
         },
         {

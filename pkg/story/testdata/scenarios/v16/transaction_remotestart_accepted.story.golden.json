@@ -55,18 +55,10 @@
       "steps": [
         {
           "kind": 2,
-          "text": "the CSMS sends RemoteStartTransaction with connectorId {connectorId}",
+          "text": "the CSMS sends RemoteStartTransaction with connectorId {connectorId} and idTag \"{idTag}\" to station \"CP01\" within 30 seconds",
           "position": {
             "line": 30,
             "column": 5
-          }
-        },
-        {
-          "kind": 6,
-          "text": "and idTag \"{idTag}\" to station \"CP01\" within 30 seconds",
-          "position": {
-            "line": 31,
-            "column": 11
           }
         },
         {

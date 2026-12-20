@@ -180,7 +180,7 @@ expect any frame on station {station:string} within {timeout:duration}
 | Argument  | Type       | Description                                          |
 |-----------|------------|------------------------------------------------------|
 | `station` | `string`   | Handle name of the station to read from              |
-| `timeout` | `duration` | Maximum wait duration, e.g. `5s`, `500ms`            |
+| `timeout` | `duration` | Maximum wait duration, e.g. `5 seconds`, `5s`, `500ms` |
 
 Blocks until one OCPP-J frame arrives on the station's WebSocket connection or
 the deadline elapses. The deadline is `state.Now().Add(timeout)`.
@@ -232,7 +232,7 @@ wait {duration:duration}
 
 | Argument   | Type       | Description                              |
 |------------|------------|------------------------------------------|
-| `duration` | `duration` | How long to pause, e.g. `1s`, `200ms`   |
+| `duration` | `duration` | How long to pause, e.g. `1 second`, `1s` |
 
 Calls `state.Sleep(ctx, duration)`. In deterministic-clock mode the injected
 clock advances without any real wall-clock delay (constitution principle IV,

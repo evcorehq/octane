@@ -56,18 +56,10 @@
       "steps": [
         {
           "kind": 2,
-          "text": "the CSMS sends CancelReservation with reservationId {reservationId}",
+          "text": "the CSMS sends CancelReservation with reservationId {reservationId} to station \"CP01\" within 30 seconds",
           "position": {
             "line": 31,
             "column": 5
-          }
-        },
-        {
-          "kind": 6,
-          "text": "to station \"CP01\" within 30 seconds",
-          "position": {
-            "line": 32,
-            "column": 11
           }
         },
         {

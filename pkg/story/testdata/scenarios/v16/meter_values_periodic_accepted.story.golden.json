@@ -56,18 +56,10 @@
       "steps": [
         {
           "kind": 2,
-          "text": "station \"CP01\" sends MeterValues for connector {connectorId}",
+          "text": "station \"CP01\" sends MeterValues for connector {connectorId} with sampled value \"{meterValue}\"",
           "position": {
             "line": 31,
             "column": 5
-          }
-        },
-        {
-          "kind": 6,
-          "text": "with sampled value \"{meterValue}\"",
-          "position": {
-            "line": 32,
-            "column": 11
           }
         },
         {

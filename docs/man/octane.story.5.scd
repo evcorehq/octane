@@ -75,13 +75,21 @@ library (profile, then domain, then primitive). A step that does not
 match any keyword causes the runner to exit with code 4 and print the
 file, line, and the layers searched.
 
+A quoted value is one word, even when it holds spaces, and the keyword
+gets it without the quotes. Quotes are optional around a value with no
+spaces.
+
+A step may wrap onto the next lines: a line with no step keyword that is
+indented deeper than the keyword above it continues that step.
+
 Patterns use *{name:type}* placeholders. Supported types:
 
 . *string*    - double-quoted text
 . *int*       - integer
 . *float*     - floating-point number
 . *bool*      - *true* or *false*
-. *duration*  - *30 seconds*, *5 minutes*
+. *duration*  - *30 seconds*, *5 minutes*, *500 milliseconds*, *1 hour*,
+  or a Go duration such as *30s*
 . *station*   - alias of string, must be a registered station handle
 . *any*       - any of the above; the keyword coerces
 

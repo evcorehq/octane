@@ -2,6 +2,7 @@ package pattern
 
 import (
 	"strings"
+	"unicode"
 )
 
 const (
@@ -14,6 +15,13 @@ const (
 	// oneWord is the number of step words consumed by a single
 	// KindPlaceholder token.
 	oneWord = 1
+
+	// twoWords is the number of step words a duration in words, such as
+	// "5 seconds", consumes.
+	twoWords = 2
+
+	// emptyWord is the length of a word with no characters yet.
+	emptyWord = 0
 )
 
 // Match attempts to match a parsed keyword pattern (expressed as a
@@ -89,6 +97,12 @@ func consumeToken(
 			return startPos, false
 		}
 
+		if tok.Type == TypeDuration && isWordDuration(stepWords, pos) {
+			captures[tok.Name] = stepWords[pos] + " " + stepWords[pos+oneWord]
+
+			return pos + twoWords, true
+		}
+
 		captures[tok.Name] = stepWords[pos]
 
 		return pos + oneWord, true
@@ -100,11 +114,64 @@ func consumeToken(
 	}
 }
 
-// splitWords splits s on any run of Unicode whitespace and returns
-// the non-empty fields. It is equivalent to strings.Fields but kept
-// as a named helper for clarity.
+// splitWords splits s into words on any run of Unicode whitespace. A
+// double-quoted value is one word, even when it holds whitespace, and
+// keeps its quotes: [Coerce] removes them. A backslash inside quotes
+// escapes the next character. An unclosed quote runs to the end of s.
 func splitWords(s string) []string {
-	return strings.Fields(s)
+	var (
+		words   []string
+		word    strings.Builder
+		inQuote bool
+		escaped bool
+	)
+
+	flush := func() {
+		if word.Len() > emptyWord {
+			words = append(words, word.String())
+			word.Reset()
+		}
+	}
+
+	for _, r := range s {
+		switch {
+		case escaped:
+			escaped = false
+		case inQuote && r == '\\':
+			escaped = true
+		case r == '"':
+			inQuote = !inQuote
+		case !inQuote && unicode.IsSpace(r):
+			flush()
+
+			continue
+		default:
+			// Any other rune is part of the word.
+		}
+
+		word.WriteRune(r)
+	}
+
+	flush()
+
+	return words
+}
+
+// isWordDuration reports whether the step words at pos and pos+1 are a
+// duration written in words, such as "5 seconds": a number followed by a
+// unit that [durationUnits] knows.
+func isWordDuration(stepWords []string, pos int) bool {
+	if pos+oneWord >= len(stepWords) {
+		return false
+	}
+
+	if _, ok := parseDurationAmount(stepWords[pos]); !ok {
+		return false
+	}
+
+	_, ok := durationUnits[strings.ToLower(stepWords[pos+oneWord])]
+
+	return ok
 }
 
 // consumeLiteral splits literalText into words and verifies that the
