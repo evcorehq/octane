@@ -19,8 +19,9 @@ One license across the family lets any project take any piece without
 a second license review. One copyright holder keeps the option to
 relicense later.
 
-Every commit in this repository so far is Alexis Sánchez's. No outside
-contributor has to agree to the change.
+Every change so far was made by the maintainer or on the maintainer's
+behalf. No outside contributor has submitted a change, so no outside
+consent is needed.
 
 ## Decision
 
