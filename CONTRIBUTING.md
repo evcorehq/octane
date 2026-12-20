@@ -185,7 +185,8 @@ When adding a domain keyword, include:
 
 1. The pattern (with `{name:type}` placeholders).
 2. The implementation Go function.
-3. A black-box test in the same package's `_test.go` file
+3. A black-box test in the same package, in a `_test.go` file (or a
+   `_functional_test.go` file when it uses a local server or files),
    asserting the pattern is registered and the function exhibits
    the documented behavior on representative inputs.
 
@@ -486,9 +487,20 @@ Run before pushing:
 
 ```bash
 make format     # gci, gofumpt, golines
-make lint       # golangci-lint and go vet
-make test       # go test -race ./...
+make check      # lint, unit, functional, integration and script tests, build
+make test       # every level under -race with the coverage floors, then the fuzzers
 ```
+
+### Tests
+
+Follow [docs/testing.md](docs/testing.md). A change adds the tests that
+its section 3 asks for, in the same pull request, in a file of the right
+level: `*_test.go` (unit), `*_functional_test.go`,
+`*_integration_test.go` or `*_e2e_test.go`. `make lint-levels` checks the
+level of each test file. `make test-integration` and `make test` need
+Docker. `make test-e2e` runs the end-to-end tests against the pinned
+CitrineOS. A shell script with logic has a bats test beside it
+(`scripts/name.sh`, `scripts/name.bats`); `make test-scripts` runs them.
 
 ## Commits and PRs
 
@@ -504,7 +516,7 @@ The reviewer is responsible for verifying:
 - Compliance with the principles in `ARCHITECTURE.md` section 2.
 - ADR coverage for any new architectural decision.
 - IP cleanliness per ADR 0014 (no third-party catalog references).
-- Test coverage at appropriate granularity.
+- Tests at the right level and coverage at the floor (docs/testing.md).
 
 ## Contributor License Agreement
 

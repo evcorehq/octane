@@ -55,7 +55,7 @@ for all of them.
 
 1. Work on a branch; never push directly to `master`.
 2. For an architectural change, draft or amend an ADR in `docs/adr/` first.
-3. Run `make format`, `make lint` and `make test` before pushing.
+3. Run `make format` and `make check` before pushing.
 4. Open a pull request; it merges when CI is green.
 
 ## Agent roster
@@ -66,7 +66,7 @@ for all of them.
 | Backend implementer     | `cmd/`, `pkg/` (excluding `pkg/story/` and `pkg/keywords/`)                     |
 | Keyword author          | `pkg/story/`, `pkg/keywords/`, `scenarios/`, `docs/keywords/`                   |
 | DevOps / Platform       | `.github/`, `action/`, `Dockerfile`, `Makefile`, `.goreleaser.yaml`, `packaging/` |
-| QA / Test author        | `*_test.go`, `test/`, fuzz corpora                                              |
+| QA / Test author        | `*_test.go`, `*.bats`, `test/`, fuzz corpora                                    |
 | Security reviewer       | read-only across the repo; opens issues only                                    |
 | Code reviewer           | comments on diffs; no direct commits                                            |
 | Documentation writer    | `docs/` (excluding `docs/keywords/`), `website/`, `README.md`, `CHANGELOG.md`, doc comments |
@@ -75,13 +75,35 @@ for all of them.
 
 - `make install-tools` — installs the linter versions that CI pins
 - `make format` — gci, gofumpt and golines, as configured in `golangci.yml`
-- `make lint` — golangci-lint (which includes staticcheck) and go vet
-- `make test` — unit tests with `-race`
-- `make test-reference` — full suite against pinned CitrineOS (Docker required)
+- `make lint` — golangci-lint (which includes staticcheck), go vet and the
+  test-levels check
+- `make check` — lint, unit, functional, integration and script tests, and
+  build: what CI checks
+- `make test` — every level under `-race`, each package held to its
+  coverage floor (70%, `cmd/*` 50%), then the fuzzers (Docker required)
+- `make test-unit`, `make test-functional`, `make test-integration` — one
+  level (`-tags=unit`, `-tags=functional`, `-tags=integration`)
+- `make test-race`, `make test-coverage`, `make test-fuzz`,
+  `make test-bench` — the race run, the coverage run, each fuzz target for
+  `FUZZ_TIME`, the benchmarks
+- `make test-e2e` — end-to-end tests against pinned CitrineOS (Docker
+  required)
+- `make test-scripts` — bats tests of the shell scripts (`bats` required)
+- `make lint-levels` — the test-levels check alone
 - `make build` — produces `./bin/octane`
 
-CI runs the same checks with the same linter versions. If `make lint` and
-`make test` pass locally, CI should pass.
+CI runs the same checks with the same linter versions. If `make check`
+and `make test` pass locally, CI should pass.
+
+## Tests
+
+Tests follow [docs/testing.md](docs/testing.md). Each test file has one
+level, set by its name and build constraint: `*_test.go` is unit,
+`*_functional_test.go` functional, `*_integration_test.go` integration and
+`*_e2e_test.go` (`//go:build e2e`) end-to-end. Tests, fuzz targets and
+benchmarks sit beside the code they test. A change adds the tests that
+section 3 of the policy asks for. A shell script with logic has a bats
+test beside it (`script.sh`, `script.bats`).
 
 ## Commit and PR conventions
 
