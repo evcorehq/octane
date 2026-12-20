@@ -59,6 +59,7 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `test-bench`, `test-e2e`, `test-scripts` and `lint-levels`.
   `make test-reference`, `make fuzz` and the `reference` build tag are
   gone.
+  ([#22](https://github.com/evcorehq/octane/pull/22))
 
 - The project moved to the `evcorehq` GitHub organization. The Go module
   path is now `github.com/evcorehq/octane`, the container image is
