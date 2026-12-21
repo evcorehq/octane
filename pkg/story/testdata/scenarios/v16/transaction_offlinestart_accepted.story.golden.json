@@ -1,0 +1,247 @@
+{
+  "path": "../../scenarios/v16/transaction_offlinestart_accepted.story",
+  "meta": {
+    "name": "Transaction started offline accepted",
+    "id": "transaction_offlinestart_accepted",
+    "specRef": "OCPP-J 1.6 -3.5 Local Authorization \u0026 Offline Behavior, -3.7 Transaction-related messages, -4.8 StartTransaction",
+    "tags": [
+      "transaction",
+      "charging",
+      "offline",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": [
+      "connectorId",
+      "valid_idTag",
+      "meterStart",
+      "meterStop"
+    ],
+    "depends": null,
+    "position": {
+      "line": 25,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 35,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 36,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station sends a StartTransaction it queued while offline",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the OCPP-J handshake completes within 5 seconds",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" is in the connected state",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" is in the registered state",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector 0 with status \"Available\"",
+          "position": {
+            "line": 47,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 48,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
+          "position": {
+            "line": 50,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 51,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "Disconnect station \"CP01\"",
+          "position": {
+            "line": 53,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "wait 5 seconds",
+          "position": {
+            "line": 54,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 55,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the OCPP-J handshake completes within 5 seconds",
+          "position": {
+            "line": 56,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" is in the connected state",
+          "position": {
+            "line": 57,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" starts a transaction on connector {connectorId} with idTag \"{valid_idTag}\" and meterStart {meterStart}",
+          "position": {
+            "line": 59,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to StartTransaction with idTagInfo.status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 60,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "the StartTransaction response assigns a positive transactionId",
+          "position": {
+            "line": 61,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Charging\"",
+          "position": {
+            "line": 63,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 64,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
+          "position": {
+            "line": 66,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS accepts StopTransaction within 30 seconds",
+          "position": {
+            "line": 67,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 38,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 70,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 25,
+    "column": 1
+  }
+}
