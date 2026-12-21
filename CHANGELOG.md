@@ -54,6 +54,16 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   ConnectionTimeOut). Each checks the whole message sequence: remote
   start, Authorize, StatusNotification and, when it starts,
   StartTransaction.
+- Ten OCPP 1.6 stories: `authorize_idtag_invalid`,
+  `authorize_idtag_expired`, `authorize_idtag_blocked`,
+  `transaction_cachedidtag_accepted`, `transaction_remotestart_rejected`,
+  `connector_unlock_notsupported`, `transaction_powerloss_stopped`,
+  `transaction_offlinestart_accepted`,
+  `transaction_offlinestart_deauthorized` and
+  `transaction_offline_accepted`. Each one connects and boots its own
+  station, so it needs no other story first.
+- Story parameters `unknown_idTag`, `expired_idTag` and `blocked_idTag` in
+  the shipped `octane.yml`.
 - `pkg/control`: the HTTP client for the control contract of ADR 0021.
 - `octane run --control-endpoint` and the Action input `control-endpoint`
   point OCTANE at a control adapter. `OCTANE_CONTROL_TOKEN` holds its
