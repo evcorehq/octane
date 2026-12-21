@@ -98,10 +98,11 @@ the lower-priority source takes effect.
 | `0` | `OK` | No story failed (skipped stories do not change the code, ADR 0026), or a read-only command completed without error. |
 | `1` | `TestFailed` | One or more stories failed execution. |
 | `64` | `ConfigError` | Configuration file or flag error (malformed YAML, unparseable value, missing required input). |
-| `74` | `IOError` | I/O failure (cache directory inaccessible, story file unreadable, report unwritable). Follows BSD `EX_IOERR`. |
-| `125` | `InternalError` | Unexpected internal failure; indicates a bug in OCTANE. |
+| `2` | `ToolError` | I/O failure (cache directory inaccessible, story file unreadable, report unwritable) or an internal failure that indicates a bug in OCTANE. |
 
-Exit codes 2–63 and 66–73 and 75–124 are reserved for future use.
+`cmd/octane/internal/exitcode` also defines `9` (`CacheLockTimeout`),
+`65` (`StoryParseError`), `66` (`KeywordError`) and `70`
+(`TransportError`). No command returns them yet.
 
 ## Cache Configuration
 

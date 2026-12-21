@@ -232,3 +232,46 @@ func Test_primitive_sendRawBytes_MalformedHex(t *testing.T) {
 		)
 	}
 }
+
+// Test_primitive_sendRawFrame_JSONText verifies that a frame given as JSON
+// text, as a story writes it, is sent unchanged with SendText, and that
+// text which is not a JSON array is refused before anything is sent.
+func Test_primitive_sendRawFrame_JSONText(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		frame   string
+		wantErr bool
+	}{
+		{name: "array", frame: `[2, "msg-001", "Heartbeat", {}]`},
+		{name: "object", frame: `{"a": 1}`, wantErr: true},
+		{name: "not JSON", frame: `[2, "msg-001"`, wantErr: true},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			state := mock.NewMockState()
+			station := mock.NewMockStation()
+			state.RegisterStation(handleSend, station)
+
+			args := api.NewArgs(map[string]any{"frame": tc.frame, "station": handleSend})
+
+			err := resolveFunc(t, patternSendRawFrame)(context.Background(), state, args)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("sendRawFrame(%s): err = %v, want error %v", tc.frame, err, tc.wantErr)
+			}
+
+			wantSent := wantOneSent
+			if tc.wantErr {
+				wantSent = 0
+			}
+
+			if got := len(station.SentFrames()); got != wantSent {
+				t.Errorf("SentFrames(): got %d frames, want %d", got, wantSent)
+			}
+		})
+	}
+}

@@ -14,11 +14,11 @@ internal bug. The canonical values are defined in
 | `0` | `OK` | No story failed (skipped stories do not change the code, ADR 0026), or a read-only command completed without error. |
 | `1` | `TestFailed` | One or more stories failed execution. |
 | `64` | `ConfigError` | Configuration or flag error — malformed YAML, an unparseable value, or a missing required input. |
-| `74` | `IOError` | I/O failure — cache directory inaccessible, story file unreadable, or report unwritable. Follows BSD `EX_IOERR`. |
-| `125` | `InternalError` | Unexpected internal failure; indicates a bug in OCTANE. |
+| `2` | `ToolError` | I/O failure — cache directory inaccessible, story file unreadable, or report unwritable — or an internal failure that indicates a bug in OCTANE. |
 
-Exit codes `2`–`63`, `66`–`73`, and `75`–`124` are reserved for future
-use.
+`cmd/octane/internal/exitcode` also defines `9` (`CacheLockTimeout`),
+`65` (`StoryParseError`), `66` (`KeywordError`) and `70`
+(`TransportError`). No command returns them yet.
 
 ## Notes by command
 
@@ -26,7 +26,7 @@ use.
   failed. A skipped story, including one that cannot run against this
   CSMS (ADR 0026), does not change the code; read the summary line. The `--fail-on` flag selects the threshold (`any`, the default,
   fails on the first failed story; `major` is reserved). A bad config or
-  flag yields `64`; a cache/file/report I/O problem yields `74`.
+  flag yields `64`; a cache/file/report I/O problem yields `2`.
 - **`octane validate stories`** exits `0` when every file is valid and
   `64` when any file fails to parse.
 - **`octane compare`** exits `0` when the two reports match, `1` when
@@ -34,9 +34,9 @@ use.
   `octane.json` report.
 - **`octane keywords list` / `resolve`** exit `0`. A "no match" from
   `resolve` is reported in the output, not via a non-zero code.
-- **`octane cache …`** exits `0` on success and `74` on I/O error.
+- **`octane cache …`** exits `0` on success and `2` on I/O error.
 - **`octane completion`** exits `0` on success, `64` for an unsupported
-  shell name, and `74` on a write error.
+  shell name, and `2` on a write error.
 
 ## Using exit codes in CI
 
@@ -56,8 +56,7 @@ case $? in
   0)   echo "conformant" ;;
   1)   echo "conformance failure — see reports/" ;;
   64)  echo "configuration error" ;;
-  74)  echo "I/O error" ;;
-  125) echo "internal error — please file a bug" ;;
+  2)   echo "I/O or internal error — check permissions, else file a bug" ;;
 esac
 ```
 

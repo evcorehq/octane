@@ -58,8 +58,7 @@ passed=N failed=M skipped=K cache-hits=J
 | `0` | No story failed. Skipped stories do not change the code (ADR 0026). |
 | `1` | One or more stories failed. |
 | `64` | Configuration or flag error. |
-| `74` | I/O error (cache, file read, report write). |
-| `125` | Internal error (bug in OCTANE). |
+| `2` | I/O error (cache, file read, report write) or internal error (bug in OCTANE). |
 
 ---
 
@@ -187,7 +186,7 @@ The directory is resolved by the following chain: `--cache-dir` flag,
 then `OCTANE_CACHE_DIR` env var, then `$XDG_CACHE_HOME/octane/cache`,
 then `$HOME/.cache/octane/cache`.
 
-**Exit codes:** `0` on success; `74` if the home directory cannot be
+**Exit codes:** `0` on success; `2` if the home directory cannot be
 determined.
 
 ---
@@ -211,7 +210,7 @@ After removing entries, empty fanout directories are cleaned up.
 |---|---|---|---|
 | `--max-age` | duration | `24h` | Remove entries whose `WrittenAt` timestamp is older than this value. |
 
-**Exit codes:** `0` on success; `74` on I/O error.
+**Exit codes:** `0` on success; `2` on I/O error.
 
 ---
 
@@ -228,7 +227,7 @@ octane cache clear [flags]
 Removes the `results/` subdirectory and recreates it empty. The cache
 directory structure (`version.json`, `locks/`) is preserved.
 
-**Exit codes:** `0` on success; `74` on I/O error.
+**Exit codes:** `0` on success; `2` on I/O error.
 
 ---
 
@@ -270,5 +269,5 @@ octane completion [bash|zsh|fish|powershell] [flags]
 | `fish` | `octane completion fish \| source` |
 | `powershell` | `octane completion powershell \| Out-String \| Invoke-Expression` |
 
-**Exit codes:** `0` on success; `64` for an unsupported shell name; `74`
+**Exit codes:** `0` on success; `64` for an unsupported shell name; `2`
 on I/O error writing the script.

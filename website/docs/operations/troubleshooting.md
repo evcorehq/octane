@@ -16,8 +16,7 @@ it.
 | `0` | All stories passed | — |
 | `1` | A story failed | `report.json` → failing story → step + wire trace |
 | `64` | Config / flag error | the message on stderr; your `octane.yml` and flags |
-| `74` | I/O error | cache dir, story file, and report dir permissions |
-| `125` | Internal error (bug) | open an issue with the command and output |
+| `2` | I/O error or internal error (bug) | cache dir, story file, and report dir permissions; if they are fine, open an issue with the command and output |
 
 See the [exit-codes reference](../reference/exit-codes.md) for the full
 table.
@@ -40,12 +39,13 @@ Fix the config or flag and re-run. Validate config and stories up front:
 octane validate stories scenarios/v16
 ```
 
-### `exit 74` — I/O error
+### `exit 2` — I/O or internal error
 
 The cache directory is inaccessible, a story file is unreadable, or the
 report directory is unwritable. Check permissions and that
 `--cache-dir` / `OCTANE_CACHE_DIR` and `--report-dir` point somewhere
-writable.
+writable. If they do, it is a bug in OCTANE: open an issue with the
+command and its output.
 
 ### Connection refused / handshake never completes
 
