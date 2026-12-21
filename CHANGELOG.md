@@ -194,6 +194,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- Story results carry the wire trace: the runner records every frame a
+  story sends or reads on its stations, in order. Before, `Trace` was
+  always empty, so reports had `tracePresent: false` and `octane
+  compare` checked only story status. `--no-trace-on-pass` still leaves
+  the trace out of a passed story.
+
 - OCPP 1.6 stories that start a transaction now end it in Teardown with
   StopTransaction: `transaction_pluginfirst_accepted`,
   `transaction_identificationfirst_accepted`, `meter_values_periodic_accepted`
