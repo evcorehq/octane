@@ -14,6 +14,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - `api.ErrNotSupported`: a step whose error wraps it cannot run against
   the CSMS under test. `control.Error` matches it when the adapter
   answers `501 not_supported` (ADR 0026).
+- `configuration_getkey_accepted`: the CSMS asks for one configuration key
+  by name, SupportedFeatureProfiles, and the station answers with it
+  (OCPP 1.6 sections 5.8, 6.23, 9.1.29).
 - OCPP 1.6 keywords for the running transaction and for
   GetConfiguration keys: `the operator asks the CSMS to send
   RemoteStopTransaction for the running transaction to station ...`,
@@ -89,7 +92,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   "cannot run against this CSMS", not `failed`. Its later steps do not
   run; its teardown does. Its dependents are skipped. A skipped story
   does not change the exit code (ADR 0026, amends ADR 0021).
-
+- `configuration_get_accepted` checks that GetConfiguration.req carries
+  no key: the CSMS asks for every key.
+- `transaction_remotestop_accepted` uses the transactionId the CSMS
+  assigned, in the operator step and in the check of the CALL, and
+  follows the stop to its end: StopTransaction with reason Remote, then
+  StatusNotification Finishing and Available (OCPP 1.6 sections 5.12,
+  4.10, 4.9). It no longer needs the `transactionId` parameter.
 - The OCPP 1.6 keywords for BootNotification, Heartbeat and Authorize
   build their messages with `ocpp16messages` and `ocpp16j` and read the
   CSMS answer with `ocpp16j.Parse` and `DecodePayload` (ADR 0020,
