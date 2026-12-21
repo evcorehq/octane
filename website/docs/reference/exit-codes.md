@@ -11,7 +11,7 @@ internal bug. The canonical values are defined in
 
 | Code | Constant | Meaning |
 |---|---|---|
-| `0` | `OK` | All stories passed, or a read-only command completed without error. |
+| `0` | `OK` | No story failed (skipped stories do not change the code, ADR 0026), or a read-only command completed without error. |
 | `1` | `TestFailed` | One or more stories failed execution. |
 | `64` | `ConfigError` | Configuration or flag error — malformed YAML, an unparseable value, or a missing required input. |
 | `74` | `IOError` | I/O failure — cache directory inaccessible, story file unreadable, or report unwritable. Follows BSD `EX_IOERR`. |
@@ -22,8 +22,9 @@ use.
 
 ## Notes by command
 
-- **`octane run`** exits `0` when nothing failed and `1` when any story
-  failed. The `--fail-on` flag selects the threshold (`any`, the default,
+- **`octane run`** exits `0` when no story failed and `1` when any story
+  failed. A skipped story, including one that cannot run against this
+  CSMS (ADR 0026), does not change the code; read the summary line. The `--fail-on` flag selects the threshold (`any`, the default,
   fails on the first failed story; `major` is reserved). A bad config or
   flag yields `64`; a cache/file/report I/O problem yields `74`.
 - **`octane validate stories`** exits `0` when every file is valid and

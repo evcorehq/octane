@@ -11,6 +11,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- `api.ErrNotSupported`: a step whose error wraps it cannot run against
+  the CSMS under test. `control.Error` matches it when the adapter
+  answers `501 not_supported` (ADR 0026).
+
 - `api.Station.SendText` and `api.Station.ExpectText` (also on
   `transport.Station` and `mock.Station`): send and read one OCPP-J
   message as JSON text, unchanged (ADR 0025).
@@ -54,6 +58,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   the new report with a baseline report after the run.
 
 ### Changed
+
+- An operator step that the control adapter answers with
+  `501 not_supported` ends the story as `skipped` with the finding
+  "cannot run against this CSMS", not `failed`. Its later steps do not
+  run; its teardown does. Its dependents are skipped. A skipped story
+  does not change the exit code (ADR 0026, amends ADR 0021).
 
 - The OCPP 1.6 keywords for BootNotification, Heartbeat and Authorize
   build their messages with `ocpp16messages` and `ocpp16j` and read the

@@ -13,6 +13,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // Timeout is the longest time one control call may take.
@@ -68,6 +70,14 @@ func (e *Error) Error() string {
 	}
 
 	return text
+}
+
+// Is reports whether the answer is "501 not_supported" when target is
+// [api.ErrNotSupported]: the adapter cannot do this operation, this value
+// or this OCPP version for the CSMS under test (ADR 0021 section 5,
+// ADR 0026). Then errors.Is(err, api.ErrNotSupported) holds.
+func (e *Error) Is(target error) bool {
+	return target == api.ErrNotSupported && e.StatusCode == http.StatusNotImplemented
 }
 
 // Client calls a control adapter. It is safe for concurrent use.

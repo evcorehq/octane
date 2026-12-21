@@ -8,6 +8,8 @@
   II (Two Surfaces, One Engine); IV (Determinism); X (Security)
 - **Amends:** constitution principle XI, `ARCHITECTURE.md` sections 2,
   2.1 and 13
+- **Amended by:** ADR 0026 (a `501 not_supported` answer ends the
+  story as `skipped`, not `failed`)
 
 ## Context
 
@@ -67,7 +69,8 @@ with an error) is a setup error. The story ends as `failed`, and the
 failure message names the control operation, the HTTP status and the
 adapter's error code, so a reader can tell "the adapter cannot do
 this" (`not_supported`) and "the endpoint is down" apart from a
-conformance failure.
+conformance failure. ADR 0026 changes this for `501 not_supported`: the
+story ends as `skipped`, because it cannot run against this CSMS.
 
 ### 3. One contract for every CSMS
 

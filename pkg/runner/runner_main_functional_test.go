@@ -17,5 +17,6 @@ import (
 func TestMain(m *testing.M) {
 	primitive.Register()
 	lifecycle.Register()
+	registerNotSupportedFixtures()
 	m.Run()
 }

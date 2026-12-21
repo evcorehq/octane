@@ -9,7 +9,8 @@ package exitcode
 // Codes 64–70 align with BSD sysexits(3) ranges for operator-facing
 // errors. Code 9 is used for lock-contention timeout.
 const (
-	// OK is the exit code used when all stories passed or when
+	// OK is the exit code used when no story failed (a skipped story
+	// does not change the code, ADR 0026) or when
 	// a read-only command (validate, keywords list, cache info)
 	// completes without error.
 	OK = 0

@@ -39,8 +39,17 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"time"
 )
+
+// ErrNotSupported marks a step that cannot run against the CSMS under
+// test, because the control adapter cannot do the operator action the
+// step needs (ADR 0021 answer "501 not_supported"). A keyword returns an
+// error that wraps it, and the runner ends the story as skipped with the
+// reason "cannot run against this CSMS" instead of failed (ADR 0026). It
+// is not a conformance verdict: the wire never showed the behaviour.
+var ErrNotSupported = errors.New("cannot run against this CSMS")
 
 // Layer identifies the keyword library layer. OCTANE has exactly
 // two layers per ADR 0007 and constitution principle XII (no
@@ -200,7 +209,9 @@ type State interface {
 
 // Controller is the control contract of ADR 0021, as keywords see it.
 // pkg/control provides the HTTP implementation. A control call only sets
-// up a test; keywords decide every verdict from the wire.
+// up a test; keywords decide every verdict from the wire. When the adapter
+// cannot do an operation, the error a method returns matches
+// [ErrNotSupported] with [errors.Is].
 type Controller interface {
 	// RegisterStation registers the station identity with the CSMS.
 	RegisterStation(ctx context.Context, stationID, ocppVersion string) error
