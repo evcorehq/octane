@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+//go:build !functional && !integration
+
 // Package rand_test contains black-box tests for the rand package (T-002-24).
 package rand_test
 

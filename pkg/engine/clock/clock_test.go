@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+//go:build !functional && !integration
+
 // Package clock_test covers the DeterministicClock implementation (AC5).
 package clock_test
 

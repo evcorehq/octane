@@ -42,6 +42,24 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- Adopt the testing policy in [docs/testing.md](docs/testing.md): each test
+  file has one level (unit, functional, integration or end-to-end) set by
+  its name and build constraint. The tests of `test/integration` now sit
+  beside the code they test. The `reference` suite is the end-to-end level:
+  `test/e2e/*_e2e_test.go` with `//go:build e2e`, run by `make test-e2e`.
+  The two transport tests that use a local server are functional tests in
+  `pkg/transport`. The rebot test is the integration level and fails,
+  instead of skipping, when `TESTDB_REQUIRE_DOCKER=1` and Docker is
+  missing. CI runs every level once under `-race`, holds each package to
+  70% coverage (`cmd/*` to 50%), checks the level of each test file and
+  runs the bats tests of the shell scripts. New `make` targets: `check`,
+  `test-unit`, `test-functional`, `test-integration`, `test-race`,
+  `test-coverage`, `test-coverage-html`, `test-example`, `test-fuzz`,
+  `test-bench`, `test-e2e`, `test-scripts` and `lint-levels`.
+  `make test-reference`, `make fuzz` and the `reference` build tag are
+  gone.
+  ([#22](https://github.com/evcorehq/octane/pull/22))
+
 - The project moved to the `evcorehq` GitHub organization. The Go module
   path is now `github.com/evcorehq/octane`, the container image is
   `ghcr.io/evcorehq/octane`, the Homebrew tap is `evcorehq/homebrew-octane`,
@@ -75,6 +93,16 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- `output.xml` is valid against version 5 of the Robot Framework output
+  schema, so `rebot` 7 reads the report of a run with a failed story
+  (ADR 0024). Before, `rebot` refused it: "Incompatible child element 'msg'
+  for 'status'". The format changes: the findings of a story are the text
+  of the test's `<status>` and `<msg>` elements in a `<kw name="findings">`;
+  `<status>` has `start` and `elapsed` instead of `starttime` and
+  `endtime`; times are ISO 8601 in UTC; each `<msg>` has `time` and `level`;
+  `<robot>` has `schemaversion="5"` and `rpa="false"`; `<statistics>` holds
+  the story counts; `<suite>` has no `source` attribute
+  ([#22](https://github.com/evcorehq/octane/pull/22)).
 - OCPP 1.6 section numbers in the stories, keyword comments and docs now
   match the specification. For example, GetConfiguration is section 5.8,
   not 5.7. Operations cite chapters 4 and 5, not the message tables of
