@@ -14,6 +14,15 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - `api.Station.SendText` and `api.Station.ExpectText` (also on
   `transport.Station` and `mock.Station`): send and read one OCPP-J
   message as JSON text, unchanged (ADR 0025).
+- Keywords for the subprotocol negotiation of OCPP-J 1.6 sections 3.1.2
+  and 3.2: `station ... offers subprotocols ... to the CSMS`, `the CSMS
+  accepts none of the offered subprotocols` and `the CSMS selects
+  subprotocol ...`. A CSMS that supports none of the offered
+  subprotocols passes only when it completes the handshake without the
+  header, as section 3.2 says.
+- Story `station_subprotocol_negotiated`.
+- `transport.Handle.Subprotocol` returns the subprotocol the CSMS
+  selected.
 
 - `pkg/control`: the HTTP client for the control contract of ADR 0021.
 - `octane run --control-endpoint` and the Action input `control-endpoint`

@@ -205,7 +205,7 @@ The checked-in `scenarios/v16` suite exercises these OCPP 1.6 flows:
 
 | Area | Stories |
 |---|---|
-| Connection and boot | `station_connection_established`, `station_boot_accepted`, `boot_sequence_accepted` |
+| Connection and boot | `station_connection_established`, `station_subprotocol_negotiated`, `station_boot_accepted`, `boot_sequence_accepted` |
 | Status and heartbeat | `connector_status_available`, `meter_values_periodic_accepted` |
 | Local transactions | `transaction_pluginfirst_accepted`, `transaction_identificationfirst_accepted`, `transaction_identificationfirst_connection_timeout_available`, `transaction_stop_accepted`, `transaction_evside_disconnect_true_true` |
 | Remote transactions | `transaction_remotestart_accepted`, `transaction_remotestop_accepted` |

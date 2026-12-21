@@ -12,6 +12,7 @@ import (
 // It uses the same explicit-registration pattern as pkg/keywords/primitive.
 func Register() {
 	registerConnectionLifecycleKeywords()
+	registerSubprotocolKeywords()
 }
 
 func registerConnectionLifecycleKeywords() {
@@ -35,5 +36,29 @@ func registerConnectionLifecycleKeywords() {
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        assertConnectedState,
+	})
+}
+
+func registerSubprotocolKeywords() {
+	registry.Register(api.Keyword{
+		Pattern: "station {station:string} offers subprotocols" +
+			" {subprotocols:string} to the CSMS",
+		Layer:       api.LayerDomain,
+		OCPPVersion: api.OCPP16,
+		Func:        offerSubprotocols,
+	})
+
+	registry.Register(api.Keyword{
+		Pattern:     "the CSMS accepts none of the offered subprotocols",
+		Layer:       api.LayerDomain,
+		OCPPVersion: api.OCPP16,
+		Func:        csmsAcceptsNoSubprotocol,
+	})
+
+	registry.Register(api.Keyword{
+		Pattern:     "the CSMS selects subprotocol {subprotocol:string}",
+		Layer:       api.LayerDomain,
+		OCPPVersion: api.OCPP16,
+		Func:        csmsSelectsSubprotocol,
 	})
 }

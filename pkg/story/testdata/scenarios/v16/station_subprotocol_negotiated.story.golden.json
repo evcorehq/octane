@@ -1,0 +1,105 @@
+{
+  "path": "../../scenarios/v16/station_subprotocol_negotiated.story",
+  "meta": {
+    "name": "Station subprotocol negotiation",
+    "id": "station_subprotocol_negotiated",
+    "specRef": "OCPP-J 1.6 -3.1.2 OCPP version, -3.2 Server response",
+    "tags": [
+      "station",
+      "connection",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 60000000000,
+    "parameters": null,
+    "depends": null,
+    "position": {
+      "line": 19,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 28,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS declines an unknown subprotocol and selects ocpp1.6",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" offers subprotocols \"ocpp0.1\" to the CSMS",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS accepts none of the offered subprotocols",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" offers subprotocols \"ocpp0.1,ocpp1.6\" to the CSMS",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS selects subprotocol \"ocpp1.6\"",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 30,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 41,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 19,
+    "column": 1
+  }
+}
