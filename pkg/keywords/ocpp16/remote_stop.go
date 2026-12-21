@@ -145,7 +145,7 @@ func runningTransactionID(state api.State) (int, bool) {
 //
 // It sends a RemoteStopTransaction.conf (OCPP 1.6 section 6.36) with the
 // given status for the pending RemoteStopTransaction CALL. A status that is
-// not a RemoteStartStopStatus (section 7.37) fails the step before anything
+// not a RemoteStartStopStatus (section 7.39) fails the step before anything
 // is sent.
 func stationRespondsToRemoteStop(
 	ctx context.Context,

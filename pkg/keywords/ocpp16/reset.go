@@ -48,7 +48,7 @@ func csmsEnqueuesReset(
 //
 //	station {station:string} responds to Reset with status {status:string}
 //
-// It sends a Reset.conf (OCPP 1.6 section 6.42) with the given status for
+// It sends a Reset.conf (OCPP 1.6 section 6.40) with the given status for
 // the pending Reset CALL. A status that is not a ResetStatus (section
 // 7.39) fails the step before anything is sent.
 func stationRespondsToReset(

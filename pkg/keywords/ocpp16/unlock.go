@@ -18,7 +18,7 @@ import (
 //	the CSMS sends UnlockConnector with connectorId {connectorId:int} to station {station:string} within {timeout:duration}
 //
 // It waits for an UnlockConnector CALL, reads it as UnlockConnector.req
-// (OCPP 1.6 section 6.51), checks connectorId, and stashes the uniqueID
+// (OCPP 1.6 section 6.53), checks connectorId, and stashes the uniqueID
 // for the subsequent response keyword.
 func csmsEnqueuesUnlockConnector(
 	ctx context.Context,
@@ -50,9 +50,9 @@ func csmsEnqueuesUnlockConnector(
 //
 //	station {station:string} responds to UnlockConnector with status {status:string}
 //
-// It sends an UnlockConnector.conf (OCPP 1.6 section 6.52) with the given
+// It sends an UnlockConnector.conf (OCPP 1.6 section 6.54) with the given
 // status for the pending UnlockConnector CALL. A status that is not an
-// UnlockStatus (section 7.47) fails the step before anything is sent.
+// UnlockStatus (section 7.46) fails the step before anything is sent.
 func stationRespondsToUnlockConnector(
 	ctx context.Context,
 	state api.State,

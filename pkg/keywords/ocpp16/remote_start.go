@@ -71,7 +71,7 @@ func csmsEnqueuesRemoteStart(
 //
 // It sends a RemoteStartTransaction.conf (OCPP 1.6 section 6.34) with the
 // given status for the pending RemoteStartTransaction CALL. A status that
-// is not a RemoteStartStopStatus (section 7.37) fails the step before
+// is not a RemoteStartStopStatus (section 7.39) fails the step before
 // anything is sent.
 func stationRespondsToRemoteStart(
 	ctx context.Context,
