@@ -27,7 +27,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - Story `station_subprotocol_negotiated`.
 - `transport.Handle.Subprotocol` returns the subprotocol the CSMS
   selected.
-
+- OCPP 1.6 stories for a remote start that becomes a transaction:
+  `transaction_remotestart_pluginfirst_accepted` (cable plugged in first),
+  `transaction_remotestart_remotefirst_accepted` (remote start first) and
+  `transaction_remotestart_connection_timeout_available` (no cable before
+  ConnectionTimeOut). Each checks the whole message sequence: remote
+  start, Authorize, StatusNotification and, when it starts,
+  StartTransaction.
 - `pkg/control`: the HTTP client for the control contract of ADR 0021.
 - `octane run --control-endpoint` and the Action input `control-endpoint`
   point OCTANE at a control adapter. `OCTANE_CONTROL_TOKEN` holds its
@@ -79,7 +85,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   before anything is sent.
 - `ocpp16messages` and `ocpp16types` are direct dependencies in
   `go.mod`, as ADR 0020 requires.
-
+- `station_reset_hard_accepted` and `station_reset_soft_accepted` follow
+  the station after an accepted Reset: the connection closes and opens
+  again, then BootNotification and StatusNotification Available for
+  connector 0 and the connector (OCPP 1.6 sections 5.14, 4.2, 4.9).
 - Adopt the testing policy in [docs/testing.md](docs/testing.md): each test
   file has one level (unit, functional, integration or end-to-end) set by
   its name and build constraint. The tests of `test/integration` now sit

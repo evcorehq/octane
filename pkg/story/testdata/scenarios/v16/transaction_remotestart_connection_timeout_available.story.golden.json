@@ -1,0 +1,238 @@
+{
+  "path": "../../scenarios/v16/transaction_remotestart_connection_timeout_available.story",
+  "meta": {
+    "name": "Transaction remote start connection timeout returns connector available",
+    "id": "transaction_remotestart_connection_timeout_available",
+    "specRef": "OCPP-J 1.6 -5.11 RemoteStartTransaction, -4.1 Authorize, -4.9 StatusNotification",
+    "tags": [
+      "transaction",
+      "csms-initiated",
+      "timeout",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 180000000000,
+    "parameters": [
+      "connectorId",
+      "valid_idTag",
+      "connectionTimeOut"
+    ],
+    "depends": null,
+    "position": {
+      "line": 20,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 30,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 31,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "The CSMS starts a transaction remotely; no cable before the timeout",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the OCPP-J handshake completes within 5 seconds",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" is in the connected state",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" is in the registered state",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector 0 with status \"Available\"",
+          "position": {
+            "line": 42,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 46,
+            "column": 5
+          }
+        },
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send RemoteStartTransaction to station \"CP01\" with fields connectorId={connectorId},idTag=\"{valid_idTag}\"",
+          "position": {
+            "line": 48,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends RemoteStartTransaction with connectorId {connectorId} and idTag \"{valid_idTag}\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 50,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to RemoteStartTransaction with status \"Accepted\"",
+          "position": {
+            "line": 52,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Authorize with idTag \"{valid_idTag}\"",
+          "position": {
+            "line": 54,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to Authorize with idTagInfo.status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 55,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Preparing\"",
+          "position": {
+            "line": 57,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 58,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "wait {connectionTimeOut}",
+          "position": {
+            "line": 60,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
+          "position": {
+            "line": 61,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 62,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "connector {connectorId} of station \"CP01\" is in state \"Available\"",
+          "position": {
+            "line": 63,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 33,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 66,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 20,
+    "column": 1
+  }
+}
