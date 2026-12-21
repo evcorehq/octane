@@ -21,6 +21,9 @@ import (
 // scenariosV16Glob finds every OCPP 1.6 story shipped with OCTANE.
 const scenariosV16Glob = "../../../scenarios/v16/*.story"
 
+// examplesGlob finds the example stories shipped with OCTANE.
+const examplesGlob = "../../../examples/stories/*.story"
+
 // shippedParameters are the story parameter values of the shipped
 // octane.yml.
 var shippedParameters = map[string]string{
@@ -37,19 +40,25 @@ var shippedParameters = map[string]string{
 var storyParameter = regexp.MustCompile(`\{[A-Za-z_][A-Za-z0-9_]*\}`)
 
 // Test_scenarios_v16_everyStepResolves checks that every step of every
-// shipped OCPP 1.6 story resolves to a keyword and that its arguments
+// shipped OCPP 1.6 story and example story resolves to a keyword and that its arguments
 // coerce. Quoted values ("CP01") and durations in words ("5 seconds")
 // appear in every story.
 func Test_scenarios_v16_everyStepResolves(t *testing.T) {
 	t.Parallel()
 
-	paths, err := filepath.Glob(scenariosV16Glob)
-	if err != nil {
-		t.Fatalf("glob: %v", err)
-	}
+	var paths []string
 
-	if len(paths) == 0 {
-		t.Fatalf("no story found at %s", scenariosV16Glob)
+	for _, glob := range []string{scenariosV16Glob, examplesGlob} {
+		found, err := filepath.Glob(glob)
+		if err != nil {
+			t.Fatalf("glob: %v", err)
+		}
+
+		if len(found) == 0 {
+			t.Fatalf("no story found at %s", glob)
+		}
+
+		paths = append(paths, found...)
 	}
 
 	for _, path := range paths {

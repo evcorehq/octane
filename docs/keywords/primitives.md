@@ -122,15 +122,18 @@ send raw frame {frame:any} on station {station:string}
 
 | Argument  | Type    | Description                                                  |
 |-----------|---------|--------------------------------------------------------------|
-| `frame`   | `any`   | A `[]any` value — the decoded Go form of an OCPP-J JSON array |
+| `frame`   | `any`   | The OCPP-J JSON array, written as JSON text in a story (spaces allowed), or a `[]any` from Go |
 | `station` | `string`| Handle name of the target station                            |
 
-Encodes the `[]any` frame via the transport layer and writes it to the
-station's WebSocket connection. The frame element layout follows ADR 0006:
-JSON arrays decode to `[]any`, JSON numbers to `float64`.
+In a story, write the frame as JSON text, for example
+`send raw frame [2, "msg-001", "Heartbeat", {}] on station "CP01"`. The
+`{frame:any}` placeholder takes every word up to the closing `]`. The text
+is sent unchanged with `Station.SendText`. A `[]any` value from Go (ADR
+0006: JSON arrays decode to `[]any`, JSON numbers to `float64`) is encoded
+by the transport layer and sent with `Station.Send`.
 
 Returns an error if:
-- `frame` is not a `[]any` (wrong Go type),
+- `frame` is neither a JSON array as text nor a `[]any`,
 - the station handle is not registered, or
 - the underlying send fails.
 

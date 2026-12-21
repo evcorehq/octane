@@ -40,7 +40,10 @@ const (
 //     If any word does not match, the entire match fails.
 //   - A [KindPlaceholder] token consumes exactly one step word and
 //     stores its raw value in the returned map under the placeholder
-//     name. No type coercion is performed; that responsibility
+//     name. Two exceptions: a duration in words ("5 seconds") takes two
+//     words, and an {name:any} placeholder whose word starts with "[" or
+//     "{" takes every word up to the closing bracket, so it holds a JSON
+//     array or object with spaces. No type coercion is performed; that responsibility
 //     belongs to the coercer (see coerce.go, task T-003-12).
 //   - The match succeeds only when every token has been consumed and
 //     no step words remain unconsumed.
@@ -105,6 +108,14 @@ func consumeToken(
 			return pos + twoWords, true
 		}
 
+		if tok.Type == TypeAny {
+			if end, ok := jsonValueEnd(stepWords, pos); ok {
+				captures[tok.Name] = strings.Join(stepWords[pos:end], " ")
+
+				return end, true
+			}
+		}
+
 		captures[tok.Name] = stepWords[pos]
 
 		return pos + oneWord, true
@@ -157,6 +168,71 @@ func splitWords(s string) []string {
 	flush()
 
 	return words
+}
+
+// jsonValueEnd reports whether the step word at pos starts a JSON array
+// or object, and returns the position after the word that closes it.
+// Brackets inside quoted strings do not count. It returns false when the
+// word does not start with "[" or "{", or when no word closes the value.
+func jsonValueEnd(stepWords []string, pos int) (int, bool) {
+	if !strings.HasPrefix(stepWords[pos], "[") && !strings.HasPrefix(stepWords[pos], "{") {
+		return startPos, false
+	}
+
+	var scan bracketScanner
+
+	for end := pos; end < len(stepWords); end++ {
+		scan.word(stepWords[end])
+
+		if scan.depth <= emptyWord {
+			return end + oneWord, true
+		}
+	}
+
+	return startPos, false
+}
+
+// bracketScanner counts open JSON brackets across words, ignoring those
+// inside quoted strings.
+type bracketScanner struct {
+	depth   int
+	inQuote bool
+	escaped bool
+}
+
+// word scans one step word and updates the bracket depth.
+func (b *bracketScanner) word(word string) {
+	for _, r := range word {
+		if b.quoted(r) {
+			continue
+		}
+
+		switch r {
+		case '[', '{':
+			b.depth++
+		case ']', '}':
+			b.depth--
+		default:
+			// Any other rune does not change the depth.
+		}
+	}
+}
+
+// quoted tracks quoted strings and escapes. It reports whether r is part
+// of a quoted string, its quotes included, so it does not count.
+func (b *bracketScanner) quoted(r rune) bool {
+	switch {
+	case b.escaped:
+		b.escaped = false
+	case b.inQuote && r == '\\':
+		b.escaped = true
+	case r == '"':
+		b.inQuote = !b.inQuote
+	default:
+		return b.inQuote
+	}
+
+	return true
 }
 
 // isWordDuration reports whether the step words at pos and pos+1 are a
