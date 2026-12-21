@@ -3,19 +3,18 @@
   "meta": {
     "name": "Transaction remote stop accepted",
     "id": "transaction_remotestop_accepted",
-    "specRef": "OCPP-J 1.6 -5.12 RemoteStopTransaction",
+    "specRef": "OCPP-J 1.6 -5.12 RemoteStopTransaction, -4.10 StopTransaction, -4.9 StatusNotification",
     "tags": [
       "transaction",
       "csms-initiated",
       "wire-only"
     ],
     "stations": 1,
-    "timeout": 60000000000,
+    "timeout": 90000000000,
     "parameters": [
       "connectorId",
       "valid_idTag",
       "meterStart",
-      "transactionId",
       "meterStop"
     ],
     "depends": [
@@ -23,13 +22,13 @@
         "id": "transaction_pluginfirst_accepted",
         "scope": 1,
         "position": {
-          "line": 28,
+          "line": 29,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 19,
+      "line": 20,
       "column": 1
     }
   },
@@ -38,7 +37,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 32,
+        "line": 33,
         "column": 5
       }
     },
@@ -46,7 +45,7 @@
       "kind": 4,
       "text": "station \"CP01\" is registered to the CSMS",
       "position": {
-        "line": 33,
+        "line": 34,
         "column": 5
       }
     }
@@ -54,19 +53,19 @@
   "setup": null,
   "scenarios": [
     {
-      "name": "CSMS remotely stops a running transaction; station accepts",
+      "name": "CSMS remotely stops a running transaction; station stops it",
       "steps": [
         {
           "kind": 1,
-          "text": "the operator asks the CSMS to send RemoteStopTransaction to station \"CP01\" with fields transactionId={transactionId}",
+          "text": "the operator asks the CSMS to send RemoteStopTransaction for the running transaction to station \"CP01\"",
           "position": {
-            "line": 36,
+            "line": 37,
             "column": 5
           }
         },
         {
           "kind": 2,
-          "text": "the CSMS sends RemoteStopTransaction with transactionId {transactionId} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends RemoteStopTransaction for the running transaction to station \"CP01\" within 30 seconds",
           "position": {
             "line": 38,
             "column": 5
@@ -76,45 +75,85 @@
           "kind": 3,
           "text": "station \"CP01\" responds to RemoteStopTransaction with status \"Accepted\"",
           "position": {
-            "line": 40,
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Remote\"",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS accepts StopTransaction within 30 seconds",
+          "position": {
+            "line": 42,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Finishing\"",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
+          "position": {
+            "line": 47,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 48,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "connector {connectorId} of station \"CP01\" is in state \"Available\"",
+          "position": {
+            "line": 49,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 35,
+        "line": 36,
         "column": 1
       }
     }
   ],
   "teardown": [
     {
-      "kind": 2,
-      "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
-      "position": {
-        "line": 43,
-        "column": 5
-      }
-    },
-    {
-      "kind": 3,
-      "text": "the CSMS accepts StopTransaction within 30 seconds",
-      "position": {
-        "line": 44,
-        "column": 5
-      }
-    },
-    {
-      "kind": 4,
+      "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 45,
+        "line": 52,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 19,
+    "line": 20,
     "column": 1
   }
 }
