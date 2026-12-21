@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
-	"github.com/evcorehq/ocpp16messages/statusnotification"
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -47,7 +46,12 @@ func sendStatusNotificationWithError(
 	status := args.String("status")
 	errorCode := args.String("errorCode")
 
-	req, err := newStatusNotificationReq(state, connectorID, status, errorCode)
+	pointError, err := ocpp16types.ParseChargePointErrorCode(errorCode)
+	if err != nil {
+		return fmt.Errorf("ocpp16: station %q: StatusNotification.req errorCode: %w", station, err)
+	}
+
+	req, err := newStatusNotificationReq(state, connectorID, status, pointError)
 	if err != nil {
 		return fmt.Errorf("ocpp16: station %q: StatusNotification.req: %w", station, err)
 	}
@@ -74,39 +78,4 @@ func sendStatusNotificationWithError(
 	)
 
 	return nil
-}
-
-// newStatusNotificationReq builds the request with the time of the
-// injected clock as its timestamp.
-func newStatusNotificationReq(
-	state api.State,
-	connectorID int,
-	status, errorCode string,
-) (statusnotification.Req, error) {
-	connector, err := ocpp16types.NewInteger(connectorID)
-	if err != nil {
-		return statusnotification.Req{}, fmt.Errorf("connectorId: %w", err)
-	}
-
-	pointStatus, err := ocpp16types.ParseChargePointStatus(status)
-	if err != nil {
-		return statusnotification.Req{}, fmt.Errorf("status: %w", err)
-	}
-
-	pointError, err := ocpp16types.ParseChargePointErrorCode(errorCode)
-	if err != nil {
-		return statusnotification.Req{}, fmt.Errorf("errorCode: %w", err)
-	}
-
-	timestamp, err := ocpp16types.NewDateTime(state.Now().UTC().Format(iso8601SecondFormat))
-	if err != nil {
-		return statusnotification.Req{}, fmt.Errorf("timestamp: %w", err)
-	}
-
-	return statusnotification.NewReq(statusnotification.ReqFields{
-		ConnectorId: connector,
-		ErrorCode:   pointError,
-		Status:      pointStatus,
-		Timestamp:   &timestamp,
-	})
 }

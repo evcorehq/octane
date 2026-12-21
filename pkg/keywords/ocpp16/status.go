@@ -32,7 +32,9 @@ func sendStatusNotification(
 	connectorID := args.Int(fieldConnectorID)
 	status := args.String("status")
 
-	req, err := newStatusNotificationReq(state, connectorID, status)
+	req, err := newStatusNotificationReq(
+		state, connectorID, status, ocpp16types.ChargePointErrorCodeNoError,
+	)
 	if err != nil {
 		return fmt.Errorf("ocpp16: station %q: StatusNotification.req: %w", station, err)
 	}
@@ -64,11 +66,13 @@ func sendStatusNotification(
 }
 
 // newStatusNotificationReq builds the StatusNotification.req that OCTANE
-// sends for a connector.
+// sends for a connector, with the given errorCode (OCPP 1.6 section 7.6):
+// NoError for a plain status report.
 func newStatusNotificationReq(
 	state api.State,
 	connectorID int,
 	status string,
+	errorCode ocpp16types.ChargePointErrorCode,
 ) (statusnotification.Req, error) {
 	connector, err := newInteger(fieldConnectorID, connectorID)
 	if err != nil {
@@ -82,7 +86,7 @@ func newStatusNotificationReq(
 
 	req, err := statusnotification.NewReq(statusnotification.ReqFields{
 		ConnectorId:     connector,
-		ErrorCode:       ocpp16types.ChargePointErrorCodeNoError,
+		ErrorCode:       errorCode,
 		Info:            nil,
 		Status:          ocpp16types.ChargePointStatus(status),
 		Timestamp:       &timestamp,
