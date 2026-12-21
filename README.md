@@ -217,8 +217,9 @@ The checked-in `scenarios/v16` suite exercises these OCPP 1.6 flows:
 | Status and heartbeat | `connector_status_available`, `meter_values_periodic_accepted` |
 | Local transactions | `transaction_pluginfirst_accepted`, `transaction_identificationfirst_accepted`, `transaction_identificationfirst_connection_timeout_available`, `transaction_stop_accepted`, `transaction_evside_disconnect_true_true` |
 | Remote transactions | `transaction_remotestart_accepted`, `transaction_remotestart_pluginfirst_accepted`, `transaction_remotestart_remotefirst_accepted`, `transaction_remotestart_connection_timeout_available`, `transaction_remotestop_accepted` |
-| Connector control | `connector_unlock_accepted`, `connector_unlock_failed`, `connector_availability_operative`, `connector_availability_inoperative` |
+| Connector control | `connector_unlock_accepted`, `connector_unlock_failed`, `connector_lock_faulted`, `connector_availability_operative`, `connector_availability_inoperative` |
 | Station control | `station_reset_soft_accepted`, `station_reset_hard_accepted` |
+| Data transfer | `datatransfer_vendor_unknown` |
 | Configuration and cache | `configuration_get_accepted`, `configuration_change_accepted`, `cache_clear_accepted` |
 | Reservations | `connector_reservation_faulted`, `connector_cancelreservation_accepted` |
 

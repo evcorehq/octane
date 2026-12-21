@@ -22,6 +22,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   to station ... within ...`, `the CSMS sends GetConfiguration with key
   ... to station ... within ...` and `station ... responds to
   GetConfiguration with key ... and value ...`.
+- Keyword `station ... sends StatusNotification for connector ... with
+  status ... and errorCode ...`, for a status that reports a
+  ChargePointErrorCode (OCPP 1.6 section 7.6).
+- Keywords `station ... sends DataTransfer with vendorId ...` and `the
+  CSMS responds to DataTransfer with status ... within ...` (sections 4.3
+  and 6.15).
+- Stories `connector_lock_faulted` and `datatransfer_vendor_unknown`.
 - `api.Station.SendText` and `api.Station.ExpectText` (also on
   `transport.Station` and `mock.Station`): send and read one OCPP-J
   message as JSON text, unchanged (ADR 0025).

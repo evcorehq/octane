@@ -34,6 +34,8 @@ func Register() {
 	registerChangeConfigurationKeywords()
 	registerClearCacheKeywords()
 	registerCancelReservationKeywords()
+	registerStatusErrorKeywords()
+	registerDataTransferKeywords()
 }
 
 func registerPreconditionKeywords() {
