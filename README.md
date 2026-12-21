@@ -220,7 +220,7 @@ The checked-in `scenarios/v16` suite exercises these OCPP 1.6 flows:
 | Connector control | `connector_unlock_accepted`, `connector_unlock_failed`, `connector_lock_faulted`, `connector_availability_operative`, `connector_availability_inoperative` |
 | Station control | `station_reset_soft_accepted`, `station_reset_hard_accepted` |
 | Data transfer | `datatransfer_vendor_unknown` |
-| Configuration and cache | `configuration_get_accepted`, `configuration_change_accepted`, `cache_clear_accepted` |
+| Configuration and cache | `configuration_get_accepted`, `configuration_getkey_accepted`, `configuration_change_accepted`, `cache_clear_accepted` |
 | Reservations | `connector_reservation_faulted`, `connector_cancelreservation_accepted` |
 
 Use `./bin/octane keywords list` to see the current registered keyword catalog.
