@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // request is one request seen by the fake adapter.
@@ -325,6 +327,24 @@ func TestNewInvalidEndpoint(t *testing.T) {
 	for _, endpoint := range []string{"", "localhost:9300", "ws://localhost:9300", "http://", "http://%zz"} {
 		if _, err := control.New(endpoint, "", nil); !errors.Is(err, control.ErrInvalidEndpoint) {
 			t.Errorf("New(%q): error = %v, want ErrInvalidEndpoint", endpoint, err)
+		}
+	}
+}
+
+// TestErrorIsNotSupported checks that only a 501 answer matches
+// api.ErrNotSupported (ADR 0026), also through a wrap.
+func TestErrorIsNotSupported(t *testing.T) {
+	t.Parallel()
+
+	for status, want := range map[int]bool{
+		http.StatusNotImplemented:     true,
+		http.StatusBadRequest:         false,
+		http.StatusBadGateway:         false,
+		http.StatusServiceUnavailable: false,
+	} {
+		err := fmt.Errorf("operator step: %w", &control.Error{Operation: control.OpSendCommand, StatusCode: status})
+		if got := errors.Is(err, api.ErrNotSupported); got != want {
+			t.Errorf("HTTP %d: errors.Is(err, api.ErrNotSupported) = %v, want %v", status, got, want)
 		}
 	}
 }

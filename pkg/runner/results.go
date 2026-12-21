@@ -104,7 +104,8 @@ type StoryResult struct {
 	// Cause names the prerequisite whose failure triggered
 	// this story's skip. The format is "test_id/scope_key" of
 	// the failing prerequisite. Empty when Status is not
-	// StatusSkipped.
+	// StatusSkipped, and when the story was skipped because a step
+	// cannot run against this CSMS (ADR 0026).
 	Cause string
 
 	// CauseChain is the transitive chain of prerequisite

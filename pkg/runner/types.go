@@ -32,8 +32,11 @@ const (
 	StatusFailed
 
 	// StatusSkipped indicates the story did not execute because
-	// a prerequisite in its dependency chain failed. The
-	// StoryResult.Cause field names the failing prerequisite.
+	// a prerequisite in its dependency chain failed, or that it
+	// stopped because a step cannot run against this CSMS
+	// (ADR 0026). In the first case the StoryResult.Cause field
+	// names the failing prerequisite; in the second Cause is empty
+	// and a "warning" finding says "cannot run against this CSMS".
 	StatusSkipped
 )
 

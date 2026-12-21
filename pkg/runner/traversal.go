@@ -160,7 +160,8 @@ func isPassingStatus(status Status, cacheStatus CacheStatus) bool {
 	return false
 }
 
-// propagateFailures marks every dependent of failedNodeID as
+// propagateFailures marks every dependent of failedNodeID, a story that
+// failed or was skipped, as
 // StatusSkipped (recursively) and returns the list of newly-skipped
 // node IDs.
 //
@@ -208,7 +209,7 @@ func (ss *schedulerState) skipDependents(
 			Findings: []Finding{
 				{
 					Message: "skipped: prerequisite " +
-						originResult.TestID + " failed",
+						originResult.TestID + " " + originOutcome(originResult),
 					Severity: severityError,
 				},
 			},
@@ -225,6 +226,17 @@ func (ss *schedulerState) skipDependents(
 		// Recurse so that transitive dependents are also skipped.
 		ss.skipDependents(depID, skipResult, skipped)
 	}
+}
+
+// originOutcome says what happened to the prerequisite whose result
+// starts a skip cascade: it failed, or it was skipped itself, for
+// example because a step cannot run against this CSMS (ADR 0026).
+func originOutcome(originResult StoryResult) string {
+	if originResult.Status == StatusSkipped {
+		return "was skipped"
+	}
+
+	return "failed"
 }
 
 // buildCauseChain constructs the transitive cause chain for a newly

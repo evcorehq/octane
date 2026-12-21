@@ -17,6 +17,9 @@ the conformance test as a dependent of that helper.
 When a prerequisite fails, the runner marks every downstream dependent as
 `skipped` and records the failing prerequisite in the `Cause` field of each
 skipped result. This avoids false failures and keeps the report readable.
+The same happens when a prerequisite is itself skipped, for example
+because one of its operator steps cannot run against this CSMS
+(ADR 0026).
 
 ## The `Depends:` block
 

@@ -93,6 +93,14 @@ const noParallel = 0
 // severityError is the report finding severity for execution errors.
 const severityError = "error"
 
+// severityWarning is the severity of the finding for a step that cannot
+// run against this CSMS (ADR 0026): it is not a conformance failure.
+const severityWarning = "warning"
+
+// fixedSections is the number of sections every story has besides its
+// scenarios: Background and Setup.
+const fixedSections = 2
+
 // nodeIDParts holds the two components decoded from a DAG node ID by
 // splitNodeID. Using a struct avoids the confusing-results linter
 // violation that arises when a function returns two unnamed strings.
@@ -567,7 +575,10 @@ func (sr *schedRunner) drainOneCompletion(ctx context.Context) bool {
 		sr.schedState.result[done.nodeID] = done.result
 		sr.schedState.running--
 
-		if done.result.Status == StatusFailed {
+		// A failed story, and a story skipped because a step cannot
+		// run against this CSMS (ADR 0026), never satisfy their
+		// dependents. A cached skip does (isPassingStatus).
+		if !isPassingStatus(done.result.Status, done.result.CacheStatus) {
 			sr.schedState.propagateFailures(done.nodeID, done.result)
 		}
 
@@ -831,7 +842,8 @@ func cacheHitResult(
 
 // executeStory invokes the resolved keyword functions for each step
 // in the story's Background, Setup, Scenarios, and Teardown sections.
-// It returns a StoryResult whose Status is StatusPassed or StatusFailed.
+// It returns a StoryResult whose Status is StatusPassed, StatusFailed, or
+// StatusSkipped when a step cannot run against this CSMS (ADR 0026).
 //
 // The timing fields (StartedAt, FinishedAt) are set by the caller.
 func executeStory(
@@ -884,7 +896,8 @@ func executeStory(
 
 // executeAllSections runs Background, Setup, Scenarios, and Teardown
 // in order. Teardown always runs even when a prior section fails
-// (best-effort cleanup).
+// (best-effort cleanup). A step that cannot run against this CSMS
+// (ADR 0026) stops the story and ends it as skipped.
 func executeAllSections(
 	ctx context.Context,
 	storyAST *ast.Story,
@@ -896,28 +909,63 @@ func executeAllSections(
 ) StoryResult {
 	// Run prerequisite stories' non-teardown steps inline so that dependent
 	// stories inherit runtime state (e.g., open WebSocket connections).
-	if runPrereqSections(ctx, storyAST, storyIdx, state, ocppVer, parameters, findings) {
+	prereq := runPrereqSections(ctx, storyAST, storyIdx, state, ocppVer, parameters, findings)
+	if prereq != outcomePassed {
 		// Teardown always runs.
 		runTeardown(ctx, storyAST, parameters, state, ocppVer, findings)
 
-		return sectionsResult(StatusFailed)
+		return sectionsResult(prereq.status())
 	}
 
-	failed := runMainSections(ctx, storyAST, parameters, state, ocppVer, findings)
+	result := runMainSections(ctx, storyAST, parameters, state, ocppVer, findings)
 
 	// Teardown always runs (best-effort).
 	runTeardown(ctx, storyAST, parameters, state, ocppVer, findings)
 
-	if failed {
-		return sectionsResult(StatusFailed)
+	return sectionsResult(result.status())
+}
+
+// outcome is what running steps gives: every step passed, a step cannot
+// run against this CSMS (ADR 0026), or a step failed. The order matters:
+// a later value decides the story status over an earlier one.
+type outcome int
+
+const (
+	outcomePassed outcome = iota
+	outcomeNotSupported
+	outcomeFailed
+)
+
+// outcomeStatus maps each outcome to the story status: a step that cannot
+// run against this CSMS ends the story as skipped, not failed (ADR 0026).
+var outcomeStatus = [...]Status{
+	outcomePassed:       StatusPassed,
+	outcomeNotSupported: StatusSkipped,
+	outcomeFailed:       StatusFailed,
+}
+
+// status returns the story status for o.
+func (o outcome) status() Status {
+	return outcomeStatus[o]
+}
+
+// storySections returns the Background, Setup, and Scenario steps of
+// storyAST, one slice per section, in run order.
+func storySections(storyAST *ast.Story) [][]ast.Step {
+	sections := make([][]ast.Step, emptyLen, len(storyAST.Scenarios)+fixedSections)
+	sections = append(sections, storyAST.Background, storyAST.Setup)
+
+	for _, scenario := range storyAST.Scenarios {
+		sections = append(sections, scenario.Steps)
 	}
 
-	return sectionsResult(StatusPassed)
+	return sections
 }
 
 // runMainSections runs the Background, Setup, and Scenario steps of
-// storyAST. Every section runs even when an earlier one fails. It returns
-// true when any step fails.
+// storyAST. Every section runs even when an earlier one fails, so the
+// report shows every failure. A step that cannot run against this CSMS
+// stops the story, because the steps after it depend on it.
 func runMainSections(
 	ctx context.Context,
 	storyAST *ast.Story,
@@ -925,17 +973,17 @@ func runMainSections(
 	state api.State,
 	ocppVer string,
 	findings *[]Finding,
-) bool {
-	declared := storyAST.Meta.Parameters
+) outcome {
+	result := outcomePassed
 
-	failed := runSteps(ctx, storyAST.Background, declared, parameters, state, ocppVer, findings)
-	failed = runSteps(ctx, storyAST.Setup, declared, parameters, state, ocppVer, findings) || failed
-
-	for _, scenario := range storyAST.Scenarios {
-		failed = runSteps(ctx, scenario.Steps, declared, parameters, state, ocppVer, findings) || failed
+	for _, steps := range storySections(storyAST) {
+		result = max(result, runSteps(ctx, steps, storyAST.Meta.Parameters, parameters, state, ocppVer, findings))
+		if result == outcomeNotSupported {
+			break
+		}
 	}
 
-	return failed
+	return result
 }
 
 // runTeardown runs the Teardown steps of storyAST. Failures are recorded
@@ -979,8 +1027,8 @@ func sectionsResult(status Status) StoryResult {
 // C, running A inlines C then B then A (post-order). Teardown sections are NOT
 // run for prerequisites — only the outermost story's Teardown runs.
 //
-// Returns true if any prerequisite step failed, in which case the caller
-// should not execute the main story's own steps.
+// It returns the first outcome that is not outcomePassed, in which case the
+// caller does not run the main story's own steps.
 func runPrereqSections(
 	ctx context.Context,
 	storyAST *ast.Story,
@@ -989,16 +1037,20 @@ func runPrereqSections(
 	ocppVer string,
 	parameters map[string]string,
 	findings *[]Finding,
-) bool {
+) outcome {
 	for _, dep := range storyAST.Meta.Depends {
-		if runPrereqSection(ctx, dep.ID, storyIdx, state, ocppVer, parameters, findings) {
-			return true
+		result := runPrereqSection(ctx, dep.ID, storyIdx, state, ocppVer, parameters, findings)
+		if result != outcomePassed {
+			return result
 		}
 	}
 
-	return false
+	return outcomePassed
 }
 
+// runPrereqSection runs the prerequisites of the story depID, then its
+// Background, Setup, and Scenario steps. It stops at the first section
+// that does not pass.
 func runPrereqSection(
 	ctx context.Context,
 	depID string,
@@ -1007,48 +1059,30 @@ func runPrereqSection(
 	ocppVer string,
 	parameters map[string]string,
 	findings *[]Finding,
-) bool {
+) outcome {
 	prereqStory, ok := storyIdx[depID]
 	if !ok {
-		return false
+		return outcomePassed
 	}
 
-	if runPrereqSections(ctx, prereqStory, storyIdx, state, ocppVer, parameters, findings) {
-		return true
+	result := runPrereqSections(ctx, prereqStory, storyIdx, state, ocppVer, parameters, findings)
+	if result != outcomePassed {
+		return result
 	}
 
-	declared := prereqStory.Meta.Parameters
-
-	if runSteps(ctx, prereqStory.Background, declared, parameters, state, ocppVer, findings) {
-		return true
-	}
-
-	if runSteps(ctx, prereqStory.Setup, declared, parameters, state, ocppVer, findings) {
-		return true
-	}
-
-	return runPrereqScenarios(ctx, prereqStory, state, ocppVer, parameters, findings)
-}
-
-func runPrereqScenarios(
-	ctx context.Context,
-	prereqStory *ast.Story,
-	state api.State,
-	ocppVer string,
-	parameters map[string]string,
-	findings *[]Finding,
-) bool {
-	for _, scenario := range prereqStory.Scenarios {
-		if runSteps(ctx, scenario.Steps, prereqStory.Meta.Parameters, parameters, state, ocppVer, findings) {
-			return true
+	for _, steps := range storySections(prereqStory) {
+		result = runSteps(ctx, steps, prereqStory.Meta.Parameters, parameters, state, ocppVer, findings)
+		if result != outcomePassed {
+			return result
 		}
 	}
 
-	return false
+	return outcomePassed
 }
 
-// runSteps invokes the keyword function for each step in steps.
-// It returns true when any step fails.
+// runSteps invokes the keyword function for each step in steps. A failed
+// step does not stop the others. A step that cannot run against this CSMS
+// (its error wraps [api.ErrNotSupported]) stops the run of steps.
 func runSteps(
 	ctx context.Context,
 	steps []ast.Step,
@@ -1057,25 +1091,22 @@ func runSteps(
 	state api.State,
 	ocppVer string,
 	findings *[]Finding,
-) bool {
-	failed := false
+) outcome {
+	result := outcomePassed
 
 	for _, step := range steps {
-		err := runStep(
-			ctx,
-			step,
-			declaredParams,
-			parameters,
-			state,
-			ocppVer,
-			findings,
-		)
-		if err != nil {
-			failed = true
+		err := runStep(ctx, step, declaredParams, parameters, state, ocppVer, findings)
+
+		switch {
+		case err == nil:
+		case errors.Is(err, api.ErrNotSupported):
+			return max(result, outcomeNotSupported)
+		default:
+			result = outcomeFailed
 		}
 	}
 
-	return failed
+	return result
 }
 
 // runStep resolves the keyword for step and invokes it.
@@ -1105,6 +1136,15 @@ func runStep(
 	}
 
 	err = match.Keyword.Func(ctx, state, match.Args)
+	if errors.Is(err, api.ErrNotSupported) {
+		*findings = append(*findings, Finding{
+			Message:  fmt.Sprintf("step %q: %v: %v", stepText, api.ErrNotSupported, err),
+			Severity: severityWarning,
+		})
+
+		return fmt.Errorf("runner: execute keyword: %w", err)
+	}
+
 	if err != nil {
 		recordStepFailure(findings, stepText, err)
 
