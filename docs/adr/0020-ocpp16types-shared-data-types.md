@@ -5,6 +5,7 @@
 - **Amended:** 2026-04-29 — expanded to mandate `ocpp16messages` for all OCPP 1.6 message construction
 - **Amended:** 2026-04-29 — expanded to mandate `ocpp16j` for all OCPP-J JSON framing, validation, and marshaling; completing the three-layer EVCore standard
 - **Amended:** 2026-12-20 — the three modules moved to the `evcorehq` organization; every import path now reads `github.com/evcorehq/...`
+- **Amended:** 2026-12-21 — by ADR 0025: the `ocpp16j` functions named below are those of `ocpp16j` v1.1.0 (`DecodePayload` and `EncodePayload` replace the `Registry` and `JSONDecoder` of an earlier design); keywords send and read OCPP-J text through `api.Station.SendText` and `ExpectText`
 - **Deciders:** Project maintainer, Architect, Backend, Keyword Author
 - **Constitution principles touched:** I (Conformance Above Convenience),
   V (Go-First, Stdlib-Heavy), VI (Test Cases Are Code, Not Configuration),
@@ -42,10 +43,10 @@ divergence bugs described above.
 
 ```text
 JSON bytes  ─→  ocpp16j                  ─→  ocpp16messages
-               Parse / Validate / Marshal     Req() / Conf() constructors
+               Parse / Validate / Marshal     NewReq / NewConf constructors
                Call / CallResult / CallError  Typed, validated message bodies
                UniqueId / ErrorCode           Uses ocpp16types internally
-               Registry + JSONDecoder
+               DecodePayload / EncodePayload
                     │
                     └─→  ocpp16types
                          Primitive types, enumerations, sub-objects
@@ -56,7 +57,7 @@ JSON bytes  ─→  ocpp16j                  ─→  ocpp16messages
   It does not know OCPP semantics; it delegates payload validation entirely to
   `ocpp16messages`.
 - **`ocpp16messages`** owns the payload layer: typed request/response message
-  bodies and the `Req()`/`Conf()` constructor pairs that validate field values.
+  bodies and the `NewReq`/`NewConf` constructor pairs that validate field values.
 - **`ocpp16types`** owns every field-level constrained type, enumeration, and
   composite sub-object referenced by the OCPP 1.6 specification.
 
@@ -65,7 +66,7 @@ can reach all primitive types through its `types/` re-export. Direct use of
 `ocpp16types` is still preferred when only field-level types or enumerations
 are needed and no message construction is involved.
 
-`ocpp16j` depends on `ocpp16messages` for its `JSONDecoder` integration and on
+`ocpp16j` depends on `ocpp16messages` for `DecodePayload` and `EncodePayload` and on
 `ocpp16types` transitively. All three must be pinned as direct dependencies in
 `go.mod`.
 
@@ -109,7 +110,7 @@ Concretely:
 
 - Building an OCPP 1.6 request or confirmation message is done exclusively
   via the per-message constructor exported from the relevant sub-package
-  (`Req(input ReqInput)` and `Conf(input ConfInput)`).
+  (`NewReq(fields ReqFields)` and `NewConf(fields ConfFields)`).
 - Raw struct literals that construct request or response message bodies
   without using these constructors are **forbidden**.
 - When `ocpp16messages` does not yet expose a message that OCTANE needs,
@@ -138,12 +139,13 @@ Concretely:
   applied to a value produced by the constructors above — never by
   hand-assembling a JSON string or byte slice.
 - Decoding a typed payload from a `Call` or `CallResult` is done via
-  `ocpp16json.Registry.Decode()` using a `JSONDecoder[Input, Output]` that
-  bridges the wire struct to an `ocpp16messages` constructor.
+  `ocpp16json.DecodePayload[P]()`, where `P` is the `ocpp16messages` `Req`
+  or `Conf` of the Action. Encoding one is done via
+  `ocpp16json.EncodePayload()`.
 - `UniqueId` values MUST be created via `ocpp16json.NewUniqueId()` — raw
   string casts to the wire are **forbidden**.
 - `ErrorCode` values MUST use the sentinel constants exported from `ocpp16j`
-  (`ocpp16json.NotImplemented`, `ocpp16json.InternalError`, etc.).
+  (`ocpp16json.ErrorCodeNotImplemented`, `ocpp16json.ErrorCodeInternalError`, etc.).
 - When `ocpp16j` does not yet expose a feature that OCTANE needs, the correct
   action is to **contribute it upstream**, not to implement it locally.
 - Code review (the `reviewer` agent) must reject any PR that bypasses these
@@ -184,19 +186,19 @@ to Rules 1 or 2.
 
 Any value or operation defined in OCPP-J 1.6 section 4 (the JSON RPC layer):
 
-| Concept                        | `ocpp16j` surface                                                             |
-|--------------------------------|-------------------------------------------------------------------------------|
-| Incoming bytes → typed message | `ocpp16json.Parse([]byte)`                                                    |
-| Message type detection         | `ocpp16json.IsCall()`, `IsCallResult()`, `IsCallError()`                      |
-| Concrete struct extraction     | `ocpp16json.AsCall()`, `AsCallResult()`, `AsCallError()`                      |
-| Build a CALL (request)         | `ocpp16json.NewCall(uniqueId, action, payload)`                               |
-| Build a CALLRESULT (response)  | `ocpp16json.NewCallResult(uniqueId, payload)`                                 |
-| Build a CALLERROR (error)      | `ocpp16json.NewCallError(uniqueId, errorCode, desc, details)`                 |
-| Wire bytes                     | `json.Marshal(call)` / `json.Marshal(callResult)` / `json.Marshal(callError)` |
-| Payload decode pipeline        | `ocpp16json.Registry` + `ocpp16json.JSONDecoder[Input, Output](constructor)`  |
-| Correlation identifier         | `ocpp16json.NewUniqueId(string)` → `ocpp16json.UniqueId`                      |
-| Error codes                    | `ocpp16json.NotImplemented`, `ocpp16json.InternalError`, etc.                 |
-| Application-layer wrapper      | `ocpp16json.NewDecodedCall[T]()`, `NewDecodedCallResult[T]()`                 |
+| Concept                        | `ocpp16j` surface                                                                  |
+|--------------------------------|------------------------------------------------------------------------------------|
+| Incoming bytes → message       | `ocpp16json.Parse([]byte)` → `ocpp16json.Message`                                  |
+| Message type                   | a type switch: `ocpp16json.Call`, `ocpp16json.CallResult`, `ocpp16json.CallError`  |
+| Build a CALL (request)         | `ocpp16json.NewCall(uniqueId, action, payload)`                                    |
+| Build a CALLRESULT (response)  | `ocpp16json.NewCallResult(uniqueId, payload)`                                      |
+| Build a CALLERROR (error)      | `ocpp16json.NewCallError(uniqueId, errorCode, desc, details)`                      |
+| Wire bytes                     | `json.Marshal(call)` / `json.Marshal(callResult)` / `json.Marshal(callError)`      |
+| Read a payload                 | `ocpp16json.DecodePayload[P](payload)`, `P` an `ocpp16messages` `Req` or `Conf`    |
+| Write a payload                | `ocpp16json.EncodePayload(message)`                                                |
+| Correlation identifier         | `ocpp16json.NewUniqueId(string)` → `ocpp16json.UniqueId`                           |
+| Actions                        | `ocpp16json.ActionBootNotification`, `ocpp16json.ActionReset`, etc.                |
+| Error codes                    | `ocpp16json.ErrorCodeNotImplemented`, `ocpp16json.ErrorCodeInternalError`, etc.    |
 
 ### Import path conventions
 
@@ -225,33 +227,33 @@ Canonical usage pattern — inbound message pipeline:
 message, err := ocpp16json.Parse(rawBytes)
 if err != nil { /* handle */ }
 
-// 2. Detect type and extract concrete struct.
-if ocpp16json.IsCall(message) {
-    call, _ := ocpp16json.AsCall(message)
-
-    // 3. Decode the payload through the Registry.
-    //    JSONDecoder bridges ReqInput (wire struct) → Req() constructor.
-    result, err := registry.Decode(call.Action, call.Payload)
-
-    // 4. Type-assert to the validated domain type.
-    req := result.(bootnotification.ReqMessage)
-    _ = req
+// 2. Switch on the message type.
+switch message := message.(type) {
+case ocpp16json.Call:
+    if message.Action() == ocpp16json.ActionBootNotification {
+        // 3. Read the payload as the validated message.
+        req, err := ocpp16json.DecodePayload[bootnotification.Req](message.Payload())
+        _, _ = req, err
+    }
+case ocpp16json.CallResult, ocpp16json.CallError:
+    // match message.UniqueId() with the Call it answers
 }
 ```
 
 Canonical usage pattern — outbound message:
 
 ```go
-// 1. Build the validated payload via ocpp16messages.
-conf, err := bootnotification.Conf(bootnotification.ConfInput{
-    CurrentTime:      ocpp16.DateTime(time.Now()),
-    Interval:         300,
-    RegistrationStatus: ocpp16.RegistrationStatusAccepted,
+// 1. Build the validated message via ocpp16messages.
+conf, err := bootnotification.NewConf(bootnotification.ConfFields{
+    CurrentTime: currentTime,           // ocpp16.DateTime
+    Interval:    interval,              // ocpp16.Integer
+    Status:      ocpp16.RegistrationStatusAccepted,
 })
 
-// 2. Wrap it in a CALLRESULT envelope.
-uid, _ := ocpp16json.NewUniqueId(correlationId)
-callResult, err := ocpp16json.NewCallResult(uid, conf)
+// 2. Write its payload and wrap it in a CALLRESULT envelope.
+payload, err := ocpp16json.EncodePayload(conf)
+uid, err := ocpp16json.NewUniqueId(correlationId)
+callResult, err := ocpp16json.NewCallResult(uid, payload)
 
 // 3. Marshal to wire bytes.
 wireBytes, err := json.Marshal(callResult)
@@ -259,7 +261,7 @@ wireBytes, err := json.Marshal(callResult)
 ```
 
 Keyword functions reference types as `ocpp16.AuthorizationStatus`,
-constructors as `bootnotification.Req(bootnotification.ReqInput{...})`,
+constructors as `bootnotification.NewReq(bootnotification.ReqFields{...})`,
 and JSON framing as `ocpp16json.NewCall(uid, "BootNotification", payload)`.
 
 ### Contributing types, messages, and framing features upstream
@@ -293,9 +295,9 @@ upstream module:
   multiple repos.
 - Constructor validation (`errors.Join()` over multiple field errors) surfaces
   invalid message construction at build time, not at runtime against a live CSMS.
-- `ocpp16j`'s `Registry` + `JSONDecoder[Input, Output]` pattern provides a
-  single, thread-safe decode pipeline that ties raw JSON bytes directly to
-  validated `ocpp16messages` domain types with no intermediate raw-map access.
+- `ocpp16j`'s `Parse` + `DecodePayload[P]` pipeline ties raw JSON bytes
+  directly to validated `ocpp16messages` messages with no intermediate
+  raw-map access.
 
 ### Negative
 

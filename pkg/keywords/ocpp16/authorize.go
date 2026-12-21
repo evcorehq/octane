@@ -7,6 +7,9 @@ import (
 	"errors"
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/authorize"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -24,20 +27,23 @@ func sendAuthorize(
 	station := args.String("station")
 	idTag := args.String("idTag")
 
-	msgID := nextMsgID(state, station, "Authorize")
-
-	payload := map[string]any{
-		"idTag": idTag,
+	token, err := newIDToken(idTag)
+	if err != nil {
+		return fmt.Errorf("ocpp16: station %q: Authorize.req: %w", station, err)
 	}
 
-	if err := sendCall(ctx, state, station, msgID, "Authorize", payload); err != nil {
+	msgID := nextMsgID(state, station, string(ocpp16json.ActionAuthorize))
+
+	req := authorize.NewReq(authorize.ReqFields{IdTag: token})
+
+	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionAuthorize, req); err != nil {
 		return err
 	}
 
 	state.Stash(pendingKey, &pendingInfo{
 		station: station,
 		msgID:   msgID,
-		action:  "Authorize",
+		action:  string(ocpp16json.ActionAuthorize),
 	})
 
 	state.Logf(
@@ -54,9 +60,10 @@ func sendAuthorize(
 //
 //	the CSMS responds to Authorize with idTagInfo.status {status:string} within {timeout:duration}
 //
-// It waits for the Authorize.conf CALLRESULT, validates the nested
-// idTagInfo.status field, and stashes the payload for subsequent
-// assertion steps.
+// It waits for the CALLRESULT that answers the pending Authorize CALL,
+// reads it as Authorize.conf (OCPP 1.6 section 6.2), checks
+// idTagInfo.status, and stashes the confirmation for subsequent assertion
+// steps.
 func csmsRespondsToAuthorize(
 	ctx context.Context,
 	state api.State,
@@ -72,36 +79,16 @@ func csmsRespondsToAuthorize(
 		)
 	}
 
-	payload, err := expectResult(ctx, state, info.station, timeout)
-	if err != nil {
-		return err
-	}
-
-	state.Stash(lastPayloadKey, payload)
-
-	rawTagInfo, exists := payload["idTagInfo"]
-	if !exists {
-		return errors.New(
-			"ocpp16: Authorize.conf payload missing idTagInfo field",
-		)
-	}
-
-	tagInfo, ok := rawTagInfo.(map[string]any)
-	if !ok {
-		return fmt.Errorf(
-			"ocpp16: Authorize.conf idTagInfo has unexpected type %T (want object)",
-			rawTagInfo,
-		)
-	}
-
-	gotStatus, err := payloadString(
-		tagInfo,
-		fieldStatus,
-		"Authorize.conf idTagInfo",
+	conf, err := expectConfirmation[authorize.Conf](
+		ctx, state, info.station, info.msgID, ocpp16json.ActionAuthorize, timeout,
 	)
 	if err != nil {
 		return err
 	}
+
+	state.Stash(lastPayloadKey, conf)
+
+	gotStatus := conf.IdTagInfo().Status().String()
 
 	if gotStatus != expectedStatus {
 		return fmt.Errorf(

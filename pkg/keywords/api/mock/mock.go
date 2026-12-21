@@ -28,6 +28,7 @@ package mock
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -215,8 +216,9 @@ func (s *State) Logs() []string {
 }
 
 // Station is an in-memory implementation of [api.Station] for use in
-// keyword unit tests. It records every frame passed to [Station.Send] and
-// serves pre-queued frames from [Station.Expect].
+// keyword unit tests. It records every frame passed to [Station.Send] or
+// [Station.SendText] and serves pre-queued frames from [Station.Expect]
+// and [Station.ExpectText].
 //
 // Note: this type is named Station and lives in the mock package; it
 // implements the [api.Station] interface but is distinct from it. When
@@ -289,6 +291,36 @@ func (st *Station) Send(ctx context.Context, frame []any) error {
 	st.sentFrames = append(st.sentFrames, clone)
 
 	return nil
+}
+
+// SendText decodes data, one frame as JSON text, and records it like
+// [Station.Send], so [Station.SentFrames] returns frames sent either way.
+// It returns an error if data is not a JSON array.
+func (st *Station) SendText(ctx context.Context, data []byte) error {
+	var frame []any
+
+	err := json.Unmarshal(data, &frame)
+	if err != nil {
+		return fmt.Errorf("mock: send text: %w", err)
+	}
+
+	return st.Send(ctx, frame)
+}
+
+// ExpectText is [Station.Expect], but it returns the next frame encoded as
+// JSON text, as a real station returns the text it read from the wire.
+func (st *Station) ExpectText(ctx context.Context) ([]byte, error) {
+	frame, err := st.Expect(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	data, err := json.Marshal(frame)
+	if err != nil {
+		return nil, fmt.Errorf("mock: expect text: %w", err)
+	}
+
+	return data, nil
 }
 
 // Expect dequeues and returns the next frame from the pre-queued buffer.

@@ -40,7 +40,9 @@
   `UniqueId` values via raw string casts. All JSON framing **must** go through
   `ocpp16json.Parse()`, `ocpp16json.NewCall()`, `ocpp16json.NewCallResult()`,
   `ocpp16json.NewCallError()`, and `ocpp16json.NewUniqueId()`. Payload decode
-  **must** use `ocpp16json.Registry` + `ocpp16json.JSONDecoder[Input, Output]`.
+  **must** use `ocpp16json.DecodePayload[P]()` and payload encode
+  `ocpp16json.EncodePayload()`. Keywords send and read the JSON text with
+  `api.Station.SendText` and `ExpectText` (ADR 0025).
   If the required feature is missing from `ocpp16j`, stop and instruct the
   user to contribute it upstream first.
 
@@ -58,8 +60,8 @@ JSON bytes  →  ocpp16j (Parse/Marshal/Validate)  →  ocpp16messages (Req/Conf
 
 | Layer | Module | Scope |
 |-------|--------|-------|
-| JSON framing | `github.com/evcorehq/ocpp16j` | Call / CallResult / CallError envelopes, UniqueId, ErrorCode, Registry |
-| Message construction | `github.com/evcorehq/ocpp16messages` | `Req()` / `Conf()` constructor pairs per OCPP action |
+| JSON framing | `github.com/evcorehq/ocpp16j` | Call / CallResult / CallError envelopes, UniqueId, ErrorCode, DecodePayload / EncodePayload |
+| Message construction | `github.com/evcorehq/ocpp16messages` | `NewReq()` / `NewConf()` constructor pairs per OCPP action |
 | Data types | `github.com/evcorehq/ocpp16types` | CiString, DateTime, enums, sub-objects |
 
 All three are first-party EVCore infrastructure and must be pinned as direct

@@ -28,6 +28,15 @@ type Station interface {
 	// error if the write fails or the context expires.
 	Send(ctx context.Context, frame []any) error
 
+	// SendText writes data, one OCPP-J message as JSON text, to the
+	// CSMS unchanged. Keywords for one OCPP version build data with the
+	// modules of that version, for example ocpp16j.NewCall and
+	// json.Marshal for OCPP 1.6 (ADR 0020, ADR 0025).
+	//
+	// The context carries the per-step timeout. SendText returns an
+	// error if the write fails or the context expires.
+	SendText(ctx context.Context, data []byte) error
+
 	// Expect blocks until an OCPP-J frame arrives on the
 	// station's WebSocket connection or the context expires.
 	//
@@ -36,6 +45,13 @@ type Station interface {
 	// read fails, the connection is closed, or the context
 	// expires before a frame arrives.
 	Expect(ctx context.Context) ([]any, error)
+
+	// ExpectText is Expect, but it returns the JSON text of the frame
+	// exactly as it was read from the wire, so a keyword can parse it
+	// with the module of its OCPP version, for example ocpp16j.Parse
+	// (ADR 0020, ADR 0025). Expect and ExpectText read from one FIFO
+	// queue: each frame is returned once, by one of them.
+	ExpectText(ctx context.Context) ([]byte, error)
 
 	// Close gracefully shuts down the WebSocket connection.
 	// Subsequent calls are no-ops and return nil.

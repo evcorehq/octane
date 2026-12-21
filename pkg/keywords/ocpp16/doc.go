@@ -9,9 +9,17 @@
 // once at program startup — typically from cmd/octane Execute() alongside
 // primitive.Register() and lifecycle.Register().
 //
-// All frame serialization uses pkg/wire for OCPP-J envelope construction.
-// Payload fields use map[string]any so that no local OCPP 1.6 type
-// declarations are needed (ADR 0020).
+// Messages go through the three EVCore modules (ADR 0020, ADR 0025): a
+// keyword builds a message with an ocpp16messages constructor, writes its
+// Payload with ocpp16j.EncodePayload and its frame with ocpp16j.NewCall or
+// ocpp16j.NewCallResult, and sends the JSON text with
+// [api.Station.SendText]. It reads a frame with [api.Station.ExpectText],
+// parses it with ocpp16j.Parse and reads its Payload with
+// ocpp16j.DecodePayload, which checks it against the message definition.
+// A Payload that breaks the schema fails the step. The helpers are in
+// message.go. BootNotification, Heartbeat and Authorize work this way; the
+// other keywords still build frames with pkg/wire and map[string]any until
+// they move (ADR 0025).
 //
 // # Stash contract
 //
@@ -19,9 +27,9 @@
 // following "response" keyword can correlate the CALLRESULT without
 // repeating the station name or message ID in the step text.
 //
-// "Response" keywords pop [pendingKey], receive the frame, unmarshal the
-// payload, and stash it under [lastPayloadKey] for subsequent assertion
-// keywords that inspect specific fields.
+// "Response" keywords pop [pendingKey], receive the frame, decode the
+// confirmation, and stash it under [lastPayloadKey] for subsequent
+// assertion keywords that inspect specific fields.
 //
 // See stash.go for the full set of stash keys and their value types.
 package ocpp16

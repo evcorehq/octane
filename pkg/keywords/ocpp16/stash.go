@@ -32,9 +32,11 @@ const (
 	// recent "send" keyword. Popped by the matching "response" keyword.
 	pendingKey = "ocpp16:pending"
 
-	// lastPayloadKey is the stash key holding map[string]any from the
-	// most recent CALLRESULT payload. Set by "response" keywords; read
-	// (peek) by assertion keywords that inspect specific fields.
+	// lastPayloadKey is the stash key holding the most recent CALLRESULT
+	// payload: an ocpp16messages Conf value for the keywords that use
+	// ocpp16j, a map[string]any for the others (ADR 0025). Set by
+	// "response" keywords; read (peek) by assertion keywords that
+	// inspect specific fields.
 	lastPayloadKey = "ocpp16:last_payload"
 
 	// reserveWaitingKey is the stash key holding *reserveWaiting set

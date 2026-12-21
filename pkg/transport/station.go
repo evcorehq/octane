@@ -24,11 +24,18 @@ import (
 // which terminates the goroutine and triggers the deferred cancel.
 type Handle struct {
 	conn     *websocket.Conn
-	inbound  chan []any
+	inbound  chan inboundFrame
 	closed   chan struct{}
 	once     sync.Once
 	readErr  atomic.Pointer[error]
 	maxBytes int64
+}
+
+// inboundFrame is one frame read from the WebSocket: the decoded JSON
+// array and the exact text it was decoded from.
+type inboundFrame struct {
+	frame []any
+	text  []byte
 }
 
 // newStationHandle allocates a Handle, starts the reader goroutine,
@@ -46,7 +53,7 @@ func newStationHandle(
 
 	handle := &Handle{
 		conn:     conn,
-		inbound:  make(chan []any, inboundBufSize),
+		inbound:  make(chan inboundFrame, inboundBufSize),
 		closed:   make(chan struct{}),
 		once:     sync.Once{},
 		readErr:  atomic.Pointer[error]{},
@@ -75,7 +82,17 @@ func (sta *Handle) Send(
 		return fmt.Errorf("transport: marshal frame: %w", err)
 	}
 
-	err = sta.conn.Write(ctx, websocket.MessageText, data)
+	return sta.SendText(ctx, data)
+}
+
+// SendText writes data, one OCPP-J message as JSON text, to the WebSocket
+// as a text frame, unchanged. It does not check data: the caller builds it,
+// for example with the constructors of the ocpp16j module (ADR 0025).
+//
+// On a write failure after Close, it returns [*StationClosedError].
+// SendText is safe for concurrent use.
+func (sta *Handle) SendText(ctx context.Context, data []byte) error {
+	err := sta.conn.Write(ctx, websocket.MessageText, data)
 	if err != nil {
 		select {
 		case <-sta.closed:
@@ -96,16 +113,40 @@ func (sta *Handle) Send(
 // returned. If the connection was closed due to an oversized frame,
 // [*FrameTooLargeError] is returned after the buffer is exhausted.
 func (sta *Handle) Expect(ctx context.Context) ([]any, error) {
+	next, err := sta.next(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return next.frame, nil
+}
+
+// ExpectText is Expect, but it returns the exact JSON text of the frame as
+// it was read from the WebSocket, so the caller can parse it itself, for
+// example with ocpp16j.Parse (ADR 0025). Expect and ExpectText read from
+// the same queue: each frame is returned once, by one of them.
+func (sta *Handle) ExpectText(ctx context.Context) ([]byte, error) {
+	next, err := sta.next(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return next.text, nil
+}
+
+// next blocks until an inbound frame is available, the context is
+// cancelled, or the station is closed.
+func (sta *Handle) next(ctx context.Context) (inboundFrame, error) {
 	select {
-	case frame, ok := <-sta.inbound:
+	case next, ok := <-sta.inbound:
 		if !ok {
-			return nil, sta.closeError()
+			return inboundFrame{}, sta.closeError()
 		}
 
-		return frame, nil
+		return next, nil
 
 	case <-ctx.Done():
-		return nil, fmt.Errorf("transport: expect context: %w", ctx.Err())
+		return inboundFrame{}, fmt.Errorf("transport: expect context: %w", ctx.Err())
 
 	case <-sta.closed:
 		return sta.drainOnClose()
@@ -138,18 +179,18 @@ func (sta *Handle) IsOpen() bool {
 // drainOnClose attempts to return one buffered inbound frame after the
 // station has been closed, giving keyword authors a chance to collect the
 // final server response before the closed error is propagated.
-func (sta *Handle) drainOnClose() ([]any, error) {
+func (sta *Handle) drainOnClose() (inboundFrame, error) {
 	select {
-	case frame, ok := <-sta.inbound:
+	case next, ok := <-sta.inbound:
 		if ok {
-			return frame, nil
+			return next, nil
 		}
 
-		return nil, sta.closeError()
+		return inboundFrame{}, sta.closeError()
 	default:
 	}
 
-	return nil, &StationClosedError{}
+	return inboundFrame{}, &StationClosedError{}
 }
 
 // closeError returns the appropriate error for when the inbound channel closes.
@@ -206,7 +247,7 @@ func (sta *Handle) readOneFrame(ctx context.Context) bool {
 	}
 
 	select {
-	case sta.inbound <- frame:
+	case sta.inbound <- inboundFrame{frame: frame, text: data}:
 	case <-sta.closed:
 		return true
 	}

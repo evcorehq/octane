@@ -5,8 +5,9 @@ package ocpp16
 import (
 	"context"
 	"errors"
-	"fmt"
-	"time"
+
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
@@ -24,16 +25,16 @@ func sendHeartbeat(
 ) error {
 	station := args.String("station")
 
-	msgID := nextMsgID(state, station, "Heartbeat")
+	msgID := nextMsgID(state, station, string(ocpp16json.ActionHeartbeat))
 
-	if err := sendCall(ctx, state, station, msgID, "Heartbeat", map[string]any{}); err != nil {
+	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionHeartbeat, heartbeat.NewReq()); err != nil {
 		return err
 	}
 
 	state.Stash(pendingKey, &pendingInfo{
 		station: station,
 		msgID:   msgID,
-		action:  "Heartbeat",
+		action:  string(ocpp16json.ActionHeartbeat),
 	})
 
 	state.Logf("station %q sent Heartbeat (msgID=%s)", station, msgID)
@@ -45,7 +46,8 @@ func sendHeartbeat(
 //
 //	the CSMS responds to the Heartbeat within {timeout:duration}
 //
-// It waits for the Heartbeat.conf CALLRESULT, stashes the payload for
+// It waits for the CALLRESULT that answers the pending Heartbeat CALL,
+// reads it as Heartbeat.conf (OCPP 1.6 section 6.30), and stashes it for
 // the subsequent currentTime assertion step.
 func csmsRespondsToHeartbeat(
 	ctx context.Context,
@@ -61,12 +63,14 @@ func csmsRespondsToHeartbeat(
 		)
 	}
 
-	payload, err := expectResult(ctx, state, info.station, timeout)
+	conf, err := expectConfirmation[heartbeat.Conf](
+		ctx, state, info.station, info.msgID, ocpp16json.ActionHeartbeat, timeout,
+	)
 	if err != nil {
 		return err
 	}
 
-	state.Stash(lastPayloadKey, payload)
+	state.Stash(lastPayloadKey, conf)
 
 	state.Logf("station %q received Heartbeat.conf", info.station)
 
@@ -77,42 +81,22 @@ func csmsRespondsToHeartbeat(
 //
 //	the Heartbeat response includes a currentTime in ISO-8601 format
 //
-// It inspects the stashed Heartbeat.conf payload and validates the
-// currentTime field parses as RFC 3339 / ISO-8601.
+// It checks that a Heartbeat.conf is stashed. Its currentTime is a
+// required dateTime (OCPP 1.6 section 6.30), and ocpp16json.DecodePayload has
+// already checked that it is in ISO 8601 notation (section 3.15).
 func heartbeatResponseIncludesCurrentTime(
 	_ context.Context,
 	state api.State,
 	_ api.Args,
 ) error {
-	payload, ok := peekPayload(state)
+	conf, ok := peekConfirmation[heartbeat.Conf](state)
 	if !ok {
 		return errors.New(
-			"ocpp16: no Heartbeat.conf payload stashed; call csmsRespondsToHeartbeat first",
+			"ocpp16: no Heartbeat.conf stashed; call csmsRespondsToHeartbeat first",
 		)
 	}
 
-	rawTime, exists := payload["currentTime"]
-	if !exists {
-		return errors.New(
-			"ocpp16: Heartbeat.conf payload missing currentTime field",
-		)
-	}
-
-	timeStr, ok := rawTime.(string)
-	if !ok {
-		return fmt.Errorf(
-			"ocpp16: Heartbeat.conf currentTime has unexpected type %T (want string)",
-			rawTime,
-		)
-	}
-
-	if _, err := time.Parse(time.RFC3339, timeStr); err != nil {
-		return fmt.Errorf(
-			"ocpp16: Heartbeat.conf currentTime %q is not valid ISO-8601 / RFC 3339: %w",
-			timeStr,
-			err,
-		)
-	}
+	state.Logf("Heartbeat.conf currentTime=%s", conf.CurrentTime())
 
 	return nil
 }
