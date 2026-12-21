@@ -291,7 +291,7 @@ func Test_csmsEnqueuesReserveNow(t *testing.T) {
 			station := mock.NewMockStation()
 			station.QueueFrame([]any{
 				msgTypeCall, csmsUniqueID, actionReserveNowTest,
-				map[string]any{"connectorId": float64(tc.connector), "idTag": tc.idTag},
+				reserveNowPayload(tc.connector, tc.idTag),
 			})
 			state := newState(t, station)
 
@@ -308,6 +308,17 @@ func Test_csmsEnqueuesReserveNow(t *testing.T) {
 	}
 }
 
+// reserveNowPayload returns a ReserveNow.req payload with every required
+// field (OCPP 1.6 section 6.37).
+func reserveNowPayload(connectorID int, idTag string) map[string]any {
+	return map[string]any{
+		"connectorId":   float64(connectorID),
+		"expiryDate":    currentTimeValid,
+		"idTag":         idTag,
+		"reservationId": float64(transactionIDPositive),
+	}
+}
+
 // reserveNowResponded runs the ReserveNow CALL and the station's response on
 // station, and returns the state, ready for the accept keyword.
 func reserveNowResponded(t *testing.T, station *mock.Station) *mock.State {
@@ -315,7 +326,7 @@ func reserveNowResponded(t *testing.T, station *mock.Station) *mock.State {
 
 	station.QueueFrame([]any{
 		msgTypeCall, csmsUniqueID, actionReserveNowTest,
-		map[string]any{"connectorId": float64(connectorIDOne), "idTag": idTagValue},
+		reserveNowPayload(connectorIDOne, idTagValue),
 	})
 	state := newState(t, station)
 

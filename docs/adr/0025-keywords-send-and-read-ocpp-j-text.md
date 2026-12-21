@@ -81,6 +81,11 @@ Every keyword in `pkg/keywords/ocpp16` works this way:
   (OCPP-J 1.6 section 4.1.4); another id fails the step. A `CallError`
   fails the step and the message names its error code and
   description.
+- The CSMS may send its own `Call` before it answers the station's:
+  OCPP-J 1.6 section 4.1.1 allows one `Call` in flight in each
+  direction. A keyword that waits for an answer keeps such a `Call`, and
+  the next keyword that expects a CSMS `Call` on that station reads it
+  first.
 - A value from a story step that breaks a rule of the spec, for
   example an `idTag` of 21 characters, fails the step before anything
   is sent: the constructor refuses it.

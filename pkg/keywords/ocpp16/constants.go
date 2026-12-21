@@ -2,8 +2,6 @@
 
 package ocpp16
 
-import "fmt"
-
 const (
 	actionBootNotification        = "BootNotification"
 	actionCancelReservation       = "CancelReservation"
@@ -32,51 +30,3 @@ const (
 )
 
 const stationNotConnectedFormat = "ocpp16: station %q: not connected: %w"
-
-func payloadString(
-	payload map[string]any,
-	field, context string,
-) (string, error) {
-	raw, exists := payload[field]
-	if !exists {
-		return "", fmt.Errorf(
-			"ocpp16: %s payload missing %s field",
-			context,
-			field,
-		)
-	}
-
-	value, ok := raw.(string)
-	if !ok {
-		return "", fmt.Errorf(
-			"ocpp16: %s payload %s has unexpected type %T (want string)",
-			context, field, raw,
-		)
-	}
-
-	return value, nil
-}
-
-func payloadNumber(
-	payload map[string]any,
-	field, context string,
-) (float64, error) {
-	raw, exists := payload[field]
-	if !exists {
-		return noNumericPayloadValue, fmt.Errorf(
-			"ocpp16: %s payload missing %s field",
-			context,
-			field,
-		)
-	}
-
-	value, ok := raw.(float64)
-	if !ok {
-		return noNumericPayloadValue, fmt.Errorf(
-			"ocpp16: %s payload %s has unexpected type %T (want number)",
-			context, field, raw,
-		)
-	}
-
-	return value, nil
-}
