@@ -5,6 +5,11 @@ package ocpp16
 import (
 	"context"
 	"errors"
+	"fmt"
+
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/stoptransaction"
+	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
@@ -13,7 +18,9 @@ import (
 //
 //	station {station:string} stops transaction {transactionId:int} with meterStop {meterStop:int} and reason {reason:string}
 //
-// It sends an OCPP 1.6 StopTransaction.req. If a transactionId was
+// It sends a StopTransaction.req (OCPP 1.6 section 6.49) with the time of
+// the injected clock. A reason that is not a Reason (section 7.36) fails
+// the step before anything is sent. If a transactionId was
 // stashed by csmsRespondsToStartTransaction, that value takes precedence
 // over the step argument (allowing the story to pass 0 as a placeholder).
 func sendStopTransaction(
@@ -32,23 +39,21 @@ func sendStopTransaction(
 		}
 	}
 
-	msgID := nextMsgID(state, station, "StopTransaction")
-
-	payload := map[string]any{
-		"transactionId": transactionID,
-		"meterStop":     meterStop,
-		fieldTimestamp:  state.Now().Format(iso8601SecondFormat),
-		"reason":        reason,
+	req, err := newStopTransactionReq(state, transactionID, meterStop, reason)
+	if err != nil {
+		return fmt.Errorf("ocpp16: station %q: StopTransaction.req: %w", station, err)
 	}
 
-	if err := sendCall(ctx, state, station, msgID, "StopTransaction", payload); err != nil {
+	msgID := nextMsgID(state, station, string(ocpp16json.ActionStopTransaction))
+
+	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionStopTransaction, req); err != nil {
 		return err
 	}
 
 	state.Stash(pendingKey, &pendingInfo{
 		station: station,
 		msgID:   msgID,
-		action:  "StopTransaction",
+		action:  string(ocpp16json.ActionStopTransaction),
 	})
 
 	state.Logf(
@@ -63,13 +68,51 @@ func sendStopTransaction(
 	return nil
 }
 
+// newStopTransactionReq builds the StopTransaction.req that OCTANE sends.
+func newStopTransactionReq(
+	state api.State,
+	transactionID, meterStop int,
+	reason string,
+) (stoptransaction.Req, error) {
+	txID, err := newInteger("transactionId", transactionID)
+	if err != nil {
+		return stoptransaction.Req{}, err
+	}
+
+	meter, err := newInteger("meterStop", meterStop)
+	if err != nil {
+		return stoptransaction.Req{}, err
+	}
+
+	timestamp, err := now(state)
+	if err != nil {
+		return stoptransaction.Req{}, err
+	}
+
+	stopReason := ocpp16types.Reason(reason)
+
+	req, err := stoptransaction.NewReq(stoptransaction.ReqFields{
+		IdTag:           nil,
+		MeterStop:       meter,
+		Timestamp:       timestamp,
+		TransactionId:   txID,
+		Reason:          &stopReason,
+		TransactionData: nil,
+	})
+	if err != nil {
+		return stoptransaction.Req{}, fmt.Errorf("build: %w", err)
+	}
+
+	return req, nil
+}
+
 // csmsAcceptsStopTransaction implements:
 //
 //	the CSMS accepts StopTransaction within {timeout:duration}
 //
-// It waits for the StopTransaction.conf CALLRESULT. Per OCPP 1.6 -6.50
-// the confirmation payload holds only an optional idTagInfo; success
-// means the frame arrived without error.
+// It waits for the CALLRESULT to the pending StopTransaction CALL and reads
+// it as StopTransaction.conf (OCPP 1.6 section 6.50), whose only field is
+// an optional idTagInfo.
 func csmsAcceptsStopTransaction(
 	ctx context.Context,
 	state api.State,
@@ -84,12 +127,14 @@ func csmsAcceptsStopTransaction(
 		)
 	}
 
-	payload, err := expectResult(ctx, state, info.station, timeout)
+	conf, err := expectConfirmation[stoptransaction.Conf](
+		ctx, state, info.station, info.msgID, ocpp16json.ActionStopTransaction, timeout,
+	)
 	if err != nil {
 		return err
 	}
 
-	state.Stash(lastPayloadKey, payload)
+	state.Stash(lastPayloadKey, conf)
 
 	state.Logf(
 		"station %q received StopTransaction.conf (accepted)",

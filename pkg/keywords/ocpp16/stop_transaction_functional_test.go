@@ -45,7 +45,7 @@ func Test_sendStopTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 		"sendStopTransaction",
 		actionStopTransaction,
 	)
-	if payload["transactionId"] != transactionIDPositive {
+	if payload["transactionId"] != float64(transactionIDPositive) {
 		t.Errorf(
 			"payload.transactionId: want %d, got %v",
 			transactionIDPositive,
@@ -53,7 +53,7 @@ func Test_sendStopTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 		)
 	}
 
-	if payload["meterStop"] != meterStopValue {
+	if payload["meterStop"] != float64(meterStopValue) {
 		t.Errorf(
 			"payload.meterStop: want %d, got %v",
 			meterStopValue,
@@ -126,5 +126,30 @@ func Test_csmsAcceptsStopTransaction_errorWithNoPending(t *testing.T) {
 		t.Error(
 			"csmsAcceptsStopTransaction: want error without prior send, got nil",
 		)
+	}
+}
+
+// Test_sendStopTransaction_failsOnUnknownReason verifies that a reason that
+// is not a Reason (OCPP 1.6 section 7.36) fails the step and sends nothing.
+func Test_sendStopTransaction_failsOnUnknownReason(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+
+	fn := resolveFunc(t, patternSendStopTx)
+
+	err := fn(context.Background(), state, api.NewArgs(map[string]any{
+		"station":       stationHandle,
+		"transactionId": transactionIDPositive,
+		"meterStop":     meterStopValue,
+		"reason":        "Tired",
+	}))
+	if err == nil {
+		t.Error("sendStopTransaction: want error for reason Tired, got nil")
+	}
+
+	if sent := station.SentFrames(); len(sent) != emptyCollectionCount {
+		t.Errorf("sendStopTransaction: sent %d frames, want none", len(sent))
 	}
 }

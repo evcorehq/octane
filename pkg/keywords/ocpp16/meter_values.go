@@ -5,6 +5,11 @@ package ocpp16
 import (
 	"context"
 	"errors"
+	"fmt"
+
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/metervalues"
+	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
@@ -13,8 +18,9 @@ import (
 //
 //	station {station:string} sends MeterValues for connector {connectorId:int} with sampled value {value:string}
 //
-// It sends an OCPP 1.6 MeterValues.req with a single sampled value entry
-// for the given connector, and stashes the pending correlation info.
+// It sends a MeterValues.req (OCPP 1.6 section 6.31) with one MeterValue
+// at the time of the injected clock, holding one SampledValue with the
+// given value in Wh, and stashes the pending correlation info.
 func sendMeterValues(
 	ctx context.Context,
 	state api.State,
@@ -24,28 +30,21 @@ func sendMeterValues(
 	connectorID := args.Int("connectorId")
 	value := args.String("value")
 
-	msgID := nextMsgID(state, station, "MeterValues")
-
-	payload := map[string]any{
-		fieldConnectorID: connectorID,
-		"meterValue": []any{
-			map[string]any{
-				fieldTimestamp: state.Now().Format(iso8601SecondFormat),
-				"sampledValue": []any{
-					map[string]any{"value": value, "unit": "Wh"},
-				},
-			},
-		},
+	req, err := newMeterValuesReq(state, connectorID, value)
+	if err != nil {
+		return fmt.Errorf("ocpp16: station %q: MeterValues.req: %w", station, err)
 	}
 
-	if err := sendCall(ctx, state, station, msgID, "MeterValues", payload); err != nil {
+	msgID := nextMsgID(state, station, string(ocpp16json.ActionMeterValues))
+
+	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionMeterValues, req); err != nil {
 		return err
 	}
 
 	state.Stash(pendingKey, &pendingInfo{
 		station: station,
 		msgID:   msgID,
-		action:  "MeterValues",
+		action:  string(ocpp16json.ActionMeterValues),
 	})
 
 	state.Logf(
@@ -56,12 +55,60 @@ func sendMeterValues(
 	return nil
 }
 
+// newMeterValuesReq builds the MeterValues.req that OCTANE sends.
+func newMeterValuesReq(state api.State, connectorID int, value string) (metervalues.Req, error) {
+	connector, err := newInteger(fieldConnectorID, connectorID)
+	if err != nil {
+		return metervalues.Req{}, err
+	}
+
+	timestamp, err := now(state)
+	if err != nil {
+		return metervalues.Req{}, err
+	}
+
+	unit := ocpp16types.UnitOfMeasureWh
+
+	sampled, err := ocpp16types.NewSampledValue(ocpp16types.SampledValueFields{
+		Value:     value,
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      &unit,
+	})
+	if err != nil {
+		return metervalues.Req{}, fmt.Errorf("sampledValue: %w", err)
+	}
+
+	meterValue, err := ocpp16types.NewMeterValue(ocpp16types.MeterValueFields{
+		Timestamp:    timestamp,
+		SampledValue: []ocpp16types.SampledValue{sampled},
+	})
+	if err != nil {
+		return metervalues.Req{}, fmt.Errorf("meterValue: %w", err)
+	}
+
+	req, err := metervalues.NewReq(metervalues.ReqFields{
+		ConnectorId:   connector,
+		TransactionId: nil,
+		MeterValue:    []ocpp16types.MeterValue{meterValue},
+	})
+	if err != nil {
+		return metervalues.Req{}, fmt.Errorf("build: %w", err)
+	}
+
+	return req, nil
+}
+
 // csmsAcknowledgesMeterValues implements:
 //
 //	the CSMS acknowledges MeterValues within {timeout:duration}
 //
-// It waits for the MeterValues.conf CALLRESULT. Per OCPP 1.6 -4.7 the
-// confirmation payload is empty; success means the frame arrived without error.
+// It waits for the CALLRESULT to the preceding MeterValues CALL and reads
+// it as MeterValues.conf (OCPP 1.6 section 6.32), a message with no
+// fields: any field fails the step.
 func csmsAcknowledgesMeterValues(
 	ctx context.Context,
 	state api.State,
@@ -76,12 +123,14 @@ func csmsAcknowledgesMeterValues(
 		)
 	}
 
-	payload, err := expectResult(ctx, state, info.station, timeout)
+	conf, err := expectConfirmation[metervalues.Conf](
+		ctx, state, info.station, info.msgID, ocpp16json.ActionMeterValues, timeout,
+	)
 	if err != nil {
 		return err
 	}
 
-	state.Stash(lastPayloadKey, payload)
+	state.Stash(lastPayloadKey, conf)
 
 	state.Logf(
 		"station %q received MeterValues.conf (acknowledged)",
