@@ -188,7 +188,7 @@ func jsonValueEnd(stepWords []string, pos int) (int, bool) {
 	for end := pos; end < len(stepWords); end++ {
 		scan.word(stepWords[end])
 
-		if scan.depth == 0 {
+		if scan.depth <= 0 {
 			return end + oneWord, true
 		}
 	}

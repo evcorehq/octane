@@ -40,6 +40,11 @@ func Test_pattern_Match_anyTakesBracketedJSON(t *testing.T) {
 			want: `[]`,
 		},
 		{
+			name: "extra closing bracket ends the value",
+			step: `send raw frame [1]] on station "CP01"`,
+			want: `[1]]`,
+		},
+		{
 			name: "plain word",
 			step: `send raw frame hello on station "CP01"`,
 			want: `hello`,
