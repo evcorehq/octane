@@ -286,7 +286,7 @@ The CI workflows currently live in `.github/workflows/ci.yml`,
 
 | Code | Meaning |
 |---|---|
-| `0` | Command succeeded; for `run`, all selected stories passed or were satisfied from cache. |
+| `0` | Command succeeded; for `run`, no selected story failed. Skipped stories do not change the code (ADR 0026). |
 | `1` | One or more stories failed. |
 | `64` | Configuration, flag, or story validation error. |
 | `74` | I/O error. |

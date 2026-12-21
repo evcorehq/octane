@@ -95,7 +95,7 @@ the lower-priority source takes effect.
 
 | Code | Constant | Meaning |
 |---|---|---|
-| `0` | `OK` | All stories passed, or a read-only command completed without error. |
+| `0` | `OK` | No story failed (skipped stories do not change the code, ADR 0026), or a read-only command completed without error. |
 | `1` | `TestFailed` | One or more stories failed execution. |
 | `64` | `ConfigError` | Configuration file or flag error (malformed YAML, unparseable value, missing required input). |
 | `74` | `IOError` | I/O failure (cache directory inaccessible, story file unreadable, report unwritable). Follows BSD `EX_IOERR`. |

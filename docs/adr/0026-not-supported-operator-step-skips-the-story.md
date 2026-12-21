@@ -1,6 +1,6 @@
 # ADR 0026: An Operator Step the Adapter Cannot Do Skips the Story
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-21
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** XI (Conformance Is Verified On
