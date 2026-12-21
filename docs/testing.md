@@ -245,20 +245,9 @@ CI runs the same commands. Run `make check` before pushing.
 - Shell scripts: each script in `scripts/` has a bats test beside it
   (`script.sh`, `script.bats`). `make test-scripts` runs them; CI does too.
 - `website/` (Docusaurus) has no tests. The Docs workflow builds the site.
-- Coverage below the floor, measured on 2026-12-20 under `-race`. These
-  are open work; the floor stays at 70% and `make test-coverage` fails
-  until they are closed:
-
-  | Package | Coverage | Floor |
-  | --- | --- | --- |
-  | `cmd/octane` | 30.2% | 50% |
-  | `pkg/transport` | 35.0% | 70% |
-  | `pkg/keywords/ocpp16` | 69.1% | 70% |
-
-  In `pkg/keywords/ocpp16` the CancelReservation, ChangeConfiguration,
-  GetConfiguration and ReserveNow keywords and the teardown keyword have no
-  test. These packages have no test file of their own, so their number is
-  0% (other packages' tests run them, which does not count): `pkg/keywords/api`,
+- Coverage: every package with tests is at or above its floor. These
+  packages have no test file of their own, so their number is 0% (other
+  packages' tests run them, which does not count): `pkg/keywords/api`,
   `pkg/keywords/registry/internal/levenshtein`, `pkg/report/model`,
   `pkg/story/ast`, `pkg/story/diag`, `pkg/story/internal/serialize`.
   `cmd/octane/internal/exitcode` and `pkg/report` hold no statements.
