@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -101,23 +102,10 @@ func sendMessage(
 	return nil
 }
 
-// expectMessage waits up to timeout for the next frame on the station's
-// connection and parses it with ocpp16json.Parse.
-func expectMessage(
-	ctx context.Context,
-	state api.State,
-	station string,
-	timeout time.Duration,
-) (ocpp16json.Message, error) {
-	sv, err := state.Station(station)
-	if err != nil {
-		return nil, fmt.Errorf(stationNotConnectedFormat, station, err)
-	}
-
-	subCtx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-
-	data, err := sv.ExpectText(subCtx)
+// readMessage waits for the next frame on the station's connection until
+// ctx ends, and parses it with ocpp16json.Parse.
+func readMessage(ctx context.Context, sv api.StationValue, station string) (ocpp16json.Message, error) {
+	data, err := sv.ExpectText(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ocpp16: station %q: expect frame: %w", station, err)
 	}
@@ -132,7 +120,12 @@ func expectMessage(
 
 // expectConfirmation waits for the CallResult that answers the station's
 // Call msgID and reads its Payload as the confirmation P of action. A
-// CallError, a Call, or a CallResult for another Call fails the step.
+// CallError or a CallResult for another Call fails the step.
+//
+// The CSMS may send its own Call before it answers: OCPP-J 1.6 section
+// 4.1.1 allows one Call in flight in each direction. Such a Call is kept
+// for the next keyword that expects a CSMS Call on this station (see
+// expectRequest), and the wait goes on.
 func expectConfirmation[P ocpp16json.Payload](
 	ctx context.Context,
 	state api.State,
@@ -142,10 +135,41 @@ func expectConfirmation[P ocpp16json.Payload](
 ) (P, error) {
 	var none P
 
-	message, err := expectMessage(ctx, state, station, timeout)
+	sv, err := state.Station(station)
 	if err != nil {
-		return none, err
+		return none, fmt.Errorf(stationNotConnectedFormat, station, err)
 	}
+
+	subCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	for {
+		message, err := readMessage(subCtx, sv, station)
+		if err != nil {
+			return none, err
+		}
+
+		call, isCall := message.(ocpp16json.Call)
+		if !isCall {
+			return readConfirmation[P](message, station, msgID, action)
+		}
+
+		holdCall(state, station, call)
+		state.Logf(
+			"station %q: the CSMS sent a %s CALL (uniqueID=%s) before it answered %s; kept for the next CSMS step",
+			station, call.Action(), call.UniqueId(), action,
+		)
+	}
+}
+
+// readConfirmation reads a CallResult or CallError that answers the
+// station's Call msgID.
+func readConfirmation[P ocpp16json.Payload](
+	message ocpp16json.Message,
+	station, msgID string,
+	action ocpp16json.Action,
+) (P, error) {
+	var none P
 
 	switch message := message.(type) {
 	case ocpp16json.CallResult:
@@ -176,8 +200,9 @@ func expectConfirmation[P ocpp16json.Payload](
 }
 
 // expectRequest waits for a Call with the given Action from the CSMS and
-// reads its Payload as the request P. It returns the UniqueId of the Call,
-// which the answer must repeat (OCPP-J 1.6 section 4.1.4).
+// reads its Payload as the request P. A Call that expectConfirmation kept
+// comes first. It returns the UniqueId of the Call, which the answer must
+// repeat (OCPP-J 1.6 section 4.1.4).
 func expectRequest[P ocpp16json.Payload](
 	ctx context.Context,
 	state api.State,
@@ -187,7 +212,7 @@ func expectRequest[P ocpp16json.Payload](
 ) (string, P, error) {
 	var none P
 
-	message, err := expectMessage(ctx, state, station, timeout)
+	message, err := nextCSMSMessage(ctx, state, station, timeout)
 	if err != nil {
 		return emptyUniqueID, none, err
 	}
@@ -213,6 +238,106 @@ func expectRequest[P ocpp16json.Payload](
 	}
 
 	return call.UniqueId().String(), req, nil
+}
+
+// nextCSMSMessage returns the Call that expectConfirmation kept for the
+// station, or else the next message on the wire within timeout.
+func nextCSMSMessage(
+	ctx context.Context,
+	state api.State,
+	station string,
+	timeout time.Duration,
+) (ocpp16json.Message, error) {
+	if call, ok := takeHeldCall(state, station); ok {
+		return call, nil
+	}
+
+	sv, err := state.Station(station)
+	if err != nil {
+		return nil, fmt.Errorf(stationNotConnectedFormat, station, err)
+	}
+
+	subCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	return readMessage(subCtx, sv, station)
+}
+
+// holdCall appends call to the CSMS Calls kept for the station.
+func holdCall(state api.State, station string, call ocpp16json.Call) {
+	held, _ := popHeldCalls(state, station)
+	state.Stash(heldCallsKey(station), append(held, call))
+}
+
+// takeHeldCall removes and returns the oldest CSMS Call kept for the
+// station.
+func takeHeldCall(state api.State, station string) (ocpp16json.Call, bool) {
+	held, ok := popHeldCalls(state, station)
+	if !ok || len(held) == 0 {
+		return ocpp16json.Call{}, false
+	}
+
+	if len(held) > 1 {
+		state.Stash(heldCallsKey(station), held[1:])
+	}
+
+	return held[0], true
+}
+
+// popHeldCalls removes and returns the CSMS Calls kept for the station.
+func popHeldCalls(state api.State, station string) ([]ocpp16json.Call, bool) {
+	val, ok := state.Pop(heldCallsKey(station))
+	if !ok {
+		return nil, false
+	}
+
+	held, ok := val.([]ocpp16json.Call)
+
+	return held, ok
+}
+
+// receiveCSMSRequest waits for the CSMS Call of action on the station,
+// reads it as the request P, and stashes its UniqueId for the keyword that
+// answers it.
+func receiveCSMSRequest[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	station string,
+	action ocpp16json.Action,
+	timeout time.Duration,
+) (P, error) {
+	uniqueID, req, err := expectRequest[P](ctx, state, station, action, timeout)
+	if err != nil {
+		return req, err
+	}
+
+	state.Stash(csmsCallIDKey(station, string(action)), uniqueID)
+	state.Logf("station %q received %s CALL (uniqueID=%s)", station, action, uniqueID)
+
+	return req, nil
+}
+
+// answerCSMSRequest sends conf as the answer to the pending CSMS Call of
+// action on the station, whose UniqueId receiveCSMSRequest stashed.
+func answerCSMSRequest[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	station string,
+	action ocpp16json.Action,
+	conf P,
+) error {
+	uniqueID, err := popCSMSCallID(state, station, string(action))
+	if err != nil {
+		return err
+	}
+
+	if err := sendConfirmation(ctx, state, station, uniqueID, action, conf); err != nil {
+		return err
+	}
+
+	state.Logf("station %q sent %s.conf (uniqueID=%s)", station, action, uniqueID)
+
+	return nil
 }
 
 // peekConfirmation returns the confirmation of type P that a response
@@ -265,4 +390,10 @@ func now(state api.State) (ocpp16types.DateTime, error) {
 	}
 
 	return dateTime, nil
+}
+
+// equalCiString reports whether two CiString values are equal. OCPP 1.6
+// section 2.2 makes CiString values case-insensitive.
+func equalCiString(a, b string) bool {
+	return strings.EqualFold(a, b)
 }

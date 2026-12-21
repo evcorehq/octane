@@ -272,6 +272,21 @@ func registerRemoteStopKeywords() {
 	})
 
 	registry.Register(api.Keyword{
+		Pattern:     "the CSMS sends RemoteStopTransaction for the running transaction" + csmsSendsSuffix,
+		Layer:       api.LayerDomain,
+		OCPPVersion: api.OCPP16,
+		Func:        csmsSendsRemoteStopForRunningTransaction,
+	})
+
+	registry.Register(api.Keyword{
+		Pattern: "the operator asks the CSMS to send RemoteStopTransaction for the running transaction" +
+			" to station {station:string}",
+		Layer:       api.LayerDomain,
+		OCPPVersion: api.OCPP16,
+		Func:        operatorAsksRemoteStopForRunningTransaction,
+	})
+
+	registry.Register(api.Keyword{
 		Pattern:     "station {station:string} responds to RemoteStopTransaction with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -336,6 +351,27 @@ func registerGetConfigurationKeywords() {
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        csmsEnqueuesGetConfiguration,
+	})
+
+	registry.Register(api.Keyword{
+		Pattern:     "the CSMS sends GetConfiguration with no key" + csmsSendsSuffix,
+		Layer:       api.LayerDomain,
+		OCPPVersion: api.OCPP16,
+		Func:        csmsSendsGetConfigurationWithNoKey,
+	})
+
+	registry.Register(api.Keyword{
+		Pattern:     "the CSMS sends GetConfiguration with key {key:string}" + csmsSendsSuffix,
+		Layer:       api.LayerDomain,
+		OCPPVersion: api.OCPP16,
+		Func:        csmsSendsGetConfigurationWithKey,
+	})
+
+	registry.Register(api.Keyword{
+		Pattern:     "station {station:string} responds to GetConfiguration with key {key:string} and value {value:string}",
+		Layer:       api.LayerDomain,
+		OCPPVersion: api.OCPP16,
+		Func:        stationRespondsToGetConfigurationWithKeyValue,
 	})
 
 	registry.Register(api.Keyword{

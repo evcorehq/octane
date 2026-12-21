@@ -6,6 +6,10 @@ import (
 	"context"
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/cancelreservation"
+	"github.com/evcorehq/ocpp16types"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -13,9 +17,9 @@ import (
 //
 //	the CSMS sends CancelReservation with reservationId {reservationId:int} to station {station:string} within {timeout:duration}
 //
-// It waits for an inbound CancelReservation CALL, validates the
-// reservationId field, and stashes the uniqueID for the subsequent
-// response keyword.
+// It waits for a CancelReservation CALL, reads it as
+// CancelReservation.req (OCPP 1.6 section 6.5), checks reservationId, and
+// stashes the uniqueID for the subsequent response keyword.
 func csmsEnqueuesCancelReservation(
 	ctx context.Context,
 	state api.State,
@@ -25,43 +29,19 @@ func csmsEnqueuesCancelReservation(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	uniqueID, payload, err := expectCSMSCall(
-		ctx,
-		state,
-		station,
-		actionCancelReservation,
-		timeout,
+	req, err := receiveCSMSRequest[cancelreservation.Req](
+		ctx, state, station, ocpp16json.ActionCancelReservation, timeout,
 	)
 	if err != nil {
 		return err
 	}
 
-	gotResID, err := payloadNumber(
-		payload,
-		"reservationId",
-		actionCancelReservation,
-	)
-	if err != nil {
-		return err
-	}
-
-	if int(gotResID) != reservationID {
+	if got := int(req.ReservationId().Value()); got != reservationID {
 		return fmt.Errorf(
 			"ocpp16: station %q: CancelReservation reservationId: want %d, got %d",
-			station,
-			reservationID,
-			int(gotResID),
+			station, reservationID, got,
 		)
 	}
-
-	state.Stash(csmsCallIDKey(station, actionCancelReservation), uniqueID)
-
-	state.Logf(
-		"station %q received CancelReservation CALL (uniqueID=%s, reservationId=%d)",
-		station,
-		uniqueID,
-		reservationID,
-	)
 
 	return nil
 }
@@ -70,8 +50,10 @@ func csmsEnqueuesCancelReservation(
 //
 //	station {station:string} responds to CancelReservation with status {status:string}
 //
-// It sends a CALLRESULT with the given status for the pending
-// CancelReservation CALL.
+// It sends a CancelReservation.conf (OCPP 1.6 section 6.6) with the given
+// status for the pending CancelReservation CALL. A status that is not a
+// CancelReservationStatus (section 7.5) fails the step before anything is
+// sent.
 func stationRespondsToCancelReservation(
 	ctx context.Context,
 	state api.State,
@@ -80,19 +62,12 @@ func stationRespondsToCancelReservation(
 	station := args.String("station")
 	status := args.String("status")
 
-	uniqueID, err := popCSMSCallID(state, station, actionCancelReservation)
+	conf, err := cancelreservation.NewConf(cancelreservation.ConfFields{
+		Status: ocpp16types.CancelReservationStatus(status),
+	})
 	if err != nil {
-		return err
+		return fmt.Errorf("ocpp16: station %q: CancelReservation.conf: %w", station, err)
 	}
 
-	if err := sendCSMSResponse(ctx, state, station, uniqueID, map[string]any{fieldStatus: status}); err != nil {
-		return err
-	}
-
-	state.Logf(
-		"station %q sent CancelReservation.conf (uniqueID=%s, status=%q)",
-		station, uniqueID, status,
-	)
-
-	return nil
+	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionCancelReservation, conf)
 }

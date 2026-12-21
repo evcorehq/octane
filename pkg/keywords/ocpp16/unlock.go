@@ -6,6 +6,10 @@ import (
 	"context"
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/unlockconnector"
+	"github.com/evcorehq/ocpp16types"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -13,8 +17,9 @@ import (
 //
 //	the CSMS sends UnlockConnector with connectorId {connectorId:int} to station {station:string} within {timeout:duration}
 //
-// It waits for an inbound UnlockConnector CALL, validates the connectorId
-// field, and stashes the uniqueID for the subsequent response keyword.
+// It waits for an UnlockConnector CALL, reads it as UnlockConnector.req
+// (OCPP 1.6 section 6.51), checks connectorId, and stashes the uniqueID
+// for the subsequent response keyword.
 func csmsEnqueuesUnlockConnector(
 	ctx context.Context,
 	state api.State,
@@ -24,39 +29,19 @@ func csmsEnqueuesUnlockConnector(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	uniqueID, payload, err := expectCSMSCall(
-		ctx,
-		state,
-		station,
-		actionUnlockConnector,
-		timeout,
+	req, err := receiveCSMSRequest[unlockconnector.Req](
+		ctx, state, station, ocpp16json.ActionUnlockConnector, timeout,
 	)
 	if err != nil {
 		return err
 	}
 
-	gotConnector, err := payloadNumber(
-		payload,
-		fieldConnectorID,
-		actionUnlockConnector,
-	)
-	if err != nil {
-		return err
-	}
-
-	if int(gotConnector) != connectorID {
+	if got := int(req.ConnectorId().Value()); got != connectorID {
 		return fmt.Errorf(
 			"ocpp16: station %q: UnlockConnector connectorId: want %d, got %d",
-			station, connectorID, int(gotConnector),
+			station, connectorID, got,
 		)
 	}
-
-	state.Stash(csmsCallIDKey(station, actionUnlockConnector), uniqueID)
-
-	state.Logf(
-		"station %q received UnlockConnector CALL (uniqueID=%s, connector=%d)",
-		station, uniqueID, connectorID,
-	)
 
 	return nil
 }
@@ -65,8 +50,9 @@ func csmsEnqueuesUnlockConnector(
 //
 //	station {station:string} responds to UnlockConnector with status {status:string}
 //
-// It sends a CALLRESULT with the given status for the pending
-// UnlockConnector CALL.
+// It sends an UnlockConnector.conf (OCPP 1.6 section 6.52) with the given
+// status for the pending UnlockConnector CALL. A status that is not an
+// UnlockStatus (section 7.47) fails the step before anything is sent.
 func stationRespondsToUnlockConnector(
 	ctx context.Context,
 	state api.State,
@@ -75,19 +61,12 @@ func stationRespondsToUnlockConnector(
 	station := args.String("station")
 	status := args.String("status")
 
-	uniqueID, err := popCSMSCallID(state, station, actionUnlockConnector)
+	conf, err := unlockconnector.NewConf(unlockconnector.ConfFields{
+		Status: ocpp16types.UnlockStatus(status),
+	})
 	if err != nil {
-		return err
+		return fmt.Errorf("ocpp16: station %q: UnlockConnector.conf: %w", station, err)
 	}
 
-	if err := sendCSMSResponse(ctx, state, station, uniqueID, map[string]any{fieldStatus: status}); err != nil {
-		return err
-	}
-
-	state.Logf(
-		"station %q sent UnlockConnector.conf (uniqueID=%s, status=%q)",
-		station, uniqueID, status,
-	)
-
-	return nil
+	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionUnlockConnector, conf)
 }

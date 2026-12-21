@@ -2,7 +2,11 @@
 
 package ocpp16
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
+)
 
 // pendingInfo holds the outbound request context stashed by "send" keywords
 // so that the subsequent "response" keyword can correlate the CALLRESULT
@@ -32,11 +36,10 @@ const (
 	// recent "send" keyword. Popped by the matching "response" keyword.
 	pendingKey = "ocpp16:pending"
 
-	// lastPayloadKey is the stash key holding the most recent CALLRESULT
-	// payload: an ocpp16messages Conf value for the keywords that use
-	// ocpp16j, a map[string]any for the others (ADR 0025). Set by
-	// "response" keywords; read (peek) by assertion keywords that
-	// inspect specific fields.
+	// lastPayloadKey is the stash key holding the most recent
+	// confirmation from the CSMS, an ocpp16messages Conf value. Set by
+	// "response" keywords; read (peek) by assertion keywords that inspect
+	// specific fields.
 	lastPayloadKey = "ocpp16:last_payload"
 
 	// reserveWaitingKey is the stash key holding *reserveWaiting set
@@ -69,17 +72,56 @@ func msgCounterKey(station string) string {
 	return "ocpp16:msg_counter:" + station
 }
 
-// reserveCallIDKey returns the per-station stash key holding the unique
-// ID of the ReserveNow CALL received from the CSMS. Set by the
-// "the CSMS sends ReserveNow" keyword; consumed by
-// "station responds with ReserveNow.conf".
-func reserveCallIDKey(station string) string {
-	return "ocpp16:reserve_call_id:" + station
-}
-
 // csmsCallIDKey returns the per-station, per-action stash key holding the
 // uniqueID of any CSMS-initiated CALL. Set by expectCSMSCall helpers;
 // consumed by the corresponding response keyword.
 func csmsCallIDKey(station, action string) string {
 	return fmt.Sprintf("ocpp16:csms_call:%s:%s", station, action)
+}
+
+// heldCallsKey returns the per-station stash key holding the
+// []ocpp16json.Call that the CSMS sent while a station keyword waited for
+// an answer. Set by expectConfirmation; consumed by expectRequest.
+func heldCallsKey(station string) string {
+	return "ocpp16:held_calls:" + station
+}
+
+// popCSMSCallID retrieves and removes the uniqueID stashed by a
+// CSMS-initiated CALL keyword (expectCSMSCall). Returns the uniqueID
+// and nil, or an empty string and an error if the key is absent.
+func popCSMSCallID(state api.State, station, action string) (string, error) {
+	val, ok := state.Pop(csmsCallIDKey(station, action))
+	if !ok {
+		return emptyUniqueID, fmt.Errorf(
+			"ocpp16: station %q: no %s uniqueID stashed; call the CSMS-send keyword first",
+			station,
+			action,
+		)
+	}
+
+	uid, ok := val.(string)
+	if !ok {
+		return emptyUniqueID, fmt.Errorf(
+			"ocpp16: station %q: %s uniqueID stash has unexpected type %T",
+			station, action, val,
+		)
+	}
+
+	return uid, nil
+}
+
+// popPending retrieves and removes the *pendingInfo stashed by the
+// preceding "send" keyword.
+func popPending(state api.State) (*pendingInfo, bool) {
+	val, ok := state.Pop(pendingKey)
+	if !ok {
+		return nil, false
+	}
+
+	info, ok := val.(*pendingInfo)
+	if !ok {
+		return nil, false
+	}
+
+	return info, true
 }

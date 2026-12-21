@@ -6,6 +6,10 @@ import (
 	"context"
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/remotestarttransaction"
+	"github.com/evcorehq/ocpp16types"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -13,9 +17,12 @@ import (
 //
 //	the CSMS sends RemoteStartTransaction with connectorId {connectorId:int} and idTag {idTag:string} to station {station:string} within {timeout:duration}
 //
-// It waits for an inbound RemoteStartTransaction CALL, validates the
-// connectorId and idTag fields, and stashes the uniqueID for the
-// subsequent response keyword.
+// It waits for a RemoteStartTransaction CALL, reads it as
+// RemoteStartTransaction.req (OCPP 1.6 section 6.33), checks connectorId
+// and idTag, and stashes the uniqueID for the subsequent response keyword.
+// connectorId is optional in the request; a request without it fails the
+// step, because the story names a connector. idTag is compared without
+// regard to case: IdToken is a CiString20Type (sections 2.2 and 7.28).
 func csmsEnqueuesRemoteStart(
 	ctx context.Context,
 	state api.State,
@@ -26,60 +33,34 @@ func csmsEnqueuesRemoteStart(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	uniqueID, payload, err := expectCSMSCall(
-		ctx,
-		state,
-		station,
-		actionRemoteStartTransaction,
-		timeout,
+	req, err := receiveCSMSRequest[remotestarttransaction.Req](
+		ctx, state, station, ocpp16json.ActionRemoteStartTransaction, timeout,
 	)
 	if err != nil {
 		return err
 	}
 
-	gotConnector, err := payloadNumber(
-		payload,
-		fieldConnectorID,
-		actionRemoteStartTransaction,
-	)
-	if err != nil {
-		return err
+	connector := req.ConnectorId()
+	if connector == nil {
+		return fmt.Errorf(
+			"ocpp16: station %q: RemoteStartTransaction connectorId: want %d, got none",
+			station, connectorID,
+		)
 	}
 
-	if int(gotConnector) != connectorID {
+	if got := int(connector.Value()); got != connectorID {
 		return fmt.Errorf(
 			"ocpp16: station %q: RemoteStartTransaction connectorId: want %d, got %d",
-			station,
-			connectorID,
-			int(gotConnector),
+			station, connectorID, got,
 		)
 	}
 
-	gotIDTag, err := payloadString(
-		payload,
-		fieldIDTag,
-		actionRemoteStartTransaction,
-	)
-	if err != nil {
-		return err
-	}
-
-	if gotIDTag != idTag {
+	if got := req.IdTag().String(); !equalCiString(got, idTag) {
 		return fmt.Errorf(
 			"ocpp16: station %q: RemoteStartTransaction idTag: want %q, got %q",
-			station, idTag, gotIDTag,
+			station, idTag, got,
 		)
 	}
-
-	state.Stash(csmsCallIDKey(station, actionRemoteStartTransaction), uniqueID)
-
-	state.Logf(
-		"station %q received RemoteStartTransaction CALL (uniqueID=%s, connector=%d, idTag=%q)",
-		station,
-		uniqueID,
-		connectorID,
-		idTag,
-	)
 
 	return nil
 }
@@ -88,8 +69,10 @@ func csmsEnqueuesRemoteStart(
 //
 //	station {station:string} responds to RemoteStartTransaction with status {status:string}
 //
-// It sends a CALLRESULT with the given status for the pending
-// RemoteStartTransaction CALL.
+// It sends a RemoteStartTransaction.conf (OCPP 1.6 section 6.34) with the
+// given status for the pending RemoteStartTransaction CALL. A status that
+// is not a RemoteStartStopStatus (section 7.37) fails the step before
+// anything is sent.
 func stationRespondsToRemoteStart(
 	ctx context.Context,
 	state api.State,
@@ -98,19 +81,12 @@ func stationRespondsToRemoteStart(
 	station := args.String("station")
 	status := args.String("status")
 
-	uniqueID, err := popCSMSCallID(state, station, actionRemoteStartTransaction)
+	conf, err := remotestarttransaction.NewConf(remotestarttransaction.ConfFields{
+		Status: ocpp16types.RemoteStartStopStatus(status),
+	})
 	if err != nil {
-		return err
+		return fmt.Errorf("ocpp16: station %q: RemoteStartTransaction.conf: %w", station, err)
 	}
 
-	if err := sendCSMSResponse(ctx, state, station, uniqueID, map[string]any{fieldStatus: status}); err != nil {
-		return err
-	}
-
-	state.Logf(
-		"station %q sent RemoteStartTransaction.conf (uniqueID=%s, status=%q)",
-		station, uniqueID, status,
-	)
-
-	return nil
+	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionRemoteStartTransaction, conf)
 }

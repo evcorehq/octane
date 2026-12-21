@@ -6,6 +6,10 @@ import (
 	"context"
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/changeconfiguration"
+	"github.com/evcorehq/ocpp16types"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -13,8 +17,10 @@ import (
 //
 //	the CSMS sends ChangeConfiguration with key {key:string} and value {value:string} to station {station:string} within {timeout:duration}
 //
-// It waits for an inbound ChangeConfiguration CALL, validates the key and
-// value fields, and stashes the uniqueID for the subsequent response keyword.
+// It waits for a ChangeConfiguration CALL, reads it as
+// ChangeConfiguration.req (OCPP 1.6 section 6.9), checks key and value,
+// and stashes the uniqueID for the subsequent response keyword. Keys are
+// compared without regard to case: key is a CiString50Type (section 2.2).
 func csmsEnqueuesChangeConfiguration(
 	ctx context.Context,
 	state api.State,
@@ -25,50 +31,26 @@ func csmsEnqueuesChangeConfiguration(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	uniqueID, payload, err := expectCSMSCall(
-		ctx,
-		state,
-		station,
-		actionChangeConfiguration,
-		timeout,
+	req, err := receiveCSMSRequest[changeconfiguration.Req](
+		ctx, state, station, ocpp16json.ActionChangeConfiguration, timeout,
 	)
 	if err != nil {
 		return err
 	}
 
-	gotKey, err := payloadString(payload, "key", actionChangeConfiguration)
-	if err != nil {
-		return err
-	}
-
-	if gotKey != key {
+	if got := req.Key().Value(); !equalCiString(got, key) {
 		return fmt.Errorf(
 			"ocpp16: station %q: ChangeConfiguration key: want %q, got %q",
-			station, key, gotKey,
+			station, key, got,
 		)
 	}
 
-	gotValue, err := payloadString(payload, "value", actionChangeConfiguration)
-	if err != nil {
-		return err
-	}
-
-	if gotValue != value {
+	if got := req.Value().Value(); got != value {
 		return fmt.Errorf(
 			"ocpp16: station %q: ChangeConfiguration value: want %q, got %q",
-			station, value, gotValue,
+			station, value, got,
 		)
 	}
-
-	state.Stash(csmsCallIDKey(station, actionChangeConfiguration), uniqueID)
-
-	state.Logf(
-		"station %q received ChangeConfiguration CALL (uniqueID=%s, key=%q, value=%q)",
-		station,
-		uniqueID,
-		key,
-		value,
-	)
 
 	return nil
 }
@@ -77,8 +59,10 @@ func csmsEnqueuesChangeConfiguration(
 //
 //	station {station:string} responds to ChangeConfiguration with status {status:string}
 //
-// It sends a CALLRESULT with the given status for the pending
-// ChangeConfiguration CALL.
+// It sends a ChangeConfiguration.conf (OCPP 1.6 section 6.10) with the
+// given status for the pending ChangeConfiguration CALL. A status that is
+// not a ConfigurationStatus (section 7.22) fails the step before anything
+// is sent.
 func stationRespondsToChangeConfiguration(
 	ctx context.Context,
 	state api.State,
@@ -87,19 +71,12 @@ func stationRespondsToChangeConfiguration(
 	station := args.String("station")
 	status := args.String("status")
 
-	uniqueID, err := popCSMSCallID(state, station, actionChangeConfiguration)
+	conf, err := changeconfiguration.NewConf(changeconfiguration.ConfFields{
+		Status: ocpp16types.ConfigurationStatus(status),
+	})
 	if err != nil {
-		return err
+		return fmt.Errorf("ocpp16: station %q: ChangeConfiguration.conf: %w", station, err)
 	}
 
-	if err := sendCSMSResponse(ctx, state, station, uniqueID, map[string]any{fieldStatus: status}); err != nil {
-		return err
-	}
-
-	state.Logf(
-		"station %q sent ChangeConfiguration.conf (uniqueID=%s, status=%q)",
-		station, uniqueID, status,
-	)
-
-	return nil
+	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionChangeConfiguration, conf)
 }

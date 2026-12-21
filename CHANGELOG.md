@@ -14,7 +14,14 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - `api.ErrNotSupported`: a step whose error wraps it cannot run against
   the CSMS under test. `control.Error` matches it when the adapter
   answers `501 not_supported` (ADR 0026).
-
+- OCPP 1.6 keywords for the running transaction and for
+  GetConfiguration keys: `the operator asks the CSMS to send
+  RemoteStopTransaction for the running transaction to station ...`,
+  `the CSMS sends RemoteStopTransaction for the running transaction to
+  station ... within ...`, `the CSMS sends GetConfiguration with no key
+  to station ... within ...`, `the CSMS sends GetConfiguration with key
+  ... to station ... within ...` and `station ... responds to
+  GetConfiguration with key ... and value ...`.
 - `api.Station.SendText` and `api.Station.ExpectText` (also on
   `transport.Station` and `mock.Station`): send and read one OCPP-J
   message as JSON text, unchanged (ADR 0025).
@@ -83,6 +90,21 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   message id, or is a CALLERROR now fails the step, and the message
   names the field or the error code. An `idTag` longer than 20
   characters fails the step before anything is sent.
+- The CSMS-initiated OCPP 1.6 keywords (CancelReservation,
+  ChangeAvailability, ChangeConfiguration, ClearCache, GetConfiguration,
+  RemoteStartTransaction, RemoteStopTransaction, ReserveNow, Reset,
+  UnlockConnector) read the CSMS CALL with `ocpp16j.Parse` and
+  `DecodePayload` and answer with `ocpp16messages` constructors. A
+  request that breaks the schema fails the step; a status that is not a
+  value of its enumeration fails before anything is sent. idTag and
+  configuration keys are compared without regard to case (CiString,
+  OCPP 1.6 section 2.2). A RemoteStartTransaction.req without
+  connectorId fails a step that names a connector.
+- A CSMS CALL that arrives while a keyword waits for the answer to the
+  station's CALL no longer fails the step: it is kept for the next CSMS
+  step (OCPP-J 1.6 section 4.1.1). The old frame helpers of
+  `pkg/keywords/ocpp16` are gone; no 1.6 keyword uses `map[string]any`
+  payloads or `pkg/wire` any more.
 - The OCPP 1.6 keywords for StatusNotification, MeterValues,
   StartTransaction and StopTransaction work the same way. Their
   timestamps come from the injected clock in UTC. A status that is not a
