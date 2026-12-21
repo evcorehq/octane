@@ -55,7 +55,7 @@ passed=N failed=M skipped=K cache-hits=J
 
 | Code | Meaning |
 |---|---|
-| `0` | All stories passed. |
+| `0` | No story failed. Skipped stories do not change the code (ADR 0026). |
 | `1` | One or more stories failed. |
 | `64` | Configuration or flag error. |
 | `74` | I/O error (cache, file read, report write). |

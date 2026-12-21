@@ -439,11 +439,14 @@ failed. The report distinguishes:
 |-----------|--------------------------------------------------|
 | `passed`  | Story ran and all assertions held.               |
 | `failed`  | Story ran and at least one assertion failed.     |
-| `skipped` | Story did not run because a prerequisite failed. |
+| `skipped` | Story did not run because a prerequisite failed or was skipped, or it stopped because a step cannot run against this CSMS (ADR 0026). |
 
-A skipped story carries a pointer to the failing prerequisite in its
-report entry, so an operator can see the chain rather than the
-cascade.
+A story skipped through a prerequisite carries a pointer to that
+prerequisite in its report entry, so an operator can see the chain
+rather than the cascade. A story that stopped at a step the control
+adapter cannot do (`501 not_supported`) has no pointer; its finding
+says "cannot run against this CSMS". A skipped story is not a failure
+and does not change the exit code.
 
 ### Multi-station scoping
 

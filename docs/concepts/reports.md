@@ -39,7 +39,7 @@ written with 2-space indentation and uses `schema_version: 1`.
 | `total`      | integer | Total stories in the resolved dependency graph. |
 | `passed`     | integer | Stories that passed.                            |
 | `failed`     | integer | Stories that failed.                            |
-| `skipped`    | integer | Stories skipped due to a prerequisite failure.  |
+| `skipped`    | integer | Stories skipped: a prerequisite failed or was skipped, or a step cannot run against this CSMS (ADR 0026). |
 | `cache_hits` | integer | Stories served from the result cache.           |
 
 ### `stories` array entries
