@@ -1,15 +1,17 @@
 # Connector cancel reservation accepted.
 #
-# Validates that a CSMS implementing OCPP-J 1.6 -5.1 CancelReservation
-# sends a well-formed CancelReservation.req CALL with the expected
-# reservationId to the station and that the station can respond with
-# status "Accepted".
+# Validates that a CSMS implementing OCPP 1.6 section 5.1 Cancel
+# Reservation sends a well-formed CancelReservation.req CALL with the
+# expected reservationId to the station, and accepts the station's
+# CancelReservation.conf with status "Accepted".
 #
-# Per OCPP-J 1.6 -5.1 the station must respond with "Accepted" if the
-# reservationId matches an active reservation, or "Rejected" if it does
-# not. This story validates the accepted path. The connector_reservation_faulted
-# dependency is used for connection setup; no active reservation is required
-# for the CancelReservation exchange to succeed per the spec.
+# Per OCPP 1.6 section 5.1 the station returns "Accepted" only if it has
+# a reservation matching the reservationId in the request; otherwise it
+# returns "Rejected". OCTANE plays the station, so the "Accepted" answer
+# states that station CP01 holds reservation {reservationId}. The CSMS
+# cannot see station state, so this story checks only the CSMS side of
+# the exchange: the CALL and how the CSMS takes the answer. The
+# connector_reservation_faulted dependency is used for connection setup.
 
 Meta
     Name:        Connector cancel reservation accepted

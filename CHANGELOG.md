@@ -169,6 +169,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   no close status.
 - The exit-code docs list `2` for I/O and internal errors, as the code
   does. They listed `74` and `125`, which no command returns.
+- The header of `connector_cancelreservation_accepted` no longer says
+  that "Accepted" needs no active reservation. OCPP 1.6 section 5.1
+  returns "Accepted" only for a matching reservation; the header now
+  says the station's answer states that it holds one.
 
 - `output.xml` is valid against version 5 of the Robot Framework output
   schema, so `rebot` 7 reads the report of a run with a failed story
