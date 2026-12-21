@@ -25,6 +25,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   subprotocols passes only when it completes the handshake without the
   header, as section 3.2 says.
 - Story `station_subprotocol_negotiated`.
+- Story `station_heartbeat_after_idle`: the CSMS answers a Heartbeat sent
+  after 60 quiet seconds on the same socket. It maps to no test case; a rig
+  can restart parts of the CSMS during the quiet minute.
 - `transport.Handle.Subprotocol` returns the subprotocol the CSMS
   selected.
 

@@ -1,0 +1,131 @@
+{
+  "path": "../../scenarios/v16/station_heartbeat_after_idle.story",
+  "meta": {
+    "name": "Heartbeat after an idle minute",
+    "id": "station_heartbeat_after_idle",
+    "specRef": "OCPP-J 1.6 -4.6 Heartbeat",
+    "tags": [
+      "station",
+      "connection",
+      "heartbeat",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 180000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "station_connection_established",
+        "scope": 1,
+        "position": {
+          "line": 27,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 19,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 31,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS answers a Heartbeat sent after a quiet minute on the same socket",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Heartbeat",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to the Heartbeat within 30 seconds",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "wait 60 seconds",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" sends Heartbeat",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to the Heartbeat within 30 seconds",
+          "position": {
+            "line": 42,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "the Heartbeat response includes a currentTime in ISO-8601 format",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 33,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 46,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 19,
+    "column": 1
+  }
+}
