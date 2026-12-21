@@ -18,3 +18,6 @@ parameters:
   # defines as read-write, and a valid value for it.
   key: "MeterValueSampleInterval"
   value: "60"
+  unknown_idTag: "UNKNOWN01"
+  expired_idTag: "EXPIRED01"
+  blocked_idTag: "BLOCKED01"

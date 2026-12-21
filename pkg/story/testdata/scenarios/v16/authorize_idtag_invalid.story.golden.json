@@ -1,0 +1,106 @@
+{
+  "path": "../../scenarios/v16/authorize_idtag_invalid.story",
+  "meta": {
+    "name": "Authorize with an unknown idTag invalid",
+    "id": "authorize_idtag_invalid",
+    "specRef": "OCPP-J 1.6 -4.1 Authorize, -7.2 AuthorizationStatus",
+    "tags": [
+      "authorize",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 60000000000,
+    "parameters": [
+      "unknown_idTag"
+    ],
+    "depends": null,
+    "position": {
+      "line": 12,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 22,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station presents an unknown idTag; CSMS answers Invalid",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the OCPP-J handshake completes within 5 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Authorize with idTag \"{unknown_idTag}\"",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to Authorize with idTagInfo.status \"Invalid\" within 30 seconds",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 24,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 35,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 12,
+    "column": 1
+  }
+}

@@ -73,7 +73,14 @@ parameters:
   # defines as read-write, and a valid value for it.
   key: "MeterValueSampleInterval"
   value: "60"
+  unknown_idTag: "UNKNOWN01"
+  expired_idTag: "EXPIRED01"
+  blocked_idTag: "BLOCKED01"
 ```
+
+`unknown_idTag` must be an idTag the CSMS does not know. The stories that use
+`expired_idTag` and `blocked_idTag` provision them through the control
+endpoint, or a person stores them in the CSMS before the run.
 
 The CSMS endpoint is not stored in `octane.yml`. Pass it to `octane run` with
 `--csms-endpoint`.
@@ -215,9 +222,11 @@ The checked-in `scenarios/v16` suite exercises these OCPP 1.6 flows:
 |---|---|
 | Connection and boot | `station_connection_established`, `station_subprotocol_negotiated`, `station_boot_accepted`, `boot_sequence_accepted`, `station_heartbeat_after_idle` |
 | Status and heartbeat | `connector_status_available`, `meter_values_periodic_accepted` |
-| Local transactions | `transaction_pluginfirst_accepted`, `transaction_identificationfirst_accepted`, `transaction_identificationfirst_connection_timeout_available`, `transaction_stop_accepted`, `transaction_evside_disconnect_true_true` |
-| Remote transactions | `transaction_remotestart_accepted`, `transaction_remotestart_pluginfirst_accepted`, `transaction_remotestart_remotefirst_accepted`, `transaction_remotestart_connection_timeout_available`, `transaction_remotestop_accepted` |
-| Connector control | `connector_unlock_accepted`, `connector_unlock_failed`, `connector_lock_faulted`, `connector_availability_operative`, `connector_availability_inoperative` |
+| Authorization | `authorize_idtag_invalid`, `authorize_idtag_expired`, `authorize_idtag_blocked` |
+| Local transactions | `transaction_pluginfirst_accepted`, `transaction_identificationfirst_accepted`, `transaction_identificationfirst_connection_timeout_available`, `transaction_cachedidtag_accepted`, `transaction_stop_accepted`, `transaction_evside_disconnect_true_true` |
+| Offline and power loss | `transaction_offlinestart_accepted`, `transaction_offlinestart_deauthorized`, `transaction_offline_accepted`, `transaction_powerloss_stopped` |
+| Remote transactions | `transaction_remotestart_accepted`, `transaction_remotestart_rejected`, `transaction_remotestart_pluginfirst_accepted`, `transaction_remotestart_remotefirst_accepted`, `transaction_remotestart_connection_timeout_available`, `transaction_remotestop_accepted` |
+| Connector control | `connector_unlock_accepted`, `connector_unlock_failed`, `connector_unlock_notsupported`, `connector_lock_faulted`, `connector_availability_operative`, `connector_availability_inoperative` |
 | Station control | `station_reset_soft_accepted`, `station_reset_hard_accepted` |
 | Data transfer | `datatransfer_vendor_unknown` |
 | Configuration and cache | `configuration_get_accepted`, `configuration_getkey_accepted`, `configuration_change_accepted`, `cache_clear_accepted` |

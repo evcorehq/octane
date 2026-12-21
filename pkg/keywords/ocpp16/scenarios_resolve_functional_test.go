@@ -32,8 +32,10 @@ var shippedParameters = map[string]string{
 	"connectionTimeOut": "30s",
 	"meterStart":        "0",
 	"meterStop":         "1000",
-	"transactionId":     "1",
 	"reservationId":     "1",
+	"unknown_idTag":     "UNKNOWN01",
+	"expired_idTag":     "EXPIRED01",
+	"blocked_idTag":     "BLOCKED01",
 }
 
 // storyParameter matches a {name} story parameter in a step.
