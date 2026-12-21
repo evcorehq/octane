@@ -138,6 +138,10 @@ type runnerState struct {
 	// control is the control contract client (ADR 0021), or nil when
 	// no control endpoint is configured.
 	control api.Controller
+
+	// trace records the frames that the story sends and reads on every
+	// station, in wire order.
+	trace *traceRecorder
 }
 
 // newRunnerState creates a fresh runnerState backed by the given
@@ -153,6 +157,7 @@ func newRunnerState(clk clock.Clock, csmsBaseURL string, control api.Controller)
 		logLines:    nil,
 		csmsBaseURL: csmsBaseURL,
 		control:     control,
+		trace:       &traceRecorder{},
 	}
 }
 
@@ -173,12 +178,13 @@ func (rs *runnerState) Station(handle string) (api.StationValue, error) {
 	return api.StationValue{Station: station}, nil
 }
 
-// RegisterStation implements api.State.
+// RegisterStation implements api.State. The runner records every frame
+// that the story sends or reads on the station, for the story's trace.
 func (rs *runnerState) RegisterStation(handle string, station api.Station) {
 	rs.mu.Lock()
 	defer rs.mu.Unlock()
 
-	rs.stations[handle] = station
+	rs.stations[handle] = tracedStation{Station: station, trace: rs.trace}
 }
 
 // closeStations closes every registered station and forgets it. The
@@ -890,6 +896,10 @@ func executeStory(
 	result.OCPPVersion = ocppVer
 	result.Findings = findings
 	result.CacheStatus = CacheMiss
+
+	if !cfg.NoTraceOnPass || result.Status != StatusPassed {
+		result.Trace = state.trace.trace()
+	}
 
 	return result
 }
