@@ -1,6 +1,7 @@
 # ADR 0025: Keywords Send and Read OCPP-J Text Through `ocpp16j`
 
-- **Status:** Proposed
+- **Status:** Accepted, except section 3, which stays a Proposal until the
+  project maintainer confirms it
 - **Date:** 2026-12-21
 - **Deciders:** Project maintainer, Architect, Backend, Keyword Author
 - **Constitution principles touched:** I (Conformance Above
