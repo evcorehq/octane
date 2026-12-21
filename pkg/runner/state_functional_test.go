@@ -21,6 +21,10 @@ func (*fakeStation) Send(context.Context, []any) error { return nil }
 
 func (*fakeStation) Expect(context.Context) ([]any, error) { return nil, nil }
 
+func (*fakeStation) SendText(context.Context, []byte) error { return nil }
+
+func (*fakeStation) ExpectText(context.Context) ([]byte, error) { return nil, nil }
+
 func (f *fakeStation) Close() error {
 	f.closed = true
 

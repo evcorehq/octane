@@ -11,6 +11,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- `api.Station.SendText` and `api.Station.ExpectText` (also on
+  `transport.Station` and `mock.Station`): send and read one OCPP-J
+  message as JSON text, unchanged (ADR 0025).
+
 - `pkg/control`: the HTTP client for the control contract of ADR 0021.
 - `octane run --control-endpoint` and the Action input `control-endpoint`
   point OCTANE at a control adapter. `OCTANE_CONTROL_TOKEN` holds its
@@ -41,6 +45,16 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   the new report with a baseline report after the run.
 
 ### Changed
+
+- The OCPP 1.6 keywords for BootNotification, Heartbeat and Authorize
+  build their messages with `ocpp16messages` and `ocpp16j` and read the
+  CSMS answer with `ocpp16j.Parse` and `DecodePayload` (ADR 0020,
+  ADR 0025). An answer that breaks the message schema, answers another
+  message id, or is a CALLERROR now fails the step, and the message
+  names the field or the error code. An `idTag` longer than 20
+  characters fails the step before anything is sent.
+- `ocpp16messages` and `ocpp16types` are direct dependencies in
+  `go.mod`, as ADR 0020 requires.
 
 - Adopt the testing policy in [docs/testing.md](docs/testing.md): each test
   file has one level (unit, functional, integration or end-to-end) set by

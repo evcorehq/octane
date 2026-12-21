@@ -39,6 +39,26 @@ func (a *stationAdapter) Expect(ctx context.Context) ([]any, error) {
 	return frame, nil
 }
 
+// SendText delegates to the inner [transport.Station].
+func (a *stationAdapter) SendText(ctx context.Context, data []byte) error {
+	err := a.inner.SendText(ctx, data)
+	if err != nil {
+		return fmt.Errorf("adapter: send text: %w", err)
+	}
+
+	return nil
+}
+
+// ExpectText delegates to the inner [transport.Station].
+func (a *stationAdapter) ExpectText(ctx context.Context) ([]byte, error) {
+	data, err := a.inner.ExpectText(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("adapter: expect text: %w", err)
+	}
+
+	return data, nil
+}
+
 // Close delegates to the inner [transport.Station].
 func (a *stationAdapter) Close() error {
 	err := a.inner.Close()
