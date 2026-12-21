@@ -14,20 +14,21 @@
       "connectorId",
       "valid_idTag",
       "meterStart",
-      "meterValue"
+      "meterValue",
+      "meterStop"
     ],
     "depends": [
       {
         "id": "transaction_pluginfirst_accepted",
         "scope": 1,
         "position": {
-          "line": 23,
+          "line": 29,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 14,
+      "line": 20,
       "column": 1
     }
   },
@@ -36,7 +37,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 27,
+        "line": 33,
         "column": 5
       }
     },
@@ -44,7 +45,7 @@
       "kind": 4,
       "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
       "position": {
-        "line": 28,
+        "line": 34,
         "column": 5
       }
     }
@@ -58,7 +59,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends MeterValues for connector {connectorId} with sampled value \"{meterValue}\"",
           "position": {
-            "line": 31,
+            "line": 37,
             "column": 5
           }
         },
@@ -66,29 +67,45 @@
           "kind": 3,
           "text": "the CSMS acknowledges MeterValues within 10 seconds",
           "position": {
-            "line": 33,
+            "line": 39,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 30,
+        "line": 36,
         "column": 1
       }
     }
   ],
   "teardown": [
     {
-      "kind": 6,
+      "kind": 2,
+      "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
+      "position": {
+        "line": 42,
+        "column": 5
+      }
+    },
+    {
+      "kind": 3,
+      "text": "the CSMS accepts StopTransaction within 30 seconds",
+      "position": {
+        "line": 43,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 36,
+        "line": 44,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 14,
+    "line": 20,
     "column": 1
   }
 }

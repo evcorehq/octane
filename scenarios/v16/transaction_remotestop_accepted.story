@@ -9,6 +9,12 @@
 # the CALL within the given timeout and then responds on behalf of the
 # station. The scenario depends on transaction_pluginfirst_accepted to
 # ensure a transaction is already running before the remote stop is sent.
+#
+# Teardown ends the transaction with StopTransaction (transactionId 0
+# stands for the id the CSMS assigned, which OCTANE keeps from the
+# StartTransaction response). A CSMS may answer a new StartTransaction
+# for an idTag that is still in a transaction with ConcurrentTx (OCPP
+# 1.6 section 7.2), so a story never leaves a transaction open.
 
 Meta
     Name:        Transaction remote stop accepted
@@ -17,7 +23,7 @@ Meta
     Tags:        transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     60s
-    Parameters:  connectorId, valid_idTag, meterStart, transactionId
+    Parameters:  connectorId, valid_idTag, meterStart, transactionId, meterStop
     Depends:
       - id:    transaction_pluginfirst_accepted
         scope: per-station
@@ -34,4 +40,6 @@ Scenario: CSMS remotely stops a running transaction; station accepts
     Then  station "CP01" responds to RemoteStopTransaction with status "Accepted"
 
 Teardown
-    Disconnect station "CP01"
+    When  station "CP01" stops transaction 0 with meterStop {meterStop} and reason "Local"
+    Then  the CSMS accepts StopTransaction within 30 seconds
+    And   Disconnect station "CP01"

@@ -15,20 +15,21 @@
       "connectorId",
       "valid_idTag",
       "meterStart",
-      "transactionId"
+      "transactionId",
+      "meterStop"
     ],
     "depends": [
       {
         "id": "transaction_pluginfirst_accepted",
         "scope": 1,
         "position": {
-          "line": 22,
+          "line": 28,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 13,
+      "line": 19,
       "column": 1
     }
   },
@@ -37,7 +38,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 26,
+        "line": 32,
         "column": 5
       }
     },
@@ -45,7 +46,7 @@
       "kind": 4,
       "text": "station \"CP01\" is registered to the CSMS",
       "position": {
-        "line": 27,
+        "line": 33,
         "column": 5
       }
     }
@@ -59,7 +60,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send RemoteStopTransaction to station \"CP01\" with fields transactionId={transactionId}",
           "position": {
-            "line": 30,
+            "line": 36,
             "column": 5
           }
         },
@@ -67,7 +68,7 @@
           "kind": 2,
           "text": "the CSMS sends RemoteStopTransaction with transactionId {transactionId} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 32,
+            "line": 38,
             "column": 5
           }
         },
@@ -75,29 +76,45 @@
           "kind": 3,
           "text": "station \"CP01\" responds to RemoteStopTransaction with status \"Accepted\"",
           "position": {
-            "line": 34,
+            "line": 40,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 29,
+        "line": 35,
         "column": 1
       }
     }
   ],
   "teardown": [
     {
-      "kind": 6,
+      "kind": 2,
+      "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
+      "position": {
+        "line": 43,
+        "column": 5
+      }
+    },
+    {
+      "kind": 3,
+      "text": "the CSMS accepts StopTransaction within 30 seconds",
+      "position": {
+        "line": 44,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 37,
+        "line": 45,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 13,
+    "line": 19,
     "column": 1
   }
 }

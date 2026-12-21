@@ -62,9 +62,17 @@ maxParallel: 1
 parameters:
   connectorId: "1"
   valid_idTag: "AABBCC"
+  # idTag of RemoteStartTransaction.req (OCPP 1.6 section 6.33).
+  idTag: "AABBCC"
   connectionTimeOut: "30s"
   meterStart: "0"
   meterStop: "1000"
+  # Sampled value of MeterValues.req, in Wh (OCPP 1.6 section 7.43).
+  meterValue: "500"
+  # ChangeConfiguration.req (OCPP 1.6 section 5.3): a key that section 9.1
+  # defines as read-write, and a valid value for it.
+  key: "MeterValueSampleInterval"
+  value: "60"
 ```
 
 The CSMS endpoint is not stored in `octane.yml`. Pass it to `octane run` with

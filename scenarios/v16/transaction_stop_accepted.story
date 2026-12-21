@@ -19,7 +19,7 @@ Meta
     Tags:        transaction, charging, wire-only
     Stations:    1
     Timeout:     60s
-    Parameters:  connectorId, valid_idTag, meterStart, transactionId, meterStop
+    Parameters:  connectorId, valid_idTag, meterStart, meterStop
     Depends:
       - id:    transaction_pluginfirst_accepted
         scope: per-station
@@ -29,7 +29,7 @@ Background
     And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: Station stops an accepted transaction; CSMS acknowledges
-    When  station "CP01" stops transaction {transactionId} with meterStop {meterStop} and reason "Local"
+    When  station "CP01" stops transaction 0 with meterStop {meterStop} and reason "Local"
     Then  the CSMS accepts StopTransaction within 30 seconds
 
 Teardown
