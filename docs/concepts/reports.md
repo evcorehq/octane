@@ -136,9 +136,10 @@ can be consumed by any tool in the Robot Framework ecosystem, including:
 
 Each OCTANE story becomes a `<test>` element inside a single `<suite>`. Wire
 trace frames are emitted as `<kw name="trace.frame">` elements within the
-test. Story findings become `<msg>` child elements on the test `<status>`
-node; findings with severity `"error"` use level `ERROR`, all others use
-`WARN`.
+test. Story findings are the text of the test `<status>`, one per line, and
+each is also a `<msg>` in a `<kw name="findings">` element; findings with
+severity `"error"` use level `ERROR`, all others use `WARN`. The file
+follows version 5 of the schema (ADR 0024).
 
 OCTANE status values map to Robot Framework statuses as follows:
 

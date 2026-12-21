@@ -18,8 +18,15 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # The e2e build tag adds the end-to-end files; the plain build holds
+      # every other level, so vet and lint see every test file.
       - name: go vet
-        run: go vet ./...
+        run: go vet -tags=e2e ./...
+
+      # Each test file belongs to one test level (docs/testing.md
+      # section 4).
+      - name: Check test levels
+        run: make lint-levels
 
       # Linter versions are pinned so a new release cannot turn CI red
       # without a code change. Bump them deliberately.
@@ -32,7 +39,7 @@ jobs:
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.15.0
-          args: --config golangci.yml --timeout 5m
+          args: --config golangci.yml --build-tags=e2e --timeout 5m
           skip-cache: true
 
   test:
@@ -45,17 +52,22 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Unit tests with coverage
-        run: |
-          mkdir -p reports
-          go test -mod=readonly \
-            -coverpkg=$(go list ./... | grep -v -e /tests -e tests_ | tr '\n' ',' | sed 's/,$//') \
-            -coverprofile=reports/coverage.out \
-            -v ./... | tee reports/test.txt
-          go tool cover -func=reports/coverage.out | tail -1 | awk -F" " '{print $NF}'
+      # Every level once, under -race, each package held to its coverage
+      # floor (docs/testing.md section 8). The integration test needs
+      # Docker, which the runner has. The profile goes to
+      # reports/coverage.out.
+      - name: Run every test level with coverage
+        run: make test-coverage
+
+      - name: Coverage summary
+        if: always()
+        run: go tool cover -func=reports/coverage.out | tail -1
 
       - name: Example tests
-        run: go test -mod=readonly -v -run '^Example' ./...
+        run: make test-example
+
+      - name: Run fuzzers (short)
+        run: make test-fuzz
 
       - name: Upload reports
         uses: actions/upload-artifact@v7
@@ -64,3 +76,15 @@ jobs:
           name: reports
           path: reports/
 
+  scripts:
+    name: Script tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # bats runs the tests beside the shell scripts (scripts/*.bats).
+      - name: Install bats
+        run: sudo npm install --global bats@1.13.0
+
+      - name: Run the script tests
+        run: make test-scripts

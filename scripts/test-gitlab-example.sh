@@ -16,7 +16,7 @@
 #
 #   Full (gitlab-runner available):
 #     Prints a notice that live execution requires a CSMS, then exits 0.
-#     Actual end-to-end testing happens in the reference.yml CI workflow.
+#     The end-to-end tests run with `make test-e2e`.
 #
 # Usage:
 #   bash scripts/test-gitlab-example.sh
@@ -68,8 +68,8 @@ echo "Structural validation passed."
 if command -v gitlab-runner &>/dev/null; then
   echo ""
   echo "NOTE: gitlab-runner is available, but live job execution requires"
-  echo "a running CSMS endpoint. Full testing happens in the reference.yml"
-  echo "CI workflow against the pinned CitrineOS instance."
+  echo "a running CSMS endpoint. The end-to-end tests run with"
+  echo "make test-e2e against the pinned CitrineOS."
   echo "Skipping live execution."
 else
   echo ""

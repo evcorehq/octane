@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+//go:build !functional && !integration
+
 // Package lex_test provides black-box unit tests for the story lexer.
 // Every TokenKind and every documented error path is covered (T-001-12, AC1).
 package lex_test

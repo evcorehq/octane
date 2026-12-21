@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+//go:build !functional && !integration
+
 package main_test
 
 import (

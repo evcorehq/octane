@@ -75,16 +75,20 @@ watch the RF skip count will reflect OCTANE dependency-chain skips correctly.
 
 The following elements are written by OCTANE and are readable by `rebot`:
 
-- `<robot generator="octane/...">` — top-level element with suite and
-  statistics placeholders.
+- `<robot generator="octane/..." schemaversion="5">` — top-level element
+  with the suite and its statistics.
 - `<suite name="OCTANE Conformance">` (or the custom suite name) — wraps all
   test cases.
 - `<test id="s1-tN" name="<test_id> (<scope_key>)">` — one element per story.
 - `<kw name="trace.frame">` — one keyword per OCPP-J wire frame captured for
-  the story. Each keyword carries the raw JSON bytes as its `<msg>` text and a
-  `PASS` status with start/end timestamps derived from the story start time.
-- `<status>` with `<msg level="ERROR|WARN">` — story findings surfaced as
-  Robot Framework messages.
+  the story. Each keyword carries the raw JSON bytes as the text of an `INFO`
+  `<msg>` and a `PASS` status at the story start time.
+- `<kw name="findings">` with `<msg level="ERROR|WARN">` — story findings
+  surfaced as Robot Framework messages. A story without findings has none.
+- `<status status="..." start="..." elapsed="...">` — on the suite, each test
+  and each keyword. The text of a test's `<status>` is its findings, one per
+  line: `rebot` shows it as the failure message.
+- `<statistics>` — the number of passed, failed and skipped stories.
 
 ## Installing `rebot` without Docker
 
@@ -95,5 +99,7 @@ pip install robotframework
 rebot --outputdir reports reports/*/output.xml
 ```
 
-Robot Framework 7.0 or later is required to parse the timestamp format OCTANE
-uses (`YYYYMMDD HH:MM:SS.mmm`).
+Robot Framework 7.0 or later is required: OCTANE writes version 5 of the
+output schema (ADR 0024). Times are UTC in the form
+`YYYY-MM-DDTHH:MM:SS.ffffff`. `rebot` exits with the number of failed
+stories; pass `--nostatusrc` when only a reading error should fail the step.

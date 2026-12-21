@@ -234,10 +234,10 @@ Use `./bin/octane keywords list` to see the current registered keyword catalog.
 | `examples` | Consumer examples, including CI snippets and a primitive story. |
 | `action` | Docker-based GitHub Action wrapper metadata and entrypoint. |
 | `website` | Docusaurus documentation site. |
-| `test/integration` | Integration tests for runner, cache, reports, TLS, and keyword behavior. |
-| `test/reference` | Docker Compose reference target assets for CitrineOS-oriented testing. |
+| `test/e2e` | End-to-end tests: OCTANE against the pinned CitrineOS. |
+| `test/reference` | Docker Compose files that start the pinned CitrineOS for the end-to-end tests. |
 | `packaging` | `nfpm` packaging configuration. |
-| `scripts` | Manpage, completion, and CI helper scripts. |
+| `scripts` | Manpage, completion, and CI helper scripts, each with its bats test. |
 
 ## Development
 
@@ -246,15 +246,31 @@ Common local commands:
 ```bash
 make format
 make lint
-make test
+make check            # lint, unit, functional, integration and script tests, build
+make test             # every level under -race with coverage floors, then the fuzzers
 make build
 ```
+
+[docs/testing.md](./docs/testing.md) is the testing policy: the four test
+levels, what a change owes, how to run each level, and the tests of this
+repository. A test file's level comes from its name and build constraint:
+`*_test.go` (unit), `*_functional_test.go`, `*_integration_test.go`
+(needs Docker) and `*_e2e_test.go` (`//go:build e2e`). Tests sit beside the
+code they test; the end-to-end tests are in `test/e2e`.
 
 Additional procedures:
 
 ```bash
-make test-reference   # run reference-tagged integration tests with Docker Compose
-make fuzz             # run fuzz targets for 30 seconds each
+make test-unit        # unit tests only
+make test-functional  # functional tests only
+make test-integration # integration tests only (Docker)
+make test-race        # every level with the race detector
+make test-coverage    # every level under -race, each package held to its floor
+make test-fuzz        # each fuzz target for FUZZ_TIME (default 5s)
+make test-bench       # benchmarks, into reports/bench.txt
+make test-e2e         # end-to-end tests against the pinned CitrineOS (Docker Compose)
+make test-scripts     # bats tests of the shell scripts
+make lint-levels      # check the level of each test file
 make man              # regenerate man pages
 make completions      # regenerate shell completions
 make docs-html        # build the Docusaurus site

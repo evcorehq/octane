@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: MIT
+
+//go:build !functional && !integration
+
+package mock_test
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/evcorehq/octane/pkg/engine/clock"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+)
+
+const (
+	// stashKey is the scratch key the stash tests use.
+	stashKey = "call-id"
+
+	// stationID is the station identity the controller tests use.
+	stationID = "CP01"
+
+	// sleepFor is the duration the sleep tests wait on the clock.
+	sleepFor = time.Second
+
+	// bootInterval is the heartbeat interval passed to the controller.
+	bootInterval = 300
+)
+
+// errControl is the error the controller tests make every call return.
+var errControl = errors.New("control refused")
+
+// TestState_StashAndPop asserts that Pop returns a stashed value once.
+func TestState_StashAndPop(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+	state.Stash(stashKey, "abc")
+
+	got, ok := state.Pop(stashKey)
+	if !ok || got != "abc" {
+		t.Fatalf("Pop = %v, %v; want abc, true", got, ok)
+	}
+
+	_, ok = state.Pop(stashKey)
+	if ok {
+		t.Error("second Pop found the value; want it consumed")
+	}
+}
+
+// TestState_CSMSBaseURLAndControl asserts the setters and their getters.
+func TestState_CSMSBaseURLAndControl(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+
+	if state.CSMSBaseURL() != "" || state.Control() != nil {
+		t.Fatal("a new state has a CSMS URL or a controller")
+	}
+
+	state.SetCSMSBaseURL("ws://csms.test/ocpp")
+
+	control := &mock.Controller{Err: nil}
+	state.SetControl(control)
+
+	if state.CSMSBaseURL() != "ws://csms.test/ocpp" {
+		t.Errorf("CSMSBaseURL = %q", state.CSMSBaseURL())
+	}
+
+	if state.Control() != control {
+		t.Error("Control does not return the controller that was set")
+	}
+}
+
+// TestState_SleepUsesTheClock asserts that Sleep waits on the injected
+// clock and returns the context's error once cancelled.
+func TestState_SleepUsesTheClock(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+	clk := clock.Deterministic(time.Time{})
+	state.SetClock(clk)
+
+	done := make(chan error, 1)
+
+	go func() { done <- state.Sleep(context.Background(), sleepFor) }()
+
+	// Advance until the sleeper has registered and returned.
+	for {
+		clk.Advance(sleepFor)
+
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Fatalf("Sleep: %v", err)
+			}
+
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			err = state.Sleep(ctx, sleepFor)
+			if !errors.Is(err, context.Canceled) {
+				t.Errorf("Sleep with a cancelled context: err = %v, want context.Canceled", err)
+			}
+
+			return
+		default:
+		}
+	}
+}
+
+// TestStation_Close asserts that Close marks the station closed.
+func TestStation_Close(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+
+	if !station.IsOpen() {
+		t.Fatal("a new station is not open")
+	}
+
+	err := station.Close()
+	if err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+
+	if station.IsOpen() {
+		t.Error("IsOpen after Close = true, want false")
+	}
+}
+
+// TestController_RecordsCalls asserts that each call is recorded in order
+// with its arguments and returns Err.
+func TestController_RecordsCalls(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	control := &mock.Controller{Err: errControl}
+
+	errs := []error{
+		control.RegisterStation(ctx, stationID, "1.6"),
+		control.SetBootNotificationResponse(ctx, stationID, "Accepted", bootInterval),
+		control.ProvisionIDToken(ctx, "TAG1", "Accepted"),
+		control.SendCommand(ctx, stationID, "Reset", []byte(`{"type":"Soft"}`)),
+	}
+
+	for index, err := range errs {
+		if !errors.Is(err, errControl) {
+			t.Errorf("call %d: err = %v, want errControl", index, err)
+		}
+	}
+
+	want := []mock.ControlCall{
+		{Operation: "RegisterStation", Args: []string{stationID, "1.6"}},
+		{Operation: "SetBootNotificationResponse", Args: []string{stationID, "Accepted", "300"}},
+		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "Accepted"}},
+		{Operation: "SendCommand", Args: []string{stationID, "Reset", `{"type":"Soft"}`}},
+	}
+
+	got := control.Calls()
+	if len(got) != len(want) {
+		t.Fatalf("Calls = %d calls, want %d", len(got), len(want))
+	}
+
+	for index := range want {
+		if got[index].Operation != want[index].Operation || !slices.Equal(got[index].Args, want[index].Args) {
+			t.Errorf("call %d = %+v, want %+v", index, got[index], want[index])
+		}
+	}
+}

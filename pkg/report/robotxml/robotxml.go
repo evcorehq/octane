@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/evcorehq/octane/pkg/report"
 	"github.com/evcorehq/octane/pkg/report/model"
@@ -50,18 +51,49 @@ const emptyLen = 0
 // "warning" and "info" become WARN-level messages.
 const severityMajor = "error"
 
+// schemaVersion is the version of the Robot Framework output.xml schema that
+// the emitter follows: 5, the schema of Robot Framework 7.x (ADR 0024).
+const schemaVersion = 5
+
+// keywordOwner is the owner attribute of every <kw> element that OCTANE
+// writes. Robot Framework uses it for the library that owns a keyword.
+const keywordOwner = "octane"
+
+// traceKeywordName is the name of the <kw> element that holds one wire frame.
+const traceKeywordName = "trace.frame"
+
+// findingsKeywordName is the name of the <kw> element that holds the
+// findings of a story, one <msg> each.
+const findingsKeywordName = "findings"
+
+// totalStatName is the text of the <stat> element with the totals of the
+// run. Robot Framework writes the same text.
+const totalStatName = "All Tests"
+
+// Message levels of the Robot Framework schema that the emitter uses.
+const (
+	levelInfo  = "INFO"
+	levelWarn  = "WARN"
+	levelError = "ERROR"
+)
+
+// findingSeparator joins the finding messages in the text of a test <status>.
+const findingSeparator = "\n"
+
 // ---------------------------------------------------------------------------
 // XML struct types
 // ---------------------------------------------------------------------------
 
 // xmlRobot is the root <robot> element.
 type xmlRobot struct {
-	XMLName   xml.Name `xml:"robot"`
-	Generated string   `xml:"generated,attr"`
-	Generator string   `xml:"generator,attr"`
-	Suite     xmlSuite `xml:"suite"`
-	Stats     xmlEmpty `xml:"statistics"`
-	Errors    xmlEmpty `xml:"errors"`
+	XMLName       xml.Name      `xml:"robot"`
+	Generator     string        `xml:"generator,attr"`
+	Generated     string        `xml:"generated,attr"`
+	RPA           bool          `xml:"rpa,attr"`
+	SchemaVersion int           `xml:"schemaversion,attr"`
+	Suite         xmlSuite      `xml:"suite"`
+	Stats         xmlStatistics `xml:"statistics"`
+	Errors        xmlEmpty      `xml:"errors"`
 }
 
 // xmlEmpty represents an empty XML element with no attributes or children.
@@ -71,7 +103,6 @@ type xmlEmpty struct{}
 type xmlSuite struct {
 	ID     string    `xml:"id,attr"`
 	Name   string    `xml:"name,attr"`
-	Source string    `xml:"source,attr"`
 	Tests  []xmlTest `xml:"test"`
 	Status xmlStatus `xml:"status"`
 }
@@ -84,34 +115,56 @@ type xmlTest struct {
 	Status   xmlStatus `xml:"status"`
 }
 
-// xmlKw is a <kw> element representing a single trace frame as a log entry.
+// xmlKw is a <kw> element: one wire frame, or the findings of a story. Its
+// messages come before its status, the order Robot Framework writes.
 type xmlKw struct {
-	Name   string      `xml:"name,attr"`
-	Status xmlKwStatus `xml:"status"`
-	Msg    string      `xml:"msg,omitempty"`
+	Name     string    `xml:"name,attr"`
+	Owner    string    `xml:"owner,attr"`
+	Messages []xmlMsg  `xml:"msg"`
+	Status   xmlStatus `xml:"status"`
 }
 
-// xmlKwStatus is the <status> element inside a <kw>. It carries no child
-// messages, only timing attributes.
-type xmlKwStatus struct {
-	Status    string `xml:"status,attr"`
-	StartTime string `xml:"starttime,attr"`
-	EndTime   string `xml:"endtime,attr"`
-}
-
-// xmlStatus is the <status> element on a test or suite. When Messages is
-// non-empty, child <msg> elements are written beneath the status attributes.
+// xmlStatus is the <status> element of a suite, a test or a keyword. The
+// schema allows it attributes and text only, never child elements. Text is
+// the failure message that Robot Framework tools show beside the status.
 type xmlStatus struct {
-	Status    string   `xml:"status,attr"`
-	StartTime string   `xml:"starttime,attr"`
-	EndTime   string   `xml:"endtime,attr"`
-	Messages  []xmlMsg `xml:"msg,omitempty"`
+	Status  string `xml:"status,attr"`
+	Start   string `xml:"start,attr"`
+	Elapsed string `xml:"elapsed,attr"`
+	Text    string `xml:",chardata"`
 }
 
-// xmlMsg is a <msg> child element inside <status> carrying a finding text.
+// xmlMsg is a <msg> element inside a <kw>. The schema requires both
+// attributes.
 type xmlMsg struct {
+	Time  string `xml:"time,attr"`
 	Level string `xml:"level,attr"`
 	Text  string `xml:",chardata"`
+}
+
+// xmlStatistics is the <statistics> element. The schema requires its three
+// children; OCTANE has no tags, so <tag> is empty.
+type xmlStatistics struct {
+	Total xmlStatGroup `xml:"total"`
+	Tag   xmlEmpty     `xml:"tag"`
+	Suite xmlStatGroup `xml:"suite"`
+}
+
+// xmlStatGroup is the <total> or the <suite> element of <statistics>, with
+// its one <stat> child.
+type xmlStatGroup struct {
+	Stat xmlStat `xml:"stat"`
+}
+
+// xmlStat is a <stat> element: the number of tests per status. ID and Name
+// are set for the suite statistics only.
+type xmlStat struct {
+	Pass int    `xml:"pass,attr"`
+	Fail int    `xml:"fail,attr"`
+	Skip int    `xml:"skip,attr"`
+	ID   string `xml:"id,attr,omitempty"`
+	Name string `xml:"name,attr,omitempty"`
+	Text string `xml:",chardata"`
 }
 
 // ---------------------------------------------------------------------------
@@ -119,7 +172,8 @@ type xmlMsg struct {
 // ---------------------------------------------------------------------------
 
 // WriteRobotXML projects result into a [model.Report], builds a Robot
-// Framework 7.x output.xml structure, and writes it to dir/output.xml.
+// Framework 7.x output.xml structure (schema version 5, ADR 0024), and
+// writes it to dir/output.xml.
 // The directory is created with os.MkdirAll when it does not already exist.
 func WriteRobotXML(
 	result *runner.RunResult,
@@ -167,28 +221,63 @@ func buildRobotXML(rep *model.Report, opts report.RobotXMLOptions) xmlRobot {
 	}
 
 	tests := buildTests(rep.Stories)
-	suiteStatusStr := suiteStatus(rep.Stories)
 
 	suite := xmlSuite{
-		ID:     suiteID,
-		Name:   suiteName,
-		Source: emptySource,
-		Tests:  tests,
+		ID:    suiteID,
+		Name:  suiteName,
+		Tests: tests,
 		Status: xmlStatus{
-			Status:    suiteStatusStr,
-			StartTime: robotTime(rep.StartedAt),
-			EndTime:   robotTime(rep.FinishedAt),
-			Messages:  nil,
+			Status:  suiteStatus(rep.Stories),
+			Start:   robotTime(rep.StartedAt),
+			Elapsed: robotElapsed(rep.StartedAt, rep.FinishedAt),
+			Text:    emptySource,
 		},
 	}
 
 	return xmlRobot{
-		XMLName:   xml.Name{Space: emptySource, Local: emptySource},
-		Generated: robotTime(rep.StartedAt),
-		Generator: octaneGenerator,
-		Suite:     suite,
-		Stats:     xmlEmpty{},
-		Errors:    xmlEmpty{},
+		XMLName:       xml.Name{Space: emptySource, Local: emptySource},
+		Generator:     octaneGenerator,
+		Generated:     robotTime(rep.StartedAt),
+		RPA:           false,
+		SchemaVersion: schemaVersion,
+		Suite:         suite,
+		Stats:         buildStatistics(suiteName, tests),
+		Errors:        xmlEmpty{},
+	}
+}
+
+// buildStatistics counts the tests per Robot Framework status, as rebot does:
+// a test that neither passed nor was skipped counts as failed.
+func buildStatistics(suiteName string, tests []xmlTest) xmlStatistics {
+	total := xmlStat{
+		Pass: emptyLen,
+		Fail: emptyLen,
+		Skip: emptyLen,
+		ID:   emptySource,
+		Name: emptySource,
+		Text: totalStatName,
+	}
+
+	for _, test := range tests {
+		switch test.Status.Status {
+		case robotStatusPass:
+			total.Pass++
+		case robotStatusSkip:
+			total.Skip++
+		default:
+			total.Fail++
+		}
+	}
+
+	perSuite := total
+	perSuite.ID = suiteID
+	perSuite.Name = suiteName
+	perSuite.Text = suiteName
+
+	return xmlStatistics{
+		Total: xmlStatGroup{Stat: total},
+		Tag:   xmlEmpty{},
+		Suite: xmlStatGroup{Stat: perSuite},
 	}
 }
 
@@ -204,22 +293,26 @@ func buildTests(stories []model.StoryReport) []xmlTest {
 }
 
 // buildTest converts a single model.StoryReport to an xmlTest element.
-// The test ID is "s1-tN" where N is the one-based index.
+// The test ID is "s1-tN" where N is the one-based index. The wire frames
+// come first, then the findings; the text of <status> is the finding
+// messages, one per line.
 func buildTest(idx int, story model.StoryReport) xmlTest {
-	name := testName(story)
 	status := statusString(story.Status)
-	msgs := buildMessages(story.Findings)
+
 	kws := buildKeywords(story)
+	if findings, ok := buildFindingsKeyword(story, status); ok {
+		kws = append(kws, findings)
+	}
 
 	return xmlTest{
 		ID:       fmt.Sprintf("%s-t%d", suiteID, idx),
-		Name:     name,
+		Name:     testName(story),
 		Keywords: kws,
 		Status: xmlStatus{
-			Status:    status,
-			StartTime: robotTime(story.StartedAt),
-			EndTime:   robotTime(story.FinishedAt),
-			Messages:  msgs,
+			Status:  status,
+			Start:   robotTime(story.StartedAt),
+			Elapsed: robotElapsed(story.StartedAt, story.FinishedAt),
+			Text:    findingsText(story.Findings),
 		},
 	}
 }
@@ -234,22 +327,66 @@ func testName(story model.StoryReport) string {
 	return fmt.Sprintf("%s (%s)", story.TestID, story.ScopeKey)
 }
 
-// buildMessages converts story findings to <msg> child elements. Findings
-// with severity "error" become ERROR-level; all others become WARN-level.
-func buildMessages(findings []model.Finding) []xmlMsg {
-	if len(findings) == emptyLen {
-		return nil
+// findingsText joins the finding messages, one per line, for the text of a
+// test <status>. It is empty when the story has no findings.
+func findingsText(findings []model.Finding) string {
+	texts := make([]string, emptyLen, len(findings))
+
+	for _, finding := range findings {
+		texts = append(texts, finding.Message)
 	}
 
+	return strings.Join(texts, findingSeparator)
+}
+
+// buildFindingsKeyword puts the findings of a story in one <kw> element, one
+// <msg> per finding, stamped with the time the story finished. The keyword
+// has the status of its test. The second result is false when the story has
+// no findings: no keyword is written then.
+func buildFindingsKeyword(story model.StoryReport, status string) (xmlKw, bool) {
+	if len(story.Findings) == emptyLen {
+		return xmlKw{
+			Name:     emptySource,
+			Owner:    emptySource,
+			Messages: nil,
+			Status: xmlStatus{
+				Status:  emptySource,
+				Start:   emptySource,
+				Elapsed: emptySource,
+				Text:    emptySource,
+			},
+		}, false
+	}
+
+	at := robotTime(story.FinishedAt)
+
+	return xmlKw{
+		Name:     findingsKeywordName,
+		Owner:    keywordOwner,
+		Messages: buildMessages(story.Findings, at),
+		Status: xmlStatus{
+			Status:  status,
+			Start:   at,
+			Elapsed: robotElapsed(story.FinishedAt, story.FinishedAt),
+			Text:    emptySource,
+		},
+	}, true
+}
+
+// buildMessages converts story findings to <msg> elements with the given
+// time. Findings with severity "error" become ERROR-level; all others become
+// WARN-level.
+func buildMessages(findings []model.Finding, at string) []xmlMsg {
 	out := make([]xmlMsg, emptyLen, len(findings))
 
 	for _, finding := range findings {
-		level := "WARN"
+		level := levelWarn
 		if finding.Severity == severityMajor {
-			level = "ERROR"
+			level = levelError
 		}
 
 		out = append(out, xmlMsg{
+			Time:  at,
 			Level: level,
 			Text:  finding.Message,
 		})
@@ -259,7 +396,7 @@ func buildMessages(findings []model.Finding) []xmlMsg {
 }
 
 // buildKeywords converts trace frames to <kw> elements. Each frame becomes a
-// keyword named "trace.frame" with a log message containing the raw JSON.
+// keyword named "trace.frame" with one INFO message containing the raw JSON.
 // Returns nil when no trace is present.
 func buildKeywords(story model.StoryReport) []xmlKw {
 	if story.Trace == nil || len(story.Trace.Frames) == emptyLen {
@@ -271,13 +408,19 @@ func buildKeywords(story model.StoryReport) []xmlKw {
 
 	for idx, frame := range story.Trace.Frames {
 		out[idx] = xmlKw{
-			Name: "trace.frame",
-			Status: xmlKwStatus{
-				Status:    robotStatusPass,
-				StartTime: frameTime,
-				EndTime:   frameTime,
+			Name:  traceKeywordName,
+			Owner: keywordOwner,
+			Messages: []xmlMsg{{
+				Time:  frameTime,
+				Level: levelInfo,
+				Text:  string(frame.Raw),
+			}},
+			Status: xmlStatus{
+				Status:  robotStatusPass,
+				Start:   frameTime,
+				Elapsed: robotElapsed(story.StartedAt, story.StartedAt),
+				Text:    emptySource,
 			},
-			Msg: string(frame.Raw),
 		}
 	}
 

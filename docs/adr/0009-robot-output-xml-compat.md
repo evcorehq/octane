@@ -4,6 +4,8 @@
 - **Date:** 2026-04-26
 - **Deciders:** Project maintainer, DevOps, Docs
 - **Constitution principles touched:** II (Two Distribution Surfaces)
+- **Amended by:** ADR 0024 (the elements and attributes of schema
+  version 5; replaces "Schema scope" and "Validation" below)
 
 ## Context
 

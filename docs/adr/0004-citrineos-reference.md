@@ -50,7 +50,8 @@ reviewed action, not an automatic update.
 ### Neutral
 
 - The pin lives at `test/reference/citrineos.version`. Bumping requires:
-  1. A successful `make test-reference` run on the new pin.
+  1. A successful `make test-e2e` run (`make test-reference` before the
+     testing policy) on the new pin.
   2. A CHANGELOG entry under the next release's `## [Unreleased]`.
   3. A maintainer review of the diff (defects in upstream may shift
      OCTANE expectations).

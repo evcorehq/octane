@@ -1,28 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generated="20240115 10:00:00.000" generator="octane/0.1.0">
-  <suite id="s1" name="OCTANE Conformance" source="">
+<robot generator="octane/0.1.0" generated="2024-01-15T10:00:00.000000" rpa="false" schemaversion="5">
+  <suite id="s1" name="OCTANE Conformance">
     <test id="s1-t1" name="tc_boot_notification (CP01)">
-      <kw name="trace.frame">
-        <status status="PASS" starttime="20240115 10:00:00.000" endtime="20240115 10:00:00.000"></status>
-        <msg>[2,&#34;abc123&#34;,&#34;BootNotification&#34;,{&#34;reason&#34;:&#34;PowerUp&#34;}]</msg>
+      <kw name="trace.frame" owner="octane">
+        <msg time="2024-01-15T10:00:00.000000" level="INFO">[2,&#34;abc123&#34;,&#34;BootNotification&#34;,{&#34;reason&#34;:&#34;PowerUp&#34;}]</msg>
+        <status status="PASS" start="2024-01-15T10:00:00.000000" elapsed="0.000000"></status>
       </kw>
-      <kw name="trace.frame">
-        <status status="PASS" starttime="20240115 10:00:00.000" endtime="20240115 10:00:00.000"></status>
-        <msg>[3,&#34;abc123&#34;,{&#34;currentTime&#34;:&#34;2024-01-15T10:00:01Z&#34;,&#34;interval&#34;:300,&#34;status&#34;:&#34;Accepted&#34;}]</msg>
+      <kw name="trace.frame" owner="octane">
+        <msg time="2024-01-15T10:00:00.000000" level="INFO">[3,&#34;abc123&#34;,{&#34;currentTime&#34;:&#34;2024-01-15T10:00:01Z&#34;,&#34;interval&#34;:300,&#34;status&#34;:&#34;Accepted&#34;}]</msg>
+        <status status="PASS" start="2024-01-15T10:00:00.000000" elapsed="0.000000"></status>
       </kw>
-      <status status="PASS" starttime="20240115 10:00:00.000" endtime="20240115 10:00:10.000"></status>
+      <status status="PASS" start="2024-01-15T10:00:00.000000" elapsed="10.000000"></status>
     </test>
     <test id="s1-t2" name="tc_heartbeat (CP01)">
-      <status status="FAIL" starttime="20240115 10:00:10.000" endtime="20240115 10:00:20.000">
-        <msg level="ERROR">heartbeat interval mismatch: got 600, want 300</msg>
-        <msg level="WARN">response took 250ms</msg>
-      </status>
+      <kw name="findings" owner="octane">
+        <msg time="2024-01-15T10:00:20.000000" level="ERROR">heartbeat interval mismatch: got 600, want 300</msg>
+        <msg time="2024-01-15T10:00:20.000000" level="WARN">response took 250ms</msg>
+        <status status="FAIL" start="2024-01-15T10:00:20.000000" elapsed="0.000000"></status>
+      </kw>
+      <status status="FAIL" start="2024-01-15T10:00:10.000000" elapsed="10.000000">heartbeat interval mismatch: got 600, want 300&#xA;response took 250ms</status>
     </test>
     <test id="s1-t3" name="tc_status_notification (CP01)">
-      <status status="SKIP" starttime="20240115 10:00:20.000" endtime="20240115 10:00:20.000"></status>
+      <status status="SKIP" start="2024-01-15T10:00:20.000000" elapsed="0.000000"></status>
     </test>
-    <status status="FAIL" starttime="20240115 10:00:00.000" endtime="20240115 10:00:30.000"></status>
+    <status status="FAIL" start="2024-01-15T10:00:00.000000" elapsed="30.000000"></status>
   </suite>
-  <statistics></statistics>
+  <statistics>
+    <total>
+      <stat pass="1" fail="1" skip="1">All Tests</stat>
+    </total>
+    <tag></tag>
+    <suite>
+      <stat pass="1" fail="1" skip="1" id="s1" name="OCTANE Conformance">OCTANE Conformance</stat>
+    </suite>
+  </statistics>
   <errors></errors>
 </robot>

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+//go:build !functional && !integration
+
 // Package pattern_test exercises the Parse, Match, and Coerce
 // functions from the pattern package in a black-box manner.
 //
