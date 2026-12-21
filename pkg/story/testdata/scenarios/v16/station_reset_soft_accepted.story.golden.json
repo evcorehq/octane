@@ -3,27 +3,29 @@
   "meta": {
     "name": "Station reset soft accepted",
     "id": "station_reset_soft_accepted",
-    "specRef": "OCPP-J 1.6 -5.14 Reset",
+    "specRef": "OCPP-J 1.6 -5.14 Reset, -4.2 BootNotification, -4.9 StatusNotification",
     "tags": [
       "station",
       "csms-initiated",
       "wire-only"
     ],
     "stations": 1,
-    "timeout": 30000000000,
-    "parameters": null,
+    "timeout": 90000000000,
+    "parameters": [
+      "connectorId"
+    ],
     "depends": [
       {
         "id": "station_boot_accepted",
         "scope": 1,
         "position": {
-          "line": 19,
+          "line": 30,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 11,
+      "line": 21,
       "column": 1
     }
   },
@@ -32,7 +34,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 23,
+        "line": 34,
         "column": 5
       }
     },
@@ -40,7 +42,7 @@
       "kind": 4,
       "text": "station \"CP01\" is registered to the CSMS",
       "position": {
-        "line": 24,
+        "line": 35,
         "column": 5
       }
     }
@@ -48,13 +50,13 @@
   "setup": null,
   "scenarios": [
     {
-      "name": "CSMS sends Soft reset; station accepts",
+      "name": "CSMS sends Soft reset; station accepts, restarts and boots again",
       "steps": [
         {
           "kind": 1,
           "text": "the operator asks the CSMS to send Reset to station \"CP01\" with fields type=\"Soft\"",
           "position": {
-            "line": 27,
+            "line": 38,
             "column": 5
           }
         },
@@ -62,7 +64,7 @@
           "kind": 2,
           "text": "the CSMS sends Reset with type \"Soft\" to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 29,
+            "line": 40,
             "column": 5
           }
         },
@@ -70,13 +72,117 @@
           "kind": 3,
           "text": "station \"CP01\" responds to Reset with status \"Accepted\"",
           "position": {
-            "line": 30,
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "Disconnect station \"CP01\"",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "wait 3 seconds",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the OCPP-J handshake completes within 5 seconds",
+          "position": {
+            "line": 46,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" is in the connected state",
+          "position": {
+            "line": 47,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
+          "position": {
+            "line": 49,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 50,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" is in the registered state",
+          "position": {
+            "line": 51,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector 0 with status \"Available\"",
+          "position": {
+            "line": 53,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 54,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
+          "position": {
+            "line": 56,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 57,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "connector {connectorId} of station \"CP01\" is in state \"Available\"",
+          "position": {
+            "line": 58,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 26,
+        "line": 37,
         "column": 1
       }
     }
@@ -86,13 +192,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 33,
+        "line": 61,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 11,
+    "line": 21,
     "column": 1
   }
 }
