@@ -53,6 +53,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   message id, or is a CALLERROR now fails the step, and the message
   names the field or the error code. An `idTag` longer than 20
   characters fails the step before anything is sent.
+- The OCPP 1.6 keywords for StatusNotification, MeterValues,
+  StartTransaction and StopTransaction work the same way. Their
+  timestamps come from the injected clock in UTC. A status that is not a
+  ChargePointStatus or a reason that is not a Reason fails the step
+  before anything is sent.
 - `ocpp16messages` and `ocpp16types` are direct dependencies in
   `go.mod`, as ADR 0020 requires.
 
