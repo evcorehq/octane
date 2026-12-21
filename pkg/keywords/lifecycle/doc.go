@@ -11,6 +11,13 @@
 //   - the OCPP-J handshake completes within {timeout:duration}
 //   - station {station:string} is in the connected state
 //
+// Three more keywords check the subprotocol negotiation of the opening
+// handshake (OCPP-J 1.6 sections 3.1.2 and 3.2):
+//
+//   - station {station:string} offers subprotocols {subprotocols:string} to the CSMS
+//   - the CSMS accepts none of the offered subprotocols
+//   - the CSMS selects subprotocol {subprotocol:string}
+//
 // The CSMS WebSocket URL is sourced from [api.State.CSMSBaseURL]; run
 // with --csms-endpoint (or set csmsEndpoint in octane.yml) to configure it.
 // Per-station URLs are constructed as baseURL + "/" + stationHandle.

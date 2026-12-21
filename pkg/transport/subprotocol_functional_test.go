@@ -65,3 +65,43 @@ func TestSubprotocolMismatch(t *testing.T) {
 		t.Errorf("Got = %q, want the empty subprotocol", mismatch.Got)
 	}
 }
+
+// TestHandleSubprotocol asserts that Subprotocol returns the subprotocol the
+// server named in its handshake response (OCPP-J 1.6 section 3.2), when the
+// client offered several.
+func TestHandleSubprotocol(t *testing.T) {
+	t.Parallel()
+
+	const ocpp16 = "ocpp1.6"
+
+	srv := httptest.NewServer(
+		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
+				Subprotocols: []string{ocpp16},
+			})
+			if err != nil {
+				return
+			}
+
+			_, _, _ = conn.Read(r.Context())
+		}),
+	)
+	defer srv.Close()
+
+	wsURL := strings.Replace(srv.URL, "http://", "ws://", 1)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	sta, err := transport.Dial(ctx, wsURL, transport.DialOptions{
+		Subprotocols: []string{"ocpp0.1", ocpp16},
+	})
+	if err != nil {
+		t.Fatalf("Dial: %v", err)
+	}
+	defer func() { _ = sta.Close() }()
+
+	if got := sta.Subprotocol(); got != ocpp16 {
+		t.Errorf("Subprotocol() = %q, want %q", got, ocpp16)
+	}
+}
