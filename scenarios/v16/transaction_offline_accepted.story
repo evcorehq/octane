@@ -21,7 +21,7 @@ Meta
     Tags:        transaction, charging, offline, wire-only
     Stations:    1
     Timeout:     120s
-    Parameters:  connectorId, valid_idTag, meterStart, transactionId, meterStop
+    Parameters:  connectorId, valid_idTag, meterStart, meterStop
 
 Background
     Given the CSMS is reachable
@@ -52,7 +52,7 @@ Scenario: Station sends the Start and Stop of a transaction it queued offline
     Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
     And   the StartTransaction response assigns a positive transactionId
 
-    When  station "CP01" stops transaction {transactionId} with meterStop {meterStop} and reason "Local"
+    When  station "CP01" stops transaction 0 with meterStop {meterStop} and reason "Local"
     Then  the CSMS accepts StopTransaction within 30 seconds
 
 Teardown

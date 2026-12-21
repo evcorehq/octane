@@ -27,7 +27,7 @@ Meta
     Tags:        transaction, charging, offline, wire-only
     Stations:    1
     Timeout:     180s
-    Parameters:  connectorId, unknown_idTag, meterStart, transactionId, meterStop
+    Parameters:  connectorId, unknown_idTag, meterStart, meterStop
 
 Background
     Given the CSMS is reachable
@@ -59,7 +59,7 @@ Scenario: CSMS answers Invalid to a queued StartTransaction; station stops it
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds
 
-    When  station "CP01" stops transaction {transactionId} with meterStop {meterStop} and reason "DeAuthorized"
+    When  station "CP01" stops transaction 0 with meterStop {meterStop} and reason "DeAuthorized"
     Then  the CSMS accepts StopTransaction within 30 seconds
 
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Finishing"

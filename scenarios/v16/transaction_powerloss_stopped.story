@@ -25,7 +25,7 @@ Meta
     Tags:        transaction, charging, reboot, wire-only
     Stations:    1
     Timeout:     180s
-    Parameters:  connectorId, valid_idTag, meterStart, transactionId, meterStop
+    Parameters:  connectorId, valid_idTag, meterStart, meterStop
 
 Background
     Given the CSMS is reachable
@@ -71,7 +71,7 @@ Scenario: Station reboots after a power loss and stops the running transaction
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Finishing"
     Then  the CSMS acknowledges the status within 10 seconds
 
-    When  station "CP01" stops transaction {transactionId} with meterStop {meterStop} and reason "PowerLoss"
+    When  station "CP01" stops transaction 0 with meterStop {meterStop} and reason "PowerLoss"
     Then  the CSMS accepts StopTransaction within 30 seconds
 
 Teardown

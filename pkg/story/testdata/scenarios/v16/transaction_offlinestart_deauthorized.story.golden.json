@@ -16,7 +16,6 @@
       "connectorId",
       "unknown_idTag",
       "meterStart",
-      "transactionId",
       "meterStop"
     ],
     "depends": null,
@@ -194,7 +193,7 @@
         },
         {
           "kind": 2,
-          "text": "station \"CP01\" stops transaction {transactionId} with meterStop {meterStop} and reason \"DeAuthorized\"",
+          "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"DeAuthorized\"",
           "position": {
             "line": 62,
             "column": 5

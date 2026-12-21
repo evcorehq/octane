@@ -78,8 +78,7 @@ parameters:
   blocked_idTag: "BLOCKED01"
 ```
 
-`transactionId` is used only when the CSMS assigned none: the stop step
-sends the id from the StartTransaction answer. `unknown_idTag` must be an idTag the CSMS does not know. The stories that use
+`unknown_idTag` must be an idTag the CSMS does not know. The stories that use
 `expired_idTag` and `blocked_idTag` provision them through the control
 endpoint, or a person stores them in the CSMS before the run.
 
