@@ -108,6 +108,34 @@ func TestStation_SendExpectRoundTrip(t *testing.T) {
 	}
 }
 
+func TestStation_SendTextExpectTextKeepsTheBytes(t *testing.T) {
+	t.Parallel()
+
+	sta := dialEcho(t, transport.DialOptions{
+		Subprotocols:     []string{subprotocol},
+		HandshakeTimeout: 5 * time.Second,
+		MaxFrameBytes:    4096,
+	})
+	ctx := testContext(t)
+
+	// The spacing and the number 1.50 would change if the frame were
+	// decoded and encoded again; ExpectText returns the text as read.
+	text := []byte(`[2, "1", "MeterValues", {"value": 1.50}]`)
+
+	if err := sta.SendText(ctx, text); err != nil {
+		t.Fatalf("SendText: %v", err)
+	}
+
+	got, err := sta.ExpectText(ctx)
+	if err != nil {
+		t.Fatalf("ExpectText: %v", err)
+	}
+
+	if string(got) != string(text) {
+		t.Errorf("ExpectText = %s, want %s", got, text)
+	}
+}
+
 func TestStation_DropsNonJSONAndBinaryFrames(t *testing.T) {
 	t.Parallel()
 
@@ -176,6 +204,14 @@ func TestStation_CloseIsIdempotentAndStopsSendAndExpect(t *testing.T) {
 
 	if _, err := sta.Expect(ctx); !errors.As(err, &closed) {
 		t.Errorf("Expect after Close = %v, want *StationClosedError", err)
+	}
+
+	if err := sta.SendText(ctx, []byte(`[2,"1","Heartbeat",{}]`)); !errors.As(err, &closed) {
+		t.Errorf("SendText after Close = %v, want *StationClosedError", err)
+	}
+
+	if _, err := sta.ExpectText(ctx); !errors.As(err, &closed) {
+		t.Errorf("ExpectText after Close = %v, want *StationClosedError", err)
 	}
 }
 

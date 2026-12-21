@@ -168,3 +168,27 @@ func Test_csmsRespondsToAuthorize_errorOnMalformedIdTagInfo(t *testing.T) {
 		)
 	}
 }
+
+// Test_sendAuthorize_errorOnIdTagTooLong verifies that an idTag longer than
+// the 20 characters of IdToken (OCPP 1.6 section 7.28) is refused before
+// anything is sent.
+func Test_sendAuthorize_errorOnIdTagTooLong(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+
+	sendFn := resolveFunc(t, patternSendAuthorize)
+
+	err := sendFn(context.Background(), state, api.NewArgs(map[string]any{
+		"station": stationHandle,
+		"idTag":   "ABCDEFGHIJKLMNOPQRSTU",
+	}))
+	if err == nil {
+		t.Error("sendAuthorize: want error for a 21-character idTag, got nil")
+	}
+
+	if sent := station.SentFrames(); len(sent) != emptyCollectionCount {
+		t.Errorf("sendAuthorize: sent %d frames, want none", len(sent))
+	}
+}

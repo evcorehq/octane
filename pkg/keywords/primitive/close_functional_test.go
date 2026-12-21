@@ -177,6 +177,24 @@ func (s *closeErrorStation) Expect(ctx context.Context) ([]any, error) {
 	return frame, nil
 }
 
+func (s *closeErrorStation) SendText(ctx context.Context, data []byte) error {
+	err := s.inner.SendText(ctx, data)
+	if err != nil {
+		return fmt.Errorf("test: send text: %w", err)
+	}
+
+	return nil
+}
+
+func (s *closeErrorStation) ExpectText(ctx context.Context) ([]byte, error) {
+	data, err := s.inner.ExpectText(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("test: expect text: %w", err)
+	}
+
+	return data, nil
+}
+
 func (*closeErrorStation) Close() error {
 	return errCloseStub
 }

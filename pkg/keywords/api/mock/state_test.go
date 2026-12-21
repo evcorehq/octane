@@ -131,6 +131,47 @@ func TestStation_Close(t *testing.T) {
 	}
 }
 
+// TestStation_SendTextAndExpectText asserts that SendText records the
+// decoded frame, that ExpectText returns a queued frame as JSON text, and
+// that SendText refuses text that is not a JSON array.
+func TestStation_SendTextAndExpectText(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	station := mock.NewMockStation()
+
+	err := station.SendText(ctx, []byte(`[2,"1","Heartbeat",{}]`))
+	if err != nil {
+		t.Fatalf("SendText: %v", err)
+	}
+
+	sent := station.SentFrames()
+	if len(sent) != 1 || sent[0][2] != "Heartbeat" {
+		t.Errorf("SentFrames = %v, want the Heartbeat CALL", sent)
+	}
+
+	if err := station.SendText(ctx, []byte("not json")); err == nil {
+		t.Error("SendText(not json) = nil, want an error")
+	}
+
+	station.QueueFrame([]any{3, "1", map[string]any{}})
+
+	text, err := station.ExpectText(ctx)
+	if err != nil {
+		t.Fatalf("ExpectText: %v", err)
+	}
+
+	if string(text) != `[3,"1",{}]` {
+		t.Errorf("ExpectText = %s, want [3,\"1\",{}]", text)
+	}
+
+	station.SetExpectError(errControl)
+
+	if _, err := station.ExpectText(ctx); !errors.Is(err, errControl) {
+		t.Errorf("ExpectText with an expect error = %v, want %v", err, errControl)
+	}
+}
+
 // TestController_RecordsCalls asserts that each call is recorded in order
 // with its arguments and returns Err.
 func TestController_RecordsCalls(t *testing.T) {

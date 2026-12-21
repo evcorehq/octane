@@ -6,10 +6,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"math"
-	"time"
+
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+)
+
+// The fixed identity that OCTANE gives in BootNotification.req. Both are
+// CiString20Type values (OCPP 1.6 section 6.3).
+const (
+	bootChargePointVendor = "EVCore"
+	bootChargePointModel  = "OCTANE"
 )
 
 // errBootNotAccepted is returned by stationIsInRegisteredState when the
@@ -18,11 +27,18 @@ var errBootNotAccepted = errors.New(
 	"BootNotification was not accepted by the CSMS; station is not in the registered state",
 )
 
+// errNoBootConf is returned by the BootNotification.conf assertion
+// keywords when no BootNotification.conf is stashed.
+var errNoBootConf = errors.New(
+	"ocpp16: no BootNotification.conf stashed; call the CSMS response keyword first",
+)
+
 // sendBootNotification implements:
 //
 //	station {station:string} sends BootNotification with reason {reason:string}
 //
-// It constructs a minimal OCPP 1.6 BootNotification.req payload, sends it
+// It builds a BootNotification.req with only its two required fields,
+// chargePointVendor and chargePointModel (OCPP 1.6 section 6.3), sends it
 // as a CALL frame, and stashes the pending correlation info for the
 // subsequent "the CSMS responds with status" step.
 //
@@ -39,12 +55,12 @@ func sendBootNotification(
 
 	msgID := nextMsgID(state, station, actionBootNotification)
 
-	payload := map[string]any{
-		"chargePointVendor": "EVCore",
-		"chargePointModel":  "OCTANE",
+	req, err := newBootNotificationReq()
+	if err != nil {
+		return fmt.Errorf("ocpp16: station %q: %w", station, err)
 	}
 
-	if err := sendCall(ctx, state, station, msgID, actionBootNotification, payload); err != nil {
+	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionBootNotification, req); err != nil {
 		return err
 	}
 
@@ -64,13 +80,39 @@ func sendBootNotification(
 	return nil
 }
 
+// newBootNotificationReq builds the BootNotification.req that OCTANE sends.
+func newBootNotificationReq() (bootnotification.Req, error) {
+	vendor, err := ocpp16types.NewCiString20Type(bootChargePointVendor)
+	if err != nil {
+		return bootnotification.Req{}, fmt.Errorf("chargePointVendor: %w", err)
+	}
+
+	model, err := ocpp16types.NewCiString20Type(bootChargePointModel)
+	if err != nil {
+		return bootnotification.Req{}, fmt.Errorf("chargePointModel: %w", err)
+	}
+
+	return bootnotification.NewReq(bootnotification.ReqFields{
+		ChargeBoxSerialNumber:   nil,
+		ChargePointModel:        model,
+		ChargePointSerialNumber: nil,
+		ChargePointVendor:       vendor,
+		FirmwareVersion:         nil,
+		Iccid:                   nil,
+		Imsi:                    nil,
+		MeterSerialNumber:       nil,
+		MeterType:               nil,
+	}), nil
+}
+
 // csmsRespondsWithStatus implements:
 //
 //	the CSMS responds with status {status:string} within {timeout:duration}
 //
-// It waits for a CALLRESULT that matches the pending BootNotification CALL,
-// checks the status field, and stashes the full payload for subsequent
-// assertion steps (heartbeatInterval, currentTime).
+// It waits for the CALLRESULT that answers the pending BootNotification
+// CALL, reads it as BootNotification.conf (OCPP 1.6 section 6.4), checks
+// the status, and stashes the confirmation for subsequent assertion steps
+// (heartbeatInterval, currentTime).
 //
 // When status is "Accepted" it also records the station as registered.
 func csmsRespondsWithStatus(
@@ -88,19 +130,14 @@ func csmsRespondsWithStatus(
 		)
 	}
 
-	payload, err := expectResult(ctx, state, info.station, timeout)
-	if err != nil {
-		return err
-	}
-
-	gotStatus, err := payloadString(
-		payload,
-		fieldStatus,
-		"BootNotification.conf",
+	conf, err := expectConfirmation[bootnotification.Conf](
+		ctx, state, info.station, info.msgID, ocpp16json.ActionBootNotification, timeout,
 	)
 	if err != nil {
 		return err
 	}
+
+	gotStatus := conf.Status().String()
 
 	if gotStatus != expectedStatus {
 		return fmt.Errorf(
@@ -109,9 +146,9 @@ func csmsRespondsWithStatus(
 		)
 	}
 
-	state.Stash(lastPayloadKey, payload)
+	state.Stash(lastPayloadKey, conf)
 
-	if info.action == actionBootNotification && gotStatus == statusAccepted {
+	if gotStatus == statusAccepted {
 		state.Stash(registeredKey(info.station), true)
 	}
 
@@ -151,10 +188,10 @@ func stationIsInRegisteredState(
 //
 //	the response includes a heartbeatInterval between {min:int} and {max:int}
 //
-// It inspects the most recently stashed CALLRESULT payload for the
-// interval field and validates that it falls within [min, max]. OCPP 1.6
-// section 6.4 names the heartbeat interval of BootNotification.conf
-// "interval"; "heartbeatInterval" is the OCPP 2.x name.
+// It reads the interval of the stashed BootNotification.conf and checks
+// that it falls within [min, max]. OCPP 1.6 section 6.4 names the
+// heartbeat interval of BootNotification.conf "interval";
+// "heartbeatInterval" is the OCPP 2.x name.
 func responseIncludesHeartbeatInterval(
 	_ context.Context,
 	state api.State,
@@ -163,40 +200,16 @@ func responseIncludesHeartbeatInterval(
 	minInterval := args.Int("min")
 	maxInterval := args.Int("max")
 
-	payload, ok := peekPayload(state)
+	conf, ok := peekConfirmation[bootnotification.Conf](state)
 	if !ok {
-		return errors.New(
-			"ocpp16: no CALLRESULT payload stashed; call a response keyword first",
-		)
+		return errNoBootConf
 	}
 
-	rawInterval, exists := payload["interval"]
-	if !exists {
-		return errors.New(
-			"ocpp16: BootNotification.conf payload missing interval field",
-		)
-	}
-
-	interval, ok := rawInterval.(float64)
-	if !ok {
-		return fmt.Errorf(
-			"ocpp16: BootNotification.conf interval has unexpected type %T (want number)",
-			rawInterval,
-		)
-	}
-
-	if interval != math.Trunc(interval) {
-		return fmt.Errorf(
-			"ocpp16: BootNotification.conf interval %v is not an integer",
-			interval,
-		)
-	}
-
-	intVal := int(interval)
-	if intVal < minInterval || intVal > maxInterval {
+	interval := int(conf.Interval().Value())
+	if interval < minInterval || interval > maxInterval {
 		return fmt.Errorf(
 			"ocpp16: BootNotification.conf interval %d not in [%d, %d]",
-			intVal, minInterval, maxInterval,
+			interval, minInterval, maxInterval,
 		)
 	}
 
@@ -207,39 +220,20 @@ func responseIncludesHeartbeatInterval(
 //
 //	the response includes a currentTime in ISO-8601 format
 //
-// It inspects the most recently stashed CALLRESULT payload for a
-// currentTime field and validates that it parses as RFC 3339 / ISO-8601.
+// It checks that a BootNotification.conf is stashed. Its currentTime is a
+// required dateTime (OCPP 1.6 section 6.4), and ocpp16json.DecodePayload has
+// already checked that it is in ISO 8601 notation (section 3.15).
 func responseIncludesCurrentTime(
 	_ context.Context,
 	state api.State,
 	_ api.Args,
 ) error {
-	payload, ok := peekPayload(state)
+	conf, ok := peekConfirmation[bootnotification.Conf](state)
 	if !ok {
-		return errors.New(
-			"ocpp16: no CALLRESULT payload stashed; call a response keyword first",
-		)
+		return errNoBootConf
 	}
 
-	rawTime, exists := payload["currentTime"]
-	if !exists {
-		return errors.New("ocpp16: payload missing currentTime field")
-	}
-
-	timeStr, ok := rawTime.(string)
-	if !ok {
-		return fmt.Errorf(
-			"ocpp16: currentTime has unexpected type %T (want string)",
-			rawTime,
-		)
-	}
-
-	if _, err := time.Parse(time.RFC3339, timeStr); err != nil {
-		return fmt.Errorf(
-			"ocpp16: currentTime %q is not valid ISO-8601 / RFC 3339: %w",
-			timeStr, err,
-		)
-	}
+	state.Logf("BootNotification.conf currentTime=%s", conf.CurrentTime())
 
 	return nil
 }

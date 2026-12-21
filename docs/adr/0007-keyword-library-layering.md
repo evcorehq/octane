@@ -5,6 +5,8 @@
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** V (Stdlib-Heavy), VI (Test Cases
   as Code), XII (No CSMS-specific adaptation)
+- **Amended:** 2026-12-21 — by ADR 0025: `Station` also has `SendText`
+  and `ExpectText`, which move one OCPP-J message as JSON text
 
 ## Context
 
@@ -172,6 +174,9 @@ type Station interface {
     Expect(ctx context.Context) ([]any, error)
 }
 ```
+
+ADR 0025 adds `SendText` and `ExpectText`, which keywords for one OCPP
+version use to move frames built and parsed by that version's module.
 
 Frames are OCPP-J JSON arrays in their decoded Go form (per
 spec 001: arrays decode to `[]any`, numbers to `float64`).

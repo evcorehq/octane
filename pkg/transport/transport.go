@@ -34,6 +34,12 @@ type Station interface {
 	// Returns [StationClosedError] if the station has already been closed.
 	Send(ctx context.Context, frame []any) error
 
+	// SendText writes data, one OCPP-J message as JSON text, to the
+	// WebSocket unchanged (ADR 0025).
+	//
+	// Returns [StationClosedError] if the station has already been closed.
+	SendText(ctx context.Context, data []byte) error
+
 	// Expect blocks until an inbound OCPP-J frame arrives, ctx is cancelled,
 	// or the connection is closed. Frames are delivered in FIFO order.
 	//
@@ -41,6 +47,11 @@ type Station interface {
 	// Returns [FrameTooLargeError] if the inbound frame exceeds the configured
 	// [DialOptions.MaxFrameBytes] limit.
 	Expect(ctx context.Context) ([]any, error)
+
+	// ExpectText is Expect, but it returns the exact JSON text of the frame
+	// as read from the WebSocket (ADR 0025). Expect and ExpectText share one
+	// FIFO queue: each frame is returned once.
+	ExpectText(ctx context.Context) ([]byte, error)
 
 	// Close gracefully shuts down the WebSocket connection.
 	//
