@@ -170,13 +170,17 @@ func splitWords(s string) []string {
 	return words
 }
 
+// noEnd is the position jsonValueEnd returns when no JSON value starts
+// or ends.
+const noEnd = -1
+
 // jsonValueEnd reports whether the step word at pos starts a JSON array
 // or object, and returns the position after the word that closes it.
 // Brackets inside quoted strings do not count. It returns false when the
 // word does not start with "[" or "{", or when no word closes the value.
 func jsonValueEnd(stepWords []string, pos int) (int, bool) {
 	if !strings.HasPrefix(stepWords[pos], "[") && !strings.HasPrefix(stepWords[pos], "{") {
-		return startPos, false
+		return noEnd, false
 	}
 
 	var scan bracketScanner
@@ -184,12 +188,12 @@ func jsonValueEnd(stepWords []string, pos int) (int, bool) {
 	for end := pos; end < len(stepWords); end++ {
 		scan.word(stepWords[end])
 
-		if scan.depth <= emptyWord {
+		if scan.depth == 0 {
 			return end + oneWord, true
 		}
 	}
 
-	return startPos, false
+	return noEnd, false
 }
 
 // bracketScanner counts open JSON brackets across words, ignoring those
