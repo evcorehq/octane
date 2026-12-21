@@ -5,6 +5,7 @@ package transport
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sync"
 	"sync/atomic"
@@ -208,7 +209,8 @@ func (sta *Handle) closeError() error {
 // frames from the WebSocket, decodes each as a JSON array, and sends the
 // result to the inbound channel.
 //
-// When conn.Read returns StatusMessageTooBig (1009), an *FrameTooLargeError is
+// When a frame is over the read limit (websocket.ErrMessageTooBig, or a
+// close with StatusMessageTooBig 1009), an *FrameTooLargeError is
 // stored in readErr so that Expect can surface it to callers after the buffer
 // is drained. All other read errors terminate the loop silently (the
 // connection is already closed at that point).
@@ -255,11 +257,15 @@ func (sta *Handle) readOneFrame(ctx context.Context) bool {
 	return false
 }
 
-// storeReadError records a *FrameTooLargeError when the WebSocket reports
-// StatusMessageTooBig. All other errors are silently discarded because the
-// connection is already closed at that point.
+// storeReadError records a *FrameTooLargeError when an inbound frame is
+// over the read limit: the library returns an error that wraps
+// websocket.ErrMessageTooBig and closes the connection with
+// StatusMessageTooBig (1009), or the peer closes with that status. All
+// other errors are silently discarded because the connection is already
+// closed at that point.
 func (sta *Handle) storeReadError(err error) {
-	if websocket.CloseStatus(err) != websocket.StatusMessageTooBig {
+	if !errors.Is(err, websocket.ErrMessageTooBig) &&
+		websocket.CloseStatus(err) != websocket.StatusMessageTooBig {
 		return
 	}
 

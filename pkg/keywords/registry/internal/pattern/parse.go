@@ -130,9 +130,11 @@ const (
 	// allows the resolver to validate handle existence.
 	TypeStation PlaceholderType = "station"
 
-	// TypeAny accepts any whitespace-delimited token and stores
-	// it as a raw string without coercion. Use sparingly; prefer
-	// a concrete type whenever the expected form is known.
+	// TypeAny accepts any whitespace-delimited token, or a JSON
+	// array or object that holds spaces (from "[" or "{" to the
+	// matching closing bracket), and stores it as a raw string
+	// without coercion. Use sparingly; prefer a concrete type
+	// whenever the expected form is known.
 	TypeAny PlaceholderType = "any"
 )
 

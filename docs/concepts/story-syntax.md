@@ -185,7 +185,10 @@ Scenario: CSMS handles a Faulted reservation response
 ```
 
 Every `{placeholder}` in step text must be declared in `Parameters:`. The
-parser reports an error for any undeclared placeholder.
+parser reports an error for any undeclared placeholder. A placeholder
+name is an identifier (a letter or `_`, then letters, digits or `_`), so
+a JSON object in a step, such as `{"idTag": "ABC"}` in a raw frame, is
+not a placeholder.
 
 ---
 

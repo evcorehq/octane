@@ -3,6 +3,7 @@
 package primitive
 
 import (
+	"bytes"
 	"context"
 	"encoding/hex"
 	"encoding/json"
@@ -13,16 +14,17 @@ import (
 )
 
 // errFrameNotSlice is returned when the frame argument is not a JSON array.
-var errFrameNotSlice = errors.New("frame must be []any")
+var errFrameNotSlice = errors.New("frame must be a JSON array")
 
 // sendRawFrame implements the primitive keyword:
 //
 //	send raw frame {frame:any} on station {station:string}
 //
-// The frame argument must be a []any — the decoded Go representation of an
-// OCPP-J JSON array (per ADR 0006). Any other type returns [FrameShapeError].
-// The frame is encoded by the transport layer and emitted on the station's
-// WebSocket connection.
+// In a story the frame is JSON text, for example
+// [2, "msg-001", "Heartbeat", {}]; it is sent unchanged with
+// [api.Station.SendText]. A []any value (the decoded form of an OCPP-J
+// array, ADR 0006) is sent with [api.Station.Send]. Anything else, or text
+// that is not a JSON array, returns an error that wraps errFrameNotSlice.
 func sendRawFrame(
 	ctx context.Context,
 	state api.State,
@@ -31,8 +33,19 @@ func sendRawFrame(
 	handle := args.String("station")
 	raw := args.Any("frame")
 
-	frame, ok := raw.([]any)
-	if !ok {
+	var send func(api.Station) error
+
+	switch frame := raw.(type) {
+	case []any:
+		send = func(sta api.Station) error { return sta.Send(ctx, frame) }
+	case string:
+		text := []byte(frame)
+		if !isJSONArray(text) {
+			return fmt.Errorf("primitive: send raw frame on station %q: %w, got %q", handle, errFrameNotSlice, frame)
+		}
+
+		send = func(sta api.Station) error { return sta.SendText(ctx, text) }
+	default:
 		return fmt.Errorf(
 			"primitive: send raw frame on station %q: %w, got %T",
 			handle,
@@ -50,7 +63,7 @@ func sendRawFrame(
 		)
 	}
 
-	sendErr := sta.Send(ctx, frame)
+	sendErr := send(sta)
 	if sendErr != nil {
 		return fmt.Errorf(
 			"primitive: send raw frame on station %q: %w",
@@ -59,11 +72,7 @@ func sendRawFrame(
 		)
 	}
 
-	state.Logf(
-		"station %q: sent raw frame (%d elements)",
-		handle,
-		len(frame),
-	)
+	state.Logf("station %q: sent raw frame", handle)
 
 	return nil
 }
@@ -138,4 +147,9 @@ func sendRawBytes(
 	)
 
 	return nil
+}
+
+// isJSONArray reports whether text is valid JSON whose value is an array.
+func isJSONArray(text []byte) bool {
+	return json.Valid(text) && bytes.HasPrefix(bytes.TrimSpace(text), []byte("["))
 }

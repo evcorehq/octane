@@ -297,8 +297,7 @@ The CI workflows currently live in `.github/workflows/ci.yml`,
 | `0` | Command succeeded; for `run`, no selected story failed. Skipped stories do not change the code (ADR 0026). |
 | `1` | One or more stories failed. |
 | `64` | Configuration, flag, or story validation error. |
-| `74` | I/O error. |
-| `125` | Internal error. |
+| `2` | I/O error or internal error (bug in OCTANE). |
 
 ## License
 

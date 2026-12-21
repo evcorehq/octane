@@ -35,17 +35,11 @@ make dev-setup
 ```
 
 This installs the tools at the versions CI pins (`golangci-lint`,
-`staticcheck`) plus `goreleaser`, and configures `GOPRIVATE` to include
-`github.com/evcorehq/*`.
+`staticcheck`) plus `goreleaser`.
 
-The `GOPRIVATE` setting is needed for `github.com/evcorehq/ocpp16types`,
-the EVCore shared OCPP 1.6 type module (ADR 0020). Without it,
-`go mod tidy` and `go get` cannot resolve the module. Run
-`go env GOPRIVATE` to confirm the setting persisted.
-
-`go.mod` does not depend on `ocpp16types` yet. Once the module publishes
-a tagged release, add it with
-`go get github.com/evcorehq/ocpp16types@<tag>` and commit the result.
+The EVCore OCPP 1.6 modules (`ocpp16types`, `ocpp16messages`, `ocpp16j`,
+ADR 0020) are public, so `go` fetches them through the module proxy. No
+`GOPRIVATE` setting is needed.
 
 ## Design decisions
 

@@ -346,3 +346,34 @@ func TestDial_TLSBelowVersion12IsRefused(t *testing.T) {
 		t.Errorf("Dial = %v, want *TLSValidationError", err)
 	}
 }
+
+// TestStation_ExpectFrameTooLarge checks that an inbound frame over
+// MaxFrameBytes makes Expect return *FrameTooLargeError with the limit.
+func TestStation_ExpectFrameTooLarge(t *testing.T) {
+	t.Parallel()
+
+	const limit = 64
+
+	sta := dialEcho(t, transport.DialOptions{
+		Subprotocols:     []string{subprotocol},
+		HandshakeTimeout: 5 * time.Second,
+		MaxFrameBytes:    limit,
+	})
+	ctx := testContext(t)
+
+	big := []byte(`[2, "1", "DataTransfer", {"vendorId": "` + strings.Repeat("x", 2*limit) + `"}]`)
+	if err := sta.SendText(ctx, big); err != nil {
+		t.Fatalf("SendText: %v", err)
+	}
+
+	_, err := sta.Expect(ctx)
+
+	var tooLarge *transport.FrameTooLargeError
+	if !errors.As(err, &tooLarge) {
+		t.Fatalf("Expect error = %v (%T), want *FrameTooLargeError", err, err)
+	}
+
+	if tooLarge.Limit != limit {
+		t.Errorf("Limit = %d, want %d", tooLarge.Limit, limit)
+	}
+}

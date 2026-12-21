@@ -15,8 +15,10 @@ import (
 // the function returns *diag.UnboundParameterError for the first offending
 // step, including all unbound names found in that step.
 //
-// Placeholder syntax: {name} or {name:type}. The :type suffix is stripped
-// before the lookup so that typed parameters still resolve correctly.
+// Placeholder syntax: {name} or {name:type}, where name is an identifier.
+// The :type suffix is stripped before the lookup so that typed parameters
+// still resolve correctly. Braces around anything else, such as a JSON
+// object in a raw frame, are not a placeholder.
 func validateParameters(
 	file string,
 	meta ast.Meta,
@@ -155,9 +157,41 @@ func extractPlaceholderAt(text string, pos int) (string, int) {
 	}
 
 	inner := text[pos+placeholderOffset : end]
+
 	n := stripTypeSuffix(inner)
+	if !isIdentifier(n) {
+		// Not a placeholder, for example the start of a JSON object.
+		return emptyPlaceholder, noPlaceholderAdvance
+	}
 
 	return n, end - pos + placeholderOffset
+}
+
+// isIdentifier reports whether name is a placeholder name: a letter or
+// underscore, then letters, digits or underscores. A JSON object such as
+// {"key": 1} in a step is not a placeholder.
+func isIdentifier(name string) bool {
+	if name == emptyPlaceholder {
+		return false
+	}
+
+	for idx, r := range name {
+		if !isIdentLetter(r) && (idx == textScanStart || !isASCIIDigit(r)) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// isIdentLetter reports whether r is an ASCII letter or an underscore.
+func isIdentLetter(r rune) bool {
+	return r == '_' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')
+}
+
+// isASCIIDigit reports whether r is an ASCII digit.
+func isASCIIDigit(r rune) bool {
+	return r >= '0' && r <= '9'
 }
 
 // recordUnbound adds name to unbound when it is neither declared nor already

@@ -68,6 +68,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- The resolve test also checks every step of `examples/stories`.
+
 - An operator step that the control adapter answers with
   `501 not_supported` ends the story as `skipped` with the finding
   "cannot run against this CSMS", not `failed`. Its later steps do not
@@ -155,6 +157,19 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `idTag`, `meterValue`, `key` and `value` are new. `key` and `value` set
   `MeterValueSampleInterval` to 60, a read-write Core key (OCPP 1.6
   section 9.1).
+
+- `{name:any}` takes a JSON array or object with spaces, up to its
+  closing bracket, and `send raw frame` sends such JSON text unchanged.
+  Before, `examples/stories/primitives_only.story` matched no keyword.
+- Braces around anything but an identifier, such as a JSON object in a
+  step, are no longer read as a story parameter.
+- An inbound frame over `MaxFrameBytes` makes `Expect` return
+  `*FrameTooLargeError`. Before, it returned `*StationClosedError`,
+  because the library's error wraps `websocket.ErrMessageTooBig` and has
+  no close status.
+- The exit-code docs list `2` for I/O and internal errors, as the code
+  does. They listed `74` and `125`, which no command returns.
+
 - `output.xml` is valid against version 5 of the Robot Framework output
   schema, so `rebot` 7 reads the report of a run with a failed story
   (ADR 0024). Before, `rebot` refused it: "Incompatible child element 'msg'
@@ -203,6 +218,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   with wrapped steps failed with "no keyword matches".
 - A test now resolves every step of every shipped OCPP 1.6 story, so a
   story that matches no keyword fails CI.
+
+### Removed
+
+- `make dev-setup` no longer sets `GOPRIVATE`, and the obsolete
+  `make pin-ocpp16types` target is gone: the EVCore OCPP modules are
+  public and pinned in `go.mod`.
 
 ## [0.1.1] - 2026-10-23
 

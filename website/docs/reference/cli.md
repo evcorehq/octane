@@ -67,7 +67,7 @@ report-dir=reports/<run-id>
 ```
 
 **Exit codes.** `0` all passed · `1` a story failed · `64` config/flag
-error · `74` I/O error · `125` internal error. See
+error · `2` I/O or internal error. See
 [exit codes](./exit-codes.md).
 
 ```bash
@@ -162,7 +162,7 @@ octane cache prune --max-age 168h
 octane cache key boot_sequence_accepted
 ```
 
-Cache commands exit `0` on success and `74` on I/O error.
+Cache commands exit `0` on success and `2` on I/O error.
 
 ## `octane completion`
 
@@ -179,7 +179,7 @@ octane completion [bash|zsh|fish|powershell]
 | fish | `octane completion fish \| source` |
 | powershell | `octane completion powershell \| Out-String \| Invoke-Expression` |
 
-**Exit codes.** `0` on success; `64` for an unsupported shell; `74` on a
+**Exit codes.** `0` on success; `64` for an unsupported shell; `2` on a
 write error.
 
 ## Next
