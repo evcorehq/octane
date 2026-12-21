@@ -1,10 +1,11 @@
 # Heartbeat after an idle minute.
 #
-# A station keeps its OCPP-J WebSocket open between messages (OCPP-J
-# 1.6 section 3): the CSMS must not close the connection while the
-# station is quiet, and it must answer the next message as usual.
-# Heartbeat (OCPP 1.6 section 4.6) is the smallest message a station
-# sends, so it is the probe here.
+# In OCPP-J the station opens the TCP connection and keeps it open, so
+# that the CSMS can start communication over it (OCPP-J 1.6 section
+# 5.5). The connection is meant to stay open between messages; WebSocket
+# Ping and Heartbeat keep it alive while the station is quiet (OCPP-J
+# 1.6 section 5.3). Heartbeat (OCPP 1.6 section 4.6) is the smallest
+# message a station sends, so it is the probe here.
 #
 # Steps:
 #   1. The station boots; the CSMS accepts it.

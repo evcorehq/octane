@@ -18,13 +18,13 @@
         "id": "station_connection_established",
         "scope": 1,
         "position": {
-          "line": 27,
+          "line": 28,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 19,
+      "line": 20,
       "column": 1
     }
   },
@@ -33,7 +33,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 31,
+        "line": 32,
         "column": 5
       }
     }
@@ -47,7 +47,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         },
@@ -55,7 +55,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 35,
+            "line": 36,
             "column": 5
           }
         },
@@ -63,7 +63,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends Heartbeat",
           "position": {
-            "line": 37,
+            "line": 38,
             "column": 5
           }
         },
@@ -71,7 +71,7 @@
           "kind": 3,
           "text": "the CSMS responds to the Heartbeat within 30 seconds",
           "position": {
-            "line": 38,
+            "line": 39,
             "column": 5
           }
         },
@@ -79,7 +79,7 @@
           "kind": 2,
           "text": "wait 60 seconds",
           "position": {
-            "line": 40,
+            "line": 41,
             "column": 5
           }
         },
@@ -87,7 +87,7 @@
           "kind": 4,
           "text": "station \"CP01\" sends Heartbeat",
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -95,7 +95,7 @@
           "kind": 3,
           "text": "the CSMS responds to the Heartbeat within 30 seconds",
           "position": {
-            "line": 42,
+            "line": 43,
             "column": 5
           }
         },
@@ -103,13 +103,13 @@
           "kind": 4,
           "text": "the Heartbeat response includes a currentTime in ISO-8601 format",
           "position": {
-            "line": 43,
+            "line": 44,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 33,
+        "line": 34,
         "column": 1
       }
     }
@@ -119,13 +119,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 46,
+        "line": 47,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 19,
+    "line": 20,
     "column": 1
   }
 }
