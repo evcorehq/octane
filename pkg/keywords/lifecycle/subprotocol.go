@@ -18,11 +18,6 @@ import (
 // that follow it.
 const subprotocolOfferKey = "lifecycle:subprotocol_offer"
 
-// refusedUpgradeMarker is the text the WebSocket library puts in a dial
-// error when the server answers the opening handshake with an HTTP
-// status other than 101 Switching Protocols (RFC 6455 section 4.1).
-const refusedUpgradeMarker = "expected handshake response status code 101"
-
 var (
 	errNoSubprotocolOffer = errors.New(
 		"no subprotocol offer; call 'station {station} offers subprotocols {subprotocols} to the CSMS' first",
@@ -101,12 +96,13 @@ func offerSubprotocols(
 //	the CSMS accepts none of the offered subprotocols
 //
 // OCPP-J 1.6 section 3.2 says that a Central System that does not agree
-// to any offered subprotocol completes the handshake without a
-// Sec-WebSocket-Protocol header and then closes the connection. The
-// step passes in that case, and also when the CSMS refuses the upgrade
-// with an HTTP status other than 101: either way no OCPP session
-// starts. It fails when the CSMS selects a subprotocol, and when the
-// handshake failed for another reason, such as an unreachable CSMS.
+// to any offered subprotocol MUST complete the handshake without a
+// Sec-WebSocket-Protocol header and then close the connection. The step
+// passes only on such an answer. It fails when the CSMS selects a
+// subprotocol, when it refuses the upgrade with an HTTP status other
+// than 101, and when the handshake failed for another reason, such as
+// an unreachable CSMS. The step does not check that the CSMS then
+// closes the connection: OCTANE closes it itself.
 func csmsAcceptsNoSubprotocol(
 	_ context.Context,
 	state api.State,
@@ -135,12 +131,8 @@ func csmsAcceptsNoSubprotocol(
 		)
 	}
 
-	if strings.Contains(offer.err.Error(), refusedUpgradeMarker) {
-		return nil
-	}
-
 	return fmt.Errorf(
-		"lifecycle: station %q: handshake failed for a reason other than the subprotocol: %w",
+		"lifecycle: station %q: want a completed handshake without a subprotocol (OCPP-J 1.6 section 3.2): %w",
 		offer.station, offer.err,
 	)
 }

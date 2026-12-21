@@ -14,7 +14,7 @@
     "parameters": null,
     "depends": null,
     "position": {
-      "line": 20,
+      "line": 19,
       "column": 1
     }
   },
@@ -23,7 +23,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 29,
+        "line": 28,
         "column": 5
       }
     }
@@ -37,7 +37,7 @@
           "kind": 2,
           "text": "station \"CP01\" offers subprotocols \"ocpp0.1\" to the CSMS",
           "position": {
-            "line": 32,
+            "line": 31,
             "column": 5
           }
         },
@@ -45,7 +45,7 @@
           "kind": 3,
           "text": "the CSMS accepts none of the offered subprotocols",
           "position": {
-            "line": 33,
+            "line": 32,
             "column": 5
           }
         },
@@ -53,7 +53,7 @@
           "kind": 2,
           "text": "station \"CP01\" offers subprotocols \"ocpp0.1,ocpp1.6\" to the CSMS",
           "position": {
-            "line": 35,
+            "line": 34,
             "column": 5
           }
         },
@@ -61,7 +61,7 @@
           "kind": 3,
           "text": "the CSMS selects subprotocol \"ocpp1.6\"",
           "position": {
-            "line": 36,
+            "line": 35,
             "column": 5
           }
         },
@@ -69,7 +69,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 38,
+            "line": 37,
             "column": 5
           }
         },
@@ -77,13 +77,13 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 39,
+            "line": 38,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 31,
+        "line": 30,
         "column": 1
       }
     }
@@ -93,13 +93,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 42,
+        "line": 41,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 20,
+    "line": 19,
     "column": 1
   }
 }

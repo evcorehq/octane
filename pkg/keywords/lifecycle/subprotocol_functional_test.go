@@ -85,8 +85,9 @@ func Test_lifecycle_subprotocol_noHeaderMeansNoneAccepted(t *testing.T) {
 	}
 }
 
-// A refused upgrade also starts no OCPP session.
-func Test_lifecycle_subprotocol_refusedUpgradeMeansNoneAccepted(t *testing.T) {
+// OCPP-J 1.6 section 3.2 asks for a completed handshake, so a refused
+// upgrade fails the check.
+func Test_lifecycle_subprotocol_refusedUpgradeFailsNoneCheck(t *testing.T) {
 	t.Parallel()
 
 	srv, baseURL := newRefusingServer(t)
@@ -94,8 +95,8 @@ func Test_lifecycle_subprotocol_refusedUpgradeMeansNoneAccepted(t *testing.T) {
 
 	state := runOffer(t, baseURL, offerUnsupported)
 
-	if err := runCheck(t, state, patternNone, nil); err != nil {
-		t.Fatalf("none check: want nil, got %v", err)
+	if err := runCheck(t, state, patternNone, nil); err == nil {
+		t.Fatal("none check after a refused upgrade: want error, got nil")
 	}
 }
 

@@ -18,8 +18,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   and 3.2: `station ... offers subprotocols ... to the CSMS`, `the CSMS
   accepts none of the offered subprotocols` and `the CSMS selects
   subprotocol ...`. A CSMS that supports none of the offered
-  subprotocols passes when it answers without the header, as section 3.2
-  says, or refuses the upgrade.
+  subprotocols passes only when it completes the handshake without the
+  header, as section 3.2 says.
 - Story `station_subprotocol_negotiated`.
 - `transport.Handle.Subprotocol` returns the subprotocol the CSMS
   selected.

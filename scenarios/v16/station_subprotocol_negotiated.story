@@ -10,9 +10,8 @@
 # The story makes two opening handshakes for the same station:
 #
 #   1. It offers only "ocpp0.1", a name no OCPP version uses. The CSMS
-#      must not select it: OCTANE accepts an answer without the header,
-#      as section 3.2 prescribes, and also a refused upgrade, because
-#      neither starts an OCPP session.
+#      must complete the handshake without the header, as section 3.2
+#      prescribes. A refused upgrade fails the story.
 #   2. It offers "ocpp0.1" and "ocpp1.6". The CSMS must select
 #      "ocpp1.6". The station then boots on that connection, to show the
 #      session works.
