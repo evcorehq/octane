@@ -28,6 +28,12 @@
 # test; OCTANE records the required idTag status as an explicit
 # precondition because OCPP 1.6 does not provide a CSMS-neutral way for
 # the station side to provision authorization data.
+#
+# Teardown ends the transaction with StopTransaction (transactionId 0
+# stands for the id the CSMS assigned, which OCTANE keeps from the
+# StartTransaction response). A CSMS may answer a new StartTransaction
+# for an idTag that is still in a transaction with ConcurrentTx (OCPP
+# 1.6 section 7.2), so a story never leaves a transaction open.
 
 Meta
     Name:        Transaction start plugin-first accepted
@@ -36,7 +42,7 @@ Meta
     Tags:        transaction, charging, wire-only
     Stations:    1
     Timeout:     120s
-    Parameters:  connectorId, valid_idTag, meterStart
+    Parameters:  connectorId, valid_idTag, meterStart, meterStop
 
 Background
     Given the CSMS is reachable
@@ -72,4 +78,6 @@ Scenario: Plug-in precedes authorization; transaction starts cleanly
     Then  the CSMS acknowledges the status within 10 seconds
 
 Teardown
-    Disconnect station "CP01"
+    When  station "CP01" stops transaction 0 with meterStop {meterStop} and reason "Local"
+    Then  the CSMS accepts StopTransaction within 30 seconds
+    And   Disconnect station "CP01"

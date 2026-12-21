@@ -121,6 +121,18 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- OCPP 1.6 stories that start a transaction now end it in Teardown with
+  StopTransaction: `transaction_pluginfirst_accepted`,
+  `transaction_identificationfirst_accepted`, `meter_values_periodic_accepted`
+  and `transaction_remotestop_accepted`. Before, the open transaction made
+  the CSMS answer the next StartTransaction for the same idTag with
+  `ConcurrentTx`, so stories failed by run order.
+- `transaction_stop_accepted` no longer needs the `transactionId`
+  parameter: it stops the transaction the CSMS assigned.
+- `octane.yml` holds every parameter the OCPP 1.6 stories declare:
+  `idTag`, `meterValue`, `key` and `value` are new. `key` and `value` set
+  `MeterValueSampleInterval` to 60, a read-write Core key (OCPP 1.6
+  section 9.1).
 - `output.xml` is valid against version 5 of the Robot Framework output
   schema, so `rebot` 7 reads the report of a run with a failed story
   (ADR 0024). Before, `rebot` refused it: "Incompatible child element 'msg'
