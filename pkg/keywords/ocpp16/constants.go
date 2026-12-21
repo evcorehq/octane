@@ -24,7 +24,6 @@ const (
 	fieldIDTag                    = "idTag"
 	fieldStatus                   = "status"
 	fieldTimestamp                = "timestamp"
-	iso8601SecondFormat           = "2006-01-02T15:04:05Z"
 	noMessageCounter              = 0
 	noNumericPayloadValue         = 0
 	positiveTransactionIDBoundary = 0

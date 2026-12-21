@@ -243,3 +243,26 @@ func newIDToken(idTag string) (ocpp16types.IdToken, error) {
 
 	return ocpp16types.NewIdToken(value), nil
 }
+
+// newInteger builds the integer field name (OCPP 1.6 section 7) from a
+// story value.
+func newInteger(name string, value int) (ocpp16types.Integer, error) {
+	integer, err := ocpp16types.NewInteger(value)
+	if err != nil {
+		return ocpp16types.Integer{}, fmt.Errorf("%s: %w", name, err)
+	}
+
+	return integer, nil
+}
+
+// now returns the time of the injected clock as an OCPP 1.6 dateTime in UTC
+// (sections 3.14 and 3.15). Keywords never call time.Now (constitution
+// principle IV).
+func now(state api.State) (ocpp16types.DateTime, error) {
+	dateTime, err := ocpp16types.NewDateTime(state.Now().UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		return ocpp16types.DateTime{}, fmt.Errorf("timestamp: %w", err)
+	}
+
+	return dateTime, nil
+}

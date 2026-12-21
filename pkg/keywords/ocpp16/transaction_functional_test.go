@@ -48,7 +48,7 @@ func Test_sendStartTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 		"sendStartTransaction",
 		actionStartTransaction,
 	)
-	if payload["connectorId"] != connectorIDOne {
+	if payload["connectorId"] != float64(connectorIDOne) {
 		t.Errorf(
 			"payload.connectorId: want %d, got %v",
 			connectorIDOne,
@@ -60,7 +60,7 @@ func Test_sendStartTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 		t.Errorf("payload.idTag: want %q, got %v", idTagValue, payload["idTag"])
 	}
 
-	if payload["meterStart"] != meterStartValue {
+	if payload["meterStart"] != float64(meterStartValue) {
 		t.Errorf(
 			"payload.meterStart: want %d, got %v",
 			meterStartValue,
@@ -175,29 +175,57 @@ func Test_csmsRespondsToStartTransaction_stashesTransactionId(t *testing.T) {
 
 // ── startTransactionAssignsPositiveTransactionID tests ───────────────────────
 
+// startConf runs the StartTransaction send keyword and the CSMS response
+// keyword against a queued StartTransaction.conf with the given
+// transactionId, and returns the error of the response keyword.
+func startConf(t *testing.T, state *mock.State, station *mock.Station, transactionID any) error {
+	t.Helper()
+
+	station.QueueFrame([]any{
+		msgTypeCallResult, "octane-starttransaction-1",
+		map[string]any{
+			"transactionId": transactionID,
+			"idTagInfo":     map[string]any{"status": statusAccepted},
+		},
+	})
+
+	sendFn := resolveFunc(t, patternSendStartTx)
+	sendArgs := api.NewArgs(map[string]any{
+		"station":     stationHandle,
+		"connectorId": connectorIDOne,
+		"idTag":       idTagValue,
+		"meterStart":  meterStartValue,
+	})
+
+	if err := sendFn(context.Background(), state, sendArgs); err != nil {
+		t.Fatalf("sendStartTransaction: %v", err)
+	}
+
+	respondFn := resolveFunc(t, patternCSMSRespondsStartTx)
+
+	return respondFn(context.Background(), state, api.NewArgs(map[string]any{
+		"status":  statusAccepted,
+		"timeout": defaultTimeout,
+	}))
+}
+
 // Test_startTransactionAssignsPositiveTransactionID_passesPositive verifies
-// that the keyword passes when the stashed payload has a positive transactionId.
-func Test_startTransactionAssignsPositiveTransactionID_passesPositive(
-	t *testing.T,
-) {
+// that the keyword passes when StartTransaction.conf has a positive
+// transactionId.
+func Test_startTransactionAssignsPositiveTransactionID_passesPositive(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
 	state := newState(t, station)
-	state.Stash(lastPayloadKeyTest, map[string]any{
-		"transactionId": float64(transactionIDPositive),
-		"idTagInfo":     map[string]any{"status": statusAccepted},
-	})
+
+	if err := startConf(t, state, station, float64(transactionIDPositive)); err != nil {
+		t.Fatalf("csmsRespondsToStartTransaction: %v", err)
+	}
 
 	fn := resolveFunc(t, patternPositiveTxID)
-	args := api.NewArgs(map[string]any{})
 
-	err := fn(context.Background(), state, args)
-	if err != nil {
-		t.Errorf(
-			"startTransactionAssignsPositiveTransactionID: want nil, got %v",
-			err,
-		)
+	if err := fn(context.Background(), state, api.NewArgs(map[string]any{})); err != nil {
+		t.Errorf("startTransactionAssignsPositiveTransactionID: want nil, got %v", err)
 	}
 }
 
@@ -208,42 +236,67 @@ func Test_startTransactionAssignsPositiveTransactionID_failsZero(t *testing.T) {
 
 	station := mock.NewMockStation()
 	state := newState(t, station)
-	state.Stash(lastPayloadKeyTest, map[string]any{
-		"transactionId": float64(transactionIDZero),
-		"idTagInfo":     map[string]any{"status": statusAccepted},
-	})
+
+	if err := startConf(t, state, station, float64(transactionIDZero)); err != nil {
+		t.Fatalf("csmsRespondsToStartTransaction: %v", err)
+	}
 
 	fn := resolveFunc(t, patternPositiveTxID)
-	args := api.NewArgs(map[string]any{})
 
-	err := fn(context.Background(), state, args)
-	if err == nil {
-		t.Error(
-			"startTransactionAssignsPositiveTransactionID: want error for zero id, got nil",
-		)
+	if err := fn(context.Background(), state, api.NewArgs(map[string]any{})); err == nil {
+		t.Error("startTransactionAssignsPositiveTransactionID: want error for zero id, got nil")
 	}
 }
 
-// Test_startTransactionAssignsPositiveTransactionID_failsMissing verifies that
-// the keyword returns an error when transactionId is absent from the payload.
-func Test_startTransactionAssignsPositiveTransactionID_failsMissing(
-	t *testing.T,
-) {
+// Test_startTransactionAssignsPositiveTransactionID_failsWithoutConf
+// verifies that the keyword returns an error when no StartTransaction.conf
+// was received.
+func Test_startTransactionAssignsPositiveTransactionID_failsWithoutConf(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
 	state := newState(t, station)
-	state.Stash(lastPayloadKeyTest, map[string]any{
-		"idTagInfo": map[string]any{"status": statusAccepted},
-	})
 
 	fn := resolveFunc(t, patternPositiveTxID)
-	args := api.NewArgs(map[string]any{})
 
-	err := fn(context.Background(), state, args)
+	if err := fn(context.Background(), state, api.NewArgs(map[string]any{})); err == nil {
+		t.Error("startTransactionAssignsPositiveTransactionID: want error without a StartTransaction.conf, got nil")
+	}
+}
+
+// Test_csmsRespondsToStartTransaction_failsWithoutTransactionID verifies
+// that a StartTransaction.conf without its required transactionId fails
+// (OCPP 1.6 section 6.46).
+func Test_csmsRespondsToStartTransaction_failsWithoutTransactionID(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+
+	station.QueueFrame([]any{
+		msgTypeCallResult, "octane-starttransaction-1",
+		map[string]any{"idTagInfo": map[string]any{"status": statusAccepted}},
+	})
+
+	sendFn := resolveFunc(t, patternSendStartTx)
+	sendArgs := api.NewArgs(map[string]any{
+		"station":     stationHandle,
+		"connectorId": connectorIDOne,
+		"idTag":       idTagValue,
+		"meterStart":  meterStartValue,
+	})
+
+	if err := sendFn(context.Background(), state, sendArgs); err != nil {
+		t.Fatalf("sendStartTransaction: %v", err)
+	}
+
+	respondFn := resolveFunc(t, patternCSMSRespondsStartTx)
+
+	err := respondFn(context.Background(), state, api.NewArgs(map[string]any{
+		"status":  statusAccepted,
+		"timeout": defaultTimeout,
+	}))
 	if err == nil {
-		t.Error(
-			"startTransactionAssignsPositiveTransactionID: want error for missing id, got nil",
-		)
+		t.Error("csmsRespondsToStartTransaction: want error without transactionId, got nil")
 	}
 }

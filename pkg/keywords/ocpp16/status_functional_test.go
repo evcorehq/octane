@@ -44,7 +44,7 @@ func Test_sendStatusNotification_sendsCALLFrame(t *testing.T) {
 		"sendStatusNotification",
 		actionStatusNotification,
 	)
-	if payload["connectorId"] != connectorIDOne {
+	if payload["connectorId"] != float64(connectorIDOne) {
 		t.Errorf(
 			"payload.connectorId: want %d, got %v",
 			connectorIDOne,
@@ -192,5 +192,30 @@ func Test_connectorIsInState_setsStateFromSendPair(t *testing.T) {
 	err := checkFn(context.Background(), state, checkArgs)
 	if err != nil {
 		t.Errorf("connectorIsInState after send pair: want nil, got %v", err)
+	}
+}
+
+// Test_sendStatusNotification_failsOnUnknownStatus verifies that a status
+// that is not a ChargePointStatus (OCPP 1.6 section 7.7) fails the step and
+// sends nothing.
+func Test_sendStatusNotification_failsOnUnknownStatus(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+
+	fn := resolveFunc(t, patternSendStatus)
+
+	err := fn(context.Background(), state, api.NewArgs(map[string]any{
+		"station":     stationHandle,
+		"connectorId": connectorIDOne,
+		"status":      statusAccepted,
+	}))
+	if err == nil {
+		t.Error("sendStatusNotification: want error for status Accepted, got nil")
+	}
+
+	if sent := station.SentFrames(); len(sent) != emptyCollectionCount {
+		t.Errorf("sendStatusNotification: sent %d frames, want none", len(sent))
 	}
 }

@@ -7,6 +7,10 @@ import (
 	"errors"
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/statusnotification"
+	"github.com/evcorehq/ocpp16types"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -14,9 +18,11 @@ import (
 //
 //	station {station:string} sends StatusNotification for connector {connectorId:int} with status {status:string}
 //
-// It sends a minimal OCPP 1.6 StatusNotification.req and stashes both the
-// pending correlation info and the connector's new status for the subsequent
-// assertion step.
+// It sends a StatusNotification.req (OCPP 1.6 section 6.47) with errorCode
+// NoError and the time of the injected clock, and stashes both the pending
+// correlation info and the connector's new status for the subsequent
+// assertion step. A status that is not a ChargePointStatus (section 7.7)
+// fails the step before anything is sent.
 func sendStatusNotification(
 	ctx context.Context,
 	state api.State,
@@ -26,23 +32,21 @@ func sendStatusNotification(
 	connectorID := args.Int(fieldConnectorID)
 	status := args.String("status")
 
-	msgID := nextMsgID(state, station, "StatusNotification")
-
-	payload := map[string]any{
-		fieldConnectorID: connectorID,
-		"errorCode":      "NoError",
-		fieldStatus:      status,
-		fieldTimestamp:   state.Now().Format(iso8601SecondFormat),
+	req, err := newStatusNotificationReq(state, connectorID, status)
+	if err != nil {
+		return fmt.Errorf("ocpp16: station %q: StatusNotification.req: %w", station, err)
 	}
 
-	if err := sendCall(ctx, state, station, msgID, "StatusNotification", payload); err != nil {
+	msgID := nextMsgID(state, station, string(ocpp16json.ActionStatusNotification))
+
+	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionStatusNotification, req); err != nil {
 		return err
 	}
 
 	state.Stash(pendingKey, &pendingInfo{
 		station:         station,
 		msgID:           msgID,
-		action:          "StatusNotification",
+		action:          string(ocpp16json.ActionStatusNotification),
 		connectorID:     connectorID,
 		connectorStatus: status,
 	})
@@ -59,13 +63,46 @@ func sendStatusNotification(
 	return nil
 }
 
+// newStatusNotificationReq builds the StatusNotification.req that OCTANE
+// sends for a connector.
+func newStatusNotificationReq(
+	state api.State,
+	connectorID int,
+	status string,
+) (statusnotification.Req, error) {
+	connector, err := newInteger(fieldConnectorID, connectorID)
+	if err != nil {
+		return statusnotification.Req{}, err
+	}
+
+	timestamp, err := now(state)
+	if err != nil {
+		return statusnotification.Req{}, err
+	}
+
+	req, err := statusnotification.NewReq(statusnotification.ReqFields{
+		ConnectorId:     connector,
+		ErrorCode:       ocpp16types.ChargePointErrorCodeNoError,
+		Info:            nil,
+		Status:          ocpp16types.ChargePointStatus(status),
+		Timestamp:       &timestamp,
+		VendorId:        nil,
+		VendorErrorCode: nil,
+	})
+	if err != nil {
+		return statusnotification.Req{}, fmt.Errorf("build: %w", err)
+	}
+
+	return req, nil
+}
+
 // csmsAcknowledgesStatus implements:
 //
 //	the CSMS acknowledges the status within {timeout:duration}
 //
-// It waits for the CALLRESULT to the preceding StatusNotification CALL.
-// OCPP 1.6 StatusNotification.conf has an empty payload, so no field
-// validation is performed beyond successfully parsing the frame.
+// It waits for the CALLRESULT to the preceding StatusNotification CALL and
+// reads it as StatusNotification.conf (OCPP 1.6 section 6.48), a message
+// with no fields: any field fails the step.
 func csmsAcknowledgesStatus(
 	ctx context.Context,
 	state api.State,
@@ -80,12 +117,14 @@ func csmsAcknowledgesStatus(
 		)
 	}
 
-	payload, err := expectResult(ctx, state, info.station, timeout)
+	conf, err := expectConfirmation[statusnotification.Conf](
+		ctx, state, info.station, info.msgID, ocpp16json.ActionStatusNotification, timeout,
+	)
 	if err != nil {
 		return err
 	}
 
-	state.Stash(lastPayloadKey, payload)
+	state.Stash(lastPayloadKey, conf)
 
 	state.Logf(
 		"station %q received StatusNotification.conf (connector=%d)",

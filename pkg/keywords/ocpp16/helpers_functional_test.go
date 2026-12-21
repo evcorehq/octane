@@ -31,8 +31,6 @@ const (
 	testNowSecond        = 0
 	testNowNanosecond    = 0
 
-	lastPayloadKeyTest = "ocpp16:last_payload"
-
 	// stationHandle is the station handle used across ocpp16 tests.
 	stationHandle = "CP01"
 

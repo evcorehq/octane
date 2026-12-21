@@ -45,7 +45,7 @@ func Test_sendMeterValues_sendsCALLFrameWithConnectorAndValue(t *testing.T) {
 		"sendMeterValues",
 		actionMeterValues,
 	)
-	if payload["connectorId"] != connectorIDOne {
+	if payload["connectorId"] != float64(connectorIDOne) {
 		t.Errorf(
 			"payload.connectorId: want %d, got %v",
 			connectorIDOne,
