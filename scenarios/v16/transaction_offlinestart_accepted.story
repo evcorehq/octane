@@ -8,13 +8,16 @@
 # cannot tell a queued message from a new one, other than by its
 # timestamp, and should process it like any other.
 #
-# The story registers the station, drops the connection to stand for
-# the offline period, reconnects, and then sends what the station
+# The story registers the station, drops the connection and waits to
+# stand for the offline period, reconnects, and then sends what the station
 # queued:
 #
 #   1. StartTransaction for a valid idTag; the CSMS answers with
 #      idTagInfo.status Accepted and a transactionId.
 #   2. StatusNotification Charging for the connector.
+#
+# It then stops the transaction, so the idTag is free again for the
+# next story.
 #
 # A reconnect is not a reboot, so the station sends no new
 # BootNotification (section 4.2).
@@ -26,7 +29,7 @@ Meta
     Tags:        transaction, charging, offline, wire-only
     Stations:    1
     Timeout:     120s
-    Parameters:  connectorId, valid_idTag, meterStart
+    Parameters:  connectorId, valid_idTag, meterStart, transactionId, meterStop
 
 Background
     Given the CSMS is reachable
@@ -48,6 +51,7 @@ Scenario: Station sends a StartTransaction it queued while offline
     Then  the CSMS acknowledges the status within 10 seconds
 
     When  Disconnect station "CP01"
+    And   wait 5 seconds
     And   station "CP01" connects to the CSMS
     Then  the OCPP-J handshake completes within 5 seconds
     And   station "CP01" is in the connected state
@@ -58,6 +62,9 @@ Scenario: Station sends a StartTransaction it queued while offline
 
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds
+
+    When  station "CP01" stops transaction {transactionId} with meterStop {meterStop} and reason "Local"
+    Then  the CSMS accepts StopTransaction within 30 seconds
 
 Teardown
     Disconnect station "CP01"

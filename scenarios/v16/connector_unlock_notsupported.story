@@ -2,7 +2,7 @@
 #
 # A station with a cable fixed to the connector cannot release it. When
 # the CSMS sends UnlockConnector for such a connector, the station
-# answers with status NotSupported (OCPP 1.6 sections 5.18 and 7.45,
+# answers with status NotSupported (OCPP 1.6 sections 5.18 and 7.46,
 # UnlockStatus).
 #
 # The story checks that the CSMS sends a well-formed UnlockConnector

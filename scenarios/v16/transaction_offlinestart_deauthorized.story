@@ -8,8 +8,8 @@
 # true (section 9.1.24), the station stops the transaction with reason
 # DeAuthorized (section 7.36, Reason).
 #
-# The story registers the station, drops the connection to stand for
-# the offline period, reconnects, and then sends:
+# The story registers the station, drops the connection and waits to
+# stand for the offline period, reconnects, and then sends:
 #
 #   1. StartTransaction for an idTag the CSMS does not know; the CSMS
 #      answers with idTagInfo.status Invalid and a transactionId.
@@ -48,6 +48,7 @@ Scenario: CSMS answers Invalid to a queued StartTransaction; station stops it
     Then  the CSMS acknowledges the status within 10 seconds
 
     When  Disconnect station "CP01"
+    And   wait 5 seconds
     And   station "CP01" connects to the CSMS
     Then  the OCPP-J handshake completes within 5 seconds
     And   station "CP01" is in the connected state

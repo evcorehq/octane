@@ -6,8 +6,8 @@
 # the StopTransaction, and sends them in order once online (section
 # 3.7). The CSMS should process them like any other messages.
 #
-# The story registers the station, drops the connection to stand for
-# the offline period, reconnects, and then sends the queue:
+# The story registers the station, drops the connection and waits to
+# stand for the offline period, reconnects, and then sends the queue:
 #
 #   1. StartTransaction for a valid idTag; the CSMS answers with
 #      idTagInfo.status Accepted and a transactionId.
@@ -43,6 +43,7 @@ Scenario: Station sends the Start and Stop of a transaction it queued offline
     Then  the CSMS acknowledges the status within 10 seconds
 
     When  Disconnect station "CP01"
+    And   wait 5 seconds
     And   station "CP01" connects to the CSMS
     Then  the OCPP-J handshake completes within 5 seconds
     And   station "CP01" is in the connected state

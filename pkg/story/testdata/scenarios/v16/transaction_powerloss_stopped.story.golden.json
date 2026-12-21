@@ -194,9 +194,17 @@
         },
         {
           "kind": 4,
-          "text": "station \"CP01\" connects to the CSMS",
+          "text": "wait 5 seconds",
           "position": {
             "line": 60,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 61,
             "column": 5
           }
         },
@@ -204,7 +212,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 61,
+            "line": 62,
             "column": 5
           }
         },
@@ -212,7 +220,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 63,
+            "line": 64,
             "column": 5
           }
         },
@@ -220,7 +228,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 64,
+            "line": 65,
             "column": 5
           }
         },
@@ -228,7 +236,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the registered state",
           "position": {
-            "line": 65,
+            "line": 66,
             "column": 5
           }
         },
@@ -236,7 +244,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector 0 with status \"Available\"",
           "position": {
-            "line": 67,
+            "line": 68,
             "column": 5
           }
         },
@@ -244,7 +252,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 68,
+            "line": 69,
             "column": 5
           }
         },
@@ -252,7 +260,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Finishing\"",
           "position": {
-            "line": 70,
+            "line": 71,
             "column": 5
           }
         },
@@ -260,7 +268,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 71,
+            "line": 72,
             "column": 5
           }
         },
@@ -268,7 +276,7 @@
           "kind": 2,
           "text": "station \"CP01\" stops transaction {transactionId} with meterStop {meterStop} and reason \"PowerLoss\"",
           "position": {
-            "line": 73,
+            "line": 74,
             "column": 5
           }
         },
@@ -276,7 +284,7 @@
           "kind": 3,
           "text": "the CSMS accepts StopTransaction within 30 seconds",
           "position": {
-            "line": 74,
+            "line": 75,
             "column": 5
           }
         }
@@ -292,7 +300,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 77,
+        "line": 78,
         "column": 5
       }
     }

@@ -138,9 +138,17 @@
         },
         {
           "kind": 4,
-          "text": "station \"CP01\" connects to the CSMS",
+          "text": "wait 5 seconds",
           "position": {
             "line": 46,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 47,
             "column": 5
           }
         },
@@ -148,7 +156,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 47,
+            "line": 48,
             "column": 5
           }
         },
@@ -156,7 +164,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the connected state",
           "position": {
-            "line": 48,
+            "line": 49,
             "column": 5
           }
         },
@@ -164,7 +172,7 @@
           "kind": 2,
           "text": "station \"CP01\" starts a transaction on connector {connectorId} with idTag \"{valid_idTag}\" and meterStart {meterStart}",
           "position": {
-            "line": 50,
+            "line": 51,
             "column": 5
           }
         },
@@ -172,7 +180,7 @@
           "kind": 3,
           "text": "the CSMS responds to StartTransaction with idTagInfo.status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 51,
+            "line": 52,
             "column": 5
           }
         },
@@ -180,7 +188,7 @@
           "kind": 4,
           "text": "the StartTransaction response assigns a positive transactionId",
           "position": {
-            "line": 52,
+            "line": 53,
             "column": 5
           }
         },
@@ -188,7 +196,7 @@
           "kind": 2,
           "text": "station \"CP01\" stops transaction {transactionId} with meterStop {meterStop} and reason \"Local\"",
           "position": {
-            "line": 54,
+            "line": 55,
             "column": 5
           }
         },
@@ -196,7 +204,7 @@
           "kind": 3,
           "text": "the CSMS accepts StopTransaction within 30 seconds",
           "position": {
-            "line": 55,
+            "line": 56,
             "column": 5
           }
         }
@@ -212,7 +220,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 58,
+        "line": 59,
         "column": 5
       }
     }

@@ -61,9 +61,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `transaction_offlinestart_accepted`,
   `transaction_offlinestart_deauthorized` and
   `transaction_offline_accepted`. Each one connects and boots its own
-  station, so it needs no other story first.
-- Story parameters `unknown_idTag`, `expired_idTag` and `blocked_idTag` in
-  the shipped `octane.yml`.
+  station, so it needs no other story first, and stops each transaction
+  it starts.
+- Story parameters `transactionId`, `unknown_idTag`, `expired_idTag` and
+  `blocked_idTag` in the shipped `octane.yml`.
 - `pkg/control`: the HTTP client for the control contract of ADR 0021.
 - `octane run --control-endpoint` and the Action input `control-endpoint`
   point OCTANE at a control adapter. `OCTANE_CONTROL_TOKEN` holds its

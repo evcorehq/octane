@@ -57,6 +57,7 @@ Scenario: Station reboots after a power loss and stops the running transaction
     Then  the CSMS acknowledges the status within 10 seconds
 
     When  Disconnect station "CP01"
+    And   wait 5 seconds
     And   station "CP01" connects to the CSMS
     Then  the OCPP-J handshake completes within 5 seconds
 

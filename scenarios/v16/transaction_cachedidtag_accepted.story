@@ -14,6 +14,8 @@
 #   3. The CSMS answers with idTagInfo.status Accepted and a
 #      transactionId.
 #   4. The station reports the connector as Charging.
+#   5. The station stops the transaction, so the idTag is free again
+#      for the next story.
 #
 # The Authorization Cache lives in the station, so the wire shows only
 # the missing Authorize. OCTANE records the idTag status as an operator
@@ -26,7 +28,7 @@ Meta
     Tags:        transaction, charging, cache, wire-only
     Stations:    1
     Timeout:     120s
-    Parameters:  connectorId, valid_idTag, meterStart
+    Parameters:  connectorId, valid_idTag, meterStart, transactionId, meterStop
 
 Background
     Given the CSMS is reachable
@@ -57,6 +59,9 @@ Scenario: Station starts a transaction for a cached idTag without Authorize
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds
     And   connector {connectorId} of station "CP01" is in state "Charging"
+
+    When  station "CP01" stops transaction {transactionId} with meterStop {meterStop} and reason "Local"
+    Then  the CSMS accepts StopTransaction within 30 seconds
 
 Teardown
     Disconnect station "CP01"
