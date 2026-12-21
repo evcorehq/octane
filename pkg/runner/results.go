@@ -37,8 +37,11 @@ type Finding struct {
 type Trace struct {
 	// Frames contains the ordered sequence of OCPP-J frames
 	// exchanged during execution, encoded as raw JSON bytes.
-	// Each entry is one complete JSON array as it appeared on
-	// the wire. The slice preserves send/receive ordering.
+	// Each entry is one complete JSON array: the text sent or
+	// read with SendText and ExpectText as it was, and a frame
+	// sent or read with Send and Expect encoded again. It holds
+	// the frames of every station the story uses, prerequisite
+	// steps included, in the order the story sent or read them.
 	Frames [][]byte
 }
 
