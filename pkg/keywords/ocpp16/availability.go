@@ -6,6 +6,10 @@ import (
 	"context"
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/changeavailability"
+	"github.com/evcorehq/ocpp16types"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -13,9 +17,9 @@ import (
 //
 //	the CSMS sends ChangeAvailability with connectorId {connectorId:int} and type {availType:string} to station {station:string} within {timeout:duration}
 //
-// It waits for an inbound ChangeAvailability CALL, validates the
-// connectorId and type fields, and stashes the uniqueID for the
-// subsequent response keyword.
+// It waits for a ChangeAvailability CALL, reads it as
+// ChangeAvailability.req (OCPP 1.6 section 6.7), checks connectorId and
+// type, and stashes the uniqueID for the subsequent response keyword.
 func csmsEnqueuesChangeAvailability(
 	ctx context.Context,
 	state api.State,
@@ -26,56 +30,26 @@ func csmsEnqueuesChangeAvailability(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	uniqueID, payload, err := expectCSMSCall(
-		ctx,
-		state,
-		station,
-		actionChangeAvailability,
-		timeout,
+	req, err := receiveCSMSRequest[changeavailability.Req](
+		ctx, state, station, ocpp16json.ActionChangeAvailability, timeout,
 	)
 	if err != nil {
 		return err
 	}
 
-	gotConnector, err := payloadNumber(
-		payload,
-		fieldConnectorID,
-		actionChangeAvailability,
-	)
-	if err != nil {
-		return err
-	}
-
-	if int(gotConnector) != connectorID {
+	if got := int(req.ConnectorId().Value()); got != connectorID {
 		return fmt.Errorf(
 			"ocpp16: station %q: ChangeAvailability connectorId: want %d, got %d",
-			station,
-			connectorID,
-			int(gotConnector),
+			station, connectorID, got,
 		)
 	}
 
-	gotType, err := payloadString(payload, "type", actionChangeAvailability)
-	if err != nil {
-		return err
-	}
-
-	if gotType != availType {
+	if got := req.Type().String(); got != availType {
 		return fmt.Errorf(
 			"ocpp16: station %q: ChangeAvailability type: want %q, got %q",
-			station, availType, gotType,
+			station, availType, got,
 		)
 	}
-
-	state.Stash(csmsCallIDKey(station, actionChangeAvailability), uniqueID)
-
-	state.Logf(
-		"station %q received ChangeAvailability CALL (uniqueID=%s, connector=%d, type=%q)",
-		station,
-		uniqueID,
-		connectorID,
-		availType,
-	)
 
 	return nil
 }
@@ -84,8 +58,9 @@ func csmsEnqueuesChangeAvailability(
 //
 //	station {station:string} responds to ChangeAvailability with status {status:string}
 //
-// It sends a CALLRESULT with the given status for the pending
-// ChangeAvailability CALL.
+// It sends a ChangeAvailability.conf (OCPP 1.6 section 6.8) with the given
+// status for the pending ChangeAvailability CALL. A status that is not an
+// AvailabilityStatus (section 7.3) fails the step before anything is sent.
 func stationRespondsToChangeAvailability(
 	ctx context.Context,
 	state api.State,
@@ -94,19 +69,12 @@ func stationRespondsToChangeAvailability(
 	station := args.String("station")
 	status := args.String("status")
 
-	uniqueID, err := popCSMSCallID(state, station, actionChangeAvailability)
+	conf, err := changeavailability.NewConf(changeavailability.ConfFields{
+		Status: ocpp16types.AvailabilityStatus(status),
+	})
 	if err != nil {
-		return err
+		return fmt.Errorf("ocpp16: station %q: ChangeAvailability.conf: %w", station, err)
 	}
 
-	if err := sendCSMSResponse(ctx, state, station, uniqueID, map[string]any{fieldStatus: status}); err != nil {
-		return err
-	}
-
-	state.Logf(
-		"station %q sent ChangeAvailability.conf (uniqueID=%s, status=%q)",
-		station, uniqueID, status,
-	)
-
-	return nil
+	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionChangeAvailability, conf)
 }

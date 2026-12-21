@@ -17,9 +17,9 @@
 // parses it with ocpp16j.Parse and reads its Payload with
 // ocpp16j.DecodePayload, which checks it against the message definition.
 // A Payload that breaks the schema fails the step. The helpers are in
-// message.go. The keywords for the messages a station sends work this way,
-// and so does ClearCache; the other CSMS-initiated keywords still build
-// frames with pkg/wire and map[string]any until they move (ADR 0025).
+// message.go. A CSMS CALL that arrives while a keyword waits for the
+// answer to the station's own CALL is kept for the next keyword that
+// expects a CSMS CALL (OCPP-J 1.6 section 4.1.1).
 //
 // # Stash contract
 //

@@ -7,17 +7,21 @@ import (
 	"errors"
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/reservenow"
+	"github.com/evcorehq/ocpp16types"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/wire"
 )
 
 // csmsEnqueuesReserveNow implements:
 //
 //	the CSMS sends ReserveNow with connectorId {connectorId:int} and idTag {idTag:string} to station {station:string} within {timeout:duration}
 //
-// It waits for an inbound CALL frame, validates that it is a ReserveNow
-// request with the expected connectorId and idTag, and stashes the
-// uniqueID for the subsequent response keyword.
+// It waits for a ReserveNow CALL, reads it as ReserveNow.req (OCPP 1.6
+// section 6.37), checks connectorId and idTag, and stashes the uniqueID
+// for the subsequent response keyword. idTag is compared without regard
+// to case: IdToken is a CiString20Type (sections 2.2 and 7.28).
 func csmsEnqueuesReserveNow(
 	ctx context.Context,
 	state api.State,
@@ -28,54 +32,24 @@ func csmsEnqueuesReserveNow(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	uniqueID, callPayload, err := expectCSMSCall(
-		ctx,
-		state,
-		station,
-		actionReserveNow,
-		timeout,
-	)
+	req, err := receiveCSMSRequest[reservenow.Req](ctx, state, station, ocpp16json.ActionReserveNow, timeout)
 	if err != nil {
 		return err
 	}
 
-	gotConnector, err := payloadNumber(
-		callPayload,
-		fieldConnectorID,
-		actionReserveNow,
-	)
-	if err != nil {
-		return err
-	}
-
-	if int(gotConnector) != connectorID {
+	if got := int(req.ConnectorId().Value()); got != connectorID {
 		return fmt.Errorf(
 			"ocpp16: station %q: ReserveNow connectorId: want %d, got %d",
-			station, connectorID, int(gotConnector),
+			station, connectorID, got,
 		)
 	}
 
-	gotIDTag, err := payloadString(callPayload, fieldIDTag, actionReserveNow)
-	if err != nil {
-		return err
-	}
-
-	if gotIDTag != idTag {
+	if got := req.IdTag().String(); !equalCiString(got, idTag) {
 		return fmt.Errorf(
 			"ocpp16: station %q: ReserveNow idTag: want %q, got %q",
-			station, idTag, gotIDTag,
+			station, idTag, got,
 		)
 	}
-
-	state.Stash(reserveCallIDKey(station), uniqueID)
-
-	state.Logf(
-		"station %q received ReserveNow CALL (uniqueID=%s, connector=%d, idTag=%q)",
-		station,
-		uniqueID,
-		connectorID,
-		idTag,
-	)
 
 	return nil
 }
@@ -84,9 +58,10 @@ func csmsEnqueuesReserveNow(
 //
 //	station {station:string} responds with ReserveNow.conf status {status:string}
 //
-// It sends a CALLRESULT with the given status for the pending ReserveNow
-// CALL, and stashes the correlation info for the subsequent CSMS-acceptance
-// keyword.
+// It sends a ReserveNow.conf (OCPP 1.6 section 6.38) with the given status
+// for the pending ReserveNow CALL, and stashes the correlation info for
+// the subsequent CSMS-acceptance keyword. A status that is not a
+// ReservationStatus (section 7.40) fails the step before anything is sent.
 func stationRespondsWithReserveNow(
 	ctx context.Context,
 	state api.State,
@@ -95,40 +70,20 @@ func stationRespondsWithReserveNow(
 	station := args.String("station")
 	status := args.String("status")
 
-	val, ok := state.Pop(reserveCallIDKey(station))
-	if !ok {
-		return fmt.Errorf(
-			"ocpp16: station %q: no ReserveNow uniqueID stashed; call csmsEnqueuesReserveNow first",
-			station,
-		)
-	}
-
-	uniqueID, ok := val.(string)
-	if !ok {
-		return fmt.Errorf(
-			"ocpp16: station %q: ReserveNow uniqueID stash has unexpected type %T",
-			station,
-			val,
-		)
-	}
-
-	sv, err := state.Station(station)
+	conf, err := reservenow.NewConf(reservenow.ConfFields{
+		Status: ocpp16types.ReservationStatus(status),
+	})
 	if err != nil {
-		return fmt.Errorf(stationNotConnectedFormat, station, err)
+		return fmt.Errorf("ocpp16: station %q: ReserveNow.conf: %w", station, err)
 	}
 
-	frame := []any{
-		float64(wire.MessageTypeResult),
-		uniqueID,
-		map[string]any{fieldStatus: status},
+	uniqueID, err := popCSMSCallID(state, station, string(ocpp16json.ActionReserveNow))
+	if err != nil {
+		return err
 	}
 
-	if err := sv.Send(ctx, frame); err != nil {
-		return fmt.Errorf(
-			"ocpp16: station %q: send ReserveNow.conf: %w",
-			station,
-			err,
-		)
+	if err := sendConfirmation(ctx, state, station, uniqueID, ocpp16json.ActionReserveNow, conf); err != nil {
+		return err
 	}
 
 	state.Stash(reserveWaitingKey, &reserveWaiting{
@@ -148,9 +103,11 @@ func stationRespondsWithReserveNow(
 //
 //	the CSMS accepts the response without error within {timeout:duration}
 //
-// It waits for the given duration to confirm no CALLERROR arrives from the
-// CSMS. A timeout (no frame received) is the passing case; a CALLERROR
-// matching the pending ReserveNow uniqueID is a failure.
+// It waits for the given duration to confirm that no CALLERROR for the
+// ReserveNow.conf arrives from the CSMS. A timeout (no frame received) is
+// the passing case; a CALLERROR with the uniqueID of the ReserveNow CALL is
+// a failure. A CSMS CALL that arrives meanwhile is kept for the next CSMS
+// step.
 func csmsAcceptsReserveResponse(
 	ctx context.Context,
 	state api.State,
@@ -178,28 +135,28 @@ func csmsAcceptsReserveResponse(
 	subCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	frame, err := sv.Expect(subCtx)
+	message, err := readMessage(subCtx, sv, waiting.station)
 	if err != nil {
-		// Timeout means the CSMS sent nothing — the reservation response was accepted.
+		// Timeout means the CSMS sent nothing: the reservation response was accepted.
 		return handleReserveExpectError(state, waiting.station, err)
 	}
 
-	// If the frame is a CALLERROR matching the pending uniqueID, the CSMS rejected
-	// the reservation response.
-	errFrame, parseErr := wire.ParseError(frame)
-	if parseErr == nil && errFrame.UniqueID == waiting.uniqueID {
-		return fmt.Errorf(
-			"ocpp16: station %q: CSMS rejected ReserveNow.conf with CALLERROR %s: %s",
-			waiting.station,
-			errFrame.ErrorCode,
-			errFrame.ErrorDescription,
-		)
+	switch message := message.(type) {
+	case ocpp16json.CallError:
+		if message.UniqueId().String() == waiting.uniqueID {
+			return fmt.Errorf(
+				"ocpp16: station %q: CSMS rejected ReserveNow.conf with CALLERROR %s: %s",
+				waiting.station, message.ErrorCode(), message.ErrorDescription(),
+			)
+		}
+	case ocpp16json.Call:
+		holdCall(state, waiting.station, message)
+	default:
 	}
 
-	// Any other frame is not an error response to our CALLRESULT.
 	state.Logf(
-		"station %q: received non-CALLERROR frame after ReserveNow.conf (CSMS accepted)",
-		waiting.station,
+		"station %q: received a %s after ReserveNow.conf, not a CALLERROR for it (CSMS accepted)",
+		waiting.station, message.MessageType(),
 	)
 
 	return nil
