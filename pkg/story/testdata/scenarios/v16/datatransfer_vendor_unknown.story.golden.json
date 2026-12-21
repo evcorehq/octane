@@ -1,0 +1,104 @@
+{
+  "path": "../../scenarios/v16/datatransfer_vendor_unknown.story",
+  "meta": {
+    "name": "DataTransfer for an unknown vendor",
+    "id": "datatransfer_vendor_unknown",
+    "specRef": "OCPP-J 1.6 -4.3 DataTransfer, -7.23 DataTransferStatus",
+    "tags": [
+      "datatransfer",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 60000000000,
+    "parameters": null,
+    "depends": null,
+    "position": {
+      "line": 14,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 23,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station sends DataTransfer for a vendor the CSMS does not know",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the OCPP-J handshake completes within 5 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends DataTransfer with vendorId \"org.example.octane.unknown\"",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to DataTransfer with status \"UnknownVendorId\" within 30 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 25,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 36,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 14,
+    "column": 1
+  }
+}
