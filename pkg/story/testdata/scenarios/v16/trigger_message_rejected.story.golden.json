@@ -1,0 +1,116 @@
+{
+  "path": "../../scenarios/v16/trigger_message_rejected.story",
+  "meta": {
+    "name": "Trigger message rejected",
+    "id": "trigger_message_rejected",
+    "specRef": "OCPP-J 1.6 -5.17 TriggerMessage",
+    "tags": [
+      "trigger",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 90000000000,
+    "parameters": [
+      "connectorId"
+    ],
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 17,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 22,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks for meter values; the station rejects",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send TriggerMessage to station \"CP01\" with fields requestedMessage=\"MeterValues\",connectorId={connectorId}",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends TriggerMessage with requestedMessage \"MeterValues\" and connectorId {connectorId} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to TriggerMessage with status \"Rejected\"",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Heartbeat",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to the Heartbeat within 30 seconds",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 24,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 35,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}
