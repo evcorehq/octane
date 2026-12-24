@@ -86,6 +86,14 @@ func reservationKey(station string) string {
 	return "ocpp16:reservation:" + station
 }
 
+// localListKey returns the per-station stash key holding the
+// []sendlocallist.Req that the station received, oldest first. Set by
+// csmsSendsLocalList; read (peek) by the keywords for "the local list
+// update".
+func localListKey(station string) string {
+	return "ocpp16:local_list:" + station
+}
+
 // heldCallsKey returns the per-station stash key holding the
 // []ocpp16json.Call that the CSMS sent while a station keyword waited for
 // an answer. Set by expectConfirmation; consumed by expectRequest.

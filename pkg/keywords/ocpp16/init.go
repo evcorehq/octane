@@ -35,6 +35,7 @@ func Register() {
 	registerClearCacheKeywords()
 	registerCancelReservationKeywords()
 	registerReservationKeywords()
+	registerLocalListKeywords()
 	registerStatusErrorKeywords()
 	registerDataTransferKeywords()
 }

@@ -11,6 +11,17 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Six OCPP 1.6 local list stories (sections 5.10 and 5.15):
+  `locallist_version_empty`, `locallist_version_notsupported`,
+  `locallist_full_accepted`, `locallist_full_failed`,
+  `locallist_full_notsupported` and `locallist_differential_accepted`.
+- Keywords for local lists: `the operator asks the CSMS to send
+  SendLocalList to station ... with listVersion ... and updateType ... for
+  idTag ...`; `the CSMS sends SendLocalList with updateType ...` and `the
+  CSMS sends GetLocalListVersion`, both `to station ... within ...`; `the
+  local list update of station ... has idTag ... with status ...`, also
+  with `has only`; `the listVersion of the local list update of station
+  ... is higher than before`; and the station's answers to both requests.
 - Eight OCPP 1.6 reservation stories (sections 5.13 and 5.1):
   `connector_reservation_rejected`, `connector_reservation_occupied`,
   `connector_reservation_unavailable`, `connector_reservation_expired`,
