@@ -1,0 +1,166 @@
+{
+  "path": "../../scenarios/v16/connector_cancelreservation_rejected.story",
+  "meta": {
+    "name": "Connector cancel reservation rejected",
+    "id": "connector_cancelreservation_rejected",
+    "specRef": "OCPP-J 1.6 -5.1 CancelReservation, -5.13 ReserveNow, -4.9 StatusNotification",
+    "tags": [
+      "reservation",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": [
+      "connectorId",
+      "valid_idTag",
+      "reservationId"
+    ],
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 22,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 13,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 26,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 27,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS cancels a reservation the station no longer has; station rejects",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to reserve connector {connectorId} of station \"CP01\" for idTag \"{valid_idTag}\" with reservationId {reservationId} for 10 minutes",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends ReserveNow with connectorId {connectorId} and idTag \"{valid_idTag}\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds with ReserveNow.conf status \"Accepted\"",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Reserved\"",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send CancelReservation for the reservation to station \"CP01\"",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends CancelReservation for the reservation to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to CancelReservation with status \"Rejected\"",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "connector {connectorId} of station \"CP01\" is in state \"Available\"",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 29,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 48,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 13,
+    "column": 1
+  }
+}

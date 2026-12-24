@@ -34,6 +34,7 @@ func Register() {
 	registerChangeConfigurationKeywords()
 	registerClearCacheKeywords()
 	registerCancelReservationKeywords()
+	registerReservationKeywords()
 	registerStatusErrorKeywords()
 	registerDataTransferKeywords()
 }
@@ -433,4 +434,46 @@ func registerCancelReservationKeywords() {
 		OCPPVersion: api.OCPP16,
 		Func:        stationRespondsToCancelReservation,
 	})
+}
+
+func registerReservationKeywords() {
+	const operatorReserves = "the operator asks the CSMS to reserve connector {connectorId:int}" +
+		" of station {station:string} for idTag {idTag:string}"
+
+	const lengthSuffix = " with reservationId {reservationId:int} for {duration:duration}"
+
+	for _, keyword := range []api.Keyword{
+		{Pattern: operatorReserves + lengthSuffix, Func: operatorAsksReservation},
+		{
+			Pattern: operatorReserves + " and parentIdTag {parentIdTag:string}" + lengthSuffix,
+			Func:    operatorAsksReservation,
+		},
+		{
+			Pattern: "the CSMS sends ReserveNow with connectorId {connectorId:int} and idTag {idTag:string}" +
+				" and parentIdTag {parentIdTag:string}" + csmsSendsSuffix,
+			Func: csmsEnqueuesReserveNow,
+		},
+		{
+			Pattern: "the reservation of station {station:string} expires within {timeout:duration}",
+			Func:    reservationExpires,
+		},
+		{
+			Pattern: "the operator asks the CSMS to send CancelReservation for the reservation" +
+				" to station {station:string}",
+			Func: operatorCancelsReservation,
+		},
+		{
+			Pattern: "the CSMS sends CancelReservation for the reservation" + csmsSendsSuffix,
+			Func:    csmsCancelsReservation,
+		},
+		{
+			Pattern: "station {station:string} starts a transaction on connector {connectorId:int}" +
+				" with idTag {idTag:string} and meterStart {meterStart:int} for the reservation",
+			Func: startReservedTransaction,
+		},
+	} {
+		keyword.Layer = api.LayerDomain
+		keyword.OCPPVersion = api.OCPP16
+		registry.Register(keyword)
+	}
 }

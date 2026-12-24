@@ -1,0 +1,217 @@
+{
+  "path": "../../scenarios/v16/transaction_reservation_accepted.story",
+  "meta": {
+    "name": "Transaction on a reserved connector accepted",
+    "id": "transaction_reservation_accepted",
+    "specRef": "OCPP-J 1.6 -5.13 ReserveNow, -4.8 StartTransaction, -4.1 Authorize, -4.9 StatusNotification",
+    "tags": [
+      "reservation",
+      "transaction",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 180000000000,
+    "parameters": [
+      "connectorId",
+      "valid_idTag",
+      "reservationId",
+      "meterStart",
+      "meterStop"
+    ],
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 28,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 19,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 32,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 33,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 34,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "The driver with the reservation charges on the reserved connector",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to reserve connector {connectorId} of station \"CP01\" for idTag \"{valid_idTag}\" with reservationId {reservationId} for 10 minutes",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends ReserveNow with connectorId {connectorId} and idTag \"{valid_idTag}\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds with ReserveNow.conf status \"Accepted\"",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Reserved\"",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Preparing\"",
+          "position": {
+            "line": 46,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 47,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Authorize with idTag \"{valid_idTag}\"",
+          "position": {
+            "line": 49,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to Authorize with idTagInfo.status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 50,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" starts a transaction on connector {connectorId} with idTag \"{valid_idTag}\" and meterStart {meterStart} for the reservation",
+          "position": {
+            "line": 52,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to StartTransaction with idTagInfo.status \"Accepted\" within 30 seconds",
+          "position": {
+            "line": 54,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "the StartTransaction response assigns a positive transactionId",
+          "position": {
+            "line": 55,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Charging\"",
+          "position": {
+            "line": 57,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 58,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 36,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 2,
+      "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
+      "position": {
+        "line": 61,
+        "column": 5
+      }
+    },
+    {
+      "kind": 3,
+      "text": "the CSMS accepts StopTransaction within 30 seconds",
+      "position": {
+        "line": 62,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 63,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 19,
+    "column": 1
+  }
+}
