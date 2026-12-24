@@ -9,6 +9,7 @@ import (
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
 	"github.com/evcorehq/ocpp16messages/starttransaction"
+	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
@@ -25,12 +26,23 @@ func sendStartTransaction(
 	state api.State,
 	args api.Args,
 ) error {
+	return startTransaction(ctx, state, args, nil)
+}
+
+// startTransaction sends the StartTransaction.req of the step args, with
+// the reservationId of the reservation it ends, or nil for none.
+func startTransaction(
+	ctx context.Context,
+	state api.State,
+	args api.Args,
+	reservationID *ocpp16types.Integer,
+) error {
 	station := args.String("station")
 	connectorID := args.Int(fieldConnectorID)
 	idTag := args.String("idTag")
 	meterStart := args.Int("meterStart")
 
-	req, err := newStartTransactionReq(state, connectorID, idTag, meterStart)
+	req, err := newStartTransactionReq(state, connectorID, idTag, meterStart, reservationID)
 	if err != nil {
 		return fmt.Errorf("ocpp16: station %q: StartTransaction.req: %w", station, err)
 	}
@@ -65,6 +77,7 @@ func newStartTransactionReq(
 	connectorID int,
 	idTag string,
 	meterStart int,
+	reservationID *ocpp16types.Integer,
 ) (starttransaction.Req, error) {
 	connector, err := newInteger(fieldConnectorID, connectorID)
 	if err != nil {
@@ -90,7 +103,7 @@ func newStartTransactionReq(
 		ConnectorId:   connector,
 		IdTag:         token,
 		MeterStart:    meter,
-		ReservationId: nil,
+		ReservationId: reservationID,
 		Timestamp:     timestamp,
 	})
 	if err != nil {

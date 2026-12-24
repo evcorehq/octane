@@ -1,0 +1,151 @@
+{
+  "path": "../../scenarios/v16/connector_reservation_unavailable.story",
+  "meta": {
+    "name": "Connector reservation unavailable",
+    "id": "connector_reservation_unavailable",
+    "specRef": "OCPP-J 1.6 -5.13 ReserveNow, -5.2 ChangeAvailability, -4.9 StatusNotification",
+    "tags": [
+      "reservation",
+      "availability",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": [
+      "connectorId",
+      "valid_idTag",
+      "reservationId"
+    ],
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 19,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 10,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 23,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 24,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks to reserve a connector out of service; station answers Unavailable",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send ChangeAvailability to station \"CP01\" with fields connectorId={connectorId},type=\"Inoperative\"",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends ChangeAvailability with connectorId {connectorId} and type \"Inoperative\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to ChangeAvailability with status \"Accepted\"",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Unavailable\"",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges the status within 10 seconds",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to reserve connector {connectorId} of station \"CP01\" for idTag \"{valid_idTag}\" with reservationId {reservationId} for 10 minutes",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends ReserveNow with connectorId {connectorId} and idTag \"{valid_idTag}\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds with ReserveNow.conf status \"Unavailable\"",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "the CSMS accepts the response without error within 5 seconds",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 26,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 44,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 10,
+    "column": 1
+  }
+}

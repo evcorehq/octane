@@ -11,6 +11,24 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Eight OCPP 1.6 reservation stories (sections 5.13 and 5.1):
+  `connector_reservation_rejected`, `connector_reservation_occupied`,
+  `connector_reservation_unavailable`, `connector_reservation_expired`,
+  `connector_cancelreservation_rejected`, `station_reservation_accepted`
+  (connectorId 0), `transaction_reservation_accepted` and
+  `transaction_reservation_parentidtag_accepted`.
+- Keywords for reservations: `the operator asks the CSMS to reserve
+  connector ... of station ... for idTag ... with reservationId ... for
+  ...` and `the CSMS sends ReserveNow with connectorId ... and idTag ...`,
+  both optionally with `and parentIdTag ...`; `the reservation of station
+  ... expires within ...`, which waits until the expiryDate of the
+  request; `the operator asks the CSMS to send CancelReservation for the
+  reservation to station ...`; `the CSMS sends CancelReservation for the
+  reservation to station ... within ...`; and `station ... starts a
+  transaction on connector ... with idTag ... and meterStart ... for the
+  reservation`, which sends the reservationId (section 4.8).
+- Parameters `reservationId`, `parent_idTag` and `member_idTag` in
+  `octane.yml`.
 - `api.ErrNotSupported`: a step whose error wraps it cannot run against
   the CSMS under test. `control.Error` matches it when the adapter
   answers `501 not_supported` (ADR 0026).
@@ -80,8 +98,7 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The 12 CSMS-initiated OCPP 1.6 stories start with the operator step
   `the operator asks the CSMS to send ...`. With `--control-endpoint`
   they run unattended; without it the step is logged and the story
-  waits for the CALL as before. ReserveNow is left out: its story
-  lacks the `reservationId` and `expiryDate` the request needs.
+  waits for the CALL as before.
 - `octane compare <base-report> <other-report>` checks that two runs
   behave the same on the wire: same stories, same status, same message
   sequence, and equal payloads once free values (timestamps, `interval`,
@@ -96,6 +113,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `connector_reservation_faulted` and `connector_cancelreservation_accepted`
+  start with the operator step for ReserveNow, so they run unattended with
+  `--control-endpoint`. They take the parameter `valid_idTag` in place of
+  `idTag`. The cancel story now makes the reservation it cancels, reports
+  the connector as Reserved and then as Available, and no longer depends on
+  `connector_reservation_faulted`.
 - The resolve test also checks every step of `examples/stories`.
 
 - An operator step that the control adapter answers with

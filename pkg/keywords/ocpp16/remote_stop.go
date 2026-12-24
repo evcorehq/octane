@@ -107,19 +107,9 @@ func operatorAsksRemoteStopForRunningTransaction(
 		return fmt.Errorf("ocpp16: operator step: RemoteStopTransaction.req: %w", err)
 	}
 
-	payload, err := ocpp16json.EncodePayload(
+	return operatorAsksRequest(
+		ctx, state, station, ocpp16json.ActionRemoteStopTransaction,
 		remotestoptransaction.NewReq(remotestoptransaction.ReqFields{TransactionId: txID}),
-	)
-	if err != nil {
-		return fmt.Errorf("ocpp16: operator step: encode RemoteStopTransaction.req: %w", err)
-	}
-
-	action := string(ocpp16json.ActionRemoteStopTransaction)
-
-	return controlStep(
-		state,
-		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, payload),
-		func(control api.Controller) error { return control.SendCommand(ctx, station, action, payload) },
 	)
 }
 

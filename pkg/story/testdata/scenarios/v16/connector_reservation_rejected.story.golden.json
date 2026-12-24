@@ -1,0 +1,110 @@
+{
+  "path": "../../scenarios/v16/connector_reservation_rejected.story",
+  "meta": {
+    "name": "Connector reservation rejected",
+    "id": "connector_reservation_rejected",
+    "specRef": "OCPP-J 1.6 -5.13 ReserveNow",
+    "tags": [
+      "reservation",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 90000000000,
+    "parameters": [
+      "connectorId",
+      "valid_idTag",
+      "reservationId"
+    ],
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 17,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 22,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS handles a Rejected reservation response",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to reserve connector {connectorId} of station \"CP01\" for idTag \"{valid_idTag}\" with reservationId {reservationId} for 10 minutes",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends ReserveNow with connectorId {connectorId} and idTag \"{valid_idTag}\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds with ReserveNow.conf status \"Rejected\"",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "the CSMS accepts the response without error within 5 seconds",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 24,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 33,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}

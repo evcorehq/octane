@@ -384,7 +384,7 @@ func newInteger(name string, value int) (ocpp16types.Integer, error) {
 // (sections 3.14 and 3.15). Keywords never call time.Now (constitution
 // principle IV).
 func now(state api.State) (ocpp16types.DateTime, error) {
-	dateTime, err := ocpp16types.NewDateTime(state.Now().UTC().Format(time.RFC3339Nano))
+	dateTime, err := newDateTime(state.Now())
 	if err != nil {
 		return ocpp16types.DateTime{}, fmt.Errorf("timestamp: %w", err)
 	}

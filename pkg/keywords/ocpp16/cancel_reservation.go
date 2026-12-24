@@ -5,6 +5,7 @@ package ocpp16
 import (
 	"context"
 	"fmt"
+	"time"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
 	"github.com/evcorehq/ocpp16messages/cancelreservation"
@@ -25,10 +26,20 @@ func csmsEnqueuesCancelReservation(
 	state api.State,
 	args api.Args,
 ) error {
-	reservationID := args.Int("reservationId")
-	station := args.String("station")
-	timeout := args.Duration("timeout")
+	return expectCancelReservation(
+		ctx, state, args.String("station"), args.Int("reservationId"), args.Duration("timeout"),
+	)
+}
 
+// expectCancelReservation waits for a CancelReservation CALL for
+// reservationID on the station.
+func expectCancelReservation(
+	ctx context.Context,
+	state api.State,
+	station string,
+	reservationID int,
+	timeout time.Duration,
+) error {
 	req, err := receiveCSMSRequest[cancelreservation.Req](
 		ctx, state, station, ocpp16json.ActionCancelReservation, timeout,
 	)

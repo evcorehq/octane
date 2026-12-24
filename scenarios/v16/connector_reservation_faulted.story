@@ -19,8 +19,8 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow
     Tags:        reservation, csms-initiated, wire-only
     Stations:    1
-    Timeout:     30s
-    Parameters:  connectorId, idTag
+    Timeout:     90s
+    Parameters:  connectorId, valid_idTag, reservationId
     Depends:
       - id:    connector_status_available
         scope: per-station
@@ -30,10 +30,12 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS handles a Faulted reservation response
-    When  the CSMS sends ReserveNow with connectorId {connectorId}
-          and idTag "{idTag}" to station "CP01" within 30 seconds
+    Given the operator asks the CSMS to reserve connector {connectorId} of station "CP01" for idTag "{valid_idTag}"
+          with reservationId {reservationId} for 10 minutes
+    When  the CSMS sends ReserveNow with connectorId {connectorId} and idTag "{valid_idTag}"
+          to station "CP01" within 30 seconds
     Then  station "CP01" responds with ReserveNow.conf status "Faulted"
-    And   the CSMS accepts the response without error within 10 seconds
+    And   the CSMS accepts the response without error within 5 seconds
 
 Teardown
     Disconnect station "CP01"

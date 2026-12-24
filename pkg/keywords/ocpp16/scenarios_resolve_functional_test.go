@@ -36,6 +36,8 @@ var shippedParameters = map[string]string{
 	"unknown_idTag":     "UNKNOWN01",
 	"expired_idTag":     "EXPIRED01",
 	"blocked_idTag":     "BLOCKED01",
+	"parent_idTag":      "FAMILY01",
+	"member_idTag":      "DDEEFF",
 }
 
 // storyParameter matches a {name} story parameter in a step.

@@ -79,6 +79,13 @@ func csmsCallIDKey(station, action string) string {
 	return fmt.Sprintf("ocpp16:csms_call:%s:%s", station, action)
 }
 
+// reservationKey returns the per-station stash key holding the last
+// reservenow.Req that the station received. Set by csmsEnqueuesReserveNow;
+// read (peek) by the keywords for "the reservation".
+func reservationKey(station string) string {
+	return "ocpp16:reservation:" + station
+}
+
 // heldCallsKey returns the per-station stash key holding the
 // []ocpp16json.Call that the CSMS sent while a station keyword waited for
 // an answer. Set by expectConfirmation; consumed by expectRequest.
