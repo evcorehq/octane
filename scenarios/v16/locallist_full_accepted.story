@@ -1,0 +1,39 @@
+# Full local list accepted.
+#
+# The CSMS sends a Local Authorization List that replaces the one in the
+# station: SendLocalList with updateType Full (OCPP 1.6 section 5.15).
+# Every entry of a full list carries an idTagInfo (section 7.1), idTags
+# are unique, and listVersion is neither 0 nor -1 (section 6.41 with its
+# errata). OCTANE checks these rules when it reads the request.
+#
+# The Heartbeat at the end shows that the CSMS took the answer and goes
+# on with the station.
+
+Meta
+    Name:        Full local list accepted
+    Id:          locallist_full_accepted
+    Spec-Ref:    OCPP-J 1.6 -5.15 SendLocalList, -7.1 AuthorizationData
+    Tags:        locallist, csms-initiated, wire-only
+    Stations:    1
+    Timeout:     90s
+    Parameters:  valid_idTag
+    Depends:
+      - id:    connector_status_available
+        scope: per-station
+
+Background
+    Given the CSMS is reachable
+    And   station "CP01" is registered to the CSMS
+
+Scenario: CSMS sends a full list; the station accepts it
+    Given the operator asks the CSMS to send SendLocalList to station "CP01" with listVersion 1
+          and updateType "Full" for idTag "{valid_idTag}"
+    When  the CSMS sends SendLocalList with updateType "Full" to station "CP01" within 30 seconds
+    Then  the local list update of station "CP01" has idTag "{valid_idTag}" with status "Accepted"
+    And   station "CP01" responds to SendLocalList with status "Accepted"
+
+    When  station "CP01" sends Heartbeat
+    Then  the CSMS responds to the Heartbeat within 30 seconds
+
+Teardown
+    Disconnect station "CP01"
