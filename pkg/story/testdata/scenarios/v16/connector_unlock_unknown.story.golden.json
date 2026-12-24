@@ -1,0 +1,116 @@
+{
+  "path": "../../scenarios/v16/connector_unlock_unknown.story",
+  "meta": {
+    "name": "Unlock of an unknown connector",
+    "id": "connector_unlock_unknown",
+    "specRef": "OCPP-J 1.6 -5.18 UnlockConnector, -7.46 UnlockStatus",
+    "tags": [
+      "connector",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 90000000000,
+    "parameters": [
+      "unknown_connectorId"
+    ],
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 17,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 22,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks to unlock a connector the station does not have",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send UnlockConnector to station \"CP01\" with fields connectorId={unknown_connectorId}",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends UnlockConnector with connectorId {unknown_connectorId} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to UnlockConnector with status \"NotSupported\"",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Heartbeat",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS responds to the Heartbeat within 30 seconds",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 24,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 35,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}

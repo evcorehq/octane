@@ -26,3 +26,9 @@ parameters:
   reservationId: "1"
   parent_idTag: "FAMILY01"
   member_idTag: "DDEEFF"
+  # GetDiagnostics.req (OCPP 1.6 section 6.25): the directory to upload to.
+  diagnostics_location: "ftp://files.example.com/diagnostics/"
+  # Values that the station under test, OCTANE, does not know.
+  unknown_key: "UnknownKey01"
+  unknown_connectorId: "99"
+  unknown_transactionId: "999999"
