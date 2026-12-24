@@ -50,6 +50,55 @@ func sendRequest[P ocpp16json.Payload](
 	return sendMessage(ctx, state, station, call, string(action))
 }
 
+// sendPending sends req on the station's connection with a new message id,
+// and stashes the pending correlation info for expectAcknowledgment.
+func sendPending[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	station string,
+	action ocpp16json.Action,
+	req P,
+) error {
+	msgID := nextMsgID(state, station, string(action))
+
+	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
+		return err
+	}
+
+	state.Stash(pendingKey, &pendingInfo{
+		station:         station,
+		msgID:           msgID,
+		action:          string(action),
+		connectorID:     noNumericPayloadValue,
+		connectorStatus: "",
+	})
+	state.Logf("station %q sent %s (msgID=%s)", station, action, msgID)
+
+	return nil
+}
+
+// expectAcknowledgment waits for the confirmation P, a message with no
+// fields, that answers the Call of action sent by sendPending.
+func expectAcknowledgment[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	action ocpp16json.Action,
+	timeout time.Duration,
+) error {
+	info, ok := popPending(state)
+	if !ok || info.action != string(action) {
+		return fmt.Errorf("ocpp16: no pending %s; send one first", action)
+	}
+
+	if _, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout); err != nil {
+		return err
+	}
+
+	state.Logf("station %q received %s.conf", info.station, action)
+
+	return nil
+}
+
 // sendConfirmation sends conf as the Payload of a CallResult that answers
 // the CSMS's Call with the given UniqueId (OCPP-J 1.6 section 4.1.4).
 func sendConfirmation[P ocpp16json.Payload](

@@ -11,6 +11,17 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Eight OCPP 1.6 stories: `diagnostics_upload_accepted`,
+  `diagnostics_upload_failed` (sections 5.9 and 4.4),
+  `trigger_message_accepted`, `trigger_message_rejected` (section 5.17),
+  `configuration_change_rejected`, `configuration_change_notsupported`
+  (section 5.3), `connector_unlock_unknown` (section 7.46) and
+  `transaction_remotestop_rejected` (section 5.12).
+- Keywords for GetDiagnostics, DiagnosticsStatusNotification,
+  FirmwareStatusNotification and TriggerMessage: the request of the CSMS
+  or the station, and its answer.
+- Parameters `diagnostics_location`, `unknown_key`, `unknown_connectorId`
+  and `unknown_transactionId` in `octane.yml`.
 - Six OCPP 1.6 local list stories (sections 5.10 and 5.15):
   `locallist_version_empty`, `locallist_version_notsupported`,
   `locallist_full_accepted`, `locallist_full_failed`,
@@ -228,6 +239,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- The id of a CALL that OCTANE sends has at most 36 characters, also for an
+  action with a long name (OCPP-J 1.6 section 4.1.4).
 - Story results carry the wire trace: the runner records every frame a
   story sends or reads on its stations, in order. Before, `Trace` was
   always empty, so reports had `tracePresent: false` and `octane
