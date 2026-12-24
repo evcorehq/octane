@@ -17,11 +17,14 @@ import (
 // csmsEnqueuesReserveNow implements:
 //
 //	the CSMS sends ReserveNow with connectorId {connectorId:int} and idTag {idTag:string} to station {station:string} within {timeout:duration}
+//	the CSMS sends ReserveNow with connectorId {connectorId:int} and idTag {idTag:string} and parentIdTag {parentIdTag:string} to station {station:string} within {timeout:duration}
 //
 // It waits for a ReserveNow CALL, reads it as ReserveNow.req (OCPP 1.6
-// section 6.37), checks connectorId and idTag, and stashes the uniqueID
-// for the subsequent response keyword. idTag is compared without regard
-// to case: IdToken is a CiString20Type (sections 2.2 and 7.28).
+// section 6.37), checks connectorId, idTag and, when the step names one,
+// parentIdTag. It stashes the uniqueID for the subsequent response keyword,
+// and the request for the keywords for "the reservation". The idTags are
+// compared without regard to case: IdToken is a CiString20Type (sections
+// 2.2 and 7.28).
 func csmsEnqueuesReserveNow(
 	ctx context.Context,
 	state api.State,
@@ -49,6 +52,32 @@ func csmsEnqueuesReserveNow(
 			"ocpp16: station %q: ReserveNow idTag: want %q, got %q",
 			station, idTag, got,
 		)
+	}
+
+	if err := checkParentIDTag(station, req, args); err != nil {
+		return err
+	}
+
+	state.Stash(reservationKey(station), req)
+
+	return nil
+}
+
+// checkParentIDTag checks parentIdTag of req when the step names one.
+func checkParentIDTag(station string, req reservenow.Req, args api.Args) error {
+	if !args.Has(fieldParentIDTag) {
+		return nil
+	}
+
+	want := args.String(fieldParentIDTag)
+
+	parent := req.ParentIdTag()
+	if parent == nil {
+		return fmt.Errorf("ocpp16: station %q: ReserveNow parentIdTag: want %q, got none", station, want)
+	}
+
+	if got := parent.String(); !equalCiString(got, want) {
+		return fmt.Errorf("ocpp16: station %q: ReserveNow parentIdTag: want %q, got %q", station, want, got)
 	}
 
 	return nil

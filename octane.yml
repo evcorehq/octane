@@ -21,3 +21,8 @@ parameters:
   unknown_idTag: "UNKNOWN01"
   expired_idTag: "EXPIRED01"
   blocked_idTag: "BLOCKED01"
+  # ReserveNow.req (OCPP 1.6 section 6.37): the id of the reservation, the
+  # parentIdTag of the reserved idTag, and another idTag of the same parent.
+  reservationId: "1"
+  parent_idTag: "FAMILY01"
+  member_idTag: "DDEEFF"
