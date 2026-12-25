@@ -8,6 +8,10 @@
 #
 # The Heartbeat at the end shows that the CSMS took the answer and goes
 # on with the station.
+#
+# listVersion differs in each local list story and rises in their
+# alphabetical order: a CSMS may refuse a version that is not higher than
+# the last one it sent to the station.
 
 Meta
     Name:        Full local list accepted
@@ -26,7 +30,7 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: CSMS sends a full list; the station accepts it
-    Given the operator asks the CSMS to send SendLocalList to station "CP01" with listVersion 1
+    Given the operator asks the CSMS to send SendLocalList to station "CP01" with listVersion 3
           and updateType "Full" for idTag "{valid_idTag}"
     When  the CSMS sends SendLocalList with updateType "Full" to station "CP01" within 30 seconds
     Then  the local list update of station "CP01" has idTag "{valid_idTag}" with status "Accepted"

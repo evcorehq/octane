@@ -20,13 +20,13 @@
         "id": "connector_status_available",
         "scope": 1,
         "position": {
-          "line": 26,
+          "line": 30,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 17,
+      "line": 21,
       "column": 1
     }
   },
@@ -35,7 +35,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 30,
+        "line": 34,
         "column": 5
       }
     },
@@ -43,7 +43,23 @@
       "kind": 4,
       "text": "station \"CP01\" is registered to the CSMS",
       "position": {
-        "line": 31,
+        "line": 35,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 36,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{member_idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 37,
         "column": 5
       }
     }
@@ -57,7 +73,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send SendLocalList to station \"CP01\" with listVersion 1 and updateType \"Full\" for idTag \"{valid_idTag}\"",
           "position": {
-            "line": 34,
+            "line": 40,
             "column": 5
           }
         },
@@ -65,7 +81,7 @@
           "kind": 2,
           "text": "the CSMS sends SendLocalList with updateType \"Full\" to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 36,
+            "line": 42,
             "column": 5
           }
         },
@@ -73,7 +89,7 @@
           "kind": 3,
           "text": "the local list update of station \"CP01\" has idTag \"{valid_idTag}\" with status \"Accepted\"",
           "position": {
-            "line": 37,
+            "line": 43,
             "column": 5
           }
         },
@@ -81,7 +97,7 @@
           "kind": 4,
           "text": "station \"CP01\" responds to SendLocalList with status \"Accepted\"",
           "position": {
-            "line": 38,
+            "line": 44,
             "column": 5
           }
         },
@@ -89,7 +105,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send SendLocalList to station \"CP01\" with listVersion 2 and updateType \"Differential\" for idTag \"{member_idTag}\"",
           "position": {
-            "line": 40,
+            "line": 46,
             "column": 5
           }
         },
@@ -97,7 +113,7 @@
           "kind": 2,
           "text": "the CSMS sends SendLocalList with updateType \"Differential\" to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 42,
+            "line": 48,
             "column": 5
           }
         },
@@ -105,7 +121,7 @@
           "kind": 3,
           "text": "the local list update of station \"CP01\" has only idTag \"{member_idTag}\" with status \"Accepted\"",
           "position": {
-            "line": 43,
+            "line": 49,
             "column": 5
           }
         },
@@ -113,7 +129,7 @@
           "kind": 4,
           "text": "the listVersion of the local list update of station \"CP01\" is higher than before",
           "position": {
-            "line": 44,
+            "line": 50,
             "column": 5
           }
         },
@@ -121,7 +137,7 @@
           "kind": 4,
           "text": "station \"CP01\" responds to SendLocalList with status \"Accepted\"",
           "position": {
-            "line": 45,
+            "line": 51,
             "column": 5
           }
         },
@@ -129,7 +145,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends Heartbeat",
           "position": {
-            "line": 47,
+            "line": 53,
             "column": 5
           }
         },
@@ -137,13 +153,13 @@
           "kind": 3,
           "text": "the CSMS responds to the Heartbeat within 30 seconds",
           "position": {
-            "line": 48,
+            "line": 54,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 33,
+        "line": 39,
         "column": 1
       }
     }
@@ -153,13 +169,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 51,
+        "line": 57,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 17,
+    "line": 21,
     "column": 1
   }
 }

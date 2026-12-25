@@ -13,6 +13,10 @@
 #
 # The Heartbeat at the end shows that the CSMS took the answer and goes
 # on with the station.
+#
+# listVersion differs in each local list story and rises in their
+# alphabetical order: a CSMS may refuse a version that is not higher than
+# the last one it sent to the station.
 
 Meta
     Name:        Differential local list accepted
@@ -29,6 +33,8 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
+    And   the operator has provisioned id token "{member_idTag}" with status "Accepted"
 
 Scenario: CSMS adds an idTag to the list of the station
     Given the operator asks the CSMS to send SendLocalList to station "CP01" with listVersion 1
