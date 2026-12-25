@@ -1,0 +1,186 @@
+{
+  "path": "../../scenarios/v201/metervalues_clock_idle.story",
+  "meta": {
+    "name": "Meter values clock idle",
+    "id": "metervalues_clock_idle",
+    "specRef": "OCPP 2.0.1 Part 2 -J01 Sending Meter Values not related to a transaction",
+    "tags": [
+      "ocpp2.0.1",
+      "metervalues",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station sends clock-aligned meter values without a transaction",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends MeterValues {\"evseId\": 0, \"meterValue\": [{\"timestamp\": \"\u003cnow-20s\u003e\", \"sampledValue\": [{\"value\": 980, \"context\": \"Sample.Clock\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends MeterValues {\"evseId\": 1, \"meterValue\": [{\"timestamp\": \"\u003cnow-20s\u003e\", \"sampledValue\": [{\"value\": 880, \"context\": \"Sample.Clock\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends MeterValues {\"evseId\": 0, \"meterValue\": [{\"timestamp\": \"\u003cnow-10s\u003e\", \"sampledValue\": [{\"value\": 990, \"context\": \"Sample.Clock\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends MeterValues {\"evseId\": 1, \"meterValue\": [{\"timestamp\": \"\u003cnow-10s\u003e\", \"sampledValue\": [{\"value\": 890, \"context\": \"Sample.Clock\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends MeterValues {\"evseId\": 0, \"meterValue\": [{\"timestamp\": \"\u003cnow\u003e\", \"sampledValue\": [{\"value\": 1000, \"context\": \"Sample.Clock\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 46,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends MeterValues {\"evseId\": 1, \"meterValue\": [{\"timestamp\": \"\u003cnow\u003e\", \"sampledValue\": [{\"value\": 900, \"context\": \"Sample.Clock\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
+          "position": {
+            "line": 48,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 51,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Periodic\", \"actualValue\": \"1000\", \"eventNotificationType\": \"PreconfiguredMonitor\", \"component\": {\"name\": \"FiscalMetering\"}, \"variable\": {\"name\": \"EnergyActiveImportRegister\"}}]}",
+          "position": {
+            "line": 53,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 57,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 60,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

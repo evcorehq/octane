@@ -195,7 +195,7 @@ func TestController_RecordsCalls(t *testing.T) {
 	errs := []error{
 		control.RegisterStation(ctx, stationID, api.StationRegistration{OCPPVersion: "1.6"}),
 		control.SetBootNotificationResponse(ctx, stationID, "Accepted", bootInterval),
-		control.ProvisionIDToken(ctx, "TAG1", "Accepted"),
+		control.ProvisionIDToken(ctx, "TAG1", api.IDToken{Status: "Accepted", Type: "Central", GroupID: "G1"}),
 		control.SendCommand(ctx, stationID, "Reset", []byte(`{"type":"Soft"}`)),
 	}
 
@@ -208,7 +208,7 @@ func TestController_RecordsCalls(t *testing.T) {
 	want := []mock.ControlCall{
 		{Operation: "RegisterStation", Args: []string{stationID, "1.6", "0", "", "", ""}},
 		{Operation: "SetBootNotificationResponse", Args: []string{stationID, "Accepted", "300"}},
-		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "Accepted"}},
+		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "Accepted", "Central", "G1"}},
 		{Operation: "SendCommand", Args: []string{stationID, "Reset", `{"type":"Soft"}`}},
 	}
 

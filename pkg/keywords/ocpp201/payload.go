@@ -22,6 +22,7 @@ const (
 	nameNow       = "now"
 	nameAny       = "any"
 	nameNone      = "none"
+	namePassword  = "new-password"
 	nameSeparator = "|"
 )
 
@@ -132,6 +133,10 @@ func buildText(state api.State, text string) (any, error) {
 		return kept, nil
 	}
 
+	if name == namePassword {
+		return newPassword(state)
+	}
+
 	// The clock makes the identifier another one in each run. A CSMS keeps the
 	// transactions of earlier runs.
 	created := fmt.Sprintf("%s-%x", name, state.Now().UnixNano())
@@ -178,12 +183,15 @@ func timeOf(state api.State, name string) (string, bool) {
 type matcher struct {
 	state api.State
 	fresh map[string]any
+	// secret means that the Payload holds a password. Then an error does not
+	// show it (constitution principle X).
+	secret bool
 }
 
 // match checks that got, a Payload on the wire, is what the story wants. The
 // story keeps the values of the names in angle brackets only when it is.
 func match(state api.State, want, got map[string]any) error {
-	compare := matcher{state: state, fresh: map[string]any{}}
+	compare := matcher{state: state, fresh: map[string]any{}, secret: holdsPassword(want)}
 
 	if err := compare.value("", want, got); err != nil {
 		return err
@@ -267,6 +275,10 @@ func (m *matcher) list(path string, want []any, got any) error {
 
 	for index, item := range want {
 		position := slices.IndexFunc(left, func(candidate any) bool { return m.try(path, item, candidate) })
+		if position < 0 && m.secret {
+			return fmt.Errorf("%w: %s has no element %v (number %d of the story)", errMismatch, path, item, index+1)
+		}
+
 		if position < 0 {
 			return fmt.Errorf(
 				"%w: %s has no element %v (number %d of the story): %v",
@@ -310,6 +322,8 @@ func (m *matcher) text(path, want string, got any) error {
 		return nil
 	case name == nameAny:
 		return nil
+	case name == namePassword && !isPassword(got):
+		return fmt.Errorf("%w: %s: %w", errMismatch, path, errPasswordForm)
 	case strings.Contains(name, nameSeparator):
 		if text, isText := got.(string); !isText || !slices.Contains(strings.Split(name, nameSeparator), text) {
 			return mismatch(path, "one of "+name, got)

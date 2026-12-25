@@ -1,0 +1,99 @@
+{
+  "path": "../../scenarios/v201/transactionstatus_station_empty.story",
+  "meta": {
+    "name": "Transaction status station empty",
+    "id": "transactionstatus_station_empty",
+    "specRef": "OCPP 2.0.1 Part 2 -E14 Check transaction status",
+    "tags": [
+      "ocpp2.0.1",
+      "transaction",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station has no transaction message in its queue",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetTransactionStatus to station \"CP01\"",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetTransactionStatus {\"transactionId\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetTransactionStatus {\"messagesInQueue\": false}",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 29,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}
