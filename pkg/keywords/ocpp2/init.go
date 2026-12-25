@@ -17,6 +17,12 @@ const (
 	patternCSMSAnswers    = "the CSMS answers"
 
 	patternStoresPassword = "station {station:string} stores the new password"
+	patternSendsNothing   = "the CSMS sends nothing to station {station:string} for {duration:duration}"
+	patternRunValue       = "the run has the value {name:string}"
+	patternOpens          = "a driver of station {station:string} opens {location:string}"
+	patternUploads        = "station {station:string} uploads a file to {location:string}"
+	anonymously           = " without credentials"
+	andGetsStatus         = " and gets HTTP status {status:string}"
 
 	withPayload   = " {payload:any}"
 	toStation     = " to station {station:string}"
@@ -42,6 +48,12 @@ func Register(protocol Protocol) {
 		patternStoresPassword:                                      stationStoresNewPassword,
 		patternStationAnswers:                                      k.stationAnswers,
 		patternStationAnswers + withPayload:                        k.stationAnswers,
+		patternStationAnswers + withError:                          k.stationAnswersWithError,
+		patternSendsNothing:                                        k.csmsSendsNothing,
+		patternRunValue:                                            runHasValue,
+		patternOpens + andGetsStatus:                               driverOpens,
+		patternUploads + andGetsStatus:                             stationUploads(keepUser),
+		patternUploads + anonymously + andGetsStatus:               stationUploads(dropUser),
 	} {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,
@@ -49,5 +61,9 @@ func Register(protocol Protocol) {
 			OCPPVersion: protocol.Version,
 			Func:        keyword,
 		})
+	}
+
+	if protocol.Version == api.OCPP21 {
+		registerOperator21()
 	}
 }

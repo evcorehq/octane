@@ -1,0 +1,99 @@
+{
+  "path": "../../scenarios/v21/chargingprofile_clear_unknown.story",
+  "meta": {
+    "name": "Charging profile to clear is unknown",
+    "id": "chargingprofile_clear_unknown",
+    "specRef": "OCPP 2.1 Part 2 -K10 Clear Charging Profile",
+    "tags": [
+      "ocpp2.1",
+      "smartcharging",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station has no profile that fits the criteria",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send ClearChargingProfile {\"chargingProfileCriteria\": {\"evseId\": 1, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"stackLevel\": 0}} to station \"CP01\"",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends ClearChargingProfile {\"chargingProfileId\": \"\u003cnone\u003e\", \"chargingProfileCriteria\": {\"evseId\": 1, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"stackLevel\": 0}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers ClearChargingProfile {\"status\": \"Unknown\"}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 21,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 32,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

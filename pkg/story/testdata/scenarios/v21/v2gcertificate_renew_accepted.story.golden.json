@@ -1,0 +1,133 @@
+{
+  "path": "../../scenarios/v21/v2gcertificate_renew_accepted.story",
+  "meta": {
+    "name": "V2G certificate renew",
+    "id": "v2gcertificate_renew_accepted",
+    "specRef": "OCPP 2.1 Part 2 -A02 Update Charging Station Certificate by request of CSMS",
+    "tags": [
+      "ocpp2.1",
+      "security",
+      "certificate",
+      "iso15118",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 180000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 16,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station gets a new V2G certificate",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send TriggerMessage {\"requestedMessage\": \"SignV2GCertificate\"} to station \"CP01\"",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends TriggerMessage {\"requestedMessage\": \"SignV2GCertificate\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers TriggerMessage {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends SignCertificate {\"csr\": \"\u003ccertificate-signing-request\u003e\", \"certificateType\": \"V2GCertificate\", \"requestId\": 4712}",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends CertificateSigned {\"certificateChain\": \"\u003csigned-certificate\u003e\", \"certificateType\": \"V2GCertificate\", \"requestId\": 4712} to station \"CP01\" within 60 seconds",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" answers CertificateSigned {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 41,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}

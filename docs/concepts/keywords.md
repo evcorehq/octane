@@ -33,7 +33,9 @@ declaring `OCPP 1.6` only sees domain keywords registered with
 candidates. The tags `ocpp2.0.1` and `ocpp2.1` declare OCPP 2.0.1 and 2.1. The
 steps of these versions write the payload of a message in JSON
 ([ADR 0029](../adr/0029-ocpp-2-0-1-stories.md),
-[ADR 0030](../adr/0030-ocpp-2-1-stories.md)).
+[ADR 0030](../adr/0030-ocpp-2-1-stories.md)). What a driver or the operator does
+outside OCPP has steps of its own
+([ADR 0031](../adr/0031-operator-steps-of-ocpp-2-1.md)).
 
 Domain keywords do not vary by CSMS. There is no per-CSMS override layer. If
 a CSMS deviates from the OCPP specification, the keyword fails against it and

@@ -1,0 +1,115 @@
+{
+  "path": "../../scenarios/v21/deralarm_undervoltage_reported.story",
+  "meta": {
+    "name": "DER alarm",
+    "id": "deralarm_undervoltage_reported",
+    "specRef": "OCPP 2.1 Part 2 -R05 Charging station reporting a DER event",
+    "tags": [
+      "ocpp2.1",
+      "der",
+      "alarm",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station reports a grid fault and its end",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyDERAlarm {\"controlType\": \"LVMustTrip\", \"gridEventFault\": \"UnderVoltage\", \"alarmEnded\": false, \"timestamp\": \"\u003cnow\u003e\"}",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "wait 5 seconds",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyDERAlarm {\"controlType\": \"LVMustTrip\", \"gridEventFault\": \"UnderVoltage\", \"alarmEnded\": true, \"timestamp\": \"\u003cnow\u003e\"}",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 36,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

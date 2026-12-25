@@ -1,0 +1,171 @@
+{
+  "path": "../../scenarios/v21/tariff_default_evses.story",
+  "meta": {
+    "name": "Default tariffs of two EVSEs",
+    "id": "tariff_default_evses",
+    "specRef": "OCPP 2.1 Part 2 -I07 Local Cost Calculation - Set Default Tariff, -I09 Local Cost Calculation - Get Tariffs",
+    "tags": [
+      "ocpp2.1",
+      "tariff",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 16,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station has a default tariff for all EVSEs and another one for an EVSE",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SetDefaultTariff {\"evseId\": 0, \"tariff\": {\"tariffId\": \"all-1\", \"currency\": \"EUR\", \"validFrom\": \"\u003cnow\u003e\", \"energy\": {\"prices\": [{\"priceKwh\": 0.25}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"chargingTime\": {\"prices\": [{\"priceMinute\": 0.05}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"idleTime\": {\"prices\": [{\"priceMinute\": 0.1}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"fixedFee\": {\"prices\": [{\"priceFixed\": 0.5}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"minCost\": {\"exclTax\": 1.0, \"inclTax\": 1.2, \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"maxCost\": {\"exclTax\": 50.0, \"inclTax\": 60.0, \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"reservationTime\": {\"prices\": [{\"priceMinute\": 0.02}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}}} to station \"CP01\"",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SetDefaultTariff {\"evseId\": 0, \"tariff\": {\"tariffId\": \"all-1\", \"currency\": \"EUR\", \"validFrom\": \"\u003cany\u003e\", \"energy\": {\"prices\": [{\"priceKwh\": 0.25}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"chargingTime\": {\"prices\": [{\"priceMinute\": 0.05}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"idleTime\": {\"prices\": [{\"priceMinute\": 0.1}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"fixedFee\": {\"prices\": [{\"priceFixed\": 0.5}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"minCost\": {\"exclTax\": 1.0, \"inclTax\": 1.2, \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"maxCost\": {\"exclTax\": 50.0, \"inclTax\": 60.0, \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"reservationTime\": {\"prices\": [{\"priceMinute\": 0.02}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SetDefaultTariff {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SetDefaultTariff {\"evseId\": 1, \"tariff\": {\"tariffId\": \"evse-1\", \"currency\": \"EUR\", \"validFrom\": \"\u003cnow\u003e\", \"energy\": {\"prices\": [{\"priceKwh\": 0.25}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"chargingTime\": {\"prices\": [{\"priceMinute\": 0.05}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"idleTime\": {\"prices\": [{\"priceMinute\": 0.1}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"fixedFee\": {\"prices\": [{\"priceFixed\": 0.5}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"minCost\": {\"exclTax\": 1.0, \"inclTax\": 1.2, \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"maxCost\": {\"exclTax\": 50.0, \"inclTax\": 60.0, \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"reservationFixed\": {\"prices\": [{\"priceFixed\": 1.5}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}}} to station \"CP01\"",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SetDefaultTariff {\"evseId\": 1, \"tariff\": {\"tariffId\": \"evse-1\", \"currency\": \"EUR\", \"validFrom\": \"\u003cany\u003e\", \"energy\": {\"prices\": [{\"priceKwh\": 0.25}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"chargingTime\": {\"prices\": [{\"priceMinute\": 0.05}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"idleTime\": {\"prices\": [{\"priceMinute\": 0.1}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"fixedFee\": {\"prices\": [{\"priceFixed\": 0.5}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"minCost\": {\"exclTax\": 1.0, \"inclTax\": 1.2, \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"maxCost\": {\"exclTax\": 50.0, \"inclTax\": 60.0, \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}, \"reservationFixed\": {\"prices\": [{\"priceFixed\": 1.5}], \"taxRates\": [{\"type\": \"VAT\", \"tax\": 20}]}}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 54,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SetDefaultTariff {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 64,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetTariffs {\"evseId\": 0} to station \"CP01\"",
+          "position": {
+            "line": 66,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetTariffs {\"evseId\": 0} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 67,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetTariffs {\"status\": \"Accepted\", \"tariffAssignments\": [{\"tariffId\": \"all-1\", \"tariffKind\": \"DefaultTariff\", \"evseIds\": [2], \"validFrom\": \"\u003cnow\u003e\"}, {\"tariffId\": \"evse-1\", \"tariffKind\": \"DefaultTariff\", \"evseIds\": [1], \"validFrom\": \"\u003cnow\u003e\"}]}",
+          "position": {
+            "line": 69,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send ClearTariffs {\"tariffIds\": [\"all-1\", \"evse-1\"]} to station \"CP01\"",
+          "position": {
+            "line": 74,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends ClearTariffs {\"tariffIds\": [\"all-1\", \"evse-1\"]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 75,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers ClearTariffs {\"clearTariffsResult\": [{\"tariffId\": \"all-1\", \"status\": \"Accepted\"}, {\"tariffId\": \"evse-1\", \"status\": \"Accepted\"}]}",
+          "position": {
+            "line": 77,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 82,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}

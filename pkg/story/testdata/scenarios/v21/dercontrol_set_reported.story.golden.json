@@ -1,0 +1,339 @@
+{
+  "path": "../../scenarios/v21/dercontrol_set_reported.story",
+  "meta": {
+    "name": "DER control settings",
+    "id": "dercontrol_set_reported",
+    "specRef": "OCPP 2.1 Part 2 -R04 Configure DER control settings at Charging Station",
+    "tags": [
+      "ocpp2.1",
+      "der",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 180000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 17,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 9,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 22,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS sets, reads and clears the DER controls",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send ClearDERControl {\"isDefault\": true} to station \"CP01\"",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends ClearDERControl {\"isDefault\": true} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers ClearDERControl {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send ClearDERControl {\"isDefault\": false} to station \"CP01\"",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends ClearDERControl {\"isDefault\": false} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers ClearDERControl {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SetDERControl {\"isDefault\": true, \"controlId\": \"freqdroop_1\", \"controlType\": \"FreqDroop\", \"freqDroop\": {\"priority\": 6, \"overFreq\": 50.5, \"underFreq\": 49.5, \"overDroop\": 0.05, \"underDroop\": 0.05, \"responseTime\": 10}} to station \"CP01\"",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SetDERControl {\"isDefault\": true, \"controlId\": \"freqdroop_1\", \"controlType\": \"FreqDroop\", \"freqDroop\": {\"priority\": 6, \"overFreq\": 50.5, \"underFreq\": 49.5, \"overDroop\": 0.05, \"underDroop\": 0.05, \"responseTime\": 10}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SetDERControl {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SetDERControl {\"isDefault\": false, \"controlId\": \"freqwatt_1\", \"controlType\": \"FreqWatt\", \"curve\": {\"curveData\": [{\"x\": 49, \"y\": 75}, {\"x\": 49.5, \"y\": 90}, {\"x\": 50.5, \"y\": 100}, {\"x\": 51, \"y\": 100}], \"priority\": 4, \"yUnit\": \"PctMaxW\", \"startTime\": \"\u003cnow\u003e\", \"duration\": 900}} to station \"CP01\"",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SetDERControl {\"isDefault\": false, \"controlId\": \"freqwatt_1\", \"controlType\": \"FreqWatt\", \"curve\": {\"curveData\": [{\"x\": 49, \"y\": 75}, {\"x\": 49.5, \"y\": 90}, {\"x\": 50.5, \"y\": 100}, {\"x\": 51, \"y\": 100}], \"priority\": 4, \"yUnit\": \"PctMaxW\", \"startTime\": \"\u003cany\u003e\", \"duration\": 900}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 49,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SetDERControl {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 54,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SetDERControl {\"isDefault\": false, \"controlId\": \"enterservice_1\", \"controlType\": \"EnterService\", \"enterService\": {\"priority\": 1, \"highVoltage\": 250, \"lowVoltage\": 210, \"highFreq\": 50.5, \"lowFreq\": 49.5}} to station \"CP01\"",
+          "position": {
+            "line": 56,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SetDERControl {\"isDefault\": false, \"controlId\": \"enterservice_1\", \"controlType\": \"EnterService\", \"enterService\": {\"priority\": 1, \"highVoltage\": 250, \"lowVoltage\": 210, \"highFreq\": 50.5, \"lowFreq\": 49.5}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 60,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SetDERControl {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 64,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetDERControl {\"requestId\": 5400, \"isDefault\": true} to station \"CP01\"",
+          "position": {
+            "line": 66,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetDERControl {\"requestId\": \"\u003cdefault-controls\u003e\", \"isDefault\": true} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 68,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetDERControl {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 71,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends ReportDERControl {\"requestId\": \"\u003cdefault-controls\u003e\", \"enterService\": [{\"id\": \"enterservice_1\", \"enterService\": {\"priority\": 1, \"highVoltage\": 250, \"lowVoltage\": 210, \"highFreq\": 50.5, \"lowFreq\": 49.5}}], \"freqDroop\": [{\"id\": \"freqdroop_1\", \"isDefault\": true, \"isSuperseded\": false, \"freqDroop\": {\"priority\": 6, \"overFreq\": 50.5, \"underFreq\": 49.5, \"overDroop\": 0.05, \"underDroop\": 0.05, \"responseTime\": 10}}]}",
+          "position": {
+            "line": 73,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 79,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetDERControl {\"requestId\": 5400, \"isDefault\": false} to station \"CP01\"",
+          "position": {
+            "line": 81,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetDERControl {\"requestId\": \"\u003cother-controls\u003e\", \"isDefault\": false} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 83,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetDERControl {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 86,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends ReportDERControl {\"requestId\": \"\u003cother-controls\u003e\", \"curve\": [{\"id\": \"freqwatt_1\", \"curveType\": \"FreqWatt\", \"isDefault\": false, \"isSuperseded\": false, \"curve\": {\"curveData\": [{\"x\": 49, \"y\": 75}, {\"x\": 49.5, \"y\": 90}, {\"x\": 50.5, \"y\": 100}, {\"x\": 51, \"y\": 100}], \"priority\": 4, \"yUnit\": \"PctMaxW\", \"startTime\": \"\u003cnow\u003e\", \"duration\": 900}}]}",
+          "position": {
+            "line": 88,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 93,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetDERControl {\"requestId\": 5400, \"controlType\": \"VoltVar\"} to station \"CP01\"",
+          "position": {
+            "line": 95,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetDERControl {\"requestId\": \"\u003cno-controls\u003e\", \"controlType\": \"VoltVar\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 97,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetDERControl {\"status\": \"NotFound\"}",
+          "position": {
+            "line": 100,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetDERControl {\"requestId\": 5400, \"controlId\": \"freqwatt_1\"} to station \"CP01\"",
+          "position": {
+            "line": 102,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetDERControl {\"requestId\": \"\u003cone-control\u003e\", \"controlId\": \"freqwatt_1\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 104,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetDERControl {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 107,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends ReportDERControl {\"requestId\": \"\u003cone-control\u003e\", \"curve\": [{\"id\": \"freqwatt_1\", \"curveType\": \"FreqWatt\", \"isDefault\": false, \"isSuperseded\": false, \"curve\": {\"curveData\": [{\"x\": 49, \"y\": 75}, {\"x\": 49.5, \"y\": 90}, {\"x\": 50.5, \"y\": 100}, {\"x\": 51, \"y\": 100}], \"priority\": 4, \"yUnit\": \"PctMaxW\", \"startTime\": \"\u003cnow\u003e\", \"duration\": 900}}]}",
+          "position": {
+            "line": 109,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 114,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 24,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 117,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 9,
+    "column": 1
+  }
+}

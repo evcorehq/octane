@@ -54,6 +54,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--csms-client-certificate-endpoint` | string | `` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
 | `--station-cert-file` | string | `` | PEM file with the client certificate of the station for security profile 3. Its commonName is the serial number of the station. Without it, stories that need it are skipped. |
 | `--station-key-file` | string | `` | PEM file with the private key of `--station-cert-file`. |
+| `--values-file` | string | `` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. |
 | `--max-parallel` | int | `1` | Maximum stories to run concurrently. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`); selects a subset by `sha256(test_id) % M`. |
 | `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`). |

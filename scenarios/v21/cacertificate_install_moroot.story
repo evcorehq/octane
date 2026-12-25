@@ -1,0 +1,31 @@
+# CA certificate install MORootCertificate.
+#
+# The CSMS sends a certificate of the type MORootCertificate (use case M05).
+# The station stores it and accepts.
+
+Meta
+    Name:        CA certificate install MORootCertificate
+    Id:          cacertificate_install_moroot
+    Spec-Ref:    OCPP 2.1 Part 2 -M05 Install CA certificate in a Charging Station
+    Tags:        ocpp2.1, certificate, iso15118, csms-initiated, wire-only
+    Stations:    1
+    Timeout:     120s
+    Depends:
+      - id:    chargingstation_boot_accepted
+        scope: per-station
+
+Background
+    Given the CSMS is reachable
+    And   station "CP01" is registered to the CSMS
+
+Scenario: CSMS installs a MORootCertificate
+    When  the operator asks the CSMS to send InstallCertificate
+          {"certificateType": "MORootCertificate", "certificate": "<certificate>"} to station "CP01"
+    Then  the CSMS sends InstallCertificate
+          {"certificateType": "MORootCertificate", "certificate": "<certificate>"} to station "CP01" within 30
+          seconds
+
+    When  station "CP01" answers InstallCertificate {"status": "Accepted"}
+
+Teardown
+    Disconnect station "CP01"

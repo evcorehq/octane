@@ -69,6 +69,9 @@ type State struct {
 
 	// security is returned by [State.Security].
 	security api.Security
+
+	// runValues is returned by [State.RunValue].
+	runValues map[string]json.RawMessage
 }
 
 // NewMockState returns a ready-to-use *[State] with an empty station map,
@@ -216,6 +219,23 @@ func (s *State) Security() api.Security {
 // SetSecurity sets the settings returned by [State.Security].
 func (s *State) SetSecurity(security api.Security) {
 	s.security = security
+}
+
+// RunValue implements [api.State]. It returns a value set with
+// [State.SetRunValue].
+func (s *State) RunValue(name string) (json.RawMessage, bool) {
+	value, ok := s.runValues[name]
+
+	return value, ok
+}
+
+// SetRunValue sets a value returned by [State.RunValue].
+func (s *State) SetRunValue(name string, value json.RawMessage) {
+	if s.runValues == nil {
+		s.runValues = map[string]json.RawMessage{}
+	}
+
+	s.runValues[name] = value
 }
 
 // Logs returns a copy of all messages passed to [State.Logf] in the order
