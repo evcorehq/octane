@@ -12,17 +12,17 @@ counts the `.story` files exercising each message type.
 
 | OCPP message | Direction | Stories | Notes |
 |---|---|---|---|
-| BootNotification | CS → CSMS | 30 | Accepted; after resets and reconnects |
-| StatusNotification | CS → CSMS | 33 | All states that a story needs |
-| Heartbeat | CS → CSMS | 14 | Boot sequence; after idle |
-| Authorize | CS → CSMS | 14 | Accepted; Invalid; Expired; Blocked |
-| StartTransaction | CS → CSMS | 14 | Online and offline |
-| StopTransaction | CS → CSMS | 17 | Local; Remote; EVDisconnected; PowerLoss |
+| BootNotification | CS → CSMS | 34 | Accepted; after resets and reconnects |
+| StatusNotification | CS → CSMS | 35 | All states that a story needs |
+| Heartbeat | CS → CSMS | 18 | Boot sequence; after idle |
+| Authorize | CS → CSMS | 15 | Accepted; Invalid; Expired; Blocked |
+| StartTransaction | CS → CSMS | 15 | Online and offline |
+| StopTransaction | CS → CSMS | 20 | Local; Remote; EVDisconnected; PowerLoss |
 | MeterValues | CS → CSMS | 3 | Periodic sampling |
 | DataTransfer | CS → CSMS | 1 | Unknown vendor |
 | DiagnosticsStatusNotification | CS → CSMS | 3 | Uploading; Uploaded; UploadFailed |
 | FirmwareStatusNotification | CS → CSMS | 1 | Triggered |
-| RemoteStartTransaction | CSMS → CS | 5 | Accepted; Rejected; timeout |
+| RemoteStartTransaction | CSMS → CS | 6 | Accepted; Rejected; timeout |
 | RemoteStopTransaction | CSMS → CS | 2 | Accepted; Rejected |
 | Reset | CSMS → CS | 3 | Soft; Hard |
 | UnlockConnector | CSMS → CS | 4 | Unlocked; UnlockFailed; NotSupported; unknown connector |
@@ -35,6 +35,9 @@ counts the `.story` files exercising each message type.
 | GetLocalListVersion | CSMS → CS | 2 | Empty; not supported |
 | SendLocalList | CSMS → CS | 4 | Full; Differential |
 | GetDiagnostics | CSMS → CS | 2 | Uploaded; failed |
+| SetChargingProfile | CSMS → CS | 3 | TxDefaultProfile; TxProfile |
+| ClearChargingProfile | CSMS → CS | 1 | Accepted |
+| GetCompositeSchedule | CSMS → CS | 1 | Accepted |
 | TriggerMessage | CSMS → CS | 2 | Accepted; Rejected |
 | InstallCertificate | CSMS → CS | 4 | Security Whitepaper: Accepted; Rejected |
 | GetInstalledCertificateIds | CSMS → CS | 3 | Security Whitepaper |
@@ -43,9 +46,12 @@ counts the `.story` files exercising each message type.
 | LogStatusNotification | CS → CSMS | 1 | Security Whitepaper |
 | SignedUpdateFirmware | CSMS → CS | 2 | Security Whitepaper: installed; invalid signature |
 | SignedFirmwareStatusNotification | CS → CSMS | 2 | Security Whitepaper |
-| SecurityEventNotification | CS → CSMS | 3 | Security Whitepaper |
+| ExtendedTriggerMessage | CSMS → CS | 2 | Security Whitepaper: certificate renewal |
+| SignCertificate | CS → CSMS | 2 | Security Whitepaper: Accepted |
+| CertificateSigned | CSMS → CS | 2 | Security Whitepaper: Accepted; Rejected |
+| SecurityEventNotification | CS → CSMS | 4 | Security Whitepaper |
 
-That is **32 message types** across **74 `.story` files** under
+That is **38 message types** across **82 `.story` files** under
 `scenarios/v16/` (conformance stories plus the lifecycle helpers they
 depend on).
 
@@ -58,10 +64,7 @@ station) responds, then asserts the CSMS handled the response correctly.
 Keywords and stories for these OCPP 1.6 message types have not been written
 yet:
 
-- ClearChargingProfile, GetCompositeSchedule, SetChargingProfile
 - UpdateFirmware
-- CertificateSigned, ExtendedTriggerMessage, SignCertificate (Security
-  Whitepaper)
 
 :::note A growing inventory
 Coverage expands as keywords and stories are added. The authoritative,

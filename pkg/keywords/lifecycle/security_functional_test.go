@@ -389,6 +389,25 @@ func Test_lifecycle_security_clientCertificate(t *testing.T) {
 	}
 }
 
+// A station that got a new certificate uses it for each later connection.
+func Test_lifecycle_security_newCertificate(t *testing.T) {
+	t.Parallel()
+
+	state := certificateState(t, tls.RequireAndVerifyClientCert)
+	security := state.Security()
+
+	lifecycle.SetStationCertificate(state, "CP01", security.StationCertificate)
+
+	security.StationCertificate = nil
+	state.SetSecurity(security)
+
+	for range 2 {
+		if err := run(t, state, patternConnectProfile, profileArgs(3)); err != nil {
+			t.Error(err)
+		}
+	}
+}
+
 // Without a station certificate the steps for profile 3 cannot run.
 func Test_lifecycle_security_noClientCertificate(t *testing.T) {
 	t.Parallel()
