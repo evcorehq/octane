@@ -13,11 +13,12 @@
     "stations": 1,
     "timeout": 90000000000,
     "parameters": [
-      "connectorId"
+      "connectorId",
+      "security_profile"
     ],
     "depends": null,
     "position": {
-      "line": 14,
+      "line": 15,
       "column": 1
     }
   },
@@ -26,15 +27,15 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 24,
+        "line": 25,
         "column": 5
       }
     },
     {
       "kind": 4,
-      "text": "the operator has registered station \"CP01\" with security profile 1",
+      "text": "the operator has registered station \"CP01\" with security profile {security_profile}",
       "position": {
-        "line": 25,
+        "line": 26,
         "column": 5
       }
     }
@@ -46,25 +47,25 @@
       "steps": [
         {
           "kind": 2,
-          "text": "station \"CP01\" tries to connect to the CSMS with security profile 1 and no password",
-          "position": {
-            "line": 28,
-            "column": 5
-          }
-        },
-        {
-          "kind": 3,
-          "text": "the CSMS refuses the connection",
+          "text": "station \"CP01\" tries to connect to the CSMS with security profile {security_profile} and no password",
           "position": {
             "line": 29,
             "column": 5
           }
         },
         {
-          "kind": 2,
-          "text": "station \"CP01\" tries to connect to the CSMS with security profile 1 and a wrong password",
+          "kind": 3,
+          "text": "the CSMS refuses the connection",
           "position": {
-            "line": 31,
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" tries to connect to the CSMS with security profile {security_profile} and a wrong password",
+          "position": {
+            "line": 32,
             "column": 5
           }
         },
@@ -72,15 +73,15 @@
           "kind": 3,
           "text": "the CSMS refuses the connection",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
         {
           "kind": 2,
-          "text": "station \"CP01\" connects to the CSMS with security profile 1",
+          "text": "station \"CP01\" connects to the CSMS with security profile {security_profile}",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         },
@@ -88,7 +89,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 35,
+            "line": 36,
             "column": 5
           }
         },
@@ -96,7 +97,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the connected state",
           "position": {
-            "line": 36,
+            "line": 37,
             "column": 5
           }
         },
@@ -104,7 +105,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 38,
+            "line": 39,
             "column": 5
           }
         },
@@ -112,7 +113,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 39,
+            "line": 40,
             "column": 5
           }
         },
@@ -120,7 +121,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector 0 with status \"Available\"",
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -128,7 +129,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 42,
+            "line": 43,
             "column": 5
           }
         },
@@ -136,7 +137,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
           "position": {
-            "line": 44,
+            "line": 45,
             "column": 5
           }
         },
@@ -144,13 +145,13 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 45,
+            "line": 46,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 27,
+        "line": 28,
         "column": 1
       }
     }
@@ -160,13 +161,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 48,
+        "line": 49,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 14,
+    "line": 15,
     "column": 1
   }
 }

@@ -37,7 +37,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | `control-endpoint`     | no       | `""`         | Base URL of the control adapter for operator steps (ADR 0021). Set the token in `OCTANE_CONTROL_TOKEN`. |
 | `csms-basic-auth-endpoint` | no   | `""`         | Base WebSocket URL for security profile 1 (ADR 0027). Empty means `csms-endpoint`. Set the station password in `OCTANE_STATION_PASSWORD`. |
 | `csms-tls-endpoint`    | no       | `""`         | Base `wss` URL for security profile 2. Empty skips the stories that need it. |
-| `csms-ca-file`         | no       | `""`         | PEM file with the CAs that stations trust for security profile 2. Empty means the CAs of the system. |
+| `csms-ca-file`         | no       | `""`         | PEM file with the CAs that stations trust for every `wss` endpoint. Empty means the CAs of the system. |
 | `stories`              | yes      | `scenarios/` | Paths of `.story` files or directories, separated by spaces.   |
 | `fail-on`              | no       | `major`      | Threshold that fails the step: `any` or `major`.               |
 | `config`               | no       | `octane.yml` | Path to the configuration file in the workspace.               |

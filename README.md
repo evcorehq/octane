@@ -168,7 +168,7 @@ Useful `run` flags:
 | `--control-endpoint` | Base URL of the control adapter for operator steps (ADR 0021). Token in `OCTANE_CONTROL_TOKEN`. |
 | `--csms-basic-auth-endpoint` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
-| `--csms-ca-file` | PEM file with the CAs that stations trust for security profile 2. Default: the CAs of the system. |
+| `--csms-ca-file` | PEM file with the CAs that stations trust for every `wss` endpoint. Default: the CAs of the system. |
 | `--max-parallel` | Maximum concurrently executing stories. |
 | `--shard N/M` | Run one shard of the selected story set in CI. |
 | `--ocpp-version` | Restrict execution to a declared OCPP version, such as `1.6`. |

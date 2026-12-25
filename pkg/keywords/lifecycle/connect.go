@@ -50,6 +50,7 @@ func connectToCSMS(
 
 	sta, err := transport.Dial(ctx, stationURL, transport.DialOptions{
 		Subprotocols: []string{"ocpp1.6"},
+		TLSConfig:    tlsConfig(state),
 	})
 	if err != nil {
 		return fmt.Errorf(
