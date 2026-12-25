@@ -2,13 +2,13 @@
 sidebar_position: 5
 ---
 
-# OCPP 1.6 Coverage
+# OCPP Coverage
 
-OCTANE targets **OCPP 1.6J** exclusively. This page is the honest
+OCTANE targets **OCPP 1.6J** and **OCPP 2.0.1**. This page is the honest
 inventory of which message types have conformance stories today. "Stories"
 counts the `.story` files exercising each message type.
 
-## Covered message types
+## OCPP 1.6: covered message types
 
 | OCPP message | Direction | Stories | Notes |
 |---|---|---|---|
@@ -59,17 +59,23 @@ depend on).
 responds; CSMS → CS means the CSMS initiates a command and OCTANE (as the
 station) responds, then asserts the CSMS handled the response correctly.
 
-## Not yet covered
+## OCPP 1.6: not yet covered
 
 Keywords and stories for these OCPP 1.6 message types have not been written
 yet:
 
 - UpdateFirmware
 
+## OCPP 2.0.1
+
+The stories in `scenarios/v201/` cover the connection, the boot sequence and
+the security profiles 1 and 2. A step can name any of the 64 messages of OCPP
+2.0.1, so a new story needs no new keyword.
+
 :::note A growing inventory
 Coverage expands as keywords and stories are added. The authoritative,
 up-to-date list for your checkout is the set of `.story` files under
-`scenarios/v16/` plus `octane keywords list`.
+`scenarios/` plus `octane keywords list`.
 :::
 
 ## How coverage maps to keywords

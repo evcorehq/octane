@@ -80,7 +80,8 @@ gets it without the quotes. Quotes are optional around a value with no
 spaces.
 
 A step may wrap onto the next lines: a line with no step keyword that is
-indented deeper than the keyword above it continues that step.
+indented deeper than the keyword above it continues that step. It may hold a
+colon, such as a payload in JSON.
 
 Patterns use *{name:type}* placeholders. Supported types:
 

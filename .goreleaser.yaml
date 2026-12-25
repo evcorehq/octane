@@ -77,7 +77,7 @@ nfpms:
     maintainer: "Alexis Sánchez <maintainers@octane.dev>"
     description: |
       OCPP Conformance Testing & Network Evaluation.
-      Wire-only conformance harness for OCPP 1.6J.
+      Wire-only conformance harness for OCPP 1.6J and 2.0.1.
     license: "MIT"
     section: net
     priority: optional

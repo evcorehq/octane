@@ -209,9 +209,7 @@ const (
 	patternCSMSSendRemoteStop        = "the CSMS sends RemoteStopTransaction with transactionId {transactionId:int} to station {station:string} within {timeout:duration}"
 	patternStationRespondsRemoteStop = "station {station:string} responds to RemoteStopTransaction with status {status:string}"
 
-	patternCSMSReachable       = "the CSMS is reachable"
 	patternOperatorProvisioned = "the operator has provisioned id token {idTag:string} with status {status:string}"
-	patternStationIsRegistered = "station {station:string} is registered to the CSMS"
 )
 
 // ── helpers ──────────────────────────────────────────────────────────────────

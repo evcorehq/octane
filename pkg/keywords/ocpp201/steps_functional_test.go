@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: MIT
+
+//go:build !unit && !integration
+
+package ocpp201_test
+
+import (
+	"errors"
+	"slices"
+	"testing"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+)
+
+const (
+	sendHeartbeat = `station "CP01" sends Heartbeat`
+	answerTime    = `[3,"octane-heartbeat-1",{"currentTime":"2026-01-02T03:04:05Z"}]`
+	expectReset   = `the CSMS sends Reset {"type": "OnIdle"} to station "CP01" within 1 second`
+	callReset     = `[2,"c1","Reset",{"type":"OnIdle"}]`
+)
+
+// A station sends a CALL with the payload of the story, and the CSMS answers
+// it.
+func Test_stationSends_andCSMSAnswers(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.pass(t, `station "CP01" sends StatusNotification
+		{"timestamp": "<now-5s>", "connectorStatus": "Available", "evseId": 1, "connectorId": 2}`)
+
+	want := `[2,"octane-statusnotification-1","StatusNotification",` +
+		`{"connectorId":2,"connectorStatus":"Available","evseId":1,"timestamp":"2026-01-02T03:04:00Z"}]`
+	if got := s.sent(t); got != want {
+		t.Errorf("sent %s, want %s", got, want)
+	}
+
+	s.csms(t, `[3,"octane-statusnotification-1",{}]`)
+	s.pass(t, `the CSMS answers within 1 second`)
+	s.fail(t, `the CSMS answers within 1 second`, "send one first")
+}
+
+// What a story says must be a message of OCPP 2.0.1.
+func Test_stationSends_refuses(t *testing.T) {
+	t.Parallel()
+
+	for text, want := range map[string]string{
+		`station "CP01" sends StartTransaction`:                              "no such message",
+		`station "CP01" sends Authorize {"idToken": {"idToken": "A"}}`:       "type",
+		`station "CP01" sends Authorize {"idToken": "<any>"}`:                "only an expected payload",
+		`station "CP01" sends Authorize {"idToken": [{"idToken": "<a|b>"}]}`: "only an expected payload",
+		`station "CP01" sends Heartbeat []`:                                  "JSON object",
+		`station "CP01" sends Heartbeat null`:                                "JSON object",
+		`station "CP01" sends Heartbeat {}{}`:                                "JSON object",
+		`station "CP01" answers Reset {"status": "Accepted"}`:                "expect one first",
+		`the operator asks the CSMS to send Reboot to station "CP01"`:        "no such message",
+		`the operator asks the CSMS to send Reset to station "CP01"`:         "type",
+		`the operator asks the CSMS to send Reset [1] to station "CP01"`:     "JSON object",
+		`the CSMS answers with error "SecurityError" within 1 second`:        "send one first",
+	} {
+		newScript().fail(t, text, want)
+	}
+}
+
+// The answers that fail the step.
+func Test_csmsAnswers_fails(t *testing.T) {
+	t.Parallel()
+
+	const anyAnswer, anyError = `the CSMS answers within 1 second`, `the CSMS answers with error "SecurityError" within 1 second`
+
+	for name, test := range map[string]struct{ message, step, want string }{
+		"other id":     {`[3,"x",{"currentTime":"2026-01-02T03:04:05Z"}]`, anyAnswer, "another message id"},
+		"bad payload":  {`[3,"octane-heartbeat-1",{}]`, anyAnswer, "currentTime"},
+		"error":        {`[4,"octane-heartbeat-1","InternalError","broken",{}]`, anyAnswer, "InternalError: broken"},
+		"other error":  {`[4,"octane-heartbeat-1","InternalError","",{}]`, anyError, "want SecurityError"},
+		"no error":     {answerTime, anyError, "want a CALLERROR"},
+		"no message":   {`[9,"octane-heartbeat-1"]`, anyAnswer, "parse"},
+		"wrong value":  {answerTime, `the CSMS answers {"currentTime": "x"} within 1 second`, "currentTime is"},
+		"no object":    {answerTime, `the CSMS answers [] within 1 second`, "JSON object"},
+		"no such word": {answerTime, `the CSMS answers {"interval": 1} within 1 second`, "interval is missing"},
+	} {
+		s := newScript()
+		s.pass(t, sendHeartbeat)
+		s.csms(t, test.message)
+		t.Log(name)
+		s.fail(t, test.step, test.want)
+	}
+}
+
+func Test_csmsAnswersWithError(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.pass(t, sendHeartbeat)
+	s.csms(t, `[4,"octane-heartbeat-1","SecurityError","",{}]`)
+	s.pass(t, `the CSMS answers with error "SecurityError" within 1 second`)
+}
+
+// The operator asks for a message, the CSMS sends it, and the station answers.
+func Test_csmsSends_andStationAnswers(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.pass(t, `the operator asks the CSMS to send Reset {"type": "OnIdle"} to station "CP01"`)
+
+	want := []string{"CP01", "Reset", `{"type":"OnIdle"}`}
+	if calls := s.control.Calls(); len(calls) != 1 || !slices.Equal(calls[0].Args, want) {
+		t.Errorf("control calls = %v, want one with %v", calls, want)
+	}
+
+	s.csms(t, callReset)
+	s.pass(t, expectReset, `station "CP01" answers Reset {"status": "Accepted"}`)
+
+	if got := s.sent(t); got != `[3,"c1",{"status":"Accepted"}]` {
+		t.Errorf("sent %s", got)
+	}
+
+	s.csms(t, callReset)
+	s.pass(t, `the CSMS sends Reset to station "CP01" within 1 second`)
+	s.fail(t, `station "CP01" answers Reset {"status": "Maybe"}`, "status")
+}
+
+// A CSMS may send its own CALLs before it answers. The story reads them later,
+// in the same order.
+func Test_csmsAnswers_keepsEarlierCalls(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.pass(t, sendHeartbeat)
+	s.csms(t, callReset)
+	s.csms(t, `[2,"c2","GetLocalListVersion",{}]`)
+	s.csms(t, answerTime)
+	s.pass(t,
+		`the CSMS answers {"currentTime": "<any>"} within 1 second`,
+		expectReset,
+		`the CSMS sends GetLocalListVersion to station "CP01" within 1 second`,
+	)
+}
+
+func Test_csmsSends_fails(t *testing.T) {
+	t.Parallel()
+
+	for message, want := range map[string]string{
+		`[2,"c1","ClearCache",{}]`:              "sent another message: ClearCache",
+		`[2,"c1","Reset",{"type":"Immediate"}]`: "type is Immediate, want OnIdle",
+		`[2,"c1","Reset",{"type":"Now"}]`:       "type",
+		`[3,"c1",{}]`:                           "want a CALL of the CSMS",
+	} {
+		s := newScript()
+		s.csms(t, message)
+		s.fail(t, expectReset, want)
+	}
+
+	s := newScript()
+	s.csms(t, `[2,"c1","Reboot",{}]`)
+	s.fail(t, `the CSMS sends Reboot to station "CP01" within 1 second`, "")
+}
+
+// A connection that fails, or none at all, fails the step.
+func Test_steps_connectionFails(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.pass(t, sendHeartbeat)
+	s.station.SetSendError(errDown)
+	s.station.SetExpectError(errDown)
+	s.fail(t, sendHeartbeat, errDown.Error())
+	s.fail(t, expectReset, errDown.Error())
+	s.fail(t, `the CSMS answers within 1 second`, errDown.Error())
+
+	s = newScript()
+	s.pass(t, sendHeartbeat)
+	s.station.SetExpectError(errDown)
+	s.fail(t, `the CSMS answers with error "SecurityError" within 1 second`, errDown.Error())
+}
+
+// An operator action that the adapter cannot do skips the story.
+func Test_operatorAsks_notSupported(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.state.SetControl(&mock.Controller{Err: api.ErrNotSupported})
+
+	err := s.step(t, `the operator asks the CSMS to send ClearCache to station "CP01"`)
+	if !errors.Is(err, api.ErrNotSupported) {
+		t.Errorf("error = %v, want %v", err, api.ErrNotSupported)
+	}
+}

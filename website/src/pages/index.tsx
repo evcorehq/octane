@@ -79,7 +79,7 @@ function Hero(): ReactNode {
       <div className={styles.heroGrid} />
       <div className={styles.heroInner}>
         <div>
-          <span className={styles.eyebrow}>▸ OCPP 1.6J conformance</span>
+          <span className={styles.eyebrow}>▸ OCPP 1.6J and 2.0.1 conformance</span>
           <h1 className={styles.title}>
             Prove your CSMS speaks OCPP <span className={styles.titleAccent}>to the letter.</span>
           </h1>
@@ -353,8 +353,8 @@ function FinalCta(): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="OCPP 1.6J conformance testing"
-      description="OCTANE is an open-source conformance harness for OCPP 1.6J. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required."
+      title="OCPP 1.6J and 2.0.1 conformance testing"
+      description="OCTANE is an open-source conformance harness for OCPP 1.6J and 2.0.1. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required."
     >
       <div className={styles.page}>
         <Hero />

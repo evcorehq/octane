@@ -16,7 +16,7 @@ priority: optional
 maintainer: "Alexis Sánchez <maintainers@octane.dev>"
 description: |
   OCPP Conformance Testing & Network Evaluation.
-  A wire-only conformance harness for OCPP 1.6J
+  A wire-only conformance harness for OCPP 1.6J and 2.0.1
   Charging Station Management Systems. Drives an unmodified CSMS
   by impersonating one or more charging stations and matching wire
   responses against the OCPP specification.

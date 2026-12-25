@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: MIT
+
+package lifecycle
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/registry"
+)
+
+// The patterns of the operator steps that every OCPP version has (ADR 0021).
+const (
+	patternProvisionIDToken = "the operator has provisioned id token {idTag:string} with status {status:string}"
+	patternRegisterStation  = "the operator has registered station {station:string}"
+	patternRegisterSecure   = patternRegisterStation + " with security profile {profile:int}"
+	patternSetBootAnswer    = "the operator has set the BootNotification answer for station {station:string}" +
+		" to status {status:string} with interval {interval:int}"
+)
+
+func registerOperatorKeywords(version api.OCPPVersion) {
+	for pattern, keyword := range map[string]api.Func{
+		patternProvisionIDToken: operatorProvisionedIDTag,
+		patternRegisterStation:  operatorRegistersStation(version),
+		patternRegisterSecure:   operatorRegistersSecureStation(version),
+		patternSetBootAnswer:    operatorSetsBootAnswer,
+	} {
+		registry.Register(api.Keyword{
+			Pattern:     pattern,
+			Layer:       api.LayerDomain,
+			OCPPVersion: version,
+			Func:        keyword,
+		})
+	}
+}
+
+// operatorProvisionedIDTag implements:
+//
+//	the operator has provisioned id token {idTag:string} with status {status:string}
+//
+// With a control endpoint it provisions the id token through the control
+// contract (ADR 0021). Without one it logs the precondition for a person.
+func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Args) error {
+	idTag := unquote(args.String("idTag"))
+	status := unquote(args.String("status"))
+
+	return OperatorStep(
+		state,
+		fmt.Sprintf("provision idTag %q with status %q", idTag, status),
+		func(control api.Controller) error { return control.ProvisionIDToken(ctx, idTag, status) },
+	)
+}
+
+// operatorRegistersStation returns the keyword function, for stations of
+// version, of:
+//
+//	the operator has registered station {station:string}
+//
+// With a control endpoint it registers the station identity with the CSMS
+// through the control contract (ADR 0021). Without one it logs the
+// precondition for a person.
+func operatorRegistersStation(version api.OCPPVersion) api.Func {
+	return func(ctx context.Context, state api.State, args api.Args) error {
+		station := unquote(args.String("station"))
+
+		return OperatorStep(
+			state,
+			fmt.Sprintf("register station %q for OCPP %s", station, version.String()),
+			func(control api.Controller) error {
+				return control.RegisterStation(ctx, station, api.StationRegistration{OCPPVersion: version.String()})
+			},
+		)
+	}
+}
+
+// operatorRegistersSecureStation returns the keyword function, for stations of
+// version, of:
+//
+//	the operator has registered station {station:string} with security profile {profile:int}
+//
+// It is operatorRegistersStation for a station that must use a security
+// profile (OCPP 1.6 Security Whitepaper, section 2; OCPP 2.0.1 Part 2, use
+// case A00). For profiles 1 and 2 the station gets the password of
+// OCTANE_STATION_PASSWORD (ADR 0027). For profile 3 the CSMS gets the serial
+// number and the organization that the certificate of the station names (ADR
+// 0028).
+func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
+	return func(ctx context.Context, state api.State, args api.Args) error {
+		station := unquote(args.String("station"))
+		registration := api.StationRegistration{
+			OCPPVersion:     version.String(),
+			SecurityProfile: args.Int("profile"),
+		}
+
+		switch registration.SecurityProfile {
+		case api.SecurityProfileBasicAuth, api.SecurityProfileTLS:
+			password, err := state.Security().Password()
+			if err != nil {
+				return fmt.Errorf("lifecycle: register station %q: %w", station, err)
+			}
+
+			registration.BasicAuthPassword = password
+		case api.SecurityProfileClientCertificate:
+			certificate, err := state.Security().Certificate()
+			if err != nil {
+				return fmt.Errorf("lifecycle: register station %q: %w", station, err)
+			}
+
+			registration.SerialNumber = certificate.Leaf.Subject.CommonName
+			registration.OrganizationName = certificate.Leaf.Subject.Organization[0]
+		default:
+		}
+
+		return OperatorStep(
+			state,
+			fmt.Sprintf(
+				"register station %q for OCPP %s with security profile %d and the credentials of the run",
+				station, version.String(), registration.SecurityProfile,
+			),
+			func(control api.Controller) error { return control.RegisterStation(ctx, station, registration) },
+		)
+	}
+}
+
+// operatorSetsBootAnswer implements:
+//
+//	the operator has set the BootNotification answer for station {station:string} to status {status:string} with interval {interval:int}
+//
+// With a control endpoint it sets how the CSMS answers the station's next
+// BootNotification (OCPP 1.6 section 4.2, OCPP 2.0.1 use cases B01 to B03)
+// through the control contract (ADR 0021). Without one it logs the
+// precondition for a person.
+func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args) error {
+	station := unquote(args.String("station"))
+	status := unquote(args.String("status"))
+	interval := args.Int("interval")
+
+	return OperatorStep(
+		state,
+		fmt.Sprintf("answer BootNotification of station %q with status %q and interval %d", station, status, interval),
+		func(control api.Controller) error {
+			return control.SetBootNotificationResponse(ctx, station, status, interval)
+		},
+	)
+}
+
+// OperatorStep does an operator step: it runs call through the control contract when one is
+// configured, and otherwise logs what a person must do.
+func OperatorStep(state api.State, what string, call func(api.Controller) error) error {
+	control := state.Control()
+	if control == nil {
+		state.Logf("operator step (no control endpoint): a person must %s in the CSMS", what)
+
+		return nil
+	}
+
+	if err := call(control); err != nil {
+		return fmt.Errorf("operator step %q through the control contract: %w", what, err)
+	}
+
+	state.Logf("operator step done through the control contract: %s", what)
+
+	return nil
+}
+
+// unquote removes one pair of double quotes around a story argument.
+func unquote(value string) string {
+	if len(value) >= len(`""`) && strings.HasPrefix(value, `"`) && strings.HasSuffix(value, `"`) {
+		return value[1 : len(value)-1]
+	}
+
+	return value
+}

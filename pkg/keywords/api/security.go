@@ -90,7 +90,9 @@ type Security struct {
 
 	// StationPassword is the password of every station, in the form of
 	// the configuration key AuthorizationKey: 16 to 20 bytes in
-	// hexadecimal form. Empty means no password, and steps that need one
+	// hexadecimal form. An OCPP 1.6 station sends these bytes. An OCPP 2.0.1
+	// station sends this text: 32 to 40 characters, a valid
+	// BasicAuthPassword. Empty means no password, and steps that need one
 	// end the story as skipped.
 	StationPassword string
 
@@ -201,9 +203,10 @@ type StationRegistration struct {
 	// SecurityProfile is the security profile that the station must use.
 	SecurityProfile int
 
-	// BasicAuthPassword is the password for profiles 1 and 2, in the
-	// hexadecimal form of the configuration key AuthorizationKey. Empty
-	// means no password.
+	// BasicAuthPassword is the password for profiles 1 and 2. Empty means no
+	// password. For OCPP 1.6 it is the hexadecimal form of the configuration
+	// key AuthorizationKey. For OCPP 2.0.1 it is the value of the variable
+	// BasicAuthPassword: the password itself.
 	BasicAuthPassword string
 
 	// SerialNumber is the serial number of the station for profile 3: the

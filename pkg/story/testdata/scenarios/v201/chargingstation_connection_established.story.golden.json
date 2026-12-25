@@ -1,0 +1,71 @@
+{
+  "path": "../../scenarios/v201/chargingstation_connection_established.story",
+  "meta": {
+    "name": "Charging station connection established",
+    "id": "chargingstation_connection_established",
+    "tags": [
+      "ocpp2.0.1",
+      "helper",
+      "lifecycle",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 10000000000,
+    "parameters": null,
+    "depends": null,
+    "position": {
+      "line": 11,
+      "column": 1
+    }
+  },
+  "background": null,
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station opens an OCPP-J WebSocket to the CSMS",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator has registered station \"CP01\"",
+          "position": {
+            "line": 19,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 20,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the OCPP-J handshake completes within 5 seconds",
+          "position": {
+            "line": 21,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" is in the connected state",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 18,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": null,
+  "position": {
+    "line": 11,
+    "column": 1
+  }
+}

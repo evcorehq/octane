@@ -55,8 +55,8 @@ report-dir=reports/run-20260628-1/
   Certification by an external authority is a separate process; OCTANE
   asserts only that observable wire behavior matches what the OCPP
   specification requires for the scenarios it exercises.
-- It does **not** implement OCPP 2.0.1 or 2.1. OCTANE targets **OCPP
-  1.6J** exclusively.
+- It does **not** implement OCPP 2.1. OCTANE targets **OCPP 1.6J** and
+  **OCPP 2.0.1**.
 
 :::info Project status
 OCTANE is **pre-alpha**. The core engine is implemented and the OCPP 1.6

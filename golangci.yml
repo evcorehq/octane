@@ -204,6 +204,9 @@ linters:
             - github.com/evcorehq/ocpp16j
             - github.com/evcorehq/ocpp16messages
             - github.com/evcorehq/ocpp16types
+            # First-party OCPP 2.0.1 framing and messages (ADR 0029).
+            - github.com/evcorehq/ocpp201j
+            - github.com/evcorehq/ocpp201messages
             - github.com/spf13/cobra
             - github.com/spf13/cobra/doc
             - go.yaml.in/yaml/v3
