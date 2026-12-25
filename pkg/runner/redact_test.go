@@ -19,6 +19,10 @@ func TestRedactor(t *testing.T) {
 	for input, want := range map[string]string{
 		`{"value":"00112233445566778899AABBCCDDEEFF"}`:  `{"value":"***"}`,
 		"new password " + security.NextPassword() + ".": "new password ***.",
+		`[2,"1","ChangeConfiguration",{"key":"AuthorizationKey","value":"0f0f"}]`: `[2,"1",` +
+			`"ChangeConfiguration",{"key":"AuthorizationKey","value":"***"}]`,
+		`{"value" : "0f0f","key":"authorizationkey"}`: `{"value":"***","key":"authorizationkey"}`,
+		`{"key":"HeartbeatInterval","value":"0f0f"}`:  `{"key":"HeartbeatInterval","value":"0f0f"}`,
 		"nothing to hide": "nothing to hide",
 	} {
 		if got := string(redact.text([]byte(input))); got != want {
