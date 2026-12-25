@@ -3,9 +3,10 @@
   "meta": {
     "name": "Data transfer vendor refused",
     "id": "datatransfer_vendor_refused",
-    "specRef": "OCPP 2.0.1 Part 2 -P02 Data Transfer to the CSMS",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -P02 Data Transfer to the CSMS",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "datatransfer",
       "wire-only"
     ],

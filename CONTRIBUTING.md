@@ -170,7 +170,10 @@ They live under `pkg/keywords/`:
 - `pkg/keywords/lifecycle/`   — the keywords that every OCPP version has
   (connect, handshake, connected state, operator steps)
 - `pkg/keywords/ocpp16/`      — OCPP 1.6 domain keywords
-- `pkg/keywords/ocpp201/`     — OCPP 2.0.1 domain keywords (ADR 0029)
+- `pkg/keywords/ocpp2/`       — the domain keywords of OCPP 2.0.1 and 2.1
+  (ADR 0029, ADR 0030)
+- `pkg/keywords/ocpp201/`, `pkg/keywords/ocpp21/` — the messages of each of
+  these versions
 
 Each keyword registers exactly one pattern. Domain keywords are
 identical for every CSMS implementing the OCPP version they target;

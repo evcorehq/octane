@@ -8,8 +8,8 @@
 Meta
     Name:        Security profile upgrade accepted
     Id:          securityprofile_upgrade_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -A05 Upgrade Charging Station Security Profile, -B09 Setting a new NetworkConnectionProfile, -B10 Migrate to new ConnectionProfile
-    Tags:        ocpp2.0.1, security, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -A05 Upgrade Charging Station Security Profile, -B09 Setting a new NetworkConnectionProfile, -B10 Migrate to new ConnectionProfile
+    Tags:        ocpp2.0.1, ocpp2.1, security, csms-initiated, wire-only
     Stations:    1
     Timeout:     240s
 

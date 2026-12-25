@@ -11,8 +11,8 @@
 Meta
     Name:        Charging station basic authentication accepted
     Id:          chargingstation_basicauth_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -A 1.3.2 Unsecured Transport with Basic Authentication Profile
-    Tags:        ocpp2.0.1, security, connection, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -A 1.3.2 Unsecured Transport with Basic Authentication Profile
+    Tags:        ocpp2.0.1, ocpp2.1, security, connection, wire-only
     Stations:    1
     Timeout:     90s
 

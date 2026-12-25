@@ -7,8 +7,8 @@
 Meta
     Name:        Remote start cable timeout
     Id:          remotestart_cable_timeout
-    Spec-Ref:    OCPP 2.0.1 Part 2 -F02 Remote Start Transaction - Remote Start First, -E03 Start Transaction - IdToken First
-    Tags:        ocpp2.0.1, transaction, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -F02 Remote Start Transaction - Remote Start First, -E03 Start Transaction - IdToken First
+    Tags:        ocpp2.0.1, ocpp2.1, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

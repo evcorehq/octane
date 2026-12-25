@@ -3,9 +3,10 @@
   "meta": {
     "name": "Variable monitor clear split",
     "id": "variablemonitor_clear_split",
-    "specRef": "OCPP 2.0.1 Part 2 -N06 Clear / Remove Monitoring",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -N06 Clear / Remove Monitoring",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "monitoring",
       "csms-initiated",
       "wire-only"

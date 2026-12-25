@@ -3,9 +3,10 @@
   "meta": {
     "name": "EVSE change availability inoperative",
     "id": "evse_changeavailability_inoperative",
-    "specRef": "OCPP 2.0.1 Part 2 -G03 Change Availability EVSE/Connector",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -G03 Change Availability EVSE/Connector",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "availability",
       "csms-initiated",
       "wire-only"

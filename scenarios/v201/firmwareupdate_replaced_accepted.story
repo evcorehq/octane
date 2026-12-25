@@ -7,8 +7,8 @@
 Meta
     Name:        Firmware update replaced accepted
     Id:          firmwareupdate_replaced_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -L01 Secure Firmware Update
-    Tags:        ocpp2.0.1, firmware, security, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -L01 Secure Firmware Update
+    Tags:        ocpp2.0.1, ocpp2.1, firmware, security, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

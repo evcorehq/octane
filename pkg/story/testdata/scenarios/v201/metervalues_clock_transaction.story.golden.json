@@ -3,9 +3,10 @@
   "meta": {
     "name": "Meter values clock transaction",
     "id": "metervalues_clock_transaction",
-    "specRef": "OCPP 2.0.1 Part 2 -J01 Sending Meter Values not related to a transaction, -J02 Sending transaction related Meter Values",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -J01 Sending Meter Values not related to a transaction, -J02 Sending transaction related Meter Values",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "metervalues",
       "transaction",
       "wire-only"

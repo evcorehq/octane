@@ -8,8 +8,8 @@
 Meta
     Name:        Id token group accepted
     Id:          idtoken_group_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -C09 Authorization by GroupId
-    Tags:        ocpp2.0.1, authorization, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -C09 Authorization by GroupId
+    Tags:        ocpp2.0.1, ocpp2.1, authorization, transaction, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

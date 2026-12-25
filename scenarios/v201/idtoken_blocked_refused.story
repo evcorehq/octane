@@ -6,8 +6,8 @@
 Meta
     Name:        Id token blocked refused
     Id:          idtoken_blocked_refused
-    Spec-Ref:    OCPP 2.0.1 Part 2 -C01 EV Driver Authorization using RFID
-    Tags:        ocpp2.0.1, authorization, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -C01 EV Driver Authorization using RFID
+    Tags:        ocpp2.0.1, ocpp2.1, authorization, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

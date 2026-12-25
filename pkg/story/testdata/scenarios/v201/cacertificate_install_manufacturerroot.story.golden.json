@@ -3,9 +3,10 @@
   "meta": {
     "name": "CA certificate install manufacturer root",
     "id": "cacertificate_install_manufacturerroot",
-    "specRef": "OCPP 2.0.1 Part 2 -M05 Install CA certificate in a Charging Station",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -M05 Install CA certificate in a Charging Station",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "certificate",
       "csms-initiated",
       "wire-only"

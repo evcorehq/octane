@@ -7,8 +7,8 @@
 Meta
     Name:        Transaction EV side reconnected
     Id:          transaction_evside_reconnected
-    Spec-Ref:    OCPP 2.0.1 Part 2 -E10 When cable disconnected on EV-side: Suspend Transaction
-    Tags:        ocpp2.0.1, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -E10 When cable disconnected on EV-side: Suspend Transaction
+    Tags:        ocpp2.0.1, ocpp2.1, transaction, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

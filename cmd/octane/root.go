@@ -12,6 +12,7 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 	"github.com/evcorehq/octane/pkg/keywords/ocpp16"
 	"github.com/evcorehq/octane/pkg/keywords/ocpp201"
+	"github.com/evcorehq/octane/pkg/keywords/ocpp21"
 	"github.com/evcorehq/octane/pkg/keywords/primitive"
 )
 
@@ -115,6 +116,7 @@ func Execute() {
 	lifecycle.Register()
 	ocpp16.Register()
 	ocpp201.Register()
+	ocpp21.Register()
 
 	root := newRootCmd()
 

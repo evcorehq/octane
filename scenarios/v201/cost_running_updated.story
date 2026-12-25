@@ -7,8 +7,8 @@
 Meta
     Name:        Cost running updated
     Id:          cost_running_updated
-    Spec-Ref:    OCPP 2.0.1 Part 2 -I02 Show EV Driver Running Total Cost During Charging
-    Tags:        ocpp2.0.1, cost, transaction, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -I02 Show EV Driver Running Total Cost During Charging
+    Tags:        ocpp2.0.1, ocpp2.1, cost, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     240s
     Depends:

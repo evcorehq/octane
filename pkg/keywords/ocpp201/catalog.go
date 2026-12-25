@@ -71,118 +71,103 @@ import (
 	"github.com/evcorehq/ocpp201messages/unlockconnector"
 	"github.com/evcorehq/ocpp201messages/unpublishfirmware"
 	"github.com/evcorehq/ocpp201messages/updatefirmware"
+
+	"github.com/evcorehq/octane/pkg/keywords/ocpp2"
 )
-
-// check reads a Payload as one message of the specification, and writes it
-// again. It returns the violations of the message definition as an error.
-type check func(payload json.RawMessage) (json.RawMessage, error)
-
-// checks holds the checks of the two messages of one Action.
-type checks struct {
-	request  check
-	response check
-}
 
 // message returns the checks of the Action with the request Q and the
 // response S.
-func message[Q ocpp201json.RequestPayload, S ocpp201json.ResponsePayload]() checks {
-	return checks{
-		request: func(payload json.RawMessage) (json.RawMessage, error) {
-			value, err := ocpp201json.DecodeRequest[Q](payload)
-			if err != nil {
-				return nil, fmt.Errorf("request: %w", err)
-			}
-
-			return ocpp201json.EncodeRequest(value) //nolint:wrapcheck // the callers name the message
-		},
-		response: func(payload json.RawMessage) (json.RawMessage, error) {
-			value, err := ocpp201json.DecodeResponse[S](payload)
-			if err != nil {
-				return nil, fmt.Errorf("response: %w", err)
-			}
-
-			return ocpp201json.EncodeResponse(value) //nolint:wrapcheck // the callers name the message
-		},
-	}
+func message[Q ocpp201json.RequestPayload, S ocpp201json.ResponsePayload]() ocpp2.Message {
+	return ocpp2.Message{Request: checkRequest[Q], Response: checkResponse[S]}
 }
 
-// catalog holds every message of OCPP 2.0.1 (Part 2, section 1). The types and
-// the rules come from ocpp201messages (ADR 0020, ADR 0029).
-//
-//nolint:gochecknoglobals // a read-only table
-var catalog = map[ocpp201json.Action]checks{
-	ocpp201json.ActionAuthorize:                         message[authorize.Request, authorize.Response](),
-	ocpp201json.ActionBootNotification:                  message[bootnotification.Request, bootnotification.Response](),
-	ocpp201json.ActionCancelReservation:                 message[cancelreservation.Request, cancelreservation.Response](),
-	ocpp201json.ActionCertificateSigned:                 message[certificatesigned.Request, certificatesigned.Response](),
-	ocpp201json.ActionChangeAvailability:                message[changeavailability.Request, changeavailability.Response](),
-	ocpp201json.ActionClearCache:                        message[clearcache.Request, clearcache.Response](),
-	ocpp201json.ActionClearChargingProfile:              message[clearchargingprofile.Request, clearchargingprofile.Response](),
-	ocpp201json.ActionClearDisplayMessage:               message[cleardisplaymessage.Request, cleardisplaymessage.Response](),
-	ocpp201json.ActionClearVariableMonitoring:           message[clearvariablemonitoring.Request, clearvariablemonitoring.Response](),
-	ocpp201json.ActionClearedChargingLimit:              message[clearedcharginglimit.Request, clearedcharginglimit.Response](),
-	ocpp201json.ActionCostUpdated:                       message[costupdated.Request, costupdated.Response](),
-	ocpp201json.ActionCustomerInformation:               message[customerinformation.Request, customerinformation.Response](),
-	ocpp201json.ActionDataTransfer:                      message[datatransfer.Request, datatransfer.Response](),
-	ocpp201json.ActionDeleteCertificate:                 message[deletecertificate.Request, deletecertificate.Response](),
-	ocpp201json.ActionFirmwareStatusNotification:        message[firmwarestatusnotification.Request, firmwarestatusnotification.Response](),
-	ocpp201json.ActionGet15118EVCertificate:             message[get15118evcertificate.Request, get15118evcertificate.Response](),
-	ocpp201json.ActionGetBaseReport:                     message[getbasereport.Request, getbasereport.Response](),
-	ocpp201json.ActionGetCertificateStatus:              message[getcertificatestatus.Request, getcertificatestatus.Response](),
-	ocpp201json.ActionGetChargingProfiles:               message[getchargingprofiles.Request, getchargingprofiles.Response](),
-	ocpp201json.ActionGetCompositeSchedule:              message[getcompositeschedule.Request, getcompositeschedule.Response](),
-	ocpp201json.ActionGetDisplayMessages:                message[getdisplaymessages.Request, getdisplaymessages.Response](),
-	ocpp201json.ActionGetInstalledCertificateIds:        message[getinstalledcertificateids.Request, getinstalledcertificateids.Response](),
-	ocpp201json.ActionGetLocalListVersion:               message[getlocallistversion.Request, getlocallistversion.Response](),
-	ocpp201json.ActionGetLog:                            message[getlog.Request, getlog.Response](),
-	ocpp201json.ActionGetMonitoringReport:               message[getmonitoringreport.Request, getmonitoringreport.Response](),
-	ocpp201json.ActionGetReport:                         message[getreport.Request, getreport.Response](),
-	ocpp201json.ActionGetTransactionStatus:              message[gettransactionstatus.Request, gettransactionstatus.Response](),
-	ocpp201json.ActionGetVariables:                      message[getvariables.Request, getvariables.Response](),
-	ocpp201json.ActionHeartbeat:                         message[heartbeat.Request, heartbeat.Response](),
-	ocpp201json.ActionInstallCertificate:                message[installcertificate.Request, installcertificate.Response](),
-	ocpp201json.ActionLogStatusNotification:             message[logstatusnotification.Request, logstatusnotification.Response](),
-	ocpp201json.ActionMeterValues:                       message[metervalues.Request, metervalues.Response](),
-	ocpp201json.ActionNotifyChargingLimit:               message[notifycharginglimit.Request, notifycharginglimit.Response](),
-	ocpp201json.ActionNotifyCustomerInformation:         message[notifycustomerinformation.Request, notifycustomerinformation.Response](),
-	ocpp201json.ActionNotifyDisplayMessages:             message[notifydisplaymessages.Request, notifydisplaymessages.Response](),
-	ocpp201json.ActionNotifyEVChargingNeeds:             message[notifyevchargingneeds.Request, notifyevchargingneeds.Response](),
-	ocpp201json.ActionNotifyEVChargingSchedule:          message[notifyevchargingschedule.Request, notifyevchargingschedule.Response](),
-	ocpp201json.ActionNotifyEvent:                       message[notifyevent.Request, notifyevent.Response](),
-	ocpp201json.ActionNotifyMonitoringReport:            message[notifymonitoringreport.Request, notifymonitoringreport.Response](),
-	ocpp201json.ActionNotifyReport:                      message[notifyreport.Request, notifyreport.Response](),
-	ocpp201json.ActionPublishFirmware:                   message[publishfirmware.Request, publishfirmware.Response](),
-	ocpp201json.ActionPublishFirmwareStatusNotification: message[publishfirmwarestatusnotification.Request, publishfirmwarestatusnotification.Response](),
-	ocpp201json.ActionReportChargingProfiles:            message[reportchargingprofiles.Request, reportchargingprofiles.Response](),
-	ocpp201json.ActionRequestStartTransaction:           message[requeststarttransaction.Request, requeststarttransaction.Response](),
-	ocpp201json.ActionRequestStopTransaction:            message[requeststoptransaction.Request, requeststoptransaction.Response](),
-	ocpp201json.ActionReservationStatusUpdate:           message[reservationstatusupdate.Request, reservationstatusupdate.Response](),
-	ocpp201json.ActionReserveNow:                        message[reservenow.Request, reservenow.Response](),
-	ocpp201json.ActionReset:                             message[reset.Request, reset.Response](),
-	ocpp201json.ActionSecurityEventNotification:         message[securityeventnotification.Request, securityeventnotification.Response](),
-	ocpp201json.ActionSendLocalList:                     message[sendlocallist.Request, sendlocallist.Response](),
-	ocpp201json.ActionSetChargingProfile:                message[setchargingprofile.Request, setchargingprofile.Response](),
-	ocpp201json.ActionSetDisplayMessage:                 message[setdisplaymessage.Request, setdisplaymessage.Response](),
-	ocpp201json.ActionSetMonitoringBase:                 message[setmonitoringbase.Request, setmonitoringbase.Response](),
-	ocpp201json.ActionSetMonitoringLevel:                message[setmonitoringlevel.Request, setmonitoringlevel.Response](),
-	ocpp201json.ActionSetNetworkProfile:                 message[setnetworkprofile.Request, setnetworkprofile.Response](),
-	ocpp201json.ActionSetVariableMonitoring:             message[setvariablemonitoring.Request, setvariablemonitoring.Response](),
-	ocpp201json.ActionSetVariables:                      message[setvariables.Request, setvariables.Response](),
-	ocpp201json.ActionSignCertificate:                   message[signcertificate.Request, signcertificate.Response](),
-	ocpp201json.ActionStatusNotification:                message[statusnotification.Request, statusnotification.Response](),
-	ocpp201json.ActionTransactionEvent:                  message[transactionevent.Request, transactionevent.Response](),
-	ocpp201json.ActionTriggerMessage:                    message[triggermessage.Request, triggermessage.Response](),
-	ocpp201json.ActionUnlockConnector:                   message[unlockconnector.Request, unlockconnector.Response](),
-	ocpp201json.ActionUnpublishFirmware:                 message[unpublishfirmware.Request, unpublishfirmware.Response](),
-	ocpp201json.ActionUpdateFirmware:                    message[updatefirmware.Request, updatefirmware.Response](),
-}
-
-// checksOf returns the checks of action.
-func checksOf(action string) (checks, error) {
-	found, ok := catalog[ocpp201json.Action(action)]
-	if !ok {
-		return checks{}, fmt.Errorf("%w: %q", errUnknownAction, action)
+// checkRequest is the check of the request Q.
+func checkRequest[Q ocpp201json.RequestPayload](payload json.RawMessage) (json.RawMessage, error) {
+	value, err := ocpp201json.DecodeRequest[Q](payload)
+	if err != nil {
+		return nil, fmt.Errorf("request: %w", err)
 	}
 
-	return found, nil
+	return ocpp201json.EncodeRequest(value) //nolint:wrapcheck // the callers name the message
+}
+
+// checkResponse is the check of the response S.
+func checkResponse[S ocpp201json.ResponsePayload](payload json.RawMessage) (json.RawMessage, error) {
+	value, err := ocpp201json.DecodeResponse[S](payload)
+	if err != nil {
+		return nil, fmt.Errorf("response: %w", err)
+	}
+
+	return ocpp201json.EncodeResponse(value) //nolint:wrapcheck // the callers name the message
+}
+
+// messages returns every message of OCPP 2.0.1 (Part 2, section 1). The types
+// and the rules come from ocpp201messages (ADR 0020, ADR 0029).
+func messages() map[string]ocpp2.Message {
+	return map[string]ocpp2.Message{
+		ocpp201json.ActionAuthorize.String():                         message[authorize.Request, authorize.Response](),
+		ocpp201json.ActionBootNotification.String():                  message[bootnotification.Request, bootnotification.Response](),
+		ocpp201json.ActionCancelReservation.String():                 message[cancelreservation.Request, cancelreservation.Response](),
+		ocpp201json.ActionCertificateSigned.String():                 message[certificatesigned.Request, certificatesigned.Response](),
+		ocpp201json.ActionChangeAvailability.String():                message[changeavailability.Request, changeavailability.Response](),
+		ocpp201json.ActionClearCache.String():                        message[clearcache.Request, clearcache.Response](),
+		ocpp201json.ActionClearChargingProfile.String():              message[clearchargingprofile.Request, clearchargingprofile.Response](),
+		ocpp201json.ActionClearDisplayMessage.String():               message[cleardisplaymessage.Request, cleardisplaymessage.Response](),
+		ocpp201json.ActionClearVariableMonitoring.String():           message[clearvariablemonitoring.Request, clearvariablemonitoring.Response](),
+		ocpp201json.ActionClearedChargingLimit.String():              message[clearedcharginglimit.Request, clearedcharginglimit.Response](),
+		ocpp201json.ActionCostUpdated.String():                       message[costupdated.Request, costupdated.Response](),
+		ocpp201json.ActionCustomerInformation.String():               message[customerinformation.Request, customerinformation.Response](),
+		ocpp201json.ActionDataTransfer.String():                      message[datatransfer.Request, datatransfer.Response](),
+		ocpp201json.ActionDeleteCertificate.String():                 message[deletecertificate.Request, deletecertificate.Response](),
+		ocpp201json.ActionFirmwareStatusNotification.String():        message[firmwarestatusnotification.Request, firmwarestatusnotification.Response](),
+		ocpp201json.ActionGet15118EVCertificate.String():             message[get15118evcertificate.Request, get15118evcertificate.Response](),
+		ocpp201json.ActionGetBaseReport.String():                     message[getbasereport.Request, getbasereport.Response](),
+		ocpp201json.ActionGetCertificateStatus.String():              message[getcertificatestatus.Request, getcertificatestatus.Response](),
+		ocpp201json.ActionGetChargingProfiles.String():               message[getchargingprofiles.Request, getchargingprofiles.Response](),
+		ocpp201json.ActionGetCompositeSchedule.String():              message[getcompositeschedule.Request, getcompositeschedule.Response](),
+		ocpp201json.ActionGetDisplayMessages.String():                message[getdisplaymessages.Request, getdisplaymessages.Response](),
+		ocpp201json.ActionGetInstalledCertificateIds.String():        message[getinstalledcertificateids.Request, getinstalledcertificateids.Response](),
+		ocpp201json.ActionGetLocalListVersion.String():               message[getlocallistversion.Request, getlocallistversion.Response](),
+		ocpp201json.ActionGetLog.String():                            message[getlog.Request, getlog.Response](),
+		ocpp201json.ActionGetMonitoringReport.String():               message[getmonitoringreport.Request, getmonitoringreport.Response](),
+		ocpp201json.ActionGetReport.String():                         message[getreport.Request, getreport.Response](),
+		ocpp201json.ActionGetTransactionStatus.String():              message[gettransactionstatus.Request, gettransactionstatus.Response](),
+		ocpp201json.ActionGetVariables.String():                      message[getvariables.Request, getvariables.Response](),
+		ocpp201json.ActionHeartbeat.String():                         message[heartbeat.Request, heartbeat.Response](),
+		ocpp201json.ActionInstallCertificate.String():                message[installcertificate.Request, installcertificate.Response](),
+		ocpp201json.ActionLogStatusNotification.String():             message[logstatusnotification.Request, logstatusnotification.Response](),
+		ocpp201json.ActionMeterValues.String():                       message[metervalues.Request, metervalues.Response](),
+		ocpp201json.ActionNotifyChargingLimit.String():               message[notifycharginglimit.Request, notifycharginglimit.Response](),
+		ocpp201json.ActionNotifyCustomerInformation.String():         message[notifycustomerinformation.Request, notifycustomerinformation.Response](),
+		ocpp201json.ActionNotifyDisplayMessages.String():             message[notifydisplaymessages.Request, notifydisplaymessages.Response](),
+		ocpp201json.ActionNotifyEVChargingNeeds.String():             message[notifyevchargingneeds.Request, notifyevchargingneeds.Response](),
+		ocpp201json.ActionNotifyEVChargingSchedule.String():          message[notifyevchargingschedule.Request, notifyevchargingschedule.Response](),
+		ocpp201json.ActionNotifyEvent.String():                       message[notifyevent.Request, notifyevent.Response](),
+		ocpp201json.ActionNotifyMonitoringReport.String():            message[notifymonitoringreport.Request, notifymonitoringreport.Response](),
+		ocpp201json.ActionNotifyReport.String():                      message[notifyreport.Request, notifyreport.Response](),
+		ocpp201json.ActionPublishFirmware.String():                   message[publishfirmware.Request, publishfirmware.Response](),
+		ocpp201json.ActionPublishFirmwareStatusNotification.String(): message[publishfirmwarestatusnotification.Request, publishfirmwarestatusnotification.Response](),
+		ocpp201json.ActionReportChargingProfiles.String():            message[reportchargingprofiles.Request, reportchargingprofiles.Response](),
+		ocpp201json.ActionRequestStartTransaction.String():           message[requeststarttransaction.Request, requeststarttransaction.Response](),
+		ocpp201json.ActionRequestStopTransaction.String():            message[requeststoptransaction.Request, requeststoptransaction.Response](),
+		ocpp201json.ActionReservationStatusUpdate.String():           message[reservationstatusupdate.Request, reservationstatusupdate.Response](),
+		ocpp201json.ActionReserveNow.String():                        message[reservenow.Request, reservenow.Response](),
+		ocpp201json.ActionReset.String():                             message[reset.Request, reset.Response](),
+		ocpp201json.ActionSecurityEventNotification.String():         message[securityeventnotification.Request, securityeventnotification.Response](),
+		ocpp201json.ActionSendLocalList.String():                     message[sendlocallist.Request, sendlocallist.Response](),
+		ocpp201json.ActionSetChargingProfile.String():                message[setchargingprofile.Request, setchargingprofile.Response](),
+		ocpp201json.ActionSetDisplayMessage.String():                 message[setdisplaymessage.Request, setdisplaymessage.Response](),
+		ocpp201json.ActionSetMonitoringBase.String():                 message[setmonitoringbase.Request, setmonitoringbase.Response](),
+		ocpp201json.ActionSetMonitoringLevel.String():                message[setmonitoringlevel.Request, setmonitoringlevel.Response](),
+		ocpp201json.ActionSetNetworkProfile.String():                 message[setnetworkprofile.Request, setnetworkprofile.Response](),
+		ocpp201json.ActionSetVariableMonitoring.String():             message[setvariablemonitoring.Request, setvariablemonitoring.Response](),
+		ocpp201json.ActionSetVariables.String():                      message[setvariables.Request, setvariables.Response](),
+		ocpp201json.ActionSignCertificate.String():                   message[signcertificate.Request, signcertificate.Response](),
+		ocpp201json.ActionStatusNotification.String():                message[statusnotification.Request, statusnotification.Response](),
+		ocpp201json.ActionTransactionEvent.String():                  message[transactionevent.Request, transactionevent.Response](),
+		ocpp201json.ActionTriggerMessage.String():                    message[triggermessage.Request, triggermessage.Response](),
+		ocpp201json.ActionUnlockConnector.String():                   message[unlockconnector.Request, unlockconnector.Response](),
+		ocpp201json.ActionUnpublishFirmware.String():                 message[unpublishfirmware.Request, unpublishfirmware.Response](),
+		ocpp201json.ActionUpdateFirmware.String():                    message[updatefirmware.Request, updatefirmware.Response](),
+	}
 }

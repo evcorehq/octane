@@ -6,8 +6,8 @@
 Meta
     Name:        Display message clear accepted
     Id:          displaymessage_clear_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -O05 Clear a DisplayMessage
-    Tags:        ocpp2.0.1, displaymessage, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -O05 Clear a DisplayMessage
+    Tags:        ocpp2.0.1, ocpp2.1, displaymessage, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

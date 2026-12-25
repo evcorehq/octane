@@ -30,9 +30,10 @@ Domain keywords encode OCPP semantics. They are scoped to a specific OCPP
 version and are invisible to stories that declare a different version. A story
 declaring `OCPP 1.6` only sees domain keywords registered with
 `api.OCPP16`; keywords registered with a different version are not
-candidates. The tag `ocpp2.0.1` declares OCPP 2.0.1. The steps of that version
-write the payload of a message in JSON
-([ADR 0029](../adr/0029-ocpp-2-0-1-stories.md)).
+candidates. The tags `ocpp2.0.1` and `ocpp2.1` declare OCPP 2.0.1 and 2.1. The
+steps of these versions write the payload of a message in JSON
+([ADR 0029](../adr/0029-ocpp-2-0-1-stories.md),
+[ADR 0030](../adr/0030-ocpp-2-1-stories.md)).
 
 Domain keywords do not vary by CSMS. There is no per-CSMS override layer. If
 a CSMS deviates from the OCPP specification, the keyword fails against it and

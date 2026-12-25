@@ -3,9 +3,10 @@
   "meta": {
     "name": "Authorization cache clear accepted",
     "id": "authorizationcache_clear_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -C11 Clear Authorization Data in Authorization Cache",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -C11 Clear Authorization Data in Authorization Cache",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "authorization",
       "csms-initiated",
       "wire-only"

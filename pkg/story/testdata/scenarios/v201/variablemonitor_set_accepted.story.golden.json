@@ -3,9 +3,10 @@
   "meta": {
     "name": "Variable monitor set accepted",
     "id": "variablemonitor_set_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -N04 Set Variable Monitoring",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -N04 Set Variable Monitoring",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "monitoring",
       "csms-initiated",
       "wire-only"

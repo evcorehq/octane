@@ -6,8 +6,8 @@
 Meta
     Name:        Trigger message meter values EVSE
     Id:          triggermessage_metervalues_evse
-    Spec-Ref:    OCPP 2.0.1 Part 2 -F06 Trigger Message
-    Tags:        ocpp2.0.1, metervalues, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -F06 Trigger Message
+    Tags:        ocpp2.0.1, ocpp2.1, metervalues, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

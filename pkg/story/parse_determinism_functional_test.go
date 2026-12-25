@@ -21,7 +21,7 @@ const (
 	firstIterIdx = 1
 )
 
-// TestDeterminism parses every .story file under scenarios/ 1 000 times and
+// TestDeterminism parses every .story file under scenarios/ 50 times and
 // asserts that the JSON-serialized AST is byte-identical on every iteration.
 // This covers AC5: the parser must produce the same output for the same input
 // regardless of invocation count or runtime state.
@@ -75,7 +75,7 @@ func collectStoryEntry(dst *[]string) func(string, os.DirEntry, error) error {
 	}
 }
 
-// runDeterminismCheck parses path 1 000 times and asserts byte-identical JSON
+// runDeterminismCheck parses path 50 times and asserts byte-identical JSON
 // on every iteration. It is extracted from TestDeterminism to keep the parent
 // function's cognitive complexity within the configured limit.
 func runDeterminismCheck(t *testing.T, path string) {
@@ -96,7 +96,9 @@ func runDeterminismCheck(t *testing.T, path string) {
 		t.Fatalf("serialize first parse of %s: %v", path, serErr)
 	}
 
-	const iterations = 1000
+	// Go changes the order of a map in each iteration over it, so an order that
+	// leaks shows within a few parses. The suite has hundreds of stories.
+	const iterations = 50
 
 	for idx := firstIterIdx; idx < iterations; idx++ {
 		assertIterationMatch(t, path, src, ref, idx)

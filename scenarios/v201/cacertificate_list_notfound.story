@@ -6,8 +6,8 @@
 Meta
     Name:        CA certificate list not found
     Id:          cacertificate_list_notfound
-    Spec-Ref:    OCPP 2.0.1 Part 2 -M03 Retrieve list of available certificates from a Charging Station
-    Tags:        ocpp2.0.1, certificate, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -M03 Retrieve list of available certificates from a Charging Station
+    Tags:        ocpp2.0.1, ocpp2.1, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

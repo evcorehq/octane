@@ -7,8 +7,8 @@
 Meta
     Name:        Transaction cached token refused
     Id:          transaction_cachedtoken_refused
-    Spec-Ref:    OCPP 2.0.1 Part 2 -C12 Start Transaction - Cached Id
-    Tags:        ocpp2.0.1, authorization, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -C12 Start Transaction - Cached Id
+    Tags:        ocpp2.0.1, ocpp2.1, authorization, transaction, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

@@ -3,9 +3,10 @@
   "meta": {
     "name": "Meter values start EVSE known",
     "id": "metervalues_start_evseknown",
-    "specRef": "OCPP 2.0.1 Part 2 -J02 Sending transaction related Meter Values",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -J02 Sending transaction related Meter Values",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "metervalues",
       "transaction",
       "wire-only"

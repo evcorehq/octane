@@ -3,9 +3,10 @@
   "meta": {
     "name": "Trigger message transaction event station",
     "id": "triggermessage_transactionevent_station",
-    "specRef": "OCPP 2.0.1 Part 2 -F06 Trigger Message",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -F06 Trigger Message",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "csms-initiated",
       "wire-only"

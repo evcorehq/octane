@@ -6,8 +6,8 @@
 Meta
     Name:        Connector unlock unlocked
     Id:          connector_unlock_unlocked
-    Spec-Ref:    OCPP 2.0.1 Part 2 -F05 Remotely Unlock Connector
-    Tags:        ocpp2.0.1, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -F05 Remotely Unlock Connector
+    Tags:        ocpp2.0.1, ocpp2.1, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

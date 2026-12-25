@@ -3,9 +3,10 @@
   "meta": {
     "name": "Monitoring event periodic repeated",
     "id": "monitoringevent_periodic_repeated",
-    "specRef": "OCPP 2.0.1 Part 2 -N08 Periodic Event",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -N08 Periodic Event",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "monitoring",
       "station-initiated",
       "wire-only"

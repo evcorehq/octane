@@ -11,7 +11,7 @@
 Meta
     Name:        Charging station connection established
     Id:          chargingstation_connection_established
-    Tags:        ocpp2.0.1, helper, lifecycle, wire-only
+    Tags:        ocpp2.0.1, ocpp2.1, helper, lifecycle, wire-only
     Stations:    1
     Timeout:     10s
 
