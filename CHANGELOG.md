@@ -11,6 +11,14 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Stories for OCPP 2.0.1 that monitor a station (variable monitors, monitoring
+  reports, events), show messages and costs on its display, connect with
+  security profile 3 and renew the certificate of a station.
+- The values `"<certificate-signing-request>"` and `"<signed-certificate>"` in
+  an OCPP 2.0.1 payload (ADR 0029).
+- Keyword `station ... tries to connect to the CSMS with security profile
+  ... and an unknown certificate`, for a certificate that no CA of the CSMS
+  signed (ADR 0028).
 - Stories for OCPP 2.0.1 that control a station (remote start and stop, unlock,
   trigger, availability), maintain it (firmware, logs, certificates, customer
   information), and use the Local Authorization List and reservations.

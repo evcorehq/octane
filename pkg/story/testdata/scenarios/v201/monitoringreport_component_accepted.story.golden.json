@@ -1,0 +1,139 @@
+{
+  "path": "../../scenarios/v201/monitoringreport_component_accepted.story",
+  "meta": {
+    "name": "Monitoring report component accepted",
+    "id": "monitoringreport_component_accepted",
+    "specRef": "OCPP 2.0.1 Part 2 -N02 Get Monitoring report",
+    "tags": [
+      "ocpp2.0.1",
+      "monitoring",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 16,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks for the monitors of one variable",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetMonitoringReport {\"requestId\": 911, \"componentVariable\": [{\"component\": {\"name\": \"ChargingStation\"}, \"variable\": {\"name\": \"Power\"}}]} to station \"CP01\"",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetMonitoringReport {\"requestId\": \"\u003cfirst-report\u003e\", \"componentVariable\": [{\"component\": {\"name\": \"ChargingStation\"}, \"variable\": {\"name\": \"Power\"}}], \"monitoringCriteria\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetMonitoringReport {\"status\": \"EmptyResultSet\"}",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetMonitoringReport {\"requestId\": 912, \"componentVariable\": [{\"component\": {\"name\": \"EVSE\", \"evse\": {\"id\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]} to station \"CP01\"",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetMonitoringReport {\"requestId\": \"\u003csecond-report\u003e\", \"componentVariable\": [{\"component\": {\"name\": \"EVSE\", \"evse\": {\"id\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}], \"monitoringCriteria\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetMonitoringReport {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyMonitoringReport {\"requestId\": \"\u003csecond-report\u003e\", \"seqNo\": 0, \"generatedAt\": \"\u003cnow\u003e\", \"monitor\": [{\"component\": {\"name\": \"EVSE\", \"evse\": {\"id\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}, \"variableMonitoring\": [{\"id\": 71, \"transaction\": false, \"value\": 1, \"type\": \"Delta\", \"severity\": 8}]}]}",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 47,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 50,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}

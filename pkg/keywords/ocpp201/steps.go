@@ -97,7 +97,7 @@ func checkAnswer(ctx context.Context, state api.State, args api.Args, call *pend
 			return err
 		}
 
-		return checkPayload(state, args, known.response, message.Payload())
+		return checkPayload(state, args, call.station, known.response, message.Payload())
 	case ocpp201json.CallError:
 		return fmt.Errorf("%w: %s: %s", errCallError, message.ErrorCode(), message.ErrorDescription())
 	default:
@@ -105,9 +105,9 @@ func checkAnswer(ctx context.Context, state api.State, args api.Args, call *pend
 	}
 }
 
-// checkPayload checks payload, which the CSMS sent, against the message
+// checkPayload checks payload, which the CSMS sent to station, against the message
 // definition and against the payload of the step.
-func checkPayload(state api.State, args api.Args, valid check, payload []byte) error {
+func checkPayload(state api.State, args api.Args, station string, valid check, payload []byte) error {
 	want, err := readPayload(args)
 	if err != nil {
 		return err
@@ -122,7 +122,7 @@ func checkPayload(state api.State, args api.Args, valid check, payload []byte) e
 		return err
 	}
 
-	return match(state, want, got)
+	return match(state, station, want, got)
 }
 
 // csmsAnswersWithError implements:
@@ -239,7 +239,7 @@ func checkCall(state api.State, args api.Args, action string, call ocpp201json.C
 		return err
 	}
 
-	return checkPayload(state, args, known.request, call.Payload())
+	return checkPayload(state, args, args.String("station"), known.request, call.Payload())
 }
 
 // stationAnswers implements:

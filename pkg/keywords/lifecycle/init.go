@@ -19,6 +19,7 @@ func Register() {
 	for _, version := range []api.OCPPVersion{api.OCPP16, api.OCPP201} {
 		registerConnectKeywords(version)
 		registerSecurityKeywords(version)
+		registerRenewalKeywords(version)
 		registerOperatorKeywords(version)
 	}
 }
@@ -89,13 +90,14 @@ func registerSecurityKeywords(version api.OCPPVersion) {
 
 	for pattern, keyword := range map[string]api.Func{
 		"station {station:string} connects to the CSMS with security profile {profile:int}": connectWithProfile(version),
-		patternTryToConnect:                            tryToConnect(version, credentialCurrent),
-		patternTryToConnect + " and no password":       tryToConnect(version, credentialNone),
-		patternTryToConnect + " and a wrong password":  tryToConnect(version, credentialWrong),
-		patternTryToConnect + " and a wrong username":  tryToConnect(version, credentialWrongUser),
-		patternTryToConnect + " and no certificate":    tryToConnect(version, credentialNone),
-		"the CSMS refuses the connection":              csmsRefusesConnection,
-		"the CSMS presents a valid server certificate": csmsPresentsValidCertificate,
+		patternTryToConnect:                                 tryToConnect(version, credentialCurrent),
+		patternTryToConnect + " and no password":            tryToConnect(version, credentialNone),
+		patternTryToConnect + " and a wrong password":       tryToConnect(version, credentialWrong),
+		patternTryToConnect + " and a wrong username":       tryToConnect(version, credentialWrongUser),
+		patternTryToConnect + " and no certificate":         tryToConnect(version, credentialNone),
+		patternTryToConnect + " and an unknown certificate": tryToConnect(version, credentialUnknown),
+		"the CSMS refuses the connection":                   csmsRefusesConnection,
+		"the CSMS presents a valid server certificate":      csmsPresentsValidCertificate,
 		patternSuite:               csmsSupportsCipherSuite(tlsProfile),
 		patternSuite + withProfile: csmsSupportsCipherSuite(namedProfile),
 		patternOld:                 csmsRefusesOldTLS(tlsProfile),

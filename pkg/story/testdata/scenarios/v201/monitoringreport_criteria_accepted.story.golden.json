@@ -1,0 +1,139 @@
+{
+  "path": "../../scenarios/v201/monitoringreport_criteria_accepted.story",
+  "meta": {
+    "name": "Monitoring report criteria accepted",
+    "id": "monitoringreport_criteria_accepted",
+    "specRef": "OCPP 2.0.1 Part 2 -N02 Get Monitoring report",
+    "tags": [
+      "ocpp2.0.1",
+      "monitoring",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 16,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks for the monitors of one kind",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetMonitoringReport {\"requestId\": 911, \"monitoringCriteria\": [\"DeltaMonitoring\"]} to station \"CP01\"",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetMonitoringReport {\"requestId\": \"\u003cfirst-report\u003e\", \"monitoringCriteria\": [\"DeltaMonitoring\"], \"componentVariable\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetMonitoringReport {\"status\": \"EmptyResultSet\"}",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetMonitoringReport {\"requestId\": 912, \"monitoringCriteria\": [\"ThresholdMonitoring\"]} to station \"CP01\"",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetMonitoringReport {\"requestId\": \"\u003csecond-report\u003e\", \"monitoringCriteria\": [\"ThresholdMonitoring\"], \"componentVariable\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetMonitoringReport {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyMonitoringReport {\"requestId\": \"\u003csecond-report\u003e\", \"seqNo\": 0, \"generatedAt\": \"\u003cnow\u003e\", \"monitor\": [{\"component\": {\"name\": \"ChargingStation\"}, \"variable\": {\"name\": \"Power\"}, \"variableMonitoring\": [{\"id\": 71, \"transaction\": false, \"value\": 22000, \"type\": \"UpperThreshold\", \"severity\": 8}]}]}",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 47,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}
