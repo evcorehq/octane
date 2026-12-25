@@ -42,6 +42,9 @@ const (
 	// credentialWrongUser is a user name that is not the station identity,
 	// with the password that the station holds.
 	credentialWrongUser
+	// credentialUnknown is a certificate for the station that no CA of the
+	// CSMS signed.
+	credentialUnknown
 )
 
 var errNoConnectionAttempt = errors.New(
@@ -83,6 +86,7 @@ func connectWithProfile(version api.OCPPVersion) api.Func {
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong username
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate
+//	station {station:string} tries to connect to the CSMS with security profile {profile:int} and an unknown certificate
 //
 // The step does not fail on the answer of the CSMS: it records the outcome
 // for "the CSMS refuses the connection". It closes a connection that the CSMS
@@ -207,6 +211,13 @@ func prove(
 		certificate, err := currentCertificate(state, station)
 		if err != nil {
 			return err
+		}
+
+		if proof == credentialUnknown {
+			certificate, err = unknownCertificate(certificate.Leaf.Subject)
+			if err != nil {
+				return err
+			}
 		}
 
 		sendCertificate(certificate, options.TLSConfig)

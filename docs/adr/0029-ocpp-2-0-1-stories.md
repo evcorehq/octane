@@ -65,6 +65,8 @@ the story expects names only what matters:
 | `"<a\|b>"` | one of the strings (expected payload only) |
 | `"<new-password>"` | the second password of the run (ADR 0027), or in an expected payload the password that the CSMS sent |
 | `"<certificate>"` | the test root certificate that OCTANE holds, in PEM form |
+| `"<certificate-signing-request>"` | a Certificate Signing Request for a new key pair of the station, in PEM form (ADR 0028, section 4; payload of the station only) |
+| `"<signed-certificate>"` | the certificate for the last Certificate Signing Request, checked as in ADR 0028, section 4 (expected payload only) |
 | `"<name>"` | a value that the story keeps under this name |
 
 A kept value starts where the story names it first. In a payload that the
@@ -100,6 +102,9 @@ hexadecimal (ADR 0027). In OCPP 2.0.1 it is a text of 16 to 64 characters
 The value `"<new-password>"` puts another password in a SetVariablesRequest.
 The step `station "CP01" stores the new password` makes the station connect
 with it. No log and no error shows it.
+
+In the same way, the step `station "CP01" switches to the signed certificate`
+makes the station connect with the certificate that the CSMS sent.
 
 ## Consequences
 
