@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-25
+- **Amended:** 2026-12-25 — by ADR 0028: security profile 3
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** IV (Determinism) — kept; X
   (Security) — kept; XI (Conformance Is Verified On the Wire) — kept;

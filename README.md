@@ -168,7 +168,9 @@ Useful `run` flags:
 | `--control-endpoint` | Base URL of the control adapter for operator steps (ADR 0021). Token in `OCTANE_CONTROL_TOKEN`. |
 | `--csms-basic-auth-endpoint` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
-| `--csms-ca-file` | PEM file with the CAs that stations trust for security profile 2. Default: the CAs of the system. |
+| `--csms-ca-file` | PEM file with the CAs that stations trust for security profiles 2 and 3. Default: the CAs of the system. |
+| `--csms-client-certificate-endpoint` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
+| `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
 | `--max-parallel` | Maximum concurrently executing stories. |
 | `--shard N/M` | Run one shard of the selected story set in CI. |
 | `--ocpp-version` | Restrict execution to a declared OCPP version, such as `1.6`. |
@@ -238,7 +240,7 @@ The checked-in `scenarios/v16` suite exercises these OCPP 1.6 flows:
 | Diagnostics and triggers | `diagnostics_upload_accepted`, `diagnostics_upload_failed`, `trigger_message_accepted`, `trigger_message_rejected` |
 | Local list | `locallist_version_empty`, `locallist_version_notsupported`, `locallist_full_accepted`, `locallist_full_failed`, `locallist_full_notsupported`, `locallist_differential_accepted` |
 | Smart charging | `chargingprofile_txdefault_accepted`, `chargingprofile_tx_accepted`, `chargingprofile_clear_accepted`, `chargingprofile_composite_accepted`, `transaction_remotestart_chargingprofile_accepted` |
-| Security | `station_basicauth_accepted`, `station_tls_accepted`, `station_password_update_accepted`, `station_securityprofile_upgrade_accepted`, `certificate_install_manufacturer_accepted`, `certificate_install_centralsystem_accepted`, `certificate_install_rejected`, `certificate_delete_accepted`, `log_security_upload_accepted`, `firmware_signed_update_accepted`, `firmware_signed_update_signature_invalid` |
+| Security | `station_basicauth_accepted`, `station_tls_accepted`, `station_clientcertificate_accepted`, `station_password_update_accepted`, `station_securityprofile_upgrade_accepted`, `certificate_install_manufacturer_accepted`, `certificate_install_centralsystem_accepted`, `certificate_install_rejected`, `certificate_delete_accepted`, `log_security_upload_accepted`, `firmware_signed_update_accepted`, `firmware_signed_update_signature_invalid` |
 | Reservations | `connector_reservation_faulted`, `connector_reservation_rejected`, `connector_reservation_occupied`, `connector_reservation_unavailable`, `connector_reservation_expired`, `connector_cancelreservation_accepted`, `connector_cancelreservation_rejected`, `station_reservation_accepted`, `transaction_reservation_accepted`, `transaction_reservation_parentidtag_accepted` |
 
 Use `./bin/octane keywords list` to see the current registered keyword catalog.

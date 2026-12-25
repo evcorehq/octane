@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"strings"
 
@@ -30,13 +31,15 @@ type connectionAttempt struct {
 	err error
 }
 
-// credential says which password a station sends.
+// credential says which password or certificate a station sends.
 type credential int
 
 const (
-	// credentialCurrent is the password that the station holds.
+	// credentialCurrent is the password or the certificate that the station
+	// holds.
 	credentialCurrent credential = iota
-	// credentialNone leaves the Authorization header out.
+	// credentialNone leaves the Authorization header or the client
+	// certificate out.
 	credentialNone
 	// credentialWrong is a password that the station does not have.
 	credentialWrong
@@ -51,10 +54,11 @@ var errNoConnectionAttempt = errors.New(
 //	station {station:string} connects to the CSMS with security profile {profile:int}
 //
 // It connects with a security profile of the OCPP 1.6 Security Whitepaper,
-// section 2: 0 (no security), 1 (HTTP Basic authentication) or 2 (TLS with
-// HTTP Basic authentication). The user name is the station identity
-// (A00.FR.204). The step ends the story as skipped when the run has no
-// password or no endpoint for the profile (ADR 0027).
+// section 2: 0 (no security), 1 (HTTP Basic authentication), 2 (TLS with
+// HTTP Basic authentication) or 3 (TLS with a client certificate). The user
+// name is the station identity (A00.FR.204). The step ends the story as skipped
+// when the run has no password, no certificate or no endpoint for the profile
+// (ADR 0027, ADR 0028).
 func connectWithProfile(ctx context.Context, state api.State, args api.Args) error {
 	station := args.String("station")
 	profile := args.Int("profile")
@@ -76,6 +80,7 @@ func connectWithProfile(ctx context.Context, state api.State, args api.Args) err
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int}
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password
+//	station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate
 //
 // The step does not fail on the answer of the CSMS: it records the outcome
 // for "the CSMS refuses the connection". It closes a connection that the CSMS
@@ -111,8 +116,10 @@ func tryToConnect(password credential) api.Func {
 // It passes when the CSMS answered the last "tries to connect" step with an
 // HTTP status from 400 to 499 in place of the upgrade: the CSMS validates the
 // identity and the password of each connection request (OCPP 1.6 Security
-// Whitepaper, A00.FR.207 and A00.FR.324). A network error or a 5xx answer
-// fails the step, because the CSMS decided nothing.
+// Whitepaper, A00.FR.207 and A00.FR.324). It also passes when the CSMS ended
+// the TLS handshake with an alert: a CSMS may refuse a certificate there
+// (A00.FR.407). Another network error or a 5xx answer fails the step, because
+// the CSMS decided nothing.
 func csmsRefusesConnection(_ context.Context, state api.State, _ api.Args) error {
 	value, _ := state.Pop(connectionAttemptKey)
 
@@ -123,6 +130,10 @@ func csmsRefusesConnection(_ context.Context, state api.State, _ api.Args) error
 
 	if attempt.err == nil {
 		return fmt.Errorf("lifecycle: station %q: the CSMS accepted the connection, want it refused", attempt.station)
+	}
+
+	if isTLSAlert(attempt.err) {
+		return nil
 	}
 
 	refused, ok := errors.AsType[*transport.UpgradeRefusedError](attempt.err)
@@ -136,13 +147,22 @@ func csmsRefusesConnection(_ context.Context, state api.State, _ api.Args) error
 	return nil
 }
 
+// isTLSAlert reports whether the CSMS ended the TLS handshake with an alert.
+// crypto/tls returns an alert of the other side as a [net.OpError] with this
+// Op.
+func isTLSAlert(err error) bool {
+	failed, ok := errors.AsType[*net.OpError](err)
+
+	return ok && failed.Op == "remote error"
+}
+
 // dialProfile connects the station with the security profile.
 func dialProfile(
 	ctx context.Context,
 	state api.State,
 	station string,
 	profile int,
-	password credential,
+	proof credential,
 ) (*transport.Handle, error) {
 	security := state.Security()
 
@@ -156,18 +176,57 @@ func dialProfile(
 	}
 
 	options := transport.DialOptions{Subprotocols: []string{ocpp16Subprotocol}}
-	if profile == api.SecurityProfileTLS {
+	if profile >= api.SecurityProfileTLS {
 		options.TLSConfig = &tls.Config{RootCAs: security.RootCAs, MinVersion: tls.VersionTLS12}
 	}
 
-	if profile != api.SecurityProfileNone && password != credentialNone {
-		options.BasicAuth, err = basicAuth(state, station, password)
-		if err != nil {
-			return nil, err
-		}
+	if err := prove(state, station, profile, proof, &options); err != nil {
+		return nil, err
 	}
 
 	return transport.Dial(ctx, strings.TrimRight(base, "/")+"/"+station, options) //nolint:wrapcheck // as above
+}
+
+// prove adds the password or the certificate of the station to options.
+func prove(
+	state api.State,
+	station string,
+	profile int,
+	proof credential,
+	options *transport.DialOptions,
+) error {
+	if profile == api.SecurityProfileNone || proof == credentialNone {
+		return nil
+	}
+
+	if profile == api.SecurityProfileClientCertificate {
+		return useCertificate(state.Security(), options.TLSConfig)
+	}
+
+	credentials, err := basicAuth(state, station, proof)
+	if err != nil {
+		return err
+	}
+
+	options.BasicAuth = credentials
+
+	return nil
+}
+
+// useCertificate makes config send the certificate of the station. The
+// station sends it also when the CSMS does not name its CA, so the CSMS
+// decides on it.
+func useCertificate(security api.Security, config *tls.Config) error {
+	certificate, err := security.Certificate()
+	if err != nil {
+		return err //nolint:wrapcheck // the callers add the station and the profile
+	}
+
+	config.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+		return certificate, nil
+	}
+
+	return nil
 }
 
 // basicAuth returns the credentials of the station.

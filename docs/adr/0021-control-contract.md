@@ -118,6 +118,9 @@ Rules for every operation:
 - `basicAuthPassword` is optional. When present, the adapter sets the
   station's password for HTTP Basic authentication (OCPP 1.6 Security
   Whitepaper, `AuthorizationKey`).
+- `serialNumber` and `organizationName` are optional. They come with
+  `securityProfile` 3: what the client certificate of the station names
+  (ADR 0028).
 - The token status is a stored state of the token. `ConcurrentTx`
   (OCPP 1.6 section 7.2) is left out: it comes from a running
   transaction, not from token data.

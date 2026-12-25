@@ -52,6 +52,11 @@ type runFlagsT struct {
 	csmsTLSEndpoint       string
 	csmsCAFile            string
 
+	// Settings for security profile 3 (ADR 0028).
+	csmsClientCertificateEndpoint string
+	stationCertFile               string
+	stationKeyFile                string
+
 	params []string
 }
 
@@ -118,6 +123,7 @@ Sharding splits the story set across CI workers:
 func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerRunExecutionFlags(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
+	registerRunCertificateFlags(cmd, flags)
 	registerRunOutputFlags(cmd, flags)
 }
 

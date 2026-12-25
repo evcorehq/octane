@@ -3,6 +3,7 @@
 package main
 
 import (
+	"crypto/tls"
 	"crypto/x509"
 	"errors"
 	"fmt"
@@ -21,11 +22,15 @@ import (
 // AuthorizationKey (ADR 0027).
 const stationPasswordEnv = "OCTANE_STATION_PASSWORD"
 
-// Names of the flags for security profiles (ADR 0027).
+// Names of the flags for security profiles (ADR 0027, ADR 0028).
 const (
 	flagBasicAuthEndpoint = "csms-basic-auth-endpoint"
 	flagTLSEndpoint       = "csms-tls-endpoint"
 	flagCAFile            = "csms-ca-file"
+
+	flagClientCertificateEndpoint = "csms-client-certificate-endpoint"
+	flagStationCertFile           = "station-cert-file"
+	flagStationKeyFile            = "station-key-file"
 )
 
 var (
@@ -57,7 +62,35 @@ func registerRunSecurityFlags(cmd *cobra.Command, flags *runFlagsT) {
 		&flags.csmsCAFile,
 		flagCAFile,
 		emptyFlagValue,
-		"PEM file with the CAs that stations trust for security profile 2 (default: the CAs of the system)",
+		"PEM file with the CAs that stations trust for security profiles 2 and 3 (default: the CAs of the system)",
+	)
+}
+
+// registerRunCertificateFlags registers the flags of "octane run" for
+// security profile 3.
+func registerRunCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
+	cmdFlags := cmd.Flags()
+
+	cmdFlags.StringVar(
+		&flags.csmsClientCertificateEndpoint,
+		flagClientCertificateEndpoint,
+		emptyFlagValue,
+		"base WebSocket URL for security profile 3 (default: --csms-tls-endpoint)",
+	)
+
+	cmdFlags.StringVar(
+		&flags.stationCertFile,
+		flagStationCertFile,
+		emptyFlagValue,
+		"PEM file with the client certificate of the station for security profile 3; "+
+			"its commonName is the serial number of the station",
+	)
+
+	cmdFlags.StringVar(
+		&flags.stationKeyFile,
+		flagStationKeyFile,
+		emptyFlagValue,
+		"PEM file with the private key of --station-cert-file",
 	)
 }
 
@@ -69,6 +102,9 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		TLSURL:          flags.csmsTLSEndpoint,
 		RootCAs:         nil,
 		StationPassword: os.Getenv(stationPasswordEnv),
+
+		ClientCertificateURL: flags.csmsClientCertificateEndpoint,
+		StationCertificate:   nil,
 	}
 
 	if err := security.Validate(); err != nil {
@@ -83,12 +119,21 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		return api.Security{}, fmt.Errorf("--%s: %w", flagTLSEndpoint, err)
 	}
 
+	if err := checkEndpoint(security.ClientCertificateURL, "wss"); err != nil {
+		return api.Security{}, fmt.Errorf("--%s: %w", flagClientCertificateEndpoint, err)
+	}
+
 	roots, err := loadRoots(flags.csmsCAFile)
 	if err != nil {
 		return api.Security{}, fmt.Errorf("--%s: %w", flagCAFile, err)
 	}
 
 	security.RootCAs = roots
+
+	security.StationCertificate, err = loadStationCertificate(flags)
+	if err != nil {
+		return api.Security{}, fmt.Errorf("--%s and --%s: %w", flagStationCertFile, flagStationKeyFile, err)
+	}
 
 	return security, nil
 }
@@ -101,6 +146,27 @@ func mustSecurity(flags *runFlagsT) api.Security {
 	}
 
 	return security
+}
+
+// loadStationCertificate reads the client certificate of the station. It
+// returns nil when the flags name no file.
+func loadStationCertificate(flags *runFlagsT) (*tls.Certificate, error) {
+	if flags.stationCertFile == emptyFlagValue && flags.stationKeyFile == emptyFlagValue {
+		return nil, nil //nolint:nilnil // nil means no certificate, as in api.Security
+	}
+
+	certificate, err := tls.LoadX509KeyPair(flags.stationCertFile, flags.stationKeyFile)
+	if err != nil {
+		return nil, fmt.Errorf("read: %w", err)
+	}
+
+	security := api.Security{StationCertificate: &certificate}
+
+	if err := security.Validate(); err != nil {
+		return nil, err //nolint:wrapcheck // the caller names the flags
+	}
+
+	return &certificate, nil
 }
 
 // checkEndpoint checks that endpoint is empty or a URL with one of schemes

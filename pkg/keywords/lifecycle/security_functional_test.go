@@ -36,10 +36,12 @@ const (
 	patternTry            = "station {station:string} tries to connect to the CSMS with security profile {profile:int}"
 	patternTryNone        = patternTry + " and no password"
 	patternTryWrong       = patternTry + " and a wrong password"
+	patternNoCertificate  = patternTry + " and no certificate"
 	patternRefused        = "the CSMS refuses the connection"
 	patternCertificate    = "the CSMS presents a valid server certificate"
 	patternCipherSuite    = "the CSMS supports cipher suite {suite:string}"
 	patternOldTLS         = "the CSMS refuses TLS versions older than 1.2"
+	patternWithProfile    = " with security profile {profile:int}"
 
 	stationPassword = "00112233445566778899aabbccddeeff"
 	serverHost      = "localhost"
@@ -227,6 +229,13 @@ func newCertificate(t *testing.T, subject pkix.Name, key crypto.Signer) (tls.Cer
 func tlsState(t *testing.T, subject pkix.Name, config *tls.Config) *mock.State {
 	t.Helper()
 
+	return tlsServerState(t, subject, config, requirePassword(t, stationPassword, http.StatusUnauthorized))
+}
+
+// tlsServerState is tlsState for a CSMS that answers with handler.
+func tlsServerState(t *testing.T, subject pkix.Name, config *tls.Config, handler http.Handler) *mock.State {
+	t.Helper()
+
 	rsaKey, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
 		t.Fatal(err)
@@ -246,7 +255,7 @@ func tlsState(t *testing.T, subject pkix.Name, config *tls.Config) *mock.State {
 	roots.AddCert(rsaLeaf)
 	roots.AddCert(ecdsaLeaf)
 
-	server := httptest.NewUnstartedServer(requirePassword(t, stationPassword, http.StatusUnauthorized))
+	server := httptest.NewUnstartedServer(handler)
 	server.TLS = config
 	server.StartTLS()
 	t.Cleanup(server.Close)
@@ -308,6 +317,89 @@ func Test_lifecycle_security_tls(t *testing.T) {
 
 	if err := run(t, state, patternCipherSuite, map[string]any{"suite": "TLS_NO_SUCH_SUITE"}); err == nil {
 		t.Error("an unknown cipher suite: no error")
+	}
+}
+
+// certificateState returns a state whose CSMS serves profile 3: it asks for
+// a client certificate as auth says, and answers 401 without one.
+func certificateState(t *testing.T, auth tls.ClientAuthType) *mock.State {
+	t.Helper()
+
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	certificate, leaf := newCertificate(t, pkix.Name{CommonName: "SN-0001", Organization: []string{"EVCore"}}, key)
+
+	authorities := x509.NewCertPool()
+	authorities.AddCert(leaf)
+
+	state := tlsServerState(t, validSubject(), &tls.Config{
+		MinVersion: tls.VersionTLS12, CipherSuites: requiredSuites(), ClientAuth: auth, ClientCAs: authorities,
+	}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if len(r.TLS.PeerCertificates) == 0 {
+			w.WriteHeader(http.StatusUnauthorized)
+
+			return
+		}
+
+		_, _ = websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{subprotocolOCPP16}})
+	}))
+
+	security := state.Security()
+	security.StationCertificate = &certificate
+	state.SetSecurity(security)
+
+	return state
+}
+
+// Security profile 3. A CSMS may refuse a station without a certificate in
+// the TLS handshake or with an HTTP status.
+func Test_lifecycle_security_clientCertificate(t *testing.T) {
+	t.Parallel()
+
+	for name, auth := range map[string]tls.ClientAuthType{
+		"handshake": tls.RequireAndVerifyClientCert,
+		"status":    tls.VerifyClientCertIfGiven,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			state := certificateState(t, auth)
+
+			for _, step := range []struct {
+				pattern string
+				args    map[string]any
+			}{
+				{patternOldTLS + patternWithProfile, profileArgs(3)},
+				{
+					patternCipherSuite + patternWithProfile,
+					map[string]any{"profile": 3, "suite": "TLS_RSA_WITH_AES_128_GCM_SHA256"},
+				},
+				{patternNoCertificate, profileArgs(3)},
+				{patternRefused, nil},
+				{patternConnectProfile, profileArgs(3)},
+			} {
+				if err := run(t, state, step.pattern, step.args); err != nil {
+					t.Errorf("%s: %v", step.pattern, err)
+				}
+			}
+		})
+	}
+}
+
+// Without a station certificate the steps for profile 3 cannot run.
+func Test_lifecycle_security_noClientCertificate(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+	state.SetSecurity(api.Security{TLSURL: "wss://127.0.0.1:1"})
+
+	for _, pattern := range []string{patternConnectProfile, patternOldTLS + patternWithProfile} {
+		if err := run(t, state, pattern, profileArgs(3)); !errors.Is(err, api.ErrNotSupported) {
+			t.Errorf("%s: error %v, want ErrNotSupported", pattern, err)
+		}
 	}
 }
 

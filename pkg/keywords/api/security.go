@@ -3,7 +3,9 @@
 package api
 
 import (
+	"cmp"
 	"crypto/sha256"
+	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
 	"errors"
@@ -19,7 +21,6 @@ const (
 	// SecurityProfileTLS is TLS with HTTP Basic authentication.
 	SecurityProfileTLS = 2
 	// SecurityProfileClientCertificate is TLS with a client certificate.
-	// OCTANE cannot connect with it yet (ADR 0027).
 	SecurityProfileClientCertificate = 3
 )
 
@@ -43,9 +44,11 @@ func (missingError) Is(target error) bool { return target == ErrNotSupported }
 
 // The settings that a security step can miss.
 const (
-	errNoTLSEndpoint        = missingError("no endpoint for security profile 2; run with --csms-tls-endpoint")
-	errNoClientCertificates = missingError("OCTANE cannot connect with security profile 3 yet")
-	errNoStationPassword    = missingError("no station password; set OCTANE_STATION_PASSWORD")
+	errNoTLSEndpoint        = missingError("no TLS endpoint; run with --csms-tls-endpoint")
+	errNoStationCertificate = missingError(
+		"no station certificate; run with --station-cert-file and --station-key-file",
+	)
+	errNoStationPassword = missingError("no station password; set OCTANE_STATION_PASSWORD")
 )
 
 var (
@@ -55,10 +58,18 @@ var (
 	// ErrInvalidPassword means a station password is not the hexadecimal
 	// form of 16 to 20 bytes. The error never holds the password.
 	ErrInvalidPassword = errors.New("the station password must be 16 to 20 bytes in hexadecimal form")
+
+	// ErrInvalidStationCertificate means the subject of a station
+	// certificate has no commonName or no organizationName, so the CSMS
+	// cannot check whose certificate it is (OCPP 1.6 Security Whitepaper,
+	// A00.FR.404 and A00.FR.405).
+	ErrInvalidStationCertificate = errors.New(
+		"the subject of the station certificate must have a commonName and an organizationName",
+	)
 )
 
 // Security holds what a station needs to connect with a security profile
-// of the OCPP 1.6 Security Whitepaper (ADR 0027). The zero value connects
+// of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028). The zero value connects
 // without security only.
 type Security struct {
 	// BasicAuthURL is the base WebSocket URL for profile 1. Empty means
@@ -69,7 +80,11 @@ type Security struct {
 	// no such endpoint, and steps that need it end the story as skipped.
 	TLSURL string
 
-	// RootCAs are the CAs that the station trusts for profile 2. Nil
+	// ClientCertificateURL is the base wss URL for profile 3. Empty means
+	// TLSURL.
+	ClientCertificateURL string
+
+	// RootCAs are the CAs that the station trusts for profiles 2 and 3. Nil
 	// means the CAs of the system.
 	RootCAs *x509.CertPool
 
@@ -78,11 +93,22 @@ type Security struct {
 	// hexadecimal form. Empty means no password, and steps that need one
 	// end the story as skipped.
 	StationPassword string
+
+	// StationCertificate is the client certificate of the station for
+	// profile 3, with its private key and its Leaf. The commonName of its
+	// subject is the serial number of the station. Nil means no
+	// certificate, and steps that need one end the story as skipped.
+	StationCertificate *tls.Certificate
 }
 
 // Validate returns [ErrInvalidPassword] when a password is set and does not
-// have the form of an AuthorizationKey.
+// have the form of an AuthorizationKey, and [ErrInvalidStationCertificate]
+// when a certificate is set and does not name its station.
 func (s Security) Validate() error {
+	if s.StationCertificate != nil && !namesStation(s.StationCertificate.Leaf) {
+		return ErrInvalidStationCertificate
+	}
+
 	if s.StationPassword == "" {
 		return nil
 	}
@@ -93,6 +119,13 @@ func (s Security) Validate() error {
 	}
 
 	return nil
+}
+
+// namesStation reports whether the subject of certificate has the serial
+// number of the station and the name of its owner.
+func namesStation(certificate *x509.Certificate) bool {
+	return certificate != nil && certificate.Subject.CommonName != "" &&
+		len(certificate.Subject.Organization) > 0 && certificate.Subject.Organization[0] != ""
 }
 
 // Endpoint returns the base WebSocket URL for the security profile. plain is
@@ -109,16 +142,30 @@ func (s Security) Endpoint(profile int, plain string) (string, error) {
 
 		return s.BasicAuthURL, nil
 	case SecurityProfileTLS:
-		if s.TLSURL == "" {
-			return "", errNoTLSEndpoint
-		}
-
-		return s.TLSURL, nil
+		return tlsEndpoint(s.TLSURL)
 	case SecurityProfileClientCertificate:
-		return "", errNoClientCertificates
+		return tlsEndpoint(cmp.Or(s.ClientCertificateURL, s.TLSURL))
 	default:
 		return "", fmt.Errorf("%w: got %d", ErrInvalidSecurityProfile, profile)
 	}
+}
+
+func tlsEndpoint(url string) (string, error) {
+	if url == "" {
+		return "", errNoTLSEndpoint
+	}
+
+	return url, nil
+}
+
+// Certificate returns StationCertificate. When it is nil, the error wraps
+// [ErrNotSupported], so the story ends as skipped.
+func (s Security) Certificate() (*tls.Certificate, error) {
+	if s.StationCertificate == nil {
+		return nil, errNoStationCertificate
+	}
+
+	return s.StationCertificate, nil
 }
 
 // Password returns StationPassword. When it is empty, the error wraps
@@ -158,4 +205,12 @@ type StationRegistration struct {
 	// hexadecimal form of the configuration key AuthorizationKey. Empty
 	// means no password.
 	BasicAuthPassword string
+
+	// SerialNumber is the serial number of the station for profile 3: the
+	// commonName of its certificate.
+	SerialNumber string
+
+	// OrganizationName is the owner of the station for profile 3: the
+	// organizationName of its certificate.
+	OrganizationName string
 }

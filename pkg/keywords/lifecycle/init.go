@@ -65,18 +65,27 @@ func registerSubprotocolKeywords() {
 }
 
 func registerSecurityKeywords() {
+	const (
+		patternSuite = "the CSMS supports cipher suite {suite:string}"
+		patternOld   = "the CSMS refuses TLS versions older than 1.2"
+		withProfile  = " with security profile {profile:int}"
+	)
+
 	const patternTryToConnect = "station {station:string} tries to connect to the CSMS" +
 		" with security profile {profile:int}"
 
 	for pattern, keyword := range map[string]api.Func{
 		"station {station:string} connects to the CSMS with security profile {profile:int}": connectWithProfile,
-		patternTryToConnect:                             tryToConnect(credentialCurrent),
-		patternTryToConnect + " and no password":        tryToConnect(credentialNone),
-		patternTryToConnect + " and a wrong password":   tryToConnect(credentialWrong),
-		"the CSMS refuses the connection":               csmsRefusesConnection,
-		"the CSMS presents a valid server certificate":  csmsPresentsValidCertificate,
-		"the CSMS supports cipher suite {suite:string}": csmsSupportsCipherSuite,
-		"the CSMS refuses TLS versions older than 1.2":  csmsRefusesOldTLS,
+		patternTryToConnect:                            tryToConnect(credentialCurrent),
+		patternTryToConnect + " and no password":       tryToConnect(credentialNone),
+		patternTryToConnect + " and a wrong password":  tryToConnect(credentialWrong),
+		patternTryToConnect + " and no certificate":    tryToConnect(credentialNone),
+		"the CSMS refuses the connection":              csmsRefusesConnection,
+		"the CSMS presents a valid server certificate": csmsPresentsValidCertificate,
+		patternSuite:               csmsSupportsCipherSuite(tlsProfile),
+		patternSuite + withProfile: csmsSupportsCipherSuite(namedProfile),
+		patternOld:                 csmsRefusesOldTLS(tlsProfile),
+		patternOld + withProfile:   csmsRefusesOldTLS(namedProfile),
 	} {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,

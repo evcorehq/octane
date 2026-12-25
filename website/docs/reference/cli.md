@@ -50,7 +50,10 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--control-endpoint` | string | `` | Base URL of the control adapter for operator steps (ADR 0021), e.g. `http://localhost:9300`. The bearer token comes from `OCTANE_CONTROL_TOKEN`. Empty: operator steps are logged for a person. |
 | `--csms-basic-auth-endpoint` | string | `` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | string | `` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
-| `--csms-ca-file` | string | `` | PEM file with the CAs that stations trust for security profile 2. Default: the CAs of the system. |
+| `--csms-ca-file` | string | `` | PEM file with the CAs that stations trust for security profiles 2 and 3. Default: the CAs of the system. |
+| `--csms-client-certificate-endpoint` | string | `` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
+| `--station-cert-file` | string | `` | PEM file with the client certificate of the station for security profile 3. Its commonName is the serial number of the station. Without it, stories that need it are skipped. |
+| `--station-key-file` | string | `` | PEM file with the private key of `--station-cert-file`. |
 | `--max-parallel` | int | `1` | Maximum stories to run concurrently. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`); selects a subset by `sha256(test_id) % M`. |
 | `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (e.g. `1.6`). |
