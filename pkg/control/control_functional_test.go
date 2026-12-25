@@ -145,9 +145,11 @@ func TestClientOperations(t *testing.T) {
 			wantBody: `{"status":"Pending","interval":60}`,
 		},
 		{
-			name:     "provision id token with reserved characters",
-			status:   http.StatusNoContent,
-			call:     func(c *control.Client) error { return c.ProvisionIDToken(context.Background(), "a/b?c%d", "Blocked") },
+			name:   "provision id token with reserved characters",
+			status: http.StatusNoContent,
+			call: func(c *control.Client) error {
+				return c.ProvisionIDToken(context.Background(), "a/b?c%d", api.IDToken{Status: "Blocked"})
+			},
 			method:   http.MethodPut,
 			rawPath:  "/base/v1/id-tokens/a%2Fb%3Fc%25d",
 			wantBody: `{"status":"Blocked"}`,
@@ -298,7 +300,7 @@ func TestClientUnreachable(t *testing.T) {
 		t.Fatalf("New: %v", err)
 	}
 
-	err = client.ProvisionIDToken(context.Background(), "ABC", "Accepted")
+	err = client.ProvisionIDToken(context.Background(), "ABC", api.IDToken{Status: "Accepted"})
 	if err == nil {
 		t.Fatal("ProvisionIDToken: want error for a closed endpoint")
 	}
@@ -336,7 +338,7 @@ func TestClientInvalidArguments(t *testing.T) {
 		"station without version":    func() error { return client.RegisterStation(ctx, "CP01", api.StationRegistration{}) },
 		"boot answer without status": func() error { return client.SetBootNotificationResponse(ctx, "CP01", "", 1) },
 		"boot answer negative":       func() error { return client.SetBootNotificationResponse(ctx, "CP01", "Accepted", -1) },
-		"token without status":       func() error { return client.ProvisionIDToken(ctx, "ABC", "") },
+		"token without status":       func() error { return client.ProvisionIDToken(ctx, "ABC", api.IDToken{}) },
 		"command without action":     func() error { return client.SendCommand(ctx, "CP01", "", json.RawMessage(`{}`)) },
 		"command with array payload": func() error {
 			return client.SendCommand(ctx, "CP01", "Reset", json.RawMessage(`[1]`))

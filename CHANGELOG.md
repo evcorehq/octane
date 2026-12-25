@@ -11,6 +11,14 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Stories for OCPP 2.0.1 that configure a station (variables, reports, reset,
+  network profile, password and security profile upgrade), authorize a driver
+  and charge (transactions, transaction status, meter values).
+- Steps that provision an OCPP 2.0.1 id token with its type and its group. The
+  control contract has the optional fields `type` and `groupId` (ADR 0021,
+  ADR 0029).
+- The value `"<new-password>"` in an OCPP 2.0.1 payload, and the step
+  `station ... stores the new password` (ADR 0029).
 - Stories for OCPP 2.0.1 (ADR 0029): the package `pkg/keywords/ocpp201` with
   steps that write the payload of any OCPP 2.0.1 message in JSON, and eight
   stories in `scenarios/v201` for the connection, the boot sequence and the
@@ -196,6 +204,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `api.Controller.ProvisionIDToken` takes an `api.IDToken` with the status, the
+  type and the group instead of the status alone.
 - `--ocpp-version` keeps the stories of that version and those that declare
   none. A version that OCTANE does not have ends the run with an error.
   Before, a run with no story of the version ran all of them.

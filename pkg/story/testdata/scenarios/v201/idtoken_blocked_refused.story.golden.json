@@ -1,0 +1,98 @@
+{
+  "path": "../../scenarios/v201/idtoken_blocked_refused.story",
+  "meta": {
+    "name": "Id token blocked refused",
+    "id": "idtoken_blocked_refused",
+    "specRef": "OCPP 2.0.1 Part 2 -C01 EV Driver Authorization using RFID",
+    "tags": [
+      "ocpp2.0.1",
+      "authorization",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"04B10CED\" of type \"ISO14443\" with status \"Blocked\"",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS does not accept an id token with the status Blocked",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Authorize {\"idToken\": {\"idToken\": \"04B10CED\", \"type\": \"ISO14443\"}}",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"\u003cBlocked|Invalid\u003e\"}} within 10 seconds",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 27,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

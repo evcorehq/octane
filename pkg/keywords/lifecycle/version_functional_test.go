@@ -63,6 +63,35 @@ func csms201(t *testing.T, password string) *mock.State {
 	return state
 }
 
+// An id token of OCPP 2.0.1 has a type, and can have a group.
+func Test_lifecycle_version_provisionsTypedToken(t *testing.T) {
+	t.Parallel()
+
+	control := &mock.Controller{}
+	state := mock.NewMockState()
+	state.SetControl(control)
+
+	for _, step := range []string{
+		`the operator has provisioned id token "G" of type "Central" with status "Accepted"`,
+		`the operator has provisioned id token "TAG" of type "ISO14443" in group "G" with status "Blocked"`,
+	} {
+		if err := run201(t, state, step); err != nil {
+			t.Fatalf("%s: %v", step, err)
+		}
+	}
+
+	want := [][]string{{"G", "Accepted", "Central", ""}, {"TAG", "Blocked", "ISO14443", "G"}}
+	for i, call := range control.Calls() {
+		if !slices.Equal(call.Args, want[i]) {
+			t.Errorf("call %d = %q, want %q", i, call.Args, want[i])
+		}
+	}
+
+	if len(control.Calls()) != len(want) {
+		t.Errorf("calls = %d, want %d", len(control.Calls()), len(want))
+	}
+}
+
 // A station of an OCPP 2.0.1 story offers the subprotocol ocpp2.0.1 (OCPP
 // 2.0.1 Part 4, section 3.1.2).
 func Test_lifecycle_version_connects(t *testing.T) {

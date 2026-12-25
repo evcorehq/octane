@@ -14,6 +14,7 @@
 //	the operator asks the CSMS to send Reset {"type": "OnIdle"} to station "CP01"
 //	the CSMS sends Reset {"type": "OnIdle"} to station "CP01" within 30 seconds
 //	station "CP01" answers Reset {"status": "Accepted"}
+//	station "CP01" stores the new password
 //
 // Register them with [Register], once at program startup, next to
 // lifecycle.Register, which has the steps that every OCPP version shares.
@@ -40,6 +41,8 @@
 //	"<any>"         only in an expected Payload: the field is there
 //	"<none>"        only in an expected Payload: the field is not there
 //	"<a|b>"         only in an expected Payload: one of the strings a and b
+//	"<new-password>"  the second password of the run; in an expected Payload
+//	                the password that the CSMS sent
 //	"<other name>"  a value that the story keeps under this name
 //
 // A kept value gets its value where the story names it first. In a Payload
