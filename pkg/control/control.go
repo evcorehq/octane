@@ -29,6 +29,10 @@ const (
 	OpSetBootNotificationResponse = "set BootNotification answer"
 	OpProvisionIDToken            = "provision id token"
 	OpSendCommand                 = "send command"
+	OpLimitTransaction            = "limit transaction"
+	OpProvideChargingProfiles     = "provide charging profiles"
+	OpPay                         = "pay"
+	OpScanQRCode                  = "scan QR code"
 )
 
 var (
@@ -160,11 +164,17 @@ func (c *Client) ProvisionIDToken(ctx context.Context, idTag string, token api.I
 		return fmt.Errorf("%w: %s: id tag and status are required", ErrInvalidArgument, OpProvisionIDToken)
 	}
 
+	if token.Account != nil && !isObject(token.Account) {
+		return fmt.Errorf("%w: %s: the account must be a JSON object", ErrInvalidArgument, OpProvisionIDToken)
+	}
+
 	body := struct {
 		Status  string `json:"status"`
 		Type    string `json:"type,omitempty"`
 		GroupID string `json:"groupId,omitempty"`
-	}{Status: token.Status, Type: token.Type, GroupID: token.GroupID}
+		// Account is a JSON object of OCPP 2.1 (ADR 0031).
+		Account json.RawMessage `json:"account,omitempty"`
+	}{Status: token.Status, Type: token.Type, GroupID: token.GroupID, Account: token.Account}
 
 	return c.do(ctx, OpProvisionIDToken, http.MethodPut, http.StatusNoContent, body, "id-tokens", idTag)
 }
@@ -178,8 +188,7 @@ func (c *Client) SendCommand(ctx context.Context, stationID, action string, payl
 		return fmt.Errorf("%w: %s: station id and action are required", ErrInvalidArgument, OpSendCommand)
 	}
 
-	var object map[string]json.RawMessage
-	if err := json.Unmarshal(payload, &object); err != nil || object == nil {
+	if !isObject(payload) {
 		return fmt.Errorf("%w: %s: payload must be a JSON object", ErrInvalidArgument, OpSendCommand)
 	}
 
@@ -187,6 +196,59 @@ func (c *Client) SendCommand(ctx context.Context, stationID, action string, payl
 		ctx, OpSendCommand, http.MethodPost, http.StatusAccepted, payload,
 		"stations", stationID, "commands", action,
 	)
+}
+
+// LimitTransaction makes the CSMS limit the transaction of the station to
+// limit, a TransactionLimitType (OCPP 2.1 use case E16), a JSON object.
+func (c *Client) LimitTransaction(ctx context.Context, stationID string, limit json.RawMessage) error {
+	return c.stationObject(
+		ctx, OpLimitTransaction, http.MethodPut, http.StatusNoContent, limit, stationID, "transaction-limit",
+	)
+}
+
+// ProvideChargingProfiles sets whether the CSMS gives the station a charging
+// profile for the charging needs of an EV (OCPP 2.1 use case K18).
+func (c *Client) ProvideChargingProfiles(ctx context.Context, stationID string, provide bool) error {
+	body := fmt.Appendf(nil, `{"provide":%t}`, provide)
+
+	return c.stationObject(
+		ctx, OpProvideChargingProfiles, http.MethodPut, http.StatusNoContent, body, stationID, "charging-profiles",
+	)
+}
+
+// Pay makes a driver pay at a payment terminal for the station (OCPP 2.1 use
+// case C24). payment is a JSON object, as ADR 0031 describes it.
+func (c *Client) Pay(ctx context.Context, stationID string, payment json.RawMessage) error {
+	return c.stationObject(ctx, OpPay, http.MethodPost, http.StatusAccepted, payment, stationID, "payments")
+}
+
+// ScanQRCode makes a driver scan the QR code of the station and pay on the web
+// page behind it (OCPP 2.1 use case C25). scan is a JSON object, as ADR 0031
+// describes it. A nil error does not say that the page took the payment.
+func (c *Client) ScanQRCode(ctx context.Context, stationID string, scan json.RawMessage) error {
+	return c.stationObject(ctx, OpScanQRCode, http.MethodPost, http.StatusAccepted, scan, stationID, "qr-code-scans")
+}
+
+// stationObject sends body, a JSON object, to a resource of the station.
+func (c *Client) stationObject(
+	ctx context.Context,
+	operation, method string,
+	want int,
+	body json.RawMessage,
+	stationID, resource string,
+) error {
+	if stationID == "" || !isObject(body) {
+		return fmt.Errorf("%w: %s: a station id and a JSON object are required", ErrInvalidArgument, operation)
+	}
+
+	return c.do(ctx, operation, method, want, body, "stations", stationID, resource)
+}
+
+// isObject reports whether text is one JSON object.
+func isObject(text json.RawMessage) bool {
+	var object map[string]json.RawMessage
+
+	return json.Unmarshal(text, &object) == nil && object != nil
 }
 
 // do sends one request with a JSON body and checks the status.

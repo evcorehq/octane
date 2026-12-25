@@ -1,0 +1,91 @@
+{
+  "path": "../../scenarios/v21/payment_qrcode_expired.story",
+  "meta": {
+    "name": "Payment with a wrong password in the QR code",
+    "id": "payment_qrcode_expired",
+    "specRef": "OCPP 2.1 Part 2 -C25 Ad hoc payment via a QR code",
+    "tags": [
+      "ocpp2.1",
+      "payment",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS refuses the QR code and starts no transaction",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "a driver scans the QR code of station \"CP01\" with {\"evseId\": 1, \"maxEnergy\": 20000, \"fault\": \"wrong-totp\"}",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends nothing to station \"CP01\" for 5 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 29,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

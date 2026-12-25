@@ -41,6 +41,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | `csms-client-certificate-endpoint` | no | `""` | Base `wss` URL for security profile 3 (ADR 0028). Empty means `csms-tls-endpoint`. |
 | `station-cert-file`    | no       | `""`         | PEM file with the client certificate of the station for security profile 3. Empty skips the stories that need it. |
 | `station-key-file`     | no       | `""`         | PEM file with the private key of `station-cert-file`. |
+| `values-file`          | no       | `""`         | JSON file with the values of this run (ADR 0031). Empty skips the stories that need one. |
 | `stories`              | yes      | `scenarios/` | Paths of `.story` files or directories, separated by spaces.   |
 | `fail-on`              | no       | `major`      | Threshold that fails the step: `any` or `major`.               |
 | `config`               | no       | `octane.yml` | Path to the configuration file in the workspace.               |

@@ -1,0 +1,102 @@
+# Charging needs of an EV.
+#
+# An EV says how much energy it needs (use case K15). The CSMS accepts, and
+# sends a charging profile for the transaction (K15.FR.07). The EV chooses a
+# schedule within its limits, and the CSMS accepts it. After that the CSMS
+# sends no other profile without a reason.
+
+Meta
+    Name:        Charging needs of an EV
+    Id:          evneeds_schedule_accepted
+    Spec-Ref:    OCPP 2.1 Part 2 -K15 ISO 15118-2 Charging with load leveling
+    Tags:        ocpp2.1, smartcharging, iso15118, transaction, wire-only
+    Stations:    1
+    Timeout:     120s
+    Depends:
+      - id:    chargingstation_boot_accepted
+        scope: per-station
+
+Background
+    Given the CSMS is reachable
+    And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
+
+Scenario: CSMS sends one profile for the needs of the EV
+    When  station "CP01" sends StatusNotification
+          {"timestamp": "<now>", "connectorStatus": "Occupied", "evseId": 1, "connectorId": 1}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends NotifyEvent
+          {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 1, "timestamp": "<now>", "trigger":
+          "Delta", "actualValue": "Occupied", "eventNotificationType": "HardWiredNotification", "component":
+          {"name": "Connector", "evse": {"id": 1, "connectorId": 1}}, "variable": {"name":
+          "AvailabilityState"}}]}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Started", "timestamp": "<now>", "triggerReason": "CablePluggedIn", "seqNo": 0,
+          "transactionInfo": {"transactionId": "<transaction>", "chargingState": "EVConnected"}, "evse": {"id":
+          1, "connectorId": 1}}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
+          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
+          "ISO14443"}}
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+
+    When  station "CP01" sends NotifyEVChargingNeeds
+          {"evseId": 1, "maxScheduleTuples": 2, "chargingNeeds": {"requestedEnergyTransfer": "AC_three_phase",
+          "acChargingParameters": {"energyAmount": 50000, "evMinCurrent": 0, "evMaxCurrent": 32, "evMaxVoltage":
+          230}}}
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+
+    When  the CSMS sends SetChargingProfile
+          {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
+          "<transaction>", "chargingSchedule": ["<schedule>", "<none>"]}} to station "CP01" within 30 seconds
+    Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
+
+    When  station "CP01" sends NotifyEVChargingSchedule
+          {"timeBase": "<now>", "evseId": 1, "chargingSchedule": "<schedule>"}
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
+          "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}}
+    Then  the CSMS answers within 10 seconds
+
+    Then  the CSMS sends nothing to station "CP01" for 5 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
+          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
+          "ISO14443"}}
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,
+          "transactionInfo": {"transactionId": "<transaction>", "chargingState": "EVConnected"}}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends StatusNotification
+          {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends NotifyEvent
+          {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 2, "timestamp": "<now>", "trigger":
+          "Delta", "actualValue": "Available", "eventNotificationType": "HardWiredNotification", "component":
+          {"name": "Connector", "evse": {"id": 1, "connectorId": 1}}, "variable": {"name":
+          "AvailabilityState"}}]}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "EVCommunicationLost", "seqNo": 5,
+          "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Idle", "stoppedReason":
+          "EVDisconnected"}}
+    Then  the CSMS answers within 10 seconds
+
+Teardown
+    Disconnect station "CP01"

@@ -165,6 +165,58 @@ func TestClientOperations(t *testing.T) {
 			rawPath:  "/base/v1/stations/CP01/commands/RemoteStartTransaction",
 			wantBody: `{"connectorId":1,"idTag":"ABC"}`,
 		},
+		{
+			name:   "provision id token with an account",
+			status: http.StatusNoContent,
+			call: func(c *control.Client) error {
+				return c.ProvisionIDToken(context.Background(), "ABC", api.IDToken{
+					Status: "Accepted", Type: "ISO14443", Account: json.RawMessage(`{"balance":25}`),
+				})
+			},
+			method:   http.MethodPut,
+			rawPath:  "/base/v1/id-tokens/ABC",
+			wantBody: `{"status":"Accepted","type":"ISO14443","account":{"balance":25}}`,
+		},
+		{
+			name:   "limit transaction",
+			status: http.StatusNoContent,
+			call: func(c *control.Client) error {
+				return c.LimitTransaction(context.Background(), "CP01", json.RawMessage(`{"maxCost":5}`))
+			},
+			method:   http.MethodPut,
+			rawPath:  "/base/v1/stations/CP01/transaction-limit",
+			wantBody: `{"maxCost":5}`,
+		},
+		{
+			name:   "provide charging profiles",
+			status: http.StatusNoContent,
+			call: func(c *control.Client) error {
+				return c.ProvideChargingProfiles(context.Background(), "CP01", false)
+			},
+			method:   http.MethodPut,
+			rawPath:  "/base/v1/stations/CP01/charging-profiles",
+			wantBody: `{"provide":false}`,
+		},
+		{
+			name:   "pay",
+			status: http.StatusAccepted,
+			call: func(c *control.Client) error {
+				return c.Pay(context.Background(), "CP01", json.RawMessage(`{"evseId":1}`))
+			},
+			method:   http.MethodPost,
+			rawPath:  "/base/v1/stations/CP01/payments",
+			wantBody: `{"evseId":1}`,
+		},
+		{
+			name:   "scan QR code",
+			status: http.StatusAccepted,
+			call: func(c *control.Client) error {
+				return c.ScanQRCode(context.Background(), "CP01", json.RawMessage(`{"evseId":1}`))
+			},
+			method:   http.MethodPost,
+			rawPath:  "/base/v1/stations/CP01/qr-code-scans",
+			wantBody: `{"evseId":1}`,
+		},
 	}
 
 	for _, tt := range tests {
@@ -339,7 +391,12 @@ func TestClientInvalidArguments(t *testing.T) {
 		"boot answer without status": func() error { return client.SetBootNotificationResponse(ctx, "CP01", "", 1) },
 		"boot answer negative":       func() error { return client.SetBootNotificationResponse(ctx, "CP01", "Accepted", -1) },
 		"token without status":       func() error { return client.ProvisionIDToken(ctx, "ABC", api.IDToken{}) },
-		"command without action":     func() error { return client.SendCommand(ctx, "CP01", "", json.RawMessage(`{}`)) },
+		"token with a list as account": func() error {
+			return client.ProvisionIDToken(ctx, "ABC", api.IDToken{Status: "Accepted", Account: json.RawMessage(`[1]`)})
+		},
+		"limit without a station":   func() error { return client.LimitTransaction(ctx, "", json.RawMessage(`{}`)) },
+		"payment without an object": func() error { return client.Pay(ctx, "CP01", nil) },
+		"command without action":    func() error { return client.SendCommand(ctx, "CP01", "", json.RawMessage(`{}`)) },
 		"command with array payload": func() error {
 			return client.SendCommand(ctx, "CP01", "Reset", json.RawMessage(`[1]`))
 		},

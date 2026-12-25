@@ -1,0 +1,115 @@
+{
+  "path": "../../scenarios/v21/monitoringreport_targetdelta_accepted.story",
+  "meta": {
+    "name": "Monitoring report of delta monitors",
+    "id": "monitoringreport_targetdelta_accepted",
+    "specRef": "OCPP 2.1 Part 2 -N02 Get Monitoring report",
+    "tags": [
+      "ocpp2.1",
+      "monitoring",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station reports its monitors with a target",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetMonitoringReport {\"requestId\": 4101, \"monitoringCriteria\": [\"DeltaMonitoring\"]} to station \"CP01\"",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetMonitoringReport {\"requestId\": \"\u003creport\u003e\", \"monitoringCriteria\": [\"DeltaMonitoring\"]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetMonitoringReport {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyMonitoringReport {\"requestId\": \"\u003creport\u003e\", \"seqNo\": 0, \"tbc\": false, \"generatedAt\": \"\u003cnow\u003e\", \"monitor\": [{\"component\": {\"name\": \"EVSE\", \"evse\": {\"id\": 1}}, \"variable\": {\"name\": \"Power\"}, \"variableMonitoring\": [{\"id\": 81, \"transaction\": false, \"value\": 5, \"type\": \"TargetDeltaRelative\", \"severity\": 8, \"eventNotificationType\": \"CustomMonitor\"}, {\"id\": 82, \"transaction\": false, \"value\": 5, \"type\": \"TargetDelta\", \"severity\": 8, \"eventNotificationType\": \"CustomMonitor\"}]}]}",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 40,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

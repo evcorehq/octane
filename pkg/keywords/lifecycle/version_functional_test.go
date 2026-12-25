@@ -80,7 +80,7 @@ func Test_lifecycle_version_provisionsTypedToken(t *testing.T) {
 		}
 	}
 
-	want := [][]string{{"G", "Accepted", "Central", ""}, {"TAG", "Blocked", "ISO14443", "G"}}
+	want := [][]string{{"G", "Accepted", "Central", "", ""}, {"TAG", "Blocked", "ISO14443", "G", ""}}
 	for i, call := range control.Calls() {
 		if !slices.Equal(call.Args, want[i]) {
 			t.Errorf("call %d = %q, want %q", i, call.Args, want[i])

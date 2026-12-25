@@ -77,6 +77,10 @@ if [[ -n "${INPUT_STATION_KEY_FILE:-}" ]]; then
     RUN_ARGS+=(--station-key-file "${INPUT_STATION_KEY_FILE}")
 fi
 
+if [[ -n "${INPUT_VALUES_FILE:-}" ]]; then
+    RUN_ARGS+=(--values-file "${INPUT_VALUES_FILE}")
+fi
+
 if [[ -n "${INPUT_FAIL_ON:-}" ]]; then
     RUN_ARGS+=(--fail-on "${INPUT_FAIL_ON}")
 fi

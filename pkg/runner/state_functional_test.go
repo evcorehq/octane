@@ -37,7 +37,7 @@ func (f *fakeStation) IsOpen() bool { return !f.closed }
 func TestCloseStations_ClosesAndForgetsEveryStation(t *testing.T) {
 	t.Parallel()
 
-	state := newRunnerState(clock.Real(), "ws://localhost:9210", nil, api.Security{})
+	state := newRunnerState(clock.Real(), "ws://localhost:9210", nil, api.Security{}, nil)
 	first := &fakeStation{closed: false}
 	second := &fakeStation{closed: false}
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Package ocpp2 provides the domain-layer keywords of OCPP 2.0.1 and OCPP 2.1
-// for OCTANE conformance stories (ADR 0029, ADR 0030).
+// for OCTANE conformance stories (ADR 0029, ADR 0030, ADR 0031).
 //
 // The keywords do not name the messages one by one: a story writes the Payload
 // as the specification does, in JSON.
@@ -15,6 +15,21 @@
 //	the CSMS sends Reset {"type": "OnIdle"} to station "CP01" within 30 seconds
 //	station "CP01" answers Reset {"status": "Accepted"}
 //	station "CP01" stores the new password
+//	station "CP01" answers Reset with error "NotSupported"
+//	the CSMS sends nothing to station "CP01" for 5 seconds
+//
+// Some steps are about HTTP, and one gives the story a value of the run:
+//
+//	station "CP01" uploads a file to "<location>" and gets HTTP status "2xx"
+//	a driver of station "CP01" opens "<receipt>" and gets HTTP status "200"
+//	the run has the value "contract-hash-data"
+//
+// Only OCPP 2.1 has these steps, for what happens outside OCPP:
+//
+//	the operator limits the transaction of station "CP01" to {"maxCost": 5}
+//	the operator turns charging profiles off for station "CP01"
+//	a driver pays at the payment terminal for station "CP01" with {"evseId": 1}
+//	a driver scans the QR code of station "CP01" with {"evseId": 1}
 //
 // The packages ocpp201 and ocpp21 register them, each with the [Protocol] of its
 // version. Package lifecycle has the steps that every OCPP version shares.
@@ -32,7 +47,8 @@
 // A Payload that the story expects names only the fields that matter. An
 // object may have more fields than the story names. Each element of a list
 // that the story names must match another element of the list on the wire, in
-// any order.
+// any order. When the last element that the story names is "<none>", the list on
+// the wire has no other elements.
 //
 // # Values
 //

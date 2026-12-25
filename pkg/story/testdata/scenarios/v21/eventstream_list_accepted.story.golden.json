@@ -1,0 +1,100 @@
+{
+  "path": "../../scenarios/v21/eventstream_list_accepted.story",
+  "meta": {
+    "name": "List of the periodic event streams",
+    "id": "eventstream_list_accepted",
+    "specRef": "OCPP 2.1 Part 2 -N12 Get Periodic Event Streams",
+    "tags": [
+      "ocpp2.1",
+      "monitoring",
+      "eventstream",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station lists its open streams",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetPeriodicEventStream to station \"CP01\"",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetPeriodicEventStream to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetPeriodicEventStream {\"constantStreamData\": [{\"id\": 2, \"variableMonitoringId\": 3, \"params\": {\"interval\": 10, \"values\": 30}}, {\"id\": 3, \"variableMonitoringId\": 4, \"params\": {\"interval\": 10, \"values\": 30}}]}",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 21,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 30,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

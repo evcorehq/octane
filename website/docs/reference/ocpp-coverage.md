@@ -75,7 +75,10 @@ the security profiles 1 and 2. A step can name any of the 64 messages of OCPP
 ## OCPP 2.1
 
 Most stories in `scenarios/v201/` declare both versions and run once in each.
-The stories in `scenarios/v21/` are for OCPP 2.1 only. A step can name any of
+The stories in `scenarios/v21/` are for OCPP 2.1 only. They cover tariffs and
+cost, prepaid cards, payment terminals and QR codes, limits of a transaction,
+periodic event streams, battery swap, smart charging, ISO 15118, bidirectional
+power transfer and the control of distributed energy resources. A step can name any of
 the 91 messages of OCPP 2.1.
 
 :::note A growing inventory
