@@ -167,9 +167,10 @@ They live under `pkg/keywords/`:
 - `pkg/keywords/api/`         — public surface (do not modify lightly)
 - `pkg/keywords/registry/`    — self-registration mechanism
 - `pkg/keywords/primitive/`   — transport-level escape hatches
-- `pkg/keywords/lifecycle/`   — OCPP 1.6 connection lifecycle keywords
-  (connect, handshake, connected state)
+- `pkg/keywords/lifecycle/`   — the keywords that every OCPP version has
+  (connect, handshake, connected state, operator steps)
 - `pkg/keywords/ocpp16/`      — OCPP 1.6 domain keywords
+- `pkg/keywords/ocpp201/`     — OCPP 2.0.1 domain keywords (ADR 0029)
 
 Each keyword registers exactly one pattern. Domain keywords are
 identical for every CSMS implementing the OCPP version they target;

@@ -21,48 +21,46 @@ var errNoCSMSEndpoint = errors.New(
 // from the connect step to the subsequent handshake assertion step.
 const connectingStationKey = "lifecycle:connecting_station"
 
-// connectToCSMS implements the keyword:
+// connectToCSMS returns the keyword function, for stations of version, of:
 //
 //	station {station:string} connects to the CSMS
 //
 // It constructs the per-station WebSocket URL from state.CSMSBaseURL() and
 // the station handle (e.g. "ws://localhost:9210/CP01"), dials with the
-// "ocpp1.6" subprotocol, registers the resulting station in the runtime
+// subprotocol of version, registers the resulting station in the runtime
 // under the given handle, and stashes the handle for the subsequent
 // "the OCPP-J handshake completes" assertion step.
-func connectToCSMS(
-	ctx context.Context,
-	state api.State,
-	args api.Args,
-) error {
-	handle := args.String("station")
+func connectToCSMS(version api.OCPPVersion) api.Func {
+	return func(ctx context.Context, state api.State, args api.Args) error {
+		handle := args.String("station")
 
-	baseURL := state.CSMSBaseURL()
-	if baseURL == "" {
-		return fmt.Errorf(
-			"lifecycle: station %q: %w",
-			handle,
-			errNoCSMSEndpoint,
-		)
+		baseURL := state.CSMSBaseURL()
+		if baseURL == "" {
+			return fmt.Errorf(
+				"lifecycle: station %q: %w",
+				handle,
+				errNoCSMSEndpoint,
+			)
+		}
+
+		stationURL := strings.TrimRight(baseURL, "/") + "/" + handle
+
+		sta, err := transport.Dial(ctx, stationURL, transport.DialOptions{
+			Subprotocols: []string{version.Subprotocol()},
+		})
+		if err != nil {
+			return fmt.Errorf(
+				"lifecycle: station %q: connect to CSMS at %s: %w",
+				handle,
+				stationURL,
+				err,
+			)
+		}
+
+		state.RegisterStation(handle, sta)
+		state.Stash(connectingStationKey, handle)
+		state.Logf("station %q connected via OCPP-J to %s", handle, stationURL)
+
+		return nil
 	}
-
-	stationURL := strings.TrimRight(baseURL, "/") + "/" + handle
-
-	sta, err := transport.Dial(ctx, stationURL, transport.DialOptions{
-		Subprotocols: []string{"ocpp1.6"},
-	})
-	if err != nil {
-		return fmt.Errorf(
-			"lifecycle: station %q: connect to CSMS at %s: %w",
-			handle,
-			stationURL,
-			err,
-		)
-	}
-
-	state.RegisterStation(handle, sta)
-	state.Stash(connectingStationKey, handle)
-	state.Logf("station %q connected via OCPP-J to %s", handle, stationURL)
-
-	return nil
 }

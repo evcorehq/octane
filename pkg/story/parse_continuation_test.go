@@ -68,6 +68,39 @@ func TestParse_continuationLines(t *testing.T) {
 	assertSteps(t, parsed.Teardown, wantTeardown)
 }
 
+// TestParse_continuationWithColon checks that a line with a colon, such as a
+// payload in JSON, continues a step too.
+func TestParse_continuationWithColon(t *testing.T) {
+	t.Parallel()
+
+	const src = `Meta
+    Name:        Payload
+    Id:          payload
+    Spec-Ref:    OCPP 2.0.1 Part 2 -G02 Heartbeat
+    Tags:        ocpp2.0.1
+    Stations:    1
+
+Scenario: a payload
+    When  station "CP01" sends ClearCache
+          {"customData": {"vendorId": "EVCore",
+          "note": "a: b"}}
+    Then  the CSMS answers within 30 seconds
+`
+
+	parsed, err := story.Parse("payload.story", []byte(src))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+
+	assertSteps(t, parsed.Scenarios[0].Steps, []ast.Step{
+		{
+			Kind: ast.StepWhen,
+			Text: `station "CP01" sends ClearCache {"customData": {"vendorId": "EVCore", "note": "a: b"}}`,
+		},
+		{Kind: ast.StepThen, Text: `the CSMS answers within 30 seconds`},
+	})
+}
+
 // assertSteps compares the kind and text of each step.
 func assertSteps(t *testing.T, got, want []ast.Step) {
 	t.Helper()

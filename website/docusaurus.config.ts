@@ -5,7 +5,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'OCTANE',
-  tagline: 'Wire-level OCPP 1.6J conformance testing for CSMS teams',
+  tagline: 'Wire-level OCPP 1.6J and 2.0.1 conformance testing for CSMS teams',
   favicon: 'img/favicon.svg',
 
   url: 'https://octane.dev',
@@ -79,12 +79,12 @@ const config: Config = {
       {
         name: 'keywords',
         content:
-          'OCPP, OCPP 1.6J, conformance testing, CSMS, EV charging, charge point, charging station, wire-level testing, Robot Framework',
+          'OCPP, OCPP 1.6J, OCPP 2.0.1, conformance testing, CSMS, EV charging, charge point, charging station, wire-level testing, Robot Framework',
       },
       {
         name: 'description',
         content:
-          'OCTANE is an open-source conformance harness for OCPP 1.6J. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required.',
+          'OCTANE is an open-source conformance harness for OCPP 1.6J and 2.0.1. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required.',
       },
     ],
     colorMode: {

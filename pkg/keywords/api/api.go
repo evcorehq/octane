@@ -101,17 +101,48 @@ type OCPPVersion int
 const (
 	// OCPP16 represents OCPP 1.6 (JSON / OCPP-J 1.6).
 	OCPP16 OCPPVersion = iota + 1
+
+	// OCPP201 represents OCPP 2.0.1 (JSON / OCPP-J 2.0.1).
+	OCPP201
 )
+
+// The version strings of the OCPP versions, as stories, settings and the
+// control contract write them.
+const (
+	version16  = "1.6"
+	version201 = "2.0.1"
+)
+
+// ParseOCPPVersion returns the OCPPVersion whose [OCPPVersion.String] is
+// text, and false when OCTANE has no such version.
+func ParseOCPPVersion(text string) (OCPPVersion, bool) {
+	switch text {
+	case version16:
+		return OCPP16, true
+	case version201:
+		return OCPP201, true
+	default:
+		return 0, false
+	}
+}
 
 // String returns the human-readable version string for an
 // OCPPVersion value (e.g., "1.6").
 func (v OCPPVersion) String() string {
 	switch v {
 	case OCPP16:
-		return "1.6"
+		return version16
+	case OCPP201:
+		return version201
 	default:
 		return "unknown"
 	}
+}
+
+// Subprotocol returns the WebSocket subprotocol of the version, for example
+// "ocpp2.0.1" (OCPP-J 1.6 section 3.1.2, OCPP 2.0.1 Part 4 section 3.1.2).
+func (v OCPPVersion) Subprotocol() string {
+	return "ocpp" + v.String()
 }
 
 // State is the runtime's surface as seen by keyword functions.
@@ -282,7 +313,7 @@ type Keyword struct {
 
 	// OCPPVersion scopes the keyword to a specific OCPP
 	// version. Domain-layer keywords MUST set this to a
-	// non-zero value (OCPP16).
+	// non-zero value (OCPP16 or OCPP201).
 	// Primitive-layer keywords leave this as the zero value,
 	// indicating they are version-agnostic and visible to all
 	// stories regardless of the declared OCPP version.

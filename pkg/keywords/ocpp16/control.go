@@ -10,20 +10,12 @@ import (
 	"strings"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
-// controlOCPPVersion is the OCPP version that OCPP 1.6 keywords register
-// a station with through the control contract.
-const controlOCPPVersion = "1.6"
-
 // Keyword patterns for operator steps (ADR 0021).
 const (
-	patternOperatorProvisionedIDTag = "the operator has provisioned id token {idTag:string} with status {status:string}"
-	patternOperatorRegistersStation = "the operator has registered station {station:string}"
-	patternOperatorRegistersSecure  = patternOperatorRegistersStation + " with security profile {profile:int}"
-	patternOperatorSetsBootAnswer   = "the operator has set the BootNotification answer for station {station:string}" +
-		" to status {status:string} with interval {interval:int}"
 	patternOperatorAsksCommand           = "the operator asks the CSMS to send {action:string} to station {station:string}"
 	patternOperatorAsksCommandWithFields = patternOperatorAsksCommand + " with fields {fields:string}"
 )
@@ -36,10 +28,6 @@ const (
 
 func registerControlKeywords() {
 	for _, keyword := range []api.Keyword{
-		{Pattern: patternOperatorProvisionedIDTag, Func: operatorProvisionedIDTag},
-		{Pattern: patternOperatorRegistersStation, Func: operatorRegistersStation},
-		{Pattern: patternOperatorRegistersSecure, Func: operatorRegistersSecureStation},
-		{Pattern: patternOperatorSetsBootAnswer, Func: operatorSetsBootAnswer},
 		{Pattern: patternOperatorAsksCommand, Func: operatorAsksCommand},
 		{Pattern: patternOperatorAsksCommandWithFields, Func: operatorAsksCommand},
 	} {
@@ -47,108 +35,6 @@ func registerControlKeywords() {
 		keyword.OCPPVersion = api.OCPP16
 		registry.Register(keyword)
 	}
-}
-
-// operatorProvisionedIDTag implements:
-//
-//	the operator has provisioned id token {idTag:string} with status {status:string}
-//
-// With a control endpoint it provisions the id token through the control
-// contract (ADR 0021). Without one it logs the precondition for a person.
-func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Args) error {
-	idTag := unquote(args.String("idTag"))
-	status := unquote(args.String("status"))
-
-	return controlStep(
-		state,
-		fmt.Sprintf("provision idTag %q with status %q", idTag, status),
-		func(control api.Controller) error { return control.ProvisionIDToken(ctx, idTag, status) },
-	)
-}
-
-// operatorRegistersStation implements:
-//
-//	the operator has registered station {station:string}
-//
-// With a control endpoint it registers the station identity with the CSMS
-// through the control contract (ADR 0021). Without one it logs the
-// precondition for a person.
-func operatorRegistersStation(ctx context.Context, state api.State, args api.Args) error {
-	station := unquote(args.String("station"))
-
-	return controlStep(
-		state,
-		fmt.Sprintf("register station %q for OCPP %s", station, controlOCPPVersion),
-		func(control api.Controller) error {
-			return control.RegisterStation(ctx, station, api.StationRegistration{OCPPVersion: controlOCPPVersion})
-		},
-	)
-}
-
-// operatorRegistersSecureStation implements:
-//
-//	the operator has registered station {station:string} with security profile {profile:int}
-//
-// It is operatorRegistersStation for a station that must use a security
-// profile (OCPP 1.6 Security Whitepaper, section 2). For profiles 1 and 2 the
-// station gets the password of OCTANE_STATION_PASSWORD (ADR 0027). For profile
-// 3 the CSMS gets the serial number and the organization that the certificate
-// of the station names (ADR 0028).
-func operatorRegistersSecureStation(ctx context.Context, state api.State, args api.Args) error {
-	station := unquote(args.String("station"))
-	registration := api.StationRegistration{
-		OCPPVersion:     controlOCPPVersion,
-		SecurityProfile: args.Int("profile"),
-	}
-
-	switch registration.SecurityProfile {
-	case api.SecurityProfileBasicAuth, api.SecurityProfileTLS:
-		password, err := state.Security().Password()
-		if err != nil {
-			return fmt.Errorf("ocpp16: register station %q: %w", station, err)
-		}
-
-		registration.BasicAuthPassword = password
-	case api.SecurityProfileClientCertificate:
-		certificate, err := state.Security().Certificate()
-		if err != nil {
-			return fmt.Errorf("ocpp16: register station %q: %w", station, err)
-		}
-
-		registration.SerialNumber = certificate.Leaf.Subject.CommonName
-		registration.OrganizationName = certificate.Leaf.Subject.Organization[0]
-	default:
-	}
-
-	return controlStep(
-		state,
-		fmt.Sprintf(
-			"register station %q for OCPP %s with security profile %d and the credentials of the run",
-			station, controlOCPPVersion, registration.SecurityProfile,
-		),
-		func(control api.Controller) error { return control.RegisterStation(ctx, station, registration) },
-	)
-}
-
-// operatorSetsBootAnswer implements:
-//
-//	the operator has set the BootNotification answer for station {station:string} to status {status:string} with interval {interval:int}
-//
-// With a control endpoint it sets how the CSMS answers the station's next
-// BootNotification (OCPP 1.6 section 4.2) through the control contract
-// (ADR 0021). Without one it logs the precondition for a person.
-func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args) error {
-	station := unquote(args.String("station"))
-	status := unquote(args.String("status"))
-	interval := args.Int("interval")
-
-	return controlStep(
-		state,
-		fmt.Sprintf("answer BootNotification of station %q with status %q and interval %d", station, status, interval),
-		func(control api.Controller) error {
-			return control.SetBootNotificationResponse(ctx, station, status, interval)
-		},
-	)
 }
 
 // operatorAsksCommand implements:
@@ -177,7 +63,7 @@ func operatorAsksCommand(ctx context.Context, state api.State, args api.Args) er
 		return fmt.Errorf("ocpp16: operator step: %s: %w", action, err)
 	}
 
-	return controlStep(
+	return lifecycle.OperatorStep(
 		state,
 		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, payload),
 		func(control api.Controller) error { return control.SendCommand(ctx, station, action, payload) },
@@ -216,25 +102,6 @@ func fieldsToPayload(fields string) (json.RawMessage, error) {
 	}
 
 	return encoded, nil
-}
-
-// controlStep runs call through the control contract when one is
-// configured, and otherwise logs what a person must do.
-func controlStep(state api.State, what string, call func(api.Controller) error) error {
-	control := state.Control()
-	if control == nil {
-		state.Logf("operator step (no control endpoint): a person must %s in the CSMS", what)
-
-		return nil
-	}
-
-	if err := call(control); err != nil {
-		return fmt.Errorf("ocpp16: operator step %q through the control contract: %w", what, err)
-	}
-
-	state.Logf("operator step done through the control contract: %s", what)
-
-	return nil
 }
 
 // unquote removes one pair of double quotes around a story argument.

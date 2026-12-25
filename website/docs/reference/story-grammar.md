@@ -115,6 +115,8 @@ indented deeper than the keyword above it continues that step:
           to station "CP01" within 30 seconds
 ```
 
+The next lines may hold a colon, such as a payload in JSON.
+
 A line with no step keyword at the same indent as the steps, such as
 `Disconnect station "CP01"` in `Teardown`, is a step of its own.
 

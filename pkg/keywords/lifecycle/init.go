@@ -11,31 +11,43 @@ import (
 // Call this once from the CLI entry point (Execute) before running any stories.
 // It uses the same explicit-registration pattern as pkg/keywords/primitive.
 func Register() {
+	registerPreconditionKeywords()
 	registerConnectionLifecycleKeywords()
 	registerSubprotocolKeywords()
-	registerSecurityKeywords()
+
+	for _, version := range []api.OCPPVersion{api.OCPP16, api.OCPP201} {
+		registerConnectKeywords(version)
+		registerSecurityKeywords(version)
+		registerOperatorKeywords(version)
+	}
+}
+
+// anyVersion makes a keyword one for every OCPP version.
+const anyVersion api.OCPPVersion = 0
+
+// registerConnectKeywords adds the keyword that connects a station of version.
+func registerConnectKeywords(version api.OCPPVersion) {
+	registry.Register(api.Keyword{
+		Pattern:     "station {station:string} connects to the CSMS",
+		Layer:       api.LayerDomain,
+		OCPPVersion: version,
+		Func:        connectToCSMS(version),
+	})
 }
 
 func registerConnectionLifecycleKeywords() {
 	registry.Register(api.Keyword{
-		Pattern:     "station {station:string} connects to the CSMS",
-		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
-		Func:        connectToCSMS,
-	})
-
-	registry.Register(api.Keyword{
 		Pattern: "the OCPP-J handshake completes within" +
 			" {timeout:duration}",
 		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
+		OCPPVersion: anyVersion,
 		Func:        handshakeCompletes,
 	})
 
 	registry.Register(api.Keyword{
 		Pattern:     "station {station:string} is in the connected state",
 		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
+		OCPPVersion: anyVersion,
 		Func:        assertConnectedState,
 	})
 }
@@ -45,26 +57,26 @@ func registerSubprotocolKeywords() {
 		Pattern: "station {station:string} offers subprotocols" +
 			" {subprotocols:string} to the CSMS",
 		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
+		OCPPVersion: anyVersion,
 		Func:        offerSubprotocols,
 	})
 
 	registry.Register(api.Keyword{
 		Pattern:     "the CSMS accepts none of the offered subprotocols",
 		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
+		OCPPVersion: anyVersion,
 		Func:        csmsAcceptsNoSubprotocol,
 	})
 
 	registry.Register(api.Keyword{
 		Pattern:     "the CSMS selects subprotocol {subprotocol:string}",
 		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
+		OCPPVersion: anyVersion,
 		Func:        csmsSelectsSubprotocol,
 	})
 }
 
-func registerSecurityKeywords() {
+func registerSecurityKeywords(version api.OCPPVersion) {
 	const (
 		patternSuite = "the CSMS supports cipher suite {suite:string}"
 		patternOld   = "the CSMS refuses TLS versions older than 1.2"
@@ -75,11 +87,12 @@ func registerSecurityKeywords() {
 		" with security profile {profile:int}"
 
 	for pattern, keyword := range map[string]api.Func{
-		"station {station:string} connects to the CSMS with security profile {profile:int}": connectWithProfile,
-		patternTryToConnect:                            tryToConnect(credentialCurrent),
-		patternTryToConnect + " and no password":       tryToConnect(credentialNone),
-		patternTryToConnect + " and a wrong password":  tryToConnect(credentialWrong),
-		patternTryToConnect + " and no certificate":    tryToConnect(credentialNone),
+		"station {station:string} connects to the CSMS with security profile {profile:int}": connectWithProfile(version),
+		patternTryToConnect:                            tryToConnect(version, credentialCurrent),
+		patternTryToConnect + " and no password":       tryToConnect(version, credentialNone),
+		patternTryToConnect + " and a wrong password":  tryToConnect(version, credentialWrong),
+		patternTryToConnect + " and a wrong username":  tryToConnect(version, credentialWrongUser),
+		patternTryToConnect + " and no certificate":    tryToConnect(version, credentialNone),
 		"the CSMS refuses the connection":              csmsRefusesConnection,
 		"the CSMS presents a valid server certificate": csmsPresentsValidCertificate,
 		patternSuite:               csmsSupportsCipherSuite(tlsProfile),
@@ -90,7 +103,7 @@ func registerSecurityKeywords() {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,
 			Layer:       api.LayerDomain,
-			OCPPVersion: api.OCPP16,
+			OCPPVersion: version,
 			Func:        keyword,
 		})
 	}

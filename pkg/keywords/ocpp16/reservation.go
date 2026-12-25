@@ -14,6 +14,7 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // fieldParentIDTag is the parentIdTag argument and field (OCPP 1.6 section
@@ -229,7 +230,7 @@ func operatorAsksRequest[P ocpp16json.Payload](
 		return fmt.Errorf("ocpp16: operator step: encode %s.req: %w", action, err)
 	}
 
-	return controlStep(
+	return lifecycle.OperatorStep(
 		state,
 		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, payload),
 		func(control api.Controller) error {

@@ -30,9 +30,6 @@ import (
 // and fast-fail").
 const defaultLockTimeout = 60 * time.Second
 
-// ocppVersion16 is the only supported OCPP version string.
-const ocppVersion16 = "1.6"
-
 // emptyCause is the zero value for the Cause field in StoryResult.
 const emptyCause = ""
 
@@ -42,6 +39,10 @@ const placeholderSHA = "00000000"
 
 // errStationNotRegistered is returned when a station handle is not registered.
 var errStationNotRegistered = errors.New("runner: station not registered")
+
+// errUnknownVersion is returned for a Config.OCPPVersion that OCTANE has no
+// keywords for.
+var errUnknownVersion = errors.New("unknown OCPP version, want 1.6 or 2.0.1")
 
 // stationReleaseDelay is how long the runner waits after it closes a
 // story's stations, before the next story starts. A CSMS can free a
@@ -1391,6 +1392,12 @@ func accumulateSummary(summary *Summary, result StoryResult) {
 // files, parses them, applies OCPPVersion and shard filters, and
 // collects prerequisites.
 func discoverStories(cfg Config) ([]*ast.Story, error) {
+	if cfg.OCPPVersion != ocppVersionEmpty {
+		if _, ok := api.ParseOCPPVersion(cfg.OCPPVersion); !ok {
+			return nil, fmt.Errorf("%w: %q", errUnknownVersion, cfg.OCPPVersion)
+		}
+	}
+
 	var allParsed []*ast.Story
 
 	for _, root := range cfg.StoryPaths {
@@ -1478,62 +1485,57 @@ func visitStoryFile(
 	return nil
 }
 
-// filterByOCPPVersion removes stories that do not declare the
-// requested OCPP version via their tags.
+// filterByOCPPVersion removes the stories whose tags declare another OCPP
+// version. A story that declares none runs in any version.
 func filterByOCPPVersion(
 	stories []*ast.Story,
 	version string,
 ) []*ast.Story {
-	out := make([]*ast.Story, emptyLen, len(stories))
+	return slices.DeleteFunc(slices.Clone(stories), func(storyAST *ast.Story) bool {
+		declared, ok := declaredVersion(storyAST.Meta.Tags)
 
-	for _, storyAST := range stories {
-		if storyMatchesVersion(storyAST.Meta.Tags, version) {
-			out = append(out, storyAST)
-		}
-	}
-
-	if len(out) == emptyLen {
-		// No story declared the version via tags; return all and
-		// let keyword resolution handle version scoping.
-		return stories
-	}
-
-	return out
+		return ok && declared.String() != version
+	})
 }
 
-// storyMatchesVersion reports whether any tag in tags matches the requested
-// OCPP version string.
-func storyMatchesVersion(tags []string, version string) bool {
+// declaredVersion returns the OCPP version that the tags of a story declare,
+// such as "ocpp2.0.1" or "2.0.1", and false when they declare none.
+func declaredVersion(tags []string) (api.OCPPVersion, bool) {
 	for _, tag := range tags {
-		if tag == "ocpp"+version || tag == version {
-			return true
+		version, ok := api.ParseOCPPVersion(strings.TrimPrefix(tag, "ocpp"))
+		if ok {
+			return version, true
 		}
 	}
 
-	return false
+	return 0, false
 }
 
 // resolveOCPPVersion determines the OCPP version string to use for
-// keyword resolution. It checks the story's tags for the ocpp1.6
-// marker and falls back to the config's OCPPVersion.
+// keyword resolution: the one that the story's tags declare, or else the
+// config's OCPPVersion, or else 1.6.
 func resolveOCPPVersion(tags []string, cfgVersion string) string {
-	for _, tag := range tags {
-		if tag == "ocpp1.6" || tag == ocppVersion16 {
-			return ocppVersion16
-		}
-	}
+	declared, ok := declaredVersion(tags)
 
-	if cfgVersion != ocppVersionEmpty {
+	switch {
+	case ok:
+		return declared.String()
+	case cfgVersion != ocppVersionEmpty:
 		return cfgVersion
+	default:
+		return api.OCPP16.String()
 	}
-
-	return ocppVersion16
 }
 
-// parseOCPPVersion converts a version string to api.OCPPVersion.
-// Only OCPP 1.6 is supported.
-func parseOCPPVersion(_ string) api.OCPPVersion {
-	return api.OCPP16
+// parseOCPPVersion converts a version string to api.OCPPVersion. A string
+// that names no version of OCTANE gives OCPP 1.6, the default.
+func parseOCPPVersion(text string) api.OCPPVersion {
+	version, ok := api.ParseOCPPVersion(text)
+	if !ok {
+		return api.OCPP16
+	}
+
+	return version
 }
 
 // resolveCacheDir returns the effective cache directory, applying

@@ -226,6 +226,10 @@ type Tokenizer struct {
 	line  int
 	col   int
 	queue []Token // FIFO of pre-scanned tokens not yet consumed
+
+	// inSteps is true below a section that holds steps. There a colon does
+	// not make a meta entry: it is part of the text of a step.
+	inSteps bool
 }
 
 // NewLexer returns a *Tokenizer that tokenises src. The file parameter is
@@ -233,11 +237,12 @@ type Tokenizer struct {
 // before any tokenisation occurs (T-001-11).
 func NewLexer(_ string, src []byte) *Tokenizer {
 	return &Tokenizer{
-		src:   normaliseCRLF(src),
-		pos:   initialPos,
-		line:  initialLine,
-		col:   initialCol,
-		queue: nil,
+		src:     normaliseCRLF(src),
+		pos:     initialPos,
+		line:    initialLine,
+		col:     initialCol,
+		queue:   nil,
+		inSteps: false,
 	}
 }
 
@@ -415,6 +420,14 @@ func (l *Tokenizer) scanProperlyIndented(
 		l.enqueue(res.textTok)
 
 		return l.withIndentQueued(indentTok, res.keywordTok)
+	}
+
+	// A line with no keyword below a section with steps continues a step, or
+	// is a bare action. The parser decides.
+	if l.inSteps {
+		l.enqueue(l.scanIllegalLineFrom(l.pos, l.line, l.col))
+
+		return indentTok
 	}
 
 	// Otherwise treat as a meta entry: Key: Value.
@@ -651,6 +664,7 @@ func (l *Tokenizer) scanSectionLine() Token {
 		}
 
 		l.consumeBytes(len(sect.text))
+		l.inSteps = sect.kind != TokenMeta
 
 		kwTok := Token{
 			Kind:    sect.kind,

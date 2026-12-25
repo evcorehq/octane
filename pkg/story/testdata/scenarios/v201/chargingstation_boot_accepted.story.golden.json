@@ -1,0 +1,131 @@
+{
+  "path": "../../scenarios/v201/chargingstation_boot_accepted.story",
+  "meta": {
+    "name": "Charging station boot accepted",
+    "id": "chargingstation_boot_accepted",
+    "specRef": "OCPP 2.0.1 Part 2 -B01 Cold Boot Charging Station, -G02 Heartbeat",
+    "tags": [
+      "ocpp2.0.1",
+      "boot",
+      "lifecycle",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 90000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_connection_established",
+        "scope": 1,
+        "position": {
+          "line": 17,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 9,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS accepts a station that starts",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification {\"reason\": \"PowerUp\", \"chargingStation\": {\"model\": \"OCTANE\", \"vendorName\": \"EVCore\"}}",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Heartbeat",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"currentTime\": \"\u003cany\u003e\"} within 10 seconds",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 43,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 9,
+    "column": 1
+  }
+}

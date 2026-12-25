@@ -151,7 +151,7 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 		&flags.ocppVersion,
 		"ocpp-version",
 		emptyFlagValue,
-		`restrict run to stories declaring this OCPP version (e.g. "1.6")`,
+		`restrict run to stories declaring this OCPP version ("1.6" or "2.0.1")`,
 	)
 
 	cmdFlags.DurationVar(

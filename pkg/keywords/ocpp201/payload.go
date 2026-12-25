@@ -1,0 +1,361 @@
+// SPDX-License-Identifier: MIT
+
+package ocpp201
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"maps"
+	"math/big"
+	"reflect"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
+)
+
+// The names in angle brackets that do not stand for a kept value.
+const (
+	nameNow       = "now"
+	nameAny       = "any"
+	nameNone      = "none"
+	nameSeparator = "|"
+)
+
+var (
+	errUnknownAction   = errors.New("OCPP 2.0.1 has no such message")
+	errInvalidPayload  = errors.New("the payload of the step must be a JSON object")
+	errExpectationOnly = errors.New("only an expected payload can hold this value")
+	errMismatch        = errors.New("the payload does not match")
+)
+
+// readPayload reads the JSON object that a step holds in its argument payload.
+// Without the argument it returns an empty object. Numbers keep their text.
+func readPayload(args api.Args) (map[string]any, error) {
+	if !args.Has("payload") {
+		return map[string]any{}, nil
+	}
+
+	return readObject([]byte(args.String("payload")))
+}
+
+func readObject(data []byte) (map[string]any, error) {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+
+	var object map[string]any
+	if err := decoder.Decode(&object); err != nil {
+		return nil, fmt.Errorf("%w: %w", errInvalidPayload, err)
+	}
+
+	if object == nil || decoder.More() {
+		return nil, errInvalidPayload
+	}
+
+	return object, nil
+}
+
+// buildPayload reads the payload of a step and puts the values in the place of
+// the names in angle brackets.
+func buildPayload(state api.State, args api.Args) (json.RawMessage, error) {
+	object, err := readPayload(args)
+	if err != nil {
+		return nil, err
+	}
+
+	built, err := build(state, object)
+	if err != nil {
+		return nil, err
+	}
+
+	encoded, err := json.Marshal(built)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errInvalidPayload, err)
+	}
+
+	return encoded, nil
+}
+
+// build returns value with the values in the place of the names in angle
+// brackets.
+func build(state api.State, value any) (any, error) {
+	switch value := value.(type) {
+	case map[string]any:
+		// The keys go in order, so the same story always keeps the same
+		// values.
+		for _, name := range slices.Sorted(maps.Keys(value)) {
+			built, err := build(state, value[name])
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", name, err)
+			}
+
+			value[name] = built
+		}
+
+		return value, nil
+	case []any:
+		for index, item := range value {
+			built, err := build(state, item)
+			if err != nil {
+				return nil, fmt.Errorf("[%d]: %w", index, err)
+			}
+
+			value[index] = built
+		}
+
+		return value, nil
+	case string:
+		return buildText(state, value)
+	default:
+		return value, nil
+	}
+}
+
+func buildText(state api.State, text string) (any, error) {
+	name, ok := bracketed(text)
+	if !ok {
+		return text, nil
+	}
+
+	if name == nameAny || name == nameNone || strings.Contains(name, nameSeparator) {
+		return nil, fmt.Errorf("%w: %q", errExpectationOnly, text)
+	}
+
+	if moment, ok := timeOf(state, name); ok {
+		return moment, nil
+	}
+
+	if kept, ok := keptValue(state, name); ok {
+		return kept, nil
+	}
+
+	// The clock makes the identifier another one in each run. A CSMS keeps the
+	// transactions of earlier runs.
+	created := fmt.Sprintf("%s-%x", name, state.Now().UnixNano())
+	keepValue(state, name, created)
+
+	return created, nil
+}
+
+// bracketed returns the name of a text such as "<now>".
+func bracketed(text string) (string, bool) {
+	if !strings.HasPrefix(text, "<") || !strings.HasSuffix(text, ">") {
+		return "", false
+	}
+
+	name := text[1 : len(text)-1]
+
+	return name, name != ""
+}
+
+// timeOf returns the time that a name such as "now" or "now+60s" stands for,
+// as an OCPP 2.0.1 dateTime in UTC (Part 2, section 2.1.1).
+func timeOf(state api.State, name string) (string, bool) {
+	offset, ok := strings.CutPrefix(name, nameNow)
+	if !ok {
+		return "", false
+	}
+
+	shift := time.Duration(0)
+
+	if offset != "" {
+		parsed, err := time.ParseDuration(offset)
+		if err != nil {
+			return "", false
+		}
+
+		shift = parsed
+	}
+
+	return state.Now().UTC().Add(shift).Format("2006-01-02T15:04:05.000Z07:00"), true
+}
+
+// matcher compares a Payload on the wire with the one that a story wants. fresh
+// holds the values that the story names here for the first time.
+type matcher struct {
+	state api.State
+	fresh map[string]any
+}
+
+// match checks that got, a Payload on the wire, is what the story wants. The
+// story keeps the values of the names in angle brackets only when it is.
+func match(state api.State, want, got map[string]any) error {
+	compare := matcher{state: state, fresh: map[string]any{}}
+
+	if err := compare.value("", want, got); err != nil {
+		return err
+	}
+
+	for name, value := range compare.fresh {
+		keepValue(state, name, value)
+	}
+
+	return nil
+}
+
+// value compares one value. path names it in the error.
+func (m *matcher) value(path string, want, got any) error {
+	switch want := want.(type) {
+	case map[string]any:
+		return m.object(path, want, got)
+	case []any:
+		return m.list(path, want, got)
+	case string:
+		return m.text(path, want, got)
+	case json.Number:
+		if number, ok := got.(json.Number); !ok || !equalNumbers(want, number) {
+			return mismatch(path, want, got)
+		}
+
+		return nil
+	default:
+		if want != got {
+			return mismatch(path, want, got)
+		}
+
+		return nil
+	}
+}
+
+// equalNumbers reports whether two numbers have the same value: 1.50 is 1.5.
+func equalNumbers(a, b json.Number) bool {
+	left, okLeft := new(big.Rat).SetString(a.String())
+	right, okRight := new(big.Rat).SetString(b.String())
+
+	return okLeft && okRight && left.Cmp(right) == 0
+}
+
+func (m *matcher) object(path string, want map[string]any, got any) error {
+	object, ok := got.(map[string]any)
+	if !ok {
+		return mismatch(path, "an object", got)
+	}
+
+	for _, name := range slices.Sorted(maps.Keys(want)) {
+		field := strings.TrimPrefix(path+"."+name, ".")
+		value, present := object[name]
+
+		switch {
+		case want[name] == "<"+nameNone+">":
+			if present {
+				return mismatch(field, "no field", value)
+			}
+		case !present:
+			return fmt.Errorf("%w: %s is missing, want %v", errMismatch, field, want[name])
+		default:
+			if err := m.value(field, want[name], value); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// list checks that each wanted element matches another element of got. The
+// elements may be in another order, and got may have more of them.
+func (m *matcher) list(path string, want []any, got any) error {
+	list, ok := got.([]any)
+	if !ok {
+		return mismatch(path, "a list", got)
+	}
+
+	left := slices.Clone(list)
+
+	for index, item := range want {
+		position := slices.IndexFunc(left, func(candidate any) bool { return m.try(path, item, candidate) })
+		if position < 0 {
+			return fmt.Errorf(
+				"%w: %s has no element %v (number %d of the story): %v",
+				errMismatch,
+				path,
+				item,
+				index+1,
+				got,
+			)
+		}
+
+		left = slices.Delete(left, position, position+1)
+	}
+
+	return nil
+}
+
+// try reports whether got matches. When it does not, no value of got stays in
+// fresh.
+func (m *matcher) try(path string, want, got any) bool {
+	before := maps.Clone(m.fresh)
+
+	if m.value(path, want, got) == nil {
+		return true
+	}
+
+	m.fresh = before
+
+	return false
+}
+
+func (m *matcher) text(path, want string, got any) error {
+	name, ok := bracketed(want)
+
+	switch {
+	case !ok:
+		if want != got {
+			return mismatch(path, want, got)
+		}
+
+		return nil
+	case name == nameAny:
+		return nil
+	case strings.Contains(name, nameSeparator):
+		if text, isText := got.(string); !isText || !slices.Contains(strings.Split(name, nameSeparator), text) {
+			return mismatch(path, "one of "+name, got)
+		}
+
+		return nil
+	default:
+		return m.kept(path, name, got)
+	}
+}
+
+// kept compares got with the value that the story keeps under name, or keeps
+// got when there is none yet.
+func (m *matcher) kept(path, name string, got any) error {
+	want, ok := m.fresh[name]
+	if !ok {
+		want, ok = keptValue(m.state, name)
+	}
+
+	if !ok {
+		m.fresh[name] = got
+
+		return nil
+	}
+
+	if !reflect.DeepEqual(want, got) {
+		return mismatch(path, want, got)
+	}
+
+	return nil
+}
+
+func mismatch(path string, want, got any) error {
+	return fmt.Errorf("%w: %s is %v, want %v", errMismatch, path, got, want)
+}
+
+// keptValue returns the value that the story keeps under name.
+func keptValue(state api.State, name string) (any, bool) {
+	value, ok := state.Pop(valueKey(name))
+	if ok {
+		state.Stash(valueKey(name), value)
+	}
+
+	return value, ok
+}
+
+func keepValue(state api.State, name string, value any) {
+	state.Stash(valueKey(name), value)
+}

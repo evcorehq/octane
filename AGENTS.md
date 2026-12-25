@@ -8,7 +8,7 @@ for all of them.
 ## Project at a glance
 
 - **Name:** OCTANE — OCPP Conformance Testing & Network Evaluation
-- **Goal:** Hardened, scriptable conformance harness for OCPP 1.6J
+- **Goal:** Hardened, scriptable conformance harness for OCPP 1.6J and 2.0.1
 - **Architecture:** Story-driven framework (per ADR 0005) — `.story`
   files in a Gherkin-flavored DSL drive the CSMS over the OCPP wire,
   parameterized by user-owned connection metadata (ADR 0010).
@@ -50,6 +50,8 @@ for all of them.
    local struct, type alias, or shadow copy of any OCPP 1.6 message,
    enumeration, or sub-object. If the type is absent from the shared module,
    contribute it upstream and block the OCTANE task until the release is tagged.
+   The same holds for OCPP 2.0.1 and its modules `ocpp201types`,
+   `ocpp201messages` and `ocpp201j` (ADR 0029).
 
 ## Change workflow
 
