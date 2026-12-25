@@ -19,6 +19,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - Keyword `station ... tries to connect to the CSMS with security profile
   ... and an unknown certificate`, for a certificate that no CA of the CSMS
   signed (ADR 0028).
+- The local list stories of OCPP 2.0.1 use rising versions, and provision the id
+  tokens that they send.
 - The step `the CSMS refuses the connection` passes when the CSMS closes the
   connection of a station without a valid certificate (ADR 0028).
 - Stories for OCPP 2.0.1 that control a station (remote start and stop, unlock,

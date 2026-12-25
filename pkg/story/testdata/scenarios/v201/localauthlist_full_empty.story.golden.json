@@ -53,7 +53,7 @@
       "steps": [
         {
           "kind": 2,
-          "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 2, \"updateType\": \"Full\"} to station \"CP01\"",
+          "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 11, \"updateType\": \"Full\"} to station \"CP01\"",
           "position": {
             "line": 22,
             "column": 5
@@ -61,7 +61,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends SendLocalList {\"versionNumber\": 2, \"updateType\": \"Full\", \"localAuthorizationList\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SendLocalList {\"versionNumber\": 11, \"updateType\": \"Full\", \"localAuthorizationList\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
           "position": {
             "line": 24,
             "column": 5

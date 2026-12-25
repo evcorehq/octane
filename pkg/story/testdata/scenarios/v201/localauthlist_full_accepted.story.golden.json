@@ -18,13 +18,13 @@
         "id": "chargingstation_boot_accepted",
         "scope": 1,
         "position": {
-          "line": 14,
+          "line": 16,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 6,
+      "line": 8,
       "column": 1
     }
   },
@@ -33,7 +33,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 18,
+        "line": 20,
         "column": 5
       }
     },
@@ -41,7 +41,23 @@
       "kind": 4,
       "text": "station \"CP01\" is registered to the CSMS",
       "position": {
-        "line": 19,
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"04A1B2C3\" of type \"ISO14443\" with status \"Accepted\"",
+      "position": {
+        "line": 22,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"04D4E5F6\" of type \"ISO14443\" with status \"Accepted\"",
+      "position": {
+        "line": 23,
         "column": 5
       }
     }
@@ -55,7 +71,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send GetLocalListVersion to station \"CP01\"",
           "position": {
-            "line": 22,
+            "line": 26,
             "column": 5
           }
         },
@@ -63,31 +79,31 @@
           "kind": 3,
           "text": "the CSMS sends GetLocalListVersion to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 23,
-            "column": 5
-          }
-        },
-        {
-          "kind": 2,
-          "text": "station \"CP01\" answers GetLocalListVersion {\"versionNumber\": 1}",
-          "position": {
-            "line": 25,
-            "column": 5
-          }
-        },
-        {
-          "kind": 2,
-          "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 2, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}, {\"idToken\": {\"idToken\": \"04D4E5F6\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\"",
-          "position": {
             "line": 27,
             "column": 5
           }
         },
         {
-          "kind": 3,
-          "text": "the CSMS sends SendLocalList {\"versionNumber\": 2, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}, {\"idToken\": {\"idToken\": \"04D4E5F6\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\" within 30 seconds",
+          "kind": 2,
+          "text": "station \"CP01\" answers GetLocalListVersion {\"versionNumber\": 9}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 10, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}, {\"idToken\": {\"idToken\": \"04D4E5F6\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\"",
           "position": {
             "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SendLocalList {\"versionNumber\": 10, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}, {\"idToken\": {\"idToken\": \"04D4E5F6\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 35,
             "column": 5
           }
         },
@@ -95,13 +111,13 @@
           "kind": 2,
           "text": "station \"CP01\" answers SendLocalList {\"status\": \"Accepted\"}",
           "position": {
-            "line": 36,
+            "line": 40,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 21,
+        "line": 25,
         "column": 1
       }
     }
@@ -111,13 +127,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 39,
+        "line": 43,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 6,
+    "line": 8,
     "column": 1
   }
 }

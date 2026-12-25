@@ -45,6 +45,14 @@
         "line": 21,
         "column": 5
       }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"04A1B2C3\" of type \"ISO14443\" with status \"Accepted\"",
+      "position": {
+        "line": 22,
+        "column": 5
+      }
     }
   ],
   "setup": null,
@@ -56,7 +64,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 4, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\"",
           "position": {
-            "line": 24,
+            "line": 25,
             "column": 5
           }
         },
@@ -64,7 +72,7 @@
           "kind": 3,
           "text": "the CSMS sends SendLocalList {\"versionNumber\": 4, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 27,
+            "line": 28,
             "column": 5
           }
         },
@@ -72,7 +80,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers SendLocalList {\"status\": \"Accepted\"}",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         },
@@ -80,7 +88,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send CustomerInformation {\"requestId\": 701, \"report\": true, \"clear\": true, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}} to station \"CP01\"",
           "position": {
-            "line": 33,
+            "line": 34,
             "column": 5
           }
         },
@@ -88,7 +96,7 @@
           "kind": 3,
           "text": "the CSMS sends CustomerInformation {\"requestId\": \"\u003ccustomer-request\u003e\", \"report\": true, \"clear\": true, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 36,
+            "line": 37,
             "column": 5
           }
         },
@@ -96,7 +104,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers CustomerInformation {\"status\": \"Accepted\"}",
           "position": {
-            "line": 40,
+            "line": 41,
             "column": 5
           }
         },
@@ -104,7 +112,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyCustomerInformation {\"data\": \"Id token 04A1B2C3: 3 transactions\", \"seqNo\": 0, \"generatedAt\": \"\u003cnow\u003e\", \"requestId\": \"\u003ccustomer-request\u003e\"}",
           "position": {
-            "line": 42,
+            "line": 43,
             "column": 5
           }
         },
@@ -112,7 +120,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 45,
+            "line": 46,
             "column": 5
           }
         },
@@ -120,7 +128,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 5, \"updateType\": \"Differential\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}}]} to station \"CP01\"",
           "position": {
-            "line": 47,
+            "line": 48,
             "column": 5
           }
         },
@@ -128,7 +136,7 @@
           "kind": 3,
           "text": "the CSMS sends SendLocalList {\"versionNumber\": 5, \"updateType\": \"Differential\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}}]} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 50,
+            "line": 51,
             "column": 5
           }
         },
@@ -136,13 +144,13 @@
           "kind": 2,
           "text": "station \"CP01\" answers SendLocalList {\"status\": \"Accepted\"}",
           "position": {
-            "line": 54,
+            "line": 55,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 23,
+        "line": 24,
         "column": 1
       }
     }
@@ -152,7 +160,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 57,
+        "line": 58,
         "column": 5
       }
     }

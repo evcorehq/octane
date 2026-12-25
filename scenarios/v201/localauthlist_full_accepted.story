@@ -1,7 +1,9 @@
 # Local authorization list full accepted.
 #
 # The CSMS asks for the version of the list, and then sends a full list with
-# a higher version (use case D01). The station replaces its list.
+# a higher version (use case D01). The station replaces its list. Each story
+# with a list uses a higher version than the one before it, because a CSMS
+# may refuse a version that is not higher than the last one that it sent.
 
 Meta
     Name:        Local authorization list full accepted
@@ -17,18 +19,20 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
+    And   the operator has provisioned id token "04D4E5F6" of type "ISO14443" with status "Accepted"
 
 Scenario: CSMS sends a new list
     When  the operator asks the CSMS to send GetLocalListVersion to station "CP01"
     Then  the CSMS sends GetLocalListVersion to station "CP01" within 30 seconds
 
-    When  station "CP01" answers GetLocalListVersion {"versionNumber": 1}
+    When  station "CP01" answers GetLocalListVersion {"versionNumber": 9}
 
     When  the operator asks the CSMS to send SendLocalList
-          {"versionNumber": 2, "updateType": "Full", "localAuthorizationList": [{"idToken": {"idToken":
+          {"versionNumber": 10, "updateType": "Full", "localAuthorizationList": [{"idToken": {"idToken":
           "04A1B2C3", "type": "ISO14443"}, "idTokenInfo": {"status": "Accepted"}}, {"idToken": {"idToken":
           "04D4E5F6", "type": "ISO14443"}, "idTokenInfo": {"status": "Accepted"}}]} to station "CP01"
-    Then  the CSMS sends SendLocalList {"versionNumber": 2, "updateType": "Full",
+    Then  the CSMS sends SendLocalList {"versionNumber": 10, "updateType": "Full",
           "localAuthorizationList": [{"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}, "idTokenInfo":
           {"status": "Accepted"}}, {"idToken": {"idToken": "04D4E5F6", "type": "ISO14443"}, "idTokenInfo":
           {"status": "Accepted"}}]} to station "CP01" within 30 seconds
