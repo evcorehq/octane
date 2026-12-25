@@ -35,7 +35,7 @@ const (
 // its subject names the organization (A00.FR.509) and the domain name of the
 // server (A00.FR.510).
 func csmsPresentsValidCertificate(ctx context.Context, state api.State, _ api.Args) error {
-	connection, err := probe(ctx, state, tls.VersionTLS12, 0)
+	connection, err := probe(ctx, state, api.SecurityProfileTLS, tls.VersionTLS12, 0)
 	if err != nil {
 		return fmt.Errorf("lifecycle: TLS connection to the CSMS: %w", err)
 	}
@@ -97,19 +97,25 @@ func checkKeySize(key any) error {
 // csmsSupportsCipherSuite implements:
 //
 //	the CSMS supports cipher suite {suite:string}
+//	the CSMS supports cipher suite {suite:string} with security profile {profile:int}
 //
 // It opens a TLS 1.2 connection that offers only the named suite, for example
 // TLS_RSA_WITH_AES_128_GCM_SHA256. The CSMS supports at least four suites
-// (OCPP 1.6 Security Whitepaper, A00.FR.317).
-func csmsSupportsCipherSuite(ctx context.Context, state api.State, args api.Args) error {
-	name := args.String("suite")
+// (OCPP 1.6 Security Whitepaper, A00.FR.317 for profile 2 and A00.FR.421 for
+// profile 3). Without a profile the step uses profile 2.
+func csmsSupportsCipherSuite(profileOf profileFunc) api.Func {
+	return func(ctx context.Context, state api.State, args api.Args) error {
+		return checkCipherSuite(ctx, state, profileOf(args), args.String("suite"))
+	}
+}
 
+func checkCipherSuite(ctx context.Context, state api.State, profile int, name string) error {
 	suite, ok := cipherSuite(name)
 	if !ok {
 		return fmt.Errorf("lifecycle: unknown TLS 1.2 cipher suite %q", name)
 	}
 
-	if _, err := probe(ctx, state, tls.VersionTLS12, suite); err != nil {
+	if _, err := probe(ctx, state, profile, tls.VersionTLS12, suite); err != nil {
 		return fmt.Errorf("lifecycle: the CSMS does not support cipher suite %s: %w", name, err)
 	}
 
@@ -134,16 +140,24 @@ func cipherSuite(name string) (uint16, bool) {
 // csmsRefusesOldTLS implements:
 //
 //	the CSMS refuses TLS versions older than 1.2
+//	the CSMS refuses TLS versions older than 1.2 with security profile {profile:int}
 //
 // It first opens a TLS 1.2 connection, to know that the CSMS answers. Then it
 // offers only TLS 1.0 and 1.1, and passes when that handshake fails (OCPP 1.6
-// Security Whitepaper, A00.FR.312 and A00.FR.314).
-func csmsRefusesOldTLS(ctx context.Context, state api.State, _ api.Args) error {
-	if _, err := probe(ctx, state, tls.VersionTLS12, 0); err != nil {
+// Security Whitepaper, A00.FR.312 and A00.FR.314 for profile 2, A00.FR.416 and
+// A00.FR.418 for profile 3). Without a profile the step uses profile 2.
+func csmsRefusesOldTLS(profileOf profileFunc) api.Func {
+	return func(ctx context.Context, state api.State, args api.Args) error {
+		return checkOldTLS(ctx, state, profileOf(args))
+	}
+}
+
+func checkOldTLS(ctx context.Context, state api.State, profile int) error {
+	if _, err := probe(ctx, state, profile, tls.VersionTLS12, 0); err != nil {
 		return fmt.Errorf("lifecycle: TLS 1.2 connection to the CSMS: %w", err)
 	}
 
-	connection, err := probe(ctx, state, tls.VersionTLS11, 0)
+	connection, err := probe(ctx, state, profile, tls.VersionTLS11, 0)
 	if err == nil {
 		return fmt.Errorf("lifecycle: the CSMS accepted %s, want TLS 1.2 or newer", tls.VersionName(connection.Version))
 	}
@@ -153,13 +167,27 @@ func csmsRefusesOldTLS(ctx context.Context, state api.State, _ api.Args) error {
 	return nil
 }
 
-// probe opens a TLS connection to the endpoint for security profile 2. The
-// client offers no version newer than maxVersion, and only suite when it is
+// profileFunc returns the security profile that a TLS check uses.
+type profileFunc func(args api.Args) int
+
+// tlsProfile is the profile of a TLS check that names none.
+func tlsProfile(api.Args) int { return api.SecurityProfileTLS }
+
+// namedProfile is the profile that the step names.
+func namedProfile(args api.Args) int { return args.Int("profile") }
+
+// probe opens a TLS connection to the endpoint for a security profile. For
+// profile 3 it sends the certificate of the station. The client offers no version newer than maxVersion, and only suite when it is
 // not 0. TLS 1.1 as maxVersion offers TLS 1.0 too.
-func probe(ctx context.Context, state api.State, maxVersion, suite uint16) (tls.ConnectionState, error) {
+func probe(
+	ctx context.Context,
+	state api.State,
+	profile int,
+	maxVersion, suite uint16,
+) (tls.ConnectionState, error) {
 	security := state.Security()
 
-	endpoint, err := security.Endpoint(api.SecurityProfileTLS, "")
+	endpoint, err := security.Endpoint(profile, "")
 	if err != nil {
 		return tls.ConnectionState{}, err //nolint:wrapcheck // the callers say what they check
 	}
@@ -171,6 +199,12 @@ func probe(ctx context.Context, state api.State, maxVersion, suite uint16) (tls.
 	}
 	if maxVersion < tls.VersionTLS12 {
 		config.MinVersion = tls.VersionTLS10
+	}
+
+	if profile == api.SecurityProfileClientCertificate {
+		if err := useCertificate(security, config); err != nil {
+			return tls.ConnectionState{}, err
+		}
 	}
 
 	if suite != 0 {

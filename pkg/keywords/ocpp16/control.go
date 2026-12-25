@@ -91,7 +91,9 @@ func operatorRegistersStation(ctx context.Context, state api.State, args api.Arg
 //
 // It is operatorRegistersStation for a station that must use a security
 // profile (OCPP 1.6 Security Whitepaper, section 2). For profiles 1 and 2 the
-// station gets the password of OCTANE_STATION_PASSWORD (ADR 0027).
+// station gets the password of OCTANE_STATION_PASSWORD (ADR 0027). For profile
+// 3 the CSMS gets the serial number and the organization that the certificate
+// of the station names (ADR 0028).
 func operatorRegistersSecureStation(ctx context.Context, state api.State, args api.Args) error {
 	station := unquote(args.String("station"))
 	registration := api.StationRegistration{
@@ -99,20 +101,29 @@ func operatorRegistersSecureStation(ctx context.Context, state api.State, args a
 		SecurityProfile: args.Int("profile"),
 	}
 
-	if registration.SecurityProfile == api.SecurityProfileBasicAuth ||
-		registration.SecurityProfile == api.SecurityProfileTLS {
+	switch registration.SecurityProfile {
+	case api.SecurityProfileBasicAuth, api.SecurityProfileTLS:
 		password, err := state.Security().Password()
 		if err != nil {
 			return fmt.Errorf("ocpp16: register station %q: %w", station, err)
 		}
 
 		registration.BasicAuthPassword = password
+	case api.SecurityProfileClientCertificate:
+		certificate, err := state.Security().Certificate()
+		if err != nil {
+			return fmt.Errorf("ocpp16: register station %q: %w", station, err)
+		}
+
+		registration.SerialNumber = certificate.Leaf.Subject.CommonName
+		registration.OrganizationName = certificate.Leaf.Subject.Organization[0]
+	default:
 	}
 
 	return controlStep(
 		state,
 		fmt.Sprintf(
-			"register station %q for OCPP %s with security profile %d and the password of the run",
+			"register station %q for OCPP %s with security profile %d and the credentials of the run",
 			station, controlOCPPVersion, registration.SecurityProfile,
 		),
 		func(control api.Controller) error { return control.RegisterStation(ctx, station, registration) },

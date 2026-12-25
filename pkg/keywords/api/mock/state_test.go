@@ -206,7 +206,7 @@ func TestController_RecordsCalls(t *testing.T) {
 	}
 
 	want := []mock.ControlCall{
-		{Operation: "RegisterStation", Args: []string{stationID, "1.6", "0", ""}},
+		{Operation: "RegisterStation", Args: []string{stationID, "1.6", "0", "", "", ""}},
 		{Operation: "SetBootNotificationResponse", Args: []string{stationID, "Accepted", "300"}},
 		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "Accepted"}},
 		{Operation: "SendCommand", Args: []string{stationID, "Reset", `{"type":"Soft"}`}},

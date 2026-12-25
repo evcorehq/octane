@@ -6,6 +6,9 @@ package ocpp16_test
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"errors"
 	"reflect"
 	"strconv"
@@ -48,7 +51,7 @@ func controlCases() []controlCase {
 			name:     "register station",
 			pattern:  patternOperatorRegistersStation,
 			args:     map[string]any{"station": `"CP01"`},
-			wantCall: mock.ControlCall{Operation: "RegisterStation", Args: []string{"CP01", "1.6", "0", ""}},
+			wantCall: mock.ControlCall{Operation: "RegisterStation", Args: []string{"CP01", "1.6", "0", "", "", ""}},
 		},
 		{
 			name:    "set BootNotification answer",
@@ -184,17 +187,27 @@ func Test_operatorAsksCommand_rejectsInvalidFields(t *testing.T) {
 }
 
 // Test_operatorRegistersSecureStation verifies that the control contract gets
-// the security profile, and the password of the run for profiles 1 and 2.
+// the security profile, the password of the run for profiles 1 and 2, and what
+// the certificate of the run names for profile 3.
 func Test_operatorRegistersSecureStation(t *testing.T) {
 	t.Parallel()
 
 	const password = "00112233445566778899aabbccddeeff"
 
-	for profile, want := range map[int]string{0: "", 1: password, 2: password, 3: ""} {
+	certificate := &tls.Certificate{Leaf: &x509.Certificate{
+		Subject: pkix.Name{CommonName: "SN-0001", Organization: []string{"Example CPO"}},
+	}}
+
+	for profile, want := range map[int][]string{
+		0: {"", "", ""},
+		1: {password, "", ""},
+		2: {password, "", ""},
+		3: {"", "SN-0001", "Example CPO"},
+	} {
 		controller := &mock.Controller{}
 		state := mock.NewMockState()
 		state.SetControl(controller)
-		state.SetSecurity(api.Security{StationPassword: password})
+		state.SetSecurity(api.Security{StationPassword: password, StationCertificate: certificate})
 
 		args := api.NewArgs(map[string]any{"station": "CP01", "profile": profile})
 
@@ -205,7 +218,7 @@ func Test_operatorRegistersSecureStation(t *testing.T) {
 
 		wantCall := mock.ControlCall{
 			Operation: "RegisterStation",
-			Args:      []string{"CP01", "1.6", strconv.Itoa(profile), want},
+			Args:      append([]string{"CP01", "1.6", strconv.Itoa(profile)}, want...),
 		}
 		if calls := controller.Calls(); len(calls) != 1 || !reflect.DeepEqual(calls[0], wantCall) {
 			t.Errorf("profile %d: calls = %+v, want [%+v]", profile, calls, wantCall)
@@ -213,15 +226,18 @@ func Test_operatorRegistersSecureStation(t *testing.T) {
 	}
 }
 
-// Test_operatorRegistersSecureStation_withoutPassword verifies that the story
-// cannot run without a station password (ADR 0027).
-func Test_operatorRegistersSecureStation_withoutPassword(t *testing.T) {
+// Test_operatorRegistersSecureStation_withoutCredentials verifies that the
+// story cannot run without the password (ADR 0027) or the certificate (ADR
+// 0028) of the station.
+func Test_operatorRegistersSecureStation_withoutCredentials(t *testing.T) {
 	t.Parallel()
 
-	args := api.NewArgs(map[string]any{"station": "CP01", "profile": api.SecurityProfileBasicAuth})
+	for _, profile := range []int{api.SecurityProfileBasicAuth, api.SecurityProfileClientCertificate} {
+		args := api.NewArgs(map[string]any{"station": "CP01", "profile": profile})
 
-	err := resolveFunc(t, patternOperatorRegistersSecure)(context.Background(), mock.NewMockState(), args)
-	if !errors.Is(err, api.ErrNotSupported) {
-		t.Errorf("error = %v, want ErrNotSupported", err)
+		err := resolveFunc(t, patternOperatorRegistersSecure)(context.Background(), mock.NewMockState(), args)
+		if !errors.Is(err, api.ErrNotSupported) {
+			t.Errorf("profile %d: error = %v, want ErrNotSupported", profile, err)
+		}
 	}
 }

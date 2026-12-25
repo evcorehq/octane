@@ -65,6 +65,18 @@ if [[ -n "${INPUT_CSMS_CA_FILE:-}" ]]; then
     RUN_ARGS+=(--csms-ca-file "${INPUT_CSMS_CA_FILE}")
 fi
 
+if [[ -n "${INPUT_CSMS_CLIENT_CERTIFICATE_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--csms-client-certificate-endpoint "${INPUT_CSMS_CLIENT_CERTIFICATE_ENDPOINT}")
+fi
+
+if [[ -n "${INPUT_STATION_CERT_FILE:-}" ]]; then
+    RUN_ARGS+=(--station-cert-file "${INPUT_STATION_CERT_FILE}")
+fi
+
+if [[ -n "${INPUT_STATION_KEY_FILE:-}" ]]; then
+    RUN_ARGS+=(--station-key-file "${INPUT_STATION_KEY_FILE}")
+fi
+
 if [[ -n "${INPUT_FAIL_ON:-}" ]]; then
     RUN_ARGS+=(--fail-on "${INPUT_FAIL_ON}")
 fi

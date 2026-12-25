@@ -11,6 +11,15 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Stations connect with OCPP 1.6 security profile 3, TLS with a client
+  certificate (ADR 0028): the `octane run` flags `--station-cert-file`,
+  `--station-key-file` and `--csms-client-certificate-endpoint`, the GitHub
+  Action inputs of the same names, and the optional fields `serialNumber`
+  and `organizationName` in the control contract. New story
+  `station_clientcertificate_accepted`.
+- Keyword `station ... tries to connect to the CSMS with security profile
+  ... and no certificate`. The keywords for cipher suites and old TLS
+  versions can name the security profile.
 - Five OCPP 1.6 Smart Charging stories (sections 5.5, 5.7, 5.11 and 5.16):
   `chargingprofile_txdefault_accepted`, `chargingprofile_tx_accepted`,
   `chargingprofile_clear_accepted`, `chargingprofile_composite_accepted` and
