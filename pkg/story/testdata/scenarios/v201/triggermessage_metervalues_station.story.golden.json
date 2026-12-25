@@ -1,0 +1,131 @@
+{
+  "path": "../../scenarios/v201/triggermessage_metervalues_station.story",
+  "meta": {
+    "name": "Trigger message meter values station",
+    "id": "triggermessage_metervalues_station",
+    "specRef": "OCPP 2.0.1 Part 2 -F06 Trigger Message",
+    "tags": [
+      "ocpp2.0.1",
+      "metervalues",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks for the meter values of every EVSE",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send TriggerMessage {\"requestedMessage\": \"MeterValues\"} to station \"CP01\"",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends TriggerMessage {\"requestedMessage\": \"MeterValues\", \"evse\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers TriggerMessage {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends MeterValues {\"evseId\": 1, \"meterValue\": [{\"timestamp\": \"\u003cnow\u003e\", \"sampledValue\": [{\"value\": 10, \"context\": \"Trigger\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends MeterValues {\"evseId\": 2, \"meterValue\": [{\"timestamp\": \"\u003cnow\u003e\", \"sampledValue\": [{\"value\": 20, \"context\": \"Trigger\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 21,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 40,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

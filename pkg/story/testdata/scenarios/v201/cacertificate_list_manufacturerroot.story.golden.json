@@ -1,0 +1,123 @@
+{
+  "path": "../../scenarios/v201/cacertificate_list_manufacturerroot.story",
+  "meta": {
+    "name": "CA certificate list manufacturer root",
+    "id": "cacertificate_list_manufacturerroot",
+    "specRef": "OCPP 2.0.1 Part 2 -M03 Retrieve list of available certificates from a Charging Station",
+    "tags": [
+      "ocpp2.0.1",
+      "certificate",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks for the certificates of one type",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send InstallCertificate {\"certificateType\": \"ManufacturerRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\"",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends InstallCertificate {\"certificateType\": \"ManufacturerRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers InstallCertificate {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetInstalledCertificateIds {\"certificateType\": [\"ManufacturerRootCertificate\"]} to station \"CP01\"",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetInstalledCertificateIds {\"certificateType\": [\"ManufacturerRootCertificate\"]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetInstalledCertificateIds {\"status\": \"Accepted\", \"certificateHashDataChain\": [{\"certificateType\": \"ManufacturerRootCertificate\", \"certificateHashData\": {\"hashAlgorithm\": \"SHA256\", \"issuerNameHash\": \"1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b\", \"issuerKeyHash\": \"4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074\", \"serialNumber\": \"1f3a\"}}]}",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 43,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

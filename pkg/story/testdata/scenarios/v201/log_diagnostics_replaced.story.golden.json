@@ -1,0 +1,187 @@
+{
+  "path": "../../scenarios/v201/log_diagnostics_replaced.story",
+  "meta": {
+    "name": "Log diagnostics replaced",
+    "id": "log_diagnostics_replaced",
+    "specRef": "OCPP 2.0.1 Part 2 -N01 Retrieve Log Information",
+    "tags": [
+      "ocpp2.0.1",
+      "log",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "A second request takes the place of the first",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetLog {\"requestId\": 601, \"logType\": \"DiagnosticsLog\", \"log\": {\"remoteLocation\": \"https://logs.example.com/upload\"}} to station \"CP01\"",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetLog {\"requestId\": \"\u003clog-request\u003e\", \"logType\": \"DiagnosticsLog\", \"log\": {\"remoteLocation\": \"https://logs.example.com/upload\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetLog {\"status\": \"Accepted\", \"filename\": \"octane.log\"}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploading\", \"requestId\": \"\u003clog-request\u003e\"}",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetLog {\"requestId\": 602, \"logType\": \"DiagnosticsLog\", \"log\": {\"remoteLocation\": \"https://logs.example.com/upload\"}} to station \"CP01\"",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetLog {\"requestId\": \"\u003csecond-request\u003e\", \"logType\": \"DiagnosticsLog\", \"log\": {\"remoteLocation\": \"https://logs.example.com/upload\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetLog {\"status\": \"AcceptedCanceled\", \"filename\": \"octane.log\"}",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"AcceptedCanceled\", \"requestId\": \"\u003clog-request\u003e\"}",
+          "position": {
+            "line": 42,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploading\", \"requestId\": \"\u003csecond-request\u003e\"}",
+          "position": {
+            "line": 46,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 47,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploaded\", \"requestId\": \"\u003csecond-request\u003e\"}",
+          "position": {
+            "line": 49,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 50,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 53,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

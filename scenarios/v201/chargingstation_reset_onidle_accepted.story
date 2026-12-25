@@ -7,7 +7,7 @@
 Meta
     Name:        Charging station reset on idle accepted
     Id:          chargingstation_reset_onidle_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -B11 Reset Without Ongoing Transaction
+    Spec-Ref:    OCPP 2.0.1 Part 2 -B11 Reset - Without Ongoing Transaction
     Tags:        ocpp2.0.1, reset, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s

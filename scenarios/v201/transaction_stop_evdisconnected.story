@@ -1,7 +1,7 @@
 # Transaction stop EV disconnected.
 #
 # The EV stops taking energy, and the driver unplugs it at the EV side
-# (E06.FR.02 and E06.FR.04). The station ends the transaction with the
+# (E06.FR.02 and E06.FR.06). The station ends the transaction with the
 # reason EVDisconnected.
 
 Meta
