@@ -11,6 +11,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Two stories for the renewal of a station certificate (OCPP 1.6 Security
+  Whitepaper, use case A02): `certificate_renew_accepted` and
+  `certificate_renew_rejected`, with keywords for ExtendedTriggerMessage,
+  SignCertificate and CertificateSigned. A station can connect with the
+  renewed certificate (ADR 0028, section 4).
 - Stations connect with OCPP 1.6 security profile 3, TLS with a client
   certificate (ADR 0028): the `octane run` flags `--station-cert-file`,
   `--station-key-file` and `--csms-client-certificate-endpoint`, the GitHub

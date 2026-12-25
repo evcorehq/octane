@@ -177,7 +177,8 @@ func tlsProfile(api.Args) int { return api.SecurityProfileTLS }
 func namedProfile(args api.Args) int { return args.Int("profile") }
 
 // probe opens a TLS connection to the endpoint for a security profile. For
-// profile 3 it sends the certificate of the station. The client offers no version newer than maxVersion, and only suite when it is
+// profile 3 it sends the certificate that the operator gave for the run. The
+// client offers no version newer than maxVersion, and only suite when it is
 // not 0. TLS 1.1 as maxVersion offers TLS 1.0 too.
 func probe(
 	ctx context.Context,
@@ -202,9 +203,12 @@ func probe(
 	}
 
 	if profile == api.SecurityProfileClientCertificate {
-		if err := useCertificate(security, config); err != nil {
-			return tls.ConnectionState{}, err
+		certificate, err := security.Certificate()
+		if err != nil {
+			return tls.ConnectionState{}, err //nolint:wrapcheck // as above
 		}
+
+		sendCertificate(certificate, config)
 	}
 
 	if suite != 0 {
