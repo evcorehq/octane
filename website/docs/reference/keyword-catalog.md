@@ -111,6 +111,34 @@ behavior you need.
 [domain] station {station:string} responds to CancelReservation with status {status:string}
 ```
 
+## Domain layer — security
+
+```text
+[domain] the operator asks the CSMS to send InstallCertificate to station {station:string} with certificateType {certificateType:string}
+[domain] the CSMS sends InstallCertificate with certificateType {certificateType:string} to station {station:string} within {timeout:duration}
+[domain] station {station:string} responds to InstallCertificate with status {status:string}
+[domain] the CSMS sends GetInstalledCertificateIds with certificateType {certificateType:string} to station {station:string} within {timeout:duration}
+[domain] station {station:string} responds to GetInstalledCertificateIds with the installed certificate hashed with {algorithm:string}
+[domain] the operator asks the CSMS to send DeleteCertificate to station {station:string} for the installed certificate hashed with {algorithm:string}
+[domain] the CSMS sends DeleteCertificate for the installed certificate hashed with {algorithm:string} to station {station:string} within {timeout:duration}
+[domain] station {station:string} responds to DeleteCertificate with status {status:string}
+[domain] the operator asks the CSMS to send GetLog to station {station:string} with logType {logType:string} and location {location:string}
+[domain] the CSMS sends GetLog with logType {logType:string} and location {location:string} to station {station:string} within {timeout:duration}
+[domain] station {station:string} responds to GetLog with status {status:string} and filename {filename:string}
+[domain] station {station:string} sends LogStatusNotification with status {status:string}
+[domain] the CSMS acknowledges LogStatusNotification within {timeout:duration}
+[domain] the operator asks the CSMS to send SignedUpdateFirmware to station {station:string} with location {location:string} and signature {signature:string}
+[domain] the CSMS sends SignedUpdateFirmware with location {location:string} and signature {signature:string} to station {station:string} within {timeout:duration}
+[domain] station {station:string} responds to SignedUpdateFirmware with status {status:string}
+[domain] station {station:string} sends SignedFirmwareStatusNotification with status {status:string}
+[domain] the CSMS acknowledges SignedFirmwareStatusNotification within {timeout:duration}
+[domain] station {station:string} sends SecurityEventNotification with type {type:string}
+[domain] the CSMS acknowledges SecurityEventNotification within {timeout:duration}
+[domain] the operator asks the CSMS to give station {station:string} a new password
+[domain] the CSMS sends ChangeConfiguration with a new password to station {station:string} within {timeout:duration}
+[domain] station {station:string} stores the new password
+```
+
 ## Next
 
 - **[Keywords reference](../authoring/keywords-reference.md)** — types and

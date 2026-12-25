@@ -5,6 +5,10 @@
 # foundation of the lifecycle prerequisite chain used by most
 # conformance stories.
 #
+# The station is registered first, without a security profile. A CSMS may
+# refuse a station that it does not know, and an earlier story may have
+# left the station with a security profile.
+#
 # Helper stories carry no Spec-Ref because they do not assert
 # conformance to a specification section in their own right; they
 # bring the system to a known state so that downstream conformance
@@ -18,6 +22,7 @@ Meta
     Timeout:   10s
 
 Scenario: Station opens an OCPP-J WebSocket to the CSMS
+    Given the operator has registered station "CP01"
     When  station "CP01" connects to the CSMS
     Then  the OCPP-J handshake completes within 5 seconds
     And   station "CP01" is in the connected state

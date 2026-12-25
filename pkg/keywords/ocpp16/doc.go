@@ -3,7 +3,9 @@
 // Package ocpp16 provides OCPP 1.6J domain-layer keywords for OCTANE
 // conformance stories. It covers the message exchanges defined in
 // OCPP-J 1.6: BootNotification, StatusNotification, Heartbeat,
-// Authorize, StartTransaction, ReserveNow and CancelReservation.
+// Authorize, StartTransaction, ReserveNow and CancelReservation, and the
+// messages of the OCPP 1.6 Security Whitepaper for certificates, logs,
+// signed firmware and security events.
 //
 // Keywords are registered via [Register], which must be called exactly
 // once at program startup — typically from cmd/octane Execute() alongside
