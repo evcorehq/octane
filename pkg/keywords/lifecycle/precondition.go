@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package ocpp16
+package lifecycle
 
 import (
 	"context"
@@ -8,11 +8,7 @@ import (
 	"fmt"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-)
-
-// errNoCSMSEndpoint is returned when state.CSMSBaseURL() is empty.
-var errNoCSMSEndpoint = errors.New(
-	"no CSMS endpoint configured; run with --csms-endpoint",
+	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // errStationNotRegistered is returned by stationIsRegistered when the
@@ -20,6 +16,21 @@ var errNoCSMSEndpoint = errors.New(
 var errStationNotRegistered = errors.New(
 	"station connection is not open; run station_boot_accepted first",
 )
+
+func registerPreconditionKeywords() {
+	for pattern, keyword := range map[string]api.Func{
+		"the CSMS is reachable":                              csmsIsReachable,
+		"station {station:string} is registered to the CSMS": stationIsRegistered,
+		"Disconnect station {station:string}":                disconnectStation,
+	} {
+		registry.Register(api.Keyword{
+			Pattern:     pattern,
+			Layer:       api.LayerDomain,
+			OCPPVersion: anyVersion,
+			Func:        keyword,
+		})
+	}
+}
 
 // csmsIsReachable implements:
 //
@@ -56,16 +67,43 @@ func stationIsRegistered(
 
 	sv, err := state.Station(handle)
 	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: %w", handle, err)
+		return fmt.Errorf("lifecycle: station %q: %w", handle, err)
 	}
 
 	if !sv.IsOpen() {
 		return fmt.Errorf(
-			"ocpp16: station %q: %w",
+			"lifecycle: station %q: %w",
 			handle,
 			errStationNotRegistered,
 		)
 	}
+
+	return nil
+}
+
+// disconnectStation implements:
+//
+//	Disconnect station {station:string}
+//
+// It closes the station's WebSocket connection. Used in Teardown sections
+// to release the connection after each scenario completes.
+func disconnectStation(
+	_ context.Context,
+	state api.State,
+	args api.Args,
+) error {
+	station := args.String("station")
+
+	sv, err := state.Station(station)
+	if err != nil {
+		return fmt.Errorf("lifecycle: station %q: not connected: %w", station, err)
+	}
+
+	if err := sv.Close(); err != nil {
+		return fmt.Errorf("lifecycle: station %q: close: %w", station, err)
+	}
+
+	state.Logf("station %q disconnected", station)
 
 	return nil
 }

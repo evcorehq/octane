@@ -56,7 +56,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--station-key-file` | string | `` | PEM file with the private key of `--station-cert-file`. |
 | `--max-parallel` | int | `1` | Maximum stories to run concurrently. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`); selects a subset by `sha256(test_id) % M`. |
-| `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (e.g. `1.6`). |
+| `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6` or `2.0.1`). |
 | `--lock-timeout` | duration | `60s` | Max wait to acquire a per-cache-key lock. |
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy. |
 | `--insecure-skip-verify` | bool | `false` | Disable TLS verification. Emits a warning; never use in production. |

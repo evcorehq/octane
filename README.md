@@ -13,7 +13,9 @@ whether the CSMS responds as expected on the wire.
 Current implementation status:
 
 - OCPP 1.6 domain keywords are implemented under `pkg/keywords/ocpp16`.
-- The checked-in suite contains 82 OCPP 1.6 stories under `scenarios/v16`.
+- OCPP 2.0.1 domain keywords are implemented under `pkg/keywords/ocpp201`.
+- The checked-in suite contains 82 OCPP 1.6 stories under `scenarios/v16`, and
+  8 OCPP 2.0.1 stories under `scenarios/v201`.
 - Stories are parsed into an AST, resolved through dependency ordering, run with
   optional parallelism, and cached by content-addressed keys.
 - Reports are written as JSON and Robot Framework-compatible XML.
@@ -152,7 +154,7 @@ Main commands:
 | `octane run [story-paths...]` | Run `.story` files or directories against a CSMS. |
 | `octane validate stories [paths...]` | Parse and validate stories without executing them. |
 | `octane compare <base-report> <other-report>` | Compare two run reports on the wire, ignoring free values. |
-| `octane keywords list` | Print registered primitive and OCPP 1.6 keywords. |
+| `octane keywords list` | Print the registered primitive and domain keywords. |
 | `octane keywords resolve <step-text>` | Resolve a story step to a keyword pattern. |
 | `octane cache info` | Print the effective cache location. |
 | `octane cache prune --max-age 24h` | Remove old or expired cache entries. |
@@ -173,7 +175,7 @@ Useful `run` flags:
 | `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
 | `--max-parallel` | Maximum concurrently executing stories. |
 | `--shard N/M` | Run one shard of the selected story set in CI. |
-| `--ocpp-version` | Restrict execution to a declared OCPP version, such as `1.6`. |
+| `--ocpp-version` | Restrict execution to a declared OCPP version, `1.6` or `2.0.1`. |
 | `--lock-timeout` | Maximum wait for a cache lock; default is `60s`. |
 | `--no-wait` | Fail immediately if a cache lock is busy. |
 | `--insecure-skip-verify` | Disable TLS certificate verification. |
@@ -243,6 +245,17 @@ The checked-in `scenarios/v16` suite exercises these OCPP 1.6 flows:
 | Security | `station_basicauth_accepted`, `station_tls_accepted`, `station_clientcertificate_accepted`, `station_password_update_accepted`, `station_securityprofile_upgrade_accepted`, `certificate_install_manufacturer_accepted`, `certificate_install_centralsystem_accepted`, `certificate_install_rejected`, `certificate_delete_accepted`, `log_security_upload_accepted`, `firmware_signed_update_accepted`, `firmware_signed_update_signature_invalid` |
 | Reservations | `connector_reservation_faulted`, `connector_reservation_rejected`, `connector_reservation_occupied`, `connector_reservation_unavailable`, `connector_reservation_expired`, `connector_cancelreservation_accepted`, `connector_cancelreservation_rejected`, `station_reservation_accepted`, `transaction_reservation_accepted`, `transaction_reservation_parentidtag_accepted` |
 
+## OCPP 2.0.1 Coverage
+
+The stories in `scenarios/v201` write the payload of each message as the
+specification does (ADR 0029):
+
+| Area | Stories |
+|---|---|
+| Connection | `chargingstation_connection_established`, `chargingstation_subprotocol_negotiated` |
+| Boot | `chargingstation_boot_accepted`, `chargingstation_boot_pending`, `chargingstation_boot_messages_refused`, `chargingstation_boot_triggered` |
+| Security | `chargingstation_basicauth_accepted`, `chargingstation_tls_accepted` |
+
 Use `./bin/octane keywords list` to see the current registered keyword catalog.
 
 ## Repository Layout
@@ -252,13 +265,14 @@ Use `./bin/octane keywords list` to see the current registered keyword catalog.
 | `cmd/octane` | Cobra CLI, command wiring, config loading, exit behavior. |
 | `pkg/story` | `.story` lexer, parser, AST, diagnostics, and parser tests. |
 | `pkg/runner` | Story execution, dependency traversal, sharding, skip logic, cache integration. |
-| `pkg/keywords` | Primitive, lifecycle, OCPP 1.6, API, and registry packages. |
+| `pkg/keywords` | Primitive, lifecycle, OCPP 1.6, OCPP 2.0.1, API, and registry packages. |
 | `pkg/transport` | WebSocket dialing and station connection management. |
 | `pkg/wire` | OCPP-J frame parsing, encoding, and coercion. |
 | `pkg/cache` | Content-addressed result cache and file locking. |
 | `pkg/report` | Report model plus JSON and Robot XML writers. |
 | `pkg/engine` | Deterministic clock and random primitives for repeatable runs. |
 | `scenarios/v16` | Checked-in OCPP 1.6 conformance stories. |
+| `scenarios/v201` | Checked-in OCPP 2.0.1 conformance stories. |
 | `docs` | Configuration, CLI, concepts, ADRs, manpage sources, and integration docs. |
 | `examples` | Consumer examples, including CI snippets and a primitive story. |
 | `action` | Docker-based GitHub Action wrapper metadata and entrypoint. |

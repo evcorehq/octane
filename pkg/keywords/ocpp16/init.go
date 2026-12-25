@@ -14,12 +14,10 @@ const csmsSendsSuffix = " to station {station:string} within {timeout:duration}"
 // Register adds every OCPP 1.6 domain keyword to the global registry.
 // Call this once from the CLI entry point (Execute) before running any stories.
 func Register() {
-	registerPreconditionKeywords()
 	registerControlKeywords()
 	registerBootKeywords()
 	registerStatusKeywords()
 	registerHeartbeatKeywords()
-	registerTeardownKeywords()
 	registerAuthorizeKeywords()
 	registerTransactionKeywords()
 	registerReserveKeywords()
@@ -49,22 +47,6 @@ func Register() {
 	registerChargingProfileKeywords()
 	registerClearChargingProfileKeywords()
 	registerCompositeScheduleKeywords()
-}
-
-func registerPreconditionKeywords() {
-	registry.Register(api.Keyword{
-		Pattern:     "the CSMS is reachable",
-		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
-		Func:        csmsIsReachable,
-	})
-
-	registry.Register(api.Keyword{
-		Pattern:     "station {station:string} is registered to the CSMS",
-		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
-		Func:        stationIsRegistered,
-	})
 }
 
 func registerBootKeywords() {
@@ -148,15 +130,6 @@ func registerHeartbeatKeywords() {
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        heartbeatResponseIncludesCurrentTime,
-	})
-}
-
-func registerTeardownKeywords() {
-	registry.Register(api.Keyword{
-		Pattern:     "Disconnect station {station:string}",
-		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
-		Func:        disconnectStation,
 	})
 }
 

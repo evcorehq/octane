@@ -1,0 +1,113 @@
+{
+  "path": "../../scenarios/v201/chargingstation_subprotocol_negotiated.story",
+  "meta": {
+    "name": "Charging station subprotocol negotiation",
+    "id": "chargingstation_subprotocol_negotiated",
+    "specRef": "OCPP 2.0.1 Part 4 -3.1.2 OCPP version, -3.2 Server response",
+    "tags": [
+      "ocpp2.0.1",
+      "connection",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 60000000000,
+    "parameters": null,
+    "depends": null,
+    "position": {
+      "line": 14,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 23,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has registered station \"CP01\"",
+      "position": {
+        "line": 24,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS declines an unknown subprotocol and selects ocpp2.0.1",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" offers subprotocols \"ocpp0.1\" to the CSMS",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS accepts none of the offered subprotocols",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" offers subprotocols \"ocpp0.1,ocpp2.0.1\" to the CSMS",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS selects subprotocol \"ocpp2.0.1\"",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification {\"reason\": \"PowerUp\", \"chargingStation\": {\"model\": \"OCTANE\", \"vendorName\": \"EVCore\"}}",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 26,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 38,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 14,
+    "column": 1
+  }
+}

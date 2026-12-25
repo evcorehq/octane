@@ -11,6 +11,16 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Stories for OCPP 2.0.1 (ADR 0029): the package `pkg/keywords/ocpp201` with
+  steps that write the payload of any OCPP 2.0.1 message in JSON, and eight
+  stories in `scenarios/v201` for the connection, the boot sequence and the
+  security profiles 1 and 2. A story declares its version with the tag
+  `ocpp2.0.1`. The steps that connect, refuse a connection and register a
+  station work for both versions.
+- Keyword `station ... tries to connect to the CSMS with security profile
+  ... and a wrong username`.
+- `api.OCPP201`, `api.ParseOCPPVersion` and `OCPPVersion.Subprotocol`.
+- A line that continues a step may hold a colon, such as a payload in JSON.
 - Two stories for the renewal of a station certificate (OCPP 1.6 Security
   Whitepaper, use case A02): `certificate_renew_accepted` and
   `certificate_renew_rejected`, with keywords for ExtendedTriggerMessage,
@@ -186,6 +196,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `--ocpp-version` keeps the stories of that version and those that declare
+  none. A version that OCTANE does not have ends the run with an error.
+  Before, a run with no story of the version ran all of them.
 - `station_connection_established` and `station_subprotocol_negotiated`
   register station CP01 first, without a security profile. A CSMS may
   refuse an unknown station.

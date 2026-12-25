@@ -47,6 +47,7 @@ behavior you need.
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate
+[domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong username
 [domain] the CSMS refuses the connection
 [domain] the CSMS presents a valid server certificate
 [domain] the CSMS supports cipher suite {suite:string}
@@ -148,6 +149,23 @@ behavior you need.
 [domain] the CSMS sends ChangeConfiguration with a new password to station {station:string} within {timeout:duration}
 [domain] station {station:string} stores the new password
 ```
+
+## Domain layer — OCPP 2.0.1
+
+The steps above that connect a station, refuse a connection or register a
+station are also there for OCPP 2.0.1. The others write the message and its
+payload as the specification does:
+
+```text
+[domain] station {station:string} sends {action:string} {payload:any}
+[domain] the CSMS answers {payload:any} within {timeout:duration}
+[domain] the CSMS answers with error {code:string} within {timeout:duration}
+[domain] the operator asks the CSMS to send {action:string} {payload:any} to station {station:string}
+[domain] the CSMS sends {action:string} {payload:any} to station {station:string} within {timeout:duration}
+[domain] station {station:string} answers {action:string} {payload:any}
+```
+
+The payload can be left out in each step.
 
 ## Next
 
