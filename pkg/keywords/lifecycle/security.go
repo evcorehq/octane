@@ -8,9 +8,11 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"strings"
+	"syscall"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/transport"
@@ -25,6 +27,9 @@ type connectionAttempt struct {
 	station string
 	// err is the dial error, or nil when the CSMS accepted the station.
 	err error
+	// badCertificate is true when the station sent no certificate, or one that
+	// the CSMS cannot know.
+	badCertificate bool
 }
 
 // credential says which password or certificate a station sends.
@@ -109,7 +114,11 @@ func tryToConnect(version api.OCPPVersion, password credential) api.Func {
 			state.Logf("station %q: the connection did not open: %v", station, err)
 		}
 
-		state.Stash(connectionAttemptKey, &connectionAttempt{station: station, err: err})
+		state.Stash(connectionAttemptKey, &connectionAttempt{
+			station:        station,
+			err:            err,
+			badCertificate: profile == api.SecurityProfileClientCertificate && password != credentialCurrent,
+		})
 
 		return nil
 	}
@@ -124,8 +133,9 @@ func tryToConnect(version api.OCPPVersion, password credential) api.Func {
 // identity and the password of each connection request (OCPP 1.6 Security
 // Whitepaper, A00.FR.207 and A00.FR.324; OCPP 2.0.1 Part 2, A00.FR.204). It also passes when the CSMS ended
 // the TLS handshake with an alert: a CSMS may refuse a certificate there
-// (A00.FR.407). Another network error or a 5xx answer fails the step, because
-// the CSMS decided nothing.
+// (A00.FR.407). The same requirement lets it close the connection of a station
+// without a valid certificate, so that passes too. Another network error or a
+// 5xx answer fails the step, because the CSMS decided nothing.
 func csmsRefusesConnection(_ context.Context, state api.State, _ api.Args) error {
 	value, _ := state.Pop(connectionAttemptKey)
 
@@ -138,7 +148,7 @@ func csmsRefusesConnection(_ context.Context, state api.State, _ api.Args) error
 		return fmt.Errorf("lifecycle: station %q: the CSMS accepted the connection, want it refused", attempt.station)
 	}
 
-	if isTLSAlert(attempt.err) {
+	if isTLSAlert(attempt.err) || attempt.badCertificate && isClosed(attempt.err) {
 		return nil
 	}
 
@@ -160,6 +170,11 @@ func isTLSAlert(err error) bool {
 	failed, ok := errors.AsType[*net.OpError](err)
 
 	return ok && failed.Op == "remote error"
+}
+
+// isClosed reports whether the CSMS closed the connection without an answer.
+func isClosed(err error) bool {
+	return errors.Is(err, io.EOF) || errors.Is(err, syscall.ECONNRESET)
 }
 
 // dialProfile connects the station with the security profile.

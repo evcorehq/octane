@@ -322,7 +322,8 @@ func Test_lifecycle_security_tls(t *testing.T) {
 }
 
 // certificateState returns a state whose CSMS serves profile 3: it asks for
-// a client certificate as auth says, and answers 401 without one.
+// a client certificate as auth says, and answers 401 without one. With
+// [tls.RequestClientCert] it closes the connection of any other certificate.
 func certificateState(t *testing.T, auth tls.ClientAuthType) *mock.State {
 	t.Helper()
 
@@ -339,7 +340,13 @@ func certificateState(t *testing.T, auth tls.ClientAuthType) *mock.State {
 	state := tlsServerState(t, validSubject(), &tls.Config{
 		MinVersion: tls.VersionTLS12, CipherSuites: requiredSuites(), ClientAuth: auth, ClientCAs: authorities,
 	}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if len(r.TLS.PeerCertificates) == 0 {
+		sent := r.TLS.PeerCertificates
+		if auth == tls.RequestClientCert && (len(sent) == 0 || !sent[0].Equal(leaf)) {
+			// Closes the connection without an answer.
+			panic(http.ErrAbortHandler)
+		}
+
+		if len(sent) == 0 {
 			w.WriteHeader(http.StatusUnauthorized)
 
 			return
@@ -363,6 +370,7 @@ func Test_lifecycle_security_clientCertificate(t *testing.T) {
 	for name, auth := range map[string]tls.ClientAuthType{
 		"handshake": tls.RequireAndVerifyClientCert,
 		"status":    tls.VerifyClientCertIfGiven,
+		"closed":    tls.RequestClientCert,
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
