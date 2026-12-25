@@ -3,9 +3,10 @@
   "meta": {
     "name": "Display message replace accepted",
     "id": "displaymessage_replace_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -O06 Replace DisplayMessage",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -O06 Replace DisplayMessage",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "displaymessage",
       "csms-initiated",
       "wire-only"

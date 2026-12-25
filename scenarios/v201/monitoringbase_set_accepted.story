@@ -6,8 +6,8 @@
 Meta
     Name:        Monitoring base set accepted
     Id:          monitoringbase_set_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -N03 Set Monitoring Base
-    Tags:        ocpp2.0.1, monitoring, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -N03 Set Monitoring Base
+    Tags:        ocpp2.0.1, ocpp2.1, monitoring, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

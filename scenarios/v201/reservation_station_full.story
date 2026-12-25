@@ -7,8 +7,8 @@
 Meta
     Name:        Reservation station full
     Id:          reservation_station_full
-    Spec-Ref:    OCPP 2.0.1 Part 2 -H01 Reservation
-    Tags:        ocpp2.0.1, reservation, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -H01 Reservation
+    Tags:        ocpp2.0.1, ocpp2.1, reservation, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

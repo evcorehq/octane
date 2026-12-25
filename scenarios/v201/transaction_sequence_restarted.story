@@ -7,8 +7,8 @@
 Meta
     Name:        Transaction sequence restarted
     Id:          transaction_sequence_restarted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -E01 Start Transaction options
-    Tags:        ocpp2.0.1, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -E01 Start Transaction options
+    Tags:        ocpp2.0.1, ocpp2.1, transaction, wire-only
     Stations:    1
     Timeout:     240s
     Depends:

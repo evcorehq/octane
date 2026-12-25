@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-package ocpp201
+package ocpp2
 
 import (
 	"context"
 	"fmt"
 	"strings"
-
-	ocpp201json "github.com/evcorehq/ocpp201j"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
@@ -18,48 +16,54 @@ import (
 //	station {station:string} sends {action:string}
 //	station {station:string} sends {action:string} {payload:any}
 //
-// It sends a CALL. The next step checks the answer.
-func stationSends(ctx context.Context, state api.State, args api.Args) error {
+// It sends a CALL, and the next step checks the answer. It sends a SEND when
+// the message has no response: the CSMS does not answer it (OCPP 2.1 Part 4,
+// section 4.2.5).
+func (k keywords) stationSends(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 	call := &pending{station: station, action: action, messageID: nextMessageID(state, action)}
 
-	if err := sendCall(ctx, state, args, call); err != nil {
-		return fmt.Errorf("ocpp201: station %q: %s: %w", station, action, err)
+	message, err := k.request(state, args, call)
+	if err == nil {
+		err = k.send(ctx, state, station, message)
 	}
 
-	state.Stash(pendingKey, call)
+	if err != nil {
+		return fmt.Errorf("station %q: %s: %w", station, action, err)
+	}
+
+	if message.Type == Call {
+		state.Stash(pendingKey, call)
+	}
+
 	state.Logf("station %q sent %s (message id %s)", station, action, call.messageID)
 
 	return nil
 }
 
-func sendCall(ctx context.Context, state api.State, args api.Args, call *pending) error {
-	known, err := checksOf(call.action)
+// request returns the CALL or the SEND of call, with the payload of the step.
+func (k keywords) request(state api.State, args api.Args, call *pending) (Frame, error) {
+	known, err := k.message(call.action)
 	if err != nil {
-		return err
+		return Frame{}, err
 	}
 
 	payload, err := buildPayload(state, args)
 	if err != nil {
-		return err
+		return Frame{}, err
 	}
 
-	payload, err = known.request(payload)
+	payload, err = known.Request(payload)
 	if err != nil {
-		return err
+		return Frame{}, err
 	}
 
-	messageID, err := ocpp201json.NewMessageId(call.messageID)
-	if err != nil {
-		return fmt.Errorf("message id: %w", err)
+	message := Frame{Type: Call, ID: call.messageID, Action: call.action, Payload: payload}
+	if known.Response == nil {
+		message.Type = Send
 	}
 
-	message, err := ocpp201json.NewCall(messageID, ocpp201json.Action(call.action), payload)
-	if err != nil {
-		return fmt.Errorf("build CALL: %w", err)
-	}
-
-	return send(ctx, state, call.station, message)
+	return message, nil
 }
 
 // csmsAnswers implements:
@@ -69,14 +73,14 @@ func sendCall(ctx context.Context, state api.State, args api.Args, call *pending
 //
 // It passes when the CSMS answers the last CALL of a station with a CALLRESULT
 // whose Payload is a valid response and matches payload.
-func csmsAnswers(ctx context.Context, state api.State, args api.Args) error {
+func (k keywords) csmsAnswers(ctx context.Context, state api.State, args api.Args) error {
 	call, err := popPending(state)
 	if err != nil {
-		return fmt.Errorf("ocpp201: %w", err)
+		return err
 	}
 
-	if err := checkAnswer(ctx, state, args, call); err != nil {
-		return fmt.Errorf("ocpp201: station %q: answer to %s: %w", call.station, call.action, err)
+	if err := k.checkAnswer(ctx, state, args, call); err != nil {
+		return fmt.Errorf("station %q: answer to %s: %w", call.station, call.action, err)
 	}
 
 	state.Logf("station %q received the answer to %s", call.station, call.action)
@@ -84,30 +88,30 @@ func csmsAnswers(ctx context.Context, state api.State, args api.Args) error {
 	return nil
 }
 
-func checkAnswer(ctx context.Context, state api.State, args api.Args, call *pending) error {
-	message, err := receiveAnswer(ctx, state, call, args.Duration("timeout"))
+func (k keywords) checkAnswer(ctx context.Context, state api.State, args api.Args, call *pending) error {
+	message, err := k.receiveAnswer(ctx, state, call, args.Duration("timeout"))
 	if err != nil {
 		return err
 	}
 
-	switch message := message.(type) {
-	case ocpp201json.CallResult:
-		known, err := checksOf(call.action)
+	switch message.Type { //nolint:exhaustive // the others are no answer
+	case CallResult:
+		known, err := k.message(call.action)
 		if err != nil {
 			return err
 		}
 
-		return checkPayload(state, args, call.station, known.response, message.Payload())
-	case ocpp201json.CallError:
-		return fmt.Errorf("%w: %s: %s", errCallError, message.ErrorCode(), message.ErrorDescription())
+		return checkPayload(state, args, call.station, known.Response, message.Payload)
+	case CallError:
+		return fmt.Errorf("%w: %s: %s", errCallError, message.ErrorCode, message.ErrorDescription)
 	default:
-		return fmt.Errorf("%w: got a %s", errWrongAnswer, message.MessageType())
+		return fmt.Errorf("%w: got a %s", errWrongAnswer, message.Type)
 	}
 }
 
 // checkPayload checks payload, which the CSMS sent to station, against the message
 // definition and against the payload of the step.
-func checkPayload(state api.State, args api.Args, station string, valid check, payload []byte) error {
+func checkPayload(state api.State, args api.Args, station string, valid Check, payload []byte) error {
 	want, err := readPayload(args)
 	if err != nil {
 		return err
@@ -131,29 +135,28 @@ func checkPayload(state api.State, args api.Args, station string, valid check, p
 //
 // It passes when the CSMS answers the last CALL of a station with a CALLERROR
 // that has the error code (Part 4, section 4.3).
-func csmsAnswersWithError(ctx context.Context, state api.State, args api.Args) error {
+func (k keywords) csmsAnswersWithError(ctx context.Context, state api.State, args api.Args) error {
 	call, err := popPending(state)
 	if err != nil {
-		return fmt.Errorf("ocpp201: %w", err)
+		return err
 	}
 
-	message, err := receiveAnswer(ctx, state, call, args.Duration("timeout"))
+	message, err := k.receiveAnswer(ctx, state, call, args.Duration("timeout"))
 	if err != nil {
-		return fmt.Errorf("ocpp201: station %q: answer to %s: %w", call.station, call.action, err)
+		return fmt.Errorf("station %q: answer to %s: %w", call.station, call.action, err)
 	}
 
-	answer, isError := message.(ocpp201json.CallError)
-	if !isError {
+	if message.Type != CallError {
 		return fmt.Errorf(
-			"ocpp201: station %q: answer to %s: %w, got a %s",
-			call.station, call.action, errNoCallError, message.MessageType(),
+			"station %q: answer to %s: %w, got a %s",
+			call.station, call.action, errNoCallError, message.Type,
 		)
 	}
 
-	if want := args.String("code"); answer.ErrorCode().String() != want {
+	if want := args.String("code"); message.ErrorCode != want {
 		return fmt.Errorf(
-			"ocpp201: station %q: answer to %s: %w: %s, want %s",
-			call.station, call.action, errNotCallError, answer.ErrorCode(), want,
+			"station %q: answer to %s: %w: %s, want %s",
+			call.station, call.action, errNotCallError, message.ErrorCode, want,
 		)
 	}
 
@@ -168,21 +171,21 @@ func csmsAnswersWithError(ctx context.Context, state api.State, args api.Args) e
 // With a control endpoint it asks the CSMS through the control contract (ADR
 // 0021). Without one it logs the operator action for a person. The next step
 // checks the CALL on the wire.
-func operatorAsks(ctx context.Context, state api.State, args api.Args) error {
+func (k keywords) operatorAsks(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 
-	known, err := checksOf(action)
+	known, err := k.message(action)
 	if err != nil {
-		return fmt.Errorf("ocpp201: operator step: %w", err)
+		return fmt.Errorf("operator step: %w", err)
 	}
 
 	payload, err := buildPayload(state, args)
 	if err == nil {
-		payload, err = known.request(payload)
+		payload, err = known.Request(payload)
 	}
 
 	if err != nil {
-		return fmt.Errorf("ocpp201: operator step: %s: %w", action, err)
+		return fmt.Errorf("operator step: %s: %w", action, err)
 	}
 
 	return lifecycle.OperatorStep( //nolint:wrapcheck // the error names the step
@@ -211,35 +214,35 @@ func shown(state api.State, payload []byte) string {
 //
 // It passes when the next CALL of the CSMS is action, with a valid request that
 // matches payload. The station has to answer it with a later step.
-func csmsSends(ctx context.Context, state api.State, args api.Args) error {
+func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 
-	call, err := receiveCall(ctx, state, station, args.Duration("timeout"))
+	call, err := k.receiveCall(ctx, state, station, args.Duration("timeout"))
 	if err == nil {
-		err = checkCall(state, args, action, call)
+		err = k.checkCall(state, args, action, call)
 	}
 
 	if err != nil {
-		return fmt.Errorf("ocpp201: station %q: %s: %w", station, action, err)
+		return fmt.Errorf("station %q: %s: %w", station, action, err)
 	}
 
 	state.Stash(csmsCallKey(station, action), call)
-	state.Logf("station %q received %s (message id %s)", station, action, call.MessageId())
+	state.Logf("station %q received %s (message id %s)", station, action, call.ID)
 
 	return nil
 }
 
-func checkCall(state api.State, args api.Args, action string, call ocpp201json.Call) error {
-	if got := call.Action().String(); got != action {
-		return fmt.Errorf("%w: %s", errWrongAction, got)
+func (k keywords) checkCall(state api.State, args api.Args, action string, call Frame) error {
+	if call.Action != action {
+		return fmt.Errorf("%w: %s", errWrongAction, call.Action)
 	}
 
-	known, err := checksOf(action)
+	known, err := k.message(action)
 	if err != nil {
 		return err
 	}
 
-	return checkPayload(state, args, args.String("station"), known.request, call.Payload())
+	return checkPayload(state, args, args.String("station"), known.Request, call.Payload)
 }
 
 // stationAnswers implements:
@@ -248,11 +251,11 @@ func checkCall(state api.State, args api.Args, action string, call ocpp201json.C
 //	station {station:string} answers {action:string} {payload:any}
 //
 // It answers the last CALL of action that the CSMS sent to the station.
-func stationAnswers(ctx context.Context, state api.State, args api.Args) error {
+func (k keywords) stationAnswers(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 
-	if err := sendAnswer(ctx, state, args, station, action); err != nil {
-		return fmt.Errorf("ocpp201: station %q: answer to %s: %w", station, action, err)
+	if err := k.sendAnswer(ctx, state, args, station, action); err != nil {
+		return fmt.Errorf("station %q: answer to %s: %w", station, action, err)
 	}
 
 	state.Logf("station %q answered %s", station, action)
@@ -260,15 +263,15 @@ func stationAnswers(ctx context.Context, state api.State, args api.Args) error {
 	return nil
 }
 
-func sendAnswer(ctx context.Context, state api.State, args api.Args, station, action string) error {
+func (k keywords) sendAnswer(ctx context.Context, state api.State, args api.Args, station, action string) error {
 	value, _ := state.Pop(csmsCallKey(station, action))
 
-	call, ok := value.(ocpp201json.Call)
+	call, ok := value.(Frame)
 	if !ok {
 		return errNoCSMSCall
 	}
 
-	known, err := checksOf(action)
+	known, err := k.message(action)
 	if err != nil {
 		return err
 	}
@@ -278,15 +281,10 @@ func sendAnswer(ctx context.Context, state api.State, args api.Args, station, ac
 		return err
 	}
 
-	payload, err = known.response(payload)
+	payload, err = known.Response(payload)
 	if err != nil {
 		return err
 	}
 
-	result, err := ocpp201json.NewCallResult(call.MessageId(), payload)
-	if err != nil {
-		return fmt.Errorf("build CALLRESULT: %w", err)
-	}
-
-	return send(ctx, state, station, result)
+	return k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: action, Payload: payload})
 }

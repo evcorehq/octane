@@ -5,6 +5,7 @@
     "id": "chargingstation_connection_established",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "helper",
       "lifecycle",
       "wire-only"

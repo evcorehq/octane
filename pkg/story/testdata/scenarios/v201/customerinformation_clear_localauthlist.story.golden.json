@@ -3,9 +3,10 @@
   "meta": {
     "name": "Customer information clear local authorization list",
     "id": "customerinformation_clear_localauthlist",
-    "specRef": "OCPP 2.0.1 Part 2 -N10 Clear Customer Information, -D01 Send Local Authorization List",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -N10 Clear Customer Information, -D01 Send Local Authorization List",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "customerinformation",
       "localauthlist",
       "csms-initiated",

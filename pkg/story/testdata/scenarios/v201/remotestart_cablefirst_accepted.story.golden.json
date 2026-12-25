@@ -3,9 +3,10 @@
   "meta": {
     "name": "Remote start cable first accepted",
     "id": "remotestart_cablefirst_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -F01 Remote Start Transaction - Cable Plugin First",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -F01 Remote Start Transaction - Cable Plugin First",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "csms-initiated",
       "wire-only"

@@ -104,6 +104,9 @@ const (
 
 	// OCPP201 represents OCPP 2.0.1 (JSON / OCPP-J 2.0.1).
 	OCPP201
+
+	// OCPP21 represents OCPP 2.1 (JSON / OCPP-J 2.1).
+	OCPP21
 )
 
 // The version strings of the OCPP versions, as stories, settings and the
@@ -111,6 +114,7 @@ const (
 const (
 	version16  = "1.6"
 	version201 = "2.0.1"
+	version21  = "2.1"
 )
 
 // ParseOCPPVersion returns the OCPPVersion whose [OCPPVersion.String] is
@@ -121,6 +125,8 @@ func ParseOCPPVersion(text string) (OCPPVersion, bool) {
 		return OCPP16, true
 	case version201:
 		return OCPP201, true
+	case version21:
+		return OCPP21, true
 	default:
 		return 0, false
 	}
@@ -134,6 +140,8 @@ func (v OCPPVersion) String() string {
 		return version16
 	case OCPP201:
 		return version201
+	case OCPP21:
+		return version21
 	default:
 		return "unknown"
 	}
@@ -326,7 +334,7 @@ type Keyword struct {
 
 	// OCPPVersion scopes the keyword to a specific OCPP
 	// version. Domain-layer keywords MUST set this to a
-	// non-zero value (OCPP16 or OCPP201).
+	// non-zero value (OCPP16, OCPP201 or OCPP21).
 	// Primitive-layer keywords leave this as the zero value,
 	// indicating they are version-agnostic and visible to all
 	// stories regardless of the declared OCPP version.

@@ -3,9 +3,10 @@
   "meta": {
     "name": "Charging station TLS connection accepted",
     "id": "chargingstation_tls_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -A 1.3.4 TLS with Basic Authentication Profile, -A 1.4.1 Certificate Properties",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -A 1.3.4 TLS with Basic Authentication Profile, -A 1.4.1 Certificate Properties",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "security",
       "connection",
       "wire-only"

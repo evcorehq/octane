@@ -7,8 +7,8 @@
 Meta
     Name:        Meter values clock transaction
     Id:          metervalues_clock_transaction
-    Spec-Ref:    OCPP 2.0.1 Part 2 -J01 Sending Meter Values not related to a transaction, -J02 Sending transaction related Meter Values
-    Tags:        ocpp2.0.1, metervalues, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -J01 Sending Meter Values not related to a transaction, -J02 Sending transaction related Meter Values
+    Tags:        ocpp2.0.1, ocpp2.1, metervalues, transaction, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

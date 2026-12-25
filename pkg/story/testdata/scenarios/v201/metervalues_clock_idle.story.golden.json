@@ -3,9 +3,10 @@
   "meta": {
     "name": "Meter values clock idle",
     "id": "metervalues_clock_idle",
-    "specRef": "OCPP 2.0.1 Part 2 -J01 Sending Meter Values not related to a transaction",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -J01 Sending Meter Values not related to a transaction",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "metervalues",
       "wire-only"
     ],

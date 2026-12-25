@@ -7,8 +7,8 @@
 Meta
     Name:        CA certificate delete accepted
     Id:          cacertificate_delete_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -M04 Delete a specific certificate from a Charging Station
-    Tags:        ocpp2.0.1, certificate, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -M04 Delete a specific certificate from a Charging Station
+    Tags:        ocpp2.0.1, ocpp2.1, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     240s
     Depends:

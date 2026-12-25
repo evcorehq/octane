@@ -3,9 +3,10 @@
   "meta": {
     "name": "Monitoring event threshold cleared",
     "id": "monitoringevent_threshold_cleared",
-    "specRef": "OCPP 2.0.1 Part 2 -N07 Alert Event",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -N07 Alert Event",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "monitoring",
       "station-initiated",
       "wire-only"

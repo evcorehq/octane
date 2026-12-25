@@ -7,8 +7,8 @@
 Meta
     Name:        Base report full accepted
     Id:          basereport_full_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -B07 Get Base Report
-    Tags:        ocpp2.0.1, devicemodel, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -B07 Get Base Report
+    Tags:        ocpp2.0.1, ocpp2.1, devicemodel, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

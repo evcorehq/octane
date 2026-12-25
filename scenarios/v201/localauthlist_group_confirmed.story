@@ -8,8 +8,8 @@
 Meta
     Name:        Local authorization list group confirmed
     Id:          localauthlist_group_confirmed
-    Spec-Ref:    OCPP 2.0.1 Part 2 -C09 Authorization by GroupId, -C14 Online Authorization through Local Authorization List
-    Tags:        ocpp2.0.1, authorization, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -C09 Authorization by GroupId, -C14 Online Authorization through Local Authorization List
+    Tags:        ocpp2.0.1, ocpp2.1, authorization, transaction, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

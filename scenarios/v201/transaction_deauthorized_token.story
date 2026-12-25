@@ -7,8 +7,8 @@
 Meta
     Name:        Transaction deauthorized token
     Id:          transaction_deauthorized_token
-    Spec-Ref:    OCPP 2.0.1 Part 2 -E01 Start Transaction options, -E05 Start Transaction - Id not Accepted
-    Tags:        ocpp2.0.1, transaction, authorization, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -E01 Start Transaction options, -E05 Start Transaction - Id not Accepted
+    Tags:        ocpp2.0.1, ocpp2.1, transaction, authorization, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

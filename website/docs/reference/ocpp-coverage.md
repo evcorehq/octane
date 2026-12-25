@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # OCPP Coverage
 
-OCTANE targets **OCPP 1.6J** and **OCPP 2.0.1**. This page is the honest
+OCTANE targets **OCPP 1.6J**, **OCPP 2.0.1** and **OCPP 2.1**. This page is the honest
 inventory of which message types have conformance stories today. "Stories"
 counts the `.story` files exercising each message type.
 
@@ -71,6 +71,12 @@ yet:
 The stories in `scenarios/v201/` cover the connection, the boot sequence and
 the security profiles 1 and 2. A step can name any of the 64 messages of OCPP
 2.0.1, so a new story needs no new keyword.
+
+## OCPP 2.1
+
+Most stories in `scenarios/v201/` declare both versions and run once in each.
+The stories in `scenarios/v21/` are for OCPP 2.1 only. A step can name any of
+the 91 messages of OCPP 2.1.
 
 :::note A growing inventory
 Coverage expands as keywords and stories are added. The authoritative,

@@ -1,0 +1,100 @@
+{
+  "path": "../../scenarios/v21/networkconfiguration_set_accepted.story",
+  "meta": {
+    "name": "Network configuration set accepted",
+    "id": "networkconfiguration_set_accepted",
+    "specRef": "OCPP 2.1 Part 2 -B09 Setting a new NetworkConnectionProfile",
+    "tags": [
+      "ocpp2.1",
+      "devicemodel",
+      "security",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 16,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS sets the variables of a network configuration",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppCsmsUrl\"}, \"attributeValue\": \"wss://csms.example.com/ocpp\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppInterface\"}, \"attributeValue\": \"Wireless0\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppTransport\"}, \"attributeValue\": \"JSON\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppVersion\"}, \"attributeValue\": \"OCPP21\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"MessageTimeout\"}, \"attributeValue\": \"30\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"SecurityProfile\"}, \"attributeValue\": \"2\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"Identity\"}, \"attributeValue\": \"CP01\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"BasicAuthPassword\"}, \"attributeValue\": \"\u003cnew-password\u003e\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"VpnEnabled\"}, \"attributeValue\": \"false\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnEnabled\"}, \"attributeValue\": \"true\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"Apn\"}, \"attributeValue\": \"internet.example.com\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnUserName\"}, \"attributeValue\": \"octane\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnPassword\"}, \"attributeValue\": \"octane\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnAuthentication\"}, \"attributeValue\": \"AUTO\"}]} to station \"CP01\"",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppCsmsUrl\"}, \"attributeValue\": \"wss://csms.example.com/ocpp\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppInterface\"}, \"attributeValue\": \"Wireless0\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppTransport\"}, \"attributeValue\": \"JSON\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppVersion\"}, \"attributeValue\": \"OCPP21\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"MessageTimeout\"}, \"attributeValue\": \"30\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"SecurityProfile\"}, \"attributeValue\": \"2\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"Identity\"}, \"attributeValue\": \"CP01\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"BasicAuthPassword\"}, \"attributeValue\": \"\u003cnew-password\u003e\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"VpnEnabled\"}, \"attributeValue\": \"false\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnEnabled\"}, \"attributeValue\": \"true\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"Apn\"}, \"attributeValue\": \"internet.example.com\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnUserName\"}, \"attributeValue\": \"octane\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnPassword\"}, \"attributeValue\": \"octane\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnAuthentication\"}, \"attributeValue\": \"AUTO\"}]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SetVariables {\"setVariableResult\": [{\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppCsmsUrl\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppInterface\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppTransport\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"OcppVersion\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"MessageTimeout\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"SecurityProfile\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"Identity\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"BasicAuthPassword\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"VpnEnabled\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnEnabled\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"Apn\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnUserName\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnPassword\"}, \"attributeStatus\": \"Accepted\"}, {\"component\": {\"name\": \"NetworkConfiguration\", \"instance\": \"2\"}, \"variable\": {\"name\": \"ApnAuthentication\"}, \"attributeStatus\": \"Accepted\"}]}",
+          "position": {
+            "line": 67,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 90,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}

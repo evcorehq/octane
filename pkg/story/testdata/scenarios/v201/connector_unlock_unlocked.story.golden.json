@@ -3,9 +3,10 @@
   "meta": {
     "name": "Connector unlock unlocked",
     "id": "connector_unlock_unlocked",
-    "specRef": "OCPP 2.0.1 Part 2 -F05 Remotely Unlock Connector",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -F05 Remotely Unlock Connector",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "csms-initiated",
       "wire-only"
     ],

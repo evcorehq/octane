@@ -9,8 +9,8 @@
 Meta
     Name:        Charging station messages refused before acceptance
     Id:          chargingstation_boot_messages_refused
-    Spec-Ref:    OCPP 2.0.1 Part 2 -B02 Cold Boot Charging Station Pending, -B03 Cold Boot Charging Station Rejected
-    Tags:        ocpp2.0.1, boot, security, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -B02 Cold Boot Charging Station Pending, -B03 Cold Boot Charging Station Rejected
+    Tags:        ocpp2.0.1, ocpp2.1, boot, security, wire-only
     Stations:    1
     Timeout:     120s
 

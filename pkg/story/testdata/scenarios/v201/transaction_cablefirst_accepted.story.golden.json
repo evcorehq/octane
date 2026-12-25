@@ -3,9 +3,10 @@
   "meta": {
     "name": "Transaction cable first accepted",
     "id": "transaction_cablefirst_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -E02 Start Transaction - Cable Plugin First",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -E02 Start Transaction - Cable Plugin First",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "wire-only"
     ],

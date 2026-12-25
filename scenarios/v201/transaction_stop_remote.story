@@ -7,8 +7,8 @@
 Meta
     Name:        Transaction stop remote
     Id:          transaction_stop_remote
-    Spec-Ref:    OCPP 2.0.1 Part 2 -F03 Remote Stop Transaction, -E06 Stop Transaction options
-    Tags:        ocpp2.0.1, transaction, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -F03 Remote Stop Transaction, -E06 Stop Transaction options
+    Tags:        ocpp2.0.1, ocpp2.1, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

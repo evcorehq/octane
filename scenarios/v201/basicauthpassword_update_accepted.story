@@ -7,8 +7,8 @@
 Meta
     Name:        Basic authentication password update accepted
     Id:          basicauthpassword_update_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -A01 Update Charging Station Password for HTTP Basic Authentication
-    Tags:        ocpp2.0.1, security, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -A01 Update Charging Station Password for HTTP Basic Authentication
+    Tags:        ocpp2.0.1, ocpp2.1, security, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
 

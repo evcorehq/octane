@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package ocpp201
+package ocpp2
 
 import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -24,27 +24,29 @@ const (
 	withError     = " with error {code:string}"
 )
 
-// Register adds every OCPP 2.0.1 keyword to the global registry. Call it once,
-// before any story runs.
-func Register() {
+// Register adds the keywords of the version of protocol to the global registry.
+// Call it once for each version, before any story runs.
+func Register(protocol Protocol) {
+	k := keywords{protocol: protocol}
+
 	for pattern, keyword := range map[string]api.Func{
-		patternStationSends:                                        stationSends,
-		patternStationSends + withPayload:                          stationSends,
-		patternCSMSAnswers + withinTimeout:                         csmsAnswers,
-		patternCSMSAnswers + withPayload + withinTimeout:           csmsAnswers,
-		patternCSMSAnswers + withError + withinTimeout:             csmsAnswersWithError,
-		patternOperatorAsks + toStation:                            operatorAsks,
-		patternOperatorAsks + withPayload + toStation:              operatorAsks,
-		patternCSMSSends + toStation + withinTimeout:               csmsSends,
-		patternCSMSSends + withPayload + toStation + withinTimeout: csmsSends,
+		patternStationSends:                                        k.stationSends,
+		patternStationSends + withPayload:                          k.stationSends,
+		patternCSMSAnswers + withinTimeout:                         k.csmsAnswers,
+		patternCSMSAnswers + withPayload + withinTimeout:           k.csmsAnswers,
+		patternCSMSAnswers + withError + withinTimeout:             k.csmsAnswersWithError,
+		patternOperatorAsks + toStation:                            k.operatorAsks,
+		patternOperatorAsks + withPayload + toStation:              k.operatorAsks,
+		patternCSMSSends + toStation + withinTimeout:               k.csmsSends,
+		patternCSMSSends + withPayload + toStation + withinTimeout: k.csmsSends,
 		patternStoresPassword:                                      stationStoresNewPassword,
-		patternStationAnswers:                                      stationAnswers,
-		patternStationAnswers + withPayload:                        stationAnswers,
+		patternStationAnswers:                                      k.stationAnswers,
+		patternStationAnswers + withPayload:                        k.stationAnswers,
 	} {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,
 			Layer:       api.LayerDomain,
-			OCPPVersion: api.OCPP201,
+			OCPPVersion: protocol.Version,
 			Func:        keyword,
 		})
 	}

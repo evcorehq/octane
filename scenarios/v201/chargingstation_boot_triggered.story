@@ -9,8 +9,8 @@
 Meta
     Name:        Charging station boot triggered
     Id:          chargingstation_boot_triggered
-    Spec-Ref:    OCPP 2.0.1 Part 2 -B02 Cold Boot Charging Station Pending, -F06 Trigger Message
-    Tags:        ocpp2.0.1, boot, trigger, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -B02 Cold Boot Charging Station Pending, -F06 Trigger Message
+    Tags:        ocpp2.0.1, ocpp2.1, boot, trigger, wire-only
     Stations:    1
     Timeout:     120s
 
