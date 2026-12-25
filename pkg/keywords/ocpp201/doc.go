@@ -43,6 +43,7 @@
 //	"<a|b>"         only in an expected Payload: one of the strings a and b
 //	"<new-password>"  the second password of the run; in an expected Payload
 //	                the password that the CSMS sent
+//	"<certificate>" a root certificate of OCTANE, in PEM form
 //	"<other name>"  a value that the story keeps under this name
 //
 // A kept value gets its value where the story names it first. In a Payload

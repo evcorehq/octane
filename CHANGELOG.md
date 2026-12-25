@@ -11,6 +11,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Stories for OCPP 2.0.1 that control a station (remote start and stop, unlock,
+  trigger, availability), maintain it (firmware, logs, certificates, customer
+  information), and use the Local Authorization List and reservations.
+- The value `"<certificate>"` in an OCPP 2.0.1 payload: the test root
+  certificate that OCTANE holds (ADR 0029).
 - Stories for OCPP 2.0.1 that configure a station (variables, reports, reset,
   network profile, password and security profile upgrade), authorize a driver
   and charge (transactions, transaction status, meter values).

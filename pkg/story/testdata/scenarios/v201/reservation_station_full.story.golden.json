@@ -1,0 +1,307 @@
+{
+  "path": "../../scenarios/v201/reservation_station_full.story",
+  "meta": {
+    "name": "Reservation station full",
+    "id": "reservation_station_full",
+    "specRef": "OCPP 2.0.1 Part 2 -H01 Reservation",
+    "tags": [
+      "ocpp2.0.1",
+      "reservation",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"04A1B2C3\" of type \"ISO14443\" with status \"Accepted\"",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Reservations take every EVSE",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send ReserveNow {\"id\": 801, \"expiryDateTime\": \"\u003cnow+300s\u003e\", \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}} to station \"CP01\"",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends ReserveNow {\"id\": \"\u003creservation\u003e\", \"expiryDateTime\": \"\u003cany\u003e\", \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"evseId\": \"\u003cnone\u003e\", \"connectorType\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers ReserveNow {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send ReserveNow {\"id\": 802, \"expiryDateTime\": \"\u003cnow+300s\u003e\", \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}} to station \"CP01\"",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends ReserveNow {\"id\": \"\u003csecond-reservation\u003e\", \"expiryDateTime\": \"\u003cany\u003e\", \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"evseId\": \"\u003cnone\u003e\", \"connectorType\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers ReserveNow {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Reserved\", \"evseId\": 1, \"connectorId\": 1}",
+          "position": {
+            "line": 42,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Reserved\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
+          "position": {
+            "line": 46,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 51,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Reserved\", \"evseId\": 2, \"connectorId\": 1}",
+          "position": {
+            "line": 53,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 55,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 2, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Reserved\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 2, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
+          "position": {
+            "line": 57,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 62,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send CancelReservation {\"reservationId\": 801} to station \"CP01\"",
+          "position": {
+            "line": 64,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends CancelReservation {\"reservationId\": \"\u003creservation\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 65,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers CancelReservation {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 68,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send CancelReservation {\"reservationId\": 802} to station \"CP01\"",
+          "position": {
+            "line": 70,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends CancelReservation {\"reservationId\": \"\u003csecond-reservation\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 71,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers CancelReservation {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 74,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
+          "position": {
+            "line": 76,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 78,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 3, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
+          "position": {
+            "line": 80,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 85,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 2, \"connectorId\": 1}",
+          "position": {
+            "line": 87,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 89,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 4, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 2, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
+          "position": {
+            "line": 91,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 96,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 99,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

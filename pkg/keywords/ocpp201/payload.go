@@ -15,15 +15,18 @@ import (
 	"time"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // The names in angle brackets that do not stand for a kept value.
 const (
-	nameNow       = "now"
-	nameAny       = "any"
-	nameNone      = "none"
-	namePassword  = "new-password"
-	nameSeparator = "|"
+	nameNow      = "now"
+	nameAny      = "any"
+	nameNone     = "none"
+	namePassword = "new-password"
+	// nameCertificate is the test root certificate of OCTANE, in PEM form.
+	nameCertificate = "certificate"
+	nameSeparator   = "|"
 )
 
 var (
@@ -133,8 +136,11 @@ func buildText(state api.State, text string) (any, error) {
 		return kept, nil
 	}
 
-	if name == namePassword {
+	switch name {
+	case namePassword:
 		return newPassword(state)
+	case nameCertificate:
+		return lifecycle.TestCertificate(), nil
 	}
 
 	// The clock makes the identifier another one in each run. A CSMS keeps the
@@ -320,16 +326,34 @@ func (m *matcher) text(path, want string, got any) error {
 		}
 
 		return nil
-	case name == nameAny:
-		return nil
-	case name == namePassword && !isPassword(got):
-		return fmt.Errorf("%w: %s: %w", errMismatch, path, errPasswordForm)
 	case strings.Contains(name, nameSeparator):
 		if text, isText := got.(string); !isText || !slices.Contains(strings.Split(name, nameSeparator), text) {
 			return mismatch(path, "one of "+name, got)
 		}
 
 		return nil
+	default:
+		return m.named(path, name, got)
+	}
+}
+
+// named compares got with what a name in angle brackets stands for.
+func (m *matcher) named(path, name string, got any) error {
+	switch name {
+	case nameAny:
+		return nil
+	case nameCertificate:
+		if err := checkCertificate(m.state, got); err != nil {
+			return fmt.Errorf("%w: %s: %w", errMismatch, path, err)
+		}
+
+		return nil
+	case namePassword:
+		if !isPassword(got) {
+			return fmt.Errorf("%w: %s: %w", errMismatch, path, errPasswordForm)
+		}
+
+		return m.kept(path, name, got)
 	default:
 		return m.kept(path, name, got)
 	}
