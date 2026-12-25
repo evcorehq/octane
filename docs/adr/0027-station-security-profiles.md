@@ -45,6 +45,11 @@ certificate (principle XII). The operator gives these:
 | CA certificates | `--csms-ca-file`, a PEM file; default: the CAs of the system | the server certificate of the CSMS |
 | Station password | environment variable `OCTANE_STATION_PASSWORD` | HTTP Basic authentication |
 
+A CSMS can serve every connection with TLS. `--csms-endpoint` is then a
+`wss` URL too, and the stations trust the same CA certificates there. The
+stories about the password use the profile in the parameter
+`security_profile`, `1` or `2`, because such a CSMS has no profile 1.
+
 The password has the form of the configuration key `AuthorizationKey`:
 the hexadecimal form of 16 to 20 bytes. The user name is the station
 identity.

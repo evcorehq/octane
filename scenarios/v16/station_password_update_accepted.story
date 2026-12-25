@@ -11,6 +11,7 @@
 #   3. The station disconnects. The CSMS refuses the old password and
 #      accepts the new one.
 #
+# The parameter security_profile is 1, or 2 for a CSMS that serves TLS only.
 # The short wait gives the CSMS time to store the new password.
 
 Meta
@@ -20,13 +21,14 @@ Meta
     Tags:        security, station, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
+    Parameters:  security_profile
 
 Background
     Given the CSMS is reachable
-    And   the operator has registered station "CP01" with security profile 1
+    And   the operator has registered station "CP01" with security profile {security_profile}
 
 Scenario: CSMS gives the station a new password
-    When  station "CP01" connects to the CSMS with security profile 1
+    When  station "CP01" connects to the CSMS with security profile {security_profile}
     Then  the OCPP-J handshake completes within 5 seconds
     And   station "CP01" is in the connected state
 
@@ -39,11 +41,11 @@ Scenario: CSMS gives the station a new password
 
     When  Disconnect station "CP01"
     And   wait 3 seconds
-    And   station "CP01" tries to connect to the CSMS with security profile 1
+    And   station "CP01" tries to connect to the CSMS with security profile {security_profile}
     Then  the CSMS refuses the connection
 
     When  station "CP01" stores the new password
-    And   station "CP01" connects to the CSMS with security profile 1
+    And   station "CP01" connects to the CSMS with security profile {security_profile}
     Then  the OCPP-J handshake completes within 5 seconds
     And   station "CP01" is in the connected state
 

@@ -281,6 +281,35 @@ func requiredSuites() []uint16 {
 	}
 }
 
+// A CSMS can serve every connection with TLS. A station that uses no security
+// profile then trusts the same CAs as one with profile 2. The upgrade request
+// arrives, so the server refuses it with 401 for the missing password.
+func Test_lifecycle_security_tlsWithoutProfile(t *testing.T) {
+	t.Parallel()
+
+	state := tlsState(t, validSubject(), &tls.Config{MinVersion: tls.VersionTLS12})
+	state.SetCSMSBaseURL(state.Security().TLSURL)
+
+	for name, step := range map[string]func() error{
+		"connect": func() error { return run(t, state, patternConnect, nil) },
+		"connect with profile 0": func() error {
+			return run(t, state, patternConnectProfile, profileArgs(0))
+		},
+		"offer subprotocols": func() error {
+			err := run(t, state, patternOffer, map[string]any{"subprotocols": subprotocolOCPP16})
+			if err != nil {
+				return err
+			}
+
+			return runCheck(t, state, patternNone, nil)
+		},
+	} {
+		if err := step(); err == nil || !strings.Contains(err.Error(), "401") {
+			t.Errorf("%s: error = %v, want status 401", name, err)
+		}
+	}
+}
+
 // Security profile 2 of a CSMS that follows the whitepaper.
 func Test_lifecycle_security_tls(t *testing.T) {
 	t.Parallel()

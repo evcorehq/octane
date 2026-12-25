@@ -30,7 +30,7 @@ inputs:
     required: false
     default: ""
   csms-ca-file:
-    description: "Path to a PEM file with the CAs that stations trust for security profile 2. Empty means the CAs of the system."
+    description: "Path to a PEM file with the CAs that stations trust for every wss endpoint. Empty means the CAs of the system."
     required: false
     default: ""
   stories:

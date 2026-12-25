@@ -69,7 +69,7 @@ type Security struct {
 	// no such endpoint, and steps that need it end the story as skipped.
 	TLSURL string
 
-	// RootCAs are the CAs that the station trusts for profile 2. Nil
+	// RootCAs are the CAs that the station trusts on every wss URL. Nil
 	// means the CAs of the system.
 	RootCAs *x509.CertPool
 

@@ -57,7 +57,7 @@ func registerRunSecurityFlags(cmd *cobra.Command, flags *runFlagsT) {
 		&flags.csmsCAFile,
 		flagCAFile,
 		emptyFlagValue,
-		"PEM file with the CAs that stations trust for security profile 2 (default: the CAs of the system)",
+		"PEM file with the CAs that stations trust for every wss endpoint (default: the CAs of the system)",
 	)
 }
 

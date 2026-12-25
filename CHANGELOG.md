@@ -11,6 +11,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Stories run against a CSMS that serves TLS only: `--csms-ca-file` holds
+  for every `wss` endpoint, also `--csms-endpoint`, and
+  `station_basicauth_accepted` and `station_password_update_accepted` take
+  their security profile from the parameter `security_profile`.
 - Stations connect with OCPP 1.6 security profiles 1 and 2 (ADR 0027).
   New lifecycle keywords: `station ... connects to the CSMS with security
   profile ...`; `station ... tries to connect to the CSMS with security

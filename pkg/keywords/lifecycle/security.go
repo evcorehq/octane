@@ -155,9 +155,9 @@ func dialProfile(
 		return nil, errNoCSMSEndpoint
 	}
 
-	options := transport.DialOptions{Subprotocols: []string{ocpp16Subprotocol}}
-	if profile == api.SecurityProfileTLS {
-		options.TLSConfig = &tls.Config{RootCAs: security.RootCAs, MinVersion: tls.VersionTLS12}
+	options := transport.DialOptions{
+		Subprotocols: []string{ocpp16Subprotocol},
+		TLSConfig:    tlsConfig(state),
 	}
 
 	if profile != api.SecurityProfileNone && password != credentialNone {
@@ -168,6 +168,12 @@ func dialProfile(
 	}
 
 	return transport.Dial(ctx, strings.TrimRight(base, "/")+"/"+station, options) //nolint:wrapcheck // as above
+}
+
+// tlsConfig returns the TLS side of a station, for every wss endpoint of the
+// CSMS. A connection to a ws endpoint does not use it.
+func tlsConfig(state api.State) *tls.Config {
+	return &tls.Config{RootCAs: state.Security().RootCAs, MinVersion: tls.VersionTLS12}
 }
 
 // basicAuth returns the credentials of the station.

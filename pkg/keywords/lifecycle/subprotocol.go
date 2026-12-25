@@ -70,6 +70,7 @@ func offerSubprotocols(
 
 	sta, err := transport.Dial(ctx, stationURL, transport.DialOptions{
 		Subprotocols: requested,
+		TLSConfig:    tlsConfig(state),
 	})
 	if err != nil {
 		offer.err = err
