@@ -30,9 +30,17 @@
     },
     {
       "kind": 4,
-      "text": "the operator has provisioned id token \"{expired_idTag}\" with status \"Expired\"",
+      "text": "the operator has registered station \"CP01\"",
       "position": {
         "line": 24,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{expired_idTag}\" with status \"Expired\"",
+      "position": {
+        "line": 25,
         "column": 5
       }
     }
@@ -46,7 +54,7 @@
           "kind": 2,
           "text": "station \"CP01\" connects to the CSMS",
           "position": {
-            "line": 27,
+            "line": 28,
             "column": 5
           }
         },
@@ -54,7 +62,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 28,
+            "line": 29,
             "column": 5
           }
         },
@@ -62,7 +70,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         },
@@ -70,7 +78,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         },
@@ -78,7 +86,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends Authorize with idTag \"{expired_idTag}\"",
           "position": {
-            "line": 33,
+            "line": 34,
             "column": 5
           }
         },
@@ -86,13 +94,13 @@
           "kind": 3,
           "text": "the CSMS responds to Authorize with idTagInfo.status \"Expired\" within 30 seconds",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 26,
+        "line": 27,
         "column": 1
       }
     }
@@ -102,7 +110,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 37,
+        "line": 38,
         "column": 5
       }
     }

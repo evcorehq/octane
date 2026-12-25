@@ -25,6 +25,14 @@
         "line": 23,
         "column": 5
       }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has registered station \"CP01\"",
+      "position": {
+        "line": 24,
+        "column": 5
+      }
     }
   ],
   "setup": null,
@@ -36,7 +44,7 @@
           "kind": 2,
           "text": "station \"CP01\" connects to the CSMS",
           "position": {
-            "line": 26,
+            "line": 27,
             "column": 5
           }
         },
@@ -44,7 +52,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 27,
+            "line": 28,
             "column": 5
           }
         },
@@ -52,7 +60,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 29,
+            "line": 30,
             "column": 5
           }
         },
@@ -60,7 +68,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         },
@@ -68,7 +76,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends DataTransfer with vendorId \"org.example.octane.unknown\"",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
@@ -76,13 +84,13 @@
           "kind": 3,
           "text": "the CSMS responds to DataTransfer with status \"UnknownVendorId\" within 30 seconds",
           "position": {
-            "line": 33,
+            "line": 34,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 25,
+        "line": 26,
         "column": 1
       }
     }
@@ -92,7 +100,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 36,
+        "line": 37,
         "column": 5
       }
     }

@@ -20,6 +20,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
 
 Scenario: Station presents an unknown idTag; CSMS answers Invalid
     When  station "CP01" connects to the CSMS

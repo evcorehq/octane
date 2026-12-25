@@ -34,9 +34,17 @@
     },
     {
       "kind": 4,
-      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "text": "the operator has registered station \"CP01\"",
       "position": {
         "line": 26,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 27,
         "column": 5
       }
     }
@@ -50,7 +58,7 @@
           "kind": 2,
           "text": "station \"CP01\" connects to the CSMS",
           "position": {
-            "line": 29,
+            "line": 30,
             "column": 5
           }
         },
@@ -58,7 +66,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         },
@@ -66,7 +74,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the connected state",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         },
@@ -74,7 +82,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 33,
+            "line": 34,
             "column": 5
           }
         },
@@ -82,7 +90,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         },
@@ -90,7 +98,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the registered state",
           "position": {
-            "line": 35,
+            "line": 36,
             "column": 5
           }
         },
@@ -98,7 +106,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector 0 with status \"Available\"",
           "position": {
-            "line": 37,
+            "line": 38,
             "column": 5
           }
         },
@@ -106,7 +114,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 38,
+            "line": 39,
             "column": 5
           }
         },
@@ -114,7 +122,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
           "position": {
-            "line": 40,
+            "line": 41,
             "column": 5
           }
         },
@@ -122,7 +130,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -130,7 +138,7 @@
           "kind": 4,
           "text": "connector {connectorId} of station \"CP01\" is in state \"Available\"",
           "position": {
-            "line": 42,
+            "line": 43,
             "column": 5
           }
         },
@@ -138,7 +146,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends Authorize with idTag \"{valid_idTag}\"",
           "position": {
-            "line": 44,
+            "line": 45,
             "column": 5
           }
         },
@@ -146,7 +154,7 @@
           "kind": 3,
           "text": "the CSMS responds to Authorize with idTagInfo.status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 45,
+            "line": 46,
             "column": 5
           }
         },
@@ -154,7 +162,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Preparing\"",
           "position": {
-            "line": 47,
+            "line": 48,
             "column": 5
           }
         },
@@ -162,7 +170,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 48,
+            "line": 49,
             "column": 5
           }
         },
@@ -170,7 +178,7 @@
           "kind": 2,
           "text": "wait {connectionTimeOut}",
           "position": {
-            "line": 50,
+            "line": 51,
             "column": 5
           }
         },
@@ -178,7 +186,7 @@
           "kind": 4,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
           "position": {
-            "line": 51,
+            "line": 52,
             "column": 5
           }
         },
@@ -186,7 +194,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 52,
+            "line": 53,
             "column": 5
           }
         },
@@ -194,13 +202,13 @@
           "kind": 4,
           "text": "connector {connectorId} of station \"CP01\" is in state \"Available\"",
           "position": {
-            "line": 53,
+            "line": 54,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 28,
+        "line": 29,
         "column": 1
       }
     }
@@ -210,7 +218,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 56,
+        "line": 57,
         "column": 5
       }
     }
