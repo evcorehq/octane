@@ -63,6 +63,7 @@ the story expects names only what matters:
 | `"<any>"` | the field is there (expected payload only) |
 | `"<none>"` | the field is not there (expected payload only) |
 | `"<a\|b>"` | one of the strings (expected payload only) |
+| `"<new-password>"` | the second password of the run (ADR 0027), or in an expected payload the password that the CSMS sent |
 | `"<name>"` | a value that the story keeps under this name |
 
 A kept value starts where the story names it first. In a payload that the
@@ -84,12 +85,20 @@ text. They are in `pkg/keywords/lifecycle`, registered once for each version. A
 `"ocppVersion": "2.0.1"`. An adapter that does not have this version answers
 `501 not_supported`, and the story ends as `skipped` (ADR 0026).
 
+OCPP 2.0.1 gives an id token a type and a group. So the step that provisions
+one has the forms `of type "<type>"` and `of type "<type>" in group "<group>"`,
+and the control contract the optional fields `type` and `groupId`.
+
 ### 6. The password of a 2.0.1 station is text
 
 In OCPP 1.6 the password is a series of bytes, and the setting gives it in
-hexadecimal (ADR 0027). In OCPP 2.0.1 it is a text of 16 to 40 characters
+hexadecimal (ADR 0027). In OCPP 2.0.1 it is a text of 16 to 64 characters
 (`BasicAuthPassword`, A00.FR.205). A 2.0.1 station sends the characters of
 `OCTANE_STATION_PASSWORD` as they are. So one setting serves both versions.
+
+The value `"<new-password>"` puts another password in a SetVariablesRequest.
+The step `station "CP01" stores the new password` makes the station connect
+with it. No log and no error shows it.
 
 ## Consequences
 

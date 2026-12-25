@@ -1,0 +1,99 @@
+{
+  "path": "../../scenarios/v201/networkprofile_set_accepted.story",
+  "meta": {
+    "name": "Network profile set accepted",
+    "id": "networkprofile_set_accepted",
+    "specRef": "OCPP 2.0.1 Part 2 -B09 Setting a new NetworkConnectionProfile",
+    "tags": [
+      "ocpp2.0.1",
+      "devicemodel",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station answers Accepted to a new network profile",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SetNetworkProfile {\"configurationSlot\": 1, \"connectionData\": {\"ocppVersion\": \"OCPP20\", \"ocppTransport\": \"JSON\", \"ocppCsmsUrl\": \"wss://csms.example.com/ocpp\", \"messageTimeout\": 30, \"securityProfile\": 1, \"ocppInterface\": \"Wired0\"}} to station \"CP01\"",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SetNetworkProfile {\"configurationSlot\": 1, \"connectionData\": {\"ocppVersion\": \"OCPP20\", \"ocppTransport\": \"JSON\", \"ocppCsmsUrl\": \"wss://csms.example.com/ocpp\", \"messageTimeout\": 30, \"securityProfile\": 1, \"ocppInterface\": \"Wired0\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SetNetworkProfile {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 21,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 34,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

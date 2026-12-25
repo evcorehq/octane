@@ -16,6 +16,8 @@ const (
 	patternCSMSSends      = "the CSMS sends {action:string}"
 	patternCSMSAnswers    = "the CSMS answers"
 
+	patternStoresPassword = "station {station:string} stores the new password"
+
 	withPayload   = " {payload:any}"
 	toStation     = " to station {station:string}"
 	withinTimeout = " within {timeout:duration}"
@@ -35,6 +37,7 @@ func Register() {
 		patternOperatorAsks + withPayload + toStation:              operatorAsks,
 		patternCSMSSends + toStation + withinTimeout:               csmsSends,
 		patternCSMSSends + withPayload + toStation + withinTimeout: csmsSends,
+		patternStoresPassword:                                      stationStoresNewPassword,
 		patternStationAnswers:                                      stationAnswers,
 		patternStationAnswers + withPayload:                        stationAnswers,
 	} {

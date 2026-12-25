@@ -1,0 +1,242 @@
+{
+  "path": "../../scenarios/v201/transaction_stop_evdisconnected.story",
+  "meta": {
+    "name": "Transaction stop EV disconnected",
+    "id": "transaction_stop_evdisconnected",
+    "specRef": "OCPP 2.0.1 Part 2 -E06 Stop Transaction options, -E09 When cable disconnected on EV-side: Stop Transaction",
+    "tags": [
+      "ocpp2.0.1",
+      "transaction",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 180000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"04A1B2C3\" of type \"ISO14443\" with status \"Accepted\"",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Driver unplugs at the EV side while the EV takes no energy",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Occupied\", \"evseId\": 1, \"connectorId\": 1}",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Occupied\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Started\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"CablePluggedIn\", \"seqNo\": 0, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"EVConnected\"}, \"evse\": {\"id\": 1, \"connectorId\": 1}}",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Authorize {\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}}",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "position": {
+            "line": 42,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"Authorized\", \"seqNo\": 1, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\"}, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}}",
+          "position": {
+            "line": 44,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "position": {
+            "line": 48,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"ChargingStateChanged\", \"seqNo\": 2, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"Charging\"}}",
+          "position": {
+            "line": 50,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 53,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"ChargingStateChanged\", \"seqNo\": 3, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"SuspendedEV\"}}",
+          "position": {
+            "line": 55,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 58,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
+          "position": {
+            "line": 60,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 62,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 2, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
+          "position": {
+            "line": 64,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 69,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Ended\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"EVCommunicationLost\", \"seqNo\": 4, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"Idle\", \"stoppedReason\": \"EVDisconnected\"}}",
+          "position": {
+            "line": 71,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 75,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 78,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

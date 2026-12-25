@@ -1,0 +1,131 @@
+{
+  "path": "../../scenarios/v201/basereport_full_accepted.story",
+  "meta": {
+    "name": "Base report full accepted",
+    "id": "basereport_full_accepted",
+    "specRef": "OCPP 2.0.1 Part 2 -B07 Get Base Report",
+    "tags": [
+      "ocpp2.0.1",
+      "devicemodel",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station sends the FullInventory report in two messages",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetBaseReport {\"requestId\": 71, \"reportBase\": \"FullInventory\"} to station \"CP01\"",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetBaseReport {\"requestId\": \"\u003creport\u003e\", \"reportBase\": \"FullInventory\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetBaseReport {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyReport {\"requestId\": \"\u003creport\u003e\", \"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"tbc\": true, \"reportData\": [{\"component\": {\"name\": \"OCPPCommCtrlr\"}, \"variable\": {\"name\": \"OfflineThreshold\"}, \"variableAttribute\": [{\"type\": \"Actual\", \"value\": \"60\", \"mutability\": \"ReadWrite\"}], \"variableCharacteristics\": {\"dataType\": \"integer\", \"supportsMonitoring\": false}}]}",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyReport {\"requestId\": \"\u003creport\u003e\", \"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 1, \"tbc\": false, \"reportData\": [{\"component\": {\"name\": \"AuthCtrlr\"}, \"variable\": {\"name\": \"AuthorizeRemoteStart\"}, \"variableAttribute\": [{\"type\": \"Actual\", \"value\": \"true\", \"mutability\": \"ReadWrite\"}], \"variableCharacteristics\": {\"dataType\": \"boolean\", \"supportsMonitoring\": false}}]}",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 42,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 45,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

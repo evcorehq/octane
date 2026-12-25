@@ -5,6 +5,7 @@ package ocpp201
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	ocpp201json "github.com/evcorehq/ocpp201j"
 
@@ -186,9 +187,21 @@ func operatorAsks(ctx context.Context, state api.State, args api.Args) error {
 
 	return lifecycle.OperatorStep( //nolint:wrapcheck // the error names the step
 		state,
-		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, payload),
+		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, shown(state, payload)),
 		func(control api.Controller) error { return control.SendCommand(ctx, station, action, payload) },
 	)
+}
+
+// shown returns payload for the log, without the new password of the run.
+func shown(state api.State, payload []byte) string {
+	text := string(payload)
+
+	password := state.Security().NextPassword()
+	if password == "" {
+		return text
+	}
+
+	return strings.ReplaceAll(text, password, "***")
 }
 
 // csmsSends implements:

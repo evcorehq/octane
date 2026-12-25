@@ -103,7 +103,7 @@ spec does not allow.
 |-----------|-----------------|------|---------|
 | Register a station | `PUT /v1/stations/{stationId}` | `{"ocppVersion": "1.6", "securityProfile": 1, "basicAuthPassword": "..."}` | `204` |
 | Set the BootNotification answer | `PUT /v1/stations/{stationId}/boot-notification` | `{"status": "Accepted" \| "Pending" \| "Rejected", "interval": 300}` | `204` |
-| Provision an id token | `PUT /v1/id-tokens/{idTag}` | `{"status": "Accepted" \| "Blocked" \| "Expired" \| "Invalid", "expiryDate": "...", "parentIdTag": "..."}` | `204` |
+| Provision an id token | `PUT /v1/id-tokens/{idTag}` | `{"status": "Accepted" \| "Blocked" \| "Expired" \| "Invalid", "expiryDate": "...", "parentIdTag": "...", "type": "...", "groupId": "..."}` | `204` |
 | Ask the CSMS to send a command | `POST /v1/stations/{stationId}/commands/{action}` | the request payload of `{action}`, as a JSON object | `202` |
 
 Rules for every operation:
@@ -127,8 +127,13 @@ Rules for every operation:
 - `expiryDate` and `parentIdTag` are optional and follow
   `IdTagInfo` (OCPP 1.6 section 7.27). `interval` is in seconds, as
   in `BootNotification.conf` (OCPP 1.6 section 6.4).
-- `{action}` is an OCPP 1.6 action name that the CSMS sends, for
-  example `RemoteStartTransaction`. The body is the request payload
+- `type` and `groupId` are optional and belong to OCPP 2.0.1
+  (ADR 0029): the `type` of the `IdTokenType` and the id of the
+  `groupIdToken`. A token with a `type` follows the rules of OCPP
+  2.0.1. The token of the group is provisioned first.
+- `{action}` is the action name of a message that the CSMS sends, for
+  example `RemoteStartTransaction` in OCPP 1.6 or
+  `RequestStartTransaction` in OCPP 2.0.1. The body is the request payload
   that the CSMS should put in its CALL.
 - The `PUT` operations are idempotent: calling one twice with the same
   body leaves the same state. A rerun of a story needs no cleanup.

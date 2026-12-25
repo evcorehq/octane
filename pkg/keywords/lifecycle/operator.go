@@ -13,7 +13,13 @@ import (
 
 // The patterns of the operator steps that every OCPP version has (ADR 0021).
 const (
-	patternProvisionIDToken = "the operator has provisioned id token {idTag:string} with status {status:string}"
+	provisionIDToken        = "the operator has provisioned id token {idTag:string}"
+	withStatus              = " with status {status:string}"
+	ofType                  = " of type {type:string}"
+	inGroup                 = " in group {group:string}"
+	patternProvisionIDToken = provisionIDToken + withStatus
+	patternProvisionTyped   = provisionIDToken + ofType + withStatus
+	patternProvisionGrouped = provisionIDToken + ofType + inGroup + withStatus
 	patternRegisterStation  = "the operator has registered station {station:string}"
 	patternRegisterSecure   = patternRegisterStation + " with security profile {profile:int}"
 	patternSetBootAnswer    = "the operator has set the BootNotification answer for station {station:string}" +
@@ -36,20 +42,46 @@ func registerOperatorKeywords(version api.OCPPVersion) {
 	}
 }
 
+// registerIDTokenKeywords adds the steps that provision an id token with a
+// type, which only OCPP 2.0.1 has.
+func registerIDTokenKeywords() {
+	for _, pattern := range []string{patternProvisionTyped, patternProvisionGrouped} {
+		registry.Register(api.Keyword{
+			Pattern:     pattern,
+			Layer:       api.LayerDomain,
+			OCPPVersion: api.OCPP201,
+			Func:        operatorProvisionedIDTag,
+		})
+	}
+}
+
 // operatorProvisionedIDTag implements:
 //
 //	the operator has provisioned id token {idTag:string} with status {status:string}
+//	the operator has provisioned id token {idTag:string} of type {type:string} with status {status:string}
+//	the operator has provisioned id token {idTag:string} of type {type:string} in group {group:string} with status {status:string}
 //
 // With a control endpoint it provisions the id token through the control
 // contract (ADR 0021). Without one it logs the precondition for a person.
 func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Args) error {
 	idTag := unquote(args.String("idTag"))
-	status := unquote(args.String("status"))
+	token := api.IDToken{Status: unquote(args.String("status"))}
+	what := fmt.Sprintf("provision idTag %q with status %q", idTag, token.Status)
+
+	if args.Has("type") {
+		token.Type = unquote(args.String("type"))
+		what += fmt.Sprintf(", of type %q", token.Type)
+	}
+
+	if args.Has("group") {
+		token.GroupID = unquote(args.String("group"))
+		what += fmt.Sprintf(", in group %q", token.GroupID)
+	}
 
 	return OperatorStep(
 		state,
-		fmt.Sprintf("provision idTag %q with status %q", idTag, status),
-		func(control api.Controller) error { return control.ProvisionIDToken(ctx, idTag, status) },
+		what,
+		func(control api.Controller) error { return control.ProvisionIDToken(ctx, idTag, token) },
 	)
 }
 

@@ -155,14 +155,16 @@ func (c *Client) SetBootNotificationResponse(ctx context.Context, stationID, sta
 
 // ProvisionIDToken makes the CSMS know idTag (OCPP 1.6 section 7.28) with the
 // given AuthorizationStatus (OCPP 1.6 section 7.2), for example "Blocked".
-func (c *Client) ProvisionIDToken(ctx context.Context, idTag, status string) error {
-	if idTag == "" || status == "" {
+func (c *Client) ProvisionIDToken(ctx context.Context, idTag string, token api.IDToken) error {
+	if idTag == "" || token.Status == "" {
 		return fmt.Errorf("%w: %s: id tag and status are required", ErrInvalidArgument, OpProvisionIDToken)
 	}
 
 	body := struct {
-		Status string `json:"status"`
-	}{Status: status}
+		Status  string `json:"status"`
+		Type    string `json:"type,omitempty"`
+		GroupID string `json:"groupId,omitempty"`
+	}{Status: token.Status, Type: token.Type, GroupID: token.GroupID}
 
 	return c.do(ctx, OpProvisionIDToken, http.MethodPut, http.StatusNoContent, body, "id-tokens", idTag)
 }

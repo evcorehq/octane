@@ -257,12 +257,25 @@ type Controller interface {
 	// BootNotification of the station.
 	SetBootNotificationResponse(ctx context.Context, stationID, status string, interval int) error
 
-	// ProvisionIDToken makes the CSMS know idTag with the given status.
-	ProvisionIDToken(ctx context.Context, idTag, status string) error
+	// ProvisionIDToken makes the CSMS know the id token idTag, with what
+	// token says about it.
+	ProvisionIDToken(ctx context.Context, idTag string, token IDToken) error
 
 	// SendCommand asks the CSMS to send action to the station with the
 	// given request payload, a JSON object.
 	SendCommand(ctx context.Context, stationID, action string, payload json.RawMessage) error
+}
+
+// IDToken is what the CSMS stores about an id token.
+type IDToken struct {
+	// Status is the authorization status, for example "Blocked" (OCPP 1.6
+	// section 7.2, OCPP 2.0.1 Part 2, AuthorizationStatusEnumType).
+	Status string
+	// Type is the type of an OCPP 2.0.1 id token, for example "ISO14443"
+	// (IdTokenEnumType). It is empty for OCPP 1.6, which has no types.
+	Type string
+	// GroupID is the group of an OCPP 2.0.1 id token (groupIdToken), or empty.
+	GroupID string
 }
 
 // Func is the function signature every keyword author implements.

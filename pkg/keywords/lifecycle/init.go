@@ -14,6 +14,7 @@ func Register() {
 	registerPreconditionKeywords()
 	registerConnectionLifecycleKeywords()
 	registerSubprotocolKeywords()
+	registerIDTokenKeywords()
 
 	for _, version := range []api.OCPPVersion{api.OCPP16, api.OCPP201} {
 		registerConnectKeywords(version)

@@ -15,7 +15,7 @@ Current implementation status:
 - OCPP 1.6 domain keywords are implemented under `pkg/keywords/ocpp16`.
 - OCPP 2.0.1 domain keywords are implemented under `pkg/keywords/ocpp201`.
 - The checked-in suite contains 82 OCPP 1.6 stories under `scenarios/v16`, and
-  8 OCPP 2.0.1 stories under `scenarios/v201`.
+  65 OCPP 2.0.1 stories under `scenarios/v201`.
 - Stories are parsed into an AST, resolved through dependency ordering, run with
   optional parallelism, and cached by content-addressed keys.
 - Reports are written as JSON and Robot Framework-compatible XML.
@@ -253,8 +253,12 @@ specification does (ADR 0029):
 | Area | Stories |
 |---|---|
 | Connection | `chargingstation_connection_established`, `chargingstation_subprotocol_negotiated` |
-| Boot | `chargingstation_boot_accepted`, `chargingstation_boot_pending`, `chargingstation_boot_messages_refused`, `chargingstation_boot_triggered` |
-| Security | `chargingstation_basicauth_accepted`, `chargingstation_tls_accepted` |
+| Boot and reset | `chargingstation_boot_accepted`, `chargingstation_boot_messages_refused`, `chargingstation_boot_pending`, `chargingstation_boot_triggered`, `chargingstation_reset_immediate_accepted`, `chargingstation_reset_onidle_accepted`, `chargingstation_reset_onidle_scheduled`, `evse_reset_immediate_accepted`, `evse_reset_onidle_accepted`, `evse_reset_onidle_scheduled` |
+| Security | `basicauthpassword_update_accepted`, `basicauthpassword_update_rejected`, `chargingstation_basicauth_accepted`, `chargingstation_tls_accepted`, `securityprofile_upgrade_accepted` |
+| Configuration | `basereport_configuration_accepted`, `basereport_full_accepted`, `networkprofile_set_accepted`, `networkprofile_set_failed`, `variables_get_multiple_accepted`, `variables_get_single_accepted`, `variables_set_multiple_accepted`, `variables_set_single_accepted` |
+| Authorization | `authorizationcache_clear_accepted`, `authorizationcache_clear_rejected`, `idtoken_blocked_refused`, `idtoken_expired_refused`, `idtoken_group_accepted`, `idtoken_unknown_refused`, `masterpass_stop_all_accepted`, `masterpass_stop_one_accepted` |
+| Transactions | `transaction_cablefirst_accepted`, `transaction_cachedtoken_accepted`, `transaction_cachedtoken_refused`, `transaction_deauthorized_timeout`, `transaction_deauthorized_token`, `transaction_ev_notready`, `transaction_evside_reconnected`, `transaction_sequence_restarted`, `transaction_start_datasigned`, `transaction_start_energytransfer`, `transaction_start_parkingbay`, `transaction_start_powerpathclosed`, `transaction_stop_byev`, `transaction_stop_energytransfer`, `transaction_stop_evdisconnected`, `transaction_stop_local`, `transaction_stop_remote`, `transaction_tokenfirst_accepted`, `transactionstatus_ended_queued`, `transactionstatus_ongoing_empty`, `transactionstatus_ongoing_queued`, `transactionstatus_station_empty`, `transactionstatus_station_queued` |
+| Meter values | `metervalues_clock_ended`, `metervalues_clock_ended_signed`, `metervalues_clock_idle`, `metervalues_clock_transaction`, `metervalues_sampled_ended`, `metervalues_sampled_ended_signed`, `metervalues_sampled_updated`, `metervalues_start_evseknown`, `metervalues_start_evseunknown` |
 
 Use `./bin/octane keywords list` to see the current registered keyword catalog.
 
