@@ -20,9 +20,9 @@ Background
 
 Scenario: CSMS removes an id token from the list
     When  the operator asks the CSMS to send SendLocalList
-          {"versionNumber": 2, "updateType": "Differential", "localAuthorizationList": [{"idToken": {"idToken":
+          {"versionNumber": 8, "updateType": "Differential", "localAuthorizationList": [{"idToken": {"idToken":
           "04A1B2C3", "type": "ISO14443"}}]} to station "CP01"
-    Then  the CSMS sends SendLocalList {"versionNumber": 2, "updateType": "Differential",
+    Then  the CSMS sends SendLocalList {"versionNumber": 8, "updateType": "Differential",
           "localAuthorizationList": [{"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}]} to station
           "CP01" within 30 seconds
 
