@@ -13,6 +13,7 @@ import (
 func Register() {
 	registerConnectionLifecycleKeywords()
 	registerSubprotocolKeywords()
+	registerSecurityKeywords()
 }
 
 func registerConnectionLifecycleKeywords() {
@@ -61,4 +62,27 @@ func registerSubprotocolKeywords() {
 		OCPPVersion: api.OCPP16,
 		Func:        csmsSelectsSubprotocol,
 	})
+}
+
+func registerSecurityKeywords() {
+	const patternTryToConnect = "station {station:string} tries to connect to the CSMS" +
+		" with security profile {profile:int}"
+
+	for pattern, keyword := range map[string]api.Func{
+		"station {station:string} connects to the CSMS with security profile {profile:int}": connectWithProfile,
+		patternTryToConnect:                             tryToConnect(credentialCurrent),
+		patternTryToConnect + " and no password":        tryToConnect(credentialNone),
+		patternTryToConnect + " and a wrong password":   tryToConnect(credentialWrong),
+		"the CSMS refuses the connection":               csmsRefusesConnection,
+		"the CSMS presents a valid server certificate":  csmsPresentsValidCertificate,
+		"the CSMS supports cipher suite {suite:string}": csmsSupportsCipherSuite,
+		"the CSMS refuses TLS versions older than 1.2":  csmsRefusesOldTLS,
+	} {
+		registry.Register(api.Keyword{
+			Pattern:     pattern,
+			Layer:       api.LayerDomain,
+			OCPPVersion: api.OCPP16,
+			Func:        keyword,
+		})
+	}
 }

@@ -42,6 +42,14 @@ behavior you need.
 [domain] station {station:string} connects to the CSMS
 [domain] the OCPP-J handshake completes within {timeout:duration}
 [domain] station {station:string} is in the connected state
+[domain] station {station:string} connects to the CSMS with security profile {profile:int}
+[domain] station {station:string} tries to connect to the CSMS with security profile {profile:int}
+[domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password
+[domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password
+[domain] the CSMS refuses the connection
+[domain] the CSMS presents a valid server certificate
+[domain] the CSMS supports cipher suite {suite:string}
+[domain] the CSMS refuses TLS versions older than 1.2
 [domain] station {station:string} is registered to the CSMS
 [domain] station {station:string} sends BootNotification with reason {reason:string}
 [domain] the CSMS responds with status {status:string} within {timeout:duration}
@@ -56,6 +64,7 @@ behavior you need.
 [domain] the Heartbeat response includes a currentTime in ISO-8601 format
 [domain] the operator has provisioned id token {idTag:string} with status {status:string}
 [domain] the operator has registered station {station:string}
+[domain] the operator has registered station {station:string} with security profile {profile:int}
 [domain] the operator has set the BootNotification answer for station {station:string} to status {status:string} with interval {interval:int}
 [domain] the operator asks the CSMS to send {action:string} to station {station:string}
 [domain] the operator asks the CSMS to send {action:string} to station {station:string} with fields {fields:string}

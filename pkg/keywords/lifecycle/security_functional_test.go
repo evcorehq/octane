@@ -1,0 +1,366 @@
+// SPDX-License-Identifier: MIT
+
+//go:build !unit && !integration
+
+package lifecycle_test
+
+import (
+	"context"
+	"crypto"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/hex"
+	"errors"
+	"math/big"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
+)
+
+const (
+	patternConnectProfile = "station {station:string} connects to the CSMS with security profile {profile:int}"
+	patternTry            = "station {station:string} tries to connect to the CSMS with security profile {profile:int}"
+	patternTryNone        = patternTry + " and no password"
+	patternTryWrong       = patternTry + " and a wrong password"
+	patternRefused        = "the CSMS refuses the connection"
+	patternCertificate    = "the CSMS presents a valid server certificate"
+	patternCipherSuite    = "the CSMS supports cipher suite {suite:string}"
+	patternOldTLS         = "the CSMS refuses TLS versions older than 1.2"
+
+	stationPassword = "00112233445566778899aabbccddeeff"
+	serverHost      = "localhost"
+)
+
+// requirePassword upgrades a request with the identity and the password of
+// the station. It answers status without credentials or with wrong ones.
+func requirePassword(t *testing.T, password string, status int) http.Handler {
+	t.Helper()
+
+	want, err := hex.DecodeString(password)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, got, _ := r.BasicAuth()
+		if user != stationHandle || got != string(want) {
+			w.WriteHeader(status)
+
+			return
+		}
+
+		_, _ = websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{subprotocolOCPP16}})
+	})
+}
+
+// run runs one step for the station.
+func run(t *testing.T, state *mock.State, pattern string, args map[string]any) error {
+	t.Helper()
+
+	if args == nil {
+		args = map[string]any{}
+	}
+
+	args["station"] = stationHandle
+
+	return resolveFunc(t, pattern)(context.Background(), state, api.NewArgs(args))
+}
+
+func profileArgs(profile int) map[string]any {
+	return map[string]any{"profile": profile}
+}
+
+// basicAuthState returns a state whose CSMS serves profile 1.
+func basicAuthState(t *testing.T, status int) *mock.State {
+	t.Helper()
+
+	server := httptest.NewServer(requirePassword(t, stationPassword, status))
+	t.Cleanup(server.Close)
+
+	state := mock.NewMockState()
+	state.SetCSMSBaseURL("ws" + strings.TrimPrefix(server.URL, "http"))
+	state.SetSecurity(api.Security{StationPassword: stationPassword})
+
+	return state
+}
+
+func Test_lifecycle_security_basicAuthConnects(t *testing.T) {
+	t.Parallel()
+
+	state := basicAuthState(t, http.StatusUnauthorized)
+
+	if err := run(t, state, patternConnectProfile, profileArgs(1)); err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+
+	if err := run(t, state, patternHandshake, map[string]any{"timeout": handshakeTimeout}); err != nil {
+		t.Errorf("the handshake step does not follow the connect step: %v", err)
+	}
+}
+
+func Test_lifecycle_security_refusedConnections(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		pattern string
+		profile int
+		status  int
+		refused bool
+	}{
+		"no password":     {patternTryNone, 1, http.StatusUnauthorized, true},
+		"wrong password":  {patternTryWrong, 1, http.StatusUnauthorized, true},
+		"without profile": {patternTry, 0, http.StatusForbidden, true},
+		"right password":  {patternTry, 1, http.StatusUnauthorized, false},
+		"server error":    {patternTryNone, 1, http.StatusInternalServerError, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			state := basicAuthState(t, test.status)
+
+			if err := run(t, state, test.pattern, profileArgs(test.profile)); err != nil {
+				t.Fatalf("try step: %v", err)
+			}
+
+			if err := run(t, state, patternRefused, nil); (err == nil) != test.refused {
+				t.Errorf("refused step: error %v, want refused %t", err, test.refused)
+			}
+		})
+	}
+}
+
+func Test_lifecycle_security_refusedNeedsATry(t *testing.T) {
+	t.Parallel()
+
+	if err := run(t, mock.NewMockState(), patternRefused, nil); err == nil {
+		t.Error("refused step without a try: no error")
+	}
+}
+
+// After SetStationPassword the station uses the new password.
+func Test_lifecycle_security_newPassword(t *testing.T) {
+	t.Parallel()
+
+	state := basicAuthState(t, http.StatusUnauthorized)
+	lifecycle.SetStationPassword(state, stationHandle, state.Security().NextPassword())
+
+	for range 2 {
+		if err := run(t, state, patternTry, profileArgs(1)); err != nil {
+			t.Fatalf("try step: %v", err)
+		}
+
+		if err := run(t, state, patternRefused, nil); err != nil {
+			t.Errorf("the station did not use the new password: %v", err)
+		}
+	}
+}
+
+// A step that misses a setting cannot run, so the story ends as skipped.
+func Test_lifecycle_security_missingSettings(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+	state.SetCSMSBaseURL("ws://127.0.0.1:1")
+
+	for name, step := range map[string]struct {
+		pattern string
+		args    map[string]any
+	}{
+		"password":     {patternConnectProfile, profileArgs(1)},
+		"TLS endpoint": {patternConnectProfile, profileArgs(2)},
+		"profile 3":    {patternTry, profileArgs(3)},
+		"certificate":  {patternCertificate, nil},
+		"cipher suite": {patternCipherSuite, map[string]any{"suite": "TLS_RSA_WITH_AES_128_GCM_SHA256"}},
+		"old TLS":      {patternOldTLS, nil},
+	} {
+		if err := run(t, state, step.pattern, step.args); !errors.Is(err, api.ErrNotSupported) {
+			t.Errorf("%s: error %v, want ErrNotSupported", name, err)
+		}
+	}
+}
+
+// ── TLS ──────────────────────────────────────────────────────────────────────
+
+// newCertificate returns a self-signed server certificate for localhost.
+func newCertificate(t *testing.T, subject pkix.Name, key crypto.Signer) (tls.Certificate, *x509.Certificate) {
+	t.Helper()
+
+	template := &x509.Certificate{
+		SerialNumber:          big.NewInt(1),
+		Subject:               subject,
+		NotBefore:             time.Now().Add(-time.Hour),
+		NotAfter:              time.Now().Add(time.Hour),
+		DNSNames:              []string{serverHost},
+		IsCA:                  true,
+		BasicConstraintsValid: true,
+	}
+
+	der, err := x509.CreateCertificate(rand.Reader, template, template, key.Public(), key)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	leaf, err := x509.ParseCertificate(der)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key, Leaf: leaf}, leaf
+}
+
+// tlsState returns a state whose CSMS serves profile 2 with an RSA and an
+// ECDSA certificate for subject.
+func tlsState(t *testing.T, subject pkix.Name, config *tls.Config) *mock.State {
+	t.Helper()
+
+	rsaKey, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ecdsaKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	roots := x509.NewCertPool()
+
+	rsaCert, rsaLeaf := newCertificate(t, subject, rsaKey)
+	ecdsaCert, ecdsaLeaf := newCertificate(t, subject, ecdsaKey)
+	config.Certificates = []tls.Certificate{ecdsaCert, rsaCert}
+
+	roots.AddCert(rsaLeaf)
+	roots.AddCert(ecdsaLeaf)
+
+	server := httptest.NewUnstartedServer(requirePassword(t, stationPassword, http.StatusUnauthorized))
+	server.TLS = config
+	server.StartTLS()
+	t.Cleanup(server.Close)
+
+	_, port, err := net.SplitHostPort(server.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	state := mock.NewMockState()
+	state.SetSecurity(api.Security{
+		TLSURL:          "wss://" + net.JoinHostPort(serverHost, port),
+		RootCAs:         roots,
+		StationPassword: stationPassword,
+	})
+
+	return state
+}
+
+func validSubject() pkix.Name {
+	return pkix.Name{CommonName: serverHost, Organization: []string{"EVCore"}}
+}
+
+// requiredSuites returns the four cipher suites of A00.FR.317. A Go server
+// offers the two without forward secrecy only when it lists them.
+func requiredSuites() []uint16 {
+	return []uint16{
+		tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+		tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+		tls.TLS_RSA_WITH_AES_128_GCM_SHA256,
+		tls.TLS_RSA_WITH_AES_256_GCM_SHA384,
+	}
+}
+
+// Security profile 2 of a CSMS that follows the whitepaper.
+func Test_lifecycle_security_tls(t *testing.T) {
+	t.Parallel()
+
+	state := tlsState(t, validSubject(), &tls.Config{MinVersion: tls.VersionTLS12, CipherSuites: requiredSuites()})
+
+	if err := run(t, state, patternConnectProfile, profileArgs(2)); err != nil {
+		t.Errorf("connect: %v", err)
+	}
+
+	if err := run(t, state, patternCertificate, nil); err != nil {
+		t.Errorf("certificate: %v", err)
+	}
+
+	if err := run(t, state, patternOldTLS, nil); err != nil {
+		t.Errorf("old TLS versions: %v", err)
+	}
+
+	for _, suite := range requiredSuites() {
+		args := map[string]any{"suite": tls.CipherSuiteName(suite)}
+		if err := run(t, state, patternCipherSuite, args); err != nil {
+			t.Errorf("cipher suite %s: %v", tls.CipherSuiteName(suite), err)
+		}
+	}
+
+	if err := run(t, state, patternCipherSuite, map[string]any{"suite": "TLS_NO_SUCH_SUITE"}); err == nil {
+		t.Error("an unknown cipher suite: no error")
+	}
+}
+
+// A CSMS that breaks a rule of the whitepaper fails the step for that rule.
+func Test_lifecycle_security_tlsBroken(t *testing.T) {
+	t.Parallel()
+
+	oneSuite := []uint16{tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256}
+
+	for name, test := range map[string]struct {
+		subject pkix.Name
+		config  *tls.Config
+		pattern string
+		args    map[string]any
+	}{
+		"no organization": {
+			pkix.Name{CommonName: serverHost}, &tls.Config{MinVersion: tls.VersionTLS12}, patternCertificate, nil,
+		},
+		"other name": {
+			pkix.Name{CommonName: "example.com", Organization: []string{"EVCore"}},
+			&tls.Config{MinVersion: tls.VersionTLS12},
+			patternCertificate, nil,
+		},
+		"missing cipher suite": {
+			validSubject(), &tls.Config{MinVersion: tls.VersionTLS12, CipherSuites: oneSuite},
+			patternCipherSuite,
+			map[string]any{"suite": "TLS_RSA_WITH_AES_128_GCM_SHA256"},
+		},
+		"accepts TLS 1.0": {
+			validSubject(), &tls.Config{MinVersion: tls.VersionTLS10}, patternOldTLS, nil, //nolint:gosec // the server under test must be broken
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			state := tlsState(t, test.subject, test.config)
+
+			err := run(t, state, test.pattern, test.args)
+			if err == nil || errors.Is(err, api.ErrNotSupported) {
+				t.Errorf("error %v, want a failure", err)
+			}
+		})
+	}
+}
+
+// Without a server the version check proves nothing, so it fails.
+func Test_lifecycle_security_oldTLSNeedsAServer(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+	state.SetSecurity(api.Security{TLSURL: "wss://127.0.0.1:1"})
+
+	if err := run(t, state, patternOldTLS, nil); err == nil {
+		t.Error("no error without a server")
+	}
+}

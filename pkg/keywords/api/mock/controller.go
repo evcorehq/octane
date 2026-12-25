@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"sync"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // ControlCall is one call recorded by [Controller].
@@ -42,8 +44,11 @@ func (c *Controller) Calls() []ControlCall {
 }
 
 // RegisterStation implements [api.Controller].
-func (c *Controller) RegisterStation(_ context.Context, stationID, ocppVersion string) error {
-	return c.record("RegisterStation", stationID, ocppVersion)
+func (c *Controller) RegisterStation(_ context.Context, stationID string, station api.StationRegistration) error {
+	return c.record(
+		"RegisterStation",
+		stationID, station.OCPPVersion, fmt.Sprint(station.SecurityProfile), station.BasicAuthPassword,
+	)
 }
 
 // SetBootNotificationResponse implements [api.Controller].

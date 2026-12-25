@@ -15,15 +15,16 @@ import (
 // every station the story uses. It is safe for concurrent use.
 type traceRecorder struct {
 	mu     sync.Mutex
+	hide   redactor
 	frames [][]byte
 }
 
-// record appends a copy of one frame as JSON text.
+// record appends a copy of one frame as JSON text, without passwords.
 func (t *traceRecorder) record(text []byte) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
-	t.frames = append(t.frames, slices.Clone(text))
+	t.frames = append(t.frames, t.hide.text(text))
 }
 
 // trace returns the frames recorded so far.

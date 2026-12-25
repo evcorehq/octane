@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/evcorehq/octane/pkg/engine/clock"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
@@ -67,6 +68,17 @@ func TestState_CSMSBaseURLAndControl(t *testing.T) {
 
 	if state.CSMSBaseURL() != "ws://csms.test/ocpp" {
 		t.Errorf("CSMSBaseURL = %q", state.CSMSBaseURL())
+	}
+
+	if state.Security() != (api.Security{}) {
+		t.Error("a new state has security settings")
+	}
+
+	security := api.Security{TLSURL: "wss://csms.test/ocpp"}
+	state.SetSecurity(security)
+
+	if state.Security() != security {
+		t.Error("Security does not return the settings that were set")
 	}
 
 	if state.Control() != control {
@@ -181,7 +193,7 @@ func TestController_RecordsCalls(t *testing.T) {
 	control := &mock.Controller{Err: errControl}
 
 	errs := []error{
-		control.RegisterStation(ctx, stationID, "1.6"),
+		control.RegisterStation(ctx, stationID, api.StationRegistration{OCPPVersion: "1.6"}),
 		control.SetBootNotificationResponse(ctx, stationID, "Accepted", bootInterval),
 		control.ProvisionIDToken(ctx, "TAG1", "Accepted"),
 		control.SendCommand(ctx, stationID, "Reset", []byte(`{"type":"Soft"}`)),
@@ -194,7 +206,7 @@ func TestController_RecordsCalls(t *testing.T) {
 	}
 
 	want := []mock.ControlCall{
-		{Operation: "RegisterStation", Args: []string{stationID, "1.6"}},
+		{Operation: "RegisterStation", Args: []string{stationID, "1.6", "0", ""}},
 		{Operation: "SetBootNotificationResponse", Args: []string{stationID, "Accepted", "300"}},
 		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "Accepted"}},
 		{Operation: "SendCommand", Args: []string{stationID, "Reset", `{"type":"Soft"}`}},

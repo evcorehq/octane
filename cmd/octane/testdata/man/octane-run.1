@@ -28,8 +28,20 @@ Sharding splits the story set across CI workers:
 	base URL of the control adapter for operator steps (ADR 0021); bearer token from OCTANE_CONTROL_TOKEN
 
 .PP
+\fB--csms-basic-auth-endpoint\fP=""
+	base WebSocket URL for security profile 1 (default: --csms-endpoint); station password from OCTANE_STATION_PASSWORD
+
+.PP
+\fB--csms-ca-file\fP=""
+	PEM file with the CAs that stations trust for security profile 2 (default: the CAs of the system)
+
+.PP
 \fB--csms-endpoint\fP=""
 	base WebSocket URL of the CSMS under test (e.g. "ws://localhost:9210")
+
+.PP
+\fB--csms-tls-endpoint\fP=""
+	base WebSocket URL for security profile 2 (e.g. "wss://localhost:9443")
 
 .PP
 \fB--fail-on\fP=""

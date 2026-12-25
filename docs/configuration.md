@@ -85,6 +85,7 @@ parameters:
 | `OCTANE_LOCK_TIMEOUT` | duration | `--lock-timeout` | `lock_timeout` | Cache-lock acquisition timeout. |
 | `OCTANE_FAIL_ON` | string | `--fail-on` | `fail_on` | Failure threshold (`any` or `major`). |
 | `OCTANE_CONTROL_TOKEN` | string | — | — | Bearer token for the control adapter set with `--control-endpoint` (ADR 0021). Never written to reports or the cache. |
+| `OCTANE_STATION_PASSWORD` | string | — | — | Password of the stations for security profiles 1 and 2 (ADR 0027): 16 to 20 bytes in hexadecimal form, as in the configuration key `AuthorizationKey`. Never written to reports or the cache. |
 
 Duration variables use Go's duration syntax: `60s`, `5m`, `1h30m`.
 

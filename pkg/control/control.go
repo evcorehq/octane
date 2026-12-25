@@ -107,15 +107,22 @@ func New(baseURL, token string, httpClient *http.Client) (*Client, error) {
 }
 
 // RegisterStation registers the station with the given identity (OCPP-J 1.6
-// section 3.1.1) and OCPP version, for example "1.6".
-func (c *Client) RegisterStation(ctx context.Context, stationID, ocppVersion string) error {
-	if stationID == "" || ocppVersion == "" {
+// section 3.1.1), its OCPP version, its security profile and its password
+// (ADR 0027). A request for security profile 0 leaves the profile out.
+func (c *Client) RegisterStation(ctx context.Context, stationID string, station api.StationRegistration) error {
+	if stationID == "" || station.OCPPVersion == "" {
 		return fmt.Errorf("%w: %s: station id and OCPP version are required", ErrInvalidArgument, OpRegisterStation)
 	}
 
 	body := struct {
-		OCPPVersion string `json:"ocppVersion"`
-	}{OCPPVersion: ocppVersion}
+		OCPPVersion       string `json:"ocppVersion"`
+		SecurityProfile   int    `json:"securityProfile,omitempty"`
+		BasicAuthPassword string `json:"basicAuthPassword,omitempty"`
+	}{
+		OCPPVersion:       station.OCPPVersion,
+		SecurityProfile:   station.SecurityProfile,
+		BasicAuthPassword: station.BasicAuthPassword,
+	}
 
 	return c.do(ctx, OpRegisterStation, http.MethodPut, http.StatusNoContent, body, "stations", stationID)
 }

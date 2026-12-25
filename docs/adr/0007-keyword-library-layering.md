@@ -7,6 +7,7 @@
   as Code), XII (No CSMS-specific adaptation)
 - **Amended:** 2026-12-21 — by ADR 0025: `Station` also has `SendText`
   and `ExpectText`, which move one OCPP-J message as JSON text
+- **Amended:** 2026-12-25 — by ADR 0027: `State` also has `Security`
 
 ## Context
 

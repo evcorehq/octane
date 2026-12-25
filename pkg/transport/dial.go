@@ -5,6 +5,7 @@ package transport
 import (
 	"context"
 	"crypto/tls"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -65,7 +66,8 @@ func allowedSchemes() map[string]struct{} {
 // handshake with the subprotocol list in opts.Subprotocols and validates the
 // server's selection. If the server selects a subprotocol not in the list (or
 // omits the header entirely), Dial closes the connection and returns
-// [*SubprotocolMismatchError].
+// [*SubprotocolMismatchError]. If the server answers the upgrade request with
+// a status other than 101, Dial returns [*UpgradeRefusedError].
 //
 // TLS verification is on by default. Setting [DialOptions.InsecureSkipVerify]
 // to true disables certificate validation and emits a WARNING via [log/slog].
@@ -133,6 +135,7 @@ func dialWebSocket(
 	wsOpts.Subprotocols = opts.Subprotocols
 	wsOpts.CompressionMode = websocket.CompressionDisabled
 	wsOpts.HTTPClient = buildHTTPClient(tlsCfg)
+	wsOpts.HTTPHeader = buildHeader(opts.BasicAuth)
 
 	conn, resp, err := websocket.Dial(dialCtx, rawURL, wsOpts)
 	if resp != nil && resp.Body != nil {
@@ -140,7 +143,7 @@ func dialWebSocket(
 	}
 
 	if err != nil {
-		return nil, zeroMaxBytes, wrapDialError(safeURL, err)
+		return nil, zeroMaxBytes, wrapDialError(safeURL, resp, err)
 	}
 
 	conn.SetReadLimit(maxBytes)
@@ -245,9 +248,28 @@ func buildHTTPClient(tlsCfg *tls.Config) *http.Client {
 	return client
 }
 
+// buildHeader returns the extra headers of the upgrade request: the
+// Authorization header when auth is not nil.
+func buildHeader(auth *BasicAuth) http.Header {
+	if auth == nil {
+		return nil
+	}
+
+	credentials := append([]byte(auth.Username+":"), auth.Password...)
+
+	return http.Header{
+		"Authorization": {"Basic " + base64.StdEncoding.EncodeToString(credentials)},
+	}
+}
+
 // wrapDialError converts a raw dial error into a typed transport error where
-// the cause is recognisable as a TLS failure. safeURL has userinfo stripped.
-func wrapDialError(safeURL string, cause error) error {
+// the cause is recognisable: an answer with a status other than 101, or a TLS
+// failure. resp is nil when no answer came. safeURL has userinfo stripped.
+func wrapDialError(safeURL string, resp *http.Response, cause error) error {
+	if resp != nil && resp.StatusCode != http.StatusSwitchingProtocols {
+		return &UpgradeRefusedError{URL: safeURL, StatusCode: resp.StatusCode}
+	}
+
 	if isTLSError(cause) {
 		return &TLSValidationError{
 			URL:   safeURL,

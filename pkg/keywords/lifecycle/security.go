@@ -1,0 +1,215 @@
+// SPDX-License-Identifier: MIT
+
+package lifecycle
+
+import (
+	"context"
+	"crypto/tls"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"net/http"
+	"strings"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/transport"
+)
+
+// ocpp16Subprotocol is the OCPP-J 1.6 subprotocol (OCPP-J 1.6 section
+// 3.1.2).
+const ocpp16Subprotocol = "ocpp1.6"
+
+// connectionAttemptKey is the stash key under which a "tries to connect"
+// step keeps its outcome for the check that follows it.
+const connectionAttemptKey = "lifecycle:connection_attempt"
+
+// connectionAttempt is the outcome of a "tries to connect" step.
+type connectionAttempt struct {
+	station string
+	// err is the dial error, or nil when the CSMS accepted the station.
+	err error
+}
+
+// credential says which password a station sends.
+type credential int
+
+const (
+	// credentialCurrent is the password that the station holds.
+	credentialCurrent credential = iota
+	// credentialNone leaves the Authorization header out.
+	credentialNone
+	// credentialWrong is a password that the station does not have.
+	credentialWrong
+)
+
+var errNoConnectionAttempt = errors.New(
+	"no connection attempt; call 'station {station} tries to connect to the CSMS with security profile {profile}' first",
+)
+
+// connectWithProfile implements:
+//
+//	station {station:string} connects to the CSMS with security profile {profile:int}
+//
+// It connects with a security profile of the OCPP 1.6 Security Whitepaper,
+// section 2: 0 (no security), 1 (HTTP Basic authentication) or 2 (TLS with
+// HTTP Basic authentication). The user name is the station identity
+// (A00.FR.204). The step ends the story as skipped when the run has no
+// password or no endpoint for the profile (ADR 0027).
+func connectWithProfile(ctx context.Context, state api.State, args api.Args) error {
+	station := args.String("station")
+	profile := args.Int("profile")
+
+	connection, err := dialProfile(ctx, state, station, profile, credentialCurrent)
+	if err != nil {
+		return fmt.Errorf("lifecycle: station %q: connect with security profile %d: %w", station, profile, err)
+	}
+
+	state.RegisterStation(station, connection)
+	state.Stash(connectingStationKey, station)
+	state.Logf("station %q connected with security profile %d", station, profile)
+
+	return nil
+}
+
+// tryToConnect returns the keyword function of a "tries to connect" step:
+//
+//	station {station:string} tries to connect to the CSMS with security profile {profile:int}
+//	station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password
+//	station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password
+//
+// The step does not fail on the answer of the CSMS: it records the outcome
+// for "the CSMS refuses the connection". It closes a connection that the CSMS
+// accepts.
+func tryToConnect(password credential) api.Func {
+	return func(ctx context.Context, state api.State, args api.Args) error {
+		station := args.String("station")
+		profile := args.Int("profile")
+
+		connection, err := dialProfile(ctx, state, station, profile, password)
+		if errors.Is(err, api.ErrNotSupported) || errors.Is(err, api.ErrInvalidSecurityProfile) {
+			return fmt.Errorf("lifecycle: station %q: connect with security profile %d: %w", station, profile, err)
+		}
+
+		if err == nil {
+			_ = connection.Close()
+
+			state.Logf("station %q: the CSMS accepted the connection", station)
+		} else {
+			state.Logf("station %q: the connection did not open: %v", station, err)
+		}
+
+		state.Stash(connectionAttemptKey, &connectionAttempt{station: station, err: err})
+
+		return nil
+	}
+}
+
+// csmsRefusesConnection implements:
+//
+//	the CSMS refuses the connection
+//
+// It passes when the CSMS answered the last "tries to connect" step with an
+// HTTP status from 400 to 499 in place of the upgrade: the CSMS validates the
+// identity and the password of each connection request (OCPP 1.6 Security
+// Whitepaper, A00.FR.207 and A00.FR.324). A network error or a 5xx answer
+// fails the step, because the CSMS decided nothing.
+func csmsRefusesConnection(_ context.Context, state api.State, _ api.Args) error {
+	value, _ := state.Pop(connectionAttemptKey)
+
+	attempt, ok := value.(*connectionAttempt)
+	if !ok {
+		return fmt.Errorf("lifecycle: %w", errNoConnectionAttempt)
+	}
+
+	if attempt.err == nil {
+		return fmt.Errorf("lifecycle: station %q: the CSMS accepted the connection, want it refused", attempt.station)
+	}
+
+	refused, ok := errors.AsType[*transport.UpgradeRefusedError](attempt.err)
+	if !ok || refused.StatusCode < http.StatusBadRequest || refused.StatusCode >= http.StatusInternalServerError {
+		return fmt.Errorf(
+			"lifecycle: station %q: want an HTTP status from 400 to 499 for the upgrade request: %w",
+			attempt.station, attempt.err,
+		)
+	}
+
+	return nil
+}
+
+// dialProfile connects the station with the security profile.
+func dialProfile(
+	ctx context.Context,
+	state api.State,
+	station string,
+	profile int,
+	password credential,
+) (*transport.Handle, error) {
+	security := state.Security()
+
+	base, err := security.Endpoint(profile, state.CSMSBaseURL())
+	if err != nil {
+		return nil, err //nolint:wrapcheck // the callers add the station and the profile
+	}
+
+	if base == "" {
+		return nil, errNoCSMSEndpoint
+	}
+
+	options := transport.DialOptions{Subprotocols: []string{ocpp16Subprotocol}}
+	if profile == api.SecurityProfileTLS {
+		options.TLSConfig = &tls.Config{RootCAs: security.RootCAs, MinVersion: tls.VersionTLS12}
+	}
+
+	if profile != api.SecurityProfileNone && password != credentialNone {
+		options.BasicAuth, err = basicAuth(state, station, password)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return transport.Dial(ctx, strings.TrimRight(base, "/")+"/"+station, options) //nolint:wrapcheck // as above
+}
+
+// basicAuth returns the credentials of the station.
+func basicAuth(state api.State, station string, password credential) (*transport.BasicAuth, error) {
+	encoded, err := currentPassword(state, station)
+	if err != nil {
+		return nil, err
+	}
+
+	decoded, err := hex.DecodeString(encoded)
+	if err != nil {
+		return nil, api.ErrInvalidPassword
+	}
+
+	if password == credentialWrong {
+		// One changed bit makes another password of the same length.
+		decoded[0] ^= 1
+	}
+
+	return &transport.BasicAuth{Username: station, Password: decoded}, nil
+}
+
+// SetStationPassword makes the station use password, in the hexadecimal form
+// of the configuration key AuthorizationKey, for its next connections in this
+// story. Until then a station uses the password of [api.Security].
+func SetStationPassword(state api.State, station, password string) {
+	state.Stash(passwordKey(station), password)
+}
+
+// currentPassword returns the password that the station uses now.
+func currentPassword(state api.State, station string) (string, error) {
+	if value, ok := state.Pop(passwordKey(station)); ok {
+		state.Stash(passwordKey(station), value)
+
+		if password, ok := value.(string); ok {
+			return password, nil
+		}
+	}
+
+	return state.Security().Password() //nolint:wrapcheck // the callers add the station and the profile
+}
+
+func passwordKey(station string) string {
+	return "lifecycle:password:" + station
+}

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/engine/clock"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // fakeStation records whether Close was called.
@@ -36,7 +37,7 @@ func (f *fakeStation) IsOpen() bool { return !f.closed }
 func TestCloseStations_ClosesAndForgetsEveryStation(t *testing.T) {
 	t.Parallel()
 
-	state := newRunnerState(clock.Real(), "ws://localhost:9210", nil)
+	state := newRunnerState(clock.Real(), "ws://localhost:9210", nil, api.Security{})
 	first := &fakeStation{closed: false}
 	second := &fakeStation{closed: false}
 
