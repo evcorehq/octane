@@ -6,8 +6,8 @@
 Meta
     Name:        CA certificate install CSMS root
     Id:          cacertificate_install_csmsroot
-    Spec-Ref:    OCPP 2.0.1 Part 2 -M05 Install CA certificate in a Charging Station
-    Tags:        ocpp2.0.1, certificate, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -M05 Install CA certificate in a Charging Station
+    Tags:        ocpp2.0.1, ocpp2.1, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

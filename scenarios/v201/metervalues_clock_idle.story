@@ -7,8 +7,8 @@
 Meta
     Name:        Meter values clock idle
     Id:          metervalues_clock_idle
-    Spec-Ref:    OCPP 2.0.1 Part 2 -J01 Sending Meter Values not related to a transaction
-    Tags:        ocpp2.0.1, metervalues, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -J01 Sending Meter Values not related to a transaction
+    Tags:        ocpp2.0.1, ocpp2.1, metervalues, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

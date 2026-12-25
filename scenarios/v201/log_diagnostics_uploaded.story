@@ -7,8 +7,8 @@
 Meta
     Name:        Log diagnostics uploaded
     Id:          log_diagnostics_uploaded
-    Spec-Ref:    OCPP 2.0.1 Part 2 -N01 Retrieve Log Information
-    Tags:        ocpp2.0.1, log, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -N01 Retrieve Log Information
+    Tags:        ocpp2.0.1, ocpp2.1, log, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

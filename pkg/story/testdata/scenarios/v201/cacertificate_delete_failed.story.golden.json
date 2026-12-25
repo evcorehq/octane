@@ -3,9 +3,10 @@
   "meta": {
     "name": "CA certificate delete failed",
     "id": "cacertificate_delete_failed",
-    "specRef": "OCPP 2.0.1 Part 2 -M04 Delete a specific certificate from a Charging Station",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -M04 Delete a specific certificate from a Charging Station",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "certificate",
       "csms-initiated",
       "wire-only"

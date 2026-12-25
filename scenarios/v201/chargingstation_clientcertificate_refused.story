@@ -9,8 +9,8 @@
 Meta
     Name:        Charging station client certificate refused
     Id:          chargingstation_clientcertificate_refused
-    Spec-Ref:    OCPP 2.0.1 Part 2 -A 1.3.6 TLS with Client Side Certificates Profile
-    Tags:        ocpp2.0.1, security, connection, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -A 1.3.6 TLS with Client Side Certificates Profile
+    Tags:        ocpp2.0.1, ocpp2.1, security, connection, wire-only
     Stations:    1
     Timeout:     120s
 

@@ -7,8 +7,8 @@
 Meta
     Name:        Display message transaction start time
     Id:          displaymessage_transaction_starttime
-    Spec-Ref:    OCPP 2.0.1 Part 2 -O02 Set DisplayMessage for Transaction
-    Tags:        ocpp2.0.1, displaymessage, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -O02 Set DisplayMessage for Transaction
+    Tags:        ocpp2.0.1, ocpp2.1, displaymessage, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

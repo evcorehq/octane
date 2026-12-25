@@ -13,9 +13,11 @@ whether the CSMS responds as expected on the wire.
 Current implementation status:
 
 - OCPP 1.6 domain keywords are implemented under `pkg/keywords/ocpp16`.
-- OCPP 2.0.1 domain keywords are implemented under `pkg/keywords/ocpp201`.
+- OCPP 2.0.1 and OCPP 2.1 domain keywords are implemented under
+  `pkg/keywords/ocpp2`, with the messages in `ocpp201` and `ocpp21`.
 - The checked-in suite contains 82 OCPP 1.6 stories under `scenarios/v16`, and
-  182 OCPP 2.0.1 stories under `scenarios/v201`.
+  182 OCPP 2.0.1 stories under `scenarios/v201`. 176 of them run in OCPP 2.1
+  too, next to the OCPP 2.1 stories under `scenarios/v21`.
 - Stories are parsed into an AST, resolved through dependency ordering, run with
   optional parallelism, and cached by content-addressed keys.
 - Reports are written as JSON and Robot Framework-compatible XML.
@@ -175,7 +177,7 @@ Useful `run` flags:
 | `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
 | `--max-parallel` | Maximum concurrently executing stories. |
 | `--shard N/M` | Run one shard of the selected story set in CI. |
-| `--ocpp-version` | Restrict execution to a declared OCPP version, `1.6` or `2.0.1`. |
+| `--ocpp-version` | Restrict execution to a declared OCPP version, `1.6`, `2.0.1` or `2.1`. |
 | `--lock-timeout` | Maximum wait for a cache lock; default is `60s`. |
 | `--no-wait` | Fail immediately if a cache lock is busy. |
 | `--insecure-skip-verify` | Disable TLS certificate verification. |
@@ -267,6 +269,18 @@ specification does (ADR 0029):
 | Display messages and cost | `cost_running_updated`, `cost_total_accepted`, `displaymessage_clear_accepted`, `displaymessage_clear_unknown`, `displaymessage_endtime_accepted`, `displaymessage_format_notsupported`, `displaymessage_get_all`, `displaymessage_get_id`, `displaymessage_get_none`, `displaymessage_get_priority`, `displaymessage_get_state`, `displaymessage_priority_notsupported`, `displaymessage_replace_accepted`, `displaymessage_set_accepted`, `displaymessage_set_rejected`, `displaymessage_starttime_accepted`, `displaymessage_state_notsupported`, `displaymessage_transaction_accepted`, `displaymessage_transaction_endtime`, `displaymessage_transaction_starttime`, `displaymessage_transaction_unknown` |
 | Data transfer | `customdata_received_accepted`, `datatransfer_vendor_refused` |
 
+## OCPP 2.1 Coverage
+
+A story of `scenarios/v201` with the tag `ocpp2.1` runs in OCPP 2.1 too (ADR
+0030). The stories in `scenarios/v21` are for OCPP 2.1 only:
+
+| Area | Stories |
+|---|---|
+| Connection | `chargingstation_subprotocol_negotiated_ocpp21` |
+| Security | `stationcertificate_renew_requestid` |
+| Configuration | `networkconfiguration_set_accepted`, `networkprofile_set_credentials` |
+| Monitoring | `monitoringreport_all_accepted_ocpp21`, `monitoringreport_component_accepted_ocpp21`, `monitoringreport_criteria_accepted_ocpp21`, `monitoringreport_criteriacomponent_accepted_ocpp21`, `monitoringreport_criterialist_accepted_ocpp21` |
+
 Use `./bin/octane keywords list` to see the current registered keyword catalog.
 
 ## Repository Layout
@@ -276,14 +290,15 @@ Use `./bin/octane keywords list` to see the current registered keyword catalog.
 | `cmd/octane` | Cobra CLI, command wiring, config loading, exit behavior. |
 | `pkg/story` | `.story` lexer, parser, AST, diagnostics, and parser tests. |
 | `pkg/runner` | Story execution, dependency traversal, sharding, skip logic, cache integration. |
-| `pkg/keywords` | Primitive, lifecycle, OCPP 1.6, OCPP 2.0.1, API, and registry packages. |
+| `pkg/keywords` | Primitive, lifecycle, OCPP 1.6, OCPP 2.0.1, OCPP 2.1, API, and registry packages. |
 | `pkg/transport` | WebSocket dialing and station connection management. |
 | `pkg/wire` | OCPP-J frame parsing, encoding, and coercion. |
 | `pkg/cache` | Content-addressed result cache and file locking. |
 | `pkg/report` | Report model plus JSON and Robot XML writers. |
 | `pkg/engine` | Deterministic clock and random primitives for repeatable runs. |
 | `scenarios/v16` | Checked-in OCPP 1.6 conformance stories. |
-| `scenarios/v201` | Checked-in OCPP 2.0.1 conformance stories. |
+| `scenarios/v201` | Checked-in OCPP 2.0.1 conformance stories. Most run in OCPP 2.1 too. |
+| `scenarios/v21` | Checked-in conformance stories that only OCPP 2.1 has. |
 | `docs` | Configuration, CLI, concepts, ADRs, manpage sources, and integration docs. |
 | `examples` | Consumer examples, including CI snippets and a primitive story. |
 | `action` | Docker-based GitHub Action wrapper metadata and entrypoint. |

@@ -3,9 +3,10 @@
   "meta": {
     "name": "Reservation EVSE expired",
     "id": "reservation_evse_expired",
-    "specRef": "OCPP 2.0.1 Part 2 -H01 Reservation, -H04 Reservation Ended, not used",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -H01 Reservation, -H04 Reservation Ended, not used",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "reservation",
       "csms-initiated",
       "wire-only"

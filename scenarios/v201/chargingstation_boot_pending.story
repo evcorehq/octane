@@ -8,8 +8,8 @@
 Meta
     Name:        Charging station boot pending
     Id:          chargingstation_boot_pending
-    Spec-Ref:    OCPP 2.0.1 Part 2 -B02 Cold Boot Charging Station Pending
-    Tags:        ocpp2.0.1, boot, lifecycle, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -B02 Cold Boot Charging Station Pending
+    Tags:        ocpp2.0.1, ocpp2.1, boot, lifecycle, wire-only
     Stations:    1
     Timeout:     120s
 

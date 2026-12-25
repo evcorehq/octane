@@ -8,8 +8,8 @@
 Meta
     Name:        Customer information clear local authorization list
     Id:          customerinformation_clear_localauthlist
-    Spec-Ref:    OCPP 2.0.1 Part 2 -N10 Clear Customer Information, -D01 Send Local Authorization List
-    Tags:        ocpp2.0.1, customerinformation, localauthlist, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -N10 Clear Customer Information, -D01 Send Local Authorization List
+    Tags:        ocpp2.0.1, ocpp2.1, customerinformation, localauthlist, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

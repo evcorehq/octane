@@ -6,8 +6,8 @@
 Meta
     Name:        Monitoring event periodic repeated
     Id:          monitoringevent_periodic_repeated
-    Spec-Ref:    OCPP 2.0.1 Part 2 -N08 Periodic Event
-    Tags:        ocpp2.0.1, monitoring, station-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -N08 Periodic Event
+    Tags:        ocpp2.0.1, ocpp2.1, monitoring, station-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

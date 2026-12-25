@@ -3,9 +3,10 @@
   "meta": {
     "name": "Reservation cancel accepted",
     "id": "reservation_cancel_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -H02 Cancel Reservation",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -H02 Cancel Reservation",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "reservation",
       "csms-initiated",
       "wire-only"

@@ -9,8 +9,8 @@
 Meta
     Name:        Charging station boot accepted
     Id:          chargingstation_boot_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -B01 Cold Boot Charging Station, -G02 Heartbeat
-    Tags:        ocpp2.0.1, boot, lifecycle, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -B01 Cold Boot Charging Station, -G02 Heartbeat
+    Tags:        ocpp2.0.1, ocpp2.1, boot, lifecycle, wire-only
     Stations:    1
     Timeout:     90s
     Depends:

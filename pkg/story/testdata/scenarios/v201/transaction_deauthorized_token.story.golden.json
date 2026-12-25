@@ -3,9 +3,10 @@
   "meta": {
     "name": "Transaction deauthorized token",
     "id": "transaction_deauthorized_token",
-    "specRef": "OCPP 2.0.1 Part 2 -E01 Start Transaction options, -E05 Start Transaction - Id not Accepted",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -E01 Start Transaction options, -E05 Start Transaction - Id not Accepted",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "authorization",
       "wire-only"

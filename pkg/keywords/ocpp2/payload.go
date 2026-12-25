@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package ocpp201
+package ocpp2
 
 import (
 	"bytes"
@@ -36,7 +36,7 @@ const (
 )
 
 var (
-	errUnknownAction   = errors.New("OCPP 2.0.1 has no such message")
+	errUnknownAction   = errors.New("the OCPP version has no such message")
 	errInvalidPayload  = errors.New("the payload of the step must be a JSON object")
 	errExpectationOnly = errors.New("only an expected payload can hold this value")
 	errMismatch        = errors.New("the payload does not match")
@@ -177,7 +177,7 @@ func bracketed(text string) (string, bool) {
 }
 
 // timeOf returns the time that a name such as "now" or "now+60s" stands for,
-// as an OCPP 2.0.1 dateTime in UTC (Part 2, section 2.1.1).
+// as a dateTime in UTC (Part 2, section 2.1.1).
 func timeOf(state api.State, name string) (string, bool) {
 	offset, ok := strings.CutPrefix(name, nameNow)
 	if !ok {

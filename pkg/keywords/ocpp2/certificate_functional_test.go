@@ -2,7 +2,7 @@
 
 //go:build !unit && !integration
 
-package ocpp201_test
+package ocpp2_test
 
 import (
 	"encoding/json"

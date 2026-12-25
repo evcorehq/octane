@@ -7,6 +7,8 @@ package runner_test
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/runner"
@@ -21,8 +23,8 @@ func storyWithTag(id, tag string) string {
     Stations:  1
     Timeout:   10s
 
-Scenario: Log
-    When  Log "hello"
+Scenario: Wait
+    When  wait 0s
 `, id, tag)
 }
 
@@ -34,12 +36,14 @@ func TestRun_OCPPVersion(t *testing.T) {
 	storyDir := t.TempDir()
 	writeFile(t, storyDir+"/v16.story", storyWithTag("v16", "ocpp1.6"))
 	writeFile(t, storyDir+"/v201.story", storyWithTag("v201", "ocpp2.0.1"))
+	writeFile(t, storyDir+"/v2.story", storyWithTag("v2", "ocpp2.0.1, ocpp2.1"))
 	writeFile(t, storyDir+"/plain.story", storyWithTag("plain", "log"))
 
 	for version, want := range map[string]map[string]string{
-		"":      {"v16": "1.6", "v201": "2.0.1", "plain": "1.6"},
+		"":      {"v16": "1.6", "v201": "2.0.1", "v2": "2.0.1", "v2@2.1": "2.1", "plain": "1.6"},
 		"1.6":   {"v16": "1.6", "plain": "1.6"},
-		"2.0.1": {"v201": "2.0.1", "plain": "2.0.1"},
+		"2.0.1": {"v201": "2.0.1", "v2": "2.0.1", "plain": "2.0.1"},
+		"2.1":   {"v2@2.1": "2.1", "plain": "2.1"},
 	} {
 		cfg := noopCfg(storyDir)
 		cfg.OCPPVersion = version
@@ -72,5 +76,48 @@ func TestRun_UnknownOCPPVersion(t *testing.T) {
 
 	if _, err := runner.Run(context.Background(), cfg); err == nil {
 		t.Error("no error for OCPP version 2.0")
+	}
+}
+
+// TestRun_prerequisiteOfTheSameVersion checks that a story for two OCPP versions
+// runs after its prerequisite for the same version.
+func TestRun_prerequisiteOfTheSameVersion(t *testing.T) {
+	t.Parallel()
+
+	depends := func(id string) string {
+		return "    Depends:\n      - id:    " + id + "\n        scope: per-station\n\nScenario"
+	}
+	storyDir := t.TempDir()
+	writeFile(t, storyDir+"/boot.story", storyWithTag("boot", "ocpp2.0.1, ocpp2.1"))
+	writeFile(t, storyDir+"/charge.story", strings.Replace(
+		storyWithTag("charge", "ocpp2.0.1, ocpp2.1"), "\nScenario", depends("boot"), 1))
+	writeFile(t, storyDir+"/tariff.story", strings.Replace(
+		storyWithTag("tariff", "ocpp2.1"), "\nScenario", depends("charge"), 1))
+
+	for version, want := range map[string][]string{
+		"2.0.1": {"boot", "charge"},
+		"2.1":   {"boot@2.1", "charge@2.1", "tariff"},
+	} {
+		cfg := noopCfg(storyDir)
+		cfg.OCPPVersion = version
+
+		result, err := runner.Run(context.Background(), cfg)
+		if err != nil {
+			t.Fatalf("version %s: %v", version, err)
+		}
+
+		got := make([]string, 0, len(result.Stories))
+
+		for _, story := range result.Stories {
+			got = append(got, story.TestID)
+
+			if story.Status != runner.StatusPassed || story.OCPPVersion != version {
+				t.Errorf("version %s: %s is %v in %s", version, story.TestID, story.Status, story.OCPPVersion)
+			}
+		}
+
+		if slices.Sort(got); !slices.Equal(got, want) {
+			t.Errorf("version %s: ran %v, want %v", version, got, want)
+		}
 	}
 }

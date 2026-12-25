@@ -3,9 +3,10 @@
   "meta": {
     "name": "Firmware update download scheduled",
     "id": "firmwareupdate_download_scheduled",
-    "specRef": "OCPP 2.0.1 Part 2 -L01 Secure Firmware Update",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -L01 Secure Firmware Update",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "firmware",
       "security",
       "csms-initiated",

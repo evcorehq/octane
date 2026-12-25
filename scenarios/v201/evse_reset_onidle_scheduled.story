@@ -7,8 +7,8 @@
 Meta
     Name:        EVSE reset on idle scheduled
     Id:          evse_reset_onidle_scheduled
-    Spec-Ref:    OCPP 2.0.1 Part 2 -B12 Reset - With Ongoing Transaction
-    Tags:        ocpp2.0.1, reset, transaction, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -B12 Reset - With Ongoing Transaction
+    Tags:        ocpp2.0.1, ocpp2.1, reset, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

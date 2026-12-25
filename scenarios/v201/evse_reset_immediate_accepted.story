@@ -7,8 +7,8 @@
 Meta
     Name:        EVSE reset immediate accepted
     Id:          evse_reset_immediate_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -B12 Reset - With Ongoing Transaction
-    Tags:        ocpp2.0.1, reset, transaction, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -B12 Reset - With Ongoing Transaction
+    Tags:        ocpp2.0.1, ocpp2.1, reset, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

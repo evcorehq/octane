@@ -3,9 +3,10 @@
   "meta": {
     "name": "Transaction stop remote",
     "id": "transaction_stop_remote",
-    "specRef": "OCPP 2.0.1 Part 2 -F03 Remote Stop Transaction, -E06 Stop Transaction options",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -F03 Remote Stop Transaction, -E06 Stop Transaction options",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "csms-initiated",
       "wire-only"

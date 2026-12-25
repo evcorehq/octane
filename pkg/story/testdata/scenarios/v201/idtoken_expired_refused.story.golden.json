@@ -3,9 +3,10 @@
   "meta": {
     "name": "Id token expired refused",
     "id": "idtoken_expired_refused",
-    "specRef": "OCPP 2.0.1 Part 2 -C01 EV Driver Authorization using RFID",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -C01 EV Driver Authorization using RFID",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "authorization",
       "wire-only"
     ],

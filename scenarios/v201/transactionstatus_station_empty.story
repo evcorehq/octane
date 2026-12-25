@@ -7,8 +7,8 @@
 Meta
     Name:        Transaction status station empty
     Id:          transactionstatus_station_empty
-    Spec-Ref:    OCPP 2.0.1 Part 2 -E14 Check transaction status
-    Tags:        ocpp2.0.1, transaction, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -E14 Check transaction status
+    Tags:        ocpp2.0.1, ocpp2.1, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

@@ -43,13 +43,13 @@ func registerOperatorKeywords(version api.OCPPVersion) {
 }
 
 // registerIDTokenKeywords adds the steps that provision an id token with a
-// type, which only OCPP 2.0.1 has.
-func registerIDTokenKeywords() {
+// type, which OCPP 1.6 does not have.
+func registerIDTokenKeywords(version api.OCPPVersion) {
 	for _, pattern := range []string{patternProvisionTyped, patternProvisionGrouped} {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,
 			Layer:       api.LayerDomain,
-			OCPPVersion: api.OCPP201,
+			OCPPVersion: version,
 			Func:        operatorProvisionedIDTag,
 		})
 	}

@@ -3,9 +3,10 @@
   "meta": {
     "name": "Transaction start power path closed",
     "id": "transaction_start_powerpathclosed",
-    "specRef": "OCPP 2.0.1 Part 2 -E01 Start Transaction options",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -E01 Start Transaction options",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "wire-only"
     ],

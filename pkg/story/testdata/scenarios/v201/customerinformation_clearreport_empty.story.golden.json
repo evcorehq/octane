@@ -3,9 +3,10 @@
   "meta": {
     "name": "Customer information clear report empty",
     "id": "customerinformation_clearreport_empty",
-    "specRef": "OCPP 2.0.1 Part 2 -N10 Clear Customer Information",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -N10 Clear Customer Information",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "customerinformation",
       "csms-initiated",
       "wire-only"

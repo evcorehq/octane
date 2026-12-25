@@ -6,8 +6,8 @@
 Meta
     Name:        Display message format not supported
     Id:          displaymessage_format_notsupported
-    Spec-Ref:    OCPP 2.0.1 Part 2 -O01 Set DisplayMessage
-    Tags:        ocpp2.0.1, displaymessage, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -O01 Set DisplayMessage
+    Tags:        ocpp2.0.1, ocpp2.1, displaymessage, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

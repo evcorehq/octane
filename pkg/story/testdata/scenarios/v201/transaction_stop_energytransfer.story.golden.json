@@ -3,9 +3,10 @@
   "meta": {
     "name": "Transaction stop energy transfer",
     "id": "transaction_stop_energytransfer",
-    "specRef": "OCPP 2.0.1 Part 2 -E06 Stop Transaction options",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -E06 Stop Transaction options",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "wire-only"
     ],

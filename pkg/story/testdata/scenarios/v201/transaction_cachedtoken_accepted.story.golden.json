@@ -3,9 +3,10 @@
   "meta": {
     "name": "Transaction cached token accepted",
     "id": "transaction_cachedtoken_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -C12 Start Transaction - Cached Id",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -C12 Start Transaction - Cached Id",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "authorization",
       "transaction",
       "wire-only"

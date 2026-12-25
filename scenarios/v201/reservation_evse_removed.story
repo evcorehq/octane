@@ -6,8 +6,8 @@
 Meta
     Name:        Reservation EVSE removed
     Id:          reservation_evse_removed
-    Spec-Ref:    OCPP 2.0.1 Part 2 -H01 Reservation
-    Tags:        ocpp2.0.1, reservation, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -H01 Reservation
+    Tags:        ocpp2.0.1, ocpp2.1, reservation, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

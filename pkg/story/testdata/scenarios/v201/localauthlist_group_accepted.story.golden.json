@@ -3,9 +3,10 @@
   "meta": {
     "name": "Local authorization list group accepted",
     "id": "localauthlist_group_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -C09 Authorization by GroupId, -C13 Offline Authorization through Local Authorization List",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -C09 Authorization by GroupId, -C13 Offline Authorization through Local Authorization List",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "authorization",
       "transaction",
       "wire-only"

@@ -3,9 +3,10 @@
   "meta": {
     "name": "Transaction stop EV disconnected",
     "id": "transaction_stop_evdisconnected",
-    "specRef": "OCPP 2.0.1 Part 2 -E06 Stop Transaction options, -E09 When cable disconnected on EV-side: Stop Transaction",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -E06 Stop Transaction options, -E09 When cable disconnected on EV-side: Stop Transaction",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "wire-only"
     ],

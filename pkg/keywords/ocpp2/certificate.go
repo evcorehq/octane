@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package ocpp201
+package ocpp2
 
 import (
 	"bytes"

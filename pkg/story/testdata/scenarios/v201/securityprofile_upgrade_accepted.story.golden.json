@@ -3,9 +3,10 @@
   "meta": {
     "name": "Security profile upgrade accepted",
     "id": "securityprofile_upgrade_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -A05 Upgrade Charging Station Security Profile, -B09 Setting a new NetworkConnectionProfile, -B10 Migrate to new ConnectionProfile",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -A05 Upgrade Charging Station Security Profile, -B09 Setting a new NetworkConnectionProfile, -B10 Migrate to new ConnectionProfile",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "security",
       "csms-initiated",
       "wire-only"

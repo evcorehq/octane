@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-package ocpp201
+package ocpp2
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
 	"time"
-
-	ocpp201json "github.com/evcorehq/ocpp201j"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
@@ -39,11 +36,11 @@ type pending struct {
 
 // The keys of the scratch space of a story.
 const (
-	pendingKey     = "ocpp201:pending"
-	counterKey     = "ocpp201:message_counter"
-	heldPrefix     = "ocpp201:held_calls:"
-	csmsCallPrefix = "ocpp201:csms_call:"
-	valuePrefix    = "ocpp201:value:"
+	pendingKey     = "ocpp2:pending"
+	counterKey     = "ocpp2:message_counter"
+	heldPrefix     = "ocpp2:held_calls:"
+	csmsCallPrefix = "ocpp2:csms_call:"
+	valuePrefix    = "ocpp2:value:"
 )
 
 func valueKey(name string) string { return valuePrefix + name }
@@ -68,39 +65,39 @@ func nextMessageID(state api.State, action string) string {
 }
 
 // send writes message on the connection of station.
-func send(ctx context.Context, state api.State, station string, message ocpp201json.Message) error {
+func (k keywords) send(ctx context.Context, state api.State, station string, message Frame) error {
 	connection, err := state.Station(station)
 	if err != nil {
 		return fmt.Errorf("not connected: %w", err)
 	}
 
-	data, err := json.Marshal(message)
+	data, err := k.protocol.Write(message)
 	if err != nil {
-		return fmt.Errorf("write %s: %w", message.MessageType(), err)
+		return fmt.Errorf("write %s: %w", message.Type, err)
 	}
 
 	if err := connection.SendText(ctx, data); err != nil {
-		return fmt.Errorf("send %s: %w", message.MessageType(), err)
+		return fmt.Errorf("send %s: %w", message.Type, err)
 	}
 
 	return nil
 }
 
 // receive waits for the next message of the CSMS on the connection of station.
-func receive(ctx context.Context, state api.State, station string) (ocpp201json.Message, error) {
+func (k keywords) receive(ctx context.Context, state api.State, station string) (Frame, error) {
 	connection, err := state.Station(station)
 	if err != nil {
-		return nil, fmt.Errorf("not connected: %w", err)
+		return Frame{}, fmt.Errorf("not connected: %w", err)
 	}
 
 	data, err := connection.ExpectText(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("expect a message: %w", err)
+		return Frame{}, fmt.Errorf("expect a message: %w", err)
 	}
 
-	message, err := ocpp201json.Parse(data)
+	message, err := k.protocol.Parse(data)
 	if err != nil {
-		return nil, fmt.Errorf("parse %s: %w", data, err)
+		return Frame{}, fmt.Errorf("parse %s: %w", data, err)
 	}
 
 	return message, nil
@@ -108,35 +105,35 @@ func receive(ctx context.Context, state api.State, station string) (ocpp201json.
 
 // receiveAnswer waits for the CALLRESULT or the CALLERROR that answers call. It
 // keeps each CALL that the CSMS sends before.
-func receiveAnswer(
+func (k keywords) receiveAnswer(
 	ctx context.Context,
 	state api.State,
 	call *pending,
 	timeout time.Duration,
-) (ocpp201json.Message, error) {
+) (Frame, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	for {
-		message, err := receive(ctx, state, call.station)
+		message, err := k.receive(ctx, state, call.station)
 		if err != nil {
-			return nil, err
+			return Frame{}, err
 		}
 
-		if early, isCall := message.(ocpp201json.Call); isCall {
+		if message.Type == Call {
 			held := popHeld(state, call.station)
-			state.Stash(heldKey(call.station), append(held, early))
+			state.Stash(heldKey(call.station), append(held, message))
 			state.Logf(
 				"station %q: the CSMS sent %s before its answer; kept for a later step",
 				call.station,
-				early.Action(),
+				message.Action,
 			)
 
 			continue
 		}
 
-		if got := message.MessageId().String(); got != call.messageID {
-			return nil, fmt.Errorf("%w: %q, want %q", errWrongAnswer, got, call.messageID)
+		if message.ID != call.messageID {
+			return Frame{}, fmt.Errorf("%w: %q, want %q", errWrongAnswer, message.ID, call.messageID)
 		}
 
 		return message, nil
@@ -145,12 +142,12 @@ func receiveAnswer(
 
 // receiveCall returns the oldest CALL that receiveAnswer kept for station, or
 // else waits for the next one.
-func receiveCall(
+func (k keywords) receiveCall(
 	ctx context.Context,
 	state api.State,
 	station string,
 	timeout time.Duration,
-) (ocpp201json.Call, error) {
+) (Frame, error) {
 	if held := popHeld(state, station); len(held) > 0 {
 		state.Stash(heldKey(station), held[1:])
 
@@ -160,23 +157,22 @@ func receiveCall(
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	message, err := receive(ctx, state, station)
+	message, err := k.receive(ctx, state, station)
 	if err != nil {
-		return ocpp201json.Call{}, err
+		return Frame{}, err
 	}
 
-	call, isCall := message.(ocpp201json.Call)
-	if !isCall {
-		return ocpp201json.Call{}, fmt.Errorf("%w, got a %s", errNoCall, message.MessageType())
+	if message.Type != Call {
+		return Frame{}, fmt.Errorf("%w, got a %s", errNoCall, message.Type)
 	}
 
-	return call, nil
+	return message, nil
 }
 
-func popHeld(state api.State, station string) []ocpp201json.Call {
+func popHeld(state api.State, station string) []Frame {
 	value, _ := state.Pop(heldKey(station))
 
-	held, ok := value.([]ocpp201json.Call)
+	held, ok := value.([]Frame)
 	if !ok {
 		return nil
 	}

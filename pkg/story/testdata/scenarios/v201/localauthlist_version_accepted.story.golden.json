@@ -3,9 +3,10 @@
   "meta": {
     "name": "Local authorization list version accepted",
     "id": "localauthlist_version_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -D02 Get Local List Version",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -D02 Get Local List Version",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "localauthlist",
       "csms-initiated",
       "wire-only"

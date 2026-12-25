@@ -3,9 +3,10 @@
   "meta": {
     "name": "Remote start cable timeout",
     "id": "remotestart_cable_timeout",
-    "specRef": "OCPP 2.0.1 Part 2 -F02 Remote Start Transaction - Remote Start First, -E03 Start Transaction - IdToken First",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -F02 Remote Start Transaction - Remote Start First, -E03 Start Transaction - IdToken First",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "transaction",
       "csms-initiated",
       "wire-only"

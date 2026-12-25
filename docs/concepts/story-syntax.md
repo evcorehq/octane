@@ -87,6 +87,14 @@ indented with exactly four spaces and uses the form `Key: value`.
 - Stories tagged `helper` must **not** have `Spec-Ref`.
 - Stories without the `helper` tag **must** have `Spec-Ref`.
 
+### OCPP version tags
+
+The tags `ocpp1.6`, `ocpp2.0.1` and `ocpp2.1` declare the OCPP version of a
+story. A story with more than one of them runs once in each version. The run for
+the first one keeps the `Id`. The others have the version after it in the report,
+for example `chargingstation_boot_accepted@2.1`
+([ADR 0030](../adr/0030-ocpp-2-1-stories.md)).
+
 ```story
 # Conformance story — Spec-Ref required, no helper tag.
 Meta

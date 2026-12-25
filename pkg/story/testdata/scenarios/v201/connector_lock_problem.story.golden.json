@@ -3,9 +3,10 @@
   "meta": {
     "name": "Connector lock problem",
     "id": "connector_lock_problem",
-    "specRef": "OCPP 2.0.1 Part 2 -G05 Lock Failure",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -G05 Lock Failure",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "monitoring",
       "wire-only"
     ],

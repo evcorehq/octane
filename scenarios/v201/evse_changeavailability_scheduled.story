@@ -7,8 +7,8 @@
 Meta
     Name:        EVSE change availability scheduled
     Id:          evse_changeavailability_scheduled
-    Spec-Ref:    OCPP 2.0.1 Part 2 -G03 Change Availability EVSE/Connector
-    Tags:        ocpp2.0.1, availability, transaction, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -G03 Change Availability EVSE/Connector
+    Tags:        ocpp2.0.1, ocpp2.1, availability, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

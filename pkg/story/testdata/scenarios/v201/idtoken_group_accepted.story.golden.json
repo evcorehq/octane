@@ -3,9 +3,10 @@
   "meta": {
     "name": "Id token group accepted",
     "id": "idtoken_group_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -C09 Authorization by GroupId",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -C09 Authorization by GroupId",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "authorization",
       "transaction",
       "wire-only"

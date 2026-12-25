@@ -11,8 +11,8 @@
 Meta
     Name:        Charging station TLS connection accepted
     Id:          chargingstation_tls_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -A 1.3.4 TLS with Basic Authentication Profile, -A 1.4.1 Certificate Properties
-    Tags:        ocpp2.0.1, security, connection, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -A 1.3.4 TLS with Basic Authentication Profile, -A 1.4.1 Certificate Properties
+    Tags:        ocpp2.0.1, ocpp2.1, security, connection, wire-only
     Stations:    1
     Timeout:     120s
 

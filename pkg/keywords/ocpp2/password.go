@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package ocpp201
+package ocpp2
 
 import (
 	"context"
@@ -20,7 +20,7 @@ const (
 )
 
 // passwordCharacters are the characters of a passwordString next to the
-// letters and the digits (OCPP 2.0.1 Part 2, section 2.1.1).
+// letters and the digits (Part 2, section 2.1.1).
 const passwordCharacters = "*-_=:+|@."
 
 var (
@@ -80,7 +80,7 @@ func stationStoresNewPassword(_ context.Context, state api.State, args api.Args)
 
 	password, ok := value.(string)
 	if !ok {
-		return fmt.Errorf("ocpp201: station %q: %w", station, errNoNewPassword)
+		return fmt.Errorf("station %q: %w", station, errNoNewPassword)
 	}
 
 	lifecycle.SetStationPassword(state, station, password)

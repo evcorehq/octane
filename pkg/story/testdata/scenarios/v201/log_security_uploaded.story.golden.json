@@ -3,9 +3,10 @@
   "meta": {
     "name": "Log security uploaded",
     "id": "log_security_uploaded",
-    "specRef": "OCPP 2.0.1 Part 2 -N01 Retrieve Log Information",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -N01 Retrieve Log Information",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "log",
       "csms-initiated",
       "wire-only"

@@ -1,14 +1,14 @@
 # Custom data received accepted.
 #
 # The station adds customData to a StatusNotificationRequest and to a
-# TransactionEventRequest (OCPP 2.0.1 Part 4, section 9). The CSMS answers
+# TransactionEventRequest (OCPP 2.0.1 and 2.1 Part 4, section 9). The CSMS answers
 # both as usual.
 
 Meta
     Name:        Custom data received accepted
     Id:          customdata_received_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -P02 Data Transfer to the CSMS
-    Tags:        ocpp2.0.1, datatransfer, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -P02 Data Transfer to the CSMS
+    Tags:        ocpp2.0.1, ocpp2.1, datatransfer, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

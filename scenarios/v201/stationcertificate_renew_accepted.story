@@ -8,8 +8,8 @@
 Meta
     Name:        Station certificate renew accepted
     Id:          stationcertificate_renew_accepted
-    Spec-Ref:    OCPP 2.0.1 Part 2 -A02 Update Charging Station Certificate by request of CSMS
-    Tags:        ocpp2.0.1, security, certificate, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -A02 Update Charging Station Certificate by request of CSMS
+    Tags:        ocpp2.0.1, ocpp2.1, security, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
 

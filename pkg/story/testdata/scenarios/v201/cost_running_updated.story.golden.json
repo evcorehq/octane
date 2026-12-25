@@ -3,9 +3,10 @@
   "meta": {
     "name": "Cost running updated",
     "id": "cost_running_updated",
-    "specRef": "OCPP 2.0.1 Part 2 -I02 Show EV Driver Running Total Cost During Charging",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -I02 Show EV Driver Running Total Cost During Charging",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "cost",
       "transaction",
       "csms-initiated",

@@ -7,8 +7,8 @@
 Meta
     Name:        Meter values sampled ended
     Id:          metervalues_sampled_ended
-    Spec-Ref:    OCPP 2.0.1 Part 2 -J02 Sending transaction related Meter Values
-    Tags:        ocpp2.0.1, metervalues, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -J02 Sending transaction related Meter Values
+    Tags:        ocpp2.0.1, ocpp2.1, metervalues, transaction, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

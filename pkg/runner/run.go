@@ -42,7 +42,7 @@ var errStationNotRegistered = errors.New("runner: station not registered")
 
 // errUnknownVersion is returned for a Config.OCPPVersion that OCTANE has no
 // keywords for.
-var errUnknownVersion = errors.New("unknown OCPP version, want 1.6 or 2.0.1")
+var errUnknownVersion = errors.New("unknown OCPP version, want 1.6, 2.0.1 or 2.1")
 
 // stationReleaseDelay is how long the runner waits after it closes a
 // story's stations, before the next story starts. A CSMS can free a
@@ -1409,6 +1409,8 @@ func discoverStories(cfg Config) ([]*ast.Story, error) {
 		allParsed = append(allParsed, found...)
 	}
 
+	allParsed = expandVersions(allParsed)
+
 	// Build a lookup index of all parsed stories.
 	allIndex := make(map[string]*ast.Story, len(allParsed))
 
@@ -1483,59 +1485,6 @@ func visitStoryFile(
 	*stories = append(*stories, storyAST)
 
 	return nil
-}
-
-// filterByOCPPVersion removes the stories whose tags declare another OCPP
-// version. A story that declares none runs in any version.
-func filterByOCPPVersion(
-	stories []*ast.Story,
-	version string,
-) []*ast.Story {
-	return slices.DeleteFunc(slices.Clone(stories), func(storyAST *ast.Story) bool {
-		declared, ok := declaredVersion(storyAST.Meta.Tags)
-
-		return ok && declared.String() != version
-	})
-}
-
-// declaredVersion returns the OCPP version that the tags of a story declare,
-// such as "ocpp2.0.1" or "2.0.1", and false when they declare none.
-func declaredVersion(tags []string) (api.OCPPVersion, bool) {
-	for _, tag := range tags {
-		version, ok := api.ParseOCPPVersion(strings.TrimPrefix(tag, "ocpp"))
-		if ok {
-			return version, true
-		}
-	}
-
-	return 0, false
-}
-
-// resolveOCPPVersion determines the OCPP version string to use for
-// keyword resolution: the one that the story's tags declare, or else the
-// config's OCPPVersion, or else 1.6.
-func resolveOCPPVersion(tags []string, cfgVersion string) string {
-	declared, ok := declaredVersion(tags)
-
-	switch {
-	case ok:
-		return declared.String()
-	case cfgVersion != ocppVersionEmpty:
-		return cfgVersion
-	default:
-		return api.OCPP16.String()
-	}
-}
-
-// parseOCPPVersion converts a version string to api.OCPPVersion. A string
-// that names no version of OCTANE gives OCPP 1.6, the default.
-func parseOCPPVersion(text string) api.OCPPVersion {
-	version, ok := api.ParseOCPPVersion(text)
-	if !ok {
-		return api.OCPP16
-	}
-
-	return version
 }
 
 // resolveCacheDir returns the effective cache directory, applying

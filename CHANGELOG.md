@@ -11,6 +11,14 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- OCPP 2.1 (ADR 0030): the packages `pkg/keywords/ocpp21`, with the messages of
+  the version, and `pkg/keywords/ocpp2`, with the steps that it shares with OCPP
+  2.0.1. The version is `2.1` in `--ocpp-version` and in the control contract.
+- A story can declare more than one OCPP version. It runs once in each, and the
+  id in the report of each later version ends in the version, such as
+  `chargingstation_boot_accepted@2.1` (ADR 0030).
+- 176 stories of OCPP 2.0.1 run in OCPP 2.1 too. `scenarios/v21` has nine
+  stories that only OCPP 2.1 has.
 - Stories for OCPP 2.0.1 that monitor a station (variable monitors, monitoring
   reports, events), show messages and costs on its display, connect with
   security profile 3 and renew the certificate of a station.

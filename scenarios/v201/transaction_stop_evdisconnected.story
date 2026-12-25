@@ -7,8 +7,8 @@
 Meta
     Name:        Transaction stop EV disconnected
     Id:          transaction_stop_evdisconnected
-    Spec-Ref:    OCPP 2.0.1 Part 2 -E06 Stop Transaction options, -E09 When cable disconnected on EV-side: Stop Transaction
-    Tags:        ocpp2.0.1, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -E06 Stop Transaction options, -E09 When cable disconnected on EV-side: Stop Transaction
+    Tags:        ocpp2.0.1, ocpp2.1, transaction, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

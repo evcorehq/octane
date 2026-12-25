@@ -3,9 +3,10 @@
   "meta": {
     "name": "Base report configuration accepted",
     "id": "basereport_configuration_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -B07 Get Base Report",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -B07 Get Base Report",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "devicemodel",
       "csms-initiated",
       "wire-only"

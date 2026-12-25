@@ -3,9 +3,10 @@
   "meta": {
     "name": "Charging station basic authentication accepted",
     "id": "chargingstation_basicauth_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -A 1.3.2 Unsecured Transport with Basic Authentication Profile",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -A 1.3.2 Unsecured Transport with Basic Authentication Profile",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "security",
       "connection",
       "wire-only"

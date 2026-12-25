@@ -3,9 +3,10 @@
   "meta": {
     "name": "Station certificate renew accepted",
     "id": "stationcertificate_renew_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -A02 Update Charging Station Certificate by request of CSMS",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -A02 Update Charging Station Certificate by request of CSMS",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "security",
       "certificate",
       "csms-initiated",

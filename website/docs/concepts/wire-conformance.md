@@ -30,10 +30,10 @@ not a conformance tool.
 
 | OCTANE validates | OCTANE does **not** validate |
 |---|---|
-| The OCPP-J frames the CSMS sends (Call / CallResult / CallError) | CSMS-internal business logic invisible on the wire |
-| Field values, enums, and structure against the OCPP 1.6 spec | Billing pipelines, audit-log content, database state |
+| The OCPP-J frames the CSMS sends (Call, CallResult, CallError, CallResultError and Send) | CSMS-internal business logic invisible on the wire |
+| Field values, enums, and structure against the OCPP specification of the version | Billing pipelines, audit-log content, database state |
 | Message ordering and timing within a scenario | Anything reachable only through an admin API |
-| That responses arrive within declared timeouts | OCPP 2.0.1 / 2.1 behavior (out of scope) |
+| That responses arrive within declared timeouts | OCPP-S, the SOAP form of OCPP 1.6 |
 
 If a behavior cannot be observed on the wire, OCTANE makes no claim about
 it. Scenarios that genuinely require external setup (for example,

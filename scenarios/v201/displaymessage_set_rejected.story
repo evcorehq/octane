@@ -7,8 +7,8 @@
 Meta
     Name:        Display message set rejected
     Id:          displaymessage_set_rejected
-    Spec-Ref:    OCPP 2.0.1 Part 2 -O01 Set DisplayMessage
-    Tags:        ocpp2.0.1, displaymessage, csms-initiated, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -O01 Set DisplayMessage
+    Tags:        ocpp2.0.1, ocpp2.1, displaymessage, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

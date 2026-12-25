@@ -7,8 +7,8 @@
 Meta
     Name:        Transaction deauthorized timeout
     Id:          transaction_deauthorized_timeout
-    Spec-Ref:    OCPP 2.0.1 Part 2 -E03 Start Transaction - IdToken First
-    Tags:        ocpp2.0.1, transaction, wire-only
+    Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -E03 Start Transaction - IdToken First
+    Tags:        ocpp2.0.1, ocpp2.1, transaction, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

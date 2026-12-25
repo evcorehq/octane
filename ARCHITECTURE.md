@@ -24,7 +24,7 @@ and validates wire-level protocol conformance against the published
 specification — without requiring any changes to the CSMS under test.
 
 OCTANE — *OCPP Conformance Testing & Network Evaluation* — is an
-open-source conformance harness for OCPP 1.6J and 2.0.1
+open-source conformance harness for OCPP 1.6J, 2.0.1 and 2.1
 Charging Station Management Systems. It runs against an unmodified
 CSMS and verifies wire-level conformance to the publicly published
 OCPP specifications, automated and CI-friendly.
@@ -92,7 +92,6 @@ principles in section 2.
 | Require any deployment changes on the CSMS side | Zero-cooperation-cost adoption is a hard constraint, not a goal |
 | Encode OCPP payload types or message constructors locally | Delegated to `github.com/evcorehq/ocpp16types` and `ocpp16messages` (ADR 0020) |
 | Parse or frame OCPP-J JSON arrays inline | Delegated to `github.com/evcorehq/ocpp16j` (ADR 0020) |
-| Implement OCPP 2.1 | Out of scope; OCTANE targets OCPP 1.6J and 2.0.1 (ADR 0029) |
 
 ## 3. The three-layer model
 
@@ -102,7 +101,7 @@ principles in section 2.
 │  ──────────────────────────────────────────────────────────────  │
 │  Declarative Gherkin-flavored scenarios. One per OCPP section/   │
 │  protocol behavior under test.                                   │
-│  Live in scenarios/v16/ and scenarios/v201/.                     │
+│  Live in scenarios/v16/, scenarios/v201/ and scenarios/v21/.     │
 │  Read by certification reviewers. Version-controlled. ADR 0006.  │
 └──────────────────────────────────────────────────────────────────┘
                               ▼  resolves keywords against
@@ -343,7 +342,8 @@ the release is tagged. Reviewers reject any PR that violates either rule.
 no OCTANE package imports them.
 
 Defined in **ADR 0020**. ADR 0029 applies the same rules to OCPP 2.0.1, with
-`ocpp201types`, `ocpp201messages` and `ocpp201j`.
+`ocpp201types`, `ocpp201messages` and `ocpp201j`, and ADR 0030 to OCPP 2.1, with
+`ocpp21types`, `ocpp21messages` and `ocpp21j`.
 
 ## 7. Connection profiles
 
@@ -808,7 +808,7 @@ octane/
 ├── pkg/
 │   ├── cache/                       # content-addressed result cache and locks
 │   ├── engine/                      # deterministic clock and rand
-│   ├── keywords/                    # api, registry, primitive, lifecycle, ocpp16, ocpp201
+│   ├── keywords/                    # api, registry, primitive, lifecycle, ocpp16, ocpp2, ocpp201, ocpp21
 │   ├── report/                      # report model, JSON and Robot XML writers
 │   ├── runner/                      # dependency graph, sharding, execution
 │   ├── story/                       # .story lexer, parser, AST, diagnostics
@@ -816,6 +816,7 @@ octane/
 │   └── wire/                        # OCPP-J frame parsing and encoding
 ├── scenarios/v16/                   # OCPP 1.6 conformance and helper stories
 ├── scenarios/v201/                  # OCPP 2.0.1 conformance and helper stories
+├── scenarios/v21/                   # stories that only OCPP 2.1 has
 ├── scripts/                         # man page, completion and CI helper scripts
 ├── test/
 │   ├── integration/                 # integration tests
@@ -836,7 +837,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0029. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0030. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -870,6 +871,7 @@ are Accepted.
 | 0027 | Station Security Profiles                                                      |
 | 0028 | Stations Connect With a Client Certificate                                     |
 | 0029 | Stories for OCPP 2.0.1                                                         |
+| 0030 | Stories for OCPP 2.1                                                           |
 
 Decisions that are implemented but not yet recorded as ADRs:
 
@@ -885,14 +887,15 @@ Decisions that are implemented but not yet recorded as ADRs:
 | Component                                                              | Status                                         |
 |------------------------------------------------------------------------|------------------------------------------------|
 | Story lexer, parser and validator (`pkg/story`)                        | Done                                           |
-| Keyword API, registry, primitive, lifecycle, 1.6 and 2.0.1 keywords    | Done                                           |
+| Keyword API, registry, primitive, lifecycle, 1.6 and 2.x keywords      | Done                                           |
 | Runner: dependency graph, sharding, parallelism, skip logic            | Done                                           |
 | Content-addressed cache and file locks                                 | Done                                           |
 | Reports: `octane.json` and Robot Framework `output.xml`                | Done                                           |
 | CLI: `run`, `validate`, `keywords`, `cache`, `completion`              | Done                                           |
 | Man pages and bash/zsh completion                                      | Done                                           |
 | OCPP 1.6 stories in `scenarios/v16/`                                   | 82 stories                                     |
-| OCPP 2.0.1 stories in `scenarios/v201/`                                | In progress                                    |
+| OCPP 2.0.1 stories in `scenarios/v201/`                                | 182 stories                                    |
+| OCPP 2.1 stories in `scenarios/v21/`                                   | In progress                                    |
 | CI: lint, tests, CodeQL, website deployment                            | Done                                           |
 | Releases (`.goreleaser.yaml`, `packaging/nfpm.yaml`)                   | Published from `v0.1.1`; no Homebrew tap yet   |
 | GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |

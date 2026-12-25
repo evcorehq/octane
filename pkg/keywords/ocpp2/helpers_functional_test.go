@@ -2,7 +2,7 @@
 
 //go:build !unit && !integration
 
-package ocpp201_test
+package ocpp2_test
 
 import (
 	"context"
@@ -16,6 +16,7 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 	"github.com/evcorehq/octane/pkg/keywords/ocpp201"
+	"github.com/evcorehq/octane/pkg/keywords/ocpp21"
 	"github.com/evcorehq/octane/pkg/keywords/primitive"
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
@@ -25,18 +26,25 @@ func TestMain(m *testing.M) {
 	primitive.Register()
 	lifecycle.Register()
 	ocpp201.Register()
+	ocpp21.Register()
 	m.Run()
 }
 
 // script runs steps of one story on a station whose CSMS is scripted.
 type script struct {
+	version api.OCPPVersion
 	state   *mock.State
 	station *mock.Station
 	control *mock.Controller
 }
 
 func newScript() script {
-	s := script{state: mock.NewMockState(), station: mock.NewMockStation(), control: new(mock.Controller)}
+	s := script{
+		version: api.OCPP201,
+		state:   mock.NewMockState(),
+		station: mock.NewMockStation(),
+		control: new(mock.Controller),
+	}
 	s.state.SetNow(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC))
 	s.state.SetControl(s.control)
 	s.state.RegisterStation("CP01", s.station)
@@ -48,7 +56,7 @@ func newScript() script {
 func (s script) step(t *testing.T, text string) error {
 	t.Helper()
 
-	match, err := registry.Resolve(text, api.OCPP201)
+	match, err := registry.Resolve(text, s.version)
 	if err != nil {
 		t.Fatalf("Resolve(%s): %v", text, err)
 	}

@@ -3,9 +3,10 @@
   "meta": {
     "name": "Charging station messages refused before acceptance",
     "id": "chargingstation_boot_messages_refused",
-    "specRef": "OCPP 2.0.1 Part 2 -B02 Cold Boot Charging Station Pending, -B03 Cold Boot Charging Station Rejected",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -B02 Cold Boot Charging Station Pending, -B03 Cold Boot Charging Station Rejected",
     "tags": [
       "ocpp2.0.1",
+      "ocpp2.1",
       "boot",
       "security",
       "wire-only"

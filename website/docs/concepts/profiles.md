@@ -39,7 +39,7 @@ ocppVersion: "1.6"
 | Field | Meaning |
 |---|---|
 | `csmsEndpoint` | Base WebSocket URL of the CSMS, **without** a station path. |
-| `ocppVersion` | The OCPP version stories should run under (`1.6` or `2.0.1`). |
+| `ocppVersion` | The OCPP version stories should run under (`1.6`, `2.0.1` or `2.1`). |
 
 ## Endpoints and station paths
 
