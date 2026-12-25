@@ -46,7 +46,13 @@ type runFlagsT struct {
 	noTraceOnPass      bool
 	csmsEndpoint       string
 	controlEndpoint    string
-	params             []string
+
+	// Settings for security profiles (ADR 0027).
+	csmsBasicAuthEndpoint string
+	csmsTLSEndpoint       string
+	csmsCAFile            string
+
+	params []string
 }
 
 const (
@@ -111,6 +117,7 @@ Sharding splits the story set across CI workers:
 // binds their values into flags.
 func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerRunExecutionFlags(cmd, flags)
+	registerRunSecurityFlags(cmd, flags)
 	registerRunOutputFlags(cmd, flags)
 }
 
@@ -241,6 +248,7 @@ func runStories(
 		InsecureSkipVerify: cfg.InsecureSkipVerify,
 		CSMSEndpoint:       flags.csmsEndpoint,
 		Control:            newControlClient(flags.controlEndpoint),
+		Security:           mustSecurity(flags),
 		Parameters:         cfg.Parameters,
 	}
 

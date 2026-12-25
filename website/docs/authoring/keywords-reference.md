@@ -69,6 +69,14 @@ truth for what is actually loaded.
 | `station {station:string} connects to the CSMS` |
 | `the OCPP-J handshake completes within {timeout:duration}` |
 | `station {station:string} is in the connected state` |
+| `station {station:string} connects to the CSMS with security profile {profile:int}` |
+| `station {station:string} tries to connect to the CSMS with security profile {profile:int}` |
+| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password` |
+| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password` |
+| `the CSMS refuses the connection` |
+| `the CSMS presents a valid server certificate` |
+| `the CSMS supports cipher suite {suite:string}` |
+| `the CSMS refuses TLS versions older than 1.2` |
 | `station {station:string} is registered to the CSMS` |
 | `station {station:string} sends BootNotification with reason {reason:string}` |
 | `the CSMS responds with status {status:string} within {timeout:duration}` |
@@ -83,6 +91,7 @@ truth for what is actually loaded.
 | `the Heartbeat response includes a currentTime in ISO-8601 format` |
 | `the operator has provisioned id token {idTag:string} with status {status:string}` |
 | `the operator has registered station {station:string}` |
+| `the operator has registered station {station:string} with security profile {profile:int}` |
 | `the operator has set the BootNotification answer for station {station:string} to status {status:string} with interval {interval:int}` |
 | `the operator asks the CSMS to send {action:string} to station {station:string}` |
 | `the operator asks the CSMS to send {action:string} to station {station:string} with fields {fields:string}` |
@@ -95,6 +104,14 @@ the top-level fields of the request payload as `name=value` pairs,
 separated by commas, without spaces; each value is a JSON value, for
 example `connectorId={connectorId},idTag="{idTag}"`. Without `with fields`
 the payload is an empty object.
+
+The `security profile` keywords connect with a profile of the OCPP 1.6
+Security Whitepaper (ADR 0027): `0` without security, `1` with HTTP Basic
+authentication, `2` with TLS and HTTP Basic authentication. A story names
+only the profile. The endpoints, the CAs and the password come from
+`--csms-basic-auth-endpoint`, `--csms-tls-endpoint`, `--csms-ca-file` and
+`OCTANE_STATION_PASSWORD`. A step that misses a setting ends the story as
+`skipped`.
 
 ## Domain keywords — authorize, transactions & metering
 

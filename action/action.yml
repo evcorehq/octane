@@ -18,6 +18,21 @@ inputs:
       the OCTANE_CONTROL_TOKEN environment variable of the step.
     required: false
     default: ""
+  csms-basic-auth-endpoint:
+    description: >
+      Base WebSocket URL for OCPP 1.6 security profile 1. Empty means
+      csms-endpoint. Pass the station password in the
+      OCTANE_STATION_PASSWORD environment variable of the step.
+    required: false
+    default: ""
+  csms-tls-endpoint:
+    description: "Base wss URL for OCPP 1.6 security profile 2. Empty skips the stories that need it."
+    required: false
+    default: ""
+  csms-ca-file:
+    description: "Path to a PEM file with the CAs that stations trust for security profile 2. Empty means the CAs of the system."
+    required: false
+    default: ""
   stories:
     description: "Path or glob of .story files to run (e.g. 'scenarios/' or 'scenarios/boot*.story')."
     required: true

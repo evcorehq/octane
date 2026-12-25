@@ -53,6 +53,18 @@ if [[ -n "${INPUT_CONTROL_ENDPOINT:-}" ]]; then
     RUN_ARGS+=(--control-endpoint "${INPUT_CONTROL_ENDPOINT}")
 fi
 
+if [[ -n "${INPUT_CSMS_BASIC_AUTH_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--csms-basic-auth-endpoint "${INPUT_CSMS_BASIC_AUTH_ENDPOINT}")
+fi
+
+if [[ -n "${INPUT_CSMS_TLS_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--csms-tls-endpoint "${INPUT_CSMS_TLS_ENDPOINT}")
+fi
+
+if [[ -n "${INPUT_CSMS_CA_FILE:-}" ]]; then
+    RUN_ARGS+=(--csms-ca-file "${INPUT_CSMS_CA_FILE}")
+fi
+
 if [[ -n "${INPUT_FAIL_ON:-}" ]]; then
     RUN_ARGS+=(--fail-on "${INPUT_FAIL_ON}")
 fi

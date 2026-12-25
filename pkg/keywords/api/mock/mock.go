@@ -66,6 +66,9 @@ type State struct {
 
 	// control is the controller returned by [State.Control].
 	control api.Controller
+
+	// security is returned by [State.Security].
+	security api.Security
 }
 
 // NewMockState returns a ready-to-use *[State] with an empty station map,
@@ -202,6 +205,17 @@ func (s *State) Control() api.Controller {
 // [Controller] to test keywords that stand for operator steps.
 func (s *State) SetControl(control api.Controller) {
 	s.control = control
+}
+
+// Security implements [api.State]. It returns the settings set with
+// [State.SetSecurity], or the zero value.
+func (s *State) Security() api.Security {
+	return s.security
+}
+
+// SetSecurity sets the settings returned by [State.Security].
+func (s *State) SetSecurity(security api.Security) {
+	s.security = security
 }
 
 // Logs returns a copy of all messages passed to [State.Logf] in the order

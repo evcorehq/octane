@@ -205,6 +205,11 @@ type State interface {
 	// stand for an operator step call it when it is not nil; when it is
 	// nil they log the step for a person, as before ADR 0021.
 	Control() Controller
+
+	// Security returns the settings for connections with an OCPP 1.6
+	// security profile (ADR 0027). It is the zero value when none is
+	// configured.
+	Security() Security
 }
 
 // Controller is the control contract of ADR 0021, as keywords see it.
@@ -214,7 +219,8 @@ type State interface {
 // [ErrNotSupported] with [errors.Is].
 type Controller interface {
 	// RegisterStation registers the station identity with the CSMS.
-	RegisterStation(ctx context.Context, stationID, ocppVersion string) error
+	// Registering a station the CSMS knows already sets its values again.
+	RegisterStation(ctx context.Context, stationID string, station StationRegistration) error
 
 	// SetBootNotificationResponse sets how the CSMS answers the next
 	// BootNotification of the station.

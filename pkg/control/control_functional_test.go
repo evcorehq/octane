@@ -65,6 +65,11 @@ func (f *fakeAdapter) last(t *testing.T) request {
 	return f.requests[0]
 }
 
+// version16 is the registration of a station without security.
+func version16() api.StationRegistration {
+	return api.StationRegistration{OCPPVersion: "1.6"}
+}
+
 func newClient(t *testing.T, adapter *fakeAdapter, basePath, token string) *control.Client {
 	t.Helper()
 
@@ -93,10 +98,25 @@ func TestClientOperations(t *testing.T) {
 		{
 			name:     "register station",
 			status:   http.StatusNoContent,
-			call:     func(c *control.Client) error { return c.RegisterStation(context.Background(), "CP01", "1.6") },
+			call:     func(c *control.Client) error { return c.RegisterStation(context.Background(), "CP01", version16()) },
 			method:   http.MethodPut,
 			rawPath:  "/base/v1/stations/CP01",
 			wantBody: `{"ocppVersion":"1.6"}`,
+		},
+		{
+			name:   "register station with a security profile",
+			status: http.StatusNoContent,
+			call: func(c *control.Client) error {
+				return c.RegisterStation(context.Background(), "CP01", api.StationRegistration{
+					OCPPVersion:       "1.6",
+					SecurityProfile:   api.SecurityProfileTLS,
+					BasicAuthPassword: "00112233445566778899aabbccddeeff",
+				})
+			},
+			method:  http.MethodPut,
+			rawPath: "/base/v1/stations/CP01",
+			wantBody: `{"ocppVersion":"1.6","securityProfile":2,` +
+				`"basicAuthPassword":"00112233445566778899aabbccddeeff"}`,
 		},
 		{
 			name:   "set BootNotification answer",
@@ -170,7 +190,7 @@ func TestClientWithoutTokenSendsNoAuthorization(t *testing.T) {
 	adapter := &fakeAdapter{status: http.StatusNoContent}
 	client := newClient(t, adapter, "", "")
 
-	if err := client.RegisterStation(context.Background(), "CP01", "1.6"); err != nil {
+	if err := client.RegisterStation(context.Background(), "CP01", version16()); err != nil {
 		t.Fatalf("RegisterStation: %v", err)
 	}
 
@@ -282,7 +302,7 @@ func TestClientCanceledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err := client.RegisterStation(ctx, "CP01", "1.6")
+	err := client.RegisterStation(ctx, "CP01", version16())
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)
 	}
@@ -296,8 +316,8 @@ func TestClientInvalidArguments(t *testing.T) {
 	ctx := context.Background()
 
 	calls := map[string]func() error{
-		"station without id":         func() error { return client.RegisterStation(ctx, "", "1.6") },
-		"station without version":    func() error { return client.RegisterStation(ctx, "CP01", "") },
+		"station without id":         func() error { return client.RegisterStation(ctx, "", version16()) },
+		"station without version":    func() error { return client.RegisterStation(ctx, "CP01", api.StationRegistration{}) },
 		"boot answer without status": func() error { return client.SetBootNotificationResponse(ctx, "CP01", "", 1) },
 		"boot answer negative":       func() error { return client.SetBootNotificationResponse(ctx, "CP01", "Accepted", -1) },
 		"token without status":       func() error { return client.ProvisionIDToken(ctx, "ABC", "") },

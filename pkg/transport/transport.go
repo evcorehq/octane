@@ -92,6 +92,10 @@ type DialOptions struct {
 	// When true, the engine logs a WARNING to stderr before dialling.
 	InsecureSkipVerify bool
 
+	// BasicAuth, when not nil, sends an Authorization header with the
+	// upgrade request (OCPP 1.6 Security Whitepaper, section 2.3).
+	BasicAuth *BasicAuth
+
 	// MaxFrameBytes is the maximum inbound WebSocket message size in bytes.
 	// Zero means use the default (1 MiB).
 	//
@@ -102,4 +106,15 @@ type DialOptions struct {
 	// HandshakeTimeout limits the time allowed for the WebSocket upgrade.
 	// Zero means use the default (30 seconds).
 	HandshakeTimeout time.Duration
+}
+
+// BasicAuth holds the credentials of HTTP Basic authentication.
+type BasicAuth struct {
+	// Username is the station identity: the last path segment of the
+	// connection URL.
+	Username string
+
+	// Password is the password as bytes, not in the hexadecimal form of
+	// the configuration key AuthorizationKey.
+	Password []byte
 }

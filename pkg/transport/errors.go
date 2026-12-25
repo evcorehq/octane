@@ -2,7 +2,10 @@
 
 package transport
 
-import "fmt"
+import (
+	"fmt"
+	"net/http"
+)
 
 // unknownActualSize is the sentinel value stored in FrameTooLargeError.Actual
 // when the WebSocket library did not expose the exact frame byte count.
@@ -64,6 +67,26 @@ func (e *TLSValidationError) Error() string {
 // inspection of the x509 certificate error.
 func (e *TLSValidationError) Unwrap() error {
 	return e.Cause
+}
+
+// UpgradeRefusedError is returned by Dial when the CSMS answered the
+// upgrade request with an HTTP status other than 101 Switching Protocols.
+// A network error is not a refused upgrade.
+type UpgradeRefusedError struct {
+	// URL is the endpoint that was dialled, without credentials.
+	URL string
+	// StatusCode is the HTTP status of the answer, for example 401.
+	StatusCode int
+}
+
+// Error implements the error interface.
+func (e *UpgradeRefusedError) Error() string {
+	return fmt.Sprintf(
+		"transport: %q refused the upgrade with HTTP %d %s",
+		e.URL,
+		e.StatusCode,
+		http.StatusText(e.StatusCode),
+	)
 }
 
 // FrameTooLargeError is returned by Expect when an inbound frame exceeds

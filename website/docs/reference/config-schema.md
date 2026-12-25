@@ -82,6 +82,7 @@ run time. See [connection profiles](../concepts/profiles.md).
 | `OCTANE_LOCK_TIMEOUT`         | duration | `lockTimeout` / `--lock-timeout`                | Cache-lock acquisition timeout.       |
 | `OCTANE_FAIL_ON`              | string   | `failOn` / `--fail-on`                          | Failure threshold (`any` or `major`). |
 | `OCTANE_INSECURE_SKIP_VERIFY` | bool     | `insecureSkipVerify` / `--insecure-skip-verify` | Accepts `true` or `1`.                |
+| `OCTANE_STATION_PASSWORD`     | string   | —                                               | Station password for security profiles 1 and 2, 16 to 20 bytes in hexadecimal form. Never written to a report. |
 
 Durations use Go's syntax: `60s`, `5m`, `1h30m`. If a numeric or duration
 variable is present but unparseable, OCTANE silently drops the invalid

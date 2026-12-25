@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -17,6 +18,7 @@ import (
 
 const (
 	patternOperatorRegistersStation = "the operator has registered station {station:string}"
+	patternOperatorRegistersSecure  = patternOperatorRegistersStation + " with security profile {profile:int}"
 	patternOperatorSetsBootAnswer   = "the operator has set the BootNotification answer for station {station:string}" +
 		" to status {status:string} with interval {interval:int}"
 	patternOperatorAsksCommand           = "the operator asks the CSMS to send {action:string} to station {station:string}"
@@ -46,7 +48,7 @@ func controlCases() []controlCase {
 			name:     "register station",
 			pattern:  patternOperatorRegistersStation,
 			args:     map[string]any{"station": `"CP01"`},
-			wantCall: mock.ControlCall{Operation: "RegisterStation", Args: []string{"CP01", "1.6"}},
+			wantCall: mock.ControlCall{Operation: "RegisterStation", Args: []string{"CP01", "1.6", "0", ""}},
 		},
 		{
 			name:    "set BootNotification answer",
@@ -178,5 +180,48 @@ func Test_operatorAsksCommand_rejectsInvalidFields(t *testing.T) {
 		if len(controller.Calls()) != 0 {
 			t.Errorf("fields %s: controller called, want no call", fields)
 		}
+	}
+}
+
+// Test_operatorRegistersSecureStation verifies that the control contract gets
+// the security profile, and the password of the run for profiles 1 and 2.
+func Test_operatorRegistersSecureStation(t *testing.T) {
+	t.Parallel()
+
+	const password = "00112233445566778899aabbccddeeff"
+
+	for profile, want := range map[int]string{0: "", 1: password, 2: password, 3: ""} {
+		controller := &mock.Controller{}
+		state := mock.NewMockState()
+		state.SetControl(controller)
+		state.SetSecurity(api.Security{StationPassword: password})
+
+		args := api.NewArgs(map[string]any{"station": "CP01", "profile": profile})
+
+		err := resolveFunc(t, patternOperatorRegistersSecure)(context.Background(), state, args)
+		if err != nil {
+			t.Fatalf("profile %d: %v", profile, err)
+		}
+
+		wantCall := mock.ControlCall{
+			Operation: "RegisterStation",
+			Args:      []string{"CP01", "1.6", strconv.Itoa(profile), want},
+		}
+		if calls := controller.Calls(); len(calls) != 1 || !reflect.DeepEqual(calls[0], wantCall) {
+			t.Errorf("profile %d: calls = %+v, want [%+v]", profile, calls, wantCall)
+		}
+	}
+}
+
+// Test_operatorRegistersSecureStation_withoutPassword verifies that the story
+// cannot run without a station password (ADR 0027).
+func Test_operatorRegistersSecureStation_withoutPassword(t *testing.T) {
+	t.Parallel()
+
+	args := api.NewArgs(map[string]any{"station": "CP01", "profile": api.SecurityProfileBasicAuth})
+
+	err := resolveFunc(t, patternOperatorRegistersSecure)(context.Background(), mock.NewMockState(), args)
+	if !errors.Is(err, api.ErrNotSupported) {
+		t.Errorf("error = %v, want ErrNotSupported", err)
 	}
 }
