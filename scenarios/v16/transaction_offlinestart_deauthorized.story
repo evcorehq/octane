@@ -31,6 +31,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
 
 Scenario: CSMS answers Invalid to a queued StartTransaction; station stops it
     When  station "CP01" connects to the CSMS

@@ -21,6 +21,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
 
 Scenario: Station sends DataTransfer for a vendor the CSMS does not know
     When  station "CP01" connects to the CSMS

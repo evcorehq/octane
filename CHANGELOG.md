@@ -277,6 +277,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- Fifteen stories now register station `CP01` before it connects, with the
+  keyword `the operator has registered station ...`. They failed against a
+  CSMS that refuses unknown stations, and after a story that left the
+  station with another security profile.
 - The local list stories use different, rising values of `listVersion`,
   because a CSMS may refuse a version that is not higher than the last one
   it sent. `locallist_differential_accepted` provisions its two idTags.

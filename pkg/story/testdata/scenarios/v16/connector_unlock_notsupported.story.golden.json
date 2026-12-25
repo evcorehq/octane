@@ -28,6 +28,14 @@
         "line": 23,
         "column": 5
       }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has registered station \"CP01\"",
+      "position": {
+        "line": 24,
+        "column": 5
+      }
     }
   ],
   "setup": null,
@@ -39,7 +47,7 @@
           "kind": 2,
           "text": "station \"CP01\" connects to the CSMS",
           "position": {
-            "line": 26,
+            "line": 27,
             "column": 5
           }
         },
@@ -47,7 +55,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 27,
+            "line": 28,
             "column": 5
           }
         },
@@ -55,7 +63,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the connected state",
           "position": {
-            "line": 28,
+            "line": 29,
             "column": 5
           }
         },
@@ -63,7 +71,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         },
@@ -71,7 +79,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         },
@@ -79,7 +87,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the registered state",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
@@ -87,7 +95,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector 0 with status \"Available\"",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         },
@@ -95,7 +103,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 35,
+            "line": 36,
             "column": 5
           }
         },
@@ -103,7 +111,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
           "position": {
-            "line": 37,
+            "line": 38,
             "column": 5
           }
         },
@@ -111,7 +119,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 38,
+            "line": 39,
             "column": 5
           }
         },
@@ -119,7 +127,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send UnlockConnector to station \"CP01\" with fields connectorId={connectorId}",
           "position": {
-            "line": 40,
+            "line": 41,
             "column": 5
           }
         },
@@ -127,7 +135,7 @@
           "kind": 2,
           "text": "the CSMS sends UnlockConnector with connectorId {connectorId} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 42,
+            "line": 43,
             "column": 5
           }
         },
@@ -135,13 +143,13 @@
           "kind": 3,
           "text": "station \"CP01\" responds to UnlockConnector with status \"NotSupported\"",
           "position": {
-            "line": 44,
+            "line": 45,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 25,
+        "line": 26,
         "column": 1
       }
     }
@@ -151,7 +159,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 47,
+        "line": 48,
         "column": 5
       }
     }

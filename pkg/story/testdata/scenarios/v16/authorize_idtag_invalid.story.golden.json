@@ -27,6 +27,14 @@
         "line": 22,
         "column": 5
       }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has registered station \"CP01\"",
+      "position": {
+        "line": 23,
+        "column": 5
+      }
     }
   ],
   "setup": null,
@@ -38,7 +46,7 @@
           "kind": 2,
           "text": "station \"CP01\" connects to the CSMS",
           "position": {
-            "line": 25,
+            "line": 26,
             "column": 5
           }
         },
@@ -46,7 +54,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 26,
+            "line": 27,
             "column": 5
           }
         },
@@ -54,7 +62,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 28,
+            "line": 29,
             "column": 5
           }
         },
@@ -62,7 +70,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 29,
+            "line": 30,
             "column": 5
           }
         },
@@ -70,7 +78,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends Authorize with idTag \"{unknown_idTag}\"",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         },
@@ -78,13 +86,13 @@
           "kind": 3,
           "text": "the CSMS responds to Authorize with idTagInfo.status \"Invalid\" within 30 seconds",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 24,
+        "line": 25,
         "column": 1
       }
     }
@@ -94,7 +102,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 35,
+        "line": 36,
         "column": 5
       }
     }

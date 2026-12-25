@@ -21,6 +21,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
     And   the operator has provisioned id token "{expired_idTag}" with status "Expired"
 
 Scenario: Station presents an expired idTag; CSMS answers Expired
