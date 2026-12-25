@@ -119,6 +119,22 @@ func TestClientOperations(t *testing.T) {
 				`"basicAuthPassword":"00112233445566778899aabbccddeeff"}`,
 		},
 		{
+			name:   "register station with a client certificate",
+			status: http.StatusNoContent,
+			call: func(c *control.Client) error {
+				return c.RegisterStation(context.Background(), "CP01", api.StationRegistration{
+					OCPPVersion:      "1.6",
+					SecurityProfile:  api.SecurityProfileClientCertificate,
+					SerialNumber:     "SN-0001",
+					OrganizationName: "Example CPO",
+				})
+			},
+			method:  http.MethodPut,
+			rawPath: "/base/v1/stations/CP01",
+			wantBody: `{"ocppVersion":"1.6","securityProfile":3,` +
+				`"serialNumber":"SN-0001","organizationName":"Example CPO"}`,
+		},
+		{
 			name:   "set BootNotification answer",
 			status: http.StatusNoContent,
 			call: func(c *control.Client) error {

@@ -30,7 +30,19 @@ inputs:
     required: false
     default: ""
   csms-ca-file:
-    description: "Path to a PEM file with the CAs that stations trust for security profile 2. Empty means the CAs of the system."
+    description: "Path to a PEM file with the CAs that stations trust for security profiles 2 and 3. Empty means the CAs of the system."
+    required: false
+    default: ""
+  csms-client-certificate-endpoint:
+    description: "Base wss URL for OCPP 1.6 security profile 3. Empty means csms-tls-endpoint."
+    required: false
+    default: ""
+  station-cert-file:
+    description: "Path to a PEM file with the client certificate of the station for security profile 3. Empty skips the stories that need it."
+    required: false
+    default: ""
+  station-key-file:
+    description: "Path to a PEM file with the private key of station-cert-file."
     required: false
     default: ""
   stories:

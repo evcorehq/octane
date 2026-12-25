@@ -48,6 +48,7 @@ func (c *Controller) RegisterStation(_ context.Context, stationID string, statio
 	return c.record(
 		"RegisterStation",
 		stationID, station.OCPPVersion, fmt.Sprint(station.SecurityProfile), station.BasicAuthPassword,
+		station.SerialNumber, station.OrganizationName,
 	)
 }
 

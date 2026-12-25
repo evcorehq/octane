@@ -73,10 +73,13 @@ truth for what is actually loaded.
 | `station {station:string} tries to connect to the CSMS with security profile {profile:int}` |
 | `station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password` |
 | `station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password` |
+| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate` |
 | `the CSMS refuses the connection` |
 | `the CSMS presents a valid server certificate` |
 | `the CSMS supports cipher suite {suite:string}` |
+| `the CSMS supports cipher suite {suite:string} with security profile {profile:int}` |
 | `the CSMS refuses TLS versions older than 1.2` |
+| `the CSMS refuses TLS versions older than 1.2 with security profile {profile:int}` |
 | `station {station:string} is registered to the CSMS` |
 | `station {station:string} sends BootNotification with reason {reason:string}` |
 | `the CSMS responds with status {status:string} within {timeout:duration}` |
@@ -107,10 +110,13 @@ the payload is an empty object.
 
 The `security profile` keywords connect with a profile of the OCPP 1.6
 Security Whitepaper (ADR 0027): `0` without security, `1` with HTTP Basic
-authentication, `2` with TLS and HTTP Basic authentication. A story names
-only the profile. The endpoints, the CAs and the password come from
-`--csms-basic-auth-endpoint`, `--csms-tls-endpoint`, `--csms-ca-file` and
-`OCTANE_STATION_PASSWORD`. A step that misses a setting ends the story as
+authentication, `2` with TLS and HTTP Basic authentication, `3` with TLS and
+a client certificate (ADR 0028). A story names only the profile. The
+endpoints, the CAs, the password and the certificate come from
+`--csms-basic-auth-endpoint`, `--csms-tls-endpoint`,
+`--csms-client-certificate-endpoint`, `--csms-ca-file`,
+`OCTANE_STATION_PASSWORD`, `--station-cert-file` and `--station-key-file`. A
+step that misses a setting ends the story as
 `skipped`.
 
 ## Domain keywords — authorize, transactions & metering

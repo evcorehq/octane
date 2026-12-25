@@ -5,6 +5,9 @@
 package api_test
 
 import (
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"errors"
 	"testing"
 
@@ -16,7 +19,9 @@ const testPassword = "00112233445566778899aabbccddeeff"
 func TestSecurityEndpoint(t *testing.T) {
 	t.Parallel()
 
-	full := api.Security{BasicAuthURL: "ws://csms:2", TLSURL: "wss://csms:3"}
+	full := api.Security{
+		BasicAuthURL: "ws://csms:2", TLSURL: "wss://csms:3", ClientCertificateURL: "wss://csms:4",
+	}
 
 	tests := map[string]struct {
 		security api.Security
@@ -29,7 +34,9 @@ func TestSecurityEndpoint(t *testing.T) {
 		"profile 1 falls back":       {api.Security{}, 1, "ws://csms:1", false},
 		"profile 2":                  {full, 2, "wss://csms:3", false},
 		"profile 2 without endpoint": {api.Security{}, 2, "", true},
-		"profile 3":                  {full, 3, "", true},
+		"profile 3":                  {full, 3, "wss://csms:4", false},
+		"profile 3 falls back":       {api.Security{TLSURL: "wss://csms:3"}, 3, "wss://csms:3", false},
+		"profile 3 without endpoint": {api.Security{}, 3, "", true},
 	}
 	for name, test := range tests {
 		got, err := test.security.Endpoint(test.profile, "ws://csms:1")
@@ -59,6 +66,34 @@ func TestSecurityValidate(t *testing.T) {
 	for _, password := range []string{"", testPassword, testPassword + "00112233"} {
 		if err := (api.Security{StationPassword: password}).Validate(); err != nil {
 			t.Errorf("Validate(%q): %v", password, err)
+		}
+	}
+}
+
+// A certificate must name the station and its owner.
+func TestSecurityCertificate(t *testing.T) {
+	t.Parallel()
+
+	certificate := func(subject pkix.Name) api.Security {
+		return api.Security{StationCertificate: &tls.Certificate{Leaf: &x509.Certificate{Subject: subject}}}
+	}
+	full := certificate(pkix.Name{CommonName: "SN-0001", Organization: []string{"Example CPO"}})
+
+	if got, err := full.Certificate(); got != full.StationCertificate || err != nil || full.Validate() != nil {
+		t.Errorf("Certificate = %v, %v; Validate = %v", got, err, full.Validate())
+	}
+
+	if _, err := (api.Security{}).Certificate(); !errors.Is(err, api.ErrNotSupported) {
+		t.Errorf("Certificate without a certificate: error %v, want ErrNotSupported", err)
+	}
+
+	for name, security := range map[string]api.Security{
+		"no serial number": certificate(pkix.Name{Organization: []string{"Example CPO"}}),
+		"no organization":  certificate(pkix.Name{CommonName: "SN-0001"}),
+		"no leaf":          {StationCertificate: &tls.Certificate{}},
+	} {
+		if err := security.Validate(); !errors.Is(err, api.ErrInvalidStationCertificate) {
+			t.Errorf("%s: Validate = %v, want ErrInvalidStationCertificate", name, err)
 		}
 	}
 }

@@ -46,10 +46,13 @@ behavior you need.
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int}
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password
+[domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate
 [domain] the CSMS refuses the connection
 [domain] the CSMS presents a valid server certificate
 [domain] the CSMS supports cipher suite {suite:string}
+[domain] the CSMS supports cipher suite {suite:string} with security profile {profile:int}
 [domain] the CSMS refuses TLS versions older than 1.2
+[domain] the CSMS refuses TLS versions older than 1.2 with security profile {profile:int}
 [domain] station {station:string} is registered to the CSMS
 [domain] station {station:string} sends BootNotification with reason {reason:string}
 [domain] the CSMS responds with status {status:string} within {timeout:duration}
