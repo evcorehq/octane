@@ -25,6 +25,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
     And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: Station sends the Start and Stop of a transaction it queued offline

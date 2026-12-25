@@ -21,6 +21,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
 
 Scenario: CSMS asks to unlock a fixed-cable connector; station answers NotSupported
     When  station "CP01" connects to the CSMS

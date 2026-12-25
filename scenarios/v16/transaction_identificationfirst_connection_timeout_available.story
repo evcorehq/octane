@@ -23,6 +23,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
     And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: Authorization is accepted but plug-in times out before a transaction starts

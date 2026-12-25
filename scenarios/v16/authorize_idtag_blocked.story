@@ -21,6 +21,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
     And   the operator has provisioned id token "{blocked_idTag}" with status "Blocked"
 
 Scenario: Station presents a blocked idTag; CSMS answers Blocked
