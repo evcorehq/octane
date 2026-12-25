@@ -139,6 +139,9 @@ type runnerState struct {
 	// no control endpoint is configured.
 	control api.Controller
 
+	// security holds the settings for security profiles (ADR 0027).
+	security api.Security
+
 	// trace records the frames that the story sends and reads on every
 	// station, in wire order.
 	trace *traceRecorder
@@ -148,7 +151,12 @@ type runnerState struct {
 // clock and CSMS base URL. The clock must be non-nil; use clock.Real()
 // in production. csmsBaseURL may be empty if no CSMS endpoint is
 // configured (lifecycle keywords will return a descriptive error).
-func newRunnerState(clk clock.Clock, csmsBaseURL string, control api.Controller) *runnerState {
+func newRunnerState(
+	clk clock.Clock,
+	csmsBaseURL string,
+	control api.Controller,
+	security api.Security,
+) *runnerState {
 	return &runnerState{
 		mu:          sync.Mutex{},
 		stations:    make(map[string]api.Station),
@@ -157,7 +165,8 @@ func newRunnerState(clk clock.Clock, csmsBaseURL string, control api.Controller)
 		logLines:    nil,
 		csmsBaseURL: csmsBaseURL,
 		control:     control,
-		trace:       &traceRecorder{},
+		security:    security,
+		trace:       &traceRecorder{hide: newRedactor(security)},
 	}
 }
 
@@ -268,6 +277,11 @@ func (rs *runnerState) CSMSBaseURL() string {
 // when no control endpoint is configured.
 func (rs *runnerState) Control() api.Controller {
 	return rs.control
+}
+
+// Security implements api.State. It returns Config.Security.
+func (rs *runnerState) Security() api.Security {
+	return rs.security
 }
 
 // Run is the single public entry point for the runner.
@@ -859,7 +873,7 @@ func executeStory(
 	clk clock.Clock,
 	storyIdx storyIndex,
 ) StoryResult {
-	state := newRunnerState(clk, cfg.CSMSEndpoint, cfg.Control)
+	state := newRunnerState(clk, cfg.CSMSEndpoint, cfg.Control, cfg.Security)
 
 	ocppVer := resolveOCPPVersion(storyNodeVal.story.Meta.Tags, cfg.OCPPVersion)
 
@@ -889,6 +903,10 @@ func executeStory(
 			Message:  line,
 			Severity: "info",
 		})
+	}
+
+	for index := range findings {
+		findings[index].Message = string(state.trace.hide.text([]byte(findings[index].Message)))
 	}
 
 	result.TestID = storyNodeVal.story.Meta.ID

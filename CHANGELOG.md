@@ -11,6 +11,21 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Stations connect with OCPP 1.6 security profiles 1 and 2 (ADR 0027).
+  New lifecycle keywords: `station ... connects to the CSMS with security
+  profile ...`; `station ... tries to connect to the CSMS with security
+  profile ...`, also `and no password` and `and a wrong password`; `the
+  CSMS refuses the connection`; `the CSMS presents a valid server
+  certificate`; `the CSMS supports cipher suite ...`; and `the CSMS
+  refuses TLS versions older than 1.2`.
+- Keyword `the operator has registered station ... with security profile
+  ...`. The control contract gets the optional field `securityProfile`.
+- `octane run` flags `--csms-basic-auth-endpoint`, `--csms-tls-endpoint`
+  and `--csms-ca-file`, the GitHub Action inputs of the same names, and
+  the environment variable `OCTANE_STATION_PASSWORD`. Reports and the
+  cache never hold the password.
+- `transport.DialOptions.BasicAuth`, `transport.UpgradeRefusedError` and
+  `transport.ProbeTLS`.
 - Eight OCPP 1.6 stories: `diagnostics_upload_accepted`,
   `diagnostics_upload_failed` (sections 5.9 and 4.4),
   `trigger_message_accepted`, `trigger_message_rejected` (section 5.17),
@@ -135,6 +150,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `api.Controller.RegisterStation` takes an `api.StationRegistration` in
+  place of the OCPP version, and `api.State` has a `Security` method
+  (ADR 0027).
 - `connector_reservation_faulted` and `connector_cancelreservation_accepted`
   start with the operator step for ReserveNow, so they run unattended with
   `--control-endpoint`. They take the parameter `valid_idTag` in place of

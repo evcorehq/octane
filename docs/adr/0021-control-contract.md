@@ -9,7 +9,8 @@
 - **Amends:** constitution principle XI, `ARCHITECTURE.md` sections 2,
   2.1 and 13
 - **Amended by:** ADR 0026 (a `501 not_supported` answer ends the
-  story as `skipped`, not `failed`)
+  story as `skipped`, not `failed`), ADR 0027 (`securityProfile` when a
+  station is registered)
 
 ## Context
 
@@ -100,7 +101,7 @@ spec does not allow.
 
 | Operation | Method and path | Body | Success |
 |-----------|-----------------|------|---------|
-| Register a station | `PUT /v1/stations/{stationId}` | `{"ocppVersion": "1.6", "basicAuthPassword": "..."}` | `204` |
+| Register a station | `PUT /v1/stations/{stationId}` | `{"ocppVersion": "1.6", "securityProfile": 1, "basicAuthPassword": "..."}` | `204` |
 | Set the BootNotification answer | `PUT /v1/stations/{stationId}/boot-notification` | `{"status": "Accepted" \| "Pending" \| "Rejected", "interval": 300}` | `204` |
 | Provision an id token | `PUT /v1/id-tokens/{idTag}` | `{"status": "Accepted" \| "Blocked" \| "Expired" \| "Invalid", "expiryDate": "...", "parentIdTag": "..."}` | `204` |
 | Ask the CSMS to send a command | `POST /v1/stations/{stationId}/commands/{action}` | the request payload of `{action}`, as a JSON object | `202` |
@@ -112,6 +113,8 @@ Rules for every operation:
   `IdToken` value (OCPP 1.6 section 7.28). Both are path segments,
   escaped as RFC 3986 section 3.3 requires; an adapter decodes them
   before use, because an `IdToken` may hold `/`, `?` or `%`.
+- `securityProfile` is optional. Without it, the station uses no
+  security (ADR 0027).
 - `basicAuthPassword` is optional. When present, the adapter sets the
   station's password for HTTP Basic authentication (OCPP 1.6 Security
   Whitepaper, `AuthorizationKey`).
