@@ -1,0 +1,123 @@
+{
+  "path": "../../scenarios/v16/certificate_install_manufacturer_accepted.story",
+  "meta": {
+    "name": "Manufacturer root certificate installation accepted",
+    "id": "certificate_install_manufacturer_accepted",
+    "specRef": "OCPP 1.6 Security Whitepaper -5.11 InstallCertificate, -5.7 GetInstalledCertificateIds",
+    "tags": [
+      "security",
+      "certificate",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 20,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 12,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 24,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 25,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS installs a certificate and asks for the installed ones",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send InstallCertificate to station \"CP01\" with certificateType \"ManufacturerRootCertificate\"",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends InstallCertificate with certificateType \"ManufacturerRootCertificate\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to InstallCertificate with status \"Accepted\"",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send GetInstalledCertificateIds to station \"CP01\" with fields certificateType=\"ManufacturerRootCertificate\"",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends GetInstalledCertificateIds with certificateType \"ManufacturerRootCertificate\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to GetInstalledCertificateIds with the installed certificate hashed with \"SHA256\"",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 27,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 42,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 12,
+    "column": 1
+  }
+}

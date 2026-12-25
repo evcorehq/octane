@@ -40,6 +40,11 @@ func Register() {
 	registerTriggerMessageKeywords()
 	registerStatusErrorKeywords()
 	registerDataTransferKeywords()
+	registerCertificateKeywords()
+	registerSecurityLogKeywords()
+	registerSignedFirmwareKeywords()
+	registerSecurityEventKeywords()
+	registerPasswordKeywords()
 }
 
 func registerPreconditionKeywords() {

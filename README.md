@@ -237,6 +237,7 @@ The checked-in `scenarios/v16` suite exercises these OCPP 1.6 flows:
 | Configuration and cache | `configuration_get_accepted`, `configuration_getkey_accepted`, `configuration_change_accepted`, `configuration_change_rejected`, `configuration_change_notsupported`, `cache_clear_accepted` |
 | Diagnostics and triggers | `diagnostics_upload_accepted`, `diagnostics_upload_failed`, `trigger_message_accepted`, `trigger_message_rejected` |
 | Local list | `locallist_version_empty`, `locallist_version_notsupported`, `locallist_full_accepted`, `locallist_full_failed`, `locallist_full_notsupported`, `locallist_differential_accepted` |
+| Security | `station_basicauth_accepted`, `station_tls_accepted`, `station_password_update_accepted`, `station_securityprofile_upgrade_accepted`, `certificate_install_manufacturer_accepted`, `certificate_install_centralsystem_accepted`, `certificate_install_rejected`, `certificate_delete_accepted`, `log_security_upload_accepted`, `firmware_signed_update_accepted`, `firmware_signed_update_signature_invalid` |
 | Reservations | `connector_reservation_faulted`, `connector_reservation_rejected`, `connector_reservation_occupied`, `connector_reservation_unavailable`, `connector_reservation_expired`, `connector_cancelreservation_accepted`, `connector_cancelreservation_rejected`, `station_reservation_accepted`, `transaction_reservation_accepted`, `transaction_reservation_parentidtag_accepted` |
 
 Use `./bin/octane keywords list` to see the current registered keyword catalog.

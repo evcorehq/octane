@@ -2,8 +2,8 @@ github.com/coder/websocket v1.8.14 h1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9
 github.com/coder/websocket v1.8.14/go.mod h1:NX3SzP+inril6yawo5CQXx8+fk145lPDC6pumgx0mVg=
 github.com/cpuguy83/go-md2man/v2 v2.0.6 h1:XJtiaUW6dEEqVuZiMTn1ldk455QWwEIsMIJlo5vtkx0=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
-github.com/evcorehq/ocpp16j v1.1.0 h1:Xt6afu74ZPNiZS6y8XYGLeYTL29gmAbTrPpDOtNO6U8=
-github.com/evcorehq/ocpp16j v1.1.0/go.mod h1:2Q+sM8CyQFWOdsxwGqp/h/AkBg+b5wNOzXDHByhdPnY=
+github.com/evcorehq/ocpp16j v1.1.1-0.20261225000056-aa6f7dc6751c h1:eMxWeSWdPln0KC+vbVSrmlbkyf0QfobIoesn36QuHY8=
+github.com/evcorehq/ocpp16j v1.1.1-0.20261225000056-aa6f7dc6751c/go.mod h1:2Q+sM8CyQFWOdsxwGqp/h/AkBg+b5wNOzXDHByhdPnY=
 github.com/evcorehq/ocpp16messages v1.3.0 h1:K+hdKToe30+EAZrEU2YOStqet4NMnd1UJXtPgWtHfLk=
 github.com/evcorehq/ocpp16messages v1.3.0/go.mod h1:Cc/hUcK+WlazZKgxEJYijISXFCMwA+XYd3zzt8nihQ0=
 github.com/evcorehq/ocpp16types v1.2.0 h1:HK7fqyYlL7GiGoeNqcDhKw3Ni8yIqxtC3JNaJ0wDDY4=

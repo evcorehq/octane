@@ -26,6 +26,7 @@ Meta
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
 
 Scenario: CSMS declines an unknown subprotocol and selects ocpp1.6
     When  station "CP01" offers subprotocols "ocpp0.1" to the CSMS

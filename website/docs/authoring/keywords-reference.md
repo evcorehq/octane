@@ -153,6 +153,43 @@ only the profile. The endpoints, the CAs and the password come from
 | `the CSMS sends CancelReservation with reservationId {reservationId:int} to station {station:string} within {timeout:duration}` |
 | `station {station:string} responds to CancelReservation with status {status:string}` |
 
+## Domain keywords — security
+
+| Pattern |
+|---|
+| `the operator asks the CSMS to send InstallCertificate to station {station:string} with certificateType {certificateType:string}` |
+| `the CSMS sends InstallCertificate with certificateType {certificateType:string} to station {station:string} within {timeout:duration}` |
+| `station {station:string} responds to InstallCertificate with status {status:string}` |
+| `the CSMS sends GetInstalledCertificateIds with certificateType {certificateType:string} to station {station:string} within {timeout:duration}` |
+| `station {station:string} responds to GetInstalledCertificateIds with the installed certificate hashed with {algorithm:string}` |
+| `the operator asks the CSMS to send DeleteCertificate to station {station:string} for the installed certificate hashed with {algorithm:string}` |
+| `the CSMS sends DeleteCertificate for the installed certificate hashed with {algorithm:string} to station {station:string} within {timeout:duration}` |
+| `station {station:string} responds to DeleteCertificate with status {status:string}` |
+| `the operator asks the CSMS to send GetLog to station {station:string} with logType {logType:string} and location {location:string}` |
+| `the CSMS sends GetLog with logType {logType:string} and location {location:string} to station {station:string} within {timeout:duration}` |
+| `station {station:string} responds to GetLog with status {status:string} and filename {filename:string}` |
+| `station {station:string} sends LogStatusNotification with status {status:string}` |
+| `the CSMS acknowledges LogStatusNotification within {timeout:duration}` |
+| `the operator asks the CSMS to send SignedUpdateFirmware to station {station:string} with location {location:string} and signature {signature:string}` |
+| `the CSMS sends SignedUpdateFirmware with location {location:string} and signature {signature:string} to station {station:string} within {timeout:duration}` |
+| `station {station:string} responds to SignedUpdateFirmware with status {status:string}` |
+| `station {station:string} sends SignedFirmwareStatusNotification with status {status:string}` |
+| `the CSMS acknowledges SignedFirmwareStatusNotification within {timeout:duration}` |
+| `station {station:string} sends SecurityEventNotification with type {type:string}` |
+| `the CSMS acknowledges SecurityEventNotification within {timeout:duration}` |
+| `the operator asks the CSMS to give station {station:string} a new password` |
+| `the CSMS sends ChangeConfiguration with a new password to station {station:string} within {timeout:duration}` |
+| `station {station:string} stores the new password` |
+
+These keywords cover the messages of the OCPP 1.6 Security Whitepaper.
+OCTANE holds one test root certificate and sends it where a request needs
+a certificate. `the installed certificate` is the last one that the CSMS
+installed in the story, or that test certificate. The algorithm is
+`SHA256`, `SHA384` or `SHA512`. The status notifications for logs and
+firmware repeat the `requestId` of the request that started the work.
+`a new password` is a second password that OCTANE derives from
+`OCTANE_STATION_PASSWORD`; no log or report shows it.
+
 ## Primitive keywords — transport escape hatch
 
 Use these only when the domain layer does not cover what you need. They

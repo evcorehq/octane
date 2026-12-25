@@ -24,6 +24,21 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   and `--csms-ca-file`, the GitHub Action inputs of the same names, and
   the environment variable `OCTANE_STATION_PASSWORD`. Reports and the
   cache never hold the password.
+- Eleven stories for the OCPP 1.6 Security Whitepaper:
+  `station_basicauth_accepted`, `station_tls_accepted`,
+  `station_password_update_accepted`,
+  `station_securityprofile_upgrade_accepted`,
+  `certificate_install_manufacturer_accepted`,
+  `certificate_install_centralsystem_accepted`,
+  `certificate_install_rejected`, `certificate_delete_accepted`,
+  `log_security_upload_accepted`, `firmware_signed_update_accepted` and
+  `firmware_signed_update_signature_invalid`.
+- Keywords for InstallCertificate, GetInstalledCertificateIds,
+  DeleteCertificate, GetLog, LogStatusNotification, SignedUpdateFirmware,
+  SignedFirmwareStatusNotification, SecurityEventNotification and the
+  change of a station password.
+- Parameters `log_location`, `firmware_location` and `firmware_signature`
+  in `octane.yml`.
 - `transport.DialOptions.BasicAuth`, `transport.UpgradeRefusedError` and
   `transport.ProbeTLS`.
 - Eight OCPP 1.6 stories: `diagnostics_upload_accepted`,
@@ -150,6 +165,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `station_connection_established` and `station_subprotocol_negotiated`
+  register station CP01 first, without a security profile. A CSMS may
+  refuse an unknown station.
+- `ocpp16j` moves from v1.1.0 to the commit aa6f7dc, which reads and
+  writes the messages of the Security Whitepaper.
 - `api.Controller.RegisterStation` takes an `api.StationRegistration` in
   place of the OCPP version, and `api.State` has a `Security` method
   (ADR 0027).
@@ -257,6 +277,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- The local list stories use different, rising values of `listVersion`,
+  because a CSMS may refuse a version that is not higher than the last one
+  it sent. `locallist_differential_accepted` provisions its two idTags.
+- Traces hide the value of the configuration key `AuthorizationKey`, also
+  when a person chose it.
 - The id of a CALL that OCTANE sends has at most 36 characters, also for an
   action with a long name (OCPP-J 1.6 section 4.1.4).
 - Story results carry the wire trace: the runner records every frame a

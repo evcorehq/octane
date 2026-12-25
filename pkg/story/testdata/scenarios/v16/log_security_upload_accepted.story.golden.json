@@ -1,0 +1,133 @@
+{
+  "path": "../../scenarios/v16/log_security_upload_accepted.story",
+  "meta": {
+    "name": "Security log upload accepted",
+    "id": "log_security_upload_accepted",
+    "specRef": "OCPP 1.6 Security Whitepaper -5.9 GetLog, -5.13 LogStatusNotification",
+    "tags": [
+      "security",
+      "diagnostics",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 90000000000,
+    "parameters": [
+      "log_location"
+    ],
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 23,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 14,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 27,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 28,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks for the security log; the station uploads it",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send GetLog to station \"CP01\" with logType \"SecurityLog\" and location \"{log_location}\"",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends GetLog with logType \"SecurityLog\" and location \"{log_location}\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to GetLog with status \"Accepted\" and filename \"CP01-security.log\"",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends LogStatusNotification with status \"Uploading\"",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges LogStatusNotification within 10 seconds",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends LogStatusNotification with status \"Uploaded\"",
+          "position": {
+            "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges LogStatusNotification within 10 seconds",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 30,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 44,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 14,
+    "column": 1
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "path": "../../scenarios/v16/certificate_install_rejected.story",
+  "meta": {
+    "name": "Root certificate installation rejected",
+    "id": "certificate_install_rejected",
+    "specRef": "OCPP 1.6 Security Whitepaper -5.11 InstallCertificate, -5.15 SecurityEventNotification",
+    "tags": [
+      "security",
+      "certificate",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 90000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "connector_status_available",
+        "scope": 1,
+        "position": {
+          "line": 23,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 15,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 27,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 28,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station rejects the certificate and reports a security event",
+      "steps": [
+        {
+          "kind": 1,
+          "text": "the operator asks the CSMS to send InstallCertificate to station \"CP01\" with certificateType \"CentralSystemRootCertificate\"",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends InstallCertificate with certificateType \"CentralSystemRootCertificate\" to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" responds to InstallCertificate with status \"Rejected\"",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends SecurityEventNotification with type \"InvalidCentralSystemCertificate\"",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS acknowledges SecurityEventNotification within 10 seconds",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 30,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 41,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 15,
+    "column": 1
+  }
+}
