@@ -11,6 +11,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Five OCPP 1.6 Smart Charging stories (sections 5.5, 5.7, 5.11 and 5.16):
+  `chargingprofile_txdefault_accepted`, `chargingprofile_tx_accepted`,
+  `chargingprofile_clear_accepted`, `chargingprofile_composite_accepted` and
+  `transaction_remotestart_chargingprofile_accepted`.
+- Keywords for SetChargingProfile, ClearChargingProfile and
+  GetCompositeSchedule, and for a RemoteStartTransaction with a charging
+  profile.
 - Stations connect with OCPP 1.6 security profiles 1 and 2 (ADR 0027).
   New lifecycle keywords: `station ... connects to the CSMS with security
   profile ...`; `station ... tries to connect to the CSMS with security

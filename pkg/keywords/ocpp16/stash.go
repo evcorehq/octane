@@ -94,6 +94,26 @@ func localListKey(station string) string {
 	return "ocpp16:local_list:" + station
 }
 
+// remoteStartKey returns the per-station stash key holding the last
+// remotestarttransaction.Req that the station received. Set by
+// csmsEnqueuesRemoteStart; consumed by remoteStartHasProfile.
+func remoteStartKey(station string) string {
+	return "ocpp16:remote_start:" + station
+}
+
+// chargingProfilesKey returns the per-station stash key holding the
+// []ocpp16types.ChargingProfile that the station received, oldest first.
+// Read (peek) by the keywords for "the charging profile".
+func chargingProfilesKey(station string) string {
+	return "ocpp16:charging_profiles:" + station
+}
+
+// compositeRequestKey returns the per-station stash key holding the
+// getcompositeschedule.Req that the station has to answer.
+func compositeRequestKey(station string) string {
+	return "ocpp16:composite_request:" + station
+}
+
 // heldCallsKey returns the per-station stash key holding the
 // []ocpp16json.Call that the CSMS sent while a station keyword waited for
 // an answer. Set by expectConfirmation; consumed by expectRequest.

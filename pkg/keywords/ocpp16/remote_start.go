@@ -19,10 +19,11 @@ import (
 //
 // It waits for a RemoteStartTransaction CALL, reads it as
 // RemoteStartTransaction.req (OCPP 1.6 section 6.33), checks connectorId
-// and idTag, and stashes the uniqueID for the subsequent response keyword.
-// connectorId is optional in the request; a request without it fails the
-// step, because the story names a connector. idTag is compared without
-// regard to case: IdToken is a CiString20Type (sections 2.2 and 7.28).
+// and idTag, and stashes the uniqueID for the subsequent response keyword
+// and the request for remoteStartHasProfile. connectorId is optional in the
+// request; a request without it fails the step, because the story names a
+// connector. idTag is compared without regard to case: IdToken is a
+// CiString20Type (sections 2.2 and 7.28).
 func csmsEnqueuesRemoteStart(
 	ctx context.Context,
 	state api.State,
@@ -61,6 +62,8 @@ func csmsEnqueuesRemoteStart(
 			station, idTag, got,
 		)
 	}
+
+	state.Stash(remoteStartKey(station), req)
 
 	return nil
 }
