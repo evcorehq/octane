@@ -45,6 +45,9 @@ func Register() {
 	registerSignedFirmwareKeywords()
 	registerSecurityEventKeywords()
 	registerPasswordKeywords()
+	registerChargingProfileKeywords()
+	registerClearChargingProfileKeywords()
+	registerCompositeScheduleKeywords()
 }
 
 func registerPreconditionKeywords() {

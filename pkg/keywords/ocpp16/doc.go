@@ -3,7 +3,8 @@
 // Package ocpp16 provides OCPP 1.6J domain-layer keywords for OCTANE
 // conformance stories. It covers the message exchanges defined in
 // OCPP-J 1.6: BootNotification, StatusNotification, Heartbeat,
-// Authorize, StartTransaction, ReserveNow and CancelReservation, and the
+// Authorize, StartTransaction, ReserveNow, CancelReservation, the messages
+// of the Smart Charging profile, and the
 // messages of the OCPP 1.6 Security Whitepaper for certificates, logs,
 // signed firmware and security events.
 //
