@@ -60,7 +60,8 @@ once.
   profile 3`. Then the station sends its certificate in the handshake.
 - The station always sends its certificate, also when the CSMS does not
   list the CA of it. The CSMS decides, not the station.
-- A station can try to connect with no certificate. The CSMS refuses it
+- A station can try to connect with no certificate, or with an unknown one:
+  the subject of the station, signed by its own key. The CSMS refuses it
   with an HTTP status from 400 to 499, or with a TLS alert: the whitepaper
   asks only that it ends the connection (A00.FR.407).
 

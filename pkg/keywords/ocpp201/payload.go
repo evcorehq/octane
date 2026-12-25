@@ -26,7 +26,13 @@ const (
 	namePassword = "new-password"
 	// nameCertificate is the test root certificate of OCTANE, in PEM form.
 	nameCertificate = "certificate"
-	nameSeparator   = "|"
+	// nameSigningRequest is a Certificate Signing Request for a new key pair of
+	// the station.
+	nameSigningRequest = "certificate-signing-request"
+	// nameSignedCertificate is the certificate that the CSMS gives for the last
+	// Certificate Signing Request.
+	nameSignedCertificate = "signed-certificate"
+	nameSeparator         = "|"
 )
 
 var (
@@ -70,7 +76,7 @@ func buildPayload(state api.State, args api.Args) (json.RawMessage, error) {
 		return nil, err
 	}
 
-	built, err := build(state, object)
+	built, err := build(state, args.String("station"), object)
 	if err != nil {
 		return nil, err
 	}
@@ -85,13 +91,13 @@ func buildPayload(state api.State, args api.Args) (json.RawMessage, error) {
 
 // build returns value with the values in the place of the names in angle
 // brackets.
-func build(state api.State, value any) (any, error) {
+func build(state api.State, station string, value any) (any, error) {
 	switch value := value.(type) {
 	case map[string]any:
 		// The keys go in order, so the same story always keeps the same
 		// values.
 		for _, name := range slices.Sorted(maps.Keys(value)) {
-			built, err := build(state, value[name])
+			built, err := build(state, station, value[name])
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
@@ -102,7 +108,7 @@ func build(state api.State, value any) (any, error) {
 		return value, nil
 	case []any:
 		for index, item := range value {
-			built, err := build(state, item)
+			built, err := build(state, station, item)
 			if err != nil {
 				return nil, fmt.Errorf("[%d]: %w", index, err)
 			}
@@ -112,19 +118,20 @@ func build(state api.State, value any) (any, error) {
 
 		return value, nil
 	case string:
-		return buildText(state, value)
+		return buildText(state, station, value)
 	default:
 		return value, nil
 	}
 }
 
-func buildText(state api.State, text string) (any, error) {
+func buildText(state api.State, station, text string) (any, error) {
 	name, ok := bracketed(text)
 	if !ok {
 		return text, nil
 	}
 
-	if name == nameAny || name == nameNone || strings.Contains(name, nameSeparator) {
+	if name == nameAny || name == nameNone || name == nameSignedCertificate ||
+		strings.Contains(name, nameSeparator) {
 		return nil, fmt.Errorf("%w: %q", errExpectationOnly, text)
 	}
 
@@ -136,19 +143,26 @@ func buildText(state api.State, text string) (any, error) {
 		return kept, nil
 	}
 
+	return newValue(state, station, name)
+}
+
+// newValue makes the value of a name that the story uses for the first time.
+func newValue(state api.State, station, name string) (any, error) {
 	switch name {
 	case namePassword:
 		return newPassword(state)
 	case nameCertificate:
 		return lifecycle.TestCertificate(), nil
+	case nameSigningRequest:
+		return lifecycle.NewSigningRequest(state, station) //nolint:wrapcheck // the callers name the station
+	default:
+		// The clock makes the identifier another one in each run. A CSMS
+		// keeps the transactions of earlier runs.
+		created := fmt.Sprintf("%s-%x", name, state.Now().UnixNano())
+		keepValue(state, name, created)
+
+		return created, nil
 	}
-
-	// The clock makes the identifier another one in each run. A CSMS keeps the
-	// transactions of earlier runs.
-	created := fmt.Sprintf("%s-%x", name, state.Now().UnixNano())
-	keepValue(state, name, created)
-
-	return created, nil
 }
 
 // bracketed returns the name of a text such as "<now>".
@@ -188,7 +202,9 @@ func timeOf(state api.State, name string) (string, bool) {
 // holds the values that the story names here for the first time.
 type matcher struct {
 	state api.State
-	fresh map[string]any
+	// station is the one that got the message.
+	station string
+	fresh   map[string]any
 	// secret means that the Payload holds a password. Then an error does not
 	// show it (constitution principle X).
 	secret bool
@@ -196,8 +212,8 @@ type matcher struct {
 
 // match checks that got, a Payload on the wire, is what the story wants. The
 // story keeps the values of the names in angle brackets only when it is.
-func match(state api.State, want, got map[string]any) error {
-	compare := matcher{state: state, fresh: map[string]any{}, secret: holdsPassword(want)}
+func match(state api.State, station string, want, got map[string]any) error {
+	compare := matcher{state: state, station: station, fresh: map[string]any{}, secret: holdsPassword(want)}
 
 	if err := compare.value("", want, got); err != nil {
 		return err
@@ -344,6 +360,17 @@ func (m *matcher) named(path, name string, got any) error {
 		return nil
 	case nameCertificate:
 		if err := checkCertificate(m.state, got); err != nil {
+			return fmt.Errorf("%w: %s: %w", errMismatch, path, err)
+		}
+
+		return nil
+	case nameSignedCertificate:
+		chain, ok := got.(string)
+		if !ok {
+			return mismatch(path, "a certificate chain", got)
+		}
+
+		if err := lifecycle.KeepSignedCertificate(m.state, m.station, chain); err != nil {
 			return fmt.Errorf("%w: %s: %w", errMismatch, path, err)
 		}
 

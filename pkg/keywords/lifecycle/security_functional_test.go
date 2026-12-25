@@ -37,6 +37,7 @@ const (
 	patternTryNone        = patternTry + " and no password"
 	patternTryWrong       = patternTry + " and a wrong password"
 	patternNoCertificate  = patternTry + " and no certificate"
+	patternUnknownCert    = patternTry + " and an unknown certificate"
 	patternRefused        = "the CSMS refuses the connection"
 	patternCertificate    = "the CSMS presents a valid server certificate"
 	patternCipherSuite    = "the CSMS supports cipher suite {suite:string}"
@@ -378,6 +379,8 @@ func Test_lifecycle_security_clientCertificate(t *testing.T) {
 					map[string]any{"profile": 3, "suite": "TLS_RSA_WITH_AES_128_GCM_SHA256"},
 				},
 				{patternNoCertificate, profileArgs(3)},
+				{patternRefused, nil},
+				{patternUnknownCert, profileArgs(3)},
 				{patternRefused, nil},
 				{patternConnectProfile, profileArgs(3)},
 			} {
