@@ -64,6 +64,29 @@ once.
   with an HTTP status from 400 to 499, or with a TLS alert: the whitepaper
   asks only that it ends the connection (A00.FR.407).
 
+### 4. A station gets a new certificate
+
+The CSMS can ask a station to renew its certificate (use case A02). Then
+the station:
+
+- generates an ECDSA P-256 key pair and sends a Certificate Signing
+  Request with the commonName and the organizationName of the certificate
+  that the operator gave;
+- checks the certificate that the CSMS sends: PEM form, its own public
+  key, its own subject, and a validity period that includes the time of
+  the step (A02.FR.06);
+- uses the new certificate from the step that switches to it until the end
+  of the story. The next story uses the certificate of the operator again.
+
+The key pair comes from `crypto/rand`, not from the seeded source of ADR
+0018: a key that others can compute is not a private key. So the request
+and the certificate in a trace differ from run to run. The result of a
+story does not depend on them. The private key is never in a frame, so no
+report, trace or cache holds it (A02.FR.05).
+
+OCTANE does not check who signed the new certificate. The next connection
+shows that the CSMS trusts it.
+
 ## Consequences
 
 ### Positive

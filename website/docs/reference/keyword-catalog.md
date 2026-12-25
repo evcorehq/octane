@@ -125,6 +125,13 @@ behavior you need.
 [domain] the operator asks the CSMS to send DeleteCertificate to station {station:string} for the installed certificate hashed with {algorithm:string}
 [domain] the CSMS sends DeleteCertificate for the installed certificate hashed with {algorithm:string} to station {station:string} within {timeout:duration}
 [domain] station {station:string} responds to DeleteCertificate with status {status:string}
+[domain] the CSMS sends ExtendedTriggerMessage with requestedMessage {requestedMessage:string} to station {station:string} within {timeout:duration}
+[domain] station {station:string} responds to ExtendedTriggerMessage with status {status:string}
+[domain] station {station:string} sends SignCertificate for a new key pair
+[domain] the CSMS responds to SignCertificate with status {status:string} within {timeout:duration}
+[domain] the CSMS sends CertificateSigned with the signed certificate to station {station:string} within {timeout:duration}
+[domain] station {station:string} responds to CertificateSigned with status {status:string}
+[domain] station {station:string} switches to the signed certificate
 [domain] the operator asks the CSMS to send GetLog to station {station:string} with logType {logType:string} and location {location:string}
 [domain] the CSMS sends GetLog with logType {logType:string} and location {location:string} to station {station:string} within {timeout:duration}
 [domain] station {station:string} responds to GetLog with status {status:string} and filename {filename:string}

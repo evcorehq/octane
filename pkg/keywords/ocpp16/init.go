@@ -41,6 +41,7 @@ func Register() {
 	registerStatusErrorKeywords()
 	registerDataTransferKeywords()
 	registerCertificateKeywords()
+	registerCertificateRenewalKeywords()
 	registerSecurityLogKeywords()
 	registerSignedFirmwareKeywords()
 	registerSecurityEventKeywords()

@@ -200,7 +200,14 @@ func prove(
 	}
 
 	if profile == api.SecurityProfileClientCertificate {
-		return useCertificate(state.Security(), options.TLSConfig)
+		certificate, err := currentCertificate(state, station)
+		if err != nil {
+			return err
+		}
+
+		sendCertificate(certificate, options.TLSConfig)
+
+		return nil
 	}
 
 	credentials, err := basicAuth(state, station, proof)
@@ -213,20 +220,12 @@ func prove(
 	return nil
 }
 
-// useCertificate makes config send the certificate of the station. The
-// station sends it also when the CSMS does not name its CA, so the CSMS
-// decides on it.
-func useCertificate(security api.Security, config *tls.Config) error {
-	certificate, err := security.Certificate()
-	if err != nil {
-		return err //nolint:wrapcheck // the callers add the station and the profile
-	}
-
+// sendCertificate makes config send certificate. The station sends it also
+// when the CSMS does not name its CA, so the CSMS decides on it.
+func sendCertificate(certificate *tls.Certificate, config *tls.Config) {
 	config.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
 		return certificate, nil
 	}
-
-	return nil
 }
 
 // basicAuth returns the credentials of the station.
@@ -271,4 +270,28 @@ func currentPassword(state api.State, station string) (string, error) {
 
 func passwordKey(station string) string {
 	return "lifecycle:password:" + station
+}
+
+// SetStationCertificate makes the station use certificate for its next
+// connections in this story. Until then a station uses the certificate of
+// [api.Security].
+func SetStationCertificate(state api.State, station string, certificate *tls.Certificate) {
+	state.Stash(certificateKey(station), certificate)
+}
+
+// currentCertificate returns the client certificate that the station uses now.
+func currentCertificate(state api.State, station string) (*tls.Certificate, error) {
+	if value, ok := state.Pop(certificateKey(station)); ok {
+		state.Stash(certificateKey(station), value)
+
+		if certificate, ok := value.(*tls.Certificate); ok {
+			return certificate, nil
+		}
+	}
+
+	return state.Security().Certificate() //nolint:wrapcheck // the callers add the station and the profile
+}
+
+func certificateKey(station string) string {
+	return "lifecycle:certificate:" + station
 }

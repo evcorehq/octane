@@ -13,7 +13,7 @@ whether the CSMS responds as expected on the wire.
 Current implementation status:
 
 - OCPP 1.6 domain keywords are implemented under `pkg/keywords/ocpp16`.
-- The checked-in suite contains 23 OCPP 1.6 stories under `scenarios/v16`.
+- The checked-in suite contains 82 OCPP 1.6 stories under `scenarios/v16`.
 - Stories are parsed into an AST, resolved through dependency ordering, run with
   optional parallelism, and cached by content-addressed keys.
 - Reports are written as JSON and Robot Framework-compatible XML.
