@@ -57,6 +57,9 @@ type runFlagsT struct {
 	stationCertFile               string
 	stationKeyFile                string
 
+	// valuesFile holds the values of the run (ADR 0031).
+	valuesFile string
+
 	params []string
 }
 
@@ -123,6 +126,7 @@ Sharding splits the story set across CI workers:
 func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerRunExecutionFlags(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
+	registerRunValuesFlag(cmd, flags)
 	registerRunCertificateFlags(cmd, flags)
 	registerRunOutputFlags(cmd, flags)
 }
@@ -255,6 +259,7 @@ func runStories(
 		CSMSEndpoint:       flags.csmsEndpoint,
 		Control:            newControlClient(flags.controlEndpoint),
 		Security:           mustSecurity(flags),
+		Values:             mustValues(flags.valuesFile),
 		Parameters:         cfg.Parameters,
 	}
 

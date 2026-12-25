@@ -1,0 +1,138 @@
+{
+  "path": "../../scenarios/v21/payment_vatnumber_validated.story",
+  "meta": {
+    "name": "VAT number validated",
+    "id": "payment_vatnumber_validated",
+    "specRef": "OCPP 2.1 Part 2 -C18 Authorization using locally connected payment terminal",
+    "tags": [
+      "ocpp2.1",
+      "payment",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS validates VAT numbers",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"NL123456789B01\", \"evseId\": 1}",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"vatNumber\": \"NL123456789B01\", \"evseId\": 1, \"status\": \"Accepted\"} within 10 seconds",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"123456789\", \"evseId\": 1}",
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"vatNumber\": \"123456789\", \"evseId\": 1, \"status\": \"Rejected\"} within 10 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"NL123456789B01\"}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"vatNumber\": \"NL123456789B01\", \"evseId\": \"\u003cnone\u003e\", \"status\": \"Accepted\"} within 10 seconds",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"123456789\"}",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"vatNumber\": \"123456789\", \"evseId\": \"\u003cnone\u003e\", \"status\": \"Rejected\"} within 10 seconds",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 38,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

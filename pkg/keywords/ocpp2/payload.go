@@ -33,6 +33,8 @@ const (
 	// Certificate Signing Request.
 	nameSignedCertificate = "signed-certificate"
 	nameSeparator         = "|"
+	// endOfList is the last element of a list that must have no more.
+	endOfList = "<" + nameNone + ">"
 )
 
 var (
@@ -269,7 +271,7 @@ func (m *matcher) object(path string, want map[string]any, got any) error {
 		value, present := object[name]
 
 		switch {
-		case want[name] == "<"+nameNone+">":
+		case want[name] == endOfList:
 			if present {
 				return mismatch(field, "no field", value)
 			}
@@ -286,11 +288,20 @@ func (m *matcher) object(path string, want map[string]any, got any) error {
 }
 
 // list checks that each wanted element matches another element of got. The
-// elements may be in another order, and got may have more of them.
+// elements may be in another order. got may have more of them, unless want ends
+// with endOfList.
 func (m *matcher) list(path string, want []any, got any) error {
 	list, ok := got.([]any)
 	if !ok {
 		return mismatch(path, "a list", got)
+	}
+
+	if last := len(want) - 1; last >= 0 && want[last] == endOfList {
+		want = want[:last]
+
+		if len(list) != len(want) {
+			return mismatch(path, fmt.Sprintf("a list of %d", len(want)), fmt.Sprintf("a list of %d", len(list)))
+		}
 	}
 
 	left := slices.Clone(list)

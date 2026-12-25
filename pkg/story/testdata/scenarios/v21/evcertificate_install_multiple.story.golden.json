@@ -1,0 +1,123 @@
+{
+  "path": "../../scenarios/v21/evcertificate_install_multiple.story",
+  "meta": {
+    "name": "Contract certificates of an EV with three contracts",
+    "id": "evcertificate_install_multiple",
+    "specRef": "OCPP 2.1 Part 2 -M01 Certificate installation EV",
+    "tags": [
+      "ocpp2.1",
+      "certificate",
+      "iso15118",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "EV gets three contract certificates, one after the other",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"gJgCFA==\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC000000018\", \"DEEVCC000000026\", \"DEEVCC000000034\"]}",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cany\u003e\", \"remainingContracts\": 2} within 30 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"gJgCFA==\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC000000018\", \"DEEVCC000000026\", \"DEEVCC000000034\"]}",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cany\u003e\", \"remainingContracts\": 1} within 30 seconds",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"gJgCFA==\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC000000018\", \"DEEVCC000000026\", \"DEEVCC000000034\"]}",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cany\u003e\", \"remainingContracts\": 0} within 30 seconds",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 45,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

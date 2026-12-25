@@ -1,0 +1,28 @@
+# Contract certificate update.
+#
+# An EV updates its contract certificate with ISO 15118-2 (use case M02).
+# The station forwards the request of the EV, and the CSMS answers with the
+# response for the EV.
+
+Meta
+    Name:        Contract certificate update
+    Id:          evcertificate_update_accepted
+    Spec-Ref:    OCPP 2.1 Part 2 -M02 Certificate Update EV
+    Tags:        ocpp2.1, certificate, iso15118, wire-only
+    Stations:    1
+    Timeout:     120s
+    Depends:
+      - id:    chargingstation_boot_accepted
+        scope: per-station
+
+Background
+    Given the CSMS is reachable
+    And   station "CP01" is registered to the CSMS
+
+Scenario: EV updates its contract certificate
+    When  station "CP01" sends Get15118EVCertificate
+          {"iso15118SchemaVersion": "urn:iso:15118:2:2013:MsgDef", "action": "Update", "exiRequest": "gJgCAQ=="}
+    Then  the CSMS answers {"status": "Accepted", "exiResponse": "<any>"} within 30 seconds
+
+Teardown
+    Disconnect station "CP01"

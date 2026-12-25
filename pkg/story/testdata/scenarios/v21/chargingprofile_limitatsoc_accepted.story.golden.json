@@ -1,0 +1,123 @@
+{
+  "path": "../../scenarios/v21/chargingprofile_limitatsoc_accepted.story",
+  "meta": {
+    "name": "Charging profile with a limit at a state of charge",
+    "id": "chargingprofile_limitatsoc_accepted",
+    "specRef": "OCPP 2.1 Part 2 -K01 SetChargingProfile",
+    "tags": [
+      "ocpp2.1",
+      "smartcharging",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station accepts a limit that starts at a state of charge",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 5108, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"chargingProfileKind\": \"Absolute\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 16.0}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 300, \"limitAtSoC\": {\"soc\": 80, \"limit\": 6.0}}]}} to station \"CP01\"",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 5108, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"chargingProfileKind\": \"Absolute\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 16.0}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 300, \"limitAtSoC\": {\"soc\": 80, \"limit\": 6.0}}]}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SetChargingProfile {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send ClearChargingProfile {\"chargingProfileId\": 5108} to station \"CP01\"",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends ClearChargingProfile {\"chargingProfileId\": 5108} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers ClearChargingProfile {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 44,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

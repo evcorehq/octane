@@ -195,8 +195,16 @@ func TestController_RecordsCalls(t *testing.T) {
 	errs := []error{
 		control.RegisterStation(ctx, stationID, api.StationRegistration{OCPPVersion: "1.6"}),
 		control.SetBootNotificationResponse(ctx, stationID, "Accepted", bootInterval),
-		control.ProvisionIDToken(ctx, "TAG1", api.IDToken{Status: "Accepted", Type: "Central", GroupID: "G1"}),
+		control.ProvisionIDToken(
+			ctx,
+			"TAG1",
+			api.IDToken{Status: "Accepted", Type: "Central", GroupID: "G1", Account: []byte(`{}`)},
+		),
 		control.SendCommand(ctx, stationID, "Reset", []byte(`{"type":"Soft"}`)),
+		control.LimitTransaction(ctx, stationID, []byte(`{"maxCost":5}`)),
+		control.ProvideChargingProfiles(ctx, stationID, true),
+		control.Pay(ctx, stationID, []byte(`{"evseId":1}`)),
+		control.ScanQRCode(ctx, stationID, []byte(`{"evseId":2}`)),
 	}
 
 	for index, err := range errs {
@@ -208,8 +216,12 @@ func TestController_RecordsCalls(t *testing.T) {
 	want := []mock.ControlCall{
 		{Operation: "RegisterStation", Args: []string{stationID, "1.6", "0", "", "", ""}},
 		{Operation: "SetBootNotificationResponse", Args: []string{stationID, "Accepted", "300"}},
-		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "Accepted", "Central", "G1"}},
+		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "Accepted", "Central", "G1", "{}"}},
 		{Operation: "SendCommand", Args: []string{stationID, "Reset", `{"type":"Soft"}`}},
+		{Operation: "LimitTransaction", Args: []string{stationID, `{"maxCost":5}`}},
+		{Operation: "ProvideChargingProfiles", Args: []string{stationID, "true"}},
+		{Operation: "Pay", Args: []string{stationID, `{"evseId":1}`}},
+		{Operation: "ScanQRCode", Args: []string{stationID, `{"evseId":2}`}},
 	}
 
 	got := control.Calls()
@@ -221,5 +233,21 @@ func TestController_RecordsCalls(t *testing.T) {
 		if got[index].Operation != want[index].Operation || !slices.Equal(got[index].Args, want[index].Args) {
 			t.Errorf("call %d = %+v, want %+v", index, got[index], want[index])
 		}
+	}
+}
+
+// TestState_RunValue asserts that a value set for the run is returned.
+func TestState_RunValue(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+	if value, ok := state.RunValue("name"); ok {
+		t.Errorf("RunValue = %s, want none", value)
+	}
+
+	state.SetRunValue("name", []byte(`1`))
+
+	if value, ok := state.RunValue("name"); !ok || string(value) != "1" {
+		t.Errorf("RunValue = %s, %t; want 1", value, ok)
 	}
 }

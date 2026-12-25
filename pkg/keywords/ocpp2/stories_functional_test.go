@@ -5,6 +5,7 @@
 package ocpp2_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"slices"
@@ -60,8 +61,35 @@ func Test_stories(t *testing.T) {
 	}
 }
 
-// patternAnswers starts the patterns of the steps where a station answers.
-const patternAnswers = "station {station:string} answers {action"
+// The patterns of the steps where a station answers start with patternAnswers.
+const (
+	patternAnswers  = "station {station:string} answers {action"
+	patternRunValue = "the run has the value {name:string}"
+)
+
+const (
+	hashData = `{"hashAlgorithm": "SHA256", "issuerNameHash": "00", "issuerKeyHash": "00", "serialNumber": "1",` +
+		` "responderURL": "http://localhost/ocsp"}`
+	schedule = `{"id": 1, "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6}]}`
+)
+
+// runValues are the values of the run that the stories need.
+var runValues = map[string]string{
+	"contract-hash-data":         "[" + hashData + "]",
+	"revoked-contract-hash-data": "[" + hashData + "]",
+	"sub-ca-hash-data":           hashData,
+	"contract-certificate-chain": `"-----BEGIN CERTIFICATE-----"`,
+	"http-log-location":          `"http://localhost/logs"`,
+	"https-log-location":         `"https://localhost/logs"`,
+}
+
+// ownValues are values in the messages that the CSMS sends without the
+// operator, by the names that the stories give them.
+var ownValues = map[string]string{
+	"schedule":        schedule,
+	"second-schedule": schedule,
+	"remote-start":    "1",
+}
 
 // play runs the steps of a story that send a message.
 func play(t *testing.T, parsed *ast.Story, version api.OCPPVersion) {
@@ -72,6 +100,10 @@ func play(t *testing.T, parsed *ast.Story, version api.OCPPVersion) {
 	security := s.state.Security()
 	security.StationPassword = runPassword
 	s.state.SetSecurity(security)
+
+	for name, value := range runValues {
+		s.state.SetRunValue(name, json.RawMessage(value))
+	}
 
 	// sent holds the Actions that the CSMS sent. The CSMS sends some, such as
 	// CertificateSigned, without the operator.
@@ -89,10 +121,13 @@ func play(t *testing.T, parsed *ast.Story, version api.OCPPVersion) {
 		case strings.HasPrefix(pattern, "the CSMS sends {action"):
 			action := match.Args.String("action")
 			if sent[action] = s.csmsObeys(t, action); !sent[action] {
+				s.keepOwnValues(t, step.Text)
+
 				continue
 			}
 		case !strings.HasPrefix(pattern, "station {station:string} sends {action") &&
 			!strings.HasPrefix(pattern, patternAnswers) &&
+			pattern != patternRunValue &&
 			!strings.HasPrefix(pattern, "the operator asks the CSMS to send {action"):
 			continue
 		default:
@@ -122,6 +157,19 @@ func (s script) csmsObeys(t *testing.T, action string) bool {
 	}
 
 	return false
+}
+
+// keepOwnValues gives the story the values that it names in step, a message that
+// the CSMS sends without the operator.
+func (s script) keepOwnValues(t *testing.T, step string) {
+	t.Helper()
+
+	for name, value := range ownValues {
+		if strings.Contains(step, `"<`+name+`>"`) {
+			s.state.SetRunValue(name, json.RawMessage(value))
+			s.pass(t, `the run has the value "`+name+`"`)
+		}
+	}
 }
 
 func parseStory(t *testing.T, path string) *ast.Story {

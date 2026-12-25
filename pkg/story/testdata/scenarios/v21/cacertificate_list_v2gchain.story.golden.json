@@ -1,0 +1,100 @@
+{
+  "path": "../../scenarios/v21/cacertificate_list_v2gchain.story",
+  "meta": {
+    "name": "V2G certificate chain list",
+    "id": "cacertificate_list_v2gchain",
+    "specRef": "OCPP 2.1 Part 2 -M03 Retrieve list of available certificates from a Charging Station",
+    "tags": [
+      "ocpp2.1",
+      "certificate",
+      "iso15118",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks for the V2G certificate chain",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetInstalledCertificateIds {\"certificateType\": [\"V2GCertificateChain\"]} to station \"CP01\"",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetInstalledCertificateIds {\"certificateType\": [\"V2GCertificateChain\"]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetInstalledCertificateIds {\"status\": \"Accepted\", \"certificateHashDataChain\": [{\"certificateType\": \"V2GCertificateChain\", \"certificateHashData\": {\"hashAlgorithm\": \"SHA256\", \"issuerNameHash\": \"1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b\", \"issuerKeyHash\": \"4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074\", \"serialNumber\": \"1f3a\"}, \"childCertificateHashData\": [{\"hashAlgorithm\": \"SHA256\", \"issuerNameHash\": \"1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b\", \"issuerKeyHash\": \"4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074\", \"serialNumber\": \"2b01\"}, {\"hashAlgorithm\": \"SHA256\", \"issuerNameHash\": \"1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b\", \"issuerKeyHash\": \"4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074\", \"serialNumber\": \"2b02\"}]}]}",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 41,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

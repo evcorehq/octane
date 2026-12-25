@@ -19,6 +19,10 @@
 //	PUT  /v1/stations/{stationId}/boot-notification  set the BootNotification answer
 //	PUT  /v1/id-tokens/{idTag}                       provision an id token
 //	POST /v1/stations/{stationId}/commands/{action}  ask the CSMS to send a command
+//	PUT  /v1/stations/{stationId}/transaction-limit  limit the transaction (OCPP 2.1)
+//	PUT  /v1/stations/{stationId}/charging-profiles  turn charging profiles on or off (OCPP 2.1)
+//	POST /v1/stations/{stationId}/payments           pay at a payment terminal (OCPP 2.1)
+//	POST /v1/stations/{stationId}/qr-code-scans      scan the QR code of a station (OCPP 2.1)
 //
 // The client passes OCPP values (statuses, action names, payloads) as the
 // caller gives them. It builds no OCPP message. The adapter rejects a value

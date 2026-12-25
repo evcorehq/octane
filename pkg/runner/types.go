@@ -3,6 +3,7 @@
 package runner
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -193,6 +194,10 @@ type Config struct {
 	// security profile (ADR 0027). The runner hides its passwords in
 	// every finding and trace.
 	Security api.Security
+
+	// Values holds the JSON values that the operator gives this run, by name
+	// (ADR 0031). A story that needs a missing one is skipped.
+	Values map[string]json.RawMessage
 
 	// Parameters supplies runtime values for placeholders declared by
 	// story Meta Parameters. The runner substitutes these into step text

@@ -3,10 +3,9 @@
   "meta": {
     "name": "Local authorization list differential accepted",
     "id": "localauthlist_differential_accepted",
-    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -D01 Send Local Authorization List",
+    "specRef": "OCPP 2.0.1 Part 2 -D01 Send Local Authorization List",
     "tags": [
       "ocpp2.0.1",
-      "ocpp2.1",
       "localauthlist",
       "csms-initiated",
       "wire-only"

@@ -45,6 +45,10 @@ inputs:
     description: "Path to a PEM file with the private key of station-cert-file."
     required: false
     default: ""
+  values-file:
+    description: "Path to a JSON file with the values of this run (ADR 0031). Empty skips the stories that need one."
+    required: false
+    default: ""
   stories:
     description: "Path or glob of .story files to run (e.g. 'scenarios/' or 'scenarios/boot*.story')."
     required: true

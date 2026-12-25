@@ -837,7 +837,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0030. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0031. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -872,6 +872,7 @@ are Accepted.
 | 0028 | Stations Connect With a Client Certificate                                     |
 | 0029 | Stories for OCPP 2.0.1                                                         |
 | 0030 | Stories for OCPP 2.1                                                           |
+| 0031 | Operator Steps and Run Values for OCPP 2.1                                     |
 
 Decisions that are implemented but not yet recorded as ADRs:
 
@@ -895,14 +896,13 @@ Decisions that are implemented but not yet recorded as ADRs:
 | Man pages and bash/zsh completion                                      | Done                                           |
 | OCPP 1.6 stories in `scenarios/v16/`                                   | 82 stories                                     |
 | OCPP 2.0.1 stories in `scenarios/v201/`                                | 182 stories                                    |
-| OCPP 2.1 stories in `scenarios/v21/`                                   | In progress                                    |
+| OCPP 2.1 stories in `scenarios/v21/`                                   | 133 stories                                    |
 | CI: lint, tests, CodeQL, website deployment                            | Done                                           |
 | Releases (`.goreleaser.yaml`, `packaging/nfpm.yaml`)                   | Published from `v0.1.1`; no Homebrew tap yet   |
 | GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |
 | Docusaurus website                                                     | Deployed to GitHub Pages                       |
 | Connection profiles (ADR 0010)                                         | Sample profile only; the CLI does not load it |
 | Shared OCPP 1.6 modules (ADR 0020)                                     | Not adopted                                    |
-| OCPP 2.1                                                               | Out of scope                                   |
 
 ## 17. Reading order for new contributors
 

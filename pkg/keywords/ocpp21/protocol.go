@@ -70,6 +70,10 @@ func write(frame ocpp2.Frame) ([]byte, error) {
 		message, err = ocpp21json.NewCall(messageID, ocpp21json.Action(frame.Action), frame.Payload)
 	case ocpp2.CallResult:
 		message, err = ocpp21json.NewCallResult(messageID, frame.Payload)
+	case ocpp2.CallError:
+		message, err = ocpp21json.NewCallError(
+			messageID, ocpp21json.ErrorCode(frame.ErrorCode), frame.ErrorDescription, json.RawMessage("{}"),
+		)
 	case ocpp2.Send:
 		message, err = ocpp21json.NewSend(messageID, ocpp21json.Action(frame.Action), frame.Payload)
 	default:

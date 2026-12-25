@@ -17,8 +17,20 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A story can declare more than one OCPP version. It runs once in each, and the
   id in the report of each later version ends in the version, such as
   `chargingstation_boot_accepted@2.1` (ADR 0030).
-- 176 stories of OCPP 2.0.1 run in OCPP 2.1 too. `scenarios/v21` has nine
-  stories that only OCPP 2.1 has.
+- 171 stories of OCPP 2.0.1 run in OCPP 2.1 too. `scenarios/v21` has 133 stories
+  that only OCPP 2.1 has: transaction limits, payment, tariffs, event streams,
+  battery swap, smart charging, ISO 15118, bidirectional power transfer and
+  distributed energy resources.
+- Control contract (ADR 0031): limit the transaction of a station, turn charging
+  profiles on or off, pay at a payment terminal, scan a QR code, and the member
+  `account` of an id token. An adapter that cannot do one answers `501`.
+- Steps for OCPP 2.x (ADR 0031): the CSMS sends nothing for a time, a station
+  answers with a CALLERROR, a station uploads a file, a driver opens a page.
+- `octane run --values-file` gives a run values, such as the hash data of a
+  contract certificate, for the step `the run has the value ...` (ADR 0031). The
+  action has the input `values-file`.
+- An expected list of OCPP 2.x whose last element is `"<none>"` has no other
+  elements (ADR 0031).
 - Stories for OCPP 2.0.1 that monitor a station (variable monitors, monitoring
   reports, events), show messages and costs on its display, connect with
   security profile 3 and renew the certificate of a station.

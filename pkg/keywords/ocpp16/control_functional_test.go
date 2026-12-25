@@ -45,7 +45,7 @@ func controlCases() []controlCase {
 			name:     "provision id token",
 			pattern:  patternOperatorProvisioned,
 			args:     map[string]any{"idTag": `"AABBCC"`, "status": `"Blocked"`},
-			wantCall: mock.ControlCall{Operation: "ProvisionIDToken", Args: []string{"AABBCC", "Blocked", "", ""}},
+			wantCall: mock.ControlCall{Operation: "ProvisionIDToken", Args: []string{"AABBCC", "Blocked", "", "", ""}},
 		},
 		{
 			name:     "register station",

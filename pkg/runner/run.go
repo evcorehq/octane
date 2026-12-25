@@ -143,6 +143,9 @@ type runnerState struct {
 	// security holds the settings for security profiles (ADR 0027).
 	security api.Security
 
+	// values holds the values of the run (ADR 0031).
+	values map[string]json.RawMessage
+
 	// trace records the frames that the story sends and reads on every
 	// station, in wire order.
 	trace *traceRecorder
@@ -157,6 +160,7 @@ func newRunnerState(
 	csmsBaseURL string,
 	control api.Controller,
 	security api.Security,
+	values map[string]json.RawMessage,
 ) *runnerState {
 	return &runnerState{
 		mu:          sync.Mutex{},
@@ -167,6 +171,7 @@ func newRunnerState(
 		csmsBaseURL: csmsBaseURL,
 		control:     control,
 		security:    security,
+		values:      values,
 		trace:       &traceRecorder{hide: newRedactor(security)},
 	}
 }
@@ -283,6 +288,13 @@ func (rs *runnerState) Control() api.Controller {
 // Security implements api.State. It returns Config.Security.
 func (rs *runnerState) Security() api.Security {
 	return rs.security
+}
+
+// RunValue implements api.State. It returns a value of Config.Values.
+func (rs *runnerState) RunValue(name string) (json.RawMessage, bool) {
+	value, ok := rs.values[name]
+
+	return value, ok
 }
 
 // Run is the single public entry point for the runner.
@@ -874,7 +886,7 @@ func executeStory(
 	clk clock.Clock,
 	storyIdx storyIndex,
 ) StoryResult {
-	state := newRunnerState(clk, cfg.CSMSEndpoint, cfg.Control, cfg.Security)
+	state := newRunnerState(clk, cfg.CSMSEndpoint, cfg.Control, cfg.Security, cfg.Values)
 
 	ocppVer := resolveOCPPVersion(storyNodeVal.story.Meta.Tags, cfg.OCPPVersion)
 

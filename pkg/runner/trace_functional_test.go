@@ -25,7 +25,7 @@ func TestRunnerState_TracesEveryFrameInWireOrder(t *testing.T) {
 	t.Parallel()
 
 	ctx := context.Background()
-	state := newRunnerState(clock.Real(), "", nil, api.Security{})
+	state := newRunnerState(clock.Real(), "", nil, api.Security{}, nil)
 	station := mock.NewMockStation()
 	station.QueueFrame([]any{3, "1", map[string]any{"status": "Accepted"}})
 	station.QueueFrame([]any{2, "c1", "Reset", map[string]any{"type": "Soft"}})

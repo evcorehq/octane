@@ -249,6 +249,10 @@ type State interface {
 	// security profile (ADR 0027). It is the zero value when none is
 	// configured.
 	Security() Security
+
+	// RunValue returns the JSON value that the operator gives this run under
+	// name (ADR 0031), and false when there is none.
+	RunValue(name string) (json.RawMessage, bool)
 }
 
 // Controller is the control contract of ADR 0021, as keywords see it.
@@ -272,6 +276,22 @@ type Controller interface {
 	// SendCommand asks the CSMS to send action to the station with the
 	// given request payload, a JSON object.
 	SendCommand(ctx context.Context, stationID, action string, payload json.RawMessage) error
+
+	// LimitTransaction makes the CSMS limit the transaction of the station to
+	// limit, a TransactionLimitType of OCPP 2.1 (use case E16).
+	LimitTransaction(ctx context.Context, stationID string, limit json.RawMessage) error
+
+	// ProvideChargingProfiles sets whether the CSMS answers the charging needs
+	// of an EV at the station with a charging profile (OCPP 2.1 use case K18).
+	ProvideChargingProfiles(ctx context.Context, stationID string, provide bool) error
+
+	// Pay makes a driver pay at a payment terminal for the station (OCPP 2.1
+	// use case C24).
+	Pay(ctx context.Context, stationID string, payment json.RawMessage) error
+
+	// ScanQRCode makes a driver scan the QR code of the station and pay on the
+	// web page behind it (OCPP 2.1 use case C25).
+	ScanQRCode(ctx context.Context, stationID string, scan json.RawMessage) error
 }
 
 // IDToken is what the CSMS stores about an id token.
@@ -284,6 +304,9 @@ type IDToken struct {
 	Type string
 	// GroupID is the group of an OCPP 2.0.1 id token (groupIdToken), or empty.
 	GroupID string
+	// Account is a JSON object with what else the CSMS knows about the driver
+	// in OCPP 2.1, such as the money on a prepaid card (ADR 0031), or nil.
+	Account json.RawMessage
 }
 
 // Func is the function signature every keyword author implements.

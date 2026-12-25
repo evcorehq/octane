@@ -1,0 +1,157 @@
+{
+  "path": "../../scenarios/v21/log_https_authenticated.story",
+  "meta": {
+    "name": "Log uploaded with HTTPS and authentication",
+    "id": "log_https_authenticated",
+    "specRef": "OCPP 2.1 Part 2 -N01 Retrieve Log Information",
+    "tags": [
+      "ocpp2.1",
+      "diagnostics",
+      "log",
+      "csms-initiated",
+      "https",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the run has the value \"https-log-location\"",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station uploads a log over HTTPS with the user of the location",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetLog {\"logType\": \"DiagnosticsLog\", \"requestId\": 2103, \"log\": {\"remoteLocation\": \"\u003chttps-log-location\u003e\"}} to station \"CP01\"",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetLog {\"logType\": \"DiagnosticsLog\", \"requestId\": 2103, \"log\": {\"remoteLocation\": \"\u003chttps-log-location\u003e\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetLog {\"status\": \"Accepted\", \"filename\": \"diagnostics.log\"}",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" uploads a file to \"\u003chttps-log-location\u003e\" without credentials and gets HTTP status \"401\"",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "station \"CP01\" uploads a file to \"\u003chttps-log-location\u003e\" and gets HTTP status \"2xx\"",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploading\", \"requestId\": 2103}",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploaded\", \"requestId\": 2103}",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 42,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

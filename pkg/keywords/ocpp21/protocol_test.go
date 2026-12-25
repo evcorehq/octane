@@ -48,6 +48,13 @@ func Test_parse_errors(t *testing.T) {
 		}
 	}
 
+	const refusal = `[4,"1","NotSupported","",{}]`
+
+	got, err := write(ocpp2.Frame{Type: ocpp2.CallError, ID: "1", ErrorCode: "NotSupported"})
+	if err != nil || string(got) != refusal {
+		t.Errorf("write = %s, %v; want %s", got, err, refusal)
+	}
+
 	if _, err := parse([]byte("{}")); err == nil {
 		t.Error("parse({}): no error")
 	}
@@ -60,8 +67,9 @@ func Test_write_refuses(t *testing.T) {
 		"long message id": {
 			Type: ocpp2.Call, ID: strings.Repeat("1", 37), Action: "Heartbeat", Payload: []byte("{}"),
 		},
-		"no payload": {Type: ocpp2.CallResult, ID: "1"},
-		"error":      {Type: ocpp2.CallError, ID: "1", ErrorCode: "InternalError"},
+		"no payload":         {Type: ocpp2.CallResult, ID: "1"},
+		"unknown error code": {Type: ocpp2.CallError, ID: "1", ErrorCode: "Broken"},
+		"unknown type":       {ID: "1", Payload: []byte("{}")},
 	} {
 		if got, err := write(frame); err == nil {
 			t.Errorf("%s: write = %s, want an error", name, got)

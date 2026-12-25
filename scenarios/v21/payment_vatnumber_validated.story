@@ -1,0 +1,38 @@
+# VAT number validated.
+#
+# A driver gives a VAT number at the payment terminal of the station, for
+# the receipt (use case C18, C18.FR.09). The CSMS says whether the number is
+# valid. It repeats the number, and the EVSE when the station named one.
+
+Meta
+    Name:        VAT number validated
+    Id:          payment_vatnumber_validated
+    Spec-Ref:    OCPP 2.1 Part 2 -C18 Authorization using locally connected payment terminal
+    Tags:        ocpp2.1, payment, wire-only
+    Stations:    1
+    Timeout:     120s
+    Depends:
+      - id:    chargingstation_boot_accepted
+        scope: per-station
+
+Background
+    Given the CSMS is reachable
+    And   station "CP01" is registered to the CSMS
+
+Scenario: CSMS validates VAT numbers
+    When  station "CP01" sends VatNumberValidation {"vatNumber": "NL123456789B01", "evseId": 1}
+    Then  the CSMS answers {"vatNumber": "NL123456789B01", "evseId": 1, "status": "Accepted"} within 10 seconds
+
+    When  station "CP01" sends VatNumberValidation {"vatNumber": "123456789", "evseId": 1}
+    Then  the CSMS answers {"vatNumber": "123456789", "evseId": 1, "status": "Rejected"} within 10 seconds
+
+    When  station "CP01" sends VatNumberValidation {"vatNumber": "NL123456789B01"}
+    Then  the CSMS answers {"vatNumber": "NL123456789B01", "evseId": "<none>", "status": "Accepted"}
+          within 10 seconds
+
+    When  station "CP01" sends VatNumberValidation {"vatNumber": "123456789"}
+    Then  the CSMS answers {"vatNumber": "123456789", "evseId": "<none>", "status": "Rejected"} within
+          10 seconds
+
+Teardown
+    Disconnect station "CP01"

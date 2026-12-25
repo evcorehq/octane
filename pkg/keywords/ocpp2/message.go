@@ -24,6 +24,7 @@ var (
 	errNoPending    = errors.New("no message of a station waits for an answer; send one first")
 	errNoCSMSCall   = errors.New("no CALL of the CSMS waits for this answer; expect one first")
 	errNoCallError  = errors.New("want a CALLERROR")
+	errNotSilent    = errors.New("want no message of the CSMS, got")
 	errNotCallError = errors.New("the CALLERROR has another error code")
 )
 

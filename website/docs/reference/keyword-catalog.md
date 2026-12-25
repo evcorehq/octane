@@ -167,6 +167,30 @@ payload as the specification does:
 
 The payload can be left out in each step.
 
+The steps of ADR 0031 are there for OCPP 2.0.1 too:
+
+```text
+[domain] station {station:string} answers {action:string} with error {code:string}
+[domain] the CSMS sends nothing to station {station:string} for {duration:duration}
+[domain] station {station:string} uploads a file to {location:string} and gets HTTP status {status:string}
+[domain] station {station:string} uploads a file to {location:string} without credentials and gets HTTP status {status:string}
+[domain] a driver of station {station:string} opens {location:string} and gets HTTP status {status:string}
+[domain] the run has the value {name:string}
+```
+
+## Domain layer — OCPP 2.1
+
+OCPP 2.1 has the steps of OCPP 2.0.1, and these:
+
+```text
+[domain] the operator has provisioned id token {idTag:string} of type {type:string} with status {status:string} and account {account:any}
+[domain] the operator limits the transaction of station {station:string} to {payload:any}
+[domain] the operator turns charging profiles on for station {station:string}
+[domain] the operator turns charging profiles off for station {station:string}
+[domain] a driver pays at the payment terminal for station {station:string} with {payload:any}
+[domain] a driver scans the QR code of station {station:string} with {payload:any}
+```
+
 ## Next
 
 - **[Keywords reference](../authoring/keywords-reference.md)** — types and

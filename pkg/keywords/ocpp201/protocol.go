@@ -65,6 +65,10 @@ func write(frame ocpp2.Frame) ([]byte, error) {
 		message, err = ocpp201json.NewCall(messageID, ocpp201json.Action(frame.Action), frame.Payload)
 	case ocpp2.CallResult:
 		message, err = ocpp201json.NewCallResult(messageID, frame.Payload)
+	case ocpp2.CallError:
+		message, err = ocpp201json.NewCallError(
+			messageID, ocpp201json.ErrorCode(frame.ErrorCode), frame.ErrorDescription, json.RawMessage("{}"),
+		)
 	default:
 		err = errFrameType
 	}

@@ -1,0 +1,119 @@
+# Operation mode of a charging profile.
+#
+# An EV is ready for bidirectional power transfer. The CSMS sets a default
+# charging profile with the operation mode Idle (use case K01). The station
+# reports the new operation mode of the transaction.
+
+Meta
+    Name:        Operation mode of a charging profile
+    Id:          v2x_operationmode_idle
+    Spec-Ref:    OCPP 2.1 Part 2 -K01 SetChargingProfile, -Q03 Central V2X control with charging schedule
+    Tags:        ocpp2.1, v2x, iso15118, smartcharging, transaction, csms-initiated, wire-only
+    Stations:    1
+    Timeout:     120s
+    Depends:
+      - id:    chargingstation_boot_accepted
+        scope: per-station
+
+Background
+    Given the CSMS is reachable
+    And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "DEEVCC000000018" of type "eMAID" with status "Accepted"
+          and account {"energyTransfer": ["AC_three_phase", "AC_BPT"]}
+    And   the run has the value "contract-hash-data"
+
+Scenario: Station reports the operation mode of a new profile
+    When  station "CP01" sends StatusNotification
+          {"timestamp": "<now>", "connectorStatus": "Occupied", "evseId": 1, "connectorId": 1}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends NotifyEvent
+          {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 1, "timestamp": "<now>", "trigger":
+          "Delta", "actualValue": "Occupied", "eventNotificationType": "HardWiredNotification", "component":
+          {"name": "Connector", "evse": {"id": 1, "connectorId": 1}}, "variable": {"name":
+          "AvailabilityState"}}]}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC000000018", "type": "eMAID"},
+          "iso15118CertificateHashData": "<contract-hash-data>"}
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "certificateStatus": "Accepted",
+          "allowedEnergyTransfer": ["AC_three_phase", "AC_BPT"]} within 30 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Started", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 0,
+          "transactionInfo": {"transactionId": "<transaction>", "chargingState": "EVConnected"}, "evse": {"id":
+          1, "connectorId": 1}, "idToken": {"idToken": "DEEVCC000000018", "type": "eMAID", "additionalInfo":
+          [{"additionalIdToken": "0102030405060708", "type": "EVCCID"}]}}
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+
+    When  station "CP01" sends NotifyEVChargingNeeds
+          {"evseId": 1, "maxScheduleTuples": 2, "chargingNeeds": {"requestedEnergyTransfer": "AC_BPT",
+          "availableEnergyTransfer": ["AC_single_phase", "AC_two_phase", "AC_three_phase", "AC_BPT",
+          "AC_BPT_DER", "AC_DER"], "controlMode": "ScheduledControl", "v2xChargingParameters":
+          {"maxChargePower": 1234, "maxDischargePower": 0}}}
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+
+    When  the CSMS sends SetChargingProfile
+          {"evseId": 1, "chargingProfile": {"id": "<profile>", "chargingProfilePurpose": "TxProfile",
+          "transactionId": "<transaction>", "chargingSchedule": [{"id": "<any>", "chargingRateUnit": "W",
+          "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "CentralSetpoint", "setpoint":
+          1234}]}]}} to station "CP01" within 30 seconds
+    Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
+
+    When  the operator asks the CSMS to send SetChargingProfile
+          {"evseId": 1, "chargingProfile": {"id": 5302, "stackLevel": 0, "chargingProfilePurpose":
+          "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
+          "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "Idle"}],
+          "startSchedule": "<now>", "duration": 300}]}} to station "CP01"
+    Then  the CSMS sends SetChargingProfile
+          {"evseId": 1, "chargingProfile": {"id": 5302, "stackLevel": 0, "chargingProfilePurpose":
+          "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
+          "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "Idle",
+          "limit": "<none>", "limit_L2": "<none>", "limit_L3": "<none>", "dischargeLimit": "<none>",
+          "dischargeLimit_L2": "<none>", "dischargeLimit_L3": "<none>", "setpoint": "<none>", "setpoint_L2":
+          "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>", "setpointReactive_L2": "<none>",
+          "setpointReactive_L3": "<none>"}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01"
+          within 30 seconds
+
+    When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "OperationModeChanged", "seqNo": 1,
+          "transactionInfo": {"transactionId": "<transaction>", "operationMode": "Idle"}}
+    Then  the CSMS answers within 10 seconds
+
+    When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5302} to station "CP01"
+    Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5302} to station "CP01" within 30 seconds
+
+    When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 2,
+          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "DEEVCC000000018",
+          "type": "eMAID"}}
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 3,
+          "transactionInfo": {"transactionId": "<transaction>", "chargingState": "EVConnected"}}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends StatusNotification
+          {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends NotifyEvent
+          {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 2, "timestamp": "<now>", "trigger":
+          "Delta", "actualValue": "Available", "eventNotificationType": "HardWiredNotification", "component":
+          {"name": "Connector", "evse": {"id": 1, "connectorId": 1}}, "variable": {"name":
+          "AvailabilityState"}}]}
+    Then  the CSMS answers within 10 seconds
+
+    When  station "CP01" sends TransactionEvent
+          {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "EVCommunicationLost", "seqNo": 4,
+          "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Idle", "stoppedReason":
+          "EVDisconnected"}}
+    Then  the CSMS answers within 10 seconds
+
+Teardown
+    Disconnect station "CP01"

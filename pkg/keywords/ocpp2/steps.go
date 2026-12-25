@@ -4,6 +4,7 @@ package ocpp2
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -245,6 +246,34 @@ func (k keywords) checkCall(state api.State, args api.Args, action string, call 
 	return checkPayload(state, args, args.String("station"), known.Request, call.Payload)
 }
 
+// csmsSendsNothing implements:
+//
+//	the CSMS sends nothing to station {station:string} for {duration:duration}
+//
+// It passes when no message of the CSMS arrives in that time: for example no
+// answer to a SEND, or no CALL that a use case forbids.
+func (k keywords) csmsSendsNothing(ctx context.Context, state api.State, args api.Args) error {
+	station := args.String("station")
+
+	if held := popHeld(state, station); len(held) > 0 {
+		return fmt.Errorf("station %q: %w: %s", station, errNotSilent, held[0].Action)
+	}
+
+	quiet, cancel := context.WithTimeout(ctx, args.Duration("duration"))
+	defer cancel()
+
+	message, err := k.receive(quiet, state, station)
+	if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {
+		return nil
+	}
+
+	if err != nil {
+		return fmt.Errorf("station %q: %w", station, err)
+	}
+
+	return fmt.Errorf("station %q: %w: %s %s", station, errNotSilent, message.Type, message.Action)
+}
+
 // stationAnswers implements:
 //
 //	station {station:string} answers {action:string}
@@ -264,11 +293,9 @@ func (k keywords) stationAnswers(ctx context.Context, state api.State, args api.
 }
 
 func (k keywords) sendAnswer(ctx context.Context, state api.State, args api.Args, station, action string) error {
-	value, _ := state.Pop(csmsCallKey(station, action))
-
-	call, ok := value.(Frame)
-	if !ok {
-		return errNoCSMSCall
+	call, err := popCSMSCall(state, station, action)
+	if err != nil {
+		return err
 	}
 
 	known, err := k.message(action)
@@ -287,4 +314,39 @@ func (k keywords) sendAnswer(ctx context.Context, state api.State, args api.Args
 	}
 
 	return k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: action, Payload: payload})
+}
+
+// stationAnswersWithError implements:
+//
+//	station {station:string} answers {action:string} with error {code:string}
+//
+// It answers the last CALL of action that the CSMS sent to the station with a
+// CALLERROR that has the error code (Part 4, section 4.3).
+func (k keywords) stationAnswersWithError(ctx context.Context, state api.State, args api.Args) error {
+	station, action, code := args.String("station"), args.String("action"), args.String("code")
+
+	call, err := popCSMSCall(state, station, action)
+	if err == nil {
+		err = k.send(ctx, state, station, Frame{Type: CallError, ID: call.ID, ErrorCode: code})
+	}
+
+	if err != nil {
+		return fmt.Errorf("station %q: answer to %s: %w", station, action, err)
+	}
+
+	state.Logf("station %q answered %s with the error %s", station, action, code)
+
+	return nil
+}
+
+// popCSMSCall takes the CALL of action that waits for the answer of station.
+func popCSMSCall(state api.State, station, action string) (Frame, error) {
+	value, _ := state.Pop(csmsCallKey(station, action))
+
+	call, ok := value.(Frame)
+	if !ok {
+		return Frame{}, errNoCSMSCall
+	}
+
+	return call, nil
 }

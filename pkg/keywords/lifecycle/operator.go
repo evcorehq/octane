@@ -4,6 +4,7 @@ package lifecycle
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -17,9 +18,11 @@ const (
 	withStatus              = " with status {status:string}"
 	ofType                  = " of type {type:string}"
 	inGroup                 = " in group {group:string}"
+	andAccount              = " and account {account:any}"
 	patternProvisionIDToken = provisionIDToken + withStatus
 	patternProvisionTyped   = provisionIDToken + ofType + withStatus
 	patternProvisionGrouped = provisionIDToken + ofType + inGroup + withStatus
+	patternProvisionAccount = patternProvisionTyped + andAccount
 	patternRegisterStation  = "the operator has registered station {station:string}"
 	patternRegisterSecure   = patternRegisterStation + " with security profile {profile:int}"
 	patternSetBootAnswer    = "the operator has set the BootNotification answer for station {station:string}" +
@@ -45,7 +48,12 @@ func registerOperatorKeywords(version api.OCPPVersion) {
 // registerIDTokenKeywords adds the steps that provision an id token with a
 // type, which OCPP 1.6 does not have.
 func registerIDTokenKeywords(version api.OCPPVersion) {
-	for _, pattern := range []string{patternProvisionTyped, patternProvisionGrouped} {
+	patterns := []string{patternProvisionTyped, patternProvisionGrouped}
+	if version == api.OCPP21 {
+		patterns = append(patterns, patternProvisionAccount)
+	}
+
+	for _, pattern := range patterns {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,
 			Layer:       api.LayerDomain,
@@ -60,6 +68,10 @@ func registerIDTokenKeywords(version api.OCPPVersion) {
 //	the operator has provisioned id token {idTag:string} with status {status:string}
 //	the operator has provisioned id token {idTag:string} of type {type:string} with status {status:string}
 //	the operator has provisioned id token {idTag:string} of type {type:string} in group {group:string} with status {status:string}
+//	the operator has provisioned id token {idTag:string} of type {type:string} with status {status:string} and account {account:any}
+//
+// The account is a JSON object with what the CSMS knows about the driver in
+// OCPP 2.1 (ADR 0031).
 //
 // With a control endpoint it provisions the id token through the control
 // contract (ADR 0021). Without one it logs the precondition for a person.
@@ -76,6 +88,11 @@ func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Arg
 	if args.Has("group") {
 		token.GroupID = unquote(args.String("group"))
 		what += fmt.Sprintf(", in group %q", token.GroupID)
+	}
+
+	if args.Has("account") {
+		token.Account = json.RawMessage(args.String("account"))
+		what += fmt.Sprintf(", with account %s", token.Account)
 	}
 
 	return OperatorStep(

@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"sync"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -59,12 +60,32 @@ func (c *Controller) SetBootNotificationResponse(_ context.Context, stationID, s
 
 // ProvisionIDToken implements [api.Controller].
 func (c *Controller) ProvisionIDToken(_ context.Context, idTag string, token api.IDToken) error {
-	return c.record("ProvisionIDToken", idTag, token.Status, token.Type, token.GroupID)
+	return c.record("ProvisionIDToken", idTag, token.Status, token.Type, token.GroupID, string(token.Account))
 }
 
 // SendCommand implements [api.Controller].
 func (c *Controller) SendCommand(_ context.Context, stationID, action string, payload json.RawMessage) error {
 	return c.record("SendCommand", stationID, action, string(payload))
+}
+
+// LimitTransaction implements [api.Controller].
+func (c *Controller) LimitTransaction(_ context.Context, stationID string, limit json.RawMessage) error {
+	return c.record("LimitTransaction", stationID, string(limit))
+}
+
+// ProvideChargingProfiles implements [api.Controller].
+func (c *Controller) ProvideChargingProfiles(_ context.Context, stationID string, provide bool) error {
+	return c.record("ProvideChargingProfiles", stationID, strconv.FormatBool(provide))
+}
+
+// Pay implements [api.Controller].
+func (c *Controller) Pay(_ context.Context, stationID string, payment json.RawMessage) error {
+	return c.record("Pay", stationID, string(payment))
+}
+
+// ScanQRCode implements [api.Controller].
+func (c *Controller) ScanQRCode(_ context.Context, stationID string, scan json.RawMessage) error {
+	return c.record("ScanQRCode", stationID, string(scan))
 }
 
 func (c *Controller) record(operation string, args ...string) error {
