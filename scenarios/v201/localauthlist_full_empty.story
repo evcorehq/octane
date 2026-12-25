@@ -1,0 +1,30 @@
+# Local authorization list full empty.
+#
+# The CSMS sends a full update without id tokens (use case D01). The station
+# removes every id token from its list.
+
+Meta
+    Name:        Local authorization list full empty
+    Id:          localauthlist_full_empty
+    Spec-Ref:    OCPP 2.0.1 Part 2 -D01 Send Local Authorization List
+    Tags:        ocpp2.0.1, localauthlist, csms-initiated, wire-only
+    Stations:    1
+    Timeout:     120s
+    Depends:
+      - id:    chargingstation_boot_accepted
+        scope: per-station
+
+Background
+    Given the CSMS is reachable
+    And   station "CP01" is registered to the CSMS
+
+Scenario: CSMS clears the list
+    When  the operator asks the CSMS to send SendLocalList
+          {"versionNumber": 2, "updateType": "Full"} to station "CP01"
+    Then  the CSMS sends SendLocalList {"versionNumber": 2, "updateType": "Full",
+          "localAuthorizationList": "<none>"} to station "CP01" within 30 seconds
+
+    When  station "CP01" answers SendLocalList {"status": "Accepted"}
+
+Teardown
+    Disconnect station "CP01"

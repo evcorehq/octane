@@ -6,11 +6,11 @@ package ocpp16_test
 
 import (
 	"encoding/json"
-	"os"
 	"strings"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // Patterns and values of the certificate keywords tested in this file.
@@ -71,17 +71,6 @@ func certificateHashes() map[string]map[string]any {
 	}
 }
 
-func testCertificate(t *testing.T) string {
-	t.Helper()
-
-	data, err := os.ReadFile("test_certificate.pem")
-	if err != nil {
-		t.Fatalf("read the test certificate: %v", err)
-	}
-
-	return string(data)
-}
-
 // commandPayload returns the payload of the only command that the CSMS was
 // asked to send.
 func commandPayload(t *testing.T, control *mock.Controller, action string) map[string]any {
@@ -119,7 +108,7 @@ func Test_operatorInstallsCertificate(t *testing.T) {
 	}
 
 	payload := commandPayload(t, control, actionInstallCertificate)
-	if payload["certificateType"] != manufacturerRoot || payload["certificate"] != testCertificate(t) {
+	if payload["certificateType"] != manufacturerRoot || payload["certificate"] != lifecycle.TestCertificate() {
 		t.Errorf("payload: want the test certificate as %s, got %v", manufacturerRoot, payload)
 	}
 }
@@ -127,7 +116,7 @@ func Test_operatorInstallsCertificate(t *testing.T) {
 func Test_installCertificate_roundTrip(t *testing.T) {
 	t.Parallel()
 
-	certificate := testCertificate(t)
+	certificate := lifecycle.TestCertificate()
 
 	for _, tc := range []struct {
 		name            string

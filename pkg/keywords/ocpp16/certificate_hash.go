@@ -9,7 +9,6 @@ import (
 	_ "crypto/sha512" // registers SHA-384 and SHA-512
 	"crypto/x509"
 	"crypto/x509/pkix"
-	_ "embed"
 	"encoding/asn1"
 	"encoding/hex"
 	"encoding/pem"
@@ -21,14 +20,8 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
-
-// testCertificate is the self-signed root certificate, in PEM form, that the
-// operator steps ask the CSMS to send. Its private key does not exist any
-// more, so nobody can sign with it.
-//
-//go:embed test_certificate.pem
-var testCertificate string
 
 var (
 	// errNoCertificate is returned for a value that is not one X.509
@@ -75,7 +68,7 @@ func installedCertificate(state api.State, station string) (*x509.Certificate, e
 		}
 	}
 
-	return parseCertificate(testCertificate)
+	return parseCertificate(lifecycle.TestCertificate())
 }
 
 // hashInstalledCertificate returns the CertificateHashDataType of the

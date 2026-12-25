@@ -1,0 +1,291 @@
+{
+  "path": "../../scenarios/v201/cacertificate_delete_accepted.story",
+  "meta": {
+    "name": "CA certificate delete accepted",
+    "id": "cacertificate_delete_accepted",
+    "specRef": "OCPP 2.0.1 Part 2 -M04 Delete a specific certificate from a Charging Station",
+    "tags": [
+      "ocpp2.0.1",
+      "certificate",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 240000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 15,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 7,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS deletes a certificate for each hash algorithm",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send InstallCertificate {\"certificateType\": \"CSMSRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\"",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends InstallCertificate {\"certificateType\": \"CSMSRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers InstallCertificate {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetInstalledCertificateIds {\"certificateType\": [\"CSMSRootCertificate\"]} to station \"CP01\"",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetInstalledCertificateIds {\"certificateType\": [\"CSMSRootCertificate\"]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetInstalledCertificateIds {\"status\": \"Accepted\", \"certificateHashDataChain\": [{\"certificateType\": \"CSMSRootCertificate\", \"certificateHashData\": {\"hashAlgorithm\": \"SHA256\", \"issuerNameHash\": \"1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b\", \"issuerKeyHash\": \"4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074\", \"serialNumber\": \"1f3a\"}}]}",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send DeleteCertificate {\"certificateHashData\": {\"hashAlgorithm\": \"SHA256\", \"issuerNameHash\": \"1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b\", \"issuerKeyHash\": \"4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074\", \"serialNumber\": \"1f3a\"}} to station \"CP01\"",
+          "position": {
+            "line": 42,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends DeleteCertificate {\"certificateHashData\": {\"hashAlgorithm\": \"SHA256\", \"issuerNameHash\": \"1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b\", \"issuerKeyHash\": \"4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074\", \"serialNumber\": \"1f3a\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 47,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers DeleteCertificate {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 53,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send InstallCertificate {\"certificateType\": \"CSMSRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\"",
+          "position": {
+            "line": 55,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends InstallCertificate {\"certificateType\": \"CSMSRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 57,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers InstallCertificate {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 61,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetInstalledCertificateIds {\"certificateType\": [\"CSMSRootCertificate\"]} to station \"CP01\"",
+          "position": {
+            "line": 63,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetInstalledCertificateIds {\"certificateType\": [\"CSMSRootCertificate\"]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 65,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetInstalledCertificateIds {\"status\": \"Accepted\", \"certificateHashDataChain\": [{\"certificateType\": \"CSMSRootCertificate\", \"certificateHashData\": {\"hashAlgorithm\": \"SHA384\", \"issuerNameHash\": \"be33a67d2188ee7e736d902b1d5412c1d54aa155b9aec38558629aee2c48fb79c608f4c4b2e867f1da493c050205a438\", \"issuerKeyHash\": \"37d03abd9c55547c92607253b883ce636b96b929b864ce0e9642eb5b133169470115d021cc7d71e63e701a4da3046bd3\", \"serialNumber\": \"1f3a\"}}]}",
+          "position": {
+            "line": 68,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send DeleteCertificate {\"certificateHashData\": {\"hashAlgorithm\": \"SHA384\", \"issuerNameHash\": \"be33a67d2188ee7e736d902b1d5412c1d54aa155b9aec38558629aee2c48fb79c608f4c4b2e867f1da493c050205a438\", \"issuerKeyHash\": \"37d03abd9c55547c92607253b883ce636b96b929b864ce0e9642eb5b133169470115d021cc7d71e63e701a4da3046bd3\", \"serialNumber\": \"1f3a\"}} to station \"CP01\"",
+          "position": {
+            "line": 76,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends DeleteCertificate {\"certificateHashData\": {\"hashAlgorithm\": \"SHA384\", \"issuerNameHash\": \"be33a67d2188ee7e736d902b1d5412c1d54aa155b9aec38558629aee2c48fb79c608f4c4b2e867f1da493c050205a438\", \"issuerKeyHash\": \"37d03abd9c55547c92607253b883ce636b96b929b864ce0e9642eb5b133169470115d021cc7d71e63e701a4da3046bd3\", \"serialNumber\": \"1f3a\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 82,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers DeleteCertificate {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 89,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send InstallCertificate {\"certificateType\": \"CSMSRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\"",
+          "position": {
+            "line": 91,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends InstallCertificate {\"certificateType\": \"CSMSRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 93,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers InstallCertificate {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 97,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetInstalledCertificateIds {\"certificateType\": [\"CSMSRootCertificate\"]} to station \"CP01\"",
+          "position": {
+            "line": 99,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetInstalledCertificateIds {\"certificateType\": [\"CSMSRootCertificate\"]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 101,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetInstalledCertificateIds {\"status\": \"Accepted\", \"certificateHashDataChain\": [{\"certificateType\": \"CSMSRootCertificate\", \"certificateHashData\": {\"hashAlgorithm\": \"SHA512\", \"issuerNameHash\": \"445c714613d37947d05f03b4a9064e5f02e95aabb0b263e55ab1a314e8ef8c23118a6dc1a345a35e3675314bdf656e157ac4a7f6583de01066052febeb70c190\", \"issuerKeyHash\": \"94b5fa04329acf60dd17b9de13cd8f65474be981c6c04fd7d252f94a645a356b282256a4e5e5985f3e736e671e79ed55a44ddc2633d883fc44340a4b5d0df338\", \"serialNumber\": \"1f3a\"}}]}",
+          "position": {
+            "line": 104,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send DeleteCertificate {\"certificateHashData\": {\"hashAlgorithm\": \"SHA512\", \"issuerNameHash\": \"445c714613d37947d05f03b4a9064e5f02e95aabb0b263e55ab1a314e8ef8c23118a6dc1a345a35e3675314bdf656e157ac4a7f6583de01066052febeb70c190\", \"issuerKeyHash\": \"94b5fa04329acf60dd17b9de13cd8f65474be981c6c04fd7d252f94a645a356b282256a4e5e5985f3e736e671e79ed55a44ddc2633d883fc44340a4b5d0df338\", \"serialNumber\": \"1f3a\"}} to station \"CP01\"",
+          "position": {
+            "line": 112,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends DeleteCertificate {\"certificateHashData\": {\"hashAlgorithm\": \"SHA512\", \"issuerNameHash\": \"445c714613d37947d05f03b4a9064e5f02e95aabb0b263e55ab1a314e8ef8c23118a6dc1a345a35e3675314bdf656e157ac4a7f6583de01066052febeb70c190\", \"issuerKeyHash\": \"94b5fa04329acf60dd17b9de13cd8f65474be981c6c04fd7d252f94a645a356b282256a4e5e5985f3e736e671e79ed55a44ddc2633d883fc44340a4b5d0df338\", \"serialNumber\": \"1f3a\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 118,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers DeleteCertificate {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 125,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 128,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 7,
+    "column": 1
+  }
+}

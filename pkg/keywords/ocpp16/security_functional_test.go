@@ -10,6 +10,7 @@ import (
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // Patterns and values of the security log, signed firmware, security event
@@ -92,7 +93,7 @@ func Test_operatorAsksSignedFirmware(t *testing.T) {
 	for name, want := range map[string]string{
 		"location":           firmwareLocation,
 		"signature":          firmwareSignature,
-		"signingCertificate": testCertificate(t),
+		"signingCertificate": lifecycle.TestCertificate(),
 		"retrieveDateTime":   currentTimeValid,
 	} {
 		if firmware[name] != want {
@@ -137,7 +138,7 @@ func uploadCases(t *testing.T) map[string]uploadCase {
 			action: "SignedUpdateFirmware",
 			payload: map[string]any{"requestId": requestID, "firmware": map[string]any{
 				"location": firmwareLocation, "retrieveDateTime": currentTimeValid,
-				"signingCertificate": testCertificate(t), "signature": firmwareSignature,
+				"signingCertificate": lifecycle.TestCertificate(), "signature": firmwareSignature,
 			}},
 			receive:    patternCSMSSendFirmware,
 			want:       map[string]any{"location": firmwareLocation, "signature": firmwareSignature},

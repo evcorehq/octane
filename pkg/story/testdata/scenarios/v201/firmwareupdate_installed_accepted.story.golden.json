@@ -1,0 +1,276 @@
+{
+  "path": "../../scenarios/v201/firmwareupdate_installed_accepted.story",
+  "meta": {
+    "name": "Firmware update installed accepted",
+    "id": "firmwareupdate_installed_accepted",
+    "specRef": "OCPP 2.0.1 Part 2 -L01 Secure Firmware Update",
+    "tags": [
+      "ocpp2.0.1",
+      "firmware",
+      "security",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 180000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 16,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station installs the new firmware and restarts",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send UpdateFirmware {\"requestId\": 501, \"firmware\": {\"location\": \"https://firmware.example.com/octane-2.bin\", \"retrieveDateTime\": \"\u003cnow\u003e\", \"signingCertificate\": \"\u003ccertificate\u003e\", \"signature\": \"c2lnbmF0dXJlLW9mLXRoZS1maXJtd2FyZQ==\"}} to station \"CP01\"",
+          "position": {
+            "line": 24,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends UpdateFirmware {\"requestId\": \"\u003cfirmware-request\u003e\", \"firmware\": {\"location\": \"https://firmware.example.com/octane-2.bin\", \"retrieveDateTime\": \"\u003cany\u003e\", \"signingCertificate\": \"\u003ccertificate\u003e\", \"signature\": \"c2lnbmF0dXJlLW9mLXRoZS1maXJtd2FyZQ==\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 28,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers UpdateFirmware {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends FirmwareStatusNotification {\"status\": \"Downloading\", \"requestId\": \"\u003cfirmware-request\u003e\"}",
+          "position": {
+            "line": 35,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends FirmwareStatusNotification {\"status\": \"Downloaded\", \"requestId\": \"\u003cfirmware-request\u003e\"}",
+          "position": {
+            "line": 39,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends FirmwareStatusNotification {\"status\": \"SignatureVerified\", \"requestId\": \"\u003cfirmware-request\u003e\"}",
+          "position": {
+            "line": 43,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 45,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends FirmwareStatusNotification {\"status\": \"Installing\", \"requestId\": \"\u003cfirmware-request\u003e\"}",
+          "position": {
+            "line": 47,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 49,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends FirmwareStatusNotification {\"status\": \"InstallRebooting\", \"requestId\": \"\u003cfirmware-request\u003e\"}",
+          "position": {
+            "line": 51,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 53,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "Disconnect station \"CP01\"",
+          "position": {
+            "line": 55,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "wait 3 seconds",
+          "position": {
+            "line": 56,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" connects to the CSMS",
+          "position": {
+            "line": 57,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the OCPP-J handshake completes within 5 seconds",
+          "position": {
+            "line": 58,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends BootNotification {\"reason\": \"FirmwareUpdate\", \"chargingStation\": {\"model\": \"OCTANE\", \"vendorName\": \"EVCore\"}}",
+          "position": {
+            "line": 60,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "position": {
+            "line": 62,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
+          "position": {
+            "line": 64,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 66,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
+          "position": {
+            "line": 68,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 73,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends FirmwareStatusNotification {\"status\": \"Installed\", \"requestId\": \"\u003cfirmware-request\u003e\"}",
+          "position": {
+            "line": 75,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 77,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 23,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 80,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "path": "../../scenarios/v201/localauthlist_full_accepted.story",
+  "meta": {
+    "name": "Local authorization list full accepted",
+    "id": "localauthlist_full_accepted",
+    "specRef": "OCPP 2.0.1 Part 2 -D01 Send Local Authorization List",
+    "tags": [
+      "ocpp2.0.1",
+      "localauthlist",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS sends a new list",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetLocalListVersion to station \"CP01\"",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetLocalListVersion to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetLocalListVersion {\"versionNumber\": 1}",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 2, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}, {\"idToken\": {\"idToken\": \"04D4E5F6\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\"",
+          "position": {
+            "line": 27,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends SendLocalList {\"versionNumber\": 2, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}, {\"idToken\": {\"idToken\": \"04D4E5F6\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers SendLocalList {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 36,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 21,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 39,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

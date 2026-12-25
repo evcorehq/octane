@@ -1,0 +1,115 @@
+{
+  "path": "../../scenarios/v201/customerinformation_report_empty.story",
+  "meta": {
+    "name": "Customer information report empty",
+    "id": "customerinformation_report_empty",
+    "specRef": "OCPP 2.0.1 Part 2 -N09 Get Customer Information",
+    "tags": [
+      "ocpp2.0.1",
+      "customerinformation",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station keeps no data about a customer",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send CustomerInformation {\"requestId\": 701, \"report\": true, \"clear\": false, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}} to station \"CP01\"",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends CustomerInformation {\"requestId\": \"\u003ccustomer-request\u003e\", \"report\": true, \"clear\": false, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers CustomerInformation {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 29,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends NotifyCustomerInformation {\"data\": \"\", \"seqNo\": 0, \"generatedAt\": \"\u003cnow\u003e\", \"requestId\": \"\u003ccustomer-request\u003e\"}",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 33,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 21,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 36,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

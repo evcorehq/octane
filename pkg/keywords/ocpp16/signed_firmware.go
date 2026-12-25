@@ -12,6 +12,7 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
@@ -76,7 +77,7 @@ func operatorAsksSignedFirmware(ctx context.Context, state api.State, args api.A
 		Location:           args.String(fieldLocation),
 		RetrieveDateTime:   retrieve,
 		InstallDateTime:    nil,
-		SigningCertificate: testCertificate,
+		SigningCertificate: lifecycle.TestCertificate(),
 		Signature:          args.String(fieldSignature),
 	})
 	if err != nil {

@@ -3,7 +3,7 @@
   "meta": {
     "name": "Charging station reset immediate accepted",
     "id": "chargingstation_reset_immediate_accepted",
-    "specRef": "OCPP 2.0.1 Part 2 -B12 Reset With Ongoing Transaction",
+    "specRef": "OCPP 2.0.1 Part 2 -B12 Reset - With Ongoing Transaction",
     "tags": [
       "ocpp2.0.1",
       "reset",

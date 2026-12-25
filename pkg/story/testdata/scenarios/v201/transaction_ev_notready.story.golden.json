@@ -3,7 +3,7 @@
   "meta": {
     "name": "Transaction EV not ready",
     "id": "transaction_ev_notready",
-    "specRef": "OCPP 2.0.1 Part 2 -E03 Local Start Transaction - IdToken First",
+    "specRef": "OCPP 2.0.1 Part 2 -E03 Start Transaction - IdToken First",
     "tags": [
       "ocpp2.0.1",
       "transaction",

@@ -14,6 +14,7 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
@@ -84,7 +85,7 @@ func registerCertificateKeywords() {
 func operatorInstallsCertificate(ctx context.Context, state api.State, args api.Args) error {
 	req, err := installcertificate.NewReq(installcertificate.ReqFields{
 		CertificateType: ocpp16types.CertificateUseEnumType(args.String(fieldCertificateType)),
-		Certificate:     testCertificate,
+		Certificate:     lifecycle.TestCertificate(),
 	})
 	if err != nil {
 		return fmt.Errorf("ocpp16: operator step: InstallCertificate.req: %w", err)
@@ -124,7 +125,7 @@ func csmsSendsInstallCertificate(ctx context.Context, state api.State, args api.
 	}
 
 	if state.Control() != nil {
-		asked, err := parseCertificate(testCertificate)
+		asked, err := parseCertificate(lifecycle.TestCertificate())
 		if err != nil || !certificate.Equal(asked) {
 			return fmt.Errorf("ocpp16: station %q: InstallCertificate certificate: %w", station, errOtherCertificate)
 		}

@@ -64,6 +64,7 @@ the story expects names only what matters:
 | `"<none>"` | the field is not there (expected payload only) |
 | `"<a\|b>"` | one of the strings (expected payload only) |
 | `"<new-password>"` | the second password of the run (ADR 0027), or in an expected payload the password that the CSMS sent |
+| `"<certificate>"` | the test root certificate that OCTANE holds, in PEM form |
 | `"<name>"` | a value that the story keeps under this name |
 
 A kept value starts where the story names it first. In a payload that the
