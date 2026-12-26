@@ -58,6 +58,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - "Send raw bytes" sends the bytes unchanged, so a story can send a message that is no JSON.
 - "Expect a frame" steps no longer report a stopped run as a timeout, and type 2.9 is not
   type 2.
+- Windows: a run with the cache takes its locks. Each lock was busy, so each story failed.
+- Several runs can create the same cache directory at the same time, and
+  `octane cache prune` can run beside `octane run`.
+- A `Cache-TTL` under one second is no longer the same as no TTL.
+- A run that stops takes no lock of the cache.
+- A station that connects with TLS uses the proxy of the environment, as it does without
+  TLS.
 - A keyword with a malformed pattern stops the program at startup, and "did you mean"
   suggests only steps of the OCPP version of the story.
 - The examples of the Action use `172.17.0.1`. `localhost` is the container of the action.
