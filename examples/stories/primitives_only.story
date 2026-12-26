@@ -5,8 +5,7 @@
 # every step resolves to a primitive-layer keyword from
 # pkg/keywords/primitive.
 #
-# This story is the companion artifact for spec 004 AC6.  It must
-# execute successfully against the pinned CitrineOS instance (see
+# It must execute successfully against the pinned CitrineOS instance (see
 # test/reference/citrineos.version) without any domain keyword
 # registered.
 #

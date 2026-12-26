@@ -47,7 +47,6 @@ conformance:1.6:
   stage: conformance
   image: ${OCTANE_IMAGE}
   variables:
-    OCPP_VERSION: "1.6"
     # The service alias below, on the port the CSMS listens on.
     CSMS_ENDPOINT: "ws://csms:8081"
   services:

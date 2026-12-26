@@ -9,10 +9,6 @@
 *.out
 *.prof
 
-# Generated man pages and completions (built fresh by CI/packaging)
-/build/man/
-/build/completions/
-
 # Docusaurus
 /website/.docusaurus/
 /website/build/

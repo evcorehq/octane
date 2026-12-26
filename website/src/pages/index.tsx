@@ -5,7 +5,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import {OperationTable} from '../components/Adapter';
-import {GetStories, Install, OutdatedRelease} from '../components/Install';
+import {GetStories, Install} from '../components/Install';
 import {storyFiles, versions} from '../components/data';
 import styles from './index.module.css';
 
@@ -421,7 +421,6 @@ function TryIt(): ReactNode {
           Install the package, then run the stories against your CSMS.
         </p>
         <div className={styles.tryCode}>
-          <OutdatedRelease />
           <Install />
           <GetStories then={TRY} />
         </div>

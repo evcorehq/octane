@@ -4,8 +4,8 @@
 #   - dist/octane_<version>_<arch>.deb
 #   - dist/octane-<version>-<release>.<arch>.rpm
 #
-# Per ADR 0020 (distribution channels), ADR 0011 (man pages), and
-# ADR 0012 (shell completion). FHS-compliant install paths.
+# Per ADR 0011 (man pages) and ADR 0012 (shell completion). FHS-compliant
+# install paths.
 
 name: octane
 arch: amd64
