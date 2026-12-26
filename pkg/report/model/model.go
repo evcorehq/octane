@@ -67,8 +67,15 @@ type StoryReport struct {
 	// OCPPVersion is the OCPP version declared by the story.
 	OCPPVersion string
 
+	// SpecRef is the Spec-Ref of the story. Empty for a helper.
+	SpecRef string
+
 	// Status is the execution outcome: "passed", "failed", or "skipped".
 	Status string
+
+	// Failure says why the story failed, or why a failure kept it from
+	// running: "wire" or "setup" (ADR 0034). Empty otherwise.
+	Failure string
 
 	// CacheStatus describes cache participation: "hit-pass", "hit-skip",
 	// "miss", or "bypassed".

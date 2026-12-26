@@ -364,10 +364,27 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 		runID:       runID,
 	})
 
+	describeResults(results, dagResult, cfg)
+
 	result := buildRunResult(runID, startedAt, clk.Now(), topoOrder, results)
 	events.emit(Event{Kind: EventRunFinished, Summary: &result.Summary})
 
 	return result, nil
+}
+
+// describeResults gives each result the OCPP version and the Spec-Ref of its
+// story, also when the story did not run.
+func describeResults(results map[string]StoryResult, dagResult *buildDAGResult, cfg Config) {
+	for nodeID, result := range results {
+		node := dagResult.nodes[dagResult.index[nodeID]]
+
+		result.OCPPVersion = node.planned(cfg).OCPPVersion
+		if node.story.Meta.SpecRef != nil {
+			result.SpecRef = *node.story.Meta.SpecRef
+		}
+
+		results[nodeID] = result
+	}
 }
 
 // planned returns the name of the node for an event.
@@ -703,6 +720,7 @@ func stoppedResult(result StoryResult) StoryResult {
 	}
 
 	result.Status = StatusSkipped
+	result.Failure = FailureSetup
 	result.Findings = append(result.Findings, Finding{
 		Message:  "skipped: the run was stopped while this story ran",
 		Severity: severityWarning,
@@ -840,6 +858,7 @@ func lockFailureResult(
 		ScopeKey:    params.storyNode.scopeKey,
 		OCPPVersion: ocppVersionEmpty,
 		Status:      StatusFailed,
+		Failure:     FailureSetup,
 		CacheStatus: CacheMiss,
 		StartedAt:   startedAt,
 		FinishedAt:  params.clk.Now(),

@@ -203,6 +203,7 @@ func (ss *schedulerState) skipDependents(
 			ScopeKey:    depScopeKey,
 			OCPPVersion: "",
 			Status:      StatusSkipped,
+			Failure:     originResult.Failure,
 			CacheStatus: CacheMiss,
 			StartedAt:   originResult.FinishedAt,
 			FinishedAt:  originResult.FinishedAt,

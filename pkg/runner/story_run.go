@@ -34,6 +34,8 @@ type storyRun struct {
 	parameters map[string]string
 	events     *storyEvents
 	findings   []Finding
+	// failure is the class of the first step that failed.
+	failure Failure
 }
 
 // stepPlace says where a step is: in which section, and in which prerequisite
@@ -98,6 +100,7 @@ func executeStory(ctx context.Context, params execParams) StoryResult {
 		ScopeKey:    node.scopeKey,
 		OCPPVersion: version,
 		Status:      status,
+		Failure:     run.failure,
 		CacheStatus: CacheMiss,
 		Findings:    run.allFindings(),
 	}
@@ -136,7 +139,9 @@ func (r *storyRun) allSections(ctx context.Context, storyAST *ast.Story) outcome
 		result = r.mainSections(ctx, storyAST)
 	}
 
+	failure := r.failure
 	r.teardown(ctx, storyAST)
+	r.failure = failure // the Teardown does not decide the result
 
 	return result
 }
@@ -290,7 +295,7 @@ func (r *storyRun) steps(ctx context.Context, steps []ast.Step, place stepPlace)
 func (r *storyRun) step(ctx context.Context, step ast.Step, place stepPlace) outcome {
 	text, err := bindStepParameters(step.Text, place.declared, r.parameters)
 	if err != nil {
-		text = step.Text
+		text, err = step.Text, fmt.Errorf("%w: %w", api.ErrSetup, err)
 	}
 
 	r.events.step(place, step, text, 0, nil)
@@ -310,7 +315,7 @@ func (r *storyRun) step(ctx context.Context, step ast.Step, place stepPlace) out
 func (r *storyRun) invoke(ctx context.Context, text string) error {
 	match, err := registry.Resolve(text, r.version)
 	if err != nil {
-		return err //nolint:wrapcheck // the finding names the step
+		return fmt.Errorf("%w: %w", api.ErrSetup, err)
 	}
 
 	return match.Keyword.Func(ctx, r.state, match.Args)
@@ -335,6 +340,13 @@ func (r *storyRun) record(text string, result outcome, err error) {
 	if result == outcomeNotSupported {
 		finding.Message = fmt.Sprintf("step %q: %v: %v", text, api.ErrNotSupported, err)
 		finding.Severity = severityWarning
+	}
+
+	if result == outcomeFailed && r.failure == "" {
+		r.failure = FailureWire
+		if errors.Is(err, api.ErrSetup) {
+			r.failure = FailureSetup
+		}
 	}
 
 	if result != outcomePassed {
