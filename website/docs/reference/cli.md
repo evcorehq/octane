@@ -431,7 +431,7 @@ runs. Without an argument it reads `reports/`.
 
 ```text
 $ octane trend
-█ passed   ▓ failed   ▒ skipped on purpose   ░ cannot run   · not run yet
+█ passed  ▓ failed  ▒ skipped on purpose  ░ cannot run  · not run yet
 
 OCPP 1.6   stories 79   runs 3 of 3   2026-12-01 to 2026-12-16
 

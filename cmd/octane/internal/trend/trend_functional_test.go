@@ -126,3 +126,13 @@ func TestPaint(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+func TestLegend_FitsInWindow(t *testing.T) {
+	t.Parallel()
+
+	const window = 72
+
+	if width := len([]rune(trend.Legend)); width > window {
+		t.Errorf("the legend has %d cells, want at most %d", width, window)
+	}
+}

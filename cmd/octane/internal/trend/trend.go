@@ -30,8 +30,9 @@ const (
 	NotRun    = '·'
 )
 
-// Legend says what the signs stand for.
-const Legend = "█ passed   ▓ failed   ▒ skipped on purpose   ░ cannot run   · not run yet"
+// Legend says what the signs stand for. It fits in a window of the terminal
+// interface, which has 72 cells.
+const Legend = "█ passed  ▓ failed  ▒ skipped on purpose  ░ cannot run  · not run yet"
 
 // Run is one run of the stories.
 type Run struct {

@@ -53,7 +53,7 @@ const (
 func TestRunTrend_Text(t *testing.T) {
 	t.Parallel()
 
-	const want = `█ passed   ▓ failed   ▒ skipped on purpose   ░ cannot run   · not run yet
+	const want = `█ passed  ▓ failed  ▒ skipped on purpose  ░ cannot run  · not run yet
 
 OCPP 1.6   stories 2   runs 2 of 2   2026-12-01 to 2026-12-03
 
