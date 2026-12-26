@@ -12,11 +12,10 @@ import (
 	"encoding/xml"
 	"flag"
 	"os"
-	"path/filepath"
 	"testing"
 	"time"
 
-	"github.com/evcorehq/octane/pkg/report"
+	"github.com/evcorehq/octane/pkg/report/model"
 	"github.com/evcorehq/octane/pkg/report/robotxml"
 	"github.com/evcorehq/octane/pkg/runner"
 )
@@ -93,9 +92,6 @@ var updateFlag = flag.Bool("update", false, "update golden files")
 // goldenFilePath is the path to the golden XML file, relative to this test
 // file's directory.
 const goldenFilePath = "testdata/output.xml"
-
-// outputFileName is the file name produced by WriteRobotXML.
-const outputFileName = "output.xml"
 
 // fixedTime returns a deterministic time for test fixtures.
 func fixedTime(offsetSeconds int) time.Time {
@@ -204,19 +200,18 @@ func buildGoldenResult() *runner.RunResult {
 	}
 }
 
-// readOutput reads the output.xml file from a directory produced by
-// WriteRobotXML.
-func readOutput(t *testing.T, dir string) []byte {
+// render returns result as output.xml.
+func render(t *testing.T, result *runner.RunResult) []byte {
 	t.Helper()
 
-	path := filepath.Join(dir, outputFileName)
+	var out bytes.Buffer
 
-	data, err := os.ReadFile(path)
+	err := robotxml.Write(&out, model.FromRunner(result, model.Options{OctaneVersion: "0.1.0-test"}))
 	if err != nil {
-		t.Fatalf("reading %s: %v", path, err)
+		t.Fatalf("Write: %v", err)
 	}
 
-	return data
+	return out.Bytes()
 }
 
 // updateGoldenXMLFile rewrites the golden output.xml file with got.
@@ -244,28 +239,10 @@ func Test_robotxml_Golden(t *testing.T) {
 	t.Parallel()
 
 	result := buildGoldenResult()
-	opts := report.RobotXMLOptions{
-		SuiteName: "OCTANE Conformance",
-	}
-
-	dir1 := t.TempDir()
-
-	err := robotxml.WriteRobotXML(result, dir1, opts)
-	if err != nil {
-		t.Fatalf("WriteRobotXML dir1: %v", err)
-	}
-
-	got := readOutput(t, dir1)
+	got := render(t, result)
 
 	// Determinism check: write a second time and compare bytes.
-	dir2 := t.TempDir()
-
-	err = robotxml.WriteRobotXML(result, dir2, opts)
-	if err != nil {
-		t.Fatalf("WriteRobotXML dir2: %v", err)
-	}
-
-	got2 := readOutput(t, dir2)
+	got2 := render(t, result)
 
 	if !bytes.Equal(got, got2) {
 		t.Error("non-deterministic output: first and second runs differ")
@@ -274,7 +251,7 @@ func Test_robotxml_Golden(t *testing.T) {
 	// Well-formedness check: parse the output back with encoding/xml.
 	var parsed any
 
-	err = xml.Unmarshal(got, &parsed)
+	err := xml.Unmarshal(got, &parsed)
 	if err != nil {
 		t.Errorf("output.xml is not well-formed XML: %v", err)
 	}

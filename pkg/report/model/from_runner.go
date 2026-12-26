@@ -13,6 +13,7 @@ import (
 
 	"github.com/evcorehq/octane/pkg/internal/redact"
 	"github.com/evcorehq/octane/pkg/runner"
+	"github.com/evcorehq/octane/pkg/score"
 )
 
 // schemaVersion is the integer version of the report schema.
@@ -21,124 +22,193 @@ const schemaVersion = 1
 // defaultOctaneVersion is used when the caller does not supply a version.
 const defaultOctaneVersion = "dev"
 
-// noFindings is the length of an empty findings slice.
-const noFindings = 0
+// suiteName is the name of the test suite in every report.
+const suiteName = "OCTANE Conformance"
+
+// perMille and tenths turn a share into a percentage with one decimal.
+const (
+	perMille = 1000
+	tenths   = 10
+)
+
+// Options holds what a report says about a run and [runner.RunResult] does not.
+type Options struct {
+	// OctaneVersion is the version of OCTANE. Empty means "dev".
+	OctaneVersion string
+
+	// Connection is the name of the connection profile. It may be empty.
+	Connection string
+
+	// Endpoint is the address of the CSMS. The report holds its scheme and host
+	// only, and only when Connection is empty.
+	Endpoint string
+
+	// Shard is the part of the stories that the run had, such as "1/4". Empty
+	// means all of them.
+	Shard string
+
+	// NoTraceOnPass leaves out the trace of the stories that passed.
+	NoTraceOnPass bool
+}
 
 // FromRunner projects a runner.RunResult into a model.Report.
 // Stories are sorted by (TestID, ScopeKey) for byte-deterministic output.
-// The octaneVersion parameter is embedded in the report header; when empty
-// it defaults to "dev".
-func FromRunner(result *runner.RunResult, octaneVersion string) *Report {
-	ver := octaneVersion
-	if ver == "" {
-		ver = defaultOctaneVersion
+func FromRunner(result *runner.RunResult, options Options) *Report {
+	stories := make([]StoryReport, len(result.Stories))
+	for index, story := range result.Stories {
+		stories[index] = projectStory(story, result.RunID)
+		if options.NoTraceOnPass && story.Status == runner.StatusPassed {
+			stories[index].Trace, stories[index].TracePresent = nil, false
+		}
 	}
 
-	stories := projectStories(result.Stories)
-
-	slices.SortFunc(stories, func(a, b StoryReport) int {
-		if n := cmp.Compare(a.TestID, b.TestID); n != 0 {
-			return n
-		}
-
-		return cmp.Compare(a.ScopeKey, b.ScopeKey)
+	slices.SortStableFunc(stories, func(a, b StoryReport) int {
+		return cmp.Or(cmp.Compare(a.TestID, b.TestID), cmp.Compare(a.ScopeKey, b.ScopeKey))
 	})
 
 	return &Report{
 		SchemaVersion: schemaVersion,
-		OctaneVersion: ver,
+		OctaneVersion: cmp.Or(options.OctaneVersion, defaultOctaneVersion),
 		RunID:         result.RunID,
+		Suite:         suiteName,
+		Connection:    options.Connection,
+		Target:        cmp.Or(options.Connection, redact.Endpoint(options.Endpoint)),
+		Shard:         options.Shard,
+		OCPPVersions:  versionsOf(stories),
 		StartedAt:     result.StartedAt,
 		FinishedAt:    result.FinishedAt,
-		Summary:       projectSummary(result.Summary),
+		Summary:       projectSummary(result.Summary, stories),
+		Scores:        scoresOf(stories),
 		Stories:       stories,
 	}
 }
 
-// projectSummary converts a runner.Summary to a model.Summary.
-func projectSummary(src runner.Summary) Summary {
-	return Summary{
+// projectSummary converts a runner.Summary to a model.Summary, and adds the counts
+// that only the stories give.
+func projectSummary(src runner.Summary, stories []StoryReport) Summary {
+	summary := Summary{
 		Total:     src.Total,
 		Passed:    src.Passed,
 		Failed:    src.Failed,
 		Skipped:   src.Skipped,
 		CacheHits: src.CacheHits,
 	}
-}
 
-// projectStories converts a slice of runner.StoryResult to a slice of
-// model.StoryReport.
-func projectStories(src []runner.StoryResult) []StoryReport {
-	out := make([]StoryReport, len(src))
+	for _, story := range stories {
+		if story.Outcome() == OutcomeError {
+			summary.Errors++
+		}
 
-	for idx, sr := range src {
-		out[idx] = projectStory(sr)
+		if story.CacheStatus == runner.CacheMiss.String() {
+			summary.CacheMisses++
+		}
 	}
 
-	return out
+	if summary.Total > 0 {
+		summary.PassRate = float64(summary.Passed*perMille/summary.Total) / tenths
+	}
+
+	return summary
+}
+
+// versionsOf returns the OCPP versions of the stories, sorted.
+func versionsOf(stories []StoryReport) []string {
+	versions := make([]string, 0, len(stories))
+	for _, story := range stories {
+		if story.OCPPVersion != "" {
+			versions = append(versions, story.OCPPVersion)
+		}
+	}
+
+	slices.Sort(versions)
+
+	return slices.Compact(versions)
+}
+
+// scoresOf returns the score of the stories for each OCPP version (ADR 0034). It
+// returns nil when they give none, for example because no story has a Spec-Ref.
+func scoresOf(stories []StoryReport) []score.VersionScore {
+	run := make(score.Run, len(stories))
+	for index, story := range stories {
+		run[index] = score.Result{
+			ID:          story.TestID,
+			OCPPVersion: story.OCPPVersion,
+			SpecRef:     story.SpecRef,
+			Outcome:     score.OutcomeOf(story.Status, story.Failure),
+			Skipped:     story.Skip != nil,
+		}
+	}
+
+	report, err := score.Calculate([]score.Run{run}, score.Options{})
+	if err != nil {
+		return nil
+	}
+
+	return report.Versions
 }
 
 // projectStory converts a single runner.StoryResult to a model.StoryReport.
-func projectStory(src runner.StoryResult) StoryReport {
-	dur := src.FinishedAt.Sub(src.StartedAt).Milliseconds()
-	tracePresent := src.Trace != nil
+func projectStory(src runner.StoryResult, runID string) StoryReport {
+	story := StoryReport{
+		TestID:      src.TestID,
+		Name:        src.Name,
+		ScopeKey:    src.ScopeKey,
+		Scope:       src.ScopeKey,
+		OCPPVersion: src.OCPPVersion,
+		SpecRef:     src.SpecRef,
+		Category:    categoryOf(src),
+		Tags:        src.Tags,
+		Status:      src.Status.String(),
+		Failure:     string(src.Failure),
+		Skip:        projectSkip(src.Skip),
+		CacheStatus: src.CacheStatus.String(),
+		StartedAt:   src.StartedAt,
+		FinishedAt:  src.FinishedAt,
+		DurationMS:  src.FinishedAt.Sub(src.StartedAt).Milliseconds(),
+		Findings:    projectFindings(src.Findings),
+		Cause:       src.Cause,
+		CauseChain:  src.CauseChain,
 
-	return StoryReport{
-		TestID:       src.TestID,
-		ScopeKey:     src.ScopeKey,
-		OCPPVersion:  src.OCPPVersion,
-		SpecRef:      src.SpecRef,
-		Status:       projectStatus(src.Status),
-		Failure:      string(src.Failure),
-		Skip:         (*Skip)(src.Skip),
-		CacheStatus:  projectCacheStatus(src.CacheStatus),
-		StartedAt:    src.StartedAt,
-		FinishedAt:   src.FinishedAt,
-		DurationMS:   dur,
-		Findings:     projectFindings(src.Findings),
 		Trace:        projectTrace(src.Trace),
-		TracePresent: tracePresent,
-		Cause:        src.Cause,
-		CauseChain:   src.CauseChain,
+		TracePresent: src.Trace != nil,
 	}
+
+	// The id of the run differs in every run, so it cannot name a scope.
+	if runID != "" && src.ScopeKey == runID {
+		story.Scope = ScopeRun
+	}
+
+	if len(story.CauseChain) == 0 && story.Cause != "" {
+		story.CauseChain = []string{story.Cause}
+	}
+
+	return story
 }
 
-// projectStatus maps runner.Status to its canonical lowercase string.
-func projectStatus(src runner.Status) string {
-	switch src {
-	case runner.StatusPassed:
-		return "passed"
-	case runner.StatusFailed:
-		return "failed"
-	case runner.StatusSkipped:
-		return "skipped"
-	default:
-		return "unknown"
+// categoryOf returns the category of a story.
+func categoryOf(src runner.StoryResult) string {
+	if src.SpecRef == "" {
+		return CategoryHelper
 	}
+
+	return cmp.Or(score.AreaName(src.OCPPVersion, src.SpecRef), CategoryOther)
 }
 
-// projectCacheStatus maps runner.CacheStatus to its canonical hyphenated
-// string.
-func projectCacheStatus(src runner.CacheStatus) string {
-	switch src {
-	case runner.CacheHitPass:
-		return "hit-pass"
-	case runner.CacheHitSkip:
-		return "hit-skip"
-	case runner.CacheMiss:
-		return "miss"
-	case runner.CacheBypassed:
-		return "bypassed"
-	default:
-		return "unknown"
+// projectSkip converts a *runner.Skip to a *Skip, or nil to nil. A person wrote
+// its text, so it is scrubbed like a finding.
+func projectSkip(src *runner.Skip) *Skip {
+	if src == nil {
+		return nil
 	}
+
+	return &Skip{Reason: redact.Text(src.Reason), By: src.By, At: src.At}
 }
 
 // projectFindings converts a slice of runner.Finding to a slice of
 // model.Finding. Each finding message is scrubbed for JWT patterns and
 // other credential-bearing strings before inclusion in the report.
 func projectFindings(src []runner.Finding) []Finding {
-	if len(src) == noFindings {
+	if len(src) == 0 {
 		return nil
 	}
 
@@ -146,7 +216,7 @@ func projectFindings(src []runner.Finding) []Finding {
 
 	for idx, f := range src {
 		out[idx] = Finding{
-			Message:      redact.FindingMessage(f.Message),
+			Message:      redact.Text(f.Message),
 			Severity:     f.Severity,
 			Requirements: f.Requirements,
 		}

@@ -117,8 +117,8 @@ report-dir=reports/18f4b5e72a48f21e
 
 The process [exit code](./reference/exit-codes.md) is `0` when no story
 failed and `1` when any story failed — exactly what a CI gate needs. Each
-run writes a deterministic `octane.json` and a Robot Framework
-`output.xml` under `reports/<run-id>/`; see [Reports](./operations/reports.md).
+run writes a deterministic `octane.json`, a Robot Framework `output.xml` and a
+`junit.xml` under `reports/<run-id>/`; see [Reports](./operations/reports.md).
 
 ## Where to go next
 

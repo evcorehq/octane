@@ -68,6 +68,21 @@ const (
 	Failed
 )
 
+// OutcomeOf returns what the status and the failure of a story in a report say.
+// Both have the words of octane.json.
+func OutcomeOf(status, failure string) Outcome {
+	switch {
+	case status == "passed":
+		return Passed
+	case status == "skipped" && failure == "":
+		return Absent
+	case status == "failed" && failure != "setup":
+		return Failed
+	default:
+		return NotProven
+	}
+}
+
 // Result is the result of one story in one run.
 type Result struct {
 	ID          string

@@ -81,8 +81,14 @@ type StoryResult struct {
 	// (e.g. "1.6").
 	OCPPVersion string
 
+	// Name is the name of the story for people.
+	Name string
+
 	// SpecRef is the Spec-Ref of the story. Empty for a helper.
 	SpecRef string
+
+	// Tags holds the tags of the story, in the order of the story.
+	Tags []string
 
 	// Status is the execution outcome: passed, failed, or
 	// skipped.

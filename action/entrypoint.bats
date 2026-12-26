@@ -62,6 +62,16 @@ EOF
   grep -qx "score-path=" output
 }
 
+@test "the report formats go to the run, and only when they are set" {
+  run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  ! grep -q "report-format" args
+
+  INPUT_REPORT_FORMATS="junit,robot" run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  grep -q -- "--report-format junit,robot" args
+}
+
 @test "the invalid station certificates go to the run" {
   INPUT_STATION_EXPIRED_CERT_FILE="expired.pem" INPUT_STATION_OTHER_CERT_FILE="other.pem" \
     run bash "${ENTRYPOINT}"

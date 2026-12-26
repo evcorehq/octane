@@ -4,16 +4,28 @@ package redact
 
 import (
 	"encoding/json"
+	"net/url"
 	"regexp"
 )
+
+// credentialNames holds the names of the fields that carry a credential, as
+// alternatives of a regular expression.
+const credentialNames = `password|passphrase|privatekey|clientcertificate|bearertoken|` +
+	`idtoken|accesstoken|clientsecret|sharedsecret|apikey|secretkey|` +
+	`authorization|credential|basicauthpassword|apnpassword`
 
 // credentialFieldRE matches JSON object keys that are likely to carry
 // credentials in OCPP-J payloads and similar structures.
 // The pattern is case-insensitive and requires an exact key match.
 var credentialFieldRE = regexp.MustCompile(
-	`(?i)^(password|passphrase|privatekey|clientcertificate|bearertoken|` +
-		`idtoken|accesstoken|clientsecret|sharedsecret|apikey|secretkey|` +
-		`authorization|credential)$`,
+	`(?i)^(` + credentialNames + `)$`,
+)
+
+// credentialKeyRE matches the configuration keys of OCPP 1.6 and the variables of
+// OCPP 2.x whose value is a credential. A message names them in one field and has
+// the value in another.
+var credentialKeyRE = regexp.MustCompile(
+	`(?i)^(authorizationkey|basicauthpassword|apnpassword|vpnpassword|vpnkey)$`,
 )
 
 // jwtRE matches strings that look like Base64url-encoded JWT tokens
@@ -75,7 +87,35 @@ func scrubObject(obj map[string]any) map[string]any {
 		}
 	}
 
+	if namesCredential(obj) {
+		for _, key := range []string{"value", "attributeValue"} {
+			if _, present := out[key]; present {
+				out[key] = Placeholder
+			}
+		}
+	}
+
+	// The shared key of a VPN has the name "key", which most objects use for
+	// something else.
+	if vpn, isObject := out["vpn"].(map[string]any); isObject && vpn["key"] != nil {
+		vpn["key"] = Placeholder
+	}
+
 	return out
+}
+
+// namesCredential reports whether obj is a configuration key of OCPP 1.6 or a
+// variable of OCPP 2.x whose value is a credential.
+func namesCredential(obj map[string]any) bool {
+	name := obj["key"]
+
+	if variable, isObject := obj["variable"].(map[string]any); isObject {
+		name = variable["name"]
+	}
+
+	text, isText := name.(string)
+
+	return isText && credentialKeyRE.MatchString(text)
 }
 
 // scrubArray recurses into each element of a JSON array.
@@ -89,15 +129,44 @@ func scrubArray(arr []any) []any {
 	return out
 }
 
-// scrubString masks JWT-like patterns inside arbitrary string values.
-// Non-JWT strings are returned unchanged.
+// scrubString masks tokens, and the user and the password of a URL, such as the
+// address for a log. Other strings are returned unchanged.
 func scrubString(s string) string {
-	return jwtRE.ReplaceAllString(s, Placeholder)
+	return userInfoRE.ReplaceAllString(jwtRE.ReplaceAllString(s, Placeholder), "${1}"+Placeholder+"@")
 }
 
-// FindingMessage scrubs a finding message string by masking JWT patterns
-// and any HTTP header values that match the sensitive header regex.
-// It is used to prevent credential leakage via runner error strings.
-func FindingMessage(msg string) string {
-	return jwtRE.ReplaceAllString(msg, Placeholder)
+// Patterns of the credentials that free text can hold.
+var (
+	// quotedFieldRE matches a credential field of JSON in a text, with its
+	// value. The quotes have a backslash when the text quotes the JSON.
+	quotedFieldRE = regexp.MustCompile(`(?i)(\\*"(?:` + credentialNames + `)\\*"\s*:\s*\\*")[^"\\]+`)
+
+	// userInfoRE matches the user and the password of a URL.
+	userInfoRE = regexp.MustCompile(`(?i)([a-z][a-z0-9+.-]*://)[^\s/?#"'@]+@`)
+
+	// authSchemeRE matches the credentials of an Authorization header.
+	authSchemeRE = regexp.MustCompile(`(?i)\b(authorization:\s*(?:basic|bearer)|bearer)\s+[a-z0-9._~+/=-]{8,}`)
+)
+
+// Text scrubs free text, such as the message of a finding: tokens, the
+// credentials of an Authorization header, the user and the password of a URL, and
+// the credential fields of JSON that the text quotes. It keeps errors of the
+// runner from leaking a credential into a report.
+func Text(text string) string {
+	text = scrubString(text)
+	text = authSchemeRE.ReplaceAllString(text, "${1} "+Placeholder)
+
+	return quotedFieldRE.ReplaceAllString(text, "${1}"+Placeholder)
+}
+
+// Endpoint returns the scheme and the host of a URL. Its path, its query and its
+// user can hold a credential or the name of a customer. The result is empty when
+// the text is no such URL.
+func Endpoint(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		return ""
+	}
+
+	return parsed.Scheme + "://" + parsed.Host
 }

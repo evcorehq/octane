@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: MIT
+
+//go:build !functional && !integration
+
+package model_test
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/evcorehq/octane/pkg/report/internal/testutil"
+	"github.com/evcorehq/octane/pkg/report/model"
+	"github.com/evcorehq/octane/pkg/runner"
+)
+
+func TestFromRunner_Summary(t *testing.T) {
+	t.Parallel()
+
+	rep := testutil.Report()
+
+	want := model.Summary{
+		Total: 7, Passed: 3, Failed: 3, Errors: 1, Skipped: 1, CacheHits: 1, CacheMisses: 5, PassRate: 42.8,
+	}
+	if rep.Summary != want {
+		t.Errorf("summary = %+v, want %+v", rep.Summary, want)
+	}
+
+	if !slices.Equal(rep.OCPPVersions, []string{"1.6", "2.0.1"}) {
+		t.Errorf("versions = %v", rep.OCPPVersions)
+	}
+
+	if len(rep.Scores) != 2 || rep.Scores[1].Score != 0 || rep.Scores[1].Stories != 1 {
+		t.Errorf("scores = %+v", rep.Scores)
+	}
+}
+
+func TestFromRunner_Empty(t *testing.T) {
+	t.Parallel()
+
+	rep := testutil.Empty()
+	if rep.Summary != (model.Summary{}) || rep.Scores != nil || len(rep.Stories) != 0 {
+		t.Errorf("empty run = %+v", rep)
+	}
+}
+
+// The pass rate is rounded down: only a run in which every story passed has 100.
+func TestFromRunner_PassRate(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		passed, total int
+		want          float64
+	}{{0, 3, 0}, {1, 3, 33.3}, {9999, 10000, 99.9}, {3, 3, 100}} {
+		rep := model.FromRunner(&runner.RunResult{
+			Summary: runner.Summary{Total: tc.total, Passed: tc.passed},
+		}, model.Options{})
+
+		if rep.Summary.PassRate != tc.want {
+			t.Errorf("%d of %d = %v, want %v", tc.passed, tc.total, rep.Summary.PassRate, tc.want)
+		}
+	}
+}
+
+// The report names the CSMS without its path, its query and its user.
+func TestFromRunner_Target(t *testing.T) {
+	t.Parallel()
+
+	options := testutil.Options()
+
+	if got := model.FromRunner(testutil.Result(), options).Target; got != "wss://csms.example.com:8443" {
+		t.Errorf("target = %q", got)
+	}
+
+	options.Connection = "citrineos"
+	if got := model.FromRunner(testutil.Result(), options).Target; got != "citrineos" {
+		t.Errorf("target = %q, want the connection profile", got)
+	}
+}
+
+func TestStoryReport(t *testing.T) {
+	t.Parallel()
+
+	got := map[string][]string{}
+	for _, story := range testutil.Report().Stories {
+		got[story.OCPPVersion+" "+story.Label()] = []string{story.Category, story.Outcome(), story.Reason()}
+	}
+
+	for label, want := range map[string][]string{
+		"1.6 boot_accepted (CP01)":        {"Core", "passed", ""},
+		"1.6 boot_accepted (CP02)":        {"Core", "passed", ""},
+		"1.6 csms_reachable (run)":        {"Helper", "passed", ""},
+		"2.0.1 boot_accepted (CP01)":      {"Provisioning", "failed", testutil.Hostile},
+		"1.6 profile_set (CP01)":          {"Smart charging", "failed", "skipped on purpose by Dana: no smart charging"},
+		"1.6 reservation_accepted (CP01)": {"Reservation", "skipped", "skipped: prerequisite meter_values failed"},
+		"1.6 meter_values (CP01)": {
+			"Core", "error", `dial "wss://<redacted>@csms/": Authorization: Basic <redacted>`,
+		},
+	} {
+		if !slices.Equal(got[label], want) {
+			t.Errorf("%s = %q, want %q", label, got[label], want)
+		}
+	}
+}
+
+func TestFromRunner_NoTraceOnPass(t *testing.T) {
+	t.Parallel()
+
+	options := testutil.Options()
+	options.NoTraceOnPass = true
+
+	for _, story := range model.FromRunner(testutil.Result(), options).Stories {
+		if story.TracePresent != (story.Trace != nil) || story.TracePresent && story.Status == model.StatusPassed {
+			t.Errorf("%s: %s with trace %v", story.Label(), story.Status, story.TracePresent)
+		}
+	}
+}
+
+// A result that has a cause and no chain gets a chain of one.
+func TestFromRunner_CauseWithoutChain(t *testing.T) {
+	t.Parallel()
+
+	rep := model.FromRunner(&runner.RunResult{
+		Stories: []runner.StoryResult{{TestID: "a", Cause: "b", SpecRef: "no section"}},
+	}, model.Options{})
+
+	if !slices.Equal(rep.Stories[0].CauseChain, []string{"b"}) || rep.Stories[0].Category != model.CategoryOther {
+		t.Errorf("story = %+v", rep.Stories[0])
+	}
+
+	if rep.OctaneVersion != "dev" {
+		t.Errorf("version = %q, want dev", rep.OctaneVersion)
+	}
+}

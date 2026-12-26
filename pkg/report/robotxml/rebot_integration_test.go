@@ -19,7 +19,7 @@ import (
 	"time"
 
 	"github.com/evcorehq/octane/pkg/report"
-	"github.com/evcorehq/octane/pkg/report/robotxml"
+	"github.com/evcorehq/octane/pkg/report/model"
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
@@ -129,11 +129,15 @@ func TestRebot_RobotXML(t *testing.T) {
 	outDir := t.TempDir()
 
 	result := buildRebotResult()
-	opts := report.RobotXMLOptions{SuiteName: "OCTANE Conformance"}
 
-	writeErr := robotxml.WriteRobotXML(result, inDir, opts)
+	formats, err := report.Select([]string{"robot"})
+	if err != nil {
+		t.Fatalf("Select: %v", err)
+	}
+
+	writeErr := report.WriteFiles(inDir, model.FromRunner(result, model.Options{}), formats)
 	if writeErr != nil {
-		t.Fatalf("WriteRobotXML: %v", writeErr)
+		t.Fatalf("WriteFiles: %v", writeErr)
 	}
 
 	xmlPath := filepath.Join(inDir, "output.xml")

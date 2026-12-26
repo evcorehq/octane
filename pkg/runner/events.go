@@ -185,7 +185,7 @@ func (s *storyEvents) step(place stepPlace, step ast.Step, text string, status S
 
 // clean returns text without passwords and tokens.
 func (s *storyEvents) clean(text string) string {
-	return redact.FindingMessage(string(s.hide.text([]byte(text))))
+	return redact.Text(string(s.hide.text([]byte(text))))
 }
 
 // message reports an OCPP message. The caller has hidden the passwords.

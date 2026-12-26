@@ -128,23 +128,23 @@ func Test_redact_Frame_nilFrame(t *testing.T) {
 	_ = scrubbed
 }
 
-func Test_redact_FindingMessage_jwt(t *testing.T) {
+func Test_redact_Text_jwt(t *testing.T) {
 	t.Parallel()
 
 	msg := "TLS handshake failed: token " +
 		"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.abc123 rejected"
-	scrubbed := redact.FindingMessage(msg)
+	scrubbed := redact.Text(msg)
 
 	if scrubbed == msg {
 		t.Errorf("JWT not redacted in finding message: %q", scrubbed)
 	}
 }
 
-func Test_redact_FindingMessage_noSensitiveData(t *testing.T) {
+func Test_redact_Text_noSensitiveData(t *testing.T) {
 	t.Parallel()
 
 	msg := "assertion failed: expected BootNotification response within 30s"
-	scrubbed := redact.FindingMessage(msg)
+	scrubbed := redact.Text(msg)
 
 	if scrubbed != msg {
 		t.Errorf("clean message was modified: got %q, want %q", scrubbed, msg)
