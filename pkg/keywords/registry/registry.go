@@ -26,6 +26,7 @@ import (
 	"sync"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 )
 
 // registryKey is the uniqueness key for a keyword registration.
@@ -56,7 +57,8 @@ var global = struct {
 // keyword with the same (Layer, OCPPVersion, Pattern) triple has
 // already been registered. The panic message includes the formatted
 // call sites of both the existing and the new registrant so that
-// keyword authors can locate the conflict quickly.
+// keyword authors can locate the conflict quickly. It panics as well
+// when the pattern is malformed, because no step can match it.
 //
 // Register is goroutine-safe. Programs call it at startup, before
 // they run a story.
@@ -67,6 +69,10 @@ func Register(keyword api.Keyword) {
 		layer:   keyword.Layer,
 		version: keyword.OCPPVersion,
 		pattern: keyword.Pattern,
+	}
+
+	if _, err := pattern.Parse(keyword.Pattern); err != nil {
+		panic(fmt.Sprintf("registry: keyword at %s: %v", caller, err))
 	}
 
 	global.mu.Lock()

@@ -13,6 +13,7 @@ package primitive_test
 
 import (
 	"context"
+	"encoding/hex"
 	"errors"
 	"testing"
 
@@ -257,5 +258,39 @@ func Test_primitive_sendRawFrame_JSONText(t *testing.T) {
 				t.Errorf("SentFrames(): got %d frames, want %d", got, wantSent)
 			}
 		})
+	}
+}
+
+// textStation keeps the exact text that a step sends.
+type textStation struct {
+	*mock.Station
+
+	text []byte
+}
+
+func (s *textStation) SendText(_ context.Context, data []byte) error {
+	s.text = data
+
+	return nil
+}
+
+// Test_primitive_sendRawBytes_malformedMessage verifies that the bytes go out
+// as they are, so that a story can send a message that is no JSON.
+func Test_primitive_sendRawBytes_malformedMessage(t *testing.T) {
+	t.Parallel()
+
+	for _, message := range []string{`[2,"id"`, `[2, "id",  "Heartbeat", {}]`, "\xff"} {
+		station := &textStation{Station: mock.NewMockStation()}
+		state := mock.NewMockState()
+		state.RegisterStation(handleSend, station)
+
+		args := api.NewArgs(map[string]any{"bytes": hex.EncodeToString([]byte(message)), "station": handleSend})
+		if err := resolveFunc(t, patternSendRawBytes)(t.Context(), state, args); err != nil {
+			t.Errorf("send %q: %v", message, err)
+		}
+
+		if string(station.text) != message {
+			t.Errorf("sent %q, want %q", station.text, message)
+		}
 	}
 }

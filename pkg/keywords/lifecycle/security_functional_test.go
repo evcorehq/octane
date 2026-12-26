@@ -650,3 +650,25 @@ func Test_lifecycle_security_oldTLSNeedsAServer(t *testing.T) {
 		t.Error("no error without a server")
 	}
 }
+
+// A step that cannot try to connect says why. It is no answer of the CSMS.
+func Test_lifecycle_security_tryWithoutEndpoint(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+
+	if err := run(t, state, patternTry, profileArgs(0)); err == nil || !strings.Contains(err.Error(), "endpoint") {
+		t.Errorf("error %v, want one about the endpoint", err)
+	}
+}
+
+// A suite of TLS 1.3 cannot be offered with TLS 1.2, so a CSMS that does not
+// get it did nothing wrong.
+func Test_lifecycle_security_suiteOfTLS13(t *testing.T) {
+	t.Parallel()
+
+	err := run(t, mock.NewMockState(), patternCipherSuite, map[string]any{"suite": "TLS_AES_128_GCM_SHA256"})
+	if err == nil || !strings.Contains(err.Error(), "unknown TLS 1.2 cipher suite") {
+		t.Errorf("error %v, want an unknown TLS 1.2 cipher suite", err)
+	}
+}
