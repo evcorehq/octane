@@ -35,6 +35,9 @@ internal bug. The canonical values are defined in
   `octane.json` report.
 - **`octane score`** exits `0` when there is a score, whatever it is, and
   `64` for a wrong report, file or flag.
+- **`octane adapter check`** exits `0` when the adapter keeps the control
+  contract, `1` when an answer breaks it, `64` for a wrong flag or address,
+  and `2` when the check was stopped.
 - **`octane keywords list` / `resolve`** exit `0`. A "no match" from
   `resolve` is reported in the output, not via a non-zero code.
 - **`octane cache …`** exits `0` on success and `2` on I/O error.

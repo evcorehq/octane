@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: MIT
+
+package adaptercheck
+
+import "net/http"
+
+const (
+	// Station is the identity of the station that the check registers.
+	Station = "OCTANE-CHECK"
+
+	stationPath = "/v1/stations/" + Station
+	// cardPath holds the id token OCTANE/CHECK?%, with characters that an
+	// adapter has to decode.
+	cardPath    = "/v1/id-tokens/OCTANE%2FCHECK%3F%25"
+	commandPath = stationPath + "/commands/ClearCache"
+	unknownPath = "/v1/stations/OCTANE-UNKNOWN/commands/ClearCache"
+
+	// printable is a password of OCPP 2.x, with characters that each version of
+	// OCPP allows, and hexadecimal its hexadecimal form for OCPP 1.6.
+	printable   = "octane-check-001"
+	hexadecimal = "6f6374616e652d636865636b2d303031"
+)
+
+// Codes of the error answers of the contract.
+const (
+	codeInvalidRequest = "invalid_request"
+	codeUnauthorized   = "unauthorized"
+	codeUnknownStation = "unknown_station"
+	codeNotSupported   = "not_supported"
+	codeCSMSRefused    = "csms_refused"
+	codeUnavailable    = "csms_unavailable"
+)
+
+// codes gives the code of each error status of the contract.
+func codes() map[int]string {
+	return map[int]string{
+		http.StatusBadRequest:         codeInvalidRequest,
+		http.StatusUnauthorized:       codeUnauthorized,
+		http.StatusNotFound:           codeUnknownStation,
+		http.StatusNotImplemented:     codeNotSupported,
+		http.StatusBadGateway:         codeCSMSRefused,
+		http.StatusServiceUnavailable: codeUnavailable,
+	}
+}
+
+// request is one request of the check.
+type request struct {
+	name, method, path, body string
+
+	// want is the status that the contract asks for.
+	want int
+
+	// refusable means that the CSMS may refuse the request, because the station
+	// is not connected or has no transaction.
+	refusable bool
+
+	// withoutToken sends the request without the bearer token.
+	withoutToken bool
+}
+
+func put(name, path, body string) request {
+	return request{name: name, method: http.MethodPut, path: path, body: body, want: http.StatusNoContent}
+}
+
+// ask is an operation that the CSMS may refuse for a station that is not
+// connected.
+func ask(name, method, path, body string, want int) request {
+	return request{name: name, method: method, path: path, body: body, want: want, refusable: true}
+}
+
+func wrong(name, method, path, body string) request {
+	return request{name: name, method: method, path: path, body: body, want: http.StatusBadRequest}
+}
+
+// requests returns the requests of the check, in order. The last one that
+// registers the station is for OCPP 2.1, so the operations of OCPP 2.1 follow
+// it, and the command comes before it.
+func requests() []request {
+	const (
+		station16 = `{"ocppVersion":"1.6"}`
+		post      = http.MethodPost
+		accepted  = http.StatusAccepted
+		done      = http.StatusNoContent
+	)
+
+	boot := stationPath + "/boot-notification"
+
+	return []request{
+		put("Register a station of OCPP 1.6", stationPath, station16),
+		put("Register it again", stationPath, station16),
+		ask("Send a command (OCPP 1.6)", post, commandPath, `{}`, accepted),
+		put("Answer a BootNotification with Pending", boot, `{"status":"Pending","interval":60}`),
+		put("Answer a BootNotification with Rejected", boot, `{"status":"Rejected","interval":60}`),
+		put("Answer a BootNotification with Accepted", boot, `{"status":"Accepted","interval":300}`),
+		put("Set a password (OCPP 1.6)", stationPath,
+			`{"ocppVersion":"1.6","securityProfile":1,"basicAuthPassword":"`+hexadecimal+`"}`),
+		put("Accept a client certificate (OCPP 1.6)", stationPath,
+			`{"ocppVersion":"1.6","securityProfile":3,"serialNumber":"SN-1","organizationName":"OCTANE"}`),
+		put("Provision an id token: Accepted", cardPath, `{"status":"Accepted"}`),
+		put("Provision an id token: Blocked", cardPath, `{"status":"Blocked"}`),
+		put("Provision an id token: Expired", cardPath, `{"status":"Expired"}`),
+		put("Provision an id token: Invalid", cardPath, `{"status":"Invalid"}`),
+		put("Give an id token an expiry date", cardPath,
+			`{"status":"Accepted","expiryDate":"2099-01-01T00:00:00Z"}`),
+		put("Register a station of OCPP 2.0.1", stationPath, `{"ocppVersion":"2.0.1"}`),
+		put("Register a station of OCPP 2.1", stationPath, `{"ocppVersion":"2.1"}`),
+		put("Set a password (OCPP 2.1)", stationPath,
+			`{"ocppVersion":"2.1","securityProfile":1,"basicAuthPassword":"`+printable+`"}`),
+		put("Register it again without security", stationPath, `{"ocppVersion":"2.1"}`),
+		ask("Send a command (OCPP 2.1)", post, commandPath, `{}`, accepted),
+		put("Provision an id token with a type", "/v1/id-tokens/OCTANE-CHECK",
+			`{"status":"Accepted","type":"ISO14443"}`),
+		put("Give an id token an account", "/v1/id-tokens/OCTANE-CHECK",
+			`{"status":"Accepted","type":"ISO14443","account":{"balance":10}}`),
+		ask("Limit a transaction", http.MethodPut, stationPath+"/transaction-limit", `{"maxCost":5}`, done),
+		ask("Turn charging profiles off", http.MethodPut, stationPath+"/charging-profiles", `{"provide":false}`, done),
+		ask("Turn charging profiles on", http.MethodPut, stationPath+"/charging-profiles", `{"provide":true}`, done),
+		ask("Pay at a terminal", post, stationPath+"/payments",
+			`{"evseId":1,"cardLast4Digits":"1234","limit":{"maxCost":50}}`, accepted),
+		ask("Scan a QR code", post, stationPath+"/qr-code-scans", `{"evseId":1,"maxEnergy":20000}`, accepted),
+	}
+}
+
+// wrongRequests returns requests that an adapter has to refuse.
+func wrongRequests() []request {
+	const registration = `{"ocppVersion":"1.6"}`
+
+	boot := stationPath + "/boot-notification"
+
+	return []request{
+		wrong("Refuse a body that is not JSON", http.MethodPut, stationPath, `{"ocppVersion"`),
+		wrong("Refuse a member that is not in the contract", http.MethodPut, stationPath,
+			`{"ocppVersion":"1.6","color":"red"}`),
+		wrong("Refuse a station without an OCPP version", http.MethodPut, stationPath, `{}`),
+		wrong("Refuse an unknown BootNotification status", http.MethodPut, boot, `{"status":"Maybe","interval":60}`),
+		wrong("Refuse an unknown id token status", http.MethodPut, cardPath, `{"status":"Maybe"}`),
+		wrong("Refuse the id token status ConcurrentTx", http.MethodPut, cardPath, `{"status":"ConcurrentTx"}`),
+		wrong("Refuse a command payload that is a list", http.MethodPost, commandPath, `[]`),
+		{
+			name: "Refuse a command for an unknown station", method: http.MethodPost, path: unknownPath, body: `{}`,
+			want: http.StatusNotFound,
+		},
+		{
+			name: "Refuse a request without the bearer token", method: http.MethodPut, path: stationPath,
+			body: registration, want: http.StatusUnauthorized, withoutToken: true,
+		},
+	}
+}
