@@ -16,6 +16,17 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   replace, clear and report charging profiles, ask for a composite schedule, and
   tell the CSMS about an external charging limit. The id of their OCPP 2.1 run
   now ends in `@2.1` (ADR 0030).
+- Filters for `octane run` (ADR 0033): `--story`, `--tag`, `--spec` and
+  `--match` select stories, and `--failed-from` the ones that failed in an
+  earlier report. The action has the same inputs. A filter that selects no story
+  ends with exit code 64.
+- `octane list` prints the stories that these filters select, as a table or as
+  JSON, and with `--tags` the tags. It runs nothing.
+- `--ocpp-version all` selects the stories of every version, also when
+  `octane.yml` names one.
+- `octane compare` takes a directory with the reports of more runs, and uses the
+  last one. So the input `compare-to` of the action works with `report-dir`.
+- Help and errors of the commands have colours on a terminal.
 - A story can test the CSMS while a fleet of up to 100 virtual stations charges
   (ADR 0032): the step `a fleet of ... stations charges at the CSMS`, the flags
   `--fleet-endpoint` and `--fleet-csms-endpoint` of `octane run`, and the same

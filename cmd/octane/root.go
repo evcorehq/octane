@@ -3,9 +3,12 @@
 package main
 
 import (
+	"context"
 	"fmt"
+	"io"
 	"os"
 
+	"charm.land/fang/v2"
 	"github.com/spf13/cobra"
 
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
@@ -98,6 +101,7 @@ for subcommand-specific documentation.`,
 	)
 
 	cmd.AddCommand(newRunCmd(flags))
+	cmd.AddCommand(newListCmd(flags))
 	cmd.AddCommand(newValidateCmd())
 	cmd.AddCommand(newCompareCmd())
 	cmd.AddCommand(newCacheCmd(flags))
@@ -118,12 +122,22 @@ func Execute() {
 	ocpp201.Register()
 	ocpp21.Register()
 
-	root := newRootCmd()
-
-	err := root.Execute()
+	err := fang.Execute(
+		context.Background(),
+		newRootCmd(),
+		fang.WithoutVersion(),
+		fang.WithoutCompletions(),
+		fang.WithoutManpage(),
+		fang.WithErrorHandler(printError),
+	)
 	if err != nil {
-		dieErrf(exitcode.ToolError, "octane: %v\n", err)
+		dieErrf(exitcode.ToolError, emptyFlagValue)
 	}
+}
+
+// printError writes an error on one line, so that a program can read it.
+func printError(out io.Writer, styles fang.Styles, err error) {
+	_, _ = fmt.Fprintln(out, styles.Program.Name.UnsetPadding().Render("octane:"), err)
 }
 
 // dieErrf prints a formatted error message to stderr and exits the

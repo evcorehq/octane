@@ -28,8 +28,8 @@ func newCompareCmd() *cobra.Command {
 		Use:   "compare <base-report> <other-report>",
 		Short: "Compare two run reports on the wire",
 		Long: `compare checks that two runs of the same stories behave the same on
-the wire. Each argument is an octane.json report, or a report directory
-that holds one.
+the wire. Each argument is an octane.json report, or a report directory.
+A directory with the reports of more runs gives its last run.
 
 For every story the two reports must have the same status, the same
 message sequence (message type and action at each position, each
@@ -114,19 +114,16 @@ func runCompare(
 	return exitcode.TestFailed, nil
 }
 
-// readReport reads an octane.json report. path is the file, or a report
-// directory that holds octane.json.
+// readReport reads an octane.json report. path is the file, a report
+// directory that holds octane.json, or a directory of such directories, which
+// gives its last run.
 func readReport(path string) ([]byte, error) {
-	info, err := os.Stat(path)
+	file, err := reportFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("read report: %w", err)
+		return nil, err
 	}
 
-	if info.IsDir() {
-		path = filepath.Join(path, reportFileName)
-	}
-
-	data, err := os.ReadFile(filepath.Clean(path))
+	data, err := os.ReadFile(filepath.Clean(file))
 	if err != nil {
 		return nil, fmt.Errorf("read report: %w", err)
 	}
