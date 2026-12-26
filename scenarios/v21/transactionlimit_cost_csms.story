@@ -15,7 +15,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -E16 Transactions with fixed cost, energy, SoC or time, -I02 Show EV Driver Running Total Cost During Charging
     Tags:        ocpp2.1, transaction, limit, cost, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     270s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

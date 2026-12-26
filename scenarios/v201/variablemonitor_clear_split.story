@@ -11,7 +11,7 @@ Meta
     Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -N06 Clear / Remove Monitoring
     Tags:        ocpp2.0.1, ocpp2.1, monitoring, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     210s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

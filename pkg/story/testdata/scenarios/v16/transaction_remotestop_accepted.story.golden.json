@@ -10,7 +10,7 @@
       "wire-only"
     ],
     "stations": 1,
-    "timeout": 90000000000,
+    "timeout": 270000000000,
     "parameters": [
       "connectorId",
       "valid_idTag",

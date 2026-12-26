@@ -10,7 +10,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -K15 ISO 15118-2 Charging with load leveling
     Tags:        ocpp2.1, smartcharging, iso15118, transaction, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     300s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

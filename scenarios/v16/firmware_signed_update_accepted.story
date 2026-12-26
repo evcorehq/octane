@@ -19,7 +19,7 @@ Meta
     Spec-Ref:    OCPP 1.6 Security Whitepaper -5.21 SignedUpdateFirmware, -5.19 SignedFirmwareStatusNotification, -5.15 SecurityEventNotification
     Tags:        security, firmware, csms-initiated, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     240s
     Parameters:  connectorId, firmware_location, firmware_signature
     Depends:
       - id:    connector_status_available

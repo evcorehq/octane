@@ -17,7 +17,7 @@ Meta
     Spec-Ref:    OCPP 1.6 Security Whitepaper -5.9 GetLog, -5.13 LogStatusNotification
     Tags:        security, diagnostics, csms-initiated, wire-only
     Stations:    1
-    Timeout:     90s
+    Timeout:     150s
     Parameters:  log_location
     Depends:
       - id:    connector_status_available

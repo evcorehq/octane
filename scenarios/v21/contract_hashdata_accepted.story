@@ -11,7 +11,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -C07 Authorization using Contract Certificates
     Tags:        ocpp2.1, authorization, certificate, iso15118, transaction, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     240s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

@@ -11,7 +11,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -K17 Renegotiation initiated by EV, -K18 ISO 15118-20 Scheduled Control Mode
     Tags:        ocpp2.1, smartcharging, iso15118, transaction, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     390s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

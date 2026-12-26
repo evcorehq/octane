@@ -110,7 +110,7 @@ Meta
     Tags:        <comma list, must include one of:
                   wire-only | multi-station | operator-assisted>
     Stations:    <integer >= 1>
-    Timeout:     <duration; optional, not used by the runner yet>
+    Timeout:     <duration; optional, the limit for the whole story>
     Parameters:  <comma list of names referenced in steps; optional>
     Depends:     <YAML list of prereq IDs; optional>
 ```

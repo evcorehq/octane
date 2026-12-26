@@ -23,7 +23,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -4.7 MeterValues
     Tags:        metering, wire-only
     Stations:    1
-    Timeout:     60s
+    Timeout:     180s
     Parameters:  connectorId, valid_idTag, meterStart, meterValue, meterStop
     Depends:
       - id:    transaction_pluginfirst_accepted

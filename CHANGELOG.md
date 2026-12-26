@@ -16,6 +16,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `Timeout` in the Meta section of a story works. It is the longest time for the story and
+  its prerequisites, without the Teardown. A story that takes longer stops, and fails with
+  the class `setup`. The Timeouts of the stories of Octane leave time for each step.
 - The default branch is `main`. It was `master`. Links and pins to `master` need the
   new name.
 

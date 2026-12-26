@@ -12,7 +12,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -N11 Set Frequent Periodic Variable Monitoring, -N13 Close Periodic Event Streams, -N14 Adjust Periodic Event Streams
     Tags:        ocpp2.1, monitoring, eventstream, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     240s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

@@ -14,7 +14,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.2 ChangeAvailability
     Tags:        connector, csms-initiated, wire-only
     Stations:    1
-    Timeout:     30s
+    Timeout:     120s
     Parameters:  connectorId
     Depends:
       - id:    connector_status_available

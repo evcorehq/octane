@@ -10,7 +10,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -Q07 Central V2X control for frequency support
     Tags:        ocpp2.1, v2x, smartcharging, csms-initiated, dynamic, frequency, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     210s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

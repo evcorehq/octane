@@ -11,7 +11,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -N02 Get Monitoring report
     Tags:        ocpp2.1, monitoring, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     180s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

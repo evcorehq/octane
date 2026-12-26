@@ -180,7 +180,8 @@ A run of two stories. One passed, and one failed.
 - `"wire"`: the wire showed something that the specification does not allow, or
   missed something that it requires.
 - `"setup"`: the test setup is wrong, for example a control adapter that cannot
-  be reached. It says nothing about the CSMS.
+  be reached, or the story took longer than its `Timeout`. It says nothing about
+  the CSMS.
 - `"skip"`: a person decided not to run the story (ADR 0038).
 
 A skipped story has it when a failure is the reason: the class of the

@@ -10,7 +10,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -I12 Local Cost Calculation - Cost Details of Transaction, -I07 Local Cost Calculation - Set Default Tariff
     Tags:        ocpp2.1, tariff, cost, transaction, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     300s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

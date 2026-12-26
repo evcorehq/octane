@@ -9,7 +9,7 @@ Meta
     Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -L01 Secure Firmware Update
     Tags:        ocpp2.0.1, ocpp2.1, firmware, security, csms-initiated, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     270s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

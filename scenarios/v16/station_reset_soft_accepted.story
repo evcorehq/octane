@@ -24,7 +24,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.14 Reset, -4.2 BootNotification, -4.9 StatusNotification
     Tags:        station, csms-initiated, wire-only
     Stations:    1
-    Timeout:     90s
+    Timeout:     180s
     Parameters:  connectorId
     Depends:
       - id:    station_boot_accepted

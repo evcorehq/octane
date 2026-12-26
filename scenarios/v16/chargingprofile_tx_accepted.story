@@ -16,7 +16,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.16 SetChargingProfile, -7.8 ChargingProfile, -3.13.1 Charging profile purposes
     Tags:        smartcharging, transaction, csms-initiated, wire-only
     Stations:    1
-    Timeout:     90s
+    Timeout:     240s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
     Depends:
       - id:    transaction_pluginfirst_accepted

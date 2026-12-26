@@ -77,7 +77,7 @@ indented with exactly four spaces and uses the form `Key: value`.
 | Key          | Type            | Default          | Description                                                                                                                                   |
 |--------------|-----------------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | `Spec-Ref`   | free text       | (none)           | OCPP specification section reference (e.g. `OCPP-J 1.6 -4.2 BootNotification`). Required for conformance stories; forbidden for helper stories. |
-| `Timeout`    | Go duration     | (none)           | The parser checks it, but the runner does not use it yet: each step has its own time.                                                         |
+| `Timeout`    | Go duration     | (none)           | The longest time for the story and its prerequisites, without the Teardown. Then the story stops and fails. It must leave time for each step.   |
 | `Parameters` | CSV identifiers | (none)           | Comma-separated list of parameter names that the story accepts from `octane.yml`.                                                             |
 | `Cache-TTL`  | Go duration     | no limit         | Cache validity window for this story's result.                                                                                                |
 | `Depends`    | YAML list       | (none)           | Prerequisite stories (see Depends block).                                                                                                     |
