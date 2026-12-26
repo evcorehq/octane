@@ -287,7 +287,8 @@ func serveStation(
 
 	_ = conn.Write(req.Context(), websocket.MessageText, call(t, "GetLocalListVersion", getlocallistversion.NewReq()))
 
-	if _, text, _ := conn.Read(req.Context()); !strings.Contains(string(text), "NotImplemented") {
+	// A refused command can end the story, and the connection, before the answer.
+	if _, text, err := conn.Read(req.Context()); err == nil && !strings.Contains(string(text), "NotImplemented") {
 		t.Errorf("answer to an unknown request: %s", text)
 	}
 
@@ -360,7 +361,7 @@ func TestRunCommand(t *testing.T) {
 
 			server := csms(t, tc.registration, tc.status, tc.code)
 
-			client, err := control.New(server.URL, "", nil)
+			client, err := control.New(server.URL, "", server.Client())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -379,7 +380,7 @@ func TestRunCommand_NoCSMS(t *testing.T) {
 
 	server := csms(t, types.RegistrationStatusAccepted, http.StatusAccepted, "")
 
-	client, err := control.New(server.URL, "", nil)
+	client, err := control.New(server.URL, "", server.Client())
 	if err != nil {
 		t.Fatal(err)
 	}
