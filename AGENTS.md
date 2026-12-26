@@ -114,6 +114,9 @@ test beside it (`script.sh`, `script.bats`).
 - Commits that implement or change an architectural decision reference
   its ADR (e.g. `ADR 0016`).
 - Release tags are signed.
+- Every release of OCTANE, of a library it uses or of an adapter updates
+  `README.md` and `website/` in the release pull request: versions, commands,
+  counts and features.
 - PR description includes: what changed and why, related ADRs, manual test
   evidence, and a CitrineOS reference run link when stories change.
 - When the output of a command or the screen of `octane tui` changes, record
