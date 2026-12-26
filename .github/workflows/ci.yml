@@ -82,7 +82,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # bats runs the tests beside the shell scripts (scripts/*.bats).
+      # bats runs the tests beside the shell scripts.
       - name: Install bats
         run: sudo npm install --global bats@1.13.0
 

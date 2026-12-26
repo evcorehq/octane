@@ -62,6 +62,9 @@ type Config struct {
 	// Open reads the report at a path.
 	Open func(path string) (Report, error)
 
+	// Score returns the score of the CSMS from the report at a path, as text.
+	Score func(path string) (string, error)
+
 	// Report is the path of the report to show at the start, or empty.
 	Report string
 }

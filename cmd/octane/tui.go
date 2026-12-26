@@ -109,6 +109,7 @@ func openTUI(
 		},
 		Reports: func() ([]string, error) { return reportFiles(flags.reportDir) },
 		Open:    loadReport,
+		Score:   scoreText,
 		Report:  report,
 	}, os.Stdin, os.Stdout)
 }

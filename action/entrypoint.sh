@@ -14,8 +14,12 @@
 #   report-path — the report directory (INPUT_REPORT_DIR or "reports/")
 #   compare-exit-code — exit code of octane compare, when INPUT_COMPARE_TO
 #                       names a baseline report
+#   score-path  — the score as JSON, when INPUT_SCORE is "true"
 
 set -euo pipefail
+
+# The tests of this script set another program.
+OCTANE_BIN="${OCTANE_BIN:-/usr/local/bin/octane}"
 
 # ---------------------------------------------------------------------------
 # Build global (persistent) flags
@@ -142,7 +146,7 @@ read -ra STORY_PATHS <<< "${INPUT_STORIES:-scenarios/}"
 # ---------------------------------------------------------------------------
 
 set +e
-/usr/local/bin/octane "${GLOBAL_ARGS[@]}" run "${RUN_ARGS[@]}" "${STORY_PATHS[@]}"
+"${OCTANE_BIN}" "${GLOBAL_ARGS[@]}" run "${RUN_ARGS[@]}" "${STORY_PATHS[@]}"
 OCTANE_EXIT=$?
 set -e
 
@@ -160,15 +164,37 @@ COMPARE_EXIT=""
 
 if [[ -n "${INPUT_COMPARE_TO:-}" ]]; then
     set +e
-    /usr/local/bin/octane compare "${INPUT_COMPARE_TO}" "${REPORT_DIR}"
+    "${OCTANE_BIN}" compare "${INPUT_COMPARE_TO}" "${REPORT_DIR}"
     COMPARE_EXIT=$?
     set -e
+fi
+
+# ---------------------------------------------------------------------------
+# Rate the CSMS. Exit codes 0 and 1 are those of a run that ended: any other
+# one leaves no new report to rate. A score never fails the step.
+# ---------------------------------------------------------------------------
+
+SCORE_PATH=""
+
+if [[ "${INPUT_SCORE:-false}" == "true" && "${OCTANE_EXIT}" -le 1 ]]; then
+    if SCORE_TEXT="$("${OCTANE_BIN}" score "${REPORT_DIR}")"; then
+        SCORE_PATH="${REPORT_DIR%/}/score.json"
+        "${OCTANE_BIN}" score --format json "${REPORT_DIR}" > "${SCORE_PATH}"
+        printf '%s\n' "${SCORE_TEXT}"
+
+        if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            printf '## Octane score\n\n```text\n%s\n```\n' "${SCORE_TEXT}" >> "${GITHUB_STEP_SUMMARY}"
+        fi
+    else
+        echo "octane-action: this run has no score" >&2
+    fi
 fi
 
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     printf 'exit-code=%d\n' "${OCTANE_EXIT}" >> "${GITHUB_OUTPUT}"
     printf 'report-path=%s\n' "${REPORT_DIR}"   >> "${GITHUB_OUTPUT}"
     printf 'compare-exit-code=%s\n' "${COMPARE_EXIT}" >> "${GITHUB_OUTPUT}"
+    printf 'score-path=%s\n' "${SCORE_PATH}" >> "${GITHUB_OUTPUT}"
 fi
 
 if [[ "${OCTANE_EXIT}" -ne 0 ]]; then

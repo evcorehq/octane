@@ -61,6 +61,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | `no-cache`             | no       | `false`      | Set to `true` to bypass the result cache.                      |
 | `insecure-skip-verify` | no       | `false`      | Set to `true` to disable TLS verification (never in production). |
 | `compare-to`           | no       | `""`         | Baseline `octane.json` or report directory. After the run, `octane compare` checks the new report against it; the step fails when they differ. |
+| `score`                | no       | `false`      | Set to `true` to rate the CSMS after the run (`octane score`, ADR 0034). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
 
 Story parameters come from the `parameters` map in `octane.yml`.
 
@@ -71,6 +72,7 @@ Story parameters come from the `parameters` map in `octane.yml`.
 | `report-path` | Directory containing the generated reports.  |
 | `exit-code`   | Numeric exit code returned by `octane run`.  |
 | `compare-exit-code` | Exit code of `octane compare`; empty when `compare-to` is not set. |
+| `score-path`  | Path of `score.json`; empty when `score` is not set, or when there is no score. |
 
 ## Pinning
 

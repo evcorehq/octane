@@ -123,8 +123,8 @@ test-e2e: ## End-to-end: OCTANE against the pinned CitrineOS (*_e2e_test.go, -ta
 		status=$$?; cd test/reference && docker compose down -v; exit $$status
 
 .PHONY: test-scripts
-test-scripts: ## Run the bats tests of the shell scripts (scripts/*.bats). Needs bats.
-	bats scripts
+test-scripts: ## Run the bats tests of the shell scripts (scripts, action). Needs bats.
+	bats scripts action
 
 # ----------------------------------------------------------------------
 # Build
