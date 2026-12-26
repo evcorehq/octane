@@ -898,7 +898,7 @@ Decisions that are implemented but not yet recorded as ADRs:
 | Man pages and bash/zsh completion                                      | Done                                           |
 | OCPP 1.6 stories in `scenarios/v16/`                                   | 82 stories                                     |
 | OCPP 2.0.1 stories in `scenarios/v201/`                                | 209 stories, 198 of them for OCPP 2.1 too      |
-| OCPP 2.1 stories in `scenarios/v21/`                                   | 108 stories                                    |
+| OCPP 2.1 stories in `scenarios/v21/`                                   | 109 stories                                    |
 | CI: lint, tests, CodeQL, website deployment                            | Done                                           |
 | Releases (`.goreleaser.yaml`, `packaging/nfpm.yaml`)                   | Published from `v0.1.1`; no Homebrew tap yet   |
 | GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |
