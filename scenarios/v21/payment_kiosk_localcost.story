@@ -5,6 +5,9 @@
 # an idToken of type DirectPayment (C24.FR.01), and gives the authorized
 # amount as the maximum cost (C24.FR.02). The station calculates the cost,
 # and the CSMS settles that amount (C24.FR.10).
+#
+# The operator first reads which limits the station supports, because the
+# CSMS sends no other limit (E16.FR.12).
 
 Meta
     Name:        Payment at a kiosk, cost of the station
@@ -22,6 +25,16 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: Driver pays at a stand-alone terminal, and the CSMS starts the transaction
+    When  the operator asks the CSMS to send GetVariables
+          {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}}]} to station "CP01"
+    Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+
+    When  station "CP01" answers GetVariables
+          {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}, "attributeStatus": "Accepted", "attributeValue": "maxCost"}]}
+
     When  a driver pays at the payment terminal for station "CP01" with
           {"evseId": 1, "cardLast4Digits": "1234", "limit": {"maxCost": 50}}
 

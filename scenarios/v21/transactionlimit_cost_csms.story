@@ -5,6 +5,9 @@
 # transaction with an idToken (E16.FR.02), and nothing else about limits. It
 # calculates the cost, and sends it in each response and with CostUpdated
 # (use case I02).
+#
+# The operator first reads which limits the station supports, because the
+# CSMS sends no other limit (E16.FR.12).
 
 Meta
     Name:        Cost limit of the CSMS
@@ -23,6 +26,16 @@ Background
     And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
 
 Scenario: CSMS calculates the cost and limits it
+    When  the operator asks the CSMS to send GetVariables
+          {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}}]} to station "CP01"
+    Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+
+    When  station "CP01" answers GetVariables
+          {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}, "attributeStatus": "Accepted", "attributeValue": "maxCost"}]}
+
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Occupied", "evseId": 1, "connectorId": 1}
     Then  the CSMS answers within 10 seconds

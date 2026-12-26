@@ -20,13 +20,13 @@
         "id": "chargingstation_boot_accepted",
         "scope": 1,
         "position": {
-          "line": 17,
+          "line": 20,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 9,
+      "line": 12,
       "column": 1
     }
   },
@@ -35,7 +35,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 21,
+        "line": 24,
         "column": 5
       }
     },
@@ -43,7 +43,7 @@
       "kind": 4,
       "text": "station \"CP01\" is registered to the CSMS",
       "position": {
-        "line": 22,
+        "line": 25,
         "column": 5
       }
     }
@@ -55,15 +55,7 @@
       "steps": [
         {
           "kind": 2,
-          "text": "a driver pays at the payment terminal for station \"CP01\" with {\"evseId\": 1, \"cardLast4Digits\": \"1234\", \"limit\": {\"maxCost\": 50}}",
-          "position": {
-            "line": 25,
-            "column": 5
-          }
-        },
-        {
-          "kind": 2,
-          "text": "the CSMS sends RequestStartTransaction {\"evseId\": 1, \"remoteStartId\": \"\u003cremote-start\u003e\", \"idToken\": {\"idToken\": \"\u003cpayment\u003e\", \"type\": \"DirectPayment\", \"additionalInfo\": [{\"additionalIdToken\": \"1234\", \"type\": \"CardLast4Digits\"}]}} to station \"CP01\" within 30 seconds",
+          "text": "the operator asks the CSMS to send GetVariables {\"getVariableData\": [{\"component\": {\"name\": \"TxCtrlr\"}, \"variable\": {\"name\": \"SupportedLimits\"}}]} to station \"CP01\"",
           "position": {
             "line": 28,
             "column": 5
@@ -71,9 +63,41 @@
         },
         {
           "kind": 3,
+          "text": "the CSMS sends GetVariables {\"getVariableData\": [{\"component\": {\"name\": \"TxCtrlr\"}, \"variable\": {\"name\": \"SupportedLimits\"}}]} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetVariables {\"getVariableResult\": [{\"component\": {\"name\": \"TxCtrlr\"}, \"variable\": {\"name\": \"SupportedLimits\"}, \"attributeStatus\": \"Accepted\", \"attributeValue\": \"maxCost\"}]}",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "a driver pays at the payment terminal for station \"CP01\" with {\"evseId\": 1, \"cardLast4Digits\": \"1234\", \"limit\": {\"maxCost\": 50}}",
+          "position": {
+            "line": 38,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "the CSMS sends RequestStartTransaction {\"evseId\": 1, \"remoteStartId\": \"\u003cremote-start\u003e\", \"idToken\": {\"idToken\": \"\u003cpayment\u003e\", \"type\": \"DirectPayment\", \"additionalInfo\": [{\"additionalIdToken\": \"1234\", \"type\": \"CardLast4Digits\"}]}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 41,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
           "text": "station \"CP01\" answers RequestStartTransaction {\"status\": \"Accepted\"}",
           "position": {
-            "line": 32,
+            "line": 45,
             "column": 5
           }
         },
@@ -81,7 +105,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Started\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"RemoteStart\", \"seqNo\": 0, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"Charging\", \"remoteStartId\": \"\u003cremote-start\u003e\"}, \"evse\": {\"id\": 1, \"connectorId\": 1}, \"idToken\": {\"idToken\": \"\u003cpayment\u003e\", \"type\": \"DirectPayment\", \"additionalInfo\": [{\"additionalIdToken\": \"1234\", \"type\": \"CardLast4Digits\"}]}, \"meterValue\": [{\"timestamp\": \"\u003cnow\u003e\", \"sampledValue\": [{\"value\": 10000, \"context\": \"Transaction.Begin\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
           "position": {
-            "line": 34,
+            "line": 47,
             "column": 5
           }
         },
@@ -89,7 +113,7 @@
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}, \"transactionLimit\": {\"maxCost\": 50}} within 10 seconds",
           "position": {
-            "line": 42,
+            "line": 55,
             "column": 5
           }
         },
@@ -97,7 +121,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"LimitSet\", \"seqNo\": 1, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"Charging\", \"transactionLimit\": {\"maxCost\": 50}}}",
           "position": {
-            "line": 45,
+            "line": 58,
             "column": 5
           }
         },
@@ -105,7 +129,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 49,
+            "line": 62,
             "column": 5
           }
         },
@@ -113,7 +137,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Ended\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"StopAuthorized\", \"seqNo\": 2, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"EVConnected\", \"stoppedReason\": \"Local\", \"transactionLimit\": {\"maxCost\": 50}}, \"idToken\": {\"idToken\": \"\u003cpayment\u003e\", \"type\": \"DirectPayment\", \"additionalInfo\": [{\"additionalIdToken\": \"1234\", \"type\": \"CardLast4Digits\"}]}, \"meterValue\": [{\"timestamp\": \"\u003cnow\u003e\", \"sampledValue\": [{\"value\": 15000, \"context\": \"Transaction.End\", \"measurand\": \"Energy.Active.Import.Register\", \"unitOfMeasure\": {\"unit\": \"Wh\"}}]}]}",
           "position": {
-            "line": 51,
+            "line": 64,
             "column": 5
           }
         },
@@ -121,13 +145,13 @@
           "kind": 3,
           "text": "the CSMS answers {\"totalCost\": \"\u003cany\u003e\"} within 10 seconds",
           "position": {
-            "line": 58,
+            "line": 71,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 24,
+        "line": 27,
         "column": 1
       }
     }
@@ -137,13 +161,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 61,
+        "line": 74,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 9,
+    "line": 12,
     "column": 1
   }
 }
