@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
@@ -141,6 +142,52 @@ func TestSecurityCertificate(t *testing.T) {
 		if err := security.Validate(); !errors.Is(err, api.ErrInvalidStationCertificate) {
 			t.Errorf("%s: Validate = %v, want ErrInvalidStationCertificate", name, err)
 		}
+	}
+}
+
+// The expired certificate has expired, and the other one names another station.
+func TestSecurityInvalidCertificates(t *testing.T) {
+	t.Parallel()
+
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	certificate := func(serialNumber string, end time.Time) *tls.Certificate {
+		return &tls.Certificate{Leaf: &x509.Certificate{
+			Subject:  pkix.Name{CommonName: serialNumber, Organization: []string{"Example CPO"}},
+			NotAfter: end,
+		}}
+	}
+	full := api.Security{
+		StationCertificate: certificate("SN-0001", now.Add(time.Hour)),
+		ExpiredCertificate: certificate("SN-0001", now.Add(-time.Second)),
+		OtherCertificate:   certificate("SN-0002", now.Add(time.Hour)),
+	}
+
+	if err := full.Validate(); err != nil {
+		t.Errorf("Validate = %v", err)
+	}
+
+	if got, err := full.Expired(now); got != full.ExpiredCertificate || err != nil {
+		t.Errorf("Expired = %v, %v", got, err)
+	}
+
+	if _, err := full.Expired(now.Add(-time.Second)); !errors.Is(err, api.ErrNotExpired) {
+		t.Errorf("Expired while it is valid: error %v, want ErrNotExpired", err)
+	}
+
+	if got, err := full.Other(); got != full.OtherCertificate || err != nil {
+		t.Errorf("Other = %v, %v", got, err)
+	}
+
+	_, noExpired := (api.Security{}).Expired(now)
+	_, noOther := (api.Security{}).Other()
+
+	if !errors.Is(noExpired, api.ErrNotSupported) || !errors.Is(noOther, api.ErrNotSupported) {
+		t.Errorf("errors without certificates = %v and %v, want ErrNotSupported", noExpired, noOther)
+	}
+
+	full.OtherCertificate = full.StationCertificate
+	if err := full.Validate(); !errors.Is(err, api.ErrSameStation) {
+		t.Errorf("Validate with the same station = %v, want ErrSameStation", err)
 	}
 }
 

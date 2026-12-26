@@ -61,6 +61,8 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--csms-client-certificate-ecdsa-endpoint` | string | `` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
 | `--station-cert-file` | string | `` | PEM file with the client certificate of the station for security profile 3. Its commonName is the serial number of the station. Without it, stories that need it are skipped. |
 | `--station-key-file` | string | `` | PEM file with the private key of `--station-cert-file`. |
+| `--station-expired-cert-file` | string | `` | PEM file with an expired certificate of the station (ADR 0041), from the same CA and for the key in `--station-key-file`. |
+| `--station-other-cert-file` | string | `` | PEM file with a certificate that has the commonName of another station (ADR 0041), from the same CA and for the key in `--station-key-file`. |
 | `--values-file` | string | `` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. |
 | `--story` | stringArray | `` | Only the story with this id. `*` stands for any text. Repeat it for more stories. |
 | `--tag` | stringArray | `` | Only stories with this tag. Repeat it: a story must have all of them. |

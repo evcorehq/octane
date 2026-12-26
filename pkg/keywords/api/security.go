@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"time"
 )
 
 // Security profiles of the OCPP 1.6 Security Whitepaper, section 2.
@@ -48,7 +49,9 @@ const (
 	errNoStationCertificate = missingError(
 		"no station certificate; run with --station-cert-file and --station-key-file",
 	)
-	errNoStationPassword = missingError("no station password; set OCTANE_STATION_PASSWORD")
+	errNoStationPassword    = missingError("no station password; set OCTANE_STATION_PASSWORD")
+	errNoExpiredCertificate = missingError("no expired station certificate; run with --station-expired-cert-file")
+	errNoOtherCertificate   = missingError("no certificate of another station; run with --station-other-cert-file")
 )
 
 var (
@@ -66,10 +69,18 @@ var (
 	ErrInvalidStationCertificate = errors.New(
 		"the subject of the station certificate must have a commonName and an organizationName",
 	)
+
+	// ErrNotExpired means the validity period of ExpiredCertificate has not
+	// ended.
+	ErrNotExpired = errors.New("the expired station certificate has not expired")
+
+	// ErrSameStation means OtherCertificate has the commonName of
+	// StationCertificate, so it does not name another station.
+	ErrSameStation = errors.New("the certificate of another station has the commonName of the station")
 )
 
 // Security holds what a station needs to connect with a security profile
-// of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037). The
+// of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037, ADR 0041). The
 // zero value connects without security only.
 type Security struct {
 	// BasicAuthURL is the base WebSocket URL for profile 1. Empty means
@@ -110,14 +121,25 @@ type Security struct {
 	// subject is the serial number of the station. Nil means no
 	// certificate, and steps that need one end the story as skipped.
 	StationCertificate *tls.Certificate
+
+	// ExpiredCertificate is a certificate for the same subject and key as
+	// StationCertificate, from the same CA, whose validity period has ended
+	// (ADR 0041). Nil means that steps that need one end the story as skipped.
+	ExpiredCertificate *tls.Certificate
+
+	// OtherCertificate is a valid certificate from the same CA with the
+	// commonName of another station (ADR 0041). Nil means that steps that
+	// need one end the story as skipped.
+	OtherCertificate *tls.Certificate
 }
 
 // Validate returns [ErrInvalidPassword] when a password is set and does not
 // have the form of an AuthorizationKey, and [ErrInvalidStationCertificate]
-// when a certificate is set and does not name its station.
+// when a certificate is set and does not name its station. It returns
+// [ErrSameStation] when OtherCertificate names no other station.
 func (s Security) Validate() error {
-	if s.StationCertificate != nil && !namesStation(s.StationCertificate.Leaf) {
-		return ErrInvalidStationCertificate
+	if err := s.validateCertificates(); err != nil {
+		return err
 	}
 
 	if s.StationPassword == "" {
@@ -127,6 +149,22 @@ func (s Security) Validate() error {
 	password, err := hex.DecodeString(s.StationPassword)
 	if err != nil || len(password) < minPasswordBytes || len(password) > maxPasswordBytes {
 		return ErrInvalidPassword
+	}
+
+	return nil
+}
+
+// validateCertificates checks the subjects of the certificates.
+func (s Security) validateCertificates() error {
+	for _, certificate := range []*tls.Certificate{s.StationCertificate, s.ExpiredCertificate, s.OtherCertificate} {
+		if certificate != nil && !namesStation(certificate.Leaf) {
+			return ErrInvalidStationCertificate
+		}
+	}
+
+	if s.StationCertificate != nil && s.OtherCertificate != nil &&
+		s.StationCertificate.Leaf.Subject.CommonName == s.OtherCertificate.Leaf.Subject.CommonName {
+		return ErrSameStation
 	}
 
 	return nil
@@ -192,6 +230,31 @@ func (s Security) Certificate() (*tls.Certificate, error) {
 	}
 
 	return s.StationCertificate, nil
+}
+
+// Expired returns ExpiredCertificate. When it is nil, the error wraps
+// [ErrNotSupported], so the story ends as skipped. When it is still valid at
+// now, the error is [ErrNotExpired].
+func (s Security) Expired(now time.Time) (*tls.Certificate, error) {
+	if s.ExpiredCertificate == nil {
+		return nil, errNoExpiredCertificate
+	}
+
+	if !now.After(s.ExpiredCertificate.Leaf.NotAfter) {
+		return nil, ErrNotExpired
+	}
+
+	return s.ExpiredCertificate, nil
+}
+
+// Other returns OtherCertificate. When it is nil, the error wraps
+// [ErrNotSupported], so the story ends as skipped.
+func (s Security) Other() (*tls.Certificate, error) {
+	if s.OtherCertificate == nil {
+		return nil, errNoOtherCertificate
+	}
+
+	return s.OtherCertificate, nil
 }
 
 // Password returns StationPassword. When it is empty, the error wraps

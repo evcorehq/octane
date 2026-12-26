@@ -74,6 +74,9 @@ truth for what is actually loaded.
 | `station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password` |
 | `station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password` |
 | `station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate` |
+| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and an unknown certificate` |
+| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and an expired certificate` |
+| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and the certificate of another station` |
 | `the CSMS refuses the connection` |
 | `the CSMS presents a valid server certificate` |
 | `the CSMS supports cipher suite {suite:string}` |
@@ -125,6 +128,10 @@ endpoints, the CAs, the password and the certificate come from
 `OCTANE_STATION_PASSWORD`, `--station-cert-file` and `--station-key-file`. A
 step that misses a setting ends the story as
 `skipped`.
+
+A station can also try to connect with an expired certificate, or with the
+certificate of another station (ADR 0041). They come from
+`--station-expired-cert-file` and `--station-other-cert-file`.
 
 A CSMS presents an RSA and an ECDSA certificate. When it does so at two
 addresses, `--csms-tls-ecdsa-endpoint` and
