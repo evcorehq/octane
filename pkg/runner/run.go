@@ -319,32 +319,24 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 	}
 	sched.completionLoop(ctx)
 
-	results := sched.schedState.result
-
-	describeResults(results, dagResult, cfg)
-
-	result := buildRunResult(runID, startedAt, clk.Now(), topoOrder, results)
+	result := buildRunResult(runID, startedAt, clk.Now(), topoOrder, sched.schedState.result)
 	events.emit(Event{Kind: EventRunFinished, Summary: &result.Summary})
 
 	return result, nil
 }
 
-// describeResults gives each result the OCPP version, the name, the tags and the
-// Spec-Ref of its story, also when the story did not run.
-func describeResults(results map[string]StoryResult, dagResult *buildDAGResult, cfg Config) {
-	for nodeID, result := range results {
-		node := dagResult.nodes[dagResult.index[nodeID]]
+// describe gives result the OCPP version, the name, the tags and the Spec-Ref
+// of the story of the node.
+func (n storyNode) describe(result StoryResult, cfg Config) StoryResult {
+	result.OCPPVersion = n.planned(cfg).OCPPVersion
+	result.Name = n.story.Meta.Name
+	result.Tags = n.story.Meta.Tags
 
-		result.OCPPVersion = node.planned(cfg).OCPPVersion
-		result.Name = node.story.Meta.Name
-		result.Tags = node.story.Meta.Tags
-
-		if node.story.Meta.SpecRef != nil {
-			result.SpecRef = *node.story.Meta.SpecRef
-		}
-
-		results[nodeID] = result
+	if n.story.Meta.SpecRef != nil {
+		result.SpecRef = *n.story.Meta.SpecRef
 	}
+
+	return result
 }
 
 // planned returns the name of the node for an event.
@@ -367,17 +359,17 @@ func plannedStories(dagResult *buildDAGResult, topoOrder []string, cfg Config) [
 }
 
 // openRunCache resolves the cache directory and opens the cache when enabled.
-// It returns the cache dir and the open cache (nil when cfg.NoCache is set).
+// It returns the cache dir and the open cache, or nothing when cfg.NoCache is set.
 func openRunCache(cfg Config) (string, *cache.FileCache, error) {
+	if cfg.NoCache {
+		return "", nil, nil
+	}
+
 	cacheDir, err := resolveCacheDir(cfg.CacheDir)
 	if err != nil {
 		return "", nil, fmt.Errorf(
 			"runner: resolve cache dir: %w", err,
 		)
-	}
-
-	if cfg.NoCache {
-		return cacheDir, nil, nil
 	}
 
 	storyCache, err := cache.Open(cacheDir)
@@ -519,9 +511,10 @@ func (sr *schedRunner) keep(nodeID string, result StoryResult) {
 	sr.reportFinished(nodeID)
 }
 
-// reportFinished reports the result of a node.
+// reportFinished describes the result of a node, and reports it.
 func (sr *schedRunner) reportFinished(nodeID string) {
-	result := sr.schedState.result[nodeID]
+	result := sr.dagResult.nodes[sr.dagResult.index[nodeID]].describe(sr.schedState.result[nodeID], sr.cfg)
+	sr.schedState.result[nodeID] = result
 
 	sr.emitter.emit(Event{
 		Kind:   EventStoryFinished,
@@ -866,7 +859,28 @@ func discoverStories(cfg Config) ([]*ast.Story, error) {
 	// Collect prerequisites from the full index so that stories
 	// outside the filter or the shard that are prerequisites of selected
 	// stories are included (ADR 0019 -"Prerequisite inclusion").
-	return collectPrerequisites(selected, all), nil
+	stories := collectPrerequisites(selected, all)
+
+	return stories, checkPrerequisites(stories, all, cfg.StoryPaths)
+}
+
+// checkPrerequisites returns [ErrUnknownPrerequisite] when a story depends on
+// one that is not in all. A story whose file is one of paths runs without its
+// prerequisites.
+func checkPrerequisites(stories []*ast.Story, all storyIndex, paths []string) error {
+	for _, storyAST := range stories {
+		if slices.Contains(paths, storyAST.Path) {
+			continue
+		}
+
+		for _, dep := range storyAST.Meta.Depends {
+			if _, ok := all[dep.ID]; !ok {
+				return fmt.Errorf("%w: %q of %s", ErrUnknownPrerequisite, dep.ID, storyAST.Path)
+			}
+		}
+	}
+
+	return nil
 }
 
 // SelectedStory is a story that [Select] found.

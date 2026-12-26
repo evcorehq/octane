@@ -24,6 +24,17 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The GitHub Action read no input with a hyphen in its name, such as `csms-endpoint`,
   and stopped. An input of several lines lost all but the first, and a pattern such as
   `scenarios/boot*.story` found no file.
+- A cycle of `per-run` or `global` dependencies ended `octane` with a stack overflow.
+- A prerequisite of a prerequisite did not run for the second station of a story, nor in
+  the right order for a `per-run` one. The stories that needed it could fail where they
+  must be skipped.
+- A `Depends` id that no story of the folder has stops the run. The story ran without its
+  prerequisite. A path to one `.story` file still runs that file alone.
+- The steps of a prerequisite that two others share run once in the story, not twice.
+- With the cache on, the second station of a story with a `per-run` or `global`
+  prerequisite got the result of the first one.
+- `causeChain` names every prerequisite between a skipped story and the first cause.
+- `--no-cache` needs no home directory.
 - The examples of the Action use `172.17.0.1`. `localhost` is the container of the action.
 
 ## [0.2.0] - 2026-12-26

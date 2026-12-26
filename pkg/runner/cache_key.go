@@ -39,29 +39,13 @@ func buildCacheKey(params execParams) (cache.Key, error) {
 
 	return cache.Key{
 		TestID:          storyAST.Meta.ID,
-		ScopeKey:        cacheScope(params.storyNode, params.runID),
+		ScopeKey:        params.storyNode.scopeKey,
 		CSMSEndpointSHA: endpointSHA,
 		OctaneVersion:   cfg.OctaneVersion,
 		OCPPVersion:     resolveOCPPVersion(storyAST.Meta.Tags, cfg.OCPPVersion),
 		StoryContentSHA: storySHA,
 		ParameterSHA:    parameterSHA,
 	}, nil
-}
-
-// cacheScope returns the scope of a cached result: the run for a per-run
-// prerequisite, nothing for a global one, and else the scope of the node.
-func cacheScope(node storyNode, runID string) string {
-	for _, dep := range node.story.Meta.Depends {
-		if dep.Scope == ast.ScopePerRun {
-			return runID
-		}
-
-		if dep.Scope == ast.ScopeGlobal {
-			return ""
-		}
-	}
-
-	return node.scopeKey
 }
 
 // endpointSHA returns the hash of how the stations reach the CSMS: its

@@ -36,6 +36,8 @@ type storyRun struct {
 	findings   []Finding
 	// failure is the class of the first step that failed.
 	failure Failure
+	// established holds the ids of the prerequisites whose steps ran.
+	established map[string]bool
 }
 
 // stepPlace says where a step is: in which section, and in which prerequisite
@@ -81,6 +83,8 @@ func executeStory(ctx context.Context, params execParams) StoryResult {
 		version:    parseOCPPVersion(version),
 		parameters: cfg.Parameters,
 		events:     events,
+
+		established: map[string]bool{},
 	}
 	status := run.allSections(ctx, node.story).status()
 
@@ -244,12 +248,14 @@ func (r *storyRun) prerequisites(ctx context.Context, storyAST *ast.Story) outco
 
 // prerequisite runs the prerequisites of the story depID, then its
 // Background, Setup, and Scenario steps. It stops at the first section
-// that does not pass.
+// that does not pass. A prerequisite that several stories share runs once.
 func (r *storyRun) prerequisite(ctx context.Context, depID string) outcome {
 	storyAST, ok := r.storyIdx[depID]
-	if !ok {
+	if !ok || r.established[depID] {
 		return outcomePassed
 	}
+
+	r.established[depID] = true
 
 	result := r.prerequisites(ctx, storyAST)
 	if result != outcomePassed {

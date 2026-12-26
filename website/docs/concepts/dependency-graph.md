@@ -35,6 +35,10 @@ connector_reservation_faulted
               └── station_connection_established
 ```
 
+An `id` that no story of the run has stops the run. Only a path to one `.story`
+file runs that file without its prerequisites. The steps of a prerequisite that two
+others share run once.
+
 ## Dependency scopes
 
 | Scope | Runs… |
