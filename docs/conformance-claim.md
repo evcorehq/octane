@@ -36,7 +36,7 @@ on behalf of the Open Charge Alliance (OCA), and a passing OCTANE
 run does not constitute formal OCA certification.
 
 Formal certification is a separate process operated by the OCA
-under its own scope, scope, and authority. Operators who require
+under its own process, scope, and authority. Operators who require
 formal certification should engage with the OCA directly through
 its certification program. OCTANE is intended as a development and
 CI-time tool that helps operators build confidence their CSMS will
@@ -55,8 +55,9 @@ cannot verify:
 - Database schema validity.
 - Operational concerns (uptime, performance, capacity).
 
-Scenarios requiring privileged CSMS observability are documented as
-**operator-assisted** and are skipped by default in CI mode.
+Some stories need an operator step, such as asking the CSMS to send a command. A
+control adapter does it (ADR 0021), or a person. The verdict still comes from the
+wire. OCTANE skips a story when the adapter does not support its step (ADR 0026).
 
 ### OCTANE asserts conformance to the executed scenarios
 
@@ -65,12 +66,10 @@ execute. Coverage claims are bounded by the story library; an
 operator running 87 of OCTANE's stories has evidence of
 conformance for those 87 cases, not for OCPP as a whole.
 
-The report's summary section makes this explicit:
+The last line of a run gives the counts, and the report lists every story:
 
-```
-Wire conformance:        87/120 scenarios (PASS: 87, FAIL: 0)
-Operator-assisted:       12 scenarios skipped (CI mode)
-Overall conformance:     wire-tier, partial coverage
+```text
+passed=87 failed=0 skipped=12 cache-hits=0
 ```
 
 ### A score is not a certificate
@@ -119,8 +118,8 @@ OCTANE references OCPP specifications published by the Open Charge
 Alliance:
 
 - OCPP 1.6J: <https://www.openchargealliance.org/protocols/ocpp-16/>
-- OCPP 1.6: <https://www.openchargealliance.org/protocols/ocpp-201/>
-- OCPP 1.6: <https://www.openchargealliance.org/protocols/ocpp-21/>
+- OCPP 2.0.1: <https://www.openchargealliance.org/protocols/ocpp-201/>
+- OCPP 2.1: <https://www.openchargealliance.org/protocols/ocpp-21/>
 
 These specifications are the source of truth for every conformance
 assertion OCTANE makes. Where the OCPP specification is silent or

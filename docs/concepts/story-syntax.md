@@ -76,10 +76,10 @@ indented with exactly four spaces and uses the form `Key: value`.
 
 | Key          | Type            | Default          | Description                                                                                                                                   |
 |--------------|-----------------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| `Spec-Ref`   | free text       | (none)           | OCPP specification section reference (e.g. `OCPP 1.6 -B01 BootNotification`). Required for conformance stories; forbidden for helper stories. |
+| `Spec-Ref`   | free text       | (none)           | OCPP specification section reference (e.g. `OCPP-J 1.6 -4.2 BootNotification`). Required for conformance stories; forbidden for helper stories. |
 | `Timeout`    | Go duration     | global default   | Per-step timeout (e.g. `30s`, `2m`).                                                                                                          |
 | `Parameters` | CSV identifiers | (none)           | Comma-separated list of parameter names that the story accepts from `octane.yml`.                                                             |
-| `Cache-TTL`  | Go duration     | 1h (helpers) / ∞ | Cache validity window for this story's result.                                                                                                |
+| `Cache-TTL`  | Go duration     | no limit         | Cache validity window for this story's result.                                                                                                |
 | `Depends`    | YAML list       | (none)           | Prerequisite stories (see Depends block).                                                                                                     |
 
 ### Spec-Ref and helper-tag rules
@@ -98,10 +98,10 @@ for example `chargingstation_boot_accepted@2.1`
 ```story
 # Conformance story — Spec-Ref required, no helper tag.
 Meta
-    Name:      Boot notification accepted
-    Id:        boot_notification_accepted
-    Spec-Ref:  OCPP 1.6 -B01 BootNotification
-    Tags:      core, boot, wire-only
+    Name:      Cold boot sequence accepted
+    Id:        boot_sequence_accepted
+    Spec-Ref:  OCPP-J 1.6 -4.2 BootNotification
+    Tags:      boot, lifecycle, wire-only
     Stations:  1
     Timeout:   30s
 ```

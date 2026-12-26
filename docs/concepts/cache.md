@@ -42,7 +42,7 @@ When `XDG_CACHE_HOME` is not set, OCTANE falls back to:
 ```
 
 Override the location with the `OCTANE_CACHE_DIR` environment variable or the
-`--cache-dir` flag (spec 006).
+`--cache-dir` flag.
 
 Inside the cache root, entries are stored under a two-character fanout
 directory that matches the first two hex characters of the key hash:
@@ -59,15 +59,14 @@ and compresses well for CI artifact upload.
 
 Set a per-story TTL via the `Cache-TTL:` Meta key:
 
-```yaml
-Meta:
-  Id: station_boot_accepted
-  Cache-TTL: 24h
+```text
+Meta
+    Id:        station_boot_accepted
+    Cache-TTL: 24h
 ```
 
 A `Cache-TTL` of `0` (or the key being absent) means the entry never expires
 by TTL and is only removed by explicit `Prune` with a max-age argument.
-Helper stories default to `Cache-TTL: 0`.
 
 ## Atomic write protocol
 
@@ -108,16 +107,16 @@ whichever artifact upload lands last wins.
 ## Bypassing the cache
 
 Pass `--no-cache` to skip all cache reads and writes. Every story executes
-unconditionally and the `cache_status` field in the report is `bypassed` for
+unconditionally and the `cacheStatus` field in the report is `bypassed` for
 all entries.
 
 ## CI sharding
 
-`--shard N/M` distributes stories across M parallel CI jobs. Job N (zero-
-based) runs only stories where:
+`--shard N/M` distributes stories across M parallel CI jobs. N goes from 1 to M.
+Job N runs only stories where:
 
 ```txt
-binary.BigEndian.Uint64(sha256(test_id)[:8]) % M == N
+binary.BigEndian.Uint64(sha256(test_id)[:8]) % M == N - 1
 ```
 
 Prerequisites of sharded stories are always included regardless of their own

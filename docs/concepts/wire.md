@@ -3,7 +3,7 @@
 The wire engine is the layer responsible for WebSocket connectivity and
 OCPP-J frame encoding and decoding. It is not concerned with story parsing,
 keyword dispatch, or conformance assertions — those live in higher layers.
-Keyword authors (spec 003) call the wire engine through the `Station`
+Keyword authors call the wire engine through the `Station`
 interface without coupling to any specific WebSocket implementation.
 
 Two packages make up the wire engine:
@@ -30,7 +30,7 @@ code (OCPP-J -3.4). Three frame types are relevant for station-side testing.
 ### CALL (type 2) — station-to-CSMS request
 
 ```json
-[2, "abc123", "BootNotification", {"chargepointModel": "Acme"}]
+[2, "abc123", "BootNotification", {"chargePointModel": "Model X", "chargePointVendor": "Acme"}]
 ```
 
 Elements:
@@ -78,7 +78,7 @@ The `pkg/wire` constants `MessageTypeCall`, `MessageTypeResult`, and
 is `Encode` (in `encode.go`).
 
 When a frame does not match the expected array shape, the parse functions
-return `*wire.ErrFrameShape`. The `Reason` field pinpoints the structural
+return `*wire.FrameShapeError`. The `Reason` field pinpoints the structural
 violation; the `Raw` field carries up to 256 bytes of the malformed frame
 for diagnostic logging.
 
@@ -116,30 +116,30 @@ The context passed to `Dial` governs only the WebSocket upgrade handshake.
 After `Dial` returns, cancelling that context has no effect on the live
 `Station`; the station manages its own reader goroutine internally.
 
-`Station` provides three methods:
+The main methods of `Station` are:
 
 | Method   | Behaviour                                                                                                                                             |
 |----------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Send`   | Encodes a `[]any` as a canonical OCPP-J JSON array and writes it to the WebSocket. Blocks until the frame is on the wire or the context is cancelled. |
 | `Expect` | Blocks until an inbound frame arrives, the context is cancelled, or the connection closes. Delivers frames in FIFO order.                             |
+| `SendText`, `ExpectText` | As `Send` and `Expect`, but with the exact JSON text of the message (ADR 0025). Domain keywords use these. |
 | `Close`  | Gracefully shuts down the connection. Safe to call more than once.                                                                                    |
 
-Both `Send` and `Expect` return `*transport.ErrStationClosed` if the station
+`Send` and `Expect` return `*transport.StationClosedError` if the station
 has already been closed.
 
 ### TLS
 
 TLS verification is on by default. Setting `DialOptions.InsecureSkipVerify`
-to `true` disables certificate validation and causes every report produced
-during that run to carry a banner-level finding. Do not set it without an
-explicit operator opt-in.
+to `true` disables certificate validation. `octane run` then prints a warning on
+stderr. Do not set it without an explicit operator opt-in.
 
 ### Subprotocol negotiation
 
 Populate `DialOptions.Subprotocols` with the OCPP subprotocols to offer, in
 preference order. If the CSMS selects a subprotocol not in that list, or
 omits the `Sec-WebSocket-Protocol` response header entirely, `Dial` closes
-the connection and returns `*transport.ErrSubprotocolMismatch`.
+the connection and returns `*transport.SubprotocolMismatchError`.
 
 ---
 
@@ -160,8 +160,8 @@ type Clock interface {
 
 Production wiring uses `clock.Real()`. Tests use `clock.Deterministic(seed)`
 to advance time under program control. Direct calls to `time.Now()` are
-forbidden inside `pkg/keywords/`, `pkg/runner/`, and `pkg/engine/` — the
-linter enforces this via `forbidigo`.
+forbidden inside `pkg/keywords/`, `pkg/runner/`, and `pkg/engine/`. No linter
+checks this yet, so reviewers do.
 
 ### `rand.Rand`
 
@@ -188,11 +188,11 @@ principle IV.
 
 | Type                                | Returned by                              | Cause                                                                                                     |
 |-------------------------------------|------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| `*transport.ErrSubprotocolMismatch` | `Dial`                                   | CSMS selected a subprotocol not in `DialOptions.Subprotocols`, or omitted the response header             |
-| `*transport.ErrTLSValidation`       | `Dial`                                   | TLS handshake failed (expired cert, untrusted CA, hostname mismatch); wraps the underlying x509/tls error |
-| `*transport.ErrFrameTooLarge`       | `Station.Expect`                         | Inbound frame exceeded `DialOptions.MaxFrameBytes`; the connection remains open                           |
-| `*transport.ErrStationClosed`       | `Station.Send`, `Station.Expect`         | The station was already closed before the call                                                            |
-| `*wire.ErrFrameShape`               | `ParseCall`, `ParseResult`, `ParseError` | Inbound JSON does not match the expected OCPP-J array shape                                               |
+| `*transport.SubprotocolMismatchError` | `Dial`                                   | CSMS selected a subprotocol not in `DialOptions.Subprotocols`, or omitted the response header             |
+| `*transport.TLSValidationError`       | `Dial`                                   | TLS handshake failed (expired cert, untrusted CA, hostname mismatch); wraps the underlying x509/tls error |
+| `*transport.FrameTooLargeError`       | `Station.Expect`                         | Inbound frame exceeded `DialOptions.MaxFrameBytes`; the connection remains open                           |
+| `*transport.StationClosedError`       | `Station.Send`, `Station.Expect`         | The station was already closed before the call                                                            |
+| `*wire.FrameShapeError`               | `ParseCall`, `ParseResult`, `ParseError` | Inbound JSON does not match the expected OCPP-J array shape                                               |
 
 Use `errors.As` to inspect typed transport errors and access structured
-fields (e.g., `ErrSubprotocolMismatch.Requested`, `ErrTLSValidation.Cause`).
+fields (e.g., `SubprotocolMismatchError.Requested`, `TLSValidationError.Cause`).

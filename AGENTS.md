@@ -113,9 +113,11 @@ test beside it (`script.sh`, `script.bats`).
 - Conventional Commits (`feat(engine): ...`, `fix(transport): ...`).
 - Commits that implement or change an architectural decision reference
   its ADR (e.g. `ADR 0016`).
-- All commits GPG-signed (see `.gitconfig` in the QTech onboarding bundle).
+- Release tags are signed.
 - PR description includes: what changed and why, related ADRs, manual test
   evidence, and a CitrineOS reference run link when stories change.
+- When the output of a command or the screen of `octane tui` changes, record
+  `docs/assets` again (`make recordings`, `docs/recordings/README.md`).
 
 ## When in doubt
 

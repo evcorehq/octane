@@ -81,8 +81,7 @@ jobs:
         uses: evcorehq/octane/action@v0
         with:
           csms-endpoint: ${{ env.CSMS_ENDPOINT }}
-          stories: scenarios/v${{ matrix.ocpp-version }}/
-          fail-on: major
+          stories: scenarios/v16/
           report-dir: reports/
 
       # Upload reports as artifacts so they're inspectable from the

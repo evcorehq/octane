@@ -25,14 +25,14 @@ because one of its operator steps cannot run against this CSMS
 
 In a story's Meta section, declare prerequisites with a `Depends:` block:
 
-```yaml
-Meta:
-  Id: connector_reservation_faulted
-  Depends:
-    - id: connector_status_available
-      scope: per-station
-    - id: station_boot_accepted
-      scope: per-run
+```text
+Meta
+    Id:      connector_reservation_faulted
+    Depends:
+      - id:    connector_status_available
+        scope: per-station
+      - id:    station_boot_accepted
+        scope: per-run
 ```
 
 Each entry has two fields:
@@ -40,7 +40,7 @@ Each entry has two fields:
 | Field   | Required | Description                               |
 |---------|----------|-------------------------------------------|
 | `id`    | yes      | The `Id` value of the prerequisite story  |
-| `scope` | yes      | One of `per-station`, `per-run`, `global` |
+| `scope` | no       | `per-station` (default), `per-run` or `global` |
 
 ## Scope types
 
@@ -105,24 +105,24 @@ and depends on a helper with `per-station` scope, the runner instantiates
 
 Helper story (no `Spec-Ref`, tagged `helper`):
 
-```yaml
-Meta:
-  Id: station_boot_accepted
-  Tags: [helper, ocpp1.6]
-  Stations: 1
+```text
+Meta
+    Id:       station_boot_accepted
+    Tags:     helper, lifecycle, wire-only
+    Stations: 1
 ```
 
 Conformance story depending on the helper per station:
 
-```yaml
-Meta:
-  Id: connector_reservation_faulted
-  Spec-Ref: "OCPP 1.6J -7.3"
-  Tags: [ocpp1.6]
-  Stations: 2
-  Depends:
-    - id: station_boot_accepted
-      scope: per-station
+```text
+Meta
+    Id:       connector_reservation_faulted
+    Spec-Ref: OCPP-J 1.6 -5.13 ReserveNow
+    Tags:     reservation, wire-only
+    Stations: 2
+    Depends:
+      - id:    station_boot_accepted
+        scope: per-station
 ```
 
 With `Stations: 2`, the runner creates nodes `connector_reservation_faulted/CP01`
