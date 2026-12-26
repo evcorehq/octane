@@ -168,6 +168,10 @@ func (m *Model) fillFailures(width, height int) {
 	setGrid(&m.failures, width, height, []table.Column{
 		{Width: 1}, {Title: storyTitle, Width: min(idWidth, width*2/3)}, {Title: "Reason"},
 	}, rows)
+
+	if place := slices.Index(failed, m.selected); place >= none {
+		m.failures.SetCursor(place)
+	}
 }
 
 func (m *Model) failuresPanel(box) panel {

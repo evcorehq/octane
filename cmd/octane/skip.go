@@ -10,7 +10,6 @@ import (
 	"maps"
 	"os"
 	"os/user"
-	"reflect"
 	"slices"
 	"time"
 
@@ -339,7 +338,7 @@ func storiesToRemove(
 	flags *skipFlagsT,
 ) (map[string]*ast.Story, error) {
 	found := map[string]*ast.Story{}
-	hasOnlyIDs := reflect.DeepEqual(filter, runner.Filter{IDs: filter.IDs})
+	hasOnlyIDs := len(filter.Tags)+len(filter.Specs)+len(filter.Words) == 0
 
 	if hasOnlyIDs && len(storyPaths) == 0 && flags.ocppVersion == "" {
 		for id := range set {

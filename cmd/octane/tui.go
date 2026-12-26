@@ -207,7 +207,7 @@ func runCommand(cmd *cobra.Command, storyPaths []string, cfg config.Config, requ
 
 	if request.OCPPVersion != "" {
 		words = append(words, "--ocpp-version", request.OCPPVersion)
-	} else if cfg.OCPPVersion != "" {
+	} else if cfg.OCPPVersion != "" || cmd.Flags().Changed("ocpp-version") {
 		words = append(words, "--ocpp-version", allVersions)
 	}
 

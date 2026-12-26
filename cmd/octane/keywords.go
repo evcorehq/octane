@@ -65,7 +65,8 @@ the closest suggestion (if any) and exits 0.`,
 // keywordsResolve is the RunE function for "octane keywords resolve".
 // It resolves the given step text for each OCPP version and prints the
 // pattern, layer, and OCPP version of every keyword that matches, or a "no
-// match" message with the closest suggestions when none does.
+// match" message when none does, with the closest pattern or the value of the
+// wrong type.
 func keywordsResolve(_ *cobra.Command, args []string) error {
 	stepText := args[0]
 
@@ -77,6 +78,12 @@ func keywordsResolve(_ *cobra.Command, args []string) error {
 			if noMatch.Closest != "" {
 				closest = append(closest, fmt.Sprintf("closest: %q\n", noMatch.Closest))
 			}
+
+			continue
+		}
+
+		if _, ok := errors.AsType[*registry.TypeMismatchError](err); ok {
+			closest = append(closest, fmt.Sprintf("wrong value: %v\n", err))
 
 			continue
 		}

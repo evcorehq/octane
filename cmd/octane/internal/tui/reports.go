@@ -71,7 +71,7 @@ func (m *Model) openReport(path string) {
 		result := &report.Stories[index]
 
 		if known := m.records[result.TestID]; known != nil {
-			known.end(result)
+			known.addReported(result)
 
 			continue
 		}

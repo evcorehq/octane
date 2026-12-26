@@ -163,9 +163,9 @@ inputs:
     required: false
     default: ""
   max-parallel:
-    description: "Maximum number of stories to run concurrently."
+    description: "Maximum number of stories to run concurrently. Empty takes maxParallel of octane.yml, which is 1 when it is not set."
     required: false
-    default: "1"
+    default: ""
   no-cache:
     description: "Set to 'true' to bypass the result cache entirely."
     required: false
@@ -196,7 +196,7 @@ outputs:
   exit-code:
     description: "Numeric exit code returned by the octane run command."
   compare-exit-code:
-    description: "Numeric exit code returned by octane compare; empty when compare-to is not set."
+    description: "Numeric exit code returned by octane compare; empty when compare-to is not set, or when the run did not end."
   score-path:
     description: "Path of score.json; empty when score is not set, or when there is no score."
 

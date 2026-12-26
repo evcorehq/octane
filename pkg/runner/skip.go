@@ -8,9 +8,9 @@ import (
 )
 
 // cancelNodes marks every node that has no result yet as skipped, because
-// the run was canceled, and returns their ids in the order of the run. It
-// does nothing when ctx is not canceled.
-func cancelNodes(ctx context.Context, state *schedulerState) []string {
+// the run was canceled, and returns their ids in the order of the run. The time
+// of each result is now. It does nothing when ctx is not canceled.
+func cancelNodes(ctx context.Context, state *schedulerState, now time.Time) []string {
 	if ctx.Err() == nil {
 		return nil
 	}
@@ -31,6 +31,8 @@ func cancelNodes(ctx context.Context, state *schedulerState) []string {
 			Status:      StatusSkipped,
 			Failure:     FailureSetup,
 			CacheStatus: CacheMiss,
+			StartedAt:   now,
+			FinishedAt:  now,
 			Findings: []Finding{{
 				Message:  "skipped: run cancelled: " + ctx.Err().Error(),
 				Severity: severityError,
