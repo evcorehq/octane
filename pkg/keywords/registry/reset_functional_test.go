@@ -20,5 +20,9 @@ func resetGlobalRegistry(t *testing.T) {
 	t.Helper()
 	t.Setenv(serialTestEnv, "1")
 
-	reset()
+	global.mu.Lock()
+	defer global.mu.Unlock()
+
+	global.keywords = nil
+	clear(global.index)
 }

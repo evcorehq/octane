@@ -11,7 +11,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"strings"
 	"syscall"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -217,7 +216,7 @@ func dialProfile(
 		return nil, err
 	}
 
-	return transport.Dial(ctx, strings.TrimRight(base, "/")+"/"+station, options) //nolint:wrapcheck // as above
+	return transport.Dial(ctx, stationURL(base, station), options) //nolint:wrapcheck // as above
 }
 
 // prove adds the password or the certificate of the station to options.

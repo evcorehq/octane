@@ -13,85 +13,33 @@ import (
 
 // Sentinel errors for parser_steps parse failures.
 var (
-	errExpectedBackground         = errors.New("expected Background keyword")
-	errExpectedSetup              = errors.New("expected Setup keyword")
-	errExpectedTeardown           = errors.New("expected Teardown keyword")
-	errExpectedScenario           = errors.New("expected Scenario keyword")
 	errExpectedColonAfterScenario = errors.New("expected ':' after Scenario")
-	errExpectedScenarioTitle      = errors.New(
-		"expected scenario title text after 'Scenario:'",
-	)
-	errExpectedStepText    = errors.New("expected step text after keyword")
-	errExpectedStepKeyword = errors.New(
+	errExpectedStepKeyword        = errors.New(
 		"expected step keyword (Given/When/Then/And/But)",
 	)
 )
 
-// indentedColumn is the minimum column value that indicates a token
-// was preceded by at least one space of indentation.
-const indentedColumn = 1
-
 // indentSize is the minimum number of leading spaces for an indented step.
 const indentSize = 4
 
-// parseBackground expects TokenBackground followed by
-// one or more indented step lines. Returns the collected steps.
-func (p *parser) parseBackground() ([]ast.Step, error) {
-	tok := p.lex.Next()
-	if tok.Kind != lex.TokenBackground {
-		return nil, fmt.Errorf(
-			fmtPosExpected,
-			p.file, tok.Line, tok.Column,
-			errExpectedBackground, tok.Kind,
-		)
+// parseOptionalSteps parses the section of kind, such as Background, and
+// returns its steps. It returns nil when the section is not next.
+func (p *parser) parseOptionalSteps(kind lex.TokenKind) ([]ast.Step, error) {
+	if p.lex.Peek().Kind != kind {
+		return nil, nil
 	}
+
+	_ = p.lex.Next() // consume the section keyword
 
 	return p.parseSteps()
 }
 
-// parseSetup expects TokenSetup followed by one or
-// more indented step lines. Returns the collected steps.
-func (p *parser) parseSetup() ([]ast.Step, error) {
-	tok := p.lex.Next()
-	if tok.Kind != lex.TokenSetup {
-		return nil, fmt.Errorf(
-			fmtPosExpected,
-			p.file, tok.Line, tok.Column,
-			errExpectedSetup, tok.Kind,
-		)
-	}
-
-	return p.parseSteps()
-}
-
-// parseTeardown expects TokenTeardown followed by one
-// or more indented step lines. Returns the collected steps.
-func (p *parser) parseTeardown() ([]ast.Step, error) {
-	tok := p.lex.Next()
-	if tok.Kind != lex.TokenTeardown {
-		return nil, fmt.Errorf(
-			fmtPosExpected,
-			p.file, tok.Line, tok.Column,
-			errExpectedTeardown, tok.Kind,
-		)
-	}
-
-	return p.parseSteps()
-}
-
-// parseScenario parses a single Scenario section of the
-// form "Scenario: <title>\n<steps>". Parallel blocks embedded within the
-// scenario body are flattened: their steps are collected into the scenario's
-// step list and the Parallel/End-Parallel markers are discarded.
+// parseScenario parses the Scenario section that is next, of the form
+// "Scenario: <title>\n<steps>". Parallel blocks embedded within the scenario
+// body are flattened: their steps are collected into the scenario's step list
+// and the Parallel/End-Parallel markers are discarded.
 func (p *parser) parseScenario() (ast.Scenario, error) {
 	scTok := p.lex.Next()
-	if scTok.Kind != lex.TokenScenario {
-		return ast.Scenario{}, fmt.Errorf(
-			fmtPosExpected,
-			p.file, scTok.Line, scTok.Column,
-			errExpectedScenario, scTok.Kind,
-		)
-	}
 
 	colonTok := p.lex.Next()
 	if colonTok.Kind != lex.TokenColon {
@@ -103,13 +51,6 @@ func (p *parser) parseScenario() (ast.Scenario, error) {
 	}
 
 	titleTok := p.lex.Next()
-	if titleTok.Kind != lex.TokenText {
-		return ast.Scenario{}, fmt.Errorf(
-			fmtPosExpected,
-			p.file, titleTok.Line, titleTok.Column,
-			errExpectedScenarioTitle, titleTok.Kind,
-		)
-	}
 
 	steps, err := p.parseScenarioBody()
 	if err != nil {
@@ -133,90 +74,53 @@ func (p *parser) parseScenarioBody() ([]ast.Step, error) {
 	var steps []ast.Step
 
 	for {
-		batch, done, err := p.parseScenarioBodyStep()
+		parse := p.parseSteps
+
+		if tok := p.lex.Peek(); tok.Kind == lex.TokenParallel {
+			_ = p.lex.Next()
+			parse = p.parseParallelBlock
+		} else if !isIndentToken(tok) {
+			return steps, nil
+		}
+
+		batch, err := parse()
 		if err != nil {
 			return nil, err
 		}
 
-		if done {
-			return steps, nil
-		}
-
 		steps = append(steps, batch...)
 	}
-}
-
-// parseScenarioBodyStep processes one token from a scenario body. It returns
-// (steps, done=true, nil) when no more scenario-body tokens remain.
-func (p *parser) parseScenarioBodyStep() ([]ast.Step, bool, error) {
-	peek := p.lex.Peek()
-
-	if isIndentToken(peek) {
-		batch, err := p.parseSteps()
-
-		return batch, false, err
-	}
-
-	if peek.Kind == lex.TokenParallel {
-		_ = p.lex.Next() // consume Parallel
-
-		inner, err := p.parseParallelBlock()
-
-		return inner, false, err
-	}
-
-	return nil, true, nil
 }
 
 // parseParallelBlock collects steps between a Parallel and End-Parallel
 // keyword pair. Parallel blocks are currently flattened into the containing
-// step list (reserved for future concurrent execution semantics). The
-// End-Parallel token is consumed before returning.
+// step list (reserved for future concurrent execution semantics). It consumes
+// the End-Parallel token, and stops at the end of the file too.
 func (p *parser) parseParallelBlock() ([]ast.Step, error) {
 	var steps []ast.Step
 
 	for {
-		batch, done, err := p.parseParallelBlockStep()
-		if err != nil {
-			return nil, err
+		tok := p.lex.Peek()
+
+		if isIndentToken(tok) {
+			batch, err := p.parseSteps()
+			if err != nil {
+				return nil, err
+			}
+
+			steps = append(steps, batch...)
+
+			continue
 		}
 
-		if done {
+		// Skip any other token rather than erroring, so that future Parallel
+		// sub-syntax does not break existing parsers.
+		_ = p.lex.Next()
+
+		if tok.Kind == lex.TokenEndParallel || tok.Kind == lex.TokenEOF {
 			return steps, nil
 		}
-
-		steps = append(steps, batch...)
 	}
-}
-
-// parseParallelBlockStep processes one token inside a Parallel block.
-// It returns (nil, done=true, nil) when End-Parallel or EOF is encountered.
-func (p *parser) parseParallelBlockStep() ([]ast.Step, bool, error) {
-	peek := p.lex.Peek()
-
-	isTerminator := peek.Kind == lex.TokenEndParallel ||
-		peek.Kind == lex.TokenEOF
-
-	if isTerminator {
-		if peek.Kind == lex.TokenEndParallel {
-			_ = p.lex.Next() // consume End-Parallel
-		}
-
-		return nil, true, nil
-	}
-
-	if isIndentToken(peek) {
-		batch, err := p.parseSteps()
-
-		return batch, false, err
-	}
-
-	// Skip unrecognised tokens inside a Parallel block rather than
-	// erroring, so that future Parallel sub-syntax does not break
-	// existing parsers.
-	_ = p.lex.Next()
-
-	return nil, false, nil
 }
 
 // isIndentToken reports whether tok is a TokenIndent with at least one level
@@ -231,7 +135,7 @@ func isIndentToken(tok lex.Token) bool {
 // at column >= 2 without a preceding TokenIndent. Any TokenIllegal whose
 // column is > 1 (i.e. it was indented) is treated as a bare action step.
 func isBareStepToken(tok lex.Token) bool {
-	return tok.Kind == lex.TokenIllegal && tok.Column > indentedColumn
+	return tok.Kind == lex.TokenIllegal && tok.Column > 1
 }
 
 // parseSteps collects step lines while the next token is an indent of at
@@ -256,17 +160,13 @@ func (p *parser) parseSteps() ([]ast.Step, error) {
 			return steps, nil
 		}
 
-		if step == nil {
-			continue
-		}
-
-		if last := len(steps) - 1; last >= 0 && isContinuation(*step, steps[last]) {
+		if last := len(steps) - 1; last >= 0 && isContinuation(step, steps[last]) {
 			steps[last].Text += " " + step.Text
 
 			continue
 		}
 
-		steps = append(steps, *step)
+		steps = append(steps, step)
 	}
 }
 
@@ -281,127 +181,65 @@ func isContinuation(step, prev ast.Step) bool {
 }
 
 // parseOneStep reads the next step from the token stream.
-// It returns (step, done=true, nil) when no step token is available.
-// The step pointer is nil when the token produced no AST node (never
-// happens in practice, but kept for type safety).
-func (p *parser) parseOneStep() (*ast.Step, bool, error) {
+// It returns done=true when no step token is available.
+func (p *parser) parseOneStep() (ast.Step, bool, error) {
 	peek := p.lex.Peek()
 
 	if isBareStepToken(peek) {
-		tok := p.lex.Next()
-		step := ast.Step{
-			Kind: ast.StepAction,
-			Text: strings.TrimSpace(tok.Literal),
-			Position: ast.Position{
-				Line:   tok.Line,
-				Column: tok.Column,
-			},
-		}
-
-		return &step, false, nil
+		return bareStep(p.lex.Next()), false, nil
 	}
 
 	if !isIndentToken(peek) {
-		return nil, true, nil
+		return ast.Step{}, true, nil
 	}
 
-	return p.parseIndentedStep()
-}
-
-// parseIndentedStep consumes a TokenIndent, reads the following keyword
-// token, and returns the assembled ast.Step. For bare text lines (where
-// the keyword token is TokenIllegal) it returns an action step directly.
-func (p *parser) parseIndentedStep() (*ast.Step, bool, error) {
 	_ = p.lex.Next() // consume the indent
 
 	kwTok := p.lex.Next()
+	if kwTok.Kind == lex.TokenIllegal {
+		// A bare indented line with no step keyword and no colon.
+		return bareStep(kwTok), false, nil
+	}
 
-	kind, bare, err := stepKindFromToken(kwTok)
+	kind, err := stepKindFromToken(kwTok)
 	if err != nil {
-		return nil, false, fmt.Errorf(
+		return ast.Step{}, false, fmt.Errorf(
 			"%s:%d:%d: %w",
 			p.file, kwTok.Line, kwTok.Column, err,
 		)
 	}
 
-	if bare {
-		step := ast.Step{
-			Kind: ast.StepAction,
-			Text: strings.TrimSpace(kwTok.Literal),
-			Position: ast.Position{
-				Line:   kwTok.Line,
-				Column: kwTok.Column,
-			},
-		}
-
-		return &step, false, nil
-	}
-
-	textTok := p.lex.Next()
-	if textTok.Kind != lex.TokenText {
-		return nil, false, fmt.Errorf(
-			"%s:%d:%d: %w after %s, got %s",
-			p.file, textTok.Line, textTok.Column,
-			errExpectedStepText, kwTok.Literal, textTok.Kind,
-		)
-	}
-
-	step := ast.Step{
-		Kind: kind,
-		Text: textTok.Literal,
-		Position: ast.Position{
-			Line:   kwTok.Line,
-			Column: kwTok.Column,
-		},
-	}
-
-	return &step, false, nil
+	return ast.Step{
+		Kind:     kind,
+		Text:     p.lex.Next().Literal, // the lexer always gives the text after the keyword
+		Position: ast.Position{Line: kwTok.Line, Column: kwTok.Column},
+	}, false, nil
 }
 
-// stepKindFromToken maps a lexer token to the AST StepKind constant. The
-// second return value is true when the token represents a bare text line
-// (TokenIllegal used as StepAction) rather than a Gherkin keyword.
-// An error is returned only for token kinds that cannot be interpreted as
-// any step at all.
-func stepKindFromToken(tok lex.Token) (ast.StepKind, bool, error) {
-	switch tok.Kind {
-	case lex.TokenGiven:
-		return ast.StepGiven, false, nil
-	case lex.TokenWhen:
-		return ast.StepWhen, false, nil
-	case lex.TokenThen:
-		return ast.StepThen, false, nil
-	case lex.TokenAnd:
-		return ast.StepAnd, false, nil
-	case lex.TokenBut:
-		return ast.StepBut, false, nil
-	case lex.TokenIllegal:
-		// A bare indented line with no step keyword and no colon
-		// (so the lexer emitted TokenIllegal). Treat as StepAction.
-		return ast.StepAction, true, nil
-
-	case lex.TokenEOF,
-		lex.TokenNewline,
-		lex.TokenComment,
-		lex.TokenIndent,
-		lex.TokenMeta,
-		lex.TokenBackground,
-		lex.TokenSetup,
-		lex.TokenScenario,
-		lex.TokenTeardown,
-		lex.TokenParallel,
-		lex.TokenEndParallel,
-		lex.TokenMetaKey,
-		lex.TokenColon,
-		lex.TokenValue,
-		lex.TokenText:
-		return 0, false, fmt.Errorf(
-			"%w, got %s", errExpectedStepKeyword, tok.Kind,
-		)
+// bareStep returns the action step of a line that has no step keyword.
+func bareStep(tok lex.Token) ast.Step {
+	return ast.Step{
+		Kind:     ast.StepAction,
+		Text:     strings.TrimSpace(tok.Literal),
+		Position: ast.Position{Line: tok.Line, Column: tok.Column},
 	}
+}
 
-	// Unreachable: all TokenKind values handled above.
-	return 0, false, fmt.Errorf(
-		"%w, got %s", errExpectedStepKeyword, tok.Kind,
-	)
+// stepKindFromToken returns the kind of step that a keyword token starts. It
+// returns an error for a token that is not a step keyword.
+func stepKindFromToken(tok lex.Token) (ast.StepKind, error) {
+	switch tok.Kind { //nolint:exhaustive // the other kinds are errors
+	case lex.TokenGiven:
+		return ast.StepGiven, nil
+	case lex.TokenWhen:
+		return ast.StepWhen, nil
+	case lex.TokenThen:
+		return ast.StepThen, nil
+	case lex.TokenAnd:
+		return ast.StepAnd, nil
+	case lex.TokenBut:
+		return ast.StepBut, nil
+	default:
+		return 0, fmt.Errorf("%w, got %s", errExpectedStepKeyword, tok.Kind)
+	}
 }

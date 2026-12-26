@@ -25,77 +25,38 @@ type Args struct {
 // constructor is called by the resolver after a successful
 // pattern match; keyword authors do not call it directly.
 func NewArgs(vals map[string]any) Args {
-	if vals == nil {
-		vals = make(map[string]any)
-	}
-
 	return Args{values: vals}
 }
 
 // String returns the string value bound to name. It panics if
 // name is absent or if the stored value is not a string.
 func (a Args) String(name string) string {
-	raw := lookupArg(a.values, name, "string")
-
-	v, ok := raw.(string)
-	if !ok {
-		panicTypeMismatch(name, raw, "string")
-	}
-
-	return v
+	return lookup[string](a, name, "string")
 }
 
 // Int returns the int value bound to name. It panics if name
 // is absent or if the stored value is not an int.
 func (a Args) Int(name string) int {
-	raw := lookupArg(a.values, name, "int")
-
-	v, ok := raw.(int)
-	if !ok {
-		panicTypeMismatch(name, raw, "int")
-	}
-
-	return v
+	return lookup[int](a, name, "int")
 }
 
 // Float returns the float64 value bound to name. It panics if
 // name is absent or if the stored value is not a float64.
 func (a Args) Float(name string) float64 {
-	raw := lookupArg(a.values, name, "float64")
-
-	v, ok := raw.(float64)
-	if !ok {
-		panicTypeMismatch(name, raw, "float64")
-	}
-
-	return v
+	return lookup[float64](a, name, "float64")
 }
 
 // Bool returns the bool value bound to name. It panics if name
 // is absent or if the stored value is not a bool.
 func (a Args) Bool(name string) bool {
-	raw := lookupArg(a.values, name, "bool")
-
-	v, ok := raw.(bool)
-	if !ok {
-		panicTypeMismatch(name, raw, "bool")
-	}
-
-	return v
+	return lookup[bool](a, name, "bool")
 }
 
 // Duration returns the time.Duration value bound to name. It
 // panics if name is absent or if the stored value is not a
 // time.Duration.
 func (a Args) Duration(name string) time.Duration {
-	raw := lookupArg(a.values, name, "duration")
-
-	v, ok := raw.(time.Duration)
-	if !ok {
-		panicTypeMismatch(name, raw, "duration")
-	}
-
-	return v
+	return lookup[time.Duration](a, name, "duration")
 }
 
 // Station returns the station handle string bound to name. The
@@ -104,14 +65,7 @@ func (a Args) Duration(name string) time.Duration {
 // retrieved as a Go string. It panics if name is absent or if
 // the stored value is not a string.
 func (a Args) Station(name string) string {
-	raw := lookupArg(a.values, name, "station")
-
-	v, ok := raw.(string)
-	if !ok {
-		panicTypeMismatch(name, raw, "station")
-	}
-
-	return v
+	return lookup[string](a, name, "station")
 }
 
 // Any returns the raw value bound to name without a type
@@ -144,11 +98,11 @@ func (a Args) Len() int {
 	return len(a.values)
 }
 
-// lookupArg retrieves the raw value for name from m. It panics with
-// a message that names the key and expected type when name is absent.
-// Callers perform their own type assertion after this call.
-func lookupArg(m map[string]any, name, typeName string) any {
-	rawValue, found := m[name]
+// lookup returns the value of type T bound to name. It panics with a message
+// that names the key and typeName when name is absent, or when its value has
+// another type.
+func lookup[T any](a Args, name, typeName string) T {
+	raw, found := a.values[name]
 	if !found {
 		panic(fmt.Sprintf(
 			"api.Args: key %q not found; "+
@@ -158,17 +112,16 @@ func lookupArg(m map[string]any, name, typeName string) any {
 		))
 	}
 
-	return rawValue
-}
+	value, ok := raw.(T)
+	if !ok {
+		panic(fmt.Sprintf(
+			"api.Args: key %q has type %T, "+
+				"want %s — the pattern type and the "+
+				"accessor do not agree; fix the keyword "+
+				"registration",
+			name, raw, typeName,
+		))
+	}
 
-// panicTypeMismatch panics with a message describing a type mismatch
-// for the given argument name and raw value.
-func panicTypeMismatch(name string, rawValue any, typeName string) {
-	panic(fmt.Sprintf(
-		"api.Args: key %q has type %T, "+
-			"want %s — the pattern type and the "+
-			"accessor do not agree; fix the keyword "+
-			"registration",
-		name, rawValue, typeName,
-	))
+	return value
 }
