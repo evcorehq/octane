@@ -481,8 +481,8 @@ octane keywords resolve <step-text> [flags]
 
 Matches `<step-text>` against the registered keywords of each OCPP version. For
 each match, prints the pattern, layer, and OCPP version. On no match,
-prints a `no match` message and the closest suggestion (Levenshtein
-distance ≤ 5), if available.
+prints a `no match` message and the closest suggestion, if one
+differs in 5 letters or fewer. The values of the step do not count.
 
 **Exit codes:** `0` always (no match is not an error at the CLI level).
 
