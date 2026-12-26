@@ -392,6 +392,40 @@ func TestRank(t *testing.T) {
 	}
 }
 
+// Two CSMSs that pass as many runs of one use case are equal, whichever story
+// it is. The sums differ only in their last digits.
+func TestRank_SameSharesInOtherStories(t *testing.T) {
+	t.Parallel()
+
+	const count = 10
+
+	runs := func(passed ...int) []score.Run {
+		all := make([]score.Run, count)
+
+		for run := range all {
+			for index, number := range passed {
+				outcome := score.Failed
+				if run < number {
+					outcome = score.Passed
+				}
+
+				all[run] = append(all[run], story(fmt.Sprintf("reset_%d", index), refReset, outcome))
+			}
+		}
+
+		return all
+	}
+
+	got, err := score.Rank(runs(1, 2, 3), runs(3, 2, 1), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(got) != 1 || got[0].Winner != score.Tie || got[0].FirstWins != 0 || got[0].SecondWins != 0 {
+		t.Errorf("got %+v, want a tie without wins", got)
+	}
+}
+
 func TestRank_WrongInput(t *testing.T) {
 	t.Parallel()
 

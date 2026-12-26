@@ -10,12 +10,12 @@ import (
 )
 
 // TestFallbacks covers the defensive paths that a report accepted by
-// ocpp16json.Parse cannot reach: a payload or a frame that is not valid
+// the OCPP-J modules cannot reach: a payload or a frame that is not valid
 // JSON, and a value that does not marshal.
 func TestFallbacks(t *testing.T) {
 	t.Parallel()
 
-	n := newNormalizer(map[string]bool{})
+	n := newNormalizer("1.6", map[string]bool{})
 
 	if got := n.payload(json.RawMessage("{")); got != "{" {
 		t.Errorf("payload(invalid) = %#v, want the raw text", got)

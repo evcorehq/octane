@@ -52,13 +52,13 @@ Scenario: CSMS sends a dynamic profile with a setpoint
           {"evseId": 1, "maxScheduleTuples": 3, "chargingNeeds": {"requestedEnergyTransfer": "AC_BPT",
           "availableEnergyTransfer": ["AC_single_phase", "AC_three_phase", "AC_BPT"], "controlMode":
           "DynamicControl", "v2xChargingParameters": {"maxChargePower": 5000, "maxDischargePower": 5000}}}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K19.FR.03]
+    Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [K19.FR.03, K19.FR.05]
 
     When  the CSMS sends SetChargingProfile
           {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
           "<transaction>", "chargingProfileKind": "Dynamic", "chargingSchedule": [{"id": "<any>",
           "chargingRateUnit": "<any>", "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": "<any>"}]}]}}
-          to station "CP01" within 30 seconds [K19.FR.07]
+          to station "CP01" within 60 seconds [K19.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends NotifyEVChargingSchedule

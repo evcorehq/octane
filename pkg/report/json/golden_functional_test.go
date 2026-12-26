@@ -270,3 +270,14 @@ func Test_json_Golden(t *testing.T) {
 		)
 	}
 }
+
+// The lists are arrays also when they are empty, so that a reader needs no
+// check for null.
+func Test_json_NoFindings(t *testing.T) {
+	t.Parallel()
+
+	got := string(render(t, &runner.RunResult{Stories: []runner.StoryResult{{TestID: "s"}}}, model.Options{}))
+	if !strings.Contains(got, `"findings": []`) {
+		t.Errorf("a story without findings gives %s, want an empty array", got)
+	}
+}

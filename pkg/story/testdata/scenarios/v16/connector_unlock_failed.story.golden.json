@@ -75,6 +75,14 @@
             "line": 33,
             "column": 5
           }
+        },
+        {
+          "kind": 4,
+          "text": "the CSMS accepts the response without error within 5 seconds",
+          "position": {
+            "line": 34,
+            "column": 5
+          }
         }
       ],
       "position": {
@@ -88,7 +96,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 36,
+        "line": 37,
         "column": 5
       }
     }

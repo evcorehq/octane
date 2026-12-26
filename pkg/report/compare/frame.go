@@ -9,17 +9,18 @@ import (
 	"maps"
 	"slices"
 	"time"
-
-	ocpp16json "github.com/evcorehq/ocpp16j"
 )
 
-// Kinds of frame, as OCPP-J 1.6, section 4.1.3, Table 2, names the message
-// types. kindInvalid is a frame that is not a valid OCPP-J message.
+// Kinds of frame, as OCPP-J names the message types (1.6, section 4.1.3, Table
+// 2). OCPP 2.1 added the last two. kindInvalid is a frame that is not a valid
+// OCPP-J message.
 const (
-	kindCall       = "CALL"
-	kindCallResult = "CALLRESULT"
-	kindCallError  = "CALLERROR"
-	kindInvalid    = "invalid frame"
+	kindCall            = "CALL"
+	kindCallResult      = "CALLRESULT"
+	kindCallError       = "CALLERROR"
+	kindCallResultError = "CALLRESULTERROR"
+	kindSend            = "SEND"
+	kindInvalid         = "invalid frame"
 )
 
 // Placeholders that replace free values in a payload.
@@ -45,14 +46,14 @@ var defaultFreeFields = []string{"interval"}
 type frame struct {
 	// kind is the message type, or kindInvalid.
 	kind string
-	// action is the action of a CALL, or of the CALL that a CALLRESULT or
-	// CALLERROR answers. Empty when no CALL in the trace has the same id.
+	// action is the action of a CALL or a SEND, or of the CALL that the frame
+	// answers. Empty when no CALL in the trace has the same id.
 	action string
 	// id is the order of first use of the message id, from 1.
 	id int
-	// errorCode is the error code of a CALLERROR.
+	// errorCode is the error code of a CALLERROR or a CALLRESULTERROR.
 	errorCode string
-	// payload is the decoded payload of a CALL or CALLRESULT.
+	// payload is the decoded payload of a CALL, a CALLRESULT or a SEND.
 	payload any
 	// raw is the frame as it was on the wire, for an invalid frame.
 	raw string
@@ -71,16 +72,18 @@ func (f frame) label() string {
 // normalizer turns the raw frames of one trace into frames without free
 // values.
 type normalizer struct {
+	version string
 	free    map[string]bool
 	ids     map[string]int
 	actions map[string]string
 	txIDs   map[string]int
 }
 
-// newNormalizer returns a normalizer for one trace. free holds the names
-// of the free payload fields.
-func newNormalizer(free map[string]bool) *normalizer {
+// newNormalizer returns a normalizer for one trace of the OCPP version. free
+// holds the names of the free payload fields.
+func newNormalizer(version string, free map[string]bool) *normalizer {
 	return &normalizer{
+		version: version,
 		free:    free,
 		ids:     map[string]int{},
 		actions: map[string]string{},
@@ -101,30 +104,21 @@ func (n *normalizer) frames(raws []json.RawMessage) []frame {
 
 // frame normalizes one wire frame.
 func (n *normalizer) frame(raw json.RawMessage) frame {
-	msg, err := ocpp16json.Parse(raw)
+	msg, err := parseMessage(n.version, raw)
 	if err != nil {
 		return frame{kind: kindInvalid, raw: string(compact(raw))}
 	}
 
-	uid := msg.UniqueId().String()
-	out := frame{id: firstUse(n.ids, uid)}
+	if msg.action != "" {
+		n.actions[msg.id] = msg.action
+	}
 
-	switch typed := msg.(type) {
-	case ocpp16json.Call:
-		n.actions[uid] = typed.Action().String()
-		out.kind = kindCall
-		out.action = typed.Action().String()
-		out.payload = n.payload(typed.Payload())
-	case ocpp16json.CallResult:
-		out.kind = kindCallResult
-		out.action = n.actions[uid]
-		out.payload = n.payload(typed.Payload())
-	case ocpp16json.CallError:
-		out.kind = kindCallError
-		out.action = n.actions[uid]
-		out.errorCode = typed.ErrorCode().String()
-	default:
-		// Parse returns only the three message types above.
+	out := frame{
+		kind: msg.kind, action: n.actions[msg.id], id: firstUse(n.ids, msg.id), errorCode: msg.errorCode,
+	}
+
+	if msg.payload != nil {
+		out.payload = n.payload(msg.payload)
 	}
 
 	return out
@@ -150,7 +144,7 @@ func firstUse(seen map[string]int, key string) int {
 }
 
 // payload decodes a payload and replaces its free values. Numbers stay
-// exact. A payload that ocpp16j accepted is valid JSON, so a decode error
+// exact. A payload that the OCPP-J module accepted is valid JSON, so a decode error
 // cannot happen; the raw text is kept if it does.
 func (n *normalizer) payload(raw json.RawMessage) any {
 	decoder := json.NewDecoder(bytes.NewReader(raw))

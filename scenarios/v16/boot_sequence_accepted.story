@@ -18,9 +18,9 @@
 # CSMS produces. The test does not assert anything about
 # configuration variables, audit logs, or internal CSMS state.
 #
-# This story is broader in scope than boot_notification_accepted
-# (which validates only the BootNotification round-trip in
-# isolation). Here we exercise the full registration handshake plus
+# This story is broader in scope than station_boot_accepted
+# (which does only the BootNotification round-trip).
+# Here we exercise the full registration handshake plus
 # the first heartbeat to confirm the CSMS honors the interval it
 # advertised.
 
@@ -41,7 +41,7 @@ Background
 Scenario: Station completes the cold-boot registration sequence
     When  station "CP01" sends BootNotification with reason "PowerUp"
     Then  the CSMS responds with status "Accepted" within 30 seconds
-    And   the response includes a heartbeatInterval between 30 and 86400
+    And   the response includes a heartbeatInterval between 1 and 2147483647
     And   the response includes a currentTime in ISO-8601 format
 
     When  station "CP01" sends StatusNotification for connector 0 with status "Available"

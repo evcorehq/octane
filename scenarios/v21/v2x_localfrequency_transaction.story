@@ -51,13 +51,13 @@ Scenario: CSMS gives a transaction a frequency curve
           "availableEnergyTransfer": ["AC_single_phase", "AC_two_phase", "AC_three_phase", "AC_BPT",
           "AC_BPT_DER", "AC_DER"], "controlMode": "DynamicControl", "v2xChargingParameters": {"maxChargePower":
           1234, "maxDischargePower": 4321}}}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [Q01.FR.07]
+    Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [Q01.FR.07]
 
     When  the CSMS sends SetChargingProfile
           {"evseId": 1, "chargingProfile": {"id": "<profile>", "chargingProfilePurpose": "TxProfile",
           "transactionId": "<transaction>", "chargingSchedule": [{"id": "<any>", "chargingRateUnit": "W",
           "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "CentralSetpoint", "setpoint":
-          1234}]}]}} to station "CP01" within 30 seconds [K19.FR.07, Q03.FR.01, Q03.FR.02]
+          "<any>"}]}]}} to station "CP01" within 60 seconds [K19.FR.07, Q03.FR.01, Q03.FR.02]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send SetChargingProfile

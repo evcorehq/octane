@@ -130,15 +130,16 @@ func compareStory(base, other story, free map[string]bool) []Difference {
 		return append(diffs, Difference{Story: key, Message: "trace is only in other"})
 	}
 
-	return append(diffs, compareTraces(key, base.Trace, other.Trace, free)...)
+	return append(diffs, compareTraces(base, other, free)...)
 }
 
 // compareTraces returns the first frame that differs between two traces of
 // the same story, and a difference in frame count when all shared frames
 // match.
-func compareTraces(key string, base, other *trace, free map[string]bool) []Difference {
-	baseFrames := newNormalizer(free).frames(base.Frames)
-	otherFrames := newNormalizer(free).frames(other.Frames)
+func compareTraces(base, other story, free map[string]bool) []Difference {
+	key := base.key()
+	baseFrames := newNormalizer(base.OCPPVersion, free).frames(base.Trace.Frames)
+	otherFrames := newNormalizer(other.OCPPVersion, free).frames(other.Trace.Frames)
 
 	shared := min(len(baseFrames), len(otherFrames))
 

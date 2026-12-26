@@ -2,6 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-20
+- **Amended:** 2026-12-26 — each frame is read with the OCPP-J module of the
+  OCPP version of its story. SEND and CALLRESULTERROR (OCPP 2.1) are compared
+  too.
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** II (Two Distribution Surfaces,
   One Engine), III (Reference-Validated), IV (Determinism), V
@@ -51,8 +54,9 @@ transaction ids, heartbeat intervals) differ on every run.
 4. For each story, compare reports the first differing frame only, then
    a frame-count difference when every shared frame matches. After a
    missing or extra frame, every later frame would differ too.
-5. Frames are read with `ocpp16json.Parse` from
-   `github.com/evcorehq/ocpp16j`, as ADR 0020, rule 3, requires. A frame
+5. Frames are read with `Parse` of the OCPP-J module of the OCPP version of
+   the story (`ocpp16j`, `ocpp201j` or `ocpp21j`), as ADR 0020, rule 3,
+   requires. A story without a version is one of OCPP 1.6. A frame
    that is not a valid OCPP-J message is compared byte for byte, after
    removing JSON whitespace.
 6. The CLI gains `octane compare <base-report> <other-report>` with a

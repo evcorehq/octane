@@ -60,7 +60,7 @@
         },
         {
           "kind": 4,
-          "text": "the response includes a heartbeatInterval between 30 and 86400",
+          "text": "the response includes a heartbeatInterval between 1 and 2147483647",
           "position": {
             "line": 44,
             "column": 5

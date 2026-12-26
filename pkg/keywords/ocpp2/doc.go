@@ -61,7 +61,8 @@
 //	                "<now-60s>" are later and earlier
 //	"<any>"         only in an expected Payload: the field is there
 //	"<none>"        only in an expected Payload: the field is not there
-//	"<a|b>"         only in an expected Payload: one of the strings a and b
+//	"<a|b>"         only in an expected Payload: one of the strings a and b;
+//	                "<none|a>" is a, or no field
 //	"<new-password>"  the second password of the run; in an expected Payload
 //	                the password that the CSMS sent
 //	"<certificate>" a root certificate of OCTANE, in PEM form
