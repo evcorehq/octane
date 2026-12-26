@@ -5,6 +5,8 @@
 # arguments of a run to the file args, its run ends with RUN_EXIT, and its score
 # with SCORE_EXIT.
 
+bats_require_minimum_version 1.5.0
+
 setup() {
   cd "${BATS_TEST_TMPDIR}"
   mkdir reports
@@ -65,7 +67,7 @@ EOF
 @test "the report formats go to the run, and only when they are set" {
   run bash "${ENTRYPOINT}"
   [ "${status}" -eq 0 ]
-  ! grep -q "report-format" args
+  run ! grep -q "report-format" args
 
   INPUT_REPORT_FORMATS="junit,robot" run bash "${ENTRYPOINT}"
   [ "${status}" -eq 0 ]
@@ -108,7 +110,7 @@ EOF
 @test "the ECDSA addresses go to the run, and only when they are set" {
   run bash "${ENTRYPOINT}"
   [ "${status}" -eq 0 ]
-  ! grep -q "ecdsa" args
+  run ! grep -q "ecdsa" args
 
   INPUT_CSMS_TLS_ECDSA_ENDPOINT="wss://csms:1" INPUT_CSMS_CLIENT_CERTIFICATE_ECDSA_ENDPOINT="wss://csms:2" \
     run bash "${ENTRYPOINT}"

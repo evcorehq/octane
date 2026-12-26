@@ -1,6 +1,6 @@
 # .goreleaser.yaml — orchestrates OCTANE release builds.
 #
-# Produces (per ADR 0020):
+# Produces:
 #   - Static binaries for linux/{amd64,arm64}, darwin/{amd64,arm64}, windows/amd64
 #   - .deb and .rpm packages via nfpm using packaging/nfpm.yaml
 #   - Homebrew formula update in the evcorehq/homebrew-octane tap, when
