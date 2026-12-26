@@ -6,6 +6,7 @@ package runner_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -76,6 +77,30 @@ func TestRun_UnknownOCPPVersion(t *testing.T) {
 
 	if _, err := runner.Run(context.Background(), cfg); err == nil {
 		t.Error("no error for OCPP version 2.0")
+	}
+}
+
+// TestRun_duplicateStoryID checks that a run fails when two files declare one
+// id, and that a file that the paths name twice is no duplicate.
+func TestRun_duplicateStoryID(t *testing.T) {
+	t.Parallel()
+
+	storyDir := t.TempDir()
+	first := storyDir + "/first.story"
+	writeFile(t, first, storyWithTag("same", "ocpp1.6"))
+
+	cfg := noopCfg(storyDir)
+	cfg.StoryPaths = append(cfg.StoryPaths, first)
+
+	if _, err := runner.Run(context.Background(), cfg); err != nil {
+		t.Errorf("one file named twice: %v", err)
+	}
+
+	writeFile(t, storyDir+"/second.story", storyWithTag("same", "ocpp2.0.1"))
+
+	_, err := runner.Run(context.Background(), noopCfg(storyDir))
+	if !errors.Is(err, runner.ErrDuplicateStory) {
+		t.Errorf("two files with one id: got %v, want %v", err, runner.ErrDuplicateStory)
 	}
 }
 

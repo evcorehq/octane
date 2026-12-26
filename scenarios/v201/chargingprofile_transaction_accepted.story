@@ -6,7 +6,7 @@
 
 Meta
     Name:        Charging profile of a transaction
-    Id:          chargingprofile_tx_accepted
+    Id:          chargingprofile_transaction_accepted
     Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -K01 SetChargingProfile
     Tags:        ocpp2.0.1, ocpp2.1, smartcharging, transaction, csms-initiated, wire-only
     Stations:    1
