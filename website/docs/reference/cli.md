@@ -76,14 +76,14 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--failed-from` | string | `` | Only the stories that failed in this report, and those skipped because of them. Takes an `octane.json` or a report directory, which gives its last run. Not together with `--story`. |
 | `--skips` | string | `` | File with the recorded skips of `octane skip`. Default: the one beside the connection profile, or `octane-skips.yaml`. |
 | `--ignore-skips` | bool | `false` | Run the stories with a recorded skip too. Not together with `--skips`. |
-| `--max-parallel` | int | `1` | Maximum stories to run concurrently. |
+| `--max-parallel` | int | `1` | Maximum stories to run at the same time. Keep `1` for one CSMS: the shipped stories share the station `CP01`. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`); selects a subset by `sha256(test_id) % M`. |
-| `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`), or `all`, which overrides `octane.yml`. |
+| `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`), or `all`, which overrides `octane.yml`. `2.1` selects the shipped OCPP 1.6 stories too when the path contains them, so give `scenarios/v201 scenarios/v21`. |
 | `--lock-timeout` | duration | `60s` | Max wait to acquire a per-cache-key lock. |
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy. |
 | `--insecure-skip-verify` | bool | `false` | Disable TLS verification. Emits a warning; never use in production. |
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
-| `--fail-on` | string | `any` | Exit non-zero when reached: `any` (default) or `major`. |
+| `--fail-on` | string | `any` | No effect yet: any failed story gives exit code `1`. |
 | `--report-dir` | string | `reports/` | Directory for per-run report subdirectories. |
 | `--report-format` | strings | `json,junit,robot` | Reports to write, separated by commas: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. `octane.json` is always written (ADR 0043). |
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
@@ -104,7 +104,7 @@ error · `2` I/O or internal error, or a run that was stopped. See
 octane run scenarios/v16 --csms-endpoint ws://localhost:9210
 octane run scenarios/v16 --story station_boot_accepted --csms-endpoint ws://localhost:9210
 octane run scenarios/v16 --story transaction_pluginfirst_accepted --param valid_idTag=AABBCC
-octane run scenarios/v16 --csms-endpoint ws://localhost:9210 --shard 1/4 --max-parallel 4
+octane run scenarios/v16 --csms-endpoint ws://localhost:9210 --shard 1/4
 ```
 
 ### Watch a run
