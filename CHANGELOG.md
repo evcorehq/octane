@@ -35,6 +35,14 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   prerequisite got the result of the first one.
 - `causeChain` names every prerequisite between a skipped story and the first cause.
 - `--no-cache` needs no home directory.
+- OCPP 1.6: a step that waits for an answer, such as "the CSMS accepts StopTransaction",
+  accepted the answer to another message.
+- OCPP 1.6: "the CSMS accepts the response without error" waits for the whole time. A
+  CALLERROR after another message of the CSMS passed.
+- OCPP 1.6: a charging profile in watts no longer passes for the limit in amperes, and a
+  station answers GetCompositeSchedule in the unit of the request.
+- OCPP 1.6: each station has its own running transaction, and a refused StartTransaction
+  leaves none.
 - The examples of the Action use `172.17.0.1`. `localhost` is the container of the action.
 
 ## [0.2.0] - 2026-12-26
