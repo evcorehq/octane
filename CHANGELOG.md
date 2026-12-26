@@ -22,6 +22,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - GitHub Action input `score` and output `score-path` (ADR 0034): rate the CSMS
   after the run, print the score in the log and the job summary, and write it
   to `score.json` in the report directory.
+- [docs/control-contract/openapi.yaml](docs/control-contract/openapi.yaml)
+  describes the control contract in OpenAPI 3.1, for the author of a control
+  adapter in any language (ADR 0035).
 - `octane.json` says why a story failed (ADR 0034): the new field `failure` is
   `wire` when the CSMS broke the specification, and `setup` when the test setup
   is wrong. The field `specRef` holds the `Spec-Ref` of the story. A skipped or

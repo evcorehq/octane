@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-04-26
 - **Deciders:** Project maintainer, Architect
+- **Amended by:** ADR 0035 (the schema, the flags and the samples)
 - **Constitution principles touched:** X (Security), XI (Wire
   conformance), XII (No CSMS-specific adaptation)
 

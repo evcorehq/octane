@@ -881,6 +881,7 @@ are Accepted.
 | 0031 | Operator Steps and Run Values for OCPP 2.1                                     |
 | 0032 | Fleets of Virtual Stations as Load                                             |
 | 0033 | A Terminal Interface over the CLI                                              |
+| 0035 | Adapters for Any CSMS                                                          |
 | 0034 | A Score for a CSMS                                                             |
 
 Decisions that are implemented but not yet recorded as ADRs:
