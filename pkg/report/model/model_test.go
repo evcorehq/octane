@@ -7,6 +7,7 @@ package model_test
 import (
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/evcorehq/octane/pkg/report/internal/testutil"
 	"github.com/evcorehq/octane/pkg/report/model"
@@ -105,6 +106,18 @@ func TestStoryReport(t *testing.T) {
 		if !slices.Equal(got[label], want) {
 			t.Errorf("%s = %q, want %q", label, got[label], want)
 		}
+	}
+}
+
+// The clock can go back during a story.
+func TestFromRunner_DurationNotNegative(t *testing.T) {
+	t.Parallel()
+
+	rep := model.FromRunner(&runner.RunResult{Stories: []runner.StoryResult{
+		{TestID: "s", StartedAt: testutil.At(time.Second), FinishedAt: testutil.At(0)},
+	}}, model.Options{})
+	if got := rep.Stories[0].DurationMS; got != 0 {
+		t.Errorf("DurationMS = %d, want 0", got)
 	}
 }
 

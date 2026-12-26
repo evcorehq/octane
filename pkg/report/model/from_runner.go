@@ -160,7 +160,7 @@ func projectStory(src runner.StoryResult, runID string) StoryReport {
 		CacheStatus: src.CacheStatus.String(),
 		StartedAt:   src.StartedAt,
 		FinishedAt:  src.FinishedAt,
-		DurationMS:  src.FinishedAt.Sub(src.StartedAt).Milliseconds(),
+		DurationMS:  max(src.FinishedAt.Sub(src.StartedAt), 0).Milliseconds(),
 		Findings:    projectFindings(src.Findings),
 		Cause:       src.Cause,
 		CauseChain:  src.CauseChain,

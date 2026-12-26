@@ -87,6 +87,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   on another one, or on a story that the filter hides.
 - `octane tui`: an answer shows the action of its own request when the CSMS and the station
   use the same message id.
+- `octane compare` compares the stories that run once in each run. It reported each one as
+  missing in both reports.
+- octane.json has its times in UTC, as the other reports, its most severe findings first,
+  and no duration below zero.
+- output.xml names the version of OCTANE that wrote it, and a run in which every story was
+  skipped has the status SKIP. It was PASS.
 
 ## [0.2.0] - 2026-12-26
 

@@ -48,15 +48,22 @@ func statusString(status string) string {
 }
 
 // suiteStatus computes the suite-level Robot Framework status from all
-// story statuses. Returns "FAIL" when any story failed; "PASS" otherwise.
+// story statuses, as Robot Framework does: "FAIL" when any story failed,
+// "PASS" when at least one passed, and "SKIP" otherwise.
 func suiteStatus(stories []model.StoryReport) string {
+	status := robotStatusSkip
+
 	for _, s := range stories {
-		if s.Status == model.StatusFailed {
+		switch s.Status {
+		case model.StatusFailed:
 			return robotStatusFail
+		case model.StatusPassed:
+			status = robotStatusPass
+		default:
 		}
 	}
 
-	return robotStatusPass
+	return status
 }
 
 // robotTime formats a time.Time value for the generated, start and time
