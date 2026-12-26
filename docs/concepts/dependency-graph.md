@@ -78,7 +78,12 @@ that are genuinely idempotent and whose results do not change between runs.
 1. Each `(story, scope-key)` pair becomes one DAG node. A story with
    `per-station` scope and `Stations: 3` expands into three nodes:
    `story_id/CP01`, `story_id/CP02`, `story_id/CP03`.
-2. Edges are added from each prerequisite node to each dependent node.
+   A prerequisite gets the scope that its dependent asks for. A `per-run` or
+   `global` node needs its own `per-station` prerequisites for each station
+   that its story declares.
+2. Edges are added from each prerequisite node to each dependent node. An `id`
+   that no story of the run has stops the run (`runner.ErrUnknownPrerequisite`).
+   Only a path to one `.story` file runs that file without its prerequisites.
 3. The runner computes a topological order. Within a topological level, nodes
    are ordered lexicographically by node ID for deterministic dispatch.
 
