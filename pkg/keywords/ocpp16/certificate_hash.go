@@ -58,12 +58,8 @@ func installedCertificateKey(station string) string {
 // installedCertificate returns the certificate that the station has: that of
 // the last InstallCertificate.req in this story, or the test certificate.
 func installedCertificate(state api.State, station string) (*x509.Certificate, error) {
-	if value, ok := state.Pop(installedCertificateKey(station)); ok {
-		state.Stash(installedCertificateKey(station), value)
-
-		if certificate, ok := value.(*x509.Certificate); ok {
-			return certificate, nil
-		}
+	if certificate, ok := peek[*x509.Certificate](state, installedCertificateKey(station)); ok {
+		return certificate, nil
 	}
 
 	return parseCertificate(lifecycle.TestCertificate())

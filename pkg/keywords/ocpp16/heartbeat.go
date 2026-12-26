@@ -24,17 +24,10 @@ func sendHeartbeat(
 ) error {
 	station := args.String("station")
 
-	msgID := nextMsgID(state, station, string(ocpp16json.ActionHeartbeat))
-
-	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionHeartbeat, heartbeat.NewReq()); err != nil {
+	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionHeartbeat, heartbeat.NewReq())
+	if err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station: station,
-		msgID:   msgID,
-		action:  string(ocpp16json.ActionHeartbeat),
-	})
 
 	state.Logf("station %q sent Heartbeat (msgID=%s)", station, msgID)
 
@@ -53,18 +46,7 @@ func csmsRespondsToHeartbeat(
 	state api.State,
 	args api.Args,
 ) error {
-	timeout := args.Duration("timeout")
-
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending Heartbeat; call sendHeartbeat first",
-		)
-	}
-
-	conf, err := expectConfirmation[heartbeat.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionHeartbeat, timeout,
-	)
+	info, conf, err := expectPending[heartbeat.Conf](ctx, state, ocpp16json.ActionHeartbeat, args.Duration("timeout"))
 	if err != nil {
 		return err
 	}
@@ -88,7 +70,7 @@ func heartbeatResponseIncludesCurrentTime(
 	state api.State,
 	_ api.Args,
 ) error {
-	conf, ok := peekConfirmation[heartbeat.Conf](state)
+	conf, ok := peek[heartbeat.Conf](state, lastPayloadKey)
 	if !ok {
 		return api.MissingStepError(
 			"ocpp16: no Heartbeat.conf stashed; call csmsRespondsToHeartbeat first",

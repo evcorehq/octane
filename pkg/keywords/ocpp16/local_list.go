@@ -67,8 +67,6 @@ func registerLocalListKeywords() {
 			Func:    stationRespondsToSendLocalList,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -304,32 +302,18 @@ func localListVersionIsHigher(_ context.Context, state api.State, args api.Args)
 // status for the pending SendLocalList CALL. A status that is not an
 // UpdateStatus (section 7.47) fails the step before anything is sent.
 func stationRespondsToSendLocalList(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
-
-	conf, err := sendlocallist.NewConf(sendlocallist.ConfFields{
-		Status: ocpp16types.UpdateStatus(args.String(fieldStatus)),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: SendLocalList.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionSendLocalList, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionSendLocalList,
+		func(status string) (sendlocallist.Conf, error) {
+			return sendlocallist.NewConf(sendlocallist.ConfFields{Status: ocpp16types.UpdateStatus(status)})
+		},
+	)
 }
 
 // localListUpdates returns the SendLocalList.req that the station received,
 // oldest first, and leaves them for the next step.
 func localListUpdates(state api.State, station string) []sendlocallist.Req {
-	val, ok := state.Pop(localListKey(station))
-	if !ok {
-		return nil
-	}
-
-	state.Stash(localListKey(station), val)
-
-	updates, ok := val.([]sendlocallist.Req)
-	if !ok {
-		return nil
-	}
+	updates, _ := peek[[]sendlocallist.Req](state, localListKey(station))
 
 	return updates
 }

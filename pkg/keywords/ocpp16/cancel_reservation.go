@@ -14,14 +14,14 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// csmsEnqueuesCancelReservation implements:
+// csmsSendsCancelReservation implements:
 //
 //	the CSMS sends CancelReservation with reservationId {reservationId:int} to station {station:string} within {timeout:duration}
 //
 // It waits for a CancelReservation CALL, reads it as
 // CancelReservation.req (OCPP 1.6 section 6.5), checks reservationId, and
 // stashes the uniqueID for the subsequent response keyword.
-func csmsEnqueuesCancelReservation(
+func csmsSendsCancelReservation(
 	ctx context.Context,
 	state api.State,
 	args api.Args,
@@ -70,15 +70,12 @@ func stationRespondsToCancelReservation(
 	state api.State,
 	args api.Args,
 ) error {
-	station := args.String("station")
-	status := args.String("status")
-
-	conf, err := cancelreservation.NewConf(cancelreservation.ConfFields{
-		Status: ocpp16types.CancelReservationStatus(status),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: CancelReservation.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionCancelReservation, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionCancelReservation,
+		func(status string) (cancelreservation.Conf, error) {
+			return cancelreservation.NewConf(
+				cancelreservation.ConfFields{Status: ocpp16types.CancelReservationStatus(status)},
+			)
+		},
+	)
 }

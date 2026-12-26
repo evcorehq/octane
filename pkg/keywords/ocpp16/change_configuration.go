@@ -13,7 +13,7 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// csmsEnqueuesChangeConfiguration implements:
+// csmsSendsChangeConfiguration implements:
 //
 //	the CSMS sends ChangeConfiguration with key {key:string} and value {value:string} to station {station:string} within {timeout:duration}
 //
@@ -21,7 +21,7 @@ import (
 // ChangeConfiguration.req (OCPP 1.6 section 6.9), checks key and value,
 // and stashes the uniqueID for the subsequent response keyword. Keys are
 // compared without regard to case: key is a CiString50Type (section 2.2).
-func csmsEnqueuesChangeConfiguration(
+func csmsSendsChangeConfiguration(
 	ctx context.Context,
 	state api.State,
 	args api.Args,
@@ -68,15 +68,12 @@ func stationRespondsToChangeConfiguration(
 	state api.State,
 	args api.Args,
 ) error {
-	station := args.String("station")
-	status := args.String("status")
-
-	conf, err := changeconfiguration.NewConf(changeconfiguration.ConfFields{
-		Status: ocpp16types.ConfigurationStatus(status),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: ChangeConfiguration.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionChangeConfiguration, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionChangeConfiguration,
+		func(status string) (changeconfiguration.Conf, error) {
+			return changeconfiguration.NewConf(
+				changeconfiguration.ConfFields{Status: ocpp16types.ConfigurationStatus(status)},
+			)
+		},
+	)
 }

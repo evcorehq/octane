@@ -28,8 +28,6 @@ func registerTriggerMessageKeywords() {
 			Func:    stationRespondsToTriggerMessage,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -88,14 +86,10 @@ func checkTriggerConnector(station string, req triggermessage.Req, want int) err
 // TriggerMessageStatus (section 7.44) fails the step before anything is
 // sent.
 func stationRespondsToTriggerMessage(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
-
-	conf, err := triggermessage.NewConf(triggermessage.ConfFields{
-		Status: ocpp16types.TriggerMessageStatus(args.String(fieldStatus)),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: TriggerMessage.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionTriggerMessage, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionTriggerMessage,
+		func(status string) (triggermessage.Conf, error) {
+			return triggermessage.NewConf(triggermessage.ConfFields{Status: ocpp16types.TriggerMessageStatus(status)})
+		},
+	)
 }

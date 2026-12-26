@@ -20,14 +20,14 @@ var errNoRunningTransaction = api.MissingStepError(
 	"ocpp16: no running transaction: no StartTransaction.conf with a positive transactionId was received",
 )
 
-// csmsEnqueuesRemoteStop implements:
+// csmsSendsRemoteStop implements:
 //
 //	the CSMS sends RemoteStopTransaction with transactionId {transactionId:int} to station {station:string} within {timeout:duration}
 //
 // It waits for a RemoteStopTransaction CALL, reads it as
 // RemoteStopTransaction.req (OCPP 1.6 section 6.35), checks transactionId,
 // and stashes the uniqueID for the subsequent response keyword.
-func csmsEnqueuesRemoteStop(
+func csmsSendsRemoteStop(
 	ctx context.Context,
 	state api.State,
 	args api.Args,
@@ -39,7 +39,7 @@ func csmsEnqueuesRemoteStop(
 //
 //	the CSMS sends RemoteStopTransaction for the running transaction to station {station:string} within {timeout:duration}
 //
-// It is csmsEnqueuesRemoteStop with the transactionId of the running
+// It is csmsSendsRemoteStop with the transactionId of the running
 // transaction: the one the CSMS gave in the last StartTransaction.conf of
 // this scenario (OCPP 1.6 section 5.12).
 func csmsSendsRemoteStopForRunningTransaction(
@@ -116,16 +116,7 @@ func operatorAsksRemoteStopForRunningTransaction(
 // StartTransaction response keyword, without removing it, so the
 // StopTransaction keyword still finds it.
 func runningTransactionID(state api.State) (int, bool) {
-	val, ok := state.Pop(transactionIDKey)
-	if !ok {
-		return 0, false
-	}
-
-	state.Stash(transactionIDKey, val)
-
-	transactionID, ok := val.(int)
-
-	return transactionID, ok
+	return peek[int](state, transactionIDKey)
 }
 
 // stationRespondsToRemoteStop implements:
@@ -141,15 +132,12 @@ func stationRespondsToRemoteStop(
 	state api.State,
 	args api.Args,
 ) error {
-	station := args.String("station")
-	status := args.String("status")
-
-	conf, err := remotestoptransaction.NewConf(remotestoptransaction.ConfFields{
-		Status: ocpp16types.RemoteStartStopStatus(status),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: RemoteStopTransaction.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionRemoteStopTransaction, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionRemoteStopTransaction,
+		func(status string) (remotestoptransaction.Conf, error) {
+			return remotestoptransaction.NewConf(
+				remotestoptransaction.ConfFields{Status: ocpp16types.RemoteStartStopStatus(status)},
+			)
+		},
+	)
 }

@@ -44,8 +44,6 @@ func registerCertificateRenewalKeywords() {
 			Func:    stationRespondsToCertificateSigned,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -91,16 +89,14 @@ func csmsSendsExtendedTriggerMessage(ctx context.Context, state api.State, args 
 // A status that is not a TriggerMessageStatusEnumType (section 6.17) fails
 // the step before anything is sent.
 func stationRespondsToExtendedTriggerMessage(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
-
-	conf, err := extendedtriggermessage.NewConf(extendedtriggermessage.ConfFields{
-		Status: ocpp16types.TriggerMessageStatusEnumType(args.String(fieldStatus)),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: ExtendedTriggerMessage.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionExtendedTriggerMessage, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionExtendedTriggerMessage,
+		func(status string) (extendedtriggermessage.Conf, error) {
+			return extendedtriggermessage.NewConf(
+				extendedtriggermessage.ConfFields{Status: ocpp16types.TriggerMessageStatusEnumType(status)},
+			)
+		},
+	)
 }
 
 // sendSignCertificate implements:
@@ -193,14 +189,12 @@ func csmsSendsCertificateSigned(ctx context.Context, state api.State, args api.A
 // status that is not a CertificateSignedStatusEnumType (section 6.2) fails
 // the step before anything is sent.
 func stationRespondsToCertificateSigned(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
-
-	conf, err := certificatesigned.NewConf(certificatesigned.ConfFields{
-		Status: ocpp16types.CertificateSignedStatusEnumType(args.String(fieldStatus)),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: CertificateSigned.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionCertificateSigned, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionCertificateSigned,
+		func(status string) (certificatesigned.Conf, error) {
+			return certificatesigned.NewConf(
+				certificatesigned.ConfFields{Status: ocpp16types.CertificateSignedStatusEnumType(status)},
+			)
+		},
+	)
 }

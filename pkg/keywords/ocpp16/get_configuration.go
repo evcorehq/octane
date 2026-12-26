@@ -13,14 +13,14 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// csmsEnqueuesGetConfiguration implements:
+// csmsSendsGetConfiguration implements:
 //
 //	the CSMS sends GetConfiguration to station {station:string} within {timeout:duration}
 //
 // It waits for a GetConfiguration CALL, reads it as GetConfiguration.req
 // (OCPP 1.6 section 6.23), and stashes the uniqueID for the subsequent
 // response keyword. Any list of keys passes.
-func csmsEnqueuesGetConfiguration(
+func csmsSendsGetConfiguration(
 	ctx context.Context,
 	state api.State,
 	args api.Args,
@@ -36,7 +36,7 @@ func csmsEnqueuesGetConfiguration(
 //
 //	the CSMS sends GetConfiguration with no key to station {station:string} within {timeout:duration}
 //
-// It is csmsEnqueuesGetConfiguration, and it also checks that the request
+// It is csmsSendsGetConfiguration, and it also checks that the request
 // lists no key: the CSMS asks for every key (OCPP 1.6 section 5.8).
 func csmsSendsGetConfigurationWithNoKey(
 	ctx context.Context,
@@ -66,7 +66,7 @@ func csmsSendsGetConfigurationWithNoKey(
 //
 //	the CSMS sends GetConfiguration with key {key:string} to station {station:string} within {timeout:duration}
 //
-// It is csmsEnqueuesGetConfiguration, and it also checks that the request
+// It is csmsSendsGetConfiguration, and it also checks that the request
 // lists exactly the given key. Keys are compared without regard to case:
 // key is a CiString50Type (section 2.2).
 func csmsSendsGetConfigurationWithKey(

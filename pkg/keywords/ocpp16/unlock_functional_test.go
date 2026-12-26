@@ -12,9 +12,9 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// Test_csmsEnqueuesUnlockConnector_stashesCallID verifies that the keyword
+// Test_csmsSendsUnlockConnector_stashesCallID verifies that the keyword
 // parses the inbound UnlockConnector CALL and stashes the uniqueID.
-func Test_csmsEnqueuesUnlockConnector_stashesCallID(t *testing.T) {
+func Test_csmsSendsUnlockConnector_stashesCallID(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -33,7 +33,7 @@ func Test_csmsEnqueuesUnlockConnector_stashesCallID(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err != nil {
-		t.Errorf("csmsEnqueuesUnlockConnector: want nil, got %v", err)
+		t.Errorf("csmsSendsUnlockConnector: want nil, got %v", err)
 	}
 
 	val, ok := state.Pop(
@@ -41,7 +41,7 @@ func Test_csmsEnqueuesUnlockConnector_stashesCallID(t *testing.T) {
 	)
 	if !ok {
 		t.Fatal(
-			"csmsEnqueuesUnlockConnector: want stashed uniqueID, got nothing",
+			"csmsSendsUnlockConnector: want stashed uniqueID, got nothing",
 		)
 	}
 
@@ -55,9 +55,9 @@ func Test_csmsEnqueuesUnlockConnector_stashesCallID(t *testing.T) {
 	}
 }
 
-// Test_csmsEnqueuesUnlockConnector_errorOnWrongConnector verifies that the
+// Test_csmsSendsUnlockConnector_errorOnWrongConnector verifies that the
 // keyword returns an error when the connectorId in the payload does not match.
-func Test_csmsEnqueuesUnlockConnector_errorOnWrongConnector(t *testing.T) {
+func Test_csmsSendsUnlockConnector_errorOnWrongConnector(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -77,7 +77,7 @@ func Test_csmsEnqueuesUnlockConnector_errorOnWrongConnector(t *testing.T) {
 	err := fn(context.Background(), state, args)
 	if err == nil {
 		t.Error(
-			"csmsEnqueuesUnlockConnector: want error for wrong connectorId, got nil",
+			"csmsSendsUnlockConnector: want error for wrong connectorId, got nil",
 		)
 	}
 }

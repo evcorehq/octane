@@ -5,7 +5,6 @@ package ocpp16
 import (
 	"context"
 	"fmt"
-	"time"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
 	"github.com/evcorehq/ocpp16messages/cancelreservation"
@@ -13,7 +12,6 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // fieldParentIDTag is the parentIdTag argument and field (OCPP 1.6 section
@@ -162,7 +160,7 @@ func operatorCancelsReservation(ctx context.Context, state api.State, args api.A
 //
 //	the CSMS sends CancelReservation for the reservation to station {station:string} within {timeout:duration}
 //
-// It is csmsEnqueuesCancelReservation with the reservationId of the
+// It is csmsSendsCancelReservation with the reservationId of the
 // ReserveNow.req that the station received (OCPP 1.6 section 5.1).
 func csmsCancelsReservation(ctx context.Context, state api.State, args api.Args) error {
 	station := args.String("station")
@@ -198,53 +196,10 @@ func startReservedTransaction(ctx context.Context, state api.State, args api.Arg
 // currentReservation returns the last ReserveNow.req that the station
 // received, and leaves it for the next step.
 func currentReservation(state api.State, station string) (reservenow.Req, error) {
-	val, ok := state.Pop(reservationKey(station))
+	reservation, ok := peek[reservenow.Req](state, reservationKey(station))
 	if !ok {
 		return reservenow.Req{}, errNoReservation
 	}
 
-	state.Stash(reservationKey(station), val)
-
-	reservation, ok := val.(reservenow.Req)
-	if !ok {
-		return reservenow.Req{}, fmt.Errorf(
-			"ocpp16: station %q: reservation stash has unexpected type %T", station, val,
-		)
-	}
-
 	return reservation, nil
-}
-
-// operatorAsksRequest asks the CSMS to send req to the station through the
-// control contract (ADR 0021), or logs the operator action for a person.
-func operatorAsksRequest[P ocpp16json.Payload](
-	ctx context.Context,
-	state api.State,
-	station string,
-	action ocpp16json.Action,
-	req P,
-) error {
-	payload, err := ocpp16json.EncodePayload(req)
-	if err != nil {
-		return fmt.Errorf("ocpp16: operator step: encode %s.req: %w", action, err)
-	}
-
-	return lifecycle.OperatorStep(
-		state,
-		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, payload),
-		func(control api.Controller) error {
-			return control.SendCommand(ctx, station, string(action), payload)
-		},
-	)
-}
-
-// newDateTime returns instant as an OCPP 1.6 dateTime in UTC (sections 3.14
-// and 3.15).
-func newDateTime(instant time.Time) (ocpp16types.DateTime, error) {
-	dateTime, err := ocpp16types.NewDateTime(instant.UTC().Format(time.RFC3339Nano))
-	if err != nil {
-		return ocpp16types.DateTime{}, fmt.Errorf("dateTime: %w", err)
-	}
-
-	return dateTime, nil
 }
