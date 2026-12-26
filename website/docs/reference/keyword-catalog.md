@@ -184,8 +184,15 @@ A CSMS may ask a station for information at any moment. When a story expects one
 message and the CSMS sends another one, the story fails, unless the station is
 ready to answer it. It then answers and waits for the next message.
 
-Each station is ready to answer `CostUpdated`: a CSMS sends it by itself as long
-as a transaction runs.
+Each station is ready to answer what a CSMS may send at any moment, unless the
+step waits for it:
+
+| Message | Answer |
+| --- | --- |
+| `CostUpdated` | `{}` |
+| `GetBaseReport` | `{"status": "Rejected"}` |
+| `GetChargingProfiles` | `{"status": "NoProfiles"}` |
+| `GetDisplayMessages` | `{"status": "Unknown"}` |
 
 ## Domain layer — OCPP 2.1
 
