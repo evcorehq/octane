@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -112,9 +113,21 @@ func locationOf(state api.State, station, text string) (*url.URL, error) {
 	return location, nil
 }
 
-// request sends one HTTP request and returns the status of the answer. It trusts
-// the servers that the station trusts.
+// request sends one HTTP request and returns the status of the answer.
 func request(ctx context.Context, state api.State, method string, location *url.URL, body string) (int, error) {
+	return exchange(ctx, state, method, location, body, func(io.Reader) error { return nil })
+}
+
+// exchange sends one HTTP request, gives the body of the answer to read, and
+// returns the status. It trusts the servers that the station trusts.
+func exchange(
+	ctx context.Context,
+	state api.State,
+	method string,
+	location *url.URL,
+	body string,
+	read func(io.Reader) error,
+) (int, error) {
 	// net/http makes the Authorization header from the userinfo of the URL.
 	request, err := http.NewRequestWithContext(ctx, method, location.String(), strings.NewReader(body))
 	if err != nil {
@@ -133,7 +146,7 @@ func request(ctx context.Context, state api.State, method string, location *url.
 		return 0, fmt.Errorf("send the request: %w", err)
 	}
 
-	if err := response.Body.Close(); err != nil {
+	if err := errors.Join(read(response.Body), response.Body.Close()); err != nil {
 		return 0, fmt.Errorf("read the answer: %w", err)
 	}
 

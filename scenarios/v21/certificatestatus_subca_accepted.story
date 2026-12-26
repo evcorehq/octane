@@ -2,7 +2,8 @@
 #
 # The station asks for the status of a sub CA of its V2G certificate (use
 # case M06). The CSMS asks the OCSP responder, and gives its response to the
-# station (M06.FR.03).
+# station (M06.FR.03): an OCSPResponse about this sub CA (M06.FR.08 and
+# M06.FR.09).
 
 Meta
     Name:        Certificate status of a sub CA
@@ -22,7 +23,7 @@ Background
 
 Scenario: CSMS gives the OCSP response for a sub CA
     When  station "CP01" sends GetCertificateStatus {"ocspRequestData": "<sub-ca-hash-data>"}
-    Then  the CSMS answers {"status": "Accepted", "ocspResult": "<any>"} within 30 seconds
+    Then  the CSMS answers {"status": "Accepted", "ocspResult": "<ocsp-response:sub-ca-hash-data>"} within 30 seconds
 
 Teardown
     Disconnect station "CP01"

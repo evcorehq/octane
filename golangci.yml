@@ -200,6 +200,8 @@ linters:
             # Approved direct third-party dependencies (see go.mod). Add new
             # direct deps here, otherwise depguard will reject their imports.
             - github.com/coder/websocket
+            # Reads an OCSP response: the standard library cannot (ADR 0040).
+            - golang.org/x/crypto/ocsp
             # First-party OCPP 1.6 framing, messages and types (ADR 0020).
             - github.com/evcorehq/ocpp16j
             - github.com/evcorehq/ocpp16messages

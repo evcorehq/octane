@@ -53,7 +53,7 @@
       "steps": [
         {
           "kind": 2,
-          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:15118:2:2013:MsgDef\", \"action\": \"Update\", \"exiRequest\": \"gJgCAQ==\"}",
+          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:15118:2:2013:MsgDef\", \"action\": \"Update\", \"exiRequest\": \"\u003ciso15118-2-update-request\u003e\"}",
           "position": {
             "line": 23,
             "column": 5
@@ -61,7 +61,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cany\u003e\"} within 30 seconds",
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cexi-message\u003e\"} within 30 seconds",
           "position": {
             "line": 25,
             "column": 5

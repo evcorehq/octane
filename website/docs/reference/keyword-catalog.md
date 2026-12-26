@@ -168,7 +168,7 @@ payload as the specification does:
 
 The payload can be left out in each step.
 
-The steps of ADR 0031 are there for OCPP 2.0.1 too:
+The steps of ADR 0031 and ADR 0040 are there for OCPP 2.0.1 too:
 
 ```text
 [domain] station {station:string} answers {action:string} with error {code:string}
@@ -178,6 +178,7 @@ The steps of ADR 0031 are there for OCPP 2.0.1 too:
 [domain] station {station:string} uploads a file to {location:string} without credentials and gets HTTP status {status:string}
 [domain] a driver of station {station:string} opens {location:string} and gets HTTP status {status:string}
 [domain] the run has the value {name:string}
+[domain] the CSMS has asked the OCSP responder of {location:string} about {certificates:string}
 ```
 
 ### Commands that no step expects

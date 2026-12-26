@@ -2,7 +2,7 @@
 #
 # An EV installs its contract certificate with ISO 15118-2 (use case M01).
 # The station forwards the request of the EV, and the CSMS answers with the
-# response for the EV.
+# response for the EV. Both are messages in EXI, the binary form of ISO 15118.
 
 Meta
     Name:        Contract certificate install
@@ -22,8 +22,8 @@ Background
 Scenario: EV installs its contract certificate
     When  station "CP01" sends Get15118EVCertificate
           {"iso15118SchemaVersion": "urn:iso:15118:2:2013:MsgDef", "action": "Install", "exiRequest":
-          "gJgCAQ=="}
-    Then  the CSMS answers {"status": "Accepted", "exiResponse": "<any>"} within 30 seconds
+          "<iso15118-2-installation-request>"}
+    Then  the CSMS answers {"status": "Accepted", "exiResponse": "<exi-message>"} within 30 seconds
 
 Teardown
     Disconnect station "CP01"
