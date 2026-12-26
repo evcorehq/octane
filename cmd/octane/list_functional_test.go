@@ -89,10 +89,10 @@ func TestListCommand(t *testing.T) {
 		{name: "no match", args: []string{"--tag", "typo"}, stderr: "for OCPP 1.6 (use"},
 		{name: "no match as JSON", args: []string{"--tag", "typo", "--format", "json"}, stdout: "[]\n", stderr: "no story"},
 		{name: "wrong format", args: []string{"--format", "xml"}, code: exitcode.ConfigError, stderr: "--format"},
-		{name: "wrong version", args: []string{"--ocpp-version", "3"}, code: exitcode.ToolError, stderr: "unknown OCPP version"},
+		{name: "wrong version", args: []string{"--ocpp-version", "3"}, code: exitcode.ConfigError, stderr: "unknown OCPP version"},
 		{
 			name: "two sources of ids", args: []string{"--story", "x", "--failed-from", "y"},
-			code: exitcode.ToolError, stderr: "none of the others can be",
+			code: exitcode.ConfigError, stderr: "none of the others can be",
 		},
 	} {
 		got := runOctane(t, append(append(global, "list"), tc.args...)...)
@@ -149,7 +149,7 @@ func TestRunCommand_Filter(t *testing.T) {
 func TestFailedStories(t *testing.T) {
 	t.Parallel()
 
-	path := writeFile(t, t.TempDir(), "octane.json", `{"stories": [
+	path := writeFile(t, t.TempDir(), "octane.json", `{"schemaVersion": 1, "stories": [
 		{"testId": "b", "status": "failed"},
 		{"testId": "b", "status": "failed"},
 		{"testId": "a", "status": "skipped", "cause": "b"},

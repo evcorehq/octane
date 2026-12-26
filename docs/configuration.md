@@ -96,7 +96,7 @@ the lower-priority source takes effect.
 |---|---|---|
 | `0` | `OK` | No story failed (skipped stories do not change the code, ADR 0026), or a read-only command completed without error. |
 | `1` | `TestFailed` | One or more stories failed execution. |
-| `64` | `ConfigError` | Configuration file or flag error (malformed YAML, unparseable value, missing required input). |
+| `64` | `ConfigError` | Error on the command line or in the configuration file (unknown command or flag, malformed YAML, unparseable value, missing required input). |
 | `2` | `ToolError` | I/O failure (cache directory inaccessible, story file unreadable, report unwritable) or an internal failure that indicates a bug in OCTANE. |
 
 `cmd/octane/internal/exitcode` also defines `9` (`CacheLockTimeout`),

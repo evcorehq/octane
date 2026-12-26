@@ -703,4 +703,61 @@ func TestModel_StepsFollowTheRun(t *testing.T) {
 	if !h.model.isFollowing {
 		t.Error("the Run pane does not follow the run")
 	}
+
+	h.shows("step number 59")
+}
+
+// Space marks the story that is selected, also when it stands in another pane.
+func TestModel_MarkFailure(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.press("r", "2", "G", "3") // the cursor of the list is on reserve_now
+	h.press("space")
+
+	if len(h.model.marked) != 1 || !h.model.marked["boot_accepted"] {
+		t.Errorf("marked %v, want boot_accepted", h.model.marked)
+	}
+}
+
+// The cursor of the failures stands on the selected story.
+func TestModel_FailuresKeepStory(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+
+	failed := runner.StatusFailed
+	for _, id := range []string{"boot_accepted", "reset_hard"} {
+		h.model.records[id] = fromResult(&runner.StoryResult{TestID: id, Status: failed})
+		h.model.last.ids = append(h.model.last.ids, id)
+	}
+
+	h.model.follow("reset_hard")
+	h.send(tea.WindowSizeMsg{Width: 120, Height: 40})
+	h.press("3")
+
+	if h.model.selected != "reset_hard" {
+		t.Errorf("selected %s, want reset_hard", h.model.selected)
+	}
+}
+
+// A story in two scopes shows the messages and the reason of both.
+func TestModel_ReportWithScopes(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.model.cfg.Open = func(path string) (Report, error) {
+		report, err := testReport("reports/r2")
+		second := report.Stories[0]
+		second.Trace = &runner.Trace{Frames: [][]byte{[]byte(`[2,"2","Heartbeat",{}]`)}}
+		third := runner.StoryResult{TestID: "boot_accepted", Status: runner.StatusSkipped, Cause: "reset_hard"}
+		report.Stories = append(report.Stories, second, third)
+		report.Path = path
+
+		return report, err
+	}
+
+	h.press("o", "enter")
+	h.shows("BootNotification", "Heartbeat", "no answer in 30s")
+	h.lacks("needs reset_hard")
 }

@@ -110,10 +110,7 @@ fi
 
 add_flag --progress "${INPUT_PROGRESS:-}"
 add_flag --shard "${INPUT_SHARD:-}"
-
-if [[ -n "${INPUT_MAX_PARALLEL:-}" && "${INPUT_MAX_PARALLEL}" != "1" ]]; then
-    RUN_ARGS+=(--max-parallel "${INPUT_MAX_PARALLEL}")
-fi
+add_flag --max-parallel "${INPUT_MAX_PARALLEL:-}"
 
 if [[ "${INPUT_INSECURE_SKIP_VERIFY:-false}" == "true" ]]; then
     RUN_ARGS+=(--insecure-skip-verify)
@@ -159,12 +156,13 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" && "${OCTANE_EXIT}" -le 1 ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Compare with a baseline report, when one is given
+# Compare with a baseline report, when one is given. Exit codes 0 and 1 are
+# those of a run that ended: any other one leaves no new report to use.
 # ---------------------------------------------------------------------------
 
 COMPARE_EXIT=""
 
-if [[ -n "${INPUT_COMPARE_TO:-}" ]]; then
+if [[ -n "${INPUT_COMPARE_TO:-}" && "${OCTANE_EXIT}" -le 1 ]]; then
     set +e
     "${OCTANE_BIN}" compare "${INPUT_COMPARE_TO}" "${REPORT_DIR}"
     COMPARE_EXIT=$?
@@ -172,8 +170,7 @@ if [[ -n "${INPUT_COMPARE_TO:-}" ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Rate the CSMS. Exit codes 0 and 1 are those of a run that ended: any other
-# one leaves no new report to rate. A score never fails the step.
+# Rate the CSMS after a run that ended. A score never fails the step.
 # ---------------------------------------------------------------------------
 
 SCORE_PATH=""

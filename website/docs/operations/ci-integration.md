@@ -115,7 +115,7 @@ A list has spaces or line ends between its values.
 | `ignore-skips` | `false` | Run the stories with a recorded skip too. Not together with `skips`. |
 | `shard` | `` | Shard index in `N/M` format. |
 | `progress` | `` | Watch the run in the log: `text` or `json`. |
-| `max-parallel` | `1` | Max stories run concurrently. Keep `1` for one CSMS. |
+| `max-parallel` | `` | Max stories run concurrently. Empty takes `maxParallel` of `octane.yml`, or 1. Keep `1` for one CSMS. |
 | `no-cache` | `false` | Bypass the result cache. |
 | `insecure-skip-verify` | `false` | Disable TLS verification (never in production). |
 | `score` | `false` | Rate the CSMS after the run with [`octane score`](../reference/cli.md). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
@@ -132,7 +132,7 @@ has them all.
 |---|---|
 | `report-path` | Directory containing the generated reports. |
 | `exit-code` | Numeric exit code from `octane run`. |
-| `compare-exit-code` | Exit code of `octane compare`, when `compare-to` is set. |
+| `compare-exit-code` | Exit code of `octane compare`, when `compare-to` is set and the run ended. |
 | `score-path` | Path of `score.json`; empty when `score` is not set, or when there is no score. |
 
 The action runs the image `ghcr.io/evcorehq/octane:v0`, which follows the

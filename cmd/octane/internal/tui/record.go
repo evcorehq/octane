@@ -3,6 +3,7 @@
 package tui
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"time"
@@ -97,7 +98,7 @@ func (r *record) end(result *runner.StoryResult) {
 
 	r.finished = result.FinishedAt
 	r.isCached = result.CacheStatus == runner.CacheHitPass || result.CacheStatus == runner.CacheHitSkip
-	r.cause = result.Cause
+	r.cause = cmp.Or(r.cause, result.Cause)
 	r.isSkip = result.Failure == runner.FailureSkip && result.Status == runner.StatusFailed
 	r.findings = append(r.findings, result.Findings...)
 }
@@ -106,17 +107,22 @@ func (r *record) end(result *runner.StoryResult) {
 func fromResult(result *runner.StoryResult) *record {
 	made := newRecord()
 	made.fromReport = true
-	made.end(result)
+	made.addReported(result)
+
+	return made
+}
+
+// addReported adds the result of the story in one scope, with its messages.
+func (r *record) addReported(result *runner.StoryResult) {
+	r.end(result)
 
 	if result.Trace == nil {
-		return made
+		return
 	}
 
 	for _, frame := range result.Trace.Frames {
-		made.messages = append(made.messages, newMessage(frame, result.OCPPVersion, source{}, made.names))
+		r.messages = append(r.messages, newMessage(frame, result.OCPPVersion, source{}, r.names))
 	}
-
-	return made
 }
 
 // took returns how long the story ran, until now when it still runs.
@@ -130,7 +136,7 @@ func (r *record) took(now time.Time) time.Duration {
 
 // reason says in one line why the story did not pass.
 func (r *record) reason() string {
-	if r.cause != "" {
+	if r.cause != "" && r.state == stateSkipped {
 		return "needs " + r.cause + ", which did not pass"
 	}
 

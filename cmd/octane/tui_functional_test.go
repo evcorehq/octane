@@ -78,6 +78,30 @@ func TestRunCommand_ForTUI(t *testing.T) {
 	}
 }
 
+// The command names every version also when the flag did, since octane.yml can
+// have another one.
+func TestRunCommand_ForTUI_allVersions(t *testing.T) {
+	t.Parallel()
+
+	cmd := newTUICmd(&globalFlagsT{})
+
+	err := cmd.ParseFlags([]string{"--ocpp-version", "all"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cfg := applyRunFlagOverrides(
+		config.Config{OCPPVersion: "1.6"},
+		&globalFlagsT{},
+		&runFlagsT{ocppVersion: allVersions},
+	)
+
+	want := "octane run scenarios --ocpp-version all"
+	if got := runCommand(cmd, []string{"scenarios"}, cfg, tui.Request{}); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 // The TUI runs stories with the runner, writes the report, and opens it again.
 func TestTUI_RunAndOpenReport(t *testing.T) {
 	t.Parallel()

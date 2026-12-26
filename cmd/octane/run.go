@@ -361,7 +361,7 @@ func runStories(
 
 	reportDir, err := writeReports(result, flags)
 	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "octane: warning: %v\n", err)
+		_, _ = fmt.Fprintf(os.Stderr, "octane: %v\n", err)
 	}
 
 	printRunEnd(result, reportDir, flags.progress)
@@ -372,6 +372,10 @@ func runStories(
 
 	if result.Summary.Failed > 0 {
 		dieErrf(exitcode.TestFailed, "")
+	}
+
+	if err != nil {
+		dieErrf(exitcode.ToolError, "")
 	}
 
 	return nil
@@ -390,7 +394,7 @@ func newRunnerConfig(
 		StoryPaths:         storyPaths,
 		MaxParallel:        cfg.MaxParallel,
 		LockTimeout:        cfg.LockTimeout,
-		NoWait:             flags.noWait,
+		NoWait:             flags.noWait || cfg.LockTimeout == 0,
 		Filter:             mustFilter(&flags.filter),
 		ShardIndex:         shard.index,
 		ShardTotal:         shard.total,
@@ -425,6 +429,14 @@ func loadRunConfig(
 			os.Stderr,
 			"WARNING: --insecure-skip-verify is set;"+
 				" TLS certificate verification is disabled",
+		)
+	}
+
+	if _, isKnown := api.ParseOCPPVersion(cfg.OCPPVersion); !isKnown && cfg.OCPPVersion != "" {
+		dieErrf(
+			exitcode.ConfigError,
+			"octane: unknown OCPP version %q, want 1.6, 2.0.1, 2.1 or %s\n",
+			cfg.OCPPVersion, allVersions,
 		)
 	}
 
@@ -492,8 +504,7 @@ func printRunEnd(result *runner.RunResult, reportDir, progress string) {
 }
 
 // writeReports writes the reports of a run when a report dir is configured, and
-// returns the directory of this run. A report that cannot be written does not
-// change the result of the run.
+// returns the directory of this run.
 func writeReports(result *runner.RunResult, flags *runFlagsT) (string, error) {
 	if flags.reportDir == "" {
 		return "", nil
