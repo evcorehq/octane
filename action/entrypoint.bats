@@ -23,13 +23,25 @@ esac
 EOF
   chmod +x octane
 
-  export OCTANE_BIN="${PWD}/octane" INPUT_CSMS_ENDPOINT="ws://csms.example"
+  export OCTANE_BIN="${PWD}/octane"
   export GITHUB_OUTPUT="${PWD}/output" GITHUB_STEP_SUMMARY="${PWD}/summary"
-  ENTRYPOINT="${BATS_TEST_DIRNAME}/entrypoint.sh"
+  ACTION_YML="${BATS_TEST_DIRNAME}/action.yml"
+}
+
+# action runs the script with inputs such as score=true. GitHub writes the name
+# of an input in capitals and keeps its hyphens.
+action() {
+  local input variables=("INPUT_CSMS-ENDPOINT=ws://csms.example")
+
+  for input in "$@"; do
+    variables+=("INPUT_$(tr '[:lower:]' '[:upper:]' <<< "${input%%=*}")=${input#*=}")
+  done
+
+  env "${variables[@]}" bash "${BATS_TEST_DIRNAME}/entrypoint.sh"
 }
 
 @test "without the input there is no score" {
-  run bash "${ENTRYPOINT}"
+  run action
   [ "${status}" -eq 0 ]
   [[ "${output}" != *"677"* ]]
   grep -qx "score-path=" output
@@ -37,7 +49,7 @@ EOF
 }
 
 @test "the score goes to the log, the summary and score.json" {
-  INPUT_SCORE=true run bash "${ENTRYPOINT}"
+  run action score=true
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"OCPP 1.6   677"* ]]
   grep -q "OCPP 1.6   677" summary
@@ -46,30 +58,30 @@ EOF
 }
 
 @test "a run with failed stories has a score, and still fails the step" {
-  INPUT_SCORE=true RUN_EXIT=1 run bash "${ENTRYPOINT}"
+  RUN_EXIT=1 run action score=true
   [ "${status}" -eq 1 ]
   [ -e reports/score.json ]
 }
 
 @test "a run that did not end has no score" {
-  INPUT_SCORE=true RUN_EXIT=64 run bash "${ENTRYPOINT}"
+  RUN_EXIT=64 run action score=true
   [ "${status}" -eq 64 ]
   [ ! -e reports/score.json ]
 }
 
 @test "a run without a score does not fail the step" {
-  INPUT_SCORE=true SCORE_EXIT=64 run bash "${ENTRYPOINT}"
+  SCORE_EXIT=64 run action score=true
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"this run has no score"* ]]
   grep -qx "score-path=" output
 }
 
 @test "the report formats go to the run, and only when they are set" {
-  run bash "${ENTRYPOINT}"
+  run action
   [ "${status}" -eq 0 ]
   run ! grep -q "report-format" args
 
-  INPUT_REPORT_FORMATS="junit,robot" run bash "${ENTRYPOINT}"
+  run action report-formats="junit,robot"
   [ "${status}" -eq 0 ]
   grep -q -- "--report-format junit,robot" args
 }
@@ -79,12 +91,12 @@ EOF
   touch reports/01A/octane.json reports/01B/octane.json
   echo "old report" > reports/01A/report.md
 
-  run bash "${ENTRYPOINT}"
+  run action
   [ "${status}" -eq 0 ]
   [ ! -e summary ]
 
   echo "new report" > reports/01B/report.md
-  RUN_EXIT=1 run bash "${ENTRYPOINT}"
+  RUN_EXIT=1 run action
   [ "${status}" -eq 1 ]
   [ "$(cat summary)" = "new report" ]
 }
@@ -94,37 +106,76 @@ EOF
   touch reports/01A/octane.json
   echo "old report" > reports/01A/report.md
 
-  RUN_EXIT=2 run bash "${ENTRYPOINT}"
+  RUN_EXIT=2 run action
   [ "${status}" -eq 2 ]
   [ ! -e summary ]
 }
 
 @test "the invalid station certificates go to the run" {
-  INPUT_STATION_EXPIRED_CERT_FILE="expired.pem" INPUT_STATION_OTHER_CERT_FILE="other.pem" \
-    run bash "${ENTRYPOINT}"
+  run action station-expired-cert-file="expired.pem" station-other-cert-file="other.pem"
   [ "${status}" -eq 0 ]
   grep -q -- "--station-expired-cert-file expired.pem" args
   grep -q -- "--station-other-cert-file other.pem" args
 }
 
 @test "the ECDSA addresses go to the run, and only when they are set" {
-  run bash "${ENTRYPOINT}"
+  run action
   [ "${status}" -eq 0 ]
   run ! grep -q "ecdsa" args
 
-  INPUT_CSMS_TLS_ECDSA_ENDPOINT="wss://csms:1" INPUT_CSMS_CLIENT_CERTIFICATE_ECDSA_ENDPOINT="wss://csms:2" \
-    run bash "${ENTRYPOINT}"
+  run action csms-tls-ecdsa-endpoint="wss://csms:1" csms-client-certificate-ecdsa-endpoint="wss://csms:2"
   [ "${status}" -eq 0 ]
   grep -q -- "--csms-tls-ecdsa-endpoint wss://csms:1" args
   grep -q -- "--csms-client-certificate-ecdsa-endpoint wss://csms:2" args
 }
 
 @test "the recorded skips go to the run" {
-  INPUT_SKIPS=csms.skips.yaml run bash "${ENTRYPOINT}"
+  run action skips=csms.skips.yaml
   [ "${status}" -eq 0 ]
   grep -q -- "--skips csms.skips.yaml" calls
 
-  INPUT_IGNORE_SKIPS=true run bash "${ENTRYPOINT}"
+  run action ignore-skips=true
   [ "${status}" -eq 0 ]
   grep -q -- "--ignore-skips" calls
+}
+
+@test "every input of action.yml reaches the script" {
+  local input name inputs
+
+  inputs="$(sed -n '/^inputs:/,/^outputs:/s/^  \([a-z-]*\):$/\1/p' "${ACTION_YML}")"
+  [ "$(wc -l <<< "${inputs}")" -gt 30 ]
+
+  for input in ${inputs}; do
+    name="INPUT_$(tr '[:lower:]-' '[:upper:]_' <<< "${input}")"
+    grep -q "{${name}[:}]" "${BATS_TEST_DIRNAME}/entrypoint.sh" || { echo "not read: ${input}"; false; }
+  done
+}
+
+@test "without an address of the CSMS the step fails" {
+  run action csms-endpoint=
+  [ "${status}" -eq 64 ]
+  [ ! -e args ]
+}
+
+@test "inputs of several lines keep every line" {
+  run action stories=$'a.story\nb.story\n' tag=$'boot\nlifecycle'
+  [ "${status}" -eq 0 ]
+  grep -q -- "--tag boot --tag lifecycle a.story b.story$" args
+}
+
+@test "a pattern in stories stands for the files that it matches" {
+  mkdir stories
+  touch stories/boot1.story stories/boot2.story stories/reset.story
+
+  run action "stories=stories/boot*.story none/*.story"
+  [ "${status}" -eq 0 ]
+  grep -q " stories/boot1.story stories/boot2.story none/\*.story$" args
+}
+
+@test "a pattern in a filter goes to octane as it is" {
+  touch TC_1 TC_2
+
+  run action "story=TC_*"
+  [ "${status}" -eq 0 ]
+  grep -qF -- "--story TC_*" args
 }

@@ -21,6 +21,16 @@ set -euo pipefail
 # The tests of this script set another program.
 OCTANE_BIN="${OCTANE_BIN:-/usr/local/bin/octane}"
 
+# GitHub keeps the hyphens in the name of an input: INPUT_CSMS-ENDPOINT. No shell
+# variable can have that name, so each one gets a copy with underscores.
+while IFS= read -r -d '' ENTRY; do
+    NAME="${ENTRY%%=*}"
+
+    if [[ "${NAME}" =~ ^INPUT_[A-Z0-9_-]+$ ]]; then
+        printf -v "${NAME//-/_}" '%s' "${ENTRY#*=}"
+    fi
+done < <(env -0)
+
 # ---------------------------------------------------------------------------
 # Build global (persistent) flags
 # ---------------------------------------------------------------------------
@@ -78,10 +88,10 @@ add_flag --values-file "${INPUT_VALUES_FILE:-}"
 add_flag --fail-on "${INPUT_FAIL_ON:-}"
 add_flag --ocpp-version "${INPUT_OCPP_VERSION:-}"
 
-# The filters take lists, separated by spaces.
+# The filters take lists, separated by spaces or line ends.
 add_filter() {
     local flag="$1" values value
-    read -ra values <<< "$2"
+    read -r -d '' -a values <<< "$2" || true
     for value in "${values[@]}"; do
         RUN_ARGS+=("${flag}" "${value}")
     done
@@ -110,10 +120,12 @@ if [[ "${INPUT_INSECURE_SKIP_VERIFY:-false}" == "true" ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Resolve story paths — split on whitespace/newlines for glob expansion
+# Resolve story paths. Without quotes, the shell splits them at spaces and line
+# ends, and expands the patterns.
 # ---------------------------------------------------------------------------
 
-read -ra STORY_PATHS <<< "${INPUT_STORIES:-scenarios/}"
+# shellcheck disable=SC2206
+STORY_PATHS=(${INPUT_STORIES:-scenarios/})
 
 # ---------------------------------------------------------------------------
 # Execute octane — temporarily disable errexit so we can capture exit code
