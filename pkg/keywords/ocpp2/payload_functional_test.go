@@ -105,6 +105,22 @@ func Test_keptValues(t *testing.T) {
 	)
 }
 
+// A kept number is equal to one with the same value.
+func Test_keptValues_numbers(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+
+	for _, cost := range []string{"1.50", "1.5", "2"} {
+		s.csms(t, `[2,"c1","CostUpdated",{"totalCost":`+cost+`,"transactionId":"T1"}]`)
+	}
+
+	const expect = `the CSMS sends CostUpdated {"totalCost": "<cost>"} to station "CP01" within 1 second`
+
+	s.pass(t, expect, expect)
+	s.fail(t, expect, "totalCost is 2, want 1.5")
+}
+
 // An element of a list that does not match leaves no value behind.
 func Test_keptValues_ofMatchingElement(t *testing.T) {
 	t.Parallel()

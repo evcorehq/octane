@@ -65,6 +65,9 @@ const (
 	// currentTimeValid is a valid RFC 3339 timestamp for payload tests.
 	currentTimeValid = "2024-01-01T12:00:00Z"
 
+	// reservationEnd is 30 seconds later than currentTimeValid.
+	reservationEnd = "2024-01-01T12:00:30Z"
+
 	// currentTimeInvalid is a string that is not a valid RFC 3339 timestamp.
 	currentTimeInvalid = "not-a-date"
 

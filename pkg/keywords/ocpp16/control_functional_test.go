@@ -30,8 +30,8 @@ const (
 
 var errAdapterDown = errors.New("adapter down")
 
-// controlCase is one operator-step keyword with arguments as a story
-// writes them, quotes included.
+// controlCase is one operator-step keyword with its arguments, as the
+// registry gives them.
 type controlCase struct {
 	name     string
 	pattern  string
@@ -44,19 +44,19 @@ func controlCases() []controlCase {
 		{
 			name:     "provision id token",
 			pattern:  patternOperatorProvisioned,
-			args:     map[string]any{"idTag": `"AABBCC"`, "status": `"Blocked"`},
+			args:     map[string]any{"idTag": "AABBCC", "status": "Blocked"},
 			wantCall: mock.ControlCall{Operation: "ProvisionIDToken", Args: []string{"AABBCC", "Blocked", "", "", ""}},
 		},
 		{
 			name:     "register station",
 			pattern:  patternOperatorRegistersStation,
-			args:     map[string]any{"station": `"CP01"`},
+			args:     map[string]any{"station": "CP01"},
 			wantCall: mock.ControlCall{Operation: "RegisterStation", Args: []string{"CP01", "1.6", "0", "", "", ""}},
 		},
 		{
 			name:    "set BootNotification answer",
 			pattern: patternOperatorSetsBootAnswer,
-			args:    map[string]any{"station": "CP01", "status": `"Pending"`, "interval": 60},
+			args:    map[string]any{"station": "CP01", "status": "Pending", "interval": 60},
 			wantCall: mock.ControlCall{
 				Operation: "SetBootNotificationResponse",
 				Args:      []string{"CP01", "Pending", "60"},
@@ -67,7 +67,7 @@ func controlCases() []controlCase {
 			pattern: patternOperatorAsksCommandWithFields,
 			args: map[string]any{
 				"action":  "RemoteStartTransaction",
-				"station": `"CP01"`,
+				"station": "CP01",
 				"fields":  `idTag="AABBCC",connectorId=1`,
 			},
 			wantCall: mock.ControlCall{
@@ -85,7 +85,7 @@ func controlCases() []controlCase {
 }
 
 // Test_operatorSteps_callControl verifies that each operator-step keyword
-// calls the control contract with unquoted arguments.
+// calls the control contract with its arguments.
 func Test_operatorSteps_callControl(t *testing.T) {
 	t.Parallel()
 

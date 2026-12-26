@@ -119,7 +119,8 @@ func request(ctx context.Context, state api.State, method string, location *url.
 }
 
 // exchange sends one HTTP request, gives the body of the answer to read, and
-// returns the status. It trusts the servers that the station trusts.
+// returns the status. It trusts the servers that the station trusts, and uses the
+// proxy of the environment.
 func exchange(
 	ctx context.Context,
 	state api.State,
@@ -137,9 +138,15 @@ func exchange(
 	request.Header.Set("Content-Type", "text/plain")
 
 	client := http.Client{Transport: &http.Transport{
+		Proxy:             http.ProxyFromEnvironment,
 		DisableKeepAlives: true,
 		TLSClientConfig:   &tls.Config{RootCAs: state.Security().RootCAs, MinVersion: tls.VersionTLS12},
 	}}
+
+	// A station uploads a file to the location that it got, and to no other one.
+	if method != http.MethodGet {
+		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	}
 
 	response, err := client.Do(request)
 	if err != nil {

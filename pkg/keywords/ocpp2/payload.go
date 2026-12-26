@@ -48,6 +48,16 @@ var (
 	errMismatch        = errors.New("the payload does not match")
 )
 
+// storyMistake returns err as one of the story. It breaks no requirement of the
+// CSMS (ADR 0042).
+func storyMistake(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	return fmt.Errorf("%w: %w", api.ErrSetup, err)
+}
+
 // readPayload reads the JSON object that a step holds in its argument payload.
 // Without the argument it returns an empty object. Numbers keep their text.
 func readPayload(args api.Args) (map[string]any, error) {
@@ -55,7 +65,9 @@ func readPayload(args api.Args) (map[string]any, error) {
 		return map[string]any{}, nil
 	}
 
-	return readObject([]byte(args.String("payload")))
+	object, err := readObject([]byte(args.String("payload")))
+
+	return object, storyMistake(err)
 }
 
 func readObject(data []byte) (map[string]any, error) {
@@ -89,6 +101,19 @@ func readJSON(data []byte, target any) error {
 	return nil
 }
 
+// validPayload returns what [buildPayload] returns, as a message that valid
+// accepts.
+func validPayload(state api.State, args api.Args, valid Check) (json.RawMessage, error) {
+	payload, err := buildPayload(state, args)
+	if err != nil {
+		return nil, err
+	}
+
+	payload, err = valid(payload)
+
+	return payload, storyMistake(err)
+}
+
 // buildPayload reads the payload of a step and puts the values in the place of
 // the names in angle brackets.
 func buildPayload(state api.State, args api.Args) (json.RawMessage, error) {
@@ -99,7 +124,7 @@ func buildPayload(state api.State, args api.Args) (json.RawMessage, error) {
 
 	built, err := build(state, args.String("station"), object)
 	if err != nil {
-		return nil, err
+		return nil, storyMistake(err)
 	}
 
 	encoded, err := json.Marshal(built)
@@ -245,7 +270,7 @@ type matcher struct {
 // story keeps the values of the names in angle brackets only when it is.
 func match(state api.State, station string, want, got map[string]any) error {
 	if err := checkWanted(want); err != nil {
-		return err
+		return storyMistake(err)
 	}
 
 	compare := matcher{state: state, station: station, fresh: map[string]any{}, secret: holdsPassword(want)}
@@ -333,6 +358,27 @@ func equalNumbers(a, b json.Number) bool {
 	right, okRight := new(big.Rat).SetString(b.String())
 
 	return okLeft && okRight && left.Cmp(right) == 0
+}
+
+// equalValues reports whether two JSON values are the same. Their numbers can
+// have another form.
+func equalValues(a, b any) bool {
+	switch left := a.(type) {
+	case json.Number:
+		right, isNumber := b.(json.Number)
+
+		return isNumber && equalNumbers(left, right)
+	case map[string]any:
+		right, isObject := b.(map[string]any)
+
+		return isObject && maps.EqualFunc(left, right, equalValues)
+	case []any:
+		right, isList := b.([]any)
+
+		return isList && slices.EqualFunc(left, right, equalValues)
+	default:
+		return reflect.DeepEqual(a, b)
+	}
 }
 
 func (m *matcher) object(path string, want map[string]any, got any) error {
@@ -460,7 +506,7 @@ func (m *matcher) kept(path, name string, got any) error {
 		return nil
 	}
 
-	if !reflect.DeepEqual(want, got) {
+	if !equalValues(want, got) {
 		return mismatch(path, want, got)
 	}
 

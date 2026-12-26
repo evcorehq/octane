@@ -118,8 +118,14 @@ func compositeRequestKey(station string) string {
 	return "ocpp16:composite_request:" + station
 }
 
+// heldCalls holds the Calls that the CSMS sent on one connection of a station.
+type heldCalls struct {
+	connection api.StationValue
+	calls      []ocpp16json.Call
+}
+
 // heldCallsKey returns the per-station stash key holding the
-// []ocpp16json.Call that the CSMS sent while a station keyword waited for
+// [heldCalls] that the CSMS sent while a station keyword waited for
 // an answer. Set by expectConfirmation; consumed by receiveCSMSRequest.
 func heldCallsKey(station string) string {
 	return "ocpp16:held_calls:" + station

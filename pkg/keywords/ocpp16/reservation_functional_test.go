@@ -41,7 +41,7 @@ const (
 
 // reservedStation returns the state of a station that received a ReserveNow
 // CALL with the reservationId transactionIDPositive and the expiryDate
-// currentTimeValid, the time of the mock clock.
+// reservationEnd.
 func reservedStation(t *testing.T, station *mock.Station) *mock.State {
 	t.Helper()
 
@@ -233,7 +233,7 @@ func (c *recordingClock) After(time.Duration) <-chan time.Time {
 func Test_reservationExpires(t *testing.T) {
 	t.Parallel()
 
-	expiry := time.Date(testNowYear, 1, 1, testNowHour, 0, 0, 0, time.UTC)
+	expiry := time.Date(testNowYear, 1, 1, testNowHour, 0, 30, 0, time.UTC) // reservationEnd
 
 	for _, tc := range []struct {
 		name       string
