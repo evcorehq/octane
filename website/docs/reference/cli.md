@@ -48,6 +48,8 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 |---|---|---|---|
 | `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS under test, e.g. `ws://localhost:9210`. |
 | `--control-endpoint` | string | `` | Base URL of the control adapter for operator steps (ADR 0021), e.g. `http://localhost:9300`. The bearer token comes from `OCTANE_CONTROL_TOKEN`. Empty: operator steps are logged for a person. |
+| `--fleet-endpoint` | string | `` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |
+| `--fleet-csms-endpoint` | string | `` | Base WebSocket URL of the CSMS as the stations of a fleet see it, e.g. `ws://host.docker.internal:9210/`. Default: `--csms-endpoint`. |
 | `--csms-basic-auth-endpoint` | string | `` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | string | `` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
 | `--csms-ca-file` | string | `` | PEM file with the CAs that stations trust for security profiles 2 and 3. Default: the CAs of the system. |
