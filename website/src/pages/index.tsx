@@ -2,74 +2,50 @@
 
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
+import {OperationTable} from '../components/Adapter';
+import {storyFiles, versions} from '../components/data';
 import styles from './index.module.css';
 
-type ResultRow = {
-  sym: string;
-  symClass: string;
-  name: string;
-  status: string;
-  statusClass: string;
-  time: string;
-};
+const REPO = 'https://github.com/evcorehq/octane';
 
-const RESULTS: ResultRow[] = [
-  {sym: '✓', symClass: styles.ok, name: 'station_connection_established', status: 'PASS', statusClass: styles.pass, time: '11ms'},
-  {sym: '✓', symClass: styles.ok, name: 'station_boot_accepted', status: 'PASS', statusClass: styles.pass, time: '44ms'},
-  {sym: '✓', symClass: styles.ok, name: 'boot_sequence_accepted', status: 'PASS', statusClass: styles.pass, time: '82ms'},
-  {sym: '✓', symClass: styles.ok, name: 'connector_status_available', status: 'PASS', statusClass: styles.pass, time: '19ms'},
-  {sym: '✓', symClass: styles.ok, name: 'transaction_pluginfirst_accepted', status: 'PASS', statusClass: styles.pass, time: '91ms'},
-  {sym: '↺', symClass: styles.cached, name: 'meter_values_periodic_accepted', status: 'CACHED', statusClass: styles.cached, time: '0ms'},
-  {sym: '✓', symClass: styles.ok, name: 'connector_reservation_faulted', status: 'PASS', statusClass: styles.pass, time: '37ms'},
-];
-
-function Terminal(): ReactNode {
+function Window({title, children}: {title: string; children: ReactNode}): ReactNode {
   return (
-    <div className={styles.terminal}>
-      <div className={styles.termBar}>
+    <div className={styles.window}>
+      <div className={styles.windowBar} aria-hidden="true">
         <span className={`${styles.dot} ${styles.dotR}`} />
         <span className={`${styles.dot} ${styles.dotY}`} />
         <span className={`${styles.dot} ${styles.dotG}`} />
-        <span className={styles.termTitle}>octane@csms — conformance run</span>
+        <span className={styles.windowTitle}>{title}</span>
       </div>
-      <div className={styles.termBody}>
-        <div className={styles.termLine}>
-          <span className={styles.prompt}>$ </span>
-          <span className={styles.cmd}>octane run scenarios/v16 --csms-endpoint ws://localhost:9210</span>
-        </div>
-        <div className={styles.termLine}>
-          <span className={styles.muted}>resolving dependency graph · 82 stories · topological order</span>
-        </div>
-        {RESULTS.map((r) => (
-          <div className={styles.termRow} key={r.name}>
-            <span className={`${styles.sym} ${r.symClass}`}>{r.sym}</span>
-            <span className={styles.rname}>{r.name}</span>
-            <span className={r.statusClass}>{r.status}</span>
-            <span className={styles.rtime}>{r.time}</span>
-          </div>
-        ))}
-        <div className={styles.termLine}>
-          <span className={styles.muted}>… 75 more stories</span>
-        </div>
-        <div className={styles.spacer} />
-        <div className={styles.termLine}>
-          <span className={styles.summary}>passed=</span>
-          <span className={styles.pass}>82</span>
-          <span className={styles.summary}> failed=</span>
-          <span className={styles.pass}>0</span>
-          <span className={styles.summary}> skipped=</span>
-          <span className={styles.pass}>0</span>
-          <span className={styles.summary}> cache-hits=</span>
-          <span className={styles.cached}>6</span>
-        </div>
-        <div className={styles.termLine}>
-          <span className={styles.muted}>report-dir=</span>
-          <span className={styles.path}>reports/run-20260628-1/</span>
-          <span className={styles.cursor} />
-        </div>
-      </div>
+      {children}
     </div>
+  );
+}
+
+function Section({
+  kicker,
+  title,
+  lede,
+  alt = false,
+  children,
+}: {
+  kicker: string;
+  title: string;
+  lede: ReactNode;
+  alt?: boolean;
+  children: ReactNode;
+}): ReactNode {
+  return (
+    <section className={`${styles.section} ${alt ? styles.sectionAlt : ''}`}>
+      <div className={styles.sectionInner}>
+        <p className={styles.kicker}>{kicker}</p>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        <p className={styles.sectionLede}>{lede}</p>
+        {children}
+      </div>
+    </section>
   );
 }
 
@@ -78,273 +54,384 @@ function Hero(): ReactNode {
     <header className={styles.hero}>
       <div className={styles.heroGrid} />
       <div className={styles.heroInner}>
-        <div>
-          <span className={styles.eyebrow}>▸ OCPP 1.6J, 2.0.1 and 2.1 conformance</span>
-          <h1 className={styles.title}>
-            Prove your CSMS speaks OCPP <span className={styles.titleAccent}>to the letter.</span>
-          </h1>
-          <p className={styles.subtitle}>
-            OCTANE impersonates charging stations over the OCPP-J WebSocket and
-            asserts your Charging Station Management System answers exactly as the
-            specification requires — at the wire, with no changes to the system under test.
-          </p>
-          <div className={styles.ctaRow}>
-            <Link className={styles.btnPrimary} to="/docs/getting-started">
-              Get started →
-            </Link>
-            <Link className={styles.btnGhost} to="/docs/intro">
-              How it works
-            </Link>
-            <Link className={styles.btnGhost} href="https://github.com/evcorehq/octane">
-              ★ GitHub
-            </Link>
-          </div>
-          <p className={styles.installLine}>
-            <span className={styles.prompt}>$</span>
-            <code>go build ./cmd/octane</code>
-            build from source · Go 1.26+
+        <span className={styles.eyebrow}>OCPP 1.6J · 2.0.1 · 2.1</span>
+        <h1 className={styles.title}>
+          Test your CSMS against OCPP, <span className={styles.titleAccent}>message by message.</span>
+        </h1>
+        <p className={styles.subtitle}>
+          OCTANE is an open-source tool that plays the charging stations, talks to your
+          CSMS over OCPP-J, and checks each answer against the specification. You change
+          nothing in your CSMS.
+        </p>
+        <div className={styles.ctaRow}>
+          <Link className={styles.btnPrimary} to="/docs/test-your-csms">
+            Test your CSMS
+          </Link>
+          <Link className={styles.btnGhost} to="/docs/test-your-csms/build-an-adapter">
+            Build an adapter for your CSMS
+          </Link>
+          <Link className={styles.btnGhost} to={REPO}>
+            Source on GitHub
+          </Link>
+        </div>
+        <p className={styles.installLine}>
+          <code>go install github.com/evcorehq/octane/cmd/octane@master</code>
+        </p>
+        <div className={styles.heroShot}>
+          <Window title="octane tui scenarios/v16">
+            <img
+              src={useBaseUrl('/img/tui/run.png')}
+              alt="The terminal interface of OCTANE during a run. On the left, the result of each story. On the right, the steps of one story and the OCPP messages that the station and the CSMS sent."
+              width={2266}
+              height={1256}
+            />
+          </Window>
+          <p className={styles.caption}>
+            <code>octane tui</code>: choose the stories, run them, and read every message
+            while it is sent. <Link to="/docs/operations/tui">See the terminal interface</Link>
           </p>
         </div>
-        <Terminal />
       </div>
     </header>
   );
 }
 
-type Feature = {index: string; title: string; body: string};
+// From a run of scenarios/v16 against the engine at github.com/evcorehq/ocpp.
+const RUN = `$ octane run scenarios/v16 --connection my-csms --progress text
+[1/82] passed  authorize_idtag_blocked  1.37s
+[2/82] passed  authorize_idtag_expired  1.32s
+[3/82] passed  authorize_idtag_invalid  1.33s
+[4/82] passed  certificate_renew_accepted  6.58s
+[5/82] passed  certificate_renew_rejected  3.45s
+[6/82] passed  connector_lock_faulted  1.82s
+[7/82] passed  connector_unlock_notsupported  3.43s
+[8/82] passed  datatransfer_vendor_unknown  1.34s
+…
+[82/82] passed  trigger_message_rejected  3.44s
+passed=82 failed=0 skipped=0 cache-hits=0
+report-dir=reports/18f4e0a0263842e8`;
 
-const FEATURES: Feature[] = [
+const ACTION = `- uses: evcorehq/octane/action@master
+  with:
+    csms-endpoint: ws://localhost:9000
+    control-endpoint: http://127.0.0.1:8100
+    stories: scenarios/v16`;
+
+const ADAPTER_STEPS = [
   {
-    index: '01',
-    title: 'Wire-level conformance',
-    body: 'OCTANE tests only what crosses the WebSocket. No changes to the CSMS under test. An optional adapter does the operator steps; the verdict still comes from the wire. A deviation is a finding, never a tolerance.',
+    title: 'Map your API',
+    text: 'Find the call that registers a station, the one that sends a command, and the one that stores an id token.',
   },
   {
-    index: '02',
-    title: 'Declarative .story DSL',
-    body: 'Scenarios are Gherkin-flavored text files that read like plain English and trace directly to the OCPP spec section each one exercises.',
+    title: 'Write the adapter',
+    text: 'A small HTTP server that makes those calls. The guide has a complete example in Python and in Go, and a prompt for a coding agent.',
   },
   {
-    index: '03',
-    title: 'Dependency graph + cache',
-    body: 'Stories declare prerequisites. The runner resolves a DAG, runs them in order, and a content-addressed cache skips anything unchanged since the last run.',
+    title: 'Let OCTANE check it',
+    text: 'octane adapter check sends every operation, and says what works, what is not supported and what is wrong.',
   },
   {
-    index: '04',
-    title: 'Two surfaces, one engine',
-    body: 'Everything reachable from the octane CLI is reachable from the octane-action GitHub Action, and vice versa. Same binary, same behavior.',
-  },
-  {
-    index: '05',
-    title: 'Deterministic reports',
-    body: 'Each run emits a byte-stable octane.json plus a Robot Framework output.xml from a single tree — ready for Allure, ReportPortal, Jenkins, GitLab, and Actions.',
-  },
-  {
-    index: '06',
-    title: 'OCPP 1.6, 2.0.1 and 2.1',
-    body: 'Transactions, smart charging, security, firmware, local lists, reservations, tariffs, ISO 15118 and more: 399 stories, each with the section of the specification that it checks.',
+    title: 'Run the stories',
+    text: 'Start with three, then run them all, on your machine and on each pull request.',
   },
 ];
 
-function Features(): ReactNode {
+function YourCsms(): ReactNode {
   return (
-    <section className={styles.section}>
-      <div className={styles.sectionInner}>
-        <p className={styles.kicker}>// why octane</p>
-        <h2 className={styles.sectionTitle}>Conformance you can trust, in CI you already run</h2>
-        <p className={styles.sectionLede}>
-          OCTANE was built on one principle: the conformance signal must be honest.
-          It observes the protocol from the charging-station side and refuses every
-          shortcut that would let a non-conformant CSMS pass.
-        </p>
-        <div className={styles.features}>
-          {FEATURES.map((f) => (
-            <div className={styles.card} key={f.index}>
-              <div className={styles.cardIndex}>{f.index}</div>
-              <h3 className={styles.cardTitle}>{f.title}</h3>
-              <p className={styles.cardBody}>{f.body}</p>
-            </div>
+    <Section
+      kicker="For CSMS developers"
+      title="Test your own CSMS"
+      lede={
+        <>
+          In many stories your CSMS has to act first: send a <code>Reset</code>, or block an
+          id token. An adapter asks it to, through the API that you have already. Three
+          operations reach almost every story.
+        </>
+      }
+    >
+      <div className={styles.adapter}>
+        <ol className={styles.adapterSteps}>
+          {ADAPTER_STEPS.map(({title, text}) => (
+            <li key={title}>
+              <h3 className={styles.cardTitle}>{title}</h3>
+              <p>{text}</p>
+            </li>
           ))}
+        </ol>
+        <div className={styles.adapterTable}>
+          <h3 className={styles.cardTitle}>Stories that you can run</h3>
+          <OperationTable first={4} />
+          <Link className={styles.btnPrimary} to="/docs/test-your-csms/build-an-adapter">
+            Build your adapter, step by step
+          </Link>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
 
-type LayerDef = {tag: string; name: string; desc: string};
+function TwoWays(): ReactNode {
+  return (
+    <Section
+      kicker="On screen or in CI"
+      title="The same run, with or without a person"
+      lede="The full screen is for you. The command is for scripts, CI jobs and coding agents. Both run the same stories and write the same reports."
+      alt
+    >
+      <div className={styles.columns}>
+        <Window title="The command">
+          <pre className={styles.code}>{RUN}</pre>
+        </Window>
+        <div>
+          <Window title="The GitHub Action">
+            <pre className={styles.code}>{ACTION}</pre>
+          </Window>
+          <p className={styles.note}>
+            A failed story fails the job, and each failed step names the requirement of the
+            specification behind it. GitHub Actions, GitLab and Jenkins show the results from{' '}
+            <code>junit.xml</code>. There are also JSON, HTML, Markdown, CSV and Robot
+            Framework reports. <Link to="/docs/operations/ci-integration">Set up CI</Link>
+          </p>
+        </div>
+      </div>
+    </Section>
+  );
+}
 
-const LAYERS: LayerDef[] = [
-  {
-    tag: 'Layer 1',
-    name: 'Stories',
-    desc: '.story files — one scenario each, version-controlled, and traceable to an OCPP specification section via Spec-Ref.',
-  },
-  {
-    tag: 'Layer 2',
-    name: 'Keywords',
-    desc: 'Typed Go functions that map step text to wire actions: domain keywords (OCPP semantics) resolved over a primitive transport layer.',
-  },
-  {
-    tag: 'Layer 3',
-    name: 'Engine',
-    desc: 'WebSocket transport, OCPP-J framing, the DAG runner and worker pool, the content-addressed cache, and a deterministic clock and RNG.',
-  },
+const IS = [
+  'A set of charging stations that follow the specification, for your CSMS to talk to.',
+  'A check of each answer, with the section of OCPP that it comes from.',
+  'The same stories for every CSMS, with no list of exceptions.',
+];
+
+const IS_NOT = [
+  'A certification. Only the Open Charge Alliance certifies OCPP products.',
+  'A test for charging stations. It tests the other side.',
+  'A CSMS. You bring yours.',
+  'A look inside your CSMS. It sees the messages, not the database or the invoices.',
+];
+
+function IsAndIsNot(): ReactNode {
+  return (
+    <Section
+      kicker="What to expect"
+      title="What OCTANE is, and what it is not"
+      lede="A tool that says whether something is right must be clear about what it checks."
+    >
+      <div className={styles.columns}>
+        <div>
+          <h3 className={styles.listTitle}>It is</h3>
+          <ul className={`${styles.list} ${styles.listYes}`}>
+            {IS.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className={styles.listTitle}>It is not</h3>
+          <ul className={`${styles.list} ${styles.listNo}`}>
+            {IS_NOT.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+          <Link to="/docs/concepts/what-octane-is-not">The full list, with reasons</Link>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function ForWhom(): ReactNode {
+  return (
+    <Section
+      kicker="Who uses it"
+      title="For the people who build a CSMS, and those who choose one"
+      lede="You need the address of a CSMS that you may test, and a terminal."
+      alt
+    >
+      <div className={styles.columns}>
+        <div className={styles.card}>
+          <h3 className={styles.cardTitle}>You develop a CSMS</h3>
+          <p>
+            Find the message that breaks the specification before a charging station does.
+            Run the stories on each pull request, and compare two runs to see what a
+            change did on the wire.
+          </p>
+          <Link to="/docs/test-your-csms">Test your CSMS</Link>
+        </div>
+        <div className={styles.card}>
+          <h3 className={styles.cardTitle}>You operate charging stations</h3>
+          <p>
+            Run the same stories against each CSMS on your list, and read the reports
+            next to each other. There are adapters for CitrineOS, Codetics OCPP, EVtivity
+            and SteVe.
+          </p>
+          <Link to="/docs/test-your-csms/ready-adapters">See the adapters</Link>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+const STORY = `Given the CSMS is reachable
+And   the operator has provisioned id token
+      "{blocked_idTag}" with status "Blocked"
+
+When  station "CP01" sends Authorize
+      with idTag "{blocked_idTag}"
+Then  the CSMS responds to Authorize
+      with idTagInfo.status "Blocked"
+      within 30 seconds`;
+
+const MESSAGES = `> [2, "octane-authorize-2", "Authorize",
+   {"idTag": "BLOCKED01"}]
+
+< [3, "octane-authorize-2",
+   {"idTagInfo": {"status": "Blocked"}}]`;
+
+const VERDICT = `passed  authorize_idtag_blocked
+
+OCPP-J 1.6
+§4.1  Authorize
+§7.2  AuthorizationStatus`;
+
+const STEPS = [
+  {title: 'A story says what must happen', code: STORY, note: 'A text file in the repository. You can read it without knowing Go.'},
+  {title: 'OCTANE sends real messages', code: MESSAGES, note: 'Over a WebSocket, as a charging station does.'},
+  {title: 'The answer passes or fails', code: VERDICT, note: 'Each result names the section of the specification that the story checks.'},
 ];
 
 function HowItWorks(): ReactNode {
   return (
-    <section className={`${styles.section} ${styles.sectionAlt}`}>
-      <div className={styles.sectionInner}>
-        <p className={styles.kicker}>// architecture</p>
-        <h2 className={styles.sectionTitle}>Three layers, one contract each</h2>
-        <p className={styles.sectionLede}>
-          Stories never import Go. Keywords never know which CSMS they are talking to.
-          The engine never knows which OCPP version it is driving. Each layer is the
-          contract for the one above it.
-        </p>
-        <div className={styles.layers}>
-          <div className={styles.layer}>
-            <span className={styles.layerTag}>{LAYERS[0].tag}</span>
-            <div>
-              <p className={styles.layerName}>{LAYERS[0].name}</p>
-              <p className={styles.layerDesc}>{LAYERS[0].desc}</p>
-            </div>
-          </div>
-          <p className={styles.layerArrow}>▼ resolves keywords against</p>
-          <div className={styles.layer}>
-            <span className={styles.layerTag}>{LAYERS[1].tag}</span>
-            <div>
-              <p className={styles.layerName}>{LAYERS[1].name}</p>
-              <p className={styles.layerDesc}>{LAYERS[1].desc}</p>
-            </div>
-          </div>
-          <p className={styles.layerArrow}>▼ drives the wire via</p>
-          <div className={styles.layer}>
-            <span className={styles.layerTag}>{LAYERS[2].tag}</span>
-            <div>
-              <p className={styles.layerName}>{LAYERS[2].name}</p>
-              <p className={styles.layerDesc}>{LAYERS[2].desc}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <Section
+      kicker="How it works"
+      title="From a sentence to a verdict"
+      lede="This story presents an id token that the CSMS has blocked."
+    >
+      <ol className={styles.steps}>
+        {STEPS.map(({title, code, note}) => (
+          <li key={title}>
+            <h3 className={styles.cardTitle}>{title}</h3>
+            <pre className={`${styles.code} ${styles.stepCode}`}>{code}</pre>
+            <p className={styles.note}>{note}</p>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }
 
-type StoryLine = {indent?: number; parts: {text: string; cls?: string}[]};
-
-const STORY_LINES: StoryLine[] = [
-  {parts: [{text: 'Meta', cls: styles.key}]},
-  {indent: 4, parts: [{text: 'Id:        ', cls: styles.key}, {text: 'boot_sequence_accepted'}]},
-  {indent: 4, parts: [{text: 'Spec-Ref:  ', cls: styles.key}, {text: 'OCPP-J 1.6 §4.2 BootNotification'}]},
-  {indent: 4, parts: [{text: 'Stations:  ', cls: styles.key}, {text: '1'}]},
-  {indent: 4, parts: [{text: 'Depends:', cls: styles.key}]},
-  {indent: 6, parts: [{text: '- id: station_connection_established'}]},
-  {parts: [{text: ' '}]},
-  {parts: [{text: 'Scenario', cls: styles.kw}, {text: ': Cold-boot registration sequence'}]},
-  {indent: 4, parts: [{text: 'When', cls: styles.kw}, {text: '  station '}, {text: '"CP01"', cls: styles.str}, {text: ' sends BootNotification'}]},
-  {indent: 10, parts: [{text: 'with reason '}, {text: '"PowerUp"', cls: styles.str}]},
-  {indent: 4, parts: [{text: 'Then', cls: styles.kw}, {text: '  the CSMS responds with status '}, {text: '"Accepted"', cls: styles.str}]},
-  {indent: 10, parts: [{text: 'within 30 seconds'}]},
-  {indent: 4, parts: [{text: 'And', cls: styles.kw}, {text: '   the response includes a heartbeatInterval'}]},
-  {indent: 10, parts: [{text: 'between 30 and 86400'}]},
-];
-
-const ASSERTIONS: string[] = [
-  'BootNotification is answered with status "Accepted" within 30 seconds',
-  'The advertised heartbeatInterval falls between 30 and 86400 seconds',
-  'currentTime is returned as valid ISO-8601',
-  'The CSMS acknowledges each Heartbeat it advertised the cadence for',
-];
-
-function Showcase(): ReactNode {
+function Coverage(): ReactNode {
   return (
-    <section className={styles.section}>
-      <div className={styles.sectionInner}>
-        <p className={styles.kicker}>// the story is the test</p>
-        <h2 className={styles.sectionTitle}>Readable scenarios. Wire-level assertions.</h2>
-        <p className={styles.sectionLede}>
-          A reviewer reads the same file the runner executes. Every step maps to a
-          keyword that sends an OCPP message and checks the response.
-        </p>
-        <div className={styles.showcase}>
-          <div className={styles.codePanel}>
-            <div className={styles.termBar}>
-              <span className={`${styles.dot} ${styles.dotR}`} />
-              <span className={`${styles.dot} ${styles.dotY}`} />
-              <span className={`${styles.dot} ${styles.dotG}`} />
-              <span className={styles.termTitle}>boot_sequence_accepted.story</span>
-            </div>
-            <div className={styles.codePanelBody}>
-              {STORY_LINES.map((line, i) => (
-                <div className={styles.codeLine} key={i}>
-                  {line.indent ? ' '.repeat(line.indent) : ''}
-                  {line.parts.map((p, j) => (
-                    <span className={p.cls} key={j}>{p.text}</span>
-                  ))}
-                </div>
+    <Section
+      kicker="Coverage"
+      title={`${storyFiles} stories for three OCPP versions`}
+      lede="A story that fits OCPP 2.0.1 and 2.1 runs in both. The numbers come from the repository each time this site is built."
+      alt
+    >
+      <div className={styles.versions}>
+        {versions.map(({version, stories, areas}) => (
+          <div className={styles.card} key={version}>
+            <h3 className={styles.cardTitle}>OCPP {version}</h3>
+            <p className={styles.count}>
+              <strong>{stories.length}</strong> stories
+            </p>
+            <ul className={styles.areas}>
+              {areas.map(({name, stories: count}) => (
+                <li key={name}>
+                  <span>{name}</span>
+                  <span>{count}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
-          <ul className={styles.assertList}>
-            {ASSERTIONS.map((a) => (
-              <li className={styles.assertItem} key={a}>
-                <span className={styles.assertCheck}>✓</span>
-                <span>{a}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        ))}
       </div>
-    </section>
+      <p className={styles.note}>
+        <Link to="/docs/reference/ocpp-coverage">Every story, with its section of the specification</Link>
+      </p>
+    </Section>
   );
 }
 
-type Stat = {num: string; label: string};
-
-const STATS: Stat[] = [
-  {num: '399', label: 'stories'},
-  {num: '3', label: 'OCPP versions: 1.6, 2.0.1 and 2.1'},
-  {num: '2', label: 'report formats — JSON + Robot XML'},
-  {num: '0', label: 'changes required to your CSMS'},
+const GRADES = [
+  {grade: 'A', score: '900 or more, and every essential story passed'},
+  {grade: 'B', score: '750 or more'},
+  {grade: 'C', score: '600 or more'},
+  {grade: 'D', score: '400 or more'},
+  {grade: 'E', score: 'less than 400'},
 ];
 
-function Stats(): ReactNode {
+function Score(): ReactNode {
   return (
-    <section className={`${styles.section} ${styles.sectionAlt}`}>
-      <div className={styles.sectionInner}>
-        <div className={styles.stats}>
-          {STATS.map((s) => (
-            <div key={s.label}>
-              <div className={styles.statNum}>{s.num}</div>
-              <div className={styles.statLabel}>{s.label}</div>
-            </div>
-          ))}
+    <Section
+      kicker="The score"
+      title="One number, from 0 to 1000"
+      lede={
+        <>
+          <code>octane score</code> rates a CSMS from its reports, for each OCPP version.
+          Every area counts, so many passed stories in one area cannot hide another that
+          does not work.
+        </>
+      }
+    >
+      <div className={styles.columns}>
+        <table className={styles.grades}>
+          <thead>
+            <tr>
+              <th>Grade</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {GRADES.map(({grade, score}) => (
+              <tr key={grade}>
+                <td>{grade}</td>
+                <td>{score}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div>
+          <p>
+            The same reports always give the same score. The output also says how much the
+            score moves when the weights change, and which stories hold it down.
+          </p>
+          <p>
+            It is a measure for your own work, not a certificate.{' '}
+            <Link to="/docs/operations/score">How the score is calculated</Link>
+          </p>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
 
-function FinalCta(): ReactNode {
+const TRY = `git clone ${REPO}
+cd octane
+go build ./cmd/octane
+./octane tui scenarios --ocpp-version all --csms-endpoint ws://localhost:9000`;
+
+function TryIt(): ReactNode {
   return (
     <section className={styles.ctaBand}>
-      <h2 className={styles.ctaTitle}>Gate every commit on OCPP conformance.</h2>
-      <p className={styles.ctaText}>
-        Point OCTANE at a CSMS endpoint, run the suite locally or in CI, and read a
-        deterministic report. The same stories for every CSMS.
-      </p>
-      <div className={`${styles.ctaRow} ${styles.ctaRowCenter}`}>
-        <Link className={styles.btnPrimary} to="/docs/getting-started">
-          Get started →
-        </Link>
-        <Link className={styles.btnGhost} to="/docs/concepts/wire-conformance">
-          Read the concepts
-        </Link>
-      </div>
-      <div>
-        <span className={styles.noteBadge}>open source · MIT</span>
+      <div className={styles.sectionInner}>
+        <h2 className={styles.ctaTitle}>Try it now</h2>
+        <p className={styles.ctaText}>
+          You need Go and the address of a CSMS. The stories are in the repository.
+        </p>
+        <pre className={`${styles.code} ${styles.tryCode}`}>{TRY}</pre>
+        <div className={styles.ctaRow}>
+          <Link className={styles.btnPrimary} to="/docs/getting-started">
+            Get started
+          </Link>
+          <Link className={styles.btnGhost} to={`${REPO}/blob/master/CONTRIBUTING.md`}>
+            Contribute a story
+          </Link>
+          <Link className={styles.btnGhost} to="/docs/faq">
+            Questions and answers
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -353,17 +440,20 @@ function FinalCta(): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="OCPP 1.6J, 2.0.1 and 2.1 conformance testing"
-      description="OCTANE is an open-source conformance harness for OCPP 1.6J, 2.0.1 and 2.1. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required."
+      title="Test your CSMS against OCPP 1.6J, 2.0.1 and 2.1"
+      description="OCTANE is an open-source tool that plays the charging stations, talks to your CSMS over OCPP-J, and checks each answer against the specification."
     >
       <div className={styles.page}>
         <Hero />
         <main>
-          <Features />
+          <YourCsms />
+          <TwoWays />
+          <IsAndIsNot />
+          <ForWhom />
           <HowItWorks />
-          <Showcase />
-          <Stats />
-          <FinalCta />
+          <Coverage />
+          <Score />
+          <TryIt />
         </main>
       </div>
     </Layout>
