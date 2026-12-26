@@ -365,8 +365,8 @@ func TestCompletionCommand(t *testing.T) {
 	}
 
 	got := runOctane(t, "completion", "tcsh")
-	if got.code == exitcode.OK {
-		t.Errorf("completion tcsh: exit code %d, want an error", got.code)
+	if got.code != 64 {
+		t.Errorf("completion tcsh: exit code %d, want 64", got.code)
 	}
 }
 

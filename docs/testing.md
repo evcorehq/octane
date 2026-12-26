@@ -279,8 +279,7 @@ CI runs the same commands. Run `make check` before pushing.
 - Coverage: every package with statements has tests of its own and is at or above
   its floor. `cmd/octane/internal/exitcode` holds no statements, and
   `pkg/report/internal/testutil` holds only the sample run of the tests.
-- Exceptions: no package is skipped. `COVER_SKIP` in the `Makefile` matches
-  no package today.
+- Exceptions: `COVER_SKIP` in the `Makefile` skips `pkg/report/internal/testutil`.
 
 ### Mutation tests
 
