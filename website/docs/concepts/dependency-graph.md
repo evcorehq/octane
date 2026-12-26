@@ -54,7 +54,7 @@ cascade of red.
 |---|---|
 | `passed` | The story ran and every assertion held. |
 | `failed` | The story ran and at least one assertion failed. |
-| `skipped` | The story did not run because a prerequisite failed. |
+| `skipped` | The story gave no answer: a prerequisite failed, or the story cannot run against this CSMS or with this setup (ADR 0026). |
 
 This is why a run summary can read `failed=1 skipped=7`: one real failure,
 seven dependents quietly held back. Fix the root prerequisite first.

@@ -4,8 +4,9 @@ sidebar_position: 4
 
 # Troubleshooting
 
-Start with two things: the **exit code** of the process and the
-**`report.json`** for the run. The exit code tells you the *category* of
+To look at a failed run by eye, open it with
+[`octane tui --report reports/`](./tui.md). Otherwise start with two things: the **exit code** of the process and the
+**`octane.json`** for the run. The exit code tells you the *category* of
 problem; the report tells you the failing step and the wire frames behind
 it.
 
@@ -14,7 +15,7 @@ it.
 | Exit code | Category | Where to look |
 |---|---|---|
 | `0` | All stories passed | — |
-| `1` | A story failed | `report.json` → failing story → step + wire trace |
+| `1` | A story failed | `octane.json` → failing story → step + wire trace |
 | `64` | Config / flag error | the message on stderr; your `octane.yml` and flags |
 | `2` | I/O error or internal error (bug) | cache dir, story file, and report dir permissions; if they are fine, open an issue with the command and output |
 
@@ -113,7 +114,7 @@ Inspect the cache directly:
 octane cache info
 ```
 
-### "no match" for a step at preflight
+### "no keyword matches step"
 
 A step did not resolve to any keyword. Check the exact pattern:
 
@@ -125,6 +126,12 @@ octane keywords resolve "station \"CP01\" sends Heartbeat"
 `resolve` prints the matched pattern, or the nearest suggestion when there
 is no match. Watch for typos and remember that `.story` files must use
 **spaces, not tabs**.
+
+### A story waits for a command that never comes
+
+The story has an operator step, and nobody did it. Without
+`--control-endpoint`, OCTANE logs the step and goes on. Do the step in the CSMS
+while the next step waits, or use a [control adapter](../test-your-csms/index.mdx).
 
 ## Quick debugging checklist
 

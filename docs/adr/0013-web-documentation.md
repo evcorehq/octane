@@ -56,15 +56,15 @@ website/
 │   │   └── multi-station.md
 │   ├── authoring/
 │   │   ├── first-story.md
-│   │   ├── keywords-reference.md     # generated, see below
+│   │   ├── keywords-reference.md
 │   │   └── multi-station-patterns.md
 │   ├── operations/
 │   │   ├── ci-integration.md
 │   │   ├── reports.md
 │   │   └── troubleshooting.md
 │   ├── reference/
-│   │   ├── cli.md                    # generated from cobra
-│   │   ├── config-schema.md          # generated from JSON Schema
+│   │   ├── cli.md
+│   │   ├── config-schema.md
 │   │   ├── story-grammar.md          # cross-link to ADR 0006
 │   │   └── exit-codes.md
 │   └── adrs/                         # symlink to docs/adr/
@@ -76,20 +76,19 @@ website/
 
 ### Generated content (the limited single-source pipeline)
 
-Three pages are mechanically generated, not hand-written:
+`website/scripts/generate.mjs` builds the `octane` binary and writes what it
+prints to `website/src/data/octane.json`, which git ignores:
 
-1. **`reference/cli.md`** — produced by a `make docs-cli-reference`
-   target that runs `octane gen-docs --format markdown` (a
-   cobra-doc-driven companion to the man-page generator from ADR 0011).
-2. **`reference/config-schema.md`** — produced by feeding the
-   versioned config JSON Schema through `json-schema-for-humans` or
-   equivalent.
-3. **`authoring/keywords-reference.md`** — produced by walking the
-   registered keyword library and emitting the pattern + summary
-   per keyword.
+1. the stories of each OCPP version, with their areas;
+2. the registered keywords, with their layers and versions.
 
-These three pages live under `website/docs/` only after generation;
-they are gitignored. CI regenerates them on every build.
+The pages `reference/ocpp-coverage.mdx` and `reference/keyword-catalog.mdx`, and
+every number of stories on the site, come from that file. The script runs before
+each build, so the site cannot fall behind the code. That is why the site needs Go
+to build.
+
+The first plan was to generate `reference/cli.md` and
+`reference/config-schema.md` as well. They are written by hand.
 
 Everything else is hand-written.
 
@@ -97,9 +96,9 @@ Everything else is hand-written.
 
 - Hosted at `https://evcorehq.github.io/octane/`, on GitHub Pages. A domain of its own can
   come later.
-- Built and deployed by GitHub Pages from a `gh-pages` branch.
-- Workflow `.github/workflows/docs.yml` runs on every push to `main`:
-  - Generates the three pages.
+- Workflow `.github/workflows/docs.yml` runs on every push to `master` that
+  changes the site, the stories or the keywords:
+  - Generates the data.
   - Builds the Docusaurus site.
   - Validates internal links.
   - Deploys.
@@ -133,8 +132,8 @@ plugin provides client-side search.
 - Onboarding, tutorials, and concept narrative get the right medium.
 - The man pages remain terse and reference-grade, which is what they
   should be.
-- Generated reference pages eliminate drift between the binary and
-  three high-traffic docs surfaces (CLI, config, keywords).
+- Generated lists eliminate drift between the binary and the pages about
+  stories and keywords.
 - Versioned snapshots let users targeting an older OCTANE release
   read the docs for that release.
 

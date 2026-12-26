@@ -16,8 +16,13 @@ octane [global-flags] <command> [command-flags] [args]
 | Command | Purpose |
 |---|---|
 | `run` | Run `.story` conformance suites against a CSMS. |
+| `tui` | Choose, run and watch stories on a full screen. |
 | `list` | List the stories that a filter selects. |
+| `skip` | Record which stories not to run. |
 | `adapter check` | Test whether a control adapter keeps the contract. |
+| `compare` | Compare two run reports on the wire. |
+| `score` | Rate a CSMS from its run reports. |
+| `trend` | Show how the results of a CSMS change from run to run. |
 | `validate` | Parse and validate story files without executing them. |
 | `keywords` | Inspect the registered keyword vocabulary. |
 | `cache` | Manage the content-addressed result cache. |
@@ -64,7 +69,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--station-expired-cert-file` | string | `` | PEM file with an expired certificate of the station (ADR 0041), from the same CA and for the key in `--station-key-file`. |
 | `--station-other-cert-file` | string | `` | PEM file with a certificate that has the commonName of another station (ADR 0041), from the same CA and for the key in `--station-key-file`. |
 | `--values-file` | string | `` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. |
-| `--story` | stringArray | `` | Only the story with this id. `*` stands for any text. Repeat it for more stories. |
+| `--story` | stringArray | `` | Only the story with this id, and the stories it depends on. `*` stands for any text. Repeat it for more stories. A path to one `.story` file runs that file without its prerequisites. |
 | `--tag` | stringArray | `` | Only stories with this tag. Repeat it: a story must have all of them. |
 | `--spec` | stringArray | `` | Only stories whose `Spec-Ref` names this section, use case or block, such as `5.13`, `K01` or `K`, or has this text. Repeat it for more sections. |
 | `--match` | stringArray | `` | Only stories with all these words in the name, id, tags, `Spec-Ref` or path. |
@@ -97,8 +102,8 @@ error · `2` I/O or internal error, or a run that was stopped. See
 
 ```bash
 octane run scenarios/v16 --csms-endpoint ws://localhost:9210
-octane run scenarios/v16/station_boot_accepted.story --csms-endpoint ws://localhost:9210
-octane run scenarios/v16/transaction_pluginfirst_accepted.story --param valid_idTag=AABBCC
+octane run scenarios/v16 --story station_boot_accepted --csms-endpoint ws://localhost:9210
+octane run scenarios/v16 --story transaction_pluginfirst_accepted --param valid_idTag=AABBCC
 octane run scenarios/v16 --csms-endpoint ws://localhost:9210 --shard 1/4 --max-parallel 4
 ```
 
@@ -223,6 +228,7 @@ story, or for a wrong flag or file.
 `octane tui` opens a full screen to choose, run and watch stories. It runs them
 as `octane run` does, and writes the same reports (ADR 0033). It needs a
 terminal of 80 by 24 or larger. Scripts, CI jobs and agents use `octane run`.
+[The terminal interface](../operations/tui.md) shows it with pictures.
 
 ```sh
 octane tui [story-paths...] [flags]
@@ -481,12 +487,6 @@ octane keywords resolve <step-text>
   suggestion (by edit distance).
 
 Both commands exit `0`.
-
-:::note Pre-alpha
-In the current build, `octane keywords list` wires in only the primitive
-layer. The full domain catalog is documented in the
-[keyword catalog](./keyword-catalog.md).
-:::
 
 ## `octane cache`
 

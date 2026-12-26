@@ -47,27 +47,18 @@ Scenario: Two stations register and report status in turn
     Then  the CSMS acknowledges the status within 10 seconds
 ```
 
-## Pattern: genuine concurrency
+## Pattern: load from many stations
 
-When the scenario must exercise the CSMS under simultaneous load, wrap the
-concurrent actions in a `Parallel … End-Parallel` block.
+A story runs its steps in order, also inside a `Parallel` block. To see how a CSMS
+treats one station while others are busy, start a fleet of virtual stations:
 
 ```text
-Scenario: Concurrent starts stay independent
-    Parallel
-        When  station "CP01" starts a transaction on connector 1 with idTag "TAG-A" and meterStart 0
-        When  station "CP02" starts a transaction on connector 1 with idTag "TAG-B" and meterStart 0
-    End-Parallel
-
-    Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
-    And   the StartTransaction response assigns a positive transactionId
+Background
+    Given the CSMS is reachable
+    And   a fleet of 20 stations charges at the CSMS
 ```
 
-:::note Two orders are both valid
-Inside a `Parallel` block, the two sends may reach the CSMS in either
-order. The report records the order actually observed; do not write
-assertions that assume one particular interleaving.
-:::
+The fleet needs `--fleet-endpoint` (ADR 0032); without it the story is skipped.
 
 ## Choosing a dependency scope
 
@@ -85,8 +76,7 @@ shared setup. See [dependency graph & caching](../concepts/dependency-graph.md).
 
 Per-station state, latencies, and wire traces are captured for every
 handle, so a report shows exactly what `CP01` and `CP02` each sent and
-received. This is invaluable when a concurrency bug only manifests for one
-station. See [Reports](../operations/reports.md).
+received. See [Reports](../operations/reports.md).
 
 ## Next
 

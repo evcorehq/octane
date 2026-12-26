@@ -1,0 +1,83 @@
+---
+sidebar_position: 1
+title: Test Your CSMS
+---
+
+import {ByHand, OperationTable} from '@site/src/components/Adapter';
+
+# Test Your CSMS
+
+You develop a CSMS, and you want to know where it breaks OCPP. This is the way
+from the first message to every story in your CI.
+
+```text
+            control contract             your API
+OCTANE ───────── HTTP ────────> adapter ───────────> your CSMS
+   └──────────────── OCPP-J over WebSocket ────────────────┘
+```
+
+OCTANE plays the charging station `CP01` and talks OCPP to your CSMS. Some
+messages have to start on the other side: your CSMS must send a `Reset`, or know an
+id token as blocked. A **control adapter** does those steps through the API that
+your CSMS has already. Your CSMS stays as it is.
+
+## 1. Run one story, without an adapter
+
+[Install OCTANE](../installation.md), go to the directory of its repository, and
+register the station `CP01` in your CSMS,
+without a password. Then run the start of a station:
+
+```bash
+octane run scenarios/v16 --story station_boot_accepted \
+  --csms-endpoint ws://localhost:9000
+```
+
+The address is the one that your stations use, without the station id. OCTANE adds
+`/CP01`. For OCPP 2.0.1 and 2.1, the story is
+`chargingstation_boot_accepted` in `scenarios/v201`, with `--ocpp-version 2.0.1`
+(`chargingstation_boot_accepted@2.1` with `--ocpp-version 2.1`).
+
+:::warning Use a test installation
+The stories register stations, store id tokens, install certificates and send
+commands such as `Reset`. Your CSMS keeps what they store. Never use production.
+:::
+
+## 2. Build an adapter
+
+Without an adapter, OCTANE writes each operator step to the log and goes on. You can
+add the station and the id tokens by hand before the run. That is enough for the
+stories in which the station starts everything:
+
+<ByHand />
+
+In the others, your CSMS must send a command at a moment that the story decides. An
+adapter does that, and everything before it. This is how far you get with each
+operation of an adapter:
+
+<OperationTable />
+
+The rows add up: each one has the operations above it too. The first three
+operations are enough for almost every story, and each of them is one call to your
+API.
+
+**[Build an adapter](./build-an-adapter.mdx)** takes you through it, with a complete
+example in Python and in Go. You can also
+[let a coding agent write the base](./coding-agent.md).
+
+If you test CitrineOS, Codetics OCPP, EVtivity or SteVe,
+[the adapter exists](./ready-adapters.md).
+
+## 3. Run every story
+
+```bash
+octane tui scenarios --ocpp-version all \
+  --csms-endpoint ws://localhost:9000 --control-endpoint http://127.0.0.1:8100
+```
+
+[The terminal interface](../operations/tui.md) shows each step and message while it
+happens. `octane run` does the same in a script.
+
+## 4. Keep it that way
+
+Run the stories [on every pull request](./build-an-adapter.mdx#run-it-in-ci) of your
+CSMS. Follow its [score](../operations/score.md) from run to run.

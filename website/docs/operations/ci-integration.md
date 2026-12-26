@@ -6,8 +6,8 @@ sidebar_position: 1
 
 OCTANE is built to gate pull requests on OCPP conformance. It runs as the
 `octane` CLI in any CI system, or through the `octane-action` GitHub
-Action — both wrap the same engine. A run exits `0` when every story
-passed and `1` when any failed, which is exactly what a required check
+Action — both wrap the same engine. A run exits `0` when no story
+failed and `1` when any did, which is exactly what a required check
 needs.
 
 ## The shape of a conformance job
@@ -46,7 +46,7 @@ jobs:
     env:
       OCTANE_CACHE_DIR: ${{ github.workspace }}/.octane-cache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Start CSMS
         run: |
@@ -54,7 +54,7 @@ jobs:
           docker compose up -d --wait     # CitrineOS on ws://localhost:9210
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
         with: { go-version: '1.26' }
 
       - name: Restore OCTANE cache
@@ -70,7 +70,7 @@ jobs:
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: octane-reports
           path: reports/
@@ -95,13 +95,14 @@ The published action wraps the binary in a container:
 
 | Input | Default | Description |
 |---|---|---|
-| `csms-endpoint` | (required) | Base WebSocket URL of the CSMS under test. |
+| `csms-endpoint` | `` | Base WebSocket URL of the CSMS under test. Required without `connection`. |
 | `stories` | `scenarios/` | Paths of `.story` files or directories, separated by spaces. |
 | `fail-on` | `major` | Threshold that fails the action: `any` or `major`. |
 | `config` | `octane.yml` | Path to the config file. |
 | `cache-dir` | `` | Cache directory override. |
 | `report-dir` | `reports/` | Output directory for reports. |
 | `report-formats` | `` | Reports to write, separated by commas: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. Empty writes the first three; `octane.json` is always written. With `markdown`, the report is also in the summary of the job. |
+| `compare-to` | `` | Report to compare this run with, by [`octane compare`](../reference/cli.md). |
 | `ocpp-version` | `` | Restrict to stories declaring this version, or `all`. |
 | `story`, `tag`, `spec`, `match` | `` | Select stories, as the [flags of `octane run`](../reference/cli.md#select-stories). Each takes a list, separated by spaces. |
 | `failed-from` | `` | Run only the stories that failed in the report of an earlier run. |
@@ -114,12 +115,19 @@ The published action wraps the binary in a container:
 | `insecure-skip-verify` | `false` | Disable TLS verification (never in production). |
 | `score` | `false` | Rate the CSMS after the run with [`octane score`](../reference/cli.md). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
 
+The addresses, certificates and values of [`octane run`](../reference/cli.md) are
+inputs too, under the same names: `connection`, `control-endpoint`,
+`csms-tls-endpoint`, `values-file` and so on. The file
+[action.yml](https://github.com/evcorehq/octane/blob/master/action/action.yml)
+has them all.
+
 #### Action outputs
 
 | Output | Description |
 |---|---|
 | `report-path` | Directory containing the generated reports. |
 | `exit-code` | Numeric exit code from `octane run`. |
+| `compare-exit-code` | Exit code of `octane compare`, when `compare-to` is set. |
 | `score-path` | Path of `score.json`; empty when `score` is not set, or when there is no score. |
 
 The action runs the image `ghcr.io/evcorehq/octane:v0`, which follows the
@@ -134,7 +142,7 @@ host, use the host's Docker bridge address (for example
 ocpp-conformance:
   image: ghcr.io/evcorehq/octane:v0
   services:
-    - name: citrineos/citrineos:latest
+    - name: registry.example.com/my-csms:latest   # your CSMS
       alias: csms
   variables:
     OCTANE_CACHE_DIR: "$CI_PROJECT_DIR/.octane-cache"

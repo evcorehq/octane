@@ -61,7 +61,7 @@ stationPasswordEnv: MY_CSMS_STATION_PASSWORD
 | `csmsTlsEcdsaEndpoint` | `--csms-tls-ecdsa-endpoint` |
 | `csmsClientCertificateEcdsaEndpoint` | `--csms-client-certificate-ecdsa-endpoint` |
 | `csmsCaFile` | `--csms-ca-file`. A relative path starts at the directory of the profile. |
-| `controlEndpoint` | `--control-endpoint`: the address of the [control adapter](./wire-conformance.md#operator-steps-and-the-control-contract) |
+| `controlEndpoint` | `--control-endpoint`: the address of the [control adapter](../test-your-csms/build-an-adapter.mdx) |
 | `controlTokenEnv` | The name of the environment variable to read in place of `OCTANE_CONTROL_TOKEN` |
 | `stationPasswordEnv` | The name of the environment variable to read in place of `OCTANE_STATION_PASSWORD` |
 
@@ -87,7 +87,7 @@ simulated station, so `ws://localhost:9210` becomes `ws://localhost:9210/CP01`,
 ## Next
 
 - **[Getting started](../getting-started.md)** — point OCTANE at a CSMS.
-- **[Test another CSMS](../operations/other-csms.md)** — adapters for the operator
+- **[Test your CSMS](../test-your-csms/index.mdx)** — adapters for the operator
   steps.
 - **[Configuration schema](../reference/config-schema.md)** — `octane.yml`
   fields and environment variables.

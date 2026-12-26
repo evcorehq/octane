@@ -94,7 +94,7 @@ step = ( "Given" | "When" | "Then" | "And" ) WS step-text
 - `Then` / `And` assert an outcome.
 
 Each step's text is matched against the [keyword](../authoring/keywords-reference.md)
-registry. A step that matches no keyword fails preflight.
+registry. A step that matches no keyword fails the story.
 
 ### Values in step text
 
@@ -165,7 +165,7 @@ the runner resolves and caches dependencies.
 Meta
     Name:        Connector reservation faulted
     Id:          connector_reservation_faulted
-    Spec-Ref:    OCPP-J 1.6 §5.13 ReserveNow
+    Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow
     Tags:        reservation, csms-initiated, wire-only
     Stations:    1
     Timeout:     30s

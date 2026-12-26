@@ -34,7 +34,7 @@ cacheDir: ""
 maxParallel: 1
 
 # Restrict execution to stories declaring this OCPP version.
-# Valid value: "1.6". Empty means all versions.
+# Valid values: "1.6", "2.0.1", "2.1", "all". Empty means all versions.
 ocppVersion: "1.6"
 
 # Maximum wait when acquiring a per-cache-key lock (Go duration).
@@ -82,6 +82,7 @@ run time. See [connection profiles](../concepts/profiles.md).
 | `OCTANE_LOCK_TIMEOUT`         | duration | `lockTimeout` / `--lock-timeout`                | Cache-lock acquisition timeout.       |
 | `OCTANE_FAIL_ON`              | string   | `failOn` / `--fail-on`                          | Failure threshold (`any` or `major`). |
 | `OCTANE_INSECURE_SKIP_VERIFY` | bool     | `insecureSkipVerify` / `--insecure-skip-verify` | Accepts `true` or `1`.                |
+| `OCTANE_CONTROL_TOKEN`        | string   | —                                               | Bearer token for the control adapter. |
 | `OCTANE_STATION_PASSWORD`     | string   | —                                               | Station password for security profiles 1 and 2, 16 to 20 bytes in hexadecimal form. Never written to a report. |
 
 Durations use Go's syntax: `60s`, `5m`, `1h30m`. If a numeric or duration

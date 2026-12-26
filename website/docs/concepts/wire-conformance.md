@@ -19,7 +19,7 @@ It never:
 
 - reads CSMS databases, queues, or internal job state;
 - calls an administrative or vendor API directly;
-- requires a sidecar, an adapter, or any change to the system under test.
+- requires any change to the system under test.
 
 This is **zero-cooperation-cost** adoption: any team can point OCTANE at an
 unmodified deployment and get a conformance signal with a single command.
@@ -31,7 +31,7 @@ not a conformance tool.
 | OCTANE validates | OCTANE does **not** validate |
 |---|---|
 | The OCPP-J frames the CSMS sends (Call, CallResult, CallError, CallResultError and Send) | CSMS-internal business logic invisible on the wire |
-| Field values, enums, and structure against the OCPP specification of the version | Billing pipelines, audit-log content, database state |
+| Field values, enums, and structure against the OCPP specification of the version | Billing pipelines, audit logs, database state |
 | Message ordering and timing within a scenario | Anything reachable only through an admin API |
 | That responses arrive within declared timeouts | OCPP-S, the SOAP form of OCPP 1.6 |
 
@@ -54,13 +54,11 @@ a command.
   stays unchanged.
 - The contract only sets up the test. The verdict still comes from the
   wire alone.
-- [openapi.yaml](https://github.com/evcorehq/octane/blob/master/docs/control-contract/openapi.yaml)
-  describes the contract. The repository
-  [octane-adapters](https://github.com/evcorehq/octane-adapters) holds
-  adapters, and a guide to write one.
+- [Build an adapter](../test-your-csms/build-an-adapter.mdx) shows how to write one,
+  and [the control contract](../test-your-csms/control-contract.mdx) has every request.
 - The contract is the same for every CSMS, so scenarios stay identical.
-- Without a control endpoint, OCTANE behaves as described above: it logs
-  each operator step for a person.
+- Without a control endpoint, OCTANE logs each operator step for a person, who
+  has until the timeout of the next step to do it in the CSMS.
 
 ## A deviation is a finding, not a tolerance
 
@@ -72,9 +70,8 @@ finding — it cannot be configured away.
 Three tempting features were considered and deliberately **rejected** to
 protect the integrity of the conformance signal:
 
-- **Vendor-implemented test adapters.** A sidecar the CSMS team writes so
-  OCTANE can set up state and read outcomes. Rejected on adoption-cost
-  grounds.
+- **Adapters that judge.** A control adapter does an operator step. It never
+  reports whether the CSMS did well: OCTANE reads that from the wire.
 - **Per-CSMS keyword overrides.** A third resolution layer where a profile
   could redefine domain keywords for a CSMS's quirks. Rejected: a CSMS
   that needs special handling to pass is, by definition, not conformant.

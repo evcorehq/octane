@@ -14,7 +14,7 @@ asserts that it responds exactly as the specification requires. It tests
 your system **from the charging-station side, at the wire** — the CSMS
 under test needs no modification, no admin API, and no sidecar service.
 For operator steps, such as asking the CSMS to send a command, OCTANE can
-call an optional [control contract](./concepts/wire-conformance.md#operator-steps-and-the-control-contract)
+call an optional [control contract](./test-your-csms/build-an-adapter.mdx)
 (ADR 0021) that a third-party adapter implements outside the CSMS.
 
 ```bash
@@ -40,9 +40,12 @@ report-dir=reports/18f4b5e72a48f21e
 - **Emits deterministic reports.** Every run produces a byte-stable
   `octane.json`, a Robot Framework `output.xml` and a `junit.xml` that CI
   systems show as test results.
-- **Ships two surfaces, one engine.** The `octane` CLI and the
-  `octane-action` GitHub Action wrap the same binary, so anything you can
-  do locally you can also gate in CI.
+- **Shows a run while it happens.** [`octane tui`](./operations/tui.md) is a full
+  screen with the stories, their steps and every OCPP message.
+- **Rates a CSMS.** [`octane score`](./operations/score.md) gives a number from 0 to
+  1000 for each OCPP version.
+- **Runs the same way everywhere.** The command `octane run`, the terminal interface
+  and the GitHub Action use one engine.
 
 ## What OCTANE does not do
 
@@ -61,7 +64,7 @@ report-dir=reports/18f4b5e72a48f21e
 :::info Project status
 OCTANE is in development, before v1.0.0: commands and report fields can still
 change. It has stories for OCPP 1.6, 2.0.1 and 2.1; see
-[OCPP coverage](./reference/ocpp-coverage.md). The latest release, `v0.1.1`,
+[OCPP coverage](./reference/ocpp-coverage.mdx). The latest release, `v0.1.1`,
 has OCPP 1.6 only. For everything on this site,
 [build from source](./installation.md#build-from-source).
 :::

@@ -1,0 +1,158 @@
+---
+sidebar_position: 3
+title: The Control Contract
+---
+
+import {CommandTable} from '@site/src/components/Adapter';
+
+# The Control Contract
+
+Every request that OCTANE can send to an adapter, with each field. To write your first
+adapter, read [Build an adapter](./build-an-adapter.mdx) before this page.
+
+The same contract as an OpenAPI file, from which many tools make server code:
+[openapi.yaml](https://github.com/evcorehq/octane/blob/master/docs/control-contract/openapi.yaml).
+
+## Rules for every request
+
+- Bodies are JSON objects. The paths start at the address of `--control-endpoint`.
+- An id in the path is percent-encoded. An id token may hold `/`, `?` or `%`.
+- OCTANE waits 10 seconds for an answer.
+- With `OCTANE_CONTROL_TOKEN` set, each request has the header
+  `Authorization: Bearer <token>`. Answer `401` when it is wrong.
+- A `PUT` replaces what an earlier one set. The same request twice leaves the same
+  state.
+- Never ignore a member. Answer `501` when your CSMS cannot store it, and `400` when
+  the contract does not have it.
+- An error has the body `{"error": "<code>", "message": "<text>"}`.
+
+| Status | `error` | When | The story |
+|---|---|---|---|
+| `400` | `invalid_request` | the request breaks the contract, or a value is not one of OCPP | fails, as a fault of the setup |
+| `401` | `unauthorized` | the bearer token is wrong or missing | fails, as a fault of the setup |
+| `404` | `unknown_station` | the CSMS does not know the station | fails, as a fault of the setup |
+| `501` | `not_supported` | the CSMS has no API for it | is skipped |
+| `502` | `csms_refused` | the CSMS refused a valid request | fails, as a fault of the CSMS |
+| `503` | `csms_unavailable` | the adapter does not reach the CSMS | fails, as a fault of the setup |
+
+## Register a station
+
+`PUT /v1/stations/{stationId}` → `204`
+
+The CSMS knows the station, accepts its connection, and accepts its
+`BootNotification`. The stories use the station `CP01`.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `ocppVersion` | `1.6`, `2.0.1` or `2.1` | Required. The version that the station speaks from now on. |
+| `securityProfile` | 0 to 3 | The security profile that the station must use. Without it: 0, no security. |
+| `basicAuthPassword` | text | For profiles 1 and 2. In OCPP 1.6 the hexadecimal form of the password, as in the key `AuthorizationKey`. In OCPP 2.x the password itself. |
+| `serialNumber` | text | For profile 3: the `commonName` of the client certificate |
+| `organizationName` | text | For profile 3: the `organizationName` of the client certificate |
+
+```json
+{"ocppVersion": "2.0.1", "securityProfile": 1, "basicAuthPassword": "a-test-password"}
+```
+
+A request without `securityProfile` also removes the password of an earlier story.
+
+## Send a command
+
+`POST /v1/stations/{stationId}/commands/{action}` → `202`
+
+The CSMS sends the OCPP request `{action}` to the station, with the body as its payload.
+
+```http
+POST /v1/stations/CP01/commands/ReserveNow
+
+{"connectorId": 1, "expiryDate": "2027-01-01T12:00:00Z", "idTag": "AABBCC", "reservationId": 1}
+```
+
+- Answer before the station does. In a story, the station answers only after this call
+  has ended.
+- A station that rejects the command, or answers with a `CALLERROR`, is no error of this
+  call.
+- A station that is not connected is one: answer `502`.
+
+These are the commands of the stories, with the number of stories that ask for each:
+
+<details>
+<summary>OCPP 1.6</summary>
+
+<CommandTable version="1.6" />
+
+</details>
+
+<details>
+<summary>OCPP 2.0.1</summary>
+
+<CommandTable version="2.0.1" />
+
+</details>
+
+<details>
+<summary>OCPP 2.1</summary>
+
+<CommandTable version="2.1" />
+
+</details>
+
+## Provision an id token
+
+`PUT /v1/id-tokens/{idToken}` → `204`
+
+The CSMS knows the token, and answers `Authorize` with this status.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `status` | text | Required. OCPP 1.6: `Accepted`, `Blocked`, `Expired` or `Invalid`. OCPP 2.x: a value of `AuthorizationStatusEnumType`. Never `ConcurrentTx`, which comes from a transaction. |
+| `expiryDate` | date and time | When the token expires |
+| `type` | text | OCPP 2.x: the type of the token, such as `ISO14443`, `Central` or `eMAID`. A token without a type is one of OCPP 1.6. |
+| `parentIdTag` | text | OCPP 1.6: the parent of the token |
+| `groupId` | text | OCPP 2.x: the group of the token. OCTANE provisions the token of the group first. |
+| `account` | object | OCPP 2.1: what the CSMS knows about the driver |
+
+The members of `account`: `balance` is the money on a prepaid card, `tariff` is a
+`TariffType` without `validFrom`, and `energyTransfer` is the list of the
+`EnergyTransferModeEnumType` values that the driver may use.
+
+```json
+{"status": "Accepted", "type": "eMAID", "account": {"energyTransfer": ["AC_three_phase", "AC_BPT"]}}
+```
+
+## Set the BootNotification answer
+
+`PUT /v1/stations/{stationId}/boot-notification` → `204`
+
+How the CSMS answers the next `BootNotification` of the station.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `status` | `Accepted`, `Pending` or `Rejected` | Required |
+| `interval` | seconds | Required. The `interval` of the answer. |
+
+## Operations of OCPP 2.1
+
+| Request | Body | What the CSMS does |
+|---|---|---|
+| `PUT /v1/stations/{stationId}/transaction-limit` → `204` | A `TransactionLimitType`: `maxCost`, `maxEnergy`, `maxTime`, `maxSoC` | Limits the transaction of the station (E16) |
+| `PUT /v1/stations/{stationId}/charging-profiles` → `204` | `{"provide": true}` or `{"provide": false}` | Gives an EV a charging profile, or not (K18, K19) |
+| `POST /v1/stations/{stationId}/payments` → `202` | `evseId`, `cardLast4Digits`, `limit` | Takes a payment from a payment terminal (C24) |
+| `POST /v1/stations/{stationId}/qr-code-scans` → `202` | `evseId`, `maxEnergy`, `maxCost`, `maxTime`, `fault` | A driver opens the QR code of an EVSE, and pays on the page (C25) |
+
+For the QR code, the adapter makes the URL as C25 describes it, and does what the page
+behind it does. `fault` asks for a wrong code: `wrong-totp` has a wrong one-time
+password, and `no-station` lacks the id of the station.
+
+## What else a story can need
+
+Some stories need more than an adapter. Without it, OCTANE skips them and says what was
+missing. [`octane run`](../reference/cli.md#octane-run) has each option.
+
+| Stories about | Need |
+|---|---|
+| Passwords, security profile 1 | `OCTANE_STATION_PASSWORD`, and `--csms-basic-auth-endpoint` when it has its own address |
+| TLS, security profile 2 | `--csms-tls-endpoint` and `--csms-ca-file` |
+| Client certificates, security profile 3 | `--station-cert-file`, `--station-key-file`, and `--csms-client-certificate-endpoint` when it has its own address |
+| Contract certificates, OCSP and logs of OCPP 2.1 | `--values-file`. The [lab](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md) plays these parties and writes the file. |
+| A CSMS with other stations at work | `--fleet-endpoint` |

@@ -22,7 +22,7 @@ trustworthy.
 ┌────────────────────────────────────────────────────────────┐
 │  Layer 2 — Keyword library (Go)                              │
 │  Two sub-layers, resolved domain → primitive:                │
-│    • Domain     — OCPP 1.6 message semantics                 │
+│    • Domain     — messages of OCPP 1.6, 2.0.1 and 2.1        │
 │    • Primitive  — raw transport escape hatch                 │
 │  No per-CSMS override layer.                                 │
 └────────────────────────────────────────────────────────────┘
@@ -57,14 +57,14 @@ sub-layers:
 
 | Sub-layer | Scope | Example |
 |---|---|---|
-| **Domain** | OCPP 1.6 message semantics | `station {station:string} sends BootNotification with reason {reason:string}` |
+| **Domain** | The messages of OCPP 1.6, 2.0.1 and 2.1 | `station {station:string} sends BootNotification with reason {reason:string}` |
 | **Primitive** | Raw transport, an escape hatch | `send raw frame {frame:any} on station {station:string}` |
 
 **Resolution order.** For a given step, OCTANE tries domain keywords
 scoped to the story's OCPP version first; the first match wins. If none
 match, it falls back to primitive keywords. A step that matches neither
-layer fails preflight with a diagnostic listing the layers searched and
-the closest registered patterns (by edit distance). Pattern collisions
+layer fails, and the report names the closest registered pattern. It counts
+as a fault of the test setup, not of the CSMS. Pattern collisions
 within the same `(layer, version)` tuple panic at startup — they are
 caught in CI, never at runtime.
 
@@ -73,7 +73,7 @@ identical for every CSMS implementing a given OCPP version; see
 [wire conformance](./wire-conformance.md).
 
 See the [keywords reference](../authoring/keywords-reference.md) and the
-[keyword catalog](../reference/keyword-catalog.md) for the full vocabulary.
+[keyword catalog](../reference/keyword-catalog.mdx) for the full vocabulary.
 
 ## Layer 3 — The engine
 
@@ -82,7 +82,7 @@ results:
 
 - **Transport** — manages the OCPP-J WebSocket connection per station.
 - **Wire framing** — encodes and decodes OCPP-J envelopes (Call,
-  CallResult, CallError).
+  CallResult, CallError, and the CallResultError and Send of OCPP 2.1).
 - **Runner** — resolves the [dependency DAG](./dependency-graph.md),
   executes stories in topological order using a configurable worker pool,
   and consults the content-addressed cache.
@@ -90,6 +90,12 @@ results:
   same inputs produce the same outputs. Engine code never calls
   `time.Now()` or unseeded randomness directly.
 - **Reports** — builds one in-memory report tree and serializes it twice.
+
+## One engine, three ways in
+
+`octane run` is for scripts and CI, [`octane tui`](../operations/tui.md) is a full
+screen for people, and the [GitHub Action](../operations/ci-integration.md) runs
+the command in a container. They run the same engine and write the same reports.
 
 ## The Robot Framework metaphor (without the runtime)
 
