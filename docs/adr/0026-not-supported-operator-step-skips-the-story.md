@@ -7,6 +7,7 @@
   the Wire) — kept; XII (Scenarios Are Declarative) — kept
 - **Amends:** ADR 0021, section 2 ("The verdict stays wire-only"),
   and `ARCHITECTURE.md` section 8 ("Failure propagation")
+- **Amended by:** ADR 0034 (`502 csms_refused` is no setup failure)
 
 ## Context
 
