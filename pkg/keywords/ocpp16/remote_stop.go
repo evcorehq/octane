@@ -47,7 +47,7 @@ func csmsSendsRemoteStopForRunningTransaction(
 	state api.State,
 	args api.Args,
 ) error {
-	transactionID, ok := runningTransactionID(state)
+	transactionID, ok := runningTransactionID(state, args.String("station"))
 	if !ok {
 		return errNoRunningTransaction
 	}
@@ -96,7 +96,7 @@ func operatorAsksRemoteStopForRunningTransaction(
 ) error {
 	station := unquote(args.String("station"))
 
-	transactionID, ok := runningTransactionID(state)
+	transactionID, ok := runningTransactionID(state, station)
 	if !ok {
 		return errNoRunningTransaction
 	}
@@ -115,8 +115,8 @@ func operatorAsksRemoteStopForRunningTransaction(
 // runningTransactionID returns the transactionId stashed by the
 // StartTransaction response keyword, without removing it, so the
 // StopTransaction keyword still finds it.
-func runningTransactionID(state api.State) (int, bool) {
-	return peek[int](state, transactionIDKey)
+func runningTransactionID(state api.State, station string) (int, bool) {
+	return peek[int](state, transactionIDKey(station))
 }
 
 // stationRespondsToRemoteStop implements:

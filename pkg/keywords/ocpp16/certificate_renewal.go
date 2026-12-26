@@ -136,9 +136,9 @@ func sendSignCertificate(ctx context.Context, state api.State, args api.Args) er
 func csmsRespondsToSignCertificate(ctx context.Context, state api.State, args api.Args) error {
 	action := ocpp16json.ActionSignCertificate
 
-	info, ok := popPending(state)
-	if !ok || info.action != string(action) {
-		return api.MissingStepError(fmt.Sprintf("ocpp16: no pending %s; send one first", action))
+	info, err := popPending(state, action)
+	if err != nil {
+		return err
 	}
 
 	conf, err := expectConfirmation[signcertificate.Conf](
