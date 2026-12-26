@@ -9,56 +9,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
-### Fixed
+## [0.2.0] - 2026-12-26
 
-- A CSMS that sends a message that is no OCPP-J message now fails the story: a
-  binary WebSocket message, or a text that is not one JSON array. OCTANE ignored
-  such a message before, so a story passed when the right answer came after it.
-- Reports show no password in these two cases: a frame that also has a number
-  such as `1e400`, and an `AuthorizationKey` whose value has an escaped quote.
-- Reports keep each digit of a number in a frame: `12345678901234567890` became
-  `12345678901234567000`, and `1.50` became `1.5`.
-- One frame that is not JSON no longer stops `octane.json`. The report has it as
-  a string.
-- A certificate from the CSMS fails the step when a damaged PEM block comes before a
-  good one. OCTANE skipped the damaged block.
-- A line of a story that only starts with a section keyword is an error, such as
-  `Setups` or `Scenario without a colon`. OCTANE dropped the rest of the line.
-- A payload in a story, and a value of `--values-file`, with text after the JSON
-  is an error, also when that text starts with `}` or `]`.
-- A `{name:float}` argument refuses `NaN` and `Inf`.
-- `octane compare` refuses a report with two results of one story. It compared only the
-  last one.
-- `wire.ParseError` accepts an empty `errorDescription`, as OCPP-J allows.
-
-### Changed
-
-- Every report format is written from one model (ADR 0043):
-  - `octane.json` has new fields: `suite`, `target`, `shard`, `ocppVersions`,
-    `durationMs` and `scores`; `errors`, `cacheMisses` and `passRate` in the summary;
-    `name`, `category` and `tags` in a story. `schemaVersion` stays 1.
-  - `output.xml` has the name, the `Spec-Ref`, the tags and the cause of a skip for
-    each story, and the facts about the run. The scope of a story that runs once in
-    each run is now `run`, not the run id.
-  - Findings no longer show credentials of an address, of an `Authorization` header
-    or of a quoted payload. Traces no longer show the value of `AuthorizationKey`
-    and `BasicAuthPassword`, the key of a VPN, or the user and the password of an
-    address.
-  - Go API: `report.JSONOptions`, `report.RobotXMLOptions`, `reportjson.WriteJSON`
-    and `robotxml.WriteRobotXML` are gone. Use `model.FromRunner` and
-    `report.WriteFiles`.
-- The certificate stories of OCPP 2.1 ask for proof (ADR 0040). A CSMS that
-  passed them without it now fails:
-  - `contract_hashdata_accepted` and `contract_certificate_accepted` check that
-    the CSMS asked the OCSP responder about each certificate (C07.FR.05). They
-    need the value `ocsp-requests-location`.
-  - `certificatestatus_subca_accepted` checks that `ocspResult` is an OCSP
-    response about the certificate (M06.FR.08 and M06.FR.09).
-  - `evcertificate_install_accepted`, `evcertificate_install_multiple` and
-    `evcertificate_update_accepted` send recorded EXI messages of an EV, and
-    check that `exiResponse` is one too.
-- `payment_vatnumber_validated` takes the valid VAT number from the value
-  `vat-number`, because a CSMS can ask the tax office about it.
+OCPP 2.0.1 and 2.1, control adapters for any CSMS, a terminal interface, and a score.
+The module path is `github.com/evcorehq/octane`.
 
 ### Added
 
@@ -421,6 +375,32 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- Every report format is written from one model (ADR 0043):
+  - `octane.json` has new fields: `suite`, `target`, `shard`, `ocppVersions`,
+    `durationMs` and `scores`; `errors`, `cacheMisses` and `passRate` in the summary;
+    `name`, `category` and `tags` in a story. `schemaVersion` stays 1.
+  - `output.xml` has the name, the `Spec-Ref`, the tags and the cause of a skip for
+    each story, and the facts about the run. The scope of a story that runs once in
+    each run is now `run`, not the run id.
+  - Findings no longer show credentials of an address, of an `Authorization` header
+    or of a quoted payload. Traces no longer show the value of `AuthorizationKey`
+    and `BasicAuthPassword`, the key of a VPN, or the user and the password of an
+    address.
+  - Go API: `report.JSONOptions`, `report.RobotXMLOptions`, `reportjson.WriteJSON`
+    and `robotxml.WriteRobotXML` are gone. Use `model.FromRunner` and
+    `report.WriteFiles`.
+- The certificate stories of OCPP 2.1 ask for proof (ADR 0040). A CSMS that
+  passed them without it now fails:
+  - `contract_hashdata_accepted` and `contract_certificate_accepted` check that
+    the CSMS asked the OCSP responder about each certificate (C07.FR.05). They
+    need the value `ocsp-requests-location`.
+  - `certificatestatus_subca_accepted` checks that `ocspResult` is an OCSP
+    response about the certificate (M06.FR.08 and M06.FR.09).
+  - `evcertificate_install_accepted`, `evcertificate_install_multiple` and
+    `evcertificate_update_accepted` send recorded EXI messages of an EV, and
+    check that `exiResponse` is one too.
+- `payment_vatnumber_validated` takes the valid VAT number from the value
+  `vat-number`, because a CSMS can ask the tax office about it.
 - `api.Controller.ProvisionIDToken` takes an `api.IDToken` with the status, the
   type and the group instead of the status alone.
 - `--ocpp-version` keeps the stories of that version and those that declare
@@ -538,6 +518,25 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- A CSMS that sends a message that is no OCPP-J message now fails the story: a
+  binary WebSocket message, or a text that is not one JSON array. OCTANE ignored
+  such a message before, so a story passed when the right answer came after it.
+- Reports show no password in these two cases: a frame that also has a number
+  such as `1e400`, and an `AuthorizationKey` whose value has an escaped quote.
+- Reports keep each digit of a number in a frame: `12345678901234567890` became
+  `12345678901234567000`, and `1.50` became `1.5`.
+- One frame that is not JSON no longer stops `octane.json`. The report has it as
+  a string.
+- A certificate from the CSMS fails the step when a damaged PEM block comes before a
+  good one. OCTANE skipped the damaged block.
+- A line of a story that only starts with a section keyword is an error, such as
+  `Setups` or `Scenario without a colon`. OCTANE dropped the rest of the line.
+- A payload in a story, and a value of `--values-file`, with text after the JSON
+  is an error, also when that text starts with `}` or `]`.
+- A `{name:float}` argument refuses `NaN` and `Inf`.
+- `octane compare` refuses a report with two results of one story. It compared only the
+  last one.
+- `wire.ParseError` accepts an empty `errorDescription`, as OCPP-J allows.
 - The pages of the website match the code: the reports, the commands and options,
   the inputs of the action, and the `Parallel` block, whose steps run one after the
   other.

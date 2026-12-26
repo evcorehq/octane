@@ -29,9 +29,7 @@ Your CSMS needs no change and no test code.
 
 > [!NOTE]
 > OCTANE is in development, before v1.0.0: commands and report fields can still
-> change. The latest release, v0.1.1, has OCPP 1.6 only, and lacks `octane tui`,
-> `octane score` and `octane adapter`. For everything on this page,
-> [install the current version with Go](#install).
+> change.
 
 ## Contents
 
@@ -52,11 +50,12 @@ Your CSMS needs no change and no test code.
 ## Quick start
 
 You need Go 1.26 or later, Git, and a CSMS that accepts OCPP-J connections. Install
-OCTANE, and clone the repository for the stories:
+OCTANE, here with Go or from a [package](#install), and clone the repository for the
+stories:
 
 ```bash
-go install github.com/evcorehq/octane/cmd/octane@master
-git clone https://github.com/evcorehq/octane
+go install github.com/evcorehq/octane/cmd/octane@latest
+git clone --branch v0.2.0 https://github.com/evcorehq/octane
 cd octane
 
 octane run scenarios/v16 --story boot_sequence_accepted \
@@ -320,37 +319,37 @@ each system. The packages for Linux also install the man pages and the shell com
 Debian and Ubuntu:
 
 ```bash
-curl -fLO https://github.com/evcorehq/octane/releases/download/v0.1.1/octane_0.1.1_amd64.deb
-sudo apt install ./octane_0.1.1_amd64.deb
+curl -fLO https://github.com/evcorehq/octane/releases/download/v0.2.0/octane_0.2.0_amd64.deb
+sudo apt install ./octane_0.2.0_amd64.deb
 ```
 
 Fedora and RHEL:
 
 ```bash
-sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.1.1/octane-0.1.1-1.x86_64.rpm
+sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.2.0/octane-0.2.0-1.x86_64.rpm
 ```
 
 macOS:
 
 ```bash
-curl -fL https://github.com/evcorehq/octane/releases/download/v0.1.1/octane_0.1.1_darwin_arm64.tar.gz | tar xz octane
+curl -fL https://github.com/evcorehq/octane/releases/download/v0.2.0/octane_0.2.0_darwin_arm64.tar.gz | tar xz octane
 sudo mkdir -p /usr/local/bin && sudo mv octane /usr/local/bin/
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.1.1/octane_0.1.1_windows_amd64.zip -OutFile octane.zip
+Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.2.0/octane_0.2.0_windows_amd64.zip -OutFile octane.zip
 Expand-Archive octane.zip -DestinationPath octane
 .\octane\octane.exe --version
 ```
 
 ### Go
 
-With Go 1.26 or later, this installs the current version into `$(go env GOPATH)/bin`:
+With Go 1.26 or later, this installs the latest release into `$(go env GOPATH)/bin`:
 
 ```bash
-go install github.com/evcorehq/octane/cmd/octane@master
+go install github.com/evcorehq/octane/cmd/octane@latest
 ```
 
 ### Container
@@ -364,7 +363,7 @@ The stories are not in the packages or in the image. Clone the repository, and u
 Git tag of your version:
 
 ```bash
-git clone --branch v0.1.1 https://github.com/evcorehq/octane
+git clone --branch v0.2.0 https://github.com/evcorehq/octane
 ```
 
 ### Source
