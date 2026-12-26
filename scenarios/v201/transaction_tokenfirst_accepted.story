@@ -21,13 +21,13 @@ Background
 
 Scenario: Driver presents the id token first, then plugs in
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 0,
           "transactionInfo": {"transactionId": "<transaction>"}, "evse": {"id": 1, "connectorId": 1}, "idToken":
           {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Occupied", "evseId": 1, "connectorId": 1}
@@ -54,7 +54,7 @@ Scenario: Driver presents the id token first, then plugs in
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,

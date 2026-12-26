@@ -23,7 +23,7 @@ Scenario: CSMS asks for the V2G certificate chain
     When  the operator asks the CSMS to send GetInstalledCertificateIds
           {"certificateType": ["V2GCertificateChain"]} to station "CP01"
     Then  the CSMS sends GetInstalledCertificateIds
-          {"certificateType": ["V2GCertificateChain"]} to station "CP01" within 30 seconds
+          {"certificateType": ["V2GCertificateChain"]} to station "CP01" within 30 seconds [M03]
 
     When  station "CP01" answers GetInstalledCertificateIds
           {"status": "Accepted", "certificateHashDataChain": [{"certificateType": "V2GCertificateChain",

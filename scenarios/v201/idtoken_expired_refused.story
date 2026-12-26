@@ -21,7 +21,7 @@ Background
 
 Scenario: CSMS does not accept an id token with the status Expired
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04E1A5ED", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "<Expired|Invalid>"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "<Expired|Invalid>"}} within 10 seconds [C01.FR.07]
 
 Teardown
     Disconnect station "CP01"

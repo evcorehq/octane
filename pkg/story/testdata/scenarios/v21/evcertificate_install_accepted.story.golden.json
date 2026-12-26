@@ -62,6 +62,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cexi-message\u003e\"} within 30 seconds",
+          "requirements": [
+            "M01"
+          ],
           "position": {
             "line": 26,
             "column": 5

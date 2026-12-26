@@ -63,7 +63,7 @@ Scenario: CSMS moves the station from security profile 1 to 2
     When  Disconnect station "CP01"
     And   wait 3 seconds
     And   station "CP01" tries to connect to the CSMS with security profile 1
-    Then  the CSMS refuses the connection
+    Then  the CSMS refuses the connection [A05.FR.09]
 
     When  station "CP01" connects to the CSMS with security profile 2
     Then  the OCPP-J handshake completes within 5 seconds

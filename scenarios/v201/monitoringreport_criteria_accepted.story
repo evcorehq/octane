@@ -25,7 +25,7 @@ Scenario: CSMS asks for the monitors of one kind
           {"requestId": 911, "monitoringCriteria": ["DeltaMonitoring"]} to station "CP01"
     Then  the CSMS sends GetMonitoringReport
           {"requestId": "<first-report>", "monitoringCriteria": ["DeltaMonitoring"], "componentVariable":
-          "<none>"} to station "CP01" within 30 seconds
+          "<none>"} to station "CP01" within 30 seconds [N02]
 
     When  station "CP01" answers GetMonitoringReport {"status": "EmptyResultSet"}
 
@@ -33,7 +33,7 @@ Scenario: CSMS asks for the monitors of one kind
           {"requestId": 912, "monitoringCriteria": ["ThresholdMonitoring"]} to station "CP01"
     Then  the CSMS sends GetMonitoringReport
           {"requestId": "<second-report>", "monitoringCriteria": ["ThresholdMonitoring"], "componentVariable":
-          "<none>"} to station "CP01" within 30 seconds
+          "<none>"} to station "CP01" within 30 seconds [N02]
 
     When  station "CP01" answers GetMonitoringReport {"status": "Accepted"}
 

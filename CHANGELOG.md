@@ -29,7 +29,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A failed step names the requirement that it enforces, such as `M01.FR.07` or
   `OCPP 1.6 section 4.2` (ADR 0042). A story writes it in square brackets at the
   end of the step, and a keyword can have a default. OCTANE refuses a requirement
-  that the OCPP versions of the story do not have. The findings in `octane.json`,
+  that the OCPP versions of the story do not have. Every check of the CSMS in
+  the shipped stories names one. The findings in `octane.json`,
   and the findings and `step-finished` events of `--progress json`, have the new
   optional field `requirements`.
 - `octane trend` shows how the results of a CSMS change (ADR 0039): one bar for

@@ -29,16 +29,18 @@ Scenario: CSMS asks for a BootNotification before the interval ends
 
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
-    Then  the CSMS answers {"status": "Pending"} within 30 seconds
+    Then  the CSMS answers {"status": "Pending"} within 30 seconds [B01.FR.02]
 
     Given the operator has set the BootNotification answer for station "CP01" to status "Accepted" with interval 60
     When  the operator asks the CSMS to send TriggerMessage {"requestedMessage": "BootNotification"} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "BootNotification"} to station "CP01" within 30 seconds
+          [F06.FR.01]
 
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
     And   station "CP01" sends BootNotification
           {"reason": "Triggered", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}

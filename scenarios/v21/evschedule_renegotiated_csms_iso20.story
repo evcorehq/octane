@@ -40,28 +40,29 @@ Scenario: CSMS changes the profile of a charging EV
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04B1D1B1", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04B1D1B1", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEVChargingNeeds
           {"evseId": 1, "maxScheduleTuples": 2, "chargingNeeds": {"requestedEnergyTransfer": "AC_single_phase",
           "availableEnergyTransfer": ["AC_single_phase", "AC_three_phase", "AC_BPT"], "controlMode":
           "ScheduledControl", "v2xChargingParameters": {"maxChargePower": 10000, "maxDischargePower": 10000}}}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K18.FR.03]
 
     When  the CSMS sends SetChargingProfile
           {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
           "<transaction>", "chargingSchedule": ["<schedule>", "<none>"]}} to station "CP01" within 30 seconds
+          [K18.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends NotifyEVChargingSchedule
           {"timeBase": "<now>", "evseId": 1, "chargingSchedule": "<schedule>"}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K18.FR.11]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -77,20 +78,20 @@ Scenario: CSMS changes the profile of a charging EV
           {"evseId": 1, "chargingProfile": {"id": 1000001, "stackLevel": 0, "chargingProfilePurpose":
           "TxProfile", "chargingProfileKind": "Absolute", "transactionId": "<transaction>", "chargingSchedule":
           [{"id": 1, "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6000.0}],
-          "startSchedule": "<any>", "duration": 3600}]}} to station "CP01" within 30 seconds
+          "startSchedule": "<any>", "duration": 3600}]}} to station "CP01" within 30 seconds [K16, K01.FR.03]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends NotifyEVChargingSchedule
           {"timeBase": "<now>", "evseId": 1, "chargingSchedule": {"id": 1, "chargingRateUnit": "W",
           "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6000.0}], "duration": 3600}}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K16.FR.06]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04B1D1B1", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,

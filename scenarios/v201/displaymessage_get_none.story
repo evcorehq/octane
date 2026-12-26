@@ -23,7 +23,7 @@ Scenario: Station has no messages
     When  the operator asks the CSMS to send GetDisplayMessages {"requestId": 960} to station "CP01"
     Then  the CSMS sends GetDisplayMessages
           {"requestId": "<message-request>", "id": "<none>", "priority": "<none>", "state": "<none>"} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [O03]
 
     When  station "CP01" answers GetDisplayMessages {"status": "Unknown"}
 

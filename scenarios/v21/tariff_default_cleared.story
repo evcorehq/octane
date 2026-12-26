@@ -27,18 +27,18 @@ Scenario: CSMS clears one tariff, and then all tariffs
     Then  the CSMS sends SetDefaultTariff
           {"evseId": 0, "tariff": {"tariffId": "day-2", "currency": "EUR", "validFrom": "<any>", "energy":
           {"prices": [{"priceKwh": 0.4, "conditions": {"startTimeOfDay": "08:00", "endTimeOfDay": "20:00"}}]}}}
-          to station "CP01" within 30 seconds
+          to station "CP01" within 30 seconds [I07]
 
     When  station "CP01" answers SetDefaultTariff {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearTariffs {"tariffIds": ["day-2"]} to station "CP01"
-    Then  the CSMS sends ClearTariffs {"tariffIds": ["day-2"]} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearTariffs {"tariffIds": ["day-2"]} to station "CP01" within 30 seconds [I10]
 
     When  station "CP01" answers ClearTariffs
           {"clearTariffsResult": [{"tariffId": "day-2", "status": "Accepted"}]}
 
     When  the operator asks the CSMS to send ClearTariffs to station "CP01"
-    Then  the CSMS sends ClearTariffs {"tariffIds": "<none>"} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearTariffs {"tariffIds": "<none>"} to station "CP01" within 30 seconds [I10]
 
     When  station "CP01" answers ClearTariffs {"clearTariffsResult": [{"status": "NoTariff"}]}
 

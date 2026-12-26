@@ -23,7 +23,7 @@ Scenario: Station sends the FullInventory report in two messages
     When  the operator asks the CSMS to send GetBaseReport
           {"requestId": 71, "reportBase": "FullInventory"} to station "CP01"
     Then  the CSMS sends GetBaseReport {"requestId": "<report>", "reportBase": "FullInventory"} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [B07]
 
     When  station "CP01" answers GetBaseReport {"status": "Accepted"}
 

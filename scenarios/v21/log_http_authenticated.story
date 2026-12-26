@@ -25,12 +25,12 @@ Scenario: Station uploads a log over HTTP with the user of the location
           {"logType": "DiagnosticsLog", "requestId": 2102, "log": {"remoteLocation": "<http-log-location>"}} to
           station "CP01"
     Then  the CSMS sends GetLog {"logType": "DiagnosticsLog", "requestId": 2102, "log":
-          {"remoteLocation": "<http-log-location>"}} to station "CP01" within 30 seconds
+          {"remoteLocation": "<http-log-location>"}} to station "CP01" within 30 seconds [N01]
 
     When  station "CP01" answers GetLog {"status": "Accepted", "filename": "diagnostics.log"}
 
-    When  station "CP01" uploads a file to "<http-log-location>" without credentials and gets HTTP status "401"
-    Then  station "CP01" uploads a file to "<http-log-location>" and gets HTTP status "2xx"
+    When  station "CP01" uploads a file to "<http-log-location>" without credentials and gets HTTP status "401" [N01]
+    Then  station "CP01" uploads a file to "<http-log-location>" and gets HTTP status "2xx" [N01]
 
     When  station "CP01" sends LogStatusNotification {"status": "Uploading", "requestId": 2102}
     Then  the CSMS answers within 10 seconds

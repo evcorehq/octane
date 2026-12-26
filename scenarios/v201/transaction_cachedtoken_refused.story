@@ -41,7 +41,7 @@ Scenario: Station authorizes from its cache, and the CSMS does not agree
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04FFFFFF", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "<Invalid|Unknown>"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "<Invalid|Unknown>"}} within 10 seconds [C12.FR.03]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Deauthorized", "seqNo": 2,

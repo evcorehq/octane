@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends Reset {\"type\": \"OnIdle\", \"evseId\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "B11"
+          ],
           "position": {
             "line": 24,
             "column": 5
@@ -119,6 +122,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "requirements": [
+            "B01.FR.02"
+          ],
           "position": {
             "line": 35,
             "column": 5
@@ -128,7 +134,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 37,
+            "line": 38,
             "column": 5
           }
         },
@@ -136,7 +142,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 39,
+            "line": 40,
             "column": 5
           }
         },
@@ -144,7 +150,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -152,7 +158,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 46,
+            "line": 47,
             "column": 5
           }
         }
@@ -168,7 +174,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 49,
+        "line": 50,
         "column": 5
       }
     }

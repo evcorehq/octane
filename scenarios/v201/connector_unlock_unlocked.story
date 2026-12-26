@@ -20,7 +20,7 @@ Background
 
 Scenario: CSMS unlocks a connector
     When  the operator asks the CSMS to send UnlockConnector {"evseId": 1, "connectorId": 1} to station "CP01"
-    Then  the CSMS sends UnlockConnector {"evseId": 1, "connectorId": 1} to station "CP01" within 30 seconds
+    Then  the CSMS sends UnlockConnector {"evseId": 1, "connectorId": 1} to station "CP01" within 30 seconds [F05]
 
     When  station "CP01" answers UnlockConnector {"status": "Unlocked"}
 

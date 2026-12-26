@@ -62,7 +62,7 @@ Scenario: CSMS sets the variables of a network configuration
           {"name": "ApnUserName"}, "attributeValue": "octane"}, {"component": {"name": "NetworkConfiguration",
           "instance": "2"}, "variable": {"name": "ApnPassword"}, "attributeValue": "octane"}, {"component":
           {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name": "ApnAuthentication"},
-          "attributeValue": "AUTO"}]} to station "CP01" within 30 seconds
+          "attributeValue": "AUTO"}]} to station "CP01" within 30 seconds [A01.FR.02]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable":

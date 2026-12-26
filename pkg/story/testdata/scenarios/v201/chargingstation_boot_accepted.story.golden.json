@@ -55,6 +55,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "requirements": [
+            "B01.FR.02"
+          ],
           "position": {
             "line": 26,
             "column": 5
@@ -64,7 +67,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 28,
+            "line": 29,
             "column": 5
           }
         },
@@ -72,7 +75,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         },
@@ -80,7 +83,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 0, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
@@ -88,7 +91,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 37,
+            "line": 38,
             "column": 5
           }
         },
@@ -96,15 +99,18 @@
           "kind": 2,
           "text": "station \"CP01\" sends Heartbeat",
           "position": {
-            "line": 39,
+            "line": 40,
             "column": 5
           }
         },
         {
           "kind": 3,
           "text": "the CSMS answers {\"currentTime\": \"\u003cany\u003e\"} within 10 seconds",
+          "requirements": [
+            "G02.FR.03"
+          ],
           "position": {
-            "line": 40,
+            "line": 41,
             "column": 5
           }
         }
@@ -120,7 +126,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 43,
+        "line": 44,
         "column": 5
       }
     }

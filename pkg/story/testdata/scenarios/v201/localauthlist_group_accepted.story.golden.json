@@ -135,6 +135,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\", \"groupIdToken\": {\"idToken\": \"GROUP01\"}}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12",
+            "C09.FR.12"
+          ],
           "position": {
             "line": 47,
             "column": 5
@@ -167,6 +171,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\", \"groupIdToken\": {\"idToken\": \"GROUP01\"}}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12",
+            "C09.FR.12"
+          ],
           "position": {
             "line": 59,
             "column": 5

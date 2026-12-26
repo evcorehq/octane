@@ -64,6 +64,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends UpdateFirmware {\"requestId\": \"\u003cfirmware-request\u003e\", \"firmware\": {\"location\": \"https://firmware.example.com/octane-2.bin\", \"retrieveDateTime\": \"\u003cany\u003e\", \"signingCertificate\": \"\u003ccertificate\u003e\", \"signature\": \"c2lnbmF0dXJlLW9mLXRoZS1maXJtd2FyZQ==\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "L01.FR.11"
+          ],
           "position": {
             "line": 27,
             "column": 5

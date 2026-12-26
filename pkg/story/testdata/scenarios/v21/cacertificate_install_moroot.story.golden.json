@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends InstallCertificate {\"certificateType\": \"MORootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "M05"
+          ],
           "position": {
             "line": 24,
             "column": 5

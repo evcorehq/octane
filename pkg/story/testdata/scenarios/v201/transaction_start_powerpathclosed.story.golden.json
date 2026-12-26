@@ -70,6 +70,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 24,
             "column": 5
@@ -118,6 +121,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 41,
             "column": 5
@@ -150,6 +156,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 52,
             "column": 5

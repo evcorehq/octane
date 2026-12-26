@@ -64,6 +64,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetVariables {\"getVariableData\": [{\"component\": {\"name\": \"TxCtrlr\"}, \"variable\": {\"name\": \"SupportedLimits\"}}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "B06"
+          ],
           "position": {
             "line": 30,
             "column": 5
@@ -88,6 +91,9 @@
         {
           "kind": 2,
           "text": "the CSMS sends RequestStartTransaction {\"evseId\": 1, \"remoteStartId\": \"\u003cremote-start\u003e\", \"idToken\": {\"idToken\": \"\u003cpayment\u003e\", \"type\": \"DirectPayment\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "C25.FR.23"
+          ],
           "position": {
             "line": 40,
             "column": 5
@@ -112,6 +118,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}, \"transactionLimit\": {\"maxEnergy\": 20000}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12",
+            "C25.FR.24"
+          ],
           "position": {
             "line": 52,
             "column": 5
@@ -128,6 +138,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"totalCost\": \"\u003cany\u003e\"} within 10 seconds",
+          "requirements": [
+            "I03.FR.02"
+          ],
           "position": {
             "line": 61,
             "column": 5

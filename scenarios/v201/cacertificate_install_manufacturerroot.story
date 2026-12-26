@@ -23,7 +23,7 @@ Scenario: CSMS installs a ManufacturerRootCertificate
           {"certificateType": "ManufacturerRootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "ManufacturerRootCertificate", "certificate": "<certificate>"} to station "CP01"
-          within 30 seconds
+          within 30 seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Accepted"}
 

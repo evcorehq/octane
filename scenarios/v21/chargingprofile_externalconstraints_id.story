@@ -26,7 +26,7 @@ Scenario: CSMS uses profile ids above the maximum of the external system
           "MaxExternalConstraintsId"}, "attributeValue": "10"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name":
           "SmartChargingCtrlr"}, "variable": {"name": "MaxExternalConstraintsId"}, "attributeValue": "10"}]} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [K23]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "SmartChargingCtrlr"}, "variable": {"name":
@@ -41,12 +41,13 @@ Scenario: CSMS uses profile ids above the maximum of the external system
           {"evseId": 1, "chargingProfile": {"id": 5113, "stackLevel": 0, "chargingProfilePurpose":
           "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6.0, "numberPhases":
-          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds
+          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds [K01.FR.80]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5113} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5113} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 
@@ -55,7 +56,7 @@ Scenario: CSMS uses profile ids above the maximum of the external system
           "MaxExternalConstraintsId"}, "attributeValue": "2147400000"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name":
           "SmartChargingCtrlr"}, "variable": {"name": "MaxExternalConstraintsId"}, "attributeValue":
-          "2147400000"}]} to station "CP01" within 30 seconds
+          "2147400000"}]} to station "CP01" within 30 seconds [K23]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "SmartChargingCtrlr"}, "variable": {"name":
@@ -70,14 +71,14 @@ Scenario: CSMS uses profile ids above the maximum of the external system
           {"evseId": 1, "chargingProfile": {"id": 2147400001, "stackLevel": 0, "chargingProfilePurpose":
           "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6.0, "numberPhases":
-          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds
+          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds [K01.FR.80]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile
           {"chargingProfileId": 2147400001} to station "CP01"
     Then  the CSMS sends ClearChargingProfile
-          {"chargingProfileId": 2147400001} to station "CP01" within 30 seconds
+          {"chargingProfileId": 2147400001} to station "CP01" within 30 seconds [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

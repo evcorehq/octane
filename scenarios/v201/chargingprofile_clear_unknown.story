@@ -24,7 +24,7 @@ Scenario: Station has no profile that fits the criteria
           0}} to station "CP01"
     Then  the CSMS sends ClearChargingProfile
           {"chargingProfileId": "<none>", "chargingProfileCriteria": {"evseId": 1, "chargingProfilePurpose":
-          "TxDefaultProfile", "stackLevel": 0}} to station "CP01" within 30 seconds
+          "TxDefaultProfile", "stackLevel": 0}} to station "CP01" within 30 seconds [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Unknown"}
 

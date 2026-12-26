@@ -119,6 +119,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 42,
             "column": 5
@@ -135,6 +138,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 48,
             "column": 5
@@ -167,6 +173,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ChangeTransactionTariff {\"transactionId\": \"\u003ctransaction\u003e\", \"tariff\": {\"tariffId\": \"tx-2\", \"currency\": \"EUR\", \"validFrom\": \"\u003cany\u003e\", \"energy\": {\"prices\": [{\"priceKwh\": 0.4, \"conditions\": {\"startTimeOfDay\": \"08:00\", \"endTimeOfDay\": \"20:00\"}}]}}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "I11"
+          ],
           "position": {
             "line": 59,
             "column": 5
@@ -191,6 +200,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 70,
             "column": 5

@@ -120,6 +120,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 42,
             "column": 5
@@ -136,6 +139,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 48,
             "column": 5
@@ -168,6 +174,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ChangeAvailability {\"operationalStatus\": \"Inoperative\", \"evse\": {\"id\": 1, \"connectorId\": 1}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "G03"
+          ],
           "position": {
             "line": 57,
             "column": 5
@@ -192,6 +201,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 67,
             "column": 5
@@ -272,6 +284,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ChangeAvailability {\"operationalStatus\": \"Operative\", \"evse\": {\"id\": 1, \"connectorId\": 1}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "G03"
+          ],
           "position": {
             "line": 93,
             "column": 5

@@ -43,7 +43,7 @@ Scenario: CSMS refuses a revoked contract certificate
     When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC000000029", "type": "eMAID"},
           "iso15118CertificateHashData": "<revoked-contract-hash-data>"}
     Then  the CSMS answers {"idTokenInfo": {"status": "Invalid"}, "certificateStatus":
-          "CertificateRevoked"} within 30 seconds
+          "CertificateRevoked"} within 30 seconds [C07.FR.16]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}

@@ -25,7 +25,7 @@ Scenario: CSMS names the customer with an identifier
     Then  the CSMS sends CustomerInformation
           {"requestId": "<customer-request>", "report": true, "clear": true, "customerIdentifier":
           "OpenChargeAlliance", "idToken": "<none>", "customerCertificate": "<none>"} to station "CP01" within
-          30 seconds
+          30 seconds [N10.FR.08]
 
     When  station "CP01" answers CustomerInformation {"status": "Accepted"}
 

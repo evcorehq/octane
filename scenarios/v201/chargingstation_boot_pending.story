@@ -24,7 +24,7 @@ Scenario: CSMS accepts the station at its second BootNotification
 
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
-    Then  the CSMS answers {"status": "Pending", "interval": 5} within 30 seconds
+    Then  the CSMS answers {"status": "Pending", "interval": 5} within 30 seconds [B01.FR.02]
 
     Given the operator has set the BootNotification answer for station "CP01" to status "Accepted" with interval 60
     And   wait 5 seconds
@@ -32,6 +32,7 @@ Scenario: CSMS accepts the station at its second BootNotification
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}

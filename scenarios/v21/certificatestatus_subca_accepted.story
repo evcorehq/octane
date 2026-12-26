@@ -24,6 +24,7 @@ Background
 Scenario: CSMS gives the OCSP response for a sub CA
     When  station "CP01" sends GetCertificateStatus {"ocspRequestData": "<sub-ca-hash-data>"}
     Then  the CSMS answers {"status": "Accepted", "ocspResult": "<ocsp-response:sub-ca-hash-data>"} within 30 seconds
+          [M06.FR.02, M06.FR.03, M06.FR.08, M06.FR.09]
 
 Teardown
     Disconnect station "CP01"

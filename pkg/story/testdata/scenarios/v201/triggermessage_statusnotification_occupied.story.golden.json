@@ -94,6 +94,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends TriggerMessage {\"requestedMessage\": \"StatusNotification\", \"evse\": {\"id\": 1}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "F06.FR.13"
+          ],
           "position": {
             "line": 35,
             "column": 5

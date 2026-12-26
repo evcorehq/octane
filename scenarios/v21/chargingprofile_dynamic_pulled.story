@@ -30,18 +30,19 @@ Scenario: Station asks for the new values of a dynamic profile
           {"evseId": 1, "chargingProfile": {"id": 5114, "stackLevel": 0, "chargingProfilePurpose":
           "TxDefaultProfile", "chargingProfileKind": "Dynamic", "dynUpdateInterval": 30, "dynUpdateTime":
           "<any>", "chargingSchedule": [{"id": 1, "chargingRateUnit": "A", "chargingSchedulePeriod":
-          [{"startPeriod": 0, "limit": 10.0}]}]}} to station "CP01" within 30 seconds
+          [{"startPeriod": 0, "limit": 10.0}]}]}} to station "CP01" within 30 seconds [K28]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends PullDynamicScheduleUpdate {"chargingProfileId": 999999}
-    Then  the CSMS answers {"status": "Rejected"} within 10 seconds
+    Then  the CSMS answers {"status": "Rejected"} within 10 seconds [K28.FR.12]
 
     When  station "CP01" sends PullDynamicScheduleUpdate {"chargingProfileId": 5114}
-    Then  the CSMS answers {"status": "Accepted", "scheduleUpdate": {"limit": 10}} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted", "scheduleUpdate": {"limit": 10}} within 10 seconds [K28.FR.07]
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5114} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5114} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

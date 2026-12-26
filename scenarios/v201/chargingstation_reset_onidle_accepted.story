@@ -21,7 +21,7 @@ Background
 
 Scenario: Station without a transaction restarts at once
     When  the operator asks the CSMS to send Reset {"type": "OnIdle"} to station "CP01"
-    Then  the CSMS sends Reset {"type": "OnIdle", "evseId": "<none>"} to station "CP01" within 30 seconds
+    Then  the CSMS sends Reset {"type": "OnIdle", "evseId": "<none>"} to station "CP01" within 30 seconds [B11]
 
     When  station "CP01" answers Reset {"status": "Accepted"}
 
@@ -33,6 +33,7 @@ Scenario: Station without a transaction restarts at once
     When  station "CP01" sends BootNotification
           {"reason": "RemoteReset", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}

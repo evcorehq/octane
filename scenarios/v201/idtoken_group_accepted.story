@@ -43,14 +43,14 @@ Scenario: A second id token of the group stops the transaction
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04AAAA01", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "groupIdToken": {"idToken":
-          "GROUP01"}}} within 10 seconds
+          "GROUP01"}}} within 10 seconds [C09.FR.09]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04AAAA01", "type":
           "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "groupIdToken": {"idToken":
-          "GROUP01"}}} within 10 seconds
+          "GROUP01"}}} within 10 seconds [E01.FR.12, C09.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -59,14 +59,14 @@ Scenario: A second id token of the group stops the transaction
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04AAAA02", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "groupIdToken": {"idToken":
-          "GROUP01"}}} within 10 seconds
+          "GROUP01"}}} within 10 seconds [C09.FR.09]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04AAAA02", "type":
           "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "groupIdToken": {"idToken":
-          "GROUP01"}}} within 10 seconds
+          "GROUP01"}}} within 10 seconds [E01.FR.12, C09.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,

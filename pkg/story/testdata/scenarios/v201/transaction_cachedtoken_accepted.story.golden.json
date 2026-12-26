@@ -119,6 +119,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C12.FR.03"
+          ],
           "position": {
             "line": 45,
             "column": 5
@@ -151,6 +154,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C12.FR.03"
+          ],
           "position": {
             "line": 56,
             "column": 5

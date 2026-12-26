@@ -25,7 +25,7 @@ Scenario: Station refuses a battery swap
           {"requestId": 4201, "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}} to station "CP01"
     Then  the CSMS sends RequestBatterySwap
           {"requestId": "<swap>", "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}} to station "CP01"
-          within 30 seconds
+          within 30 seconds [S02]
 
     When  station "CP01" answers RequestBatterySwap
           {"status": "Rejected", "statusInfo": {"reasonCode": "NoBatteryAvailable"}}

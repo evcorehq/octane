@@ -32,7 +32,7 @@ Scenario: CSMS starts a transaction with a charging profile
           "ISO14443"}, "chargingProfile": {"id": 5130, "stackLevel": 0, "chargingProfilePurpose": "TxProfile",
           "chargingProfileKind": "Relative", "chargingSchedule": [{"id": 1, "chargingRateUnit": "A",
           "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 10.0}]}], "transactionId": "<none>"}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [K05]
 
     When  station "CP01" answers RequestStartTransaction {"status": "Accepted"}
 
@@ -41,13 +41,13 @@ Scenario: CSMS starts a transaction with a charging profile
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging", "remoteStartId":
           "<remote-start>"}, "evse": {"id": 1, "connectorId": 1}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,

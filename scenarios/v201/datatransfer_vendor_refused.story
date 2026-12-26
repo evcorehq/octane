@@ -23,6 +23,7 @@ Scenario: CSMS does not know the vendor of the message
     When  station "CP01" sends DataTransfer
           {"vendorId": "org.example.unknown", "messageId": "hello", "data": "text"}
     Then  the CSMS answers {"status": "<UnknownVendorId|UnknownMessageId|Rejected>"} within 10 seconds
+          [P02.FR.06, P02.FR.07]
 
 Teardown
     Disconnect station "CP01"

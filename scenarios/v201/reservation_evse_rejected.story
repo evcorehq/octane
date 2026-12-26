@@ -25,7 +25,7 @@ Scenario: Station does not accept reservations
           "evseId": 1} to station "CP01"
     Then  the CSMS sends ReserveNow {"id": "<reservation>", "expiryDateTime": "<any>", "idToken":
           {"idToken": "04A1B2C3", "type": "ISO14443"}, "evseId": 1, "connectorType": "<none>"} to station "CP01"
-          within 30 seconds
+          within 30 seconds [H01]
 
     When  station "CP01" answers ReserveNow {"status": "Rejected"}
 

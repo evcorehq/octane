@@ -120,6 +120,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 43,
             "column": 5
@@ -136,6 +139,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 49,
             "column": 5
@@ -168,6 +174,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends Reset {\"type\": \"Immediate\", \"evseId\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "B12"
+          ],
           "position": {
             "line": 57,
             "column": 5
@@ -240,6 +249,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "requirements": [
+            "B01.FR.02"
+          ],
           "position": {
             "line": 74,
             "column": 5
@@ -249,7 +261,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Occupied\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 76,
+            "line": 77,
             "column": 5
           }
         },
@@ -257,7 +269,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 78,
+            "line": 79,
             "column": 5
           }
         },
@@ -265,7 +277,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 2, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Occupied\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 80,
+            "line": 81,
             "column": 5
           }
         },
@@ -273,7 +285,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 85,
+            "line": 86,
             "column": 5
           }
         },
@@ -281,7 +293,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 87,
+            "line": 88,
             "column": 5
           }
         },
@@ -289,7 +301,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 89,
+            "line": 90,
             "column": 5
           }
         },
@@ -297,7 +309,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 3, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 91,
+            "line": 92,
             "column": 5
           }
         },
@@ -305,7 +317,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 96,
+            "line": 97,
             "column": 5
           }
         }
@@ -321,7 +333,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 99,
+        "line": 100,
         "column": 5
       }
     }

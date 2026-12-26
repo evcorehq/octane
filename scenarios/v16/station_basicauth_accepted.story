@@ -26,10 +26,10 @@ Background
 
 Scenario: CSMS accepts the station only with its password
     When  station "CP01" tries to connect to the CSMS with security profile 1 and no password
-    Then  the CSMS refuses the connection
+    Then  the CSMS refuses the connection [A00.FR.207]
 
     When  station "CP01" tries to connect to the CSMS with security profile 1 and a wrong password
-    Then  the CSMS refuses the connection
+    Then  the CSMS refuses the connection [A00.FR.207]
 
     When  station "CP01" connects to the CSMS with security profile 1
     Then  the OCPP-J handshake completes within 5 seconds

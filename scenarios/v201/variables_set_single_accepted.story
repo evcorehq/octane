@@ -24,7 +24,7 @@ Scenario: CSMS sets one variable of the station
           "OfflineThreshold"}, "attributeValue": "123"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "OCPPCommCtrlr"},
           "variable": {"name": "OfflineThreshold"}, "attributeValue": "123"}]} to station "CP01" within 30
-          seconds
+          seconds [B05]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "OCPPCommCtrlr"}, "variable": {"name":

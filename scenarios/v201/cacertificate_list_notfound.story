@@ -22,7 +22,7 @@ Scenario: Station has no certificate of the type
     When  the operator asks the CSMS to send GetInstalledCertificateIds
           {"certificateType": ["ManufacturerRootCertificate"]} to station "CP01"
     Then  the CSMS sends GetInstalledCertificateIds
-          {"certificateType": ["ManufacturerRootCertificate"]} to station "CP01" within 30 seconds
+          {"certificateType": ["ManufacturerRootCertificate"]} to station "CP01" within 30 seconds [M03]
 
     When  station "CP01" answers GetInstalledCertificateIds {"status": "NotFound"}
 

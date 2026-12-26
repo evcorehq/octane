@@ -30,7 +30,7 @@ Scenario: A master pass stops one of two transactions
           "attributeValue": "MASTERPASS01"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "AuthCtrlr"},
           "variable": {"name": "MasterPassGroupId"}, "attributeValue": "MASTERPASS01"}]} to station "CP01"
-          within 30 seconds
+          within 30 seconds [C16]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "AuthCtrlr"}, "variable": {"name": "MasterPassGroupId"},
@@ -54,13 +54,13 @@ Scenario: A master pass stops one of two transactions
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<first>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -85,13 +85,13 @@ Scenario: A master pass stops one of two transactions
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04D4E5F6", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<second>"}, "idToken": {"idToken": "04D4E5F6", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -100,14 +100,14 @@ Scenario: A master pass stops one of two transactions
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04CCCC01", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "groupIdToken": {"idToken":
-          "MASTERPASS01"}}} within 10 seconds
+          "MASTERPASS01"}}} within 10 seconds [C09.FR.09]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
           "transactionInfo": {"transactionId": "<first>", "chargingState": "EVConnected", "stoppedReason":
           "MasterPass"}, "idToken": {"idToken": "04CCCC01", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "groupIdToken": {"idToken":
-          "MASTERPASS01"}}} within 10 seconds
+          "MASTERPASS01"}}} within 10 seconds [E01.FR.12, C09.FR.12]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
@@ -124,7 +124,7 @@ Scenario: A master pass stops one of two transactions
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
           "transactionInfo": {"transactionId": "<second>"}, "idToken": {"idToken": "04D4E5F6", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,

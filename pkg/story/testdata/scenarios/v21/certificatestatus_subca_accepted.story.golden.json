@@ -70,6 +70,12 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"ocspResult\": \"\u003cocsp-response:sub-ca-hash-data\u003e\"} within 30 seconds",
+          "requirements": [
+            "M06.FR.02",
+            "M06.FR.03",
+            "M06.FR.08",
+            "M06.FR.09"
+          ],
           "position": {
             "line": 26,
             "column": 5
@@ -87,7 +93,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 29,
+        "line": 30,
         "column": 5
       }
     }

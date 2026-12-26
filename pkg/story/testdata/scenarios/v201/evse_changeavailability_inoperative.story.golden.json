@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ChangeAvailability {\"operationalStatus\": \"Inoperative\", \"evse\": {\"id\": 1, \"connectorId\": \"\u003cnone\u003e\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "G03"
+          ],
           "position": {
             "line": 24,
             "column": 5
@@ -119,6 +122,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ChangeAvailability {\"operationalStatus\": \"Operative\", \"evse\": {\"id\": 1, \"connectorId\": \"\u003cnone\u003e\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "G03"
+          ],
           "position": {
             "line": 43,
             "column": 5

@@ -70,6 +70,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetLocalListVersion to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "D02"
+          ],
           "position": {
             "line": 27,
             "column": 5
@@ -94,6 +97,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends SendLocalList {\"versionNumber\": 7, \"updateType\": \"Differential\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04D4E5F6\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "D01"
+          ],
           "position": {
             "line": 34,
             "column": 5

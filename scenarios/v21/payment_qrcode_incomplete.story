@@ -23,7 +23,7 @@ Scenario: CSMS refuses the QR code and starts no transaction
     When  a driver scans the QR code of station "CP01" with
           {"evseId": 1, "maxEnergy": 20000, "fault": "no-station"}
 
-    Then  the CSMS sends nothing to station "CP01" for 5 seconds
+    Then  the CSMS sends nothing to station "CP01" for 5 seconds [C25.FR.08]
 
 Teardown
     Disconnect station "CP01"

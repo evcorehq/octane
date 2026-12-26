@@ -64,6 +64,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends UpdateFirmware {\"requestId\": \"\u003cfirmware-request\u003e\", \"firmware\": {\"location\": \"https://firmware.example.com/octane-2.bin\", \"retrieveDateTime\": \"\u003cany\u003e\", \"signingCertificate\": \"\u003ccertificate\u003e\", \"signature\": \"c2lnbmF0dXJlLW9mLXRoZS1maXJtd2FyZQ==\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "L01.FR.11"
+          ],
           "position": {
             "line": 27,
             "column": 5
@@ -104,6 +107,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends UpdateFirmware {\"requestId\": \"\u003csecond-request\u003e\", \"firmware\": {\"location\": \"https://firmware.example.com/octane-2.bin\", \"retrieveDateTime\": \"\u003cany\u003e\", \"signingCertificate\": \"\u003ccertificate\u003e\", \"signature\": \"c2lnbmF0dXJlLW9mLXRoZS1maXJtd2FyZQ==\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "L01.FR.11"
+          ],
           "position": {
             "line": 42,
             "column": 5
@@ -224,6 +230,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "requirements": [
+            "B01.FR.02"
+          ],
           "position": {
             "line": 72,
             "column": 5
@@ -233,7 +242,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 74,
+            "line": 75,
             "column": 5
           }
         },
@@ -241,7 +250,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 76,
+            "line": 77,
             "column": 5
           }
         },
@@ -249,7 +258,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 78,
+            "line": 79,
             "column": 5
           }
         },
@@ -257,7 +266,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 83,
+            "line": 84,
             "column": 5
           }
         },
@@ -265,7 +274,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends FirmwareStatusNotification {\"status\": \"Installed\", \"requestId\": \"\u003cfirmware-request\u003e\"}",
           "position": {
-            "line": 85,
+            "line": 86,
             "column": 5
           }
         },
@@ -273,7 +282,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 87,
+            "line": 88,
             "column": 5
           }
         }
@@ -289,7 +298,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 90,
+        "line": 91,
         "column": 5
       }
     }

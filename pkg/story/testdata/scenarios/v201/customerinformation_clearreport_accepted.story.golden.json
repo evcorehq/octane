@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends CustomerInformation {\"requestId\": \"\u003ccustomer-request\u003e\", \"report\": true, \"clear\": true, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "N10.FR.08"
+          ],
           "position": {
             "line": 25,
             "column": 5

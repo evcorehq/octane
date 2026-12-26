@@ -20,21 +20,21 @@ Background
 
 Scenario: CSMS sets each monitoring base
     When  the operator asks the CSMS to send SetMonitoringBase {"monitoringBase": "All"} to station "CP01"
-    Then  the CSMS sends SetMonitoringBase {"monitoringBase": "All"} to station "CP01" within 30 seconds
+    Then  the CSMS sends SetMonitoringBase {"monitoringBase": "All"} to station "CP01" within 30 seconds [N03]
 
     When  station "CP01" answers SetMonitoringBase {"status": "Accepted"}
 
     When  the operator asks the CSMS to send SetMonitoringBase
           {"monitoringBase": "FactoryDefault"} to station "CP01"
     Then  the CSMS sends SetMonitoringBase
-          {"monitoringBase": "FactoryDefault"} to station "CP01" within 30 seconds
+          {"monitoringBase": "FactoryDefault"} to station "CP01" within 30 seconds [N03]
 
     When  station "CP01" answers SetMonitoringBase {"status": "Accepted"}
 
     When  the operator asks the CSMS to send SetMonitoringBase
           {"monitoringBase": "HardWiredOnly"} to station "CP01"
     Then  the CSMS sends SetMonitoringBase
-          {"monitoringBase": "HardWiredOnly"} to station "CP01" within 30 seconds
+          {"monitoringBase": "HardWiredOnly"} to station "CP01" within 30 seconds [N03]
 
     When  station "CP01" answers SetMonitoringBase {"status": "Accepted"}
 

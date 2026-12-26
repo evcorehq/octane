@@ -71,6 +71,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetVariables {\"getVariableData\": [{\"component\": {\"name\": \"TxCtrlr\"}, \"variable\": {\"name\": \"SupportedLimits\"}}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "B06"
+          ],
           "position": {
             "line": 31,
             "column": 5
@@ -127,6 +130,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 50,
             "column": 5
@@ -151,6 +157,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}, \"transactionLimit\": {\"maxEnergy\": 10000}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12",
+            "E16.FR.02"
+          ],
           "position": {
             "line": 58,
             "column": 5
@@ -167,6 +177,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"transactionLimit\": \"\u003cnone\u003e\"} within 10 seconds",
+          "requirements": [
+            "E16.FR.02"
+          ],
           "position": {
             "line": 65,
             "column": 5
@@ -183,6 +196,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"transactionLimit\": \"\u003cnone\u003e\"} within 10 seconds",
+          "requirements": [
+            "E16.FR.02"
+          ],
           "position": {
             "line": 70,
             "column": 5
@@ -199,6 +215,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 76,
             "column": 5

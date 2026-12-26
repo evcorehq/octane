@@ -24,7 +24,7 @@ Background
 
 Scenario: CSMS adds id tokens to the list
     When  the operator asks the CSMS to send GetLocalListVersion to station "CP01"
-    Then  the CSMS sends GetLocalListVersion to station "CP01" within 30 seconds
+    Then  the CSMS sends GetLocalListVersion to station "CP01" within 30 seconds [D02]
 
     When  station "CP01" answers GetLocalListVersion {"versionNumber": 6}
 
@@ -33,7 +33,7 @@ Scenario: CSMS adds id tokens to the list
           "04D4E5F6", "type": "ISO14443"}, "idTokenInfo": {"status": "Accepted"}}]} to station "CP01"
     Then  the CSMS sends SendLocalList {"versionNumber": 7, "updateType": "Differential",
           "localAuthorizationList": [{"idToken": {"idToken": "04D4E5F6", "type": "ISO14443"}, "idTokenInfo":
-          {"status": "Accepted"}}]} to station "CP01" within 30 seconds
+          {"status": "Accepted"}}]} to station "CP01" within 30 seconds [D01]
 
     When  station "CP01" answers SendLocalList {"status": "Accepted"}
 

@@ -22,7 +22,7 @@ Scenario: CSMS asks for the meter values of one EVSE
     When  the operator asks the CSMS to send TriggerMessage
           {"requestedMessage": "MeterValues", "evse": {"id": 1}} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "MeterValues", "evse": {"id": 1}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [F06.FR.01]
 
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
 

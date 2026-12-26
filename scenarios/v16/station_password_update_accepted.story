@@ -40,7 +40,7 @@ Scenario: CSMS gives the station a new password
     When  Disconnect station "CP01"
     And   wait 3 seconds
     And   station "CP01" tries to connect to the CSMS with security profile 1
-    Then  the CSMS refuses the connection
+    Then  the CSMS refuses the connection [A01.FR.03]
 
     When  station "CP01" stores the new password
     And   station "CP01" connects to the CSMS with security profile 1
