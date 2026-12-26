@@ -4,12 +4,15 @@
 # E16). The CSMS gives the limit in the response to the first event of the
 # transaction with an idToken (E16.FR.02). When the station reports that it
 # uses the limit (E16.FR.03), the CSMS does not repeat it (E16.FR.08).
+#
+# The operator first reads which limits the station supports, because the
+# CSMS sends no other limit (E16.FR.12).
 
 Meta
     Name:        Time limit of the CSMS
     Id:          transactionlimit_time_csms
     Spec-Ref:    OCPP 2.1 Part 2 -E16 Transactions with fixed cost, energy, SoC or time
-    Tags:        ocpp2.1, transaction, limit, wire-only
+    Tags:        ocpp2.1, transaction, limit, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:
@@ -22,6 +25,16 @@ Background
     And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
 
 Scenario: CSMS limits the time of a transaction
+    When  the operator asks the CSMS to send GetVariables
+          {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}}]} to station "CP01"
+    Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+
+    When  station "CP01" answers GetVariables
+          {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}, "attributeStatus": "Accepted", "attributeValue": "maxTime"}]}
+
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Occupied", "evseId": 1, "connectorId": 1}
     Then  the CSMS answers within 10 seconds

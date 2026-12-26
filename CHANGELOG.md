@@ -432,6 +432,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- The OCPP 2.1 stories in which the CSMS limits a transaction first read
+  `TxCtrlr.SupportedLimits` of the station. A CSMS must not send a limit that
+  the station did not report there (E16.FR.12), so before, these stories failed a
+  CSMS that follows the specification.
+- The story `dercontrol_set_reported` names the contradiction in OCPP 2.1 behind
+  it: the OCA test case sends `EnterService` with isDefault false, and R04.FR.14
+  forbids it.
 - The new password in the stories about a password change has only printable
   characters, so a CSMS that stores passwords as text can take it (ADR 0027).
 - A connection of a station has its own HTTP transport. Before, `ws://`
