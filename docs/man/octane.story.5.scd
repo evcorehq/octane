@@ -11,9 +11,9 @@ each. *octane*(1) discovers and executes them via *octane-run*(1).
 
 # DESCRIPTION
 
-A story file declares an OCPP conformance scenario in three required
-sections that appear in fixed order: *Meta*, *Background*, and
-*Scenario*. Optional *Setup* and *Teardown* sections may also appear.
+A story file declares an OCPP conformance scenario in two required
+sections, *Meta* and *Scenario*. Optional *Background*, *Setup* and
+*Teardown* sections may also appear. The order is fixed.
 
 Stories are executed by the keyword library. CSMS connection details
 (URL, port, subprotocol) live in connection profiles (see
@@ -46,7 +46,7 @@ four spaces. Tabs are forbidden.
 	references from other stories.
 
 *Spec-Ref* (required for conformance tests, forbidden for helpers)
-	Format: *OCPP-<version> -<section> <message>*. Identifies the
+	Such as *OCPP-J 1.6 -5.13 ReserveNow*. Identifies the
 	OCPP specification section the test derives from. Helper stories
 	tagged *helper* must omit this key; conformance stories must
 	include it.
@@ -60,20 +60,24 @@ four spaces. Tabs are forbidden.
 	Integer >= 1. Pre-allocated station handles.
 
 *Timeout* (optional)
-	Default per-step timeout. Format: *30s*, *2m*. Overrides the
-	*defaults.timeout* in *octane.yml*(5).
+	Time limit, such as *30s* or *2m*.
 
-*Auto-Boot* (optional, boolean, default true)
-	When true, the runner BootNotifies all declared stations during
-	*Background*. Set to *false* in scenarios that test the
-	BootNotification handshake itself.
+*Parameters* (optional)
+	Comma-separated names of the values that the story takes from
+	*octane.yml*(5) or *--param*. A step uses one as *{name}*.
+
+*Cache-TTL* (optional)
+	How long a stored result is valid, such as *24h*. Default: no limit.
+
+*Depends* (optional)
+	List of the stories that must pass first, each with an *id* and a
+	*scope*: *per-station* (default), *per-run* or *global*.
 
 # STEPS
 
 Step text is matched against keyword patterns from the layered keyword
-library (profile, then domain, then primitive). A step that does not
-match any keyword causes the runner to exit with code 4 and print the
-file, line, and the layers searched.
+library (domain, then primitive). A step that does not match any keyword
+fails its story when it runs, as a mistake in the setup.
 
 A quoted value is one word, even when it holds spaces, and the keyword
 gets it without the quotes. Quotes are optional around a value with no
@@ -101,7 +105,8 @@ Patterns use *{name:type}* placeholders. Supported types:
 
 # PARALLEL BLOCKS
 
-Steps inside a *Parallel ... End-Parallel* block run concurrently:
+*Parallel ... End-Parallel* is reserved for steps that run at the same
+time. Today the steps of a block run one after the other:
 
 ```
 Parallel
@@ -109,9 +114,6 @@ Parallel
     When  station "CP02" sends StartTransaction
 End-Parallel
 ```
-
-Order on the wire is non-deterministic; the report records both
-observed orders.
 
 # COMMENTS
 
@@ -122,20 +124,21 @@ permitted.
 
 ```
 Meta
-    Spec-Ref:    OCPP-2.0.1 / TC_B_01_CS
-    Title:       BootNotification - accepted registration
-    Tags:        core, boot, wire-only
+    Name:        Registration on first boot accepted
+    Id:          first_boot_accepted
+    Spec-Ref:    OCPP-J 1.6 -4.2 BootNotification
+    Tags:        boot, wire-only
     Stations:    1
     Timeout:     30s
 
 Background
     Given the CSMS is reachable
-    And   the profile defines station "CP01"
+    And   station "CP01" connects to the CSMS
 
 Scenario: Accepted registration on first boot
     When  station "CP01" sends BootNotification with reason "PowerUp"
     Then  the CSMS responds with status "Accepted" within 30 seconds
-    And   the response includes a heartbeatInterval between 30 and 86400
+    And   station "CP01" is in the registered state
 
 Teardown
     Disconnect station "CP01"
@@ -143,9 +146,9 @@ Teardown
 
 # DIAGNOSTICS
 
-Parser errors include the file path, line number, column, and a
-suggestion for the closest registered keyword (Levenshtein distance
-<= 4) when a keyword does not resolve.
+Parser errors include the file path, line number and column. When a step
+matches no keyword, the finding names the closest pattern (Levenshtein
+distance <= 5).
 
 # SEE ALSO
 

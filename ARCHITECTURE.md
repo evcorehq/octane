@@ -12,15 +12,15 @@
 >
 > **Audience:** engineers, certification reviewers, and contributors.
 >
-> **Scope:** OCTANE v0 (pre-alpha). Decisions tracked through ADR 0021.
-> **Last reviewed:** 2026-12-20
+> **Scope:** OCTANE v0. Decisions tracked through ADR 0043.
+> **Last reviewed:** 2026-12-26
 
 ---
 
 ## 1. What OCTANE is
 
-**In one sentence:** OCTANE drives an unmodified CSMS over OCPP-J 1.6
-and validates wire-level protocol conformance against the published
+**In one sentence:** OCTANE drives an unmodified CSMS over OCPP-J and
+validates wire-level protocol conformance against the published
 specification — without requiring any changes to the CSMS under test.
 
 OCTANE — *OCPP Conformance Testing & Network Evaluation* — is an
@@ -30,7 +30,7 @@ CSMS and verifies wire-level conformance to the publicly published
 OCPP specifications, automated and CI-friendly.
 
 OCTANE ships as a single Go binary distributed via `.deb`, `.rpm`,
-Homebrew, Scoop, Docker, and direct download. A companion GitHub
+Docker, and direct download. A companion GitHub
 Action wraps the same binary so any CSMS project can gate its CI
 pipeline on conformance with a single workflow step.
 
@@ -38,8 +38,8 @@ The published artefact set is small and stable:
 
 - `octane` — the CLI binary
 - `octane-action` — the GitHub Action wrapper
-- Sample connection profiles bundled with the binary at
-  `/usr/share/octane/connections/<n>.yaml` (per ADR 0010)
+- Control adapters for several CSMSs, and the Go SDK to write one, in
+  [octane-adapters](https://github.com/evcorehq/octane-adapters) (ADR 0035)
 
 ## 2. Foundational principles
 
@@ -90,8 +90,8 @@ principles in section 2.
 | Guarantee distributed cross-machine cache coherence | Delegated to CI infrastructure (cache artifacts, shared runners) |
 | Validate CSMS-internal business logic beyond the wire spec | Out of scope; OCTANE tests OCPP-J protocol conformance only |
 | Require any deployment changes on the CSMS side | Zero-cooperation-cost adoption is a hard constraint, not a goal |
-| Encode OCPP payload types or message constructors locally | Delegated to `github.com/evcorehq/ocpp16types` and `ocpp16messages` (ADR 0020) |
-| Parse or frame OCPP-J JSON arrays inline | Delegated to `github.com/evcorehq/ocpp16j` (ADR 0020) |
+| Encode OCPP payload types or message constructors locally | Delegated to the types and messages modules of each OCPP version (ADR 0020, 0029, 0030) |
+| Parse or frame OCPP-J JSON arrays inline | Delegated to `ocpp16j`, `ocpp201j` and `ocpp21j` (ADR 0020, 0029, 0030) |
 
 ## 3. The three-layer model
 
@@ -140,8 +140,8 @@ separation is what makes the architecture composable.
 
 ## 4. The story DSL
 
-A `.story` file declares one OCPP scenario in three required sections
-(`Meta`, `Background`, `Scenario`) plus optional `Setup` and `Teardown`.
+A `.story` file declares one OCPP scenario in two required sections
+(`Meta`, `Scenario`) plus optional `Background`, `Setup` and `Teardown`.
 Indentation is whitespace-significant; tabs are forbidden; the parser
 is recursive-descent with no third-party dependency.
 
@@ -184,10 +184,7 @@ The `Parameters` key declares story inputs. They resolve from the
 `octane run --param name=value`. Without them, stories cannot vary by
 deployment. The schema is implemented but not yet ratified into an ADR.
 
-The grammar is small enough to fit a recursive-descent parser in
-~600–800 lines of Go (target). Diagnostic quality (line + column
-\+ Levenshtein-suggested keyword on resolution failure) is where most
-of the engineering goes.
+The parser reports each error with its line and column.
 
 Defined in **ADR 0006**.
 
@@ -210,9 +207,10 @@ Resolution order at runtime:
     2. Primitive keywords                          → fallback
 ```
 
-A step that does not match either layer fails preflight (exit 4) with
-a diagnostic that lists the layers searched and the closest registered
-patterns by Levenshtein distance ≤ 4.
+A step that does not match either layer fails its story when it runs, as a
+mistake in the setup (`"failure": "setup"`). The message has the closest pattern
+when its Levenshtein distance is 5 or less. `octane validate stories` checks the
+syntax only, not the keywords.
 
 There is no third "profile" layer. Per constitution principle XII,
 domain keywords are identical for every CSMS implementing a given OCPP
@@ -260,13 +258,13 @@ Defined in **ADR 0007**.
 
 ## 6. Shared OCPP 1.6 data types and messages
 
-Two first-party EVCore modules are the **exclusive** source of all OCPP 1.6
-data structures in OCTANE. Neither module carries external transitive
-dependencies.
+Three first-party EVCore modules are the **exclusive** source of all OCPP 1.6
+data structures in OCTANE.
 
 ```text
 github.com/evcorehq/ocpp16types     — field types, enumerations, sub-objects
 github.com/evcorehq/ocpp16messages  — request / response message constructors
+github.com/evcorehq/ocpp16j         — OCPP-J messages: Call, CallResult, CallError
 ```
 
 These are **hard architectural rules**, not conventions. Every EVCore
@@ -284,64 +282,45 @@ sub-objects whenever no message construction is involved.
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Field-level constrained types | `CiString20Type`, `CiString50Type`, `CiString255Type`, `CiString500Type`, `DateTime`, `Integer`                                                                                         |
 | Enumerations                  | `AuthorizationStatus`, `ChargePointStatus`, `RegistrationStatus`, `DiagnosticsStatus`, `ChargingProfileKindType`, `ChargingRateUnit`, `Measurand`, `Phase`, `Location`, `UnitOfMeasure` |
-| Composite sub-objects         | `IdTagInfo`, `IDToken`, `MeterValue`, `SampledValue`, `ChargingSchedule`, `ChargingSchedulePeriod`, `ChargingProfile`, `AuthorizationData`, `KeyValue`                                  |
+| Composite sub-objects         | `IdTagInfo`, `IdToken`, `MeterValue`, `SampledValue`, `ChargingSchedule`, `ChargingSchedulePeriod`, `ChargingProfile`, `AuthorizationData`, `KeyValue`                                  |
 | Error sentinels               | `ErrEmptyValue`, `ErrInvalidValue`                                                                                                                                                      |
-
-```go
-import ocpp16 "github.com/evcorehq/ocpp16types"
-
-// Usage in keyword functions:
-//   ocpp16.AuthorizationStatus
-//   ocpp16.NewIDTagInfo(ocpp16.AuthorizationStatusAccepted)
-//   ocpp16.RegistrationStatus
-```
 
 ### `ocpp16messages` — message construction
 
-Use for building every OCPP 1.6 request and confirmation frame. Each
-message lives in its own sub-package and exports a `Req(ReqInput)` /
-`Conf(ConfInput)` constructor pair. Constructors validate all fields and
-return a joined error for every violation — catching malformed messages at
-construction time, not on the wire.
+Use for building every OCPP 1.6 request and confirmation. Each message lives in its
+own package, with the constructors `NewReq(ReqFields)` and `NewConf(ConfFields)`. A
+constructor returns an error when the specification has a rule for the fields.
 
 ```go
-import "github.com/evcorehq/ocpp16messages/bootnotification"
-import "github.com/evcorehq/ocpp16messages/authorize"
-import "github.com/evcorehq/ocpp16messages/starttransaction"
-// ... one import per message sub-package as needed
+import (
+    "github.com/evcorehq/ocpp16messages/bootnotification"
+    "github.com/evcorehq/ocpp16types"
+)
 
-// Building a request:
-req, err := bootnotification.Req(bootnotification.ReqInput{
-    ChargePointModel:  "Model-X",
-    ChargePointVendor: "VendorCo",
-})
+vendor, err := ocpp16types.NewCiString20Type("EVCore")
+model, err := ocpp16types.NewCiString20Type("OCTANE")
 
-// Building a confirmation:
-conf, err := bootnotification.Conf(bootnotification.ConfInput{
-    CurrentTime: ocpp16.DateTime(time.Now()),
-    Interval:    300,
-    Status:      ocpp16.RegistrationStatusAccepted,
+req := bootnotification.NewReq(bootnotification.ReqFields{
+    ChargePointVendor: vendor,
+    ChargePointModel:  model,
 })
 ```
 
-`ocpp16messages` re-exports the `ocpp16types` types package internally. A
-file that uses both message constructors and field types may reach the types
-through that re-export, but a direct `ocpp16types` import is preferred for
-files that only need enumerations or field types.
+`ocpp16j` puts the message into an OCPP-J Call, CallResult or CallError, and reads one
+from JSON text.
 
 ### What is forbidden
 
 - Local re-declarations of any OCPP 1.6 type, even in test packages.
 - Raw struct literals that construct request or response message bodies
-  without using the `Req` / `Conf` constructors from `ocpp16messages`.
+  without using the `NewReq` / `NewConf` constructors from `ocpp16messages`.
 - Type aliases or shadow copies of spec-defined types anywhere in OCTANE.
 
-When either module does not yet expose a needed type or message, the correct
+When a module does not yet expose a needed type or message, the correct
 action is to contribute it upstream first, then unblock the OCTANE task once
 the release is tagged. Reviewers reject any PR that violates either rule.
 
-**Status:** not yet adopted. None of these modules is in `go.mod` yet, and
-no OCTANE package imports them.
+**Status:** adopted. The three modules are direct dependencies in `go.mod`.
 
 Defined in **ADR 0020**. ADR 0029 applies the same rules to OCPP 2.0.1, with
 `ocpp201types`, `ocpp201messages` and `ocpp201j`, and ADR 0030 to OCPP 2.1, with
@@ -355,36 +334,25 @@ OCTANE has no CSMS-specific behavioral adaptation surface
 level. This lives in small YAML files called connection profiles
 (ADR 0010), owned by the operator, not the vendor.
 
-A connection profile is roughly 30 lines:
+A connection profile has the addresses of one CSMS. Only `csmsEndpoint` is required:
 
 ```yaml
-schema_version: "1"
-name: citrineos
-ocpp_versions: ["1.6", "1.6"]
-connection:
-  url_template: "ws://{host}:{port}/ocpp/{station_id}"
-  default_host: localhost
-  default_port: 8081
-  subprotocol_by_ocpp_version:
-    "1.6":   "ocpp1.6"
-    "1.6": "ocpp1.6"
-auth:
-  modes_supported: [none, basic, bearer]
-  default_mode: none
+csmsEndpoint: ws://localhost:9210
+controlEndpoint: http://localhost:8100
+controlTokenEnv: MY_CSMS_CONTROL_TOKEN   # the name of a variable, never the secret
 ```
 
-The OCTANE binary ships sample connection profiles for well-known
-open-source CSMSes (CitrineOS, SteVe, MaEVe). Operators with
-non-trivial deployments adapt the samples or write their own. A
-connection profile is resolved through a chain (project → user-global
-→ system → bundled samples); the first match wins.
+`octane run --connection my-csms` looks for `connections/my-csms.yaml` in the working
+directory, then in the configuration directory of the user, then in `/etc/octane`. A
+value with a slash or the extension `.yaml` is a path. The other flags win over the
+profile. `connections/citrineos.yaml` is a sample.
 
 Connection profiles **never** contain keyword overrides, behavioral
 tolerances, expected deviations, or anything that could let a
 non-conformant CSMS pass a conformance test. They are network
 metadata, full stop.
 
-Defined in **ADR 0010**.
+Defined in **ADR 0010** and **ADR 0035**.
 
 ## 8. Test dependency graph
 
@@ -507,8 +475,7 @@ parameters all invalidate cleanly — the new key resolves to a new
 path; old paths become unreachable and are pruned by age.
 
 A per-test `Cache-TTL: <duration>` Meta key adds time-based
-invalidation. Defaults: `1h` for helpers, `infinite` for conformance
-tests.
+invalidation. Without it, an entry has no time limit.
 
 ### Wire trace splitting
 
@@ -579,12 +546,10 @@ GitLab CI is analogous; full examples live in ADR 0016.
 ### Operator commands
 
 ```shell
-octane cache info     # cache directory, total size, entry count
-octane cache prune    # remove entries older than --max-age (default 30d)
+octane cache info     # cache directory
+octane cache prune    # remove entries older than --max-age (default 24h)
 octane cache clear    # remove all cache content
-octane cache key <story> [--scope STATION]   # print resolved key
-octane cache show <key>                       # cat result.json
-octane cache trace <key>                      # cat trace.json
+octane cache key <story-id>   # print a placeholder key hash
 ```
 
 Inspection is `cat | jq`. No SQL, no third-party tool to install.
@@ -604,8 +569,8 @@ Meta
 
 The runner allocates handles `"CP01"`, `"CP02"`, … on preflight.
 Steps reference stations by handle. Steps run sequentially in
-declared order; concurrency is opt-in via `Parallel ... End-Parallel`
-blocks:
+declared order. The DSL reserves `Parallel ... End-Parallel` blocks for steps
+that run at the same time, but today their steps run one after the other too:
 
 ```yml
 Parallel
@@ -614,10 +579,7 @@ Parallel
 End-Parallel
 ```
 
-Per-station state is captured in the report; per-step latencies and
-wire traces are recorded for every station. Determinism (principle IV)
-applies modulo concurrency: two parallel sends may reach the CSMS in
-either order, and the report records both observed orders.
+The report has the wire traces of every station.
 
 Defined in **ADR 0008**.
 
@@ -677,7 +639,7 @@ The canonical invocation is:
 
 ```shell
 octane run --csms-endpoint ws://localhost:9210                        # stories in storiesDir
-octane run scenarios/v16/station_boot_accepted.story --csms-endpoint ws://localhost:9210
+octane run scenarios/v16 --story station_boot_accepted --csms-endpoint ws://localhost:9210
 octane validate stories scenarios/v16                                 # no CSMS connection
 octane compare reports/citrineos reports/engine                       # same behaviour on the wire?
 octane score reports/run-1 reports/run-2 reports/run-3                # how good is this CSMS?
@@ -820,7 +782,9 @@ octane/
 ├── connections/                     # sample connection profile (citrineos.yaml)
 ├── docs/
 │   ├── adr/                         # architecture decision records
+│   ├── assets/, recordings/         # recordings of the CLI and the TUI, and their VHS scripts
 │   ├── concepts/                    # concept documentation
+│   ├── control-contract/            # OpenAPI file for control adapters (ADR 0035)
 │   ├── integrations/                # CI and Robot Framework integration guides
 │   ├── keywords/                    # keyword reference
 │   ├── man/                         # scdoc sources for man sections 5 and 7
@@ -829,9 +793,11 @@ octane/
 ├── packaging/                       # nfpm.yaml for .deb/.rpm
 ├── pkg/
 │   ├── cache/                       # content-addressed result cache and locks
+│   ├── control/                     # client of the control contract (ADR 0021)
 │   ├── engine/                      # deterministic clock and rand
+│   ├── fleet/                       # fleets of virtual stations (ADR 0032)
 │   ├── keywords/                    # api, registry, primitive, lifecycle, ocpp16, ocpp2, ocpp201, ocpp21
-│   ├── report/                      # report model, JSON and Robot XML writers
+│   ├── report/                      # report model, one writer for each format
 │   ├── runner/                      # dependency graph, sharding, execution
 │   ├── score/                       # score of a CSMS (ADR 0034)
 │   ├── story/                       # .story lexer, parser, AST, diagnostics
@@ -842,7 +808,7 @@ octane/
 ├── scenarios/v21/                   # stories that only OCPP 2.1 has
 ├── scripts/                         # man page, completion and CI helper scripts
 ├── test/
-│   ├── integration/                 # integration tests
+│   ├── e2e/                         # end-to-end tests against the pinned CitrineOS
 │   └── reference/                   # Docker Compose CitrineOS reference target
 ├── website/                         # Docusaurus site
 ├── AGENTS.md                        # cross-tool agent contract
@@ -860,7 +826,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0039. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0043. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -898,8 +864,8 @@ are Accepted.
 | 0031 | Operator Steps and Run Values for OCPP 2.1                                     |
 | 0032 | Fleets of Virtual Stations as Load                                             |
 | 0033 | A Terminal Interface over the CLI                                              |
-| 0035 | Adapters for Any CSMS                                                          |
 | 0034 | A Score for a CSMS                                                             |
+| 0035 | Adapters for Any CSMS                                                          |
 | 0036 | A Station Answers Commands That No Step Expects                                |
 | 0037 | A Separate Address for the ECDSA Certificate                                   |
 | 0038 | A Person Can Decide to Skip a Story, and That Is a Failure                     |
@@ -927,17 +893,17 @@ Decisions that are implemented but not yet recorded as ADRs:
 | Runner: dependency graph, sharding, parallelism, skip logic            | Done                                           |
 | Content-addressed cache and file locks                                 | Done                                           |
 | Reports: JSON, JUnit XML, Robot Framework XML, HTML, Markdown and CSV  | Done                                           |
-| CLI: `run`, `validate`, `keywords`, `cache`, `completion`              | Done                                           |
+| CLI: `run`, `list`, `tui`, `skip`, `adapter`, `compare`, `score`, `trend`, `validate`, `keywords`, `cache`, `completion` | Done |
 | Man pages and bash/zsh completion                                      | Done                                           |
 | OCPP 1.6 stories in `scenarios/v16/`                                   | 82 stories                                     |
-| OCPP 2.0.1 stories in `scenarios/v201/`                                | 208 stories                                    |
+| OCPP 2.0.1 stories in `scenarios/v201/`                                | 209 stories, 198 of them for OCPP 2.1 too      |
 | OCPP 2.1 stories in `scenarios/v21/`                                   | 108 stories                                    |
 | CI: lint, tests, CodeQL, website deployment                            | Done                                           |
 | Releases (`.goreleaser.yaml`, `packaging/nfpm.yaml`)                   | Published from `v0.1.1`; no Homebrew tap yet   |
 | GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |
 | Docusaurus website                                                     | Deployed to GitHub Pages                       |
 | Connection profiles (ADR 0010, 0035)                                   | Done (`octane run --connection`, ADR 0035)    |
-| Shared OCPP 1.6 modules (ADR 0020)                                     | Not adopted                                    |
+| Shared OCPP modules (ADR 0020, 0029, 0030)                             | Done                                           |
 
 ## 17. Reading order for new contributors
 

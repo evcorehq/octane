@@ -289,7 +289,7 @@ This flag is useful in CI environments where report storage is constrained and
 debugging information is only needed for failures.
 
 ```sh
-octane run --stories scenarios/v16 --no-trace-on-pass
+octane run scenarios/v16 --no-trace-on-pass
 ```
 
 ## Redaction

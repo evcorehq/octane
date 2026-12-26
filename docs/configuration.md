@@ -20,7 +20,7 @@ sources in the list override earlier ones:
 A field absent from `octane.yml` falls back to the built-in default.
 An environment variable set to a non-empty string overrides the YAML
 value and the default. A CLI flag that is explicitly set wins over
-everything.
+everything. OCTANE ignores fields that it does not know.
 
 ## octane.yml Schema
 
@@ -28,8 +28,6 @@ Place `octane.yml` in the working directory from which you run OCTANE,
 or pass an explicit path with `--config <path>`.
 
 ```yaml
-schema_version: "1"
-
 # Root directory searched for .story files when no paths are given
 # on the command line.
 storiesDir: "scenarios"
@@ -41,7 +39,7 @@ cacheDir: ""
 maxParallel: 1
 
 # Restrict execution to stories declaring this OCPP version.
-# Valid values: "1.6". Empty means all versions.
+# Valid values: "1.6", "2.0.1", "2.1" and "all". Empty means all versions.
 ocppVersion: ""
 
 # Maximum time to wait when acquiring a per-cache-key lock.
@@ -50,9 +48,8 @@ lockTimeout: 60s
 # Disable TLS certificate verification. Never use in production.
 insecureSkipVerify: false
 
-# Exit threshold for the run command.
-# "any" (default): exit 1 when any story fails.
-# "major": reserved for future use.
+# Exit threshold for the run command: "any" or "major".
+# It has no effect yet: the exit code is 1 when any story fails.
 failOn: "any"
 
 # Runtime values for placeholders declared in story Meta Parameters.
@@ -79,11 +76,12 @@ parameters:
 
 | Variable | Type | Corresponding flag | octane.yml field | Description |
 |---|---|---|---|---|
-| `OCTANE_CACHE_DIR` | string | `--cache-dir` | `cache_dir` | Override the cache directory. |
-| `OCTANE_MAX_PARALLEL` | int | `--max-parallel` | `max_parallel` | Maximum concurrent stories. |
-| `OCTANE_OCPP_VERSION` | string | `--ocpp-version` | `ocpp_version` | Restrict run to this OCPP version. |
-| `OCTANE_LOCK_TIMEOUT` | duration | `--lock-timeout` | `lock_timeout` | Cache-lock acquisition timeout. |
-| `OCTANE_FAIL_ON` | string | `--fail-on` | `fail_on` | Failure threshold (`any` or `major`). |
+| `OCTANE_CACHE_DIR` | string | `--cache-dir` | `cacheDir` | Override the cache directory. |
+| `OCTANE_MAX_PARALLEL` | int | `--max-parallel` | `maxParallel` | Maximum concurrent stories. |
+| `OCTANE_OCPP_VERSION` | string | `--ocpp-version` | `ocppVersion` | Restrict run to this OCPP version. |
+| `OCTANE_LOCK_TIMEOUT` | duration | `--lock-timeout` | `lockTimeout` | Cache-lock acquisition timeout. |
+| `OCTANE_FAIL_ON` | string | `--fail-on` | `failOn` | Failure threshold (`any` or `major`). It has no effect yet. |
+| `OCTANE_INSECURE_SKIP_VERIFY` | bool | `--insecure-skip-verify` | `insecureSkipVerify` | `true` or `1` disables TLS verification. |
 | `OCTANE_CONTROL_TOKEN` | string | — | — | Bearer token for the control adapter set with `--control-endpoint` (ADR 0021). Never written to reports or the cache. |
 | `OCTANE_STATION_PASSWORD` | string | — | — | Password of the stations for security profiles 1 and 2 (ADR 0027): 16 to 20 bytes in hexadecimal form, as in the configuration key `AuthorizationKey`. Never written to reports or the cache. |
 

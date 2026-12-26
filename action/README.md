@@ -2,7 +2,7 @@
 
 GitHub Action wrapper for the [OCTANE](../README.md) OCPP conformance
 harness. Runs the same engine as the `octane` CLI; outputs are byte-identical
-for identical inputs (constitutional principle IV).
+for identical inputs (constitution principle IV).
 
 The action lives in the `action/` directory of the OCTANE repository and runs
 the `ghcr.io/evcorehq/octane` container image.
@@ -19,7 +19,6 @@ The stories and `octane.yml` come from your repository's workspace.
   with:
     csms-endpoint: wss://csms.example.org/ocpp
     stories: scenarios/v16/
-    fail-on: major
 
 - name: Upload reports
   if: always()
@@ -50,7 +49,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | `station-other-cert-file` | no | `""` | PEM file with a certificate that has the commonName of another station (ADR 0041), from the same CA and for the same key. Empty skips the stories that need it. |
 | `values-file`          | no       | `""`         | JSON file with the values of this run (ADR 0031). Empty skips the stories that need one. |
 | `stories`              | yes      | `scenarios/` | Paths of `.story` files or directories, separated by spaces.   |
-| `fail-on`              | no       | `major`      | Threshold that fails the step: `any` or `major`.               |
+| `fail-on`              | no       | `major`      | `any` or `major`. It has no effect yet: the step fails when any story failed. |
 | `config`               | no       | `octane.yml` | Path to the configuration file in the workspace.               |
 | `cache-dir`            | no       | `""`         | Cache directory override.                                      |
 | `report-dir`           | no       | `reports/`   | Directory for the generated reports.                           |
@@ -95,8 +94,14 @@ directly at an exact version (see `docs/distribution.md`).
 
 ## Credentials
 
-CSMS authentication (HTTP Basic auth, client certificates, bearer tokens) is
-not supported yet. It is planned with connection profiles (ADR 0010).
+Give secrets as environment variables of the step, never as inputs:
+
+- `OCTANE_STATION_PASSWORD`: the password of the stations for security profiles 1
+  and 2 (ADR 0027).
+- `OCTANE_CONTROL_TOKEN`: the bearer token of the control adapter (ADR 0021).
+
+Security profile 3 takes the files of `station-cert-file` and `station-key-file`
+(ADR 0028).
 
 ## License
 

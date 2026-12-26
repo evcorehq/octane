@@ -41,7 +41,7 @@ variables:
 
 # Reusable script for the conformance run.
 .octane-run: &octane-run
-  - octane run "scenarios/v${OCPP_VERSION}/" --csms-endpoint "${CSMS_ENDPOINT}" --fail-on major
+  - octane run scenarios/v16/ --csms-endpoint "${CSMS_ENDPOINT}"
 
 conformance:1.6:
   stage: conformance

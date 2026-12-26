@@ -1,6 +1,5 @@
 # octane CLI Reference
 
-> This document reflects the cobra command tree as of spec 006.
 > Run `octane help <command>` for the authoritative in-binary version.
 
 ## Global Flags
@@ -28,7 +27,7 @@ octane run [story-paths...] [flags]
 
 Story paths may be individual `.story` files or directories. Directories
 are searched recursively. When no paths are given, OCTANE searches the
-`stories_dir` field from `octane.yml` (default: `scenarios`).
+`storiesDir` field from `octane.yml` (default: `scenarios`).
 
 **Flags**
 
@@ -51,7 +50,29 @@ are searched recursively. When no paths are given, OCTANE searches the
 | `--connection` | string | `` | Connection profile: a YAML file with the addresses of the CSMS and its control adapter, by path or by name in `connections/` (ADR 0035). Other flags win over it. See [Connection profiles](../website/docs/concepts/profiles.md). |
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
-| `--fail-on` | string | `any` | Exit with code 1 when this threshold is reached. `any` (default) fails on the first failed story. `major` is reserved. |
+| `--fail-on` | string | `any` | Exit with code 1 when this threshold is reached. `any` or `major`. It has no effect yet: the exit code is 1 when any story failed. |
+| `--report-dir` | string | `reports/` | Directory for the reports. Each run writes a new subdirectory. Empty writes no report. |
+| `--no-trace-on-pass` | bool | `false` | Leave the OCPP messages of passed stories out of the reports. |
+
+**Flags for the addresses and the certificates**
+
+A [connection profile](../website/docs/concepts/profiles.md) can hold the addresses in place of the flags.
+
+| Flag | Description |
+|---|---|
+| `--csms-endpoint` | Base WebSocket URL of the CSMS under test. |
+| `--control-endpoint` | Base URL of the control adapter for operator steps (ADR 0021). Token in `OCTANE_CONTROL_TOKEN`. |
+| `--fleet-endpoint` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |
+| `--fleet-csms-endpoint` | Base WebSocket URL of the CSMS as the stations of a fleet see it. Default: `--csms-endpoint`. |
+| `--csms-basic-auth-endpoint` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
+| `--csms-tls-endpoint` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
+| `--csms-ca-file` | PEM file with the CAs that stations trust for security profiles 2 and 3. Default: the CAs of the system. |
+| `--csms-client-certificate-endpoint` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
+| `--csms-tls-ecdsa-endpoint` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-tls-endpoint`. |
+| `--csms-client-certificate-ecdsa-endpoint` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
+| `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
+| `--station-expired-cert-file`, `--station-other-cert-file` | PEM files with an expired certificate of the station and one with the commonName of another station (ADR 0041). Both come from the same CA and are for the key in `--station-key-file`. Without them, `chargingstation_clientcertificate_invalid` is skipped. |
+| `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. The program [`lab`](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md) gives the values of the certificate and log stories; `vat-number`, a VAT number that the CSMS accepts, comes from you. |
 
 **Output**
 
@@ -201,6 +222,49 @@ A report has the messages and the reason of a failure, but not the result of
 each step, nor the time and direction of a message.
 
 The copy needs a terminal that supports OSC 52. Some terminals ask first.
+
+---
+
+## octane adapter check
+
+Test whether a control adapter keeps the control contract (ADR 0035).
+
+**Synopsis**
+
+```
+octane adapter check [address] [flags]
+```
+
+The command sends each operation of the contract to the adapter, and requests that the
+contract forbids. For each one it prints `works`, `not supported` or `breaks the
+contract`. An adapter may leave operations out, so `not supported` is no error.
+
+The check uses its own station and id tokens. Their names start with `OCTANE`, and the
+CSMS keeps them after the check. The bearer token comes from `OCTANE_CONTROL_TOKEN`.
+
+**Flags**
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--connection` | string | `` | Connection profile with the addresses of the CSMS and its control adapter. |
+| `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS. With it, the check also connects a station over OCPP 1.6 and sees whether a command arrives. |
+| `--format` | string | `text` | `text` or `json`. |
+
+**Examples**
+
+```bash
+octane adapter check http://localhost:8100
+octane adapter check --connection my-csms --format json
+```
+
+**Exit codes**
+
+| Code | Meaning |
+|---|---|
+| `0` | No answer breaks the contract. |
+| `1` | An answer breaks the contract. |
+| `2` | The check cannot run. |
+| `64` | Wrong flag or address. |
 
 ---
 

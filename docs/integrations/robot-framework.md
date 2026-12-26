@@ -48,8 +48,7 @@ docker run --rm \
 
 - `--merge` — combines suites with the same name rather than listing them as
   separate top-level suites. This is the correct flag when all shards ran the
-  same suite name (the default `"OCTANE Conformance"` or the value you set via
-  `--suite-name`).
+  same suite name (`"OCTANE Conformance"`).
 - `--output /reports/merged.xml` — writes the merged `output.xml` for further
   downstream processing.
 
@@ -77,7 +76,7 @@ The following elements are written by OCTANE and are readable by `rebot`:
 
 - `<robot generator="octane/..." schemaversion="5">` — top-level element
   with the suite and its statistics.
-- `<suite name="OCTANE Conformance">` (or the custom suite name) — wraps all
+- `<suite name="OCTANE Conformance">` — wraps all
   test cases.
 - `<test id="s1-tN" name="<test_id> (<scope_key>)">` — one element per story.
   The scope of a story that runs once in each run is `run`.
