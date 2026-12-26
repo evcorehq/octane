@@ -307,6 +307,30 @@ func Test_responseIncludesHeartbeatInterval_failsOutOfRange(t *testing.T) {
 	}
 }
 
+// Test_responseIncludesHeartbeatInterval_limits verifies that min and max
+// belong to the range.
+func Test_responseIncludesHeartbeatInterval_limits(t *testing.T) {
+	t.Parallel()
+
+	for interval, want := range map[int]bool{
+		heartbeatIntervalMin - 1: false,
+		heartbeatIntervalMin:     true,
+		heartbeatIntervalMax:     true,
+		heartbeatIntervalMax + 1: false,
+	} {
+		station := mock.NewMockStation()
+		state := newState(t, station)
+
+		if err := bootConf(t, state, station, bootConfPayload(float64(interval))); err != nil {
+			t.Fatalf("csmsRespondsWithStatus: %v", err)
+		}
+
+		if err := checkInterval(t, state); (err == nil) != want {
+			t.Errorf("interval %d: error = %v, want it accepted: %t", interval, err, want)
+		}
+	}
+}
+
 // Test_responseIncludesHeartbeatInterval_failsWithoutConf verifies that the
 // keyword returns an error when no BootNotification.conf was received.
 func Test_responseIncludesHeartbeatInterval_failsWithoutConf(t *testing.T) {
