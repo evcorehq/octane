@@ -68,7 +68,7 @@ for all of them.
 | Architect               | `docs/adr/`, `ARCHITECTURE.md`                                                  |
 | Backend implementer     | `cmd/`, `pkg/` (excluding `pkg/story/` and `pkg/keywords/`)                     |
 | Keyword author          | `pkg/story/`, `pkg/keywords/`, `scenarios/`, `docs/keywords/`                   |
-| DevOps / Platform       | `.github/`, `action/`, `Dockerfile`, `Makefile`, `.goreleaser.yaml`, `packaging/` |
+| DevOps / Platform       | `.github/`, `action/`, `Dockerfile`, `Makefile`, `.goreleaser.yaml`                |
 | QA / Test author        | `*_test.go`, `*.bats`, `test/`, fuzz corpora                                    |
 | Security reviewer       | read-only across the repo; opens issues only                                    |
 | Code reviewer           | comments on diffs; no direct commits                                            |

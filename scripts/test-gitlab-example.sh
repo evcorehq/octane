@@ -2,21 +2,13 @@
 # SPDX-License-Identifier: MIT
 #
 # test-gitlab-example.sh — Local smoke test for the GitLab CI example.
-# T-006-61
 #
 # This script is a DOCUMENTATION AID, not a CI gate. Its purpose is to
 # give contributors a fast local sanity check without needing a live CSMS
 # or a running GitLab instance.
 #
-# Two modes of operation:
-#
-#   Fallback (no gitlab-runner on PATH):
-#     Performs structural validation of the YAML file: checks that required
-#     keys and values are present. Exits 0 on success.
-#
-#   Full (gitlab-runner available):
-#     Prints a notice that live execution requires a CSMS, then exits 0.
-#     The end-to-end tests run with `make test-e2e`.
+# It checks that the YAML file has the required keys and values, and exits 0
+# on success. The end-to-end tests run with `make test-e2e`.
 #
 # Usage:
 #   bash scripts/test-gitlab-example.sh
@@ -30,7 +22,7 @@ GITLAB_CI_EXAMPLE="examples/ci/gitlab-ci/.gitlab-ci.yml"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EXAMPLE_FILE="${REPO_ROOT}/${GITLAB_CI_EXAMPLE}"
 
-echo "--- GitLab CI example smoke test (T-006-61) ---"
+echo "--- GitLab CI example smoke test ---"
 echo "File: ${EXAMPLE_FILE}"
 
 if [[ ! -f "${EXAMPLE_FILE}" ]]; then
@@ -38,9 +30,6 @@ if [[ ! -f "${EXAMPLE_FILE}" ]]; then
   exit 1
 fi
 
-# -----------------------------------------------------------------------
-# Structural validation (always runs)
-# -----------------------------------------------------------------------
 echo ""
 echo "Running structural validation..."
 
@@ -61,21 +50,6 @@ check_key "OCTANE_IMAGE"
 check_key "conformance:1.6"
 
 echo "Structural validation passed."
-
-# -----------------------------------------------------------------------
-# Full mode: gitlab-runner exec docker
-# -----------------------------------------------------------------------
-if command -v gitlab-runner &>/dev/null; then
-  echo ""
-  echo "NOTE: gitlab-runner is available, but live job execution requires"
-  echo "a running CSMS endpoint. The end-to-end tests run with"
-  echo "make test-e2e against the pinned CitrineOS."
-  echo "Skipping live execution."
-else
-  echo ""
-  echo "NOTE: gitlab-runner not found on PATH. Structural validation only."
-  echo "Install gitlab-runner and a CSMS to run end-to-end locally."
-fi
 
 echo ""
 echo "Done. All checks passed."

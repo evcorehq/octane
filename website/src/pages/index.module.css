@@ -161,15 +161,6 @@
   color: var(--octane-green-bright);
 }
 
-.installLine code {
-  overflow-wrap: anywhere;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--octane-term-border);
-  color: var(--term-text);
-  padding: 0.4rem 0.7rem;
-  border-radius: 6px;
-}
-
 /* ---------- Window ---------- */
 .window {
   background: var(--octane-term-panel);

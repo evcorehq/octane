@@ -43,90 +43,41 @@ fi
 # Build run-subcommand flags
 # ---------------------------------------------------------------------------
 
+REPORT_DIR="${INPUT_REPORT_DIR:-reports/}"
 RUN_ARGS=()
+
+# An empty input adds no flag.
+add_flag() {
+    if [[ -n "$2" ]]; then
+        RUN_ARGS+=("$1" "$2")
+    fi
+}
 
 if [[ -z "${INPUT_CSMS_ENDPOINT:-}${INPUT_CONNECTION:-}" ]]; then
     echo "octane-action: the input csms-endpoint or connection is required" >&2
     exit 64
 fi
 
-if [[ -n "${INPUT_CSMS_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--csms-endpoint "${INPUT_CSMS_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_CONNECTION:-}" ]]; then
-    RUN_ARGS+=(--connection "${INPUT_CONNECTION}")
-fi
-
-RUN_ARGS+=(--report-dir "${INPUT_REPORT_DIR:-reports/}")
-
-if [[ -n "${INPUT_REPORT_FORMATS:-}" ]]; then
-    RUN_ARGS+=(--report-format "${INPUT_REPORT_FORMATS}")
-fi
-
-if [[ -n "${INPUT_CONTROL_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--control-endpoint "${INPUT_CONTROL_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_FLEET_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--fleet-endpoint "${INPUT_FLEET_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_FLEET_CSMS_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--fleet-csms-endpoint "${INPUT_FLEET_CSMS_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_CSMS_BASIC_AUTH_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--csms-basic-auth-endpoint "${INPUT_CSMS_BASIC_AUTH_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_CSMS_TLS_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--csms-tls-endpoint "${INPUT_CSMS_TLS_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_CSMS_CA_FILE:-}" ]]; then
-    RUN_ARGS+=(--csms-ca-file "${INPUT_CSMS_CA_FILE}")
-fi
-
-if [[ -n "${INPUT_CSMS_CLIENT_CERTIFICATE_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--csms-client-certificate-endpoint "${INPUT_CSMS_CLIENT_CERTIFICATE_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_CSMS_TLS_ECDSA_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--csms-tls-ecdsa-endpoint "${INPUT_CSMS_TLS_ECDSA_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_CSMS_CLIENT_CERTIFICATE_ECDSA_ENDPOINT:-}" ]]; then
-    RUN_ARGS+=(--csms-client-certificate-ecdsa-endpoint "${INPUT_CSMS_CLIENT_CERTIFICATE_ECDSA_ENDPOINT}")
-fi
-
-if [[ -n "${INPUT_STATION_CERT_FILE:-}" ]]; then
-    RUN_ARGS+=(--station-cert-file "${INPUT_STATION_CERT_FILE}")
-fi
-
-if [[ -n "${INPUT_STATION_KEY_FILE:-}" ]]; then
-    RUN_ARGS+=(--station-key-file "${INPUT_STATION_KEY_FILE}")
-fi
-
-if [[ -n "${INPUT_STATION_EXPIRED_CERT_FILE:-}" ]]; then
-    RUN_ARGS+=(--station-expired-cert-file "${INPUT_STATION_EXPIRED_CERT_FILE}")
-fi
-
-if [[ -n "${INPUT_STATION_OTHER_CERT_FILE:-}" ]]; then
-    RUN_ARGS+=(--station-other-cert-file "${INPUT_STATION_OTHER_CERT_FILE}")
-fi
-
-if [[ -n "${INPUT_VALUES_FILE:-}" ]]; then
-    RUN_ARGS+=(--values-file "${INPUT_VALUES_FILE}")
-fi
-
-if [[ -n "${INPUT_FAIL_ON:-}" ]]; then
-    RUN_ARGS+=(--fail-on "${INPUT_FAIL_ON}")
-fi
-
-if [[ -n "${INPUT_OCPP_VERSION:-}" ]]; then
-    RUN_ARGS+=(--ocpp-version "${INPUT_OCPP_VERSION}")
-fi
+add_flag --csms-endpoint "${INPUT_CSMS_ENDPOINT:-}"
+add_flag --connection "${INPUT_CONNECTION:-}"
+RUN_ARGS+=(--report-dir "${REPORT_DIR}")
+add_flag --report-format "${INPUT_REPORT_FORMATS:-}"
+add_flag --control-endpoint "${INPUT_CONTROL_ENDPOINT:-}"
+add_flag --fleet-endpoint "${INPUT_FLEET_ENDPOINT:-}"
+add_flag --fleet-csms-endpoint "${INPUT_FLEET_CSMS_ENDPOINT:-}"
+add_flag --csms-basic-auth-endpoint "${INPUT_CSMS_BASIC_AUTH_ENDPOINT:-}"
+add_flag --csms-tls-endpoint "${INPUT_CSMS_TLS_ENDPOINT:-}"
+add_flag --csms-ca-file "${INPUT_CSMS_CA_FILE:-}"
+add_flag --csms-client-certificate-endpoint "${INPUT_CSMS_CLIENT_CERTIFICATE_ENDPOINT:-}"
+add_flag --csms-tls-ecdsa-endpoint "${INPUT_CSMS_TLS_ECDSA_ENDPOINT:-}"
+add_flag --csms-client-certificate-ecdsa-endpoint "${INPUT_CSMS_CLIENT_CERTIFICATE_ECDSA_ENDPOINT:-}"
+add_flag --station-cert-file "${INPUT_STATION_CERT_FILE:-}"
+add_flag --station-key-file "${INPUT_STATION_KEY_FILE:-}"
+add_flag --station-expired-cert-file "${INPUT_STATION_EXPIRED_CERT_FILE:-}"
+add_flag --station-other-cert-file "${INPUT_STATION_OTHER_CERT_FILE:-}"
+add_flag --values-file "${INPUT_VALUES_FILE:-}"
+add_flag --fail-on "${INPUT_FAIL_ON:-}"
+add_flag --ocpp-version "${INPUT_OCPP_VERSION:-}"
 
 # The filters take lists, separated by spaces.
 add_filter() {
@@ -142,25 +93,15 @@ add_filter --tag "${INPUT_TAG:-}"
 add_filter --spec "${INPUT_SPEC:-}"
 add_filter --match "${INPUT_MATCH:-}"
 
-if [[ -n "${INPUT_FAILED_FROM:-}" ]]; then
-    RUN_ARGS+=(--failed-from "${INPUT_FAILED_FROM}")
-fi
-
-if [[ -n "${INPUT_SKIPS:-}" ]]; then
-    RUN_ARGS+=(--skips "${INPUT_SKIPS}")
-fi
+add_flag --failed-from "${INPUT_FAILED_FROM:-}"
+add_flag --skips "${INPUT_SKIPS:-}"
 
 if [[ "${INPUT_IGNORE_SKIPS:-false}" == "true" ]]; then
     RUN_ARGS+=(--ignore-skips)
 fi
 
-if [[ -n "${INPUT_PROGRESS:-}" ]]; then
-    RUN_ARGS+=(--progress "${INPUT_PROGRESS}")
-fi
-
-if [[ -n "${INPUT_SHARD:-}" ]]; then
-    RUN_ARGS+=(--shard "${INPUT_SHARD}")
-fi
+add_flag --progress "${INPUT_PROGRESS:-}"
+add_flag --shard "${INPUT_SHARD:-}"
 
 if [[ -n "${INPUT_MAX_PARALLEL:-}" && "${INPUT_MAX_PARALLEL}" != "1" ]]; then
     RUN_ARGS+=(--max-parallel "${INPUT_MAX_PARALLEL}")
@@ -171,7 +112,7 @@ if [[ "${INPUT_INSECURE_SKIP_VERIFY:-false}" == "true" ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Resolve story paths — split on whitespace/newlines for glob expansion
+# Resolve story paths — split on spaces
 # ---------------------------------------------------------------------------
 
 read -ra STORY_PATHS <<< "${INPUT_STORIES:-scenarios/}"
@@ -184,12 +125,6 @@ set +e
 "${OCTANE_BIN}" "${GLOBAL_ARGS[@]}" run "${RUN_ARGS[@]}" "${STORY_PATHS[@]}"
 OCTANE_EXIT=$?
 set -e
-
-# ---------------------------------------------------------------------------
-# Write outputs to GITHUB_OUTPUT
-# ---------------------------------------------------------------------------
-
-REPORT_DIR="${INPUT_REPORT_DIR:-reports/}"
 
 # ---------------------------------------------------------------------------
 # Show report.md in the summary of the job. The names of the run directories
