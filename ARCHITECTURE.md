@@ -837,7 +837,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0033. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0034. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -875,6 +875,7 @@ are Accepted.
 | 0031 | Operator Steps and Run Values for OCPP 2.1                                     |
 | 0032 | Fleets of Virtual Stations as Load                                             |
 | 0033 | A Terminal Interface over the CLI                                              |
+| 0034 | A Score for a CSMS                                                             |
 
 Decisions that are implemented but not yet recorded as ADRs:
 
