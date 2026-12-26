@@ -56,6 +56,10 @@ type Step struct {
 	// Text is the verbatim step text after the keyword, with
 	// {placeholder} tokens preserved.
 	Text string `json:"text"`
+	// Requirements names the requirements that the step enforces, such as
+	// "M01.FR.07" (ADR 0042). The story writes them in square brackets at
+	// the end of the step. Text does not have them.
+	Requirements []string `json:"requirements,omitempty"`
 	// Position is the source location of the step keyword.
 	Position Position `json:"position"`
 }

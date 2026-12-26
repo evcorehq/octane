@@ -33,7 +33,8 @@ run, plus a per-scenario tree of steps with wire frames attached:
 - the SHA-256 of the effective configuration;
 - the RNG seed;
 - for each story: status, timing, findings, and (optionally) the OCPP-J
-  wire trace.
+  wire trace. A finding names the `requirements` that the CSMS broke, such as
+  `M01.FR.07`.
 
 Because the engine is [deterministic](../concepts/architecture.md),
 identical inputs produce **byte-identical** reports — modulo timestamps.

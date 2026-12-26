@@ -251,6 +251,7 @@ func play(_ context.Context, observe func(runner.Event)) error {
 
 	ended := step
 	ended.Status, ended.Error = runner.StatusFailed, "status is Rejected"
+	ended.Requirements = []string{"B03.FR.02"}
 
 	observe(runner.Event{Kind: runner.EventStepFinished, Story: boot, Step: &ended})
 	observe(runner.Event{Kind: runner.EventStoryFinished, Story: boot, Result: &runner.StoryResult{
@@ -283,7 +284,7 @@ func TestModel_RunShowsResults(t *testing.T) {
 	h.press("R")
 
 	h.shows("✗ 1 failed", "○ 1 skipped", "2 of 2", "reports/r1", "Ended",
-		"✗ failed", "status is Rejected", "○ 1 story skipped because of this one",
+		"✗ failed", "B03.FR.02: status is Rejected", "○ 1 story skipped because of this one",
 		"CP01", "> BootNotification", "< BootNotification", `{"status":"Rejected"}`,
 		"Notes", "operator step logged", "[3] Failures")
 

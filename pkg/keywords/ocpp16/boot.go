@@ -29,7 +29,7 @@ var errBootNotAccepted = errors.New(
 
 // errNoBootConf is returned by the BootNotification.conf assertion
 // keywords when no BootNotification.conf is stashed.
-var errNoBootConf = errors.New(
+var errNoBootConf = api.MissingStepError(
 	"ocpp16: no BootNotification.conf stashed; call the CSMS response keyword first",
 )
 
@@ -125,7 +125,7 @@ func csmsRespondsWithStatus(
 
 	info, ok := popPending(state)
 	if !ok {
-		return errors.New(
+		return api.MissingStepError(
 			"ocpp16: no pending BootNotification; call sendBootNotification first",
 		)
 	}

@@ -42,12 +42,13 @@ type progressStory struct {
 
 // progressStep is a step that starts or ended.
 type progressStep struct {
-	Kind         string `json:"kind"`
-	Text         string `json:"text"`
-	Section      string `json:"section"`
-	Prerequisite string `json:"prerequisite,omitempty"`
-	Status       string `json:"status,omitempty"`
-	Error        string `json:"error,omitempty"`
+	Kind         string   `json:"kind"`
+	Text         string   `json:"text"`
+	Section      string   `json:"section"`
+	Prerequisite string   `json:"prerequisite,omitempty"`
+	Status       string   `json:"status,omitempty"`
+	Error        string   `json:"error,omitempty"`
+	Requirements []string `json:"requirements,omitempty"`
 }
 
 // progressMessage is an OCPP message.
@@ -69,8 +70,9 @@ type progressResult struct {
 
 // progressFinding is a finding of a story.
 type progressFinding struct {
-	Message  string `json:"message"`
-	Severity string `json:"severity"`
+	Message      string   `json:"message"`
+	Severity     string   `json:"severity"`
+	Requirements []string `json:"requirements,omitempty"`
 }
 
 // progressSummary holds the counts of a run.
@@ -218,6 +220,7 @@ func describeStep(step *runner.StepEvent) *progressStep {
 		Section:      step.Section,
 		Prerequisite: step.Prerequisite,
 		Error:        step.Error,
+		Requirements: step.Requirements,
 	}
 
 	if step.Status != 0 {

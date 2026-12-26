@@ -79,6 +79,14 @@ func (p *parser) parseStory() (*ast.Story, error) {
 		return nil, err
 	}
 
+	err = validateRequirements(p.file, meta.Tags, buildStepGroups(
+		sections.scenarios, sections.background,
+		sections.setup, sections.teardown,
+	))
+	if err != nil {
+		return nil, err
+	}
+
 	return &ast.Story{
 		Path:       p.file,
 		Meta:       meta,

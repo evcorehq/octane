@@ -13,7 +13,7 @@ import (
 
 // errNoPendingConnect is returned when the handshake step runs without a
 // preceding "station connects to the CSMS" step in the same scenario.
-var errNoPendingConnect = errors.New(
+var errNoPendingConnect = api.MissingStepError(
 	"no pending connection; call 'station {station} connects to the CSMS' first",
 )
 

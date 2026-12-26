@@ -62,6 +62,12 @@ written with 2-space indentation and uses `schemaVersion: 1`.
 | `cause`         | string  | Prerequisite whose failure triggered a skip (empty otherwise).     |
 | `causeChain`   | array   | Transitive chain of prerequisite failures (empty otherwise).       |
 
+A finding has a `message`, a `severity`, and `requirements`: the list of
+requirements that the CSMS broke, such as `["M01.FR.07"]` or
+`["OCPP 1.6 section 4.2"]`. The field is absent when the CSMS broke none: the setup
+was wrong, or an earlier step failed and this step had nothing to check
+(ADR 0042).
+
 ### Realistic example
 
 The following shows a run with two stories: one that passed and one that
@@ -111,8 +117,9 @@ failed with a finding.
       "duration_ms": 2987,
       "findings": [
         {
-          "message": "expected ReserveNow.conf status Accepted, got Faulted",
-          "severity": "error"
+          "message": "step \"the CSMS sends ReserveNow ...\": OCPP 1.6 section 5.13: no ReserveNow within 30s",
+          "severity": "error",
+          "requirements": ["OCPP 1.6 section 5.13"]
         }
       ],
       "trace_present": true,

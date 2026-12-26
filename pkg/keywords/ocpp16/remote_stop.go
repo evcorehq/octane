@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -17,7 +16,7 @@ import (
 // errNoRunningTransaction is returned by the "running transaction"
 // keywords when no StartTransaction.conf with a positive transactionId was
 // received in this scenario.
-var errNoRunningTransaction = errors.New(
+var errNoRunningTransaction = api.MissingStepError(
 	"ocpp16: no running transaction: no StartTransaction.conf with a positive transactionId was received",
 )
 

@@ -15,7 +15,6 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 const (
@@ -44,7 +43,7 @@ const (
 
 // Errors of the charging profile keywords.
 var (
-	errNoChargingProfile = errors.New("ocpp16: no charging profile: the station received none")
+	errNoChargingProfile = api.MissingStepError("ocpp16: no charging profile: the station received none")
 	errMissingField      = errors.New("the field is absent")
 	errRelativeStart     = errors.New("a relative schedule has a startSchedule")
 	errRecurringProfile  = errors.New("the profile is Recurring")
@@ -65,9 +64,21 @@ func registerChargingProfileKeywords() {
 				" and stackLevel {stackLevel:int} for connector {connectorId:int}" + csmsSendsSuffix,
 			Func: csmsSendsSetChargingProfile,
 		},
-		{Pattern: profile + " has an absolute schedule with limit {limit:string}", Func: profileIsAbsolute},
-		{Pattern: profile + " has an absolute or relative schedule", Func: profileIsAbsoluteOrRelative},
-		{Pattern: profile + " has a chargingProfileId of its own", Func: profileIDIsUnique},
+		{
+			Pattern:     profile + " has an absolute schedule with limit {limit:string}",
+			Func:        profileIsAbsolute,
+			Requirement: requirementProfile,
+		},
+		{
+			Pattern:     profile + " has an absolute or relative schedule",
+			Func:        profileIsAbsoluteOrRelative,
+			Requirement: requirementProfile,
+		},
+		{
+			Pattern:     profile + " has a chargingProfileId of its own",
+			Func:        profileIDIsUnique,
+			Requirement: requirementProfile,
+		},
 		{
 			Pattern: "station {station:string} responds to SetChargingProfile with status {status:string}",
 			Func:    stationRespondsToSetChargingProfile,
@@ -79,13 +90,14 @@ func registerChargingProfileKeywords() {
 			Func: operatorAsksRemoteStartWithProfile,
 		},
 		{
-			Pattern: "the RemoteStartTransaction to station {station:string} has a charging profile",
-			Func:    remoteStartHasProfile,
+			Pattern:     "the RemoteStartTransaction to station {station:string} has a charging profile",
+			Func:        remoteStartHasProfile,
+			Requirement: "OCPP 1.6 section 5.11",
 		},
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 

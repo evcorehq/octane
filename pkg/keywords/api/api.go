@@ -379,4 +379,11 @@ type Keyword struct {
 	// arguments extracted from the step text by the pattern
 	// matcher. A non-nil return marks the step as failed.
 	Func Func
+
+	// Requirement is the requirement that the CSMS breaks when
+	// the step fails and names none itself, such as
+	// "A04.FR.03" (ADR 0042). It is empty for a keyword that
+	// checks nothing about the CSMS, and for one whose
+	// requirement depends on the story.
+	Requirement string
 }

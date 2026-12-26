@@ -21,12 +21,27 @@ var (
 	errCallError    = errors.New("the CSMS answered with a CALLERROR")
 	errNoCall       = errors.New("want a CALL of the CSMS")
 	errWrongAction  = errors.New("the CSMS sent another message")
-	errNoPending    = errors.New("no message of a station waits for an answer; send one first")
-	errNoCSMSCall   = errors.New("no CALL of the CSMS waits for this answer; expect one first")
+	errNoPending    = api.MissingStepError("no message of a station waits for an answer; send one first")
+	errNoCSMSCall   = api.MissingStepError("no CALL of the CSMS waits for this answer; expect one first")
 	errNoCallError  = errors.New("want a CALLERROR")
 	errNotSilent    = errors.New("want no message of the CSMS, got")
 	errNotCallError = errors.New("the CALLERROR has another error code")
 )
+
+// The sections of Part 4 with a rule for each message, and the rule of Part 2
+// about a request that is not valid.
+const (
+	sectionMessageID      = "Part 4 section 4.1.4"
+	sectionValidity       = "Part 4 section 4.1.7"
+	sectionFrame          = "Part 4 section 4.2"
+	sectionResult         = "Part 4 section 4.2.2"
+	requirementCallErrors = "FR.03"
+)
+
+// breaks returns err with the requirement that the CSMS broke.
+func breaks(requirement string, err error) error {
+	return &api.RequirementError{Requirement: requirement, Err: err}
+}
 
 // pending is the CALL of a station that waits for its answer.
 type pending struct {
@@ -101,7 +116,7 @@ func (k keywords) receive(ctx context.Context, state api.State, station string) 
 
 	message, err := k.protocol.Parse(data)
 	if err != nil {
-		return Frame{}, fmt.Errorf("parse %s: %w", data, err)
+		return Frame{}, breaks(sectionFrame, fmt.Errorf("parse %s: %w", data, err))
 	}
 
 	return message, nil
@@ -137,7 +152,9 @@ func (k keywords) receiveAnswer(
 		}
 
 		if message.ID != call.messageID {
-			return Frame{}, fmt.Errorf("%w: %q, want %q", errWrongAnswer, message.ID, call.messageID)
+			err := fmt.Errorf("%w: %q, want %q", errWrongAnswer, message.ID, call.messageID)
+
+			return Frame{}, breaks(sectionMessageID, err)
 		}
 
 		return message, nil

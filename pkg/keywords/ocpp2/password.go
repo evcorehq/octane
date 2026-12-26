@@ -29,7 +29,7 @@ var (
 	errPasswordForm = errors.New("BasicAuthPassword: want a passwordString of 16 to 64 characters")
 
 	// errNoNewPassword is returned when the station has no new password.
-	errNoNewPassword = errors.New("the CSMS sent no new password in this story")
+	errNoNewPassword = api.MissingStepError("the CSMS sent no new password in this story")
 )
 
 // newPassword returns the second password of the run (ADR 0027).

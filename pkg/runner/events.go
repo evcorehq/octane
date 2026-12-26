@@ -105,6 +105,10 @@ type StepEvent struct {
 
 	// Error says why the step did not pass.
 	Error string
+
+	// Requirements names the requirements that the CSMS broke, when the step
+	// failed because of the CSMS.
+	Requirements []string
 }
 
 // MessageEvent is an OCPP message that a station sent or received.
@@ -150,7 +154,7 @@ type storyEvents struct {
 }
 
 // step reports a step. status is zero when it starts.
-func (s *storyEvents) step(place stepPlace, step ast.Step, text string, status Status, err error) {
+func (s *storyEvents) step(place stepPlace, step ast.Step, text string, status Status, err error, broken []string) {
 	if s == nil {
 		return
 	}
@@ -164,6 +168,7 @@ func (s *storyEvents) step(place stepPlace, step ast.Step, text string, status S
 			Section:      place.section,
 			Prerequisite: place.prerequisite,
 			Status:       status,
+			Requirements: broken,
 		},
 	}
 

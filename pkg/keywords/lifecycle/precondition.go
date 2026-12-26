@@ -4,7 +4,6 @@ package lifecycle
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -13,7 +12,7 @@ import (
 
 // errStationNotRegistered is returned by stationIsRegistered when the
 // station connection is not open.
-var errStationNotRegistered = errors.New(
+var errStationNotRegistered = api.MissingStepError(
 	"station connection is not open; run station_boot_accepted first",
 )
 

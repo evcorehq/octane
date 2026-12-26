@@ -13,7 +13,6 @@ import (
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // Fields of the signed firmware messages.
@@ -49,7 +48,7 @@ func registerSignedFirmwareKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 

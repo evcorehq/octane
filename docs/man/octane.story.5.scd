@@ -83,6 +83,11 @@ A step may wrap onto the next lines: a line with no step keyword that is
 indented deeper than the keyword above it continues that step. It may hold a
 colon, such as a payload in JSON.
 
+A step may end with the requirements that it enforces, in square brackets, such
+as *[M01.FR.07]* or *[OCPP 1.6 section 4.2]*. A comma separates two of them. The
+report names them when the step fails. Each one must exist in every OCPP version
+in the tags.
+
 Patterns use *{name:type}* placeholders. Supported types:
 
 . *string*    - double-quoted text

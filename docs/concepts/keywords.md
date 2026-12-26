@@ -119,6 +119,21 @@ station {station:station} sends BootNotification with reason {reason:string}
 
 ---
 
+## The requirement of a keyword
+
+`Keyword.Requirement` is the requirement of the specification that the keyword
+enforces, such as `A00.FR.313` or `OCPP 1.6 section 4.2`. The report names it when
+the step fails, unless the step names requirements itself (ADR 0042).
+
+- Set it when the keyword always checks the same rule.
+- Leave it empty when the rule depends on the story, or when the keyword checks
+  nothing of the CSMS.
+- Return an `*api.RequirementError` when the CSMS broke another rule, for example
+  when its answer is not a valid frame.
+- Return an `api.MissingStepError` when an earlier step left nothing to check.
+
+---
+
 ## Resolver error types
 
 ### `*registry.ErrNoMatch`

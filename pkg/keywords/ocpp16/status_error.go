@@ -10,7 +10,6 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // patternStatusWithErrorCode is the step text of sendStatusNotificationWithError.
@@ -18,7 +17,7 @@ const patternStatusWithErrorCode = "station {station:string} sends StatusNotific
 	" {connectorId:int} with status {status:string} and errorCode {errorCode:string}"
 
 func registerStatusErrorKeywords() {
-	registry.Register(api.Keyword{
+	register(api.Keyword{
 		Pattern:     patternStatusWithErrorCode,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,

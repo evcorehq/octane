@@ -22,10 +22,10 @@ import (
 )
 
 var (
-	errNoNewKey = errors.New(
+	errNoNewKey = api.MissingStepError(
 		"no new key pair; the station sends a Certificate Signing Request first",
 	)
-	errNoSignedCertificate = errors.New(
+	errNoSignedCertificate = api.MissingStepError(
 		"no signed certificate; the CSMS sends the signed certificate first",
 	)
 	errNoCertificateChain = errors.New("want X.509 certificates in PEM form, the one of the station first")

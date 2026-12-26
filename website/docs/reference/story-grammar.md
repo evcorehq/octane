@@ -120,6 +120,19 @@ The next lines may hold a colon, such as a payload in JSON.
 A line with no step keyword at the same indent as the steps, such as
 `Disconnect station "CP01"` in `Teardown`, is a step of its own.
 
+### Requirements
+
+A step can end with the requirements that it enforces, in square brackets. The
+report names them when the step fails:
+
+```text
+    Then  the CSMS answers {"status": "Rejected"} within 10 seconds [Q01.FR.04]
+```
+
+Write an id, a use case or a section, such as `M01.FR.07`, `C16`,
+`OCPP 1.6 section 4.2` or `Part 4 section 4.2.2`, with a comma between two of them.
+Each one must exist in every OCPP version in the `Tags`.
+
 ### Parameter interpolation
 
 Parameters declared in `Meta` are substituted where they appear in step

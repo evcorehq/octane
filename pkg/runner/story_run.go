@@ -298,27 +298,52 @@ func (r *storyRun) step(ctx context.Context, step ast.Step, place stepPlace) out
 		text, err = step.Text, fmt.Errorf("%w: %w", api.ErrSetup, err)
 	}
 
-	r.events.step(place, step, text, 0, nil)
+	r.events.step(place, step, text, 0, nil, nil)
 
+	var enforced []string
 	if err == nil {
-		err = r.invoke(ctx, text)
+		enforced, err = r.invoke(ctx, text, step.Requirements)
 	}
 
+	broken := brokenRequirements(enforced, err)
 	result := outcomeOf(err)
-	r.record(text, result, err)
-	r.events.step(place, step, text, result.status(), err)
+	r.record(text, result, err, broken)
+	r.events.step(place, step, text, result.status(), err, broken)
 
 	return result
 }
 
-// invoke resolves the keyword for text and calls it.
-func (r *storyRun) invoke(ctx context.Context, text string) error {
+// invoke resolves the keyword for text and calls it. It returns the
+// requirements that the step enforces: the ones that the story names, or else
+// the one of the keyword.
+func (r *storyRun) invoke(ctx context.Context, text string, named []string) ([]string, error) {
 	match, err := registry.Resolve(text, r.version)
 	if err != nil {
-		return fmt.Errorf("%w: %w", api.ErrSetup, err)
+		return nil, fmt.Errorf("%w: %w", api.ErrSetup, err)
 	}
 
-	return match.Keyword.Func(ctx, r.state, match.Args)
+	if len(named) == 0 && match.Keyword.Requirement != "" {
+		named = []string{match.Keyword.Requirement}
+	}
+
+	return named, match.Keyword.Func(ctx, r.state, match.Args)
+}
+
+// brokenRequirements returns the requirements that the CSMS broke when a step
+// that enforces the requirements enforced ended with err (ADR 0042). A keyword
+// that knows the broken rule wins. A wrong setup breaks no requirement, and
+// neither does a step that an earlier failure left without anything to check.
+func brokenRequirements(enforced []string, err error) []string {
+	_, isMissing := errors.AsType[api.MissingStepError](err)
+	if outcomeOf(err) != outcomeFailed || errors.Is(err, api.ErrSetup) || isMissing {
+		return nil
+	}
+
+	if broken := api.BrokenRequirements(err); len(broken) > 0 {
+		return broken
+	}
+
+	return enforced
 }
 
 // outcomeOf returns the outcome of a step that ended with err.
@@ -334,8 +359,17 @@ func outcomeOf(err error) outcome {
 }
 
 // record adds a finding for a step that did not pass.
-func (r *storyRun) record(text string, result outcome, err error) {
-	finding := Finding{Message: fmt.Sprintf("step %q: %v", text, err), Severity: severityError}
+func (r *storyRun) record(text string, result outcome, err error, broken []string) {
+	reason := fmt.Sprint(err)
+	if len(broken) > 0 {
+		reason = strings.Join(broken, ", ") + ": " + reason
+	}
+
+	finding := Finding{
+		Message:      fmt.Sprintf("step %q: %s", text, reason),
+		Severity:     severityError,
+		Requirements: broken,
+	}
 
 	if result == outcomeNotSupported {
 		finding.Message = fmt.Sprintf("step %q: %v: %v", text, api.ErrNotSupported, err)
