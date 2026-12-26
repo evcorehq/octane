@@ -21,7 +21,8 @@ var errNotTLSEndpoint = errors.New("transport: want a wss URL with a host")
 
 // ProbeTLS opens a TLS connection to the host of rawURL, a wss URL, closes
 // it, and returns what the handshake agreed on. It sends no HTTP request and
-// no OCPP message.
+// no OCPP message. It connects directly, without the proxy of the environment
+// that [Dial] uses.
 //
 // cfg says what the client offers: TLS versions, cipher suites, and the CAs
 // it trusts. Unlike [Dial], ProbeTLS keeps the lowest TLS version of cfg,

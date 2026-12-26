@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/coder/websocket"
@@ -100,6 +101,35 @@ func TestDialRefusedUpgrade(t *testing.T) {
 		if !strings.Contains(err.Error(), "401") {
 			t.Errorf("%s: error text %q does not name the status", name, err)
 		}
+	}
+}
+
+// A station sends its password only to the address that it has. RFC 6455
+// section 4.1 does not require a client to follow a redirect.
+func TestDialFollowsNoRedirect(t *testing.T) {
+	t.Parallel()
+
+	var sent atomic.Bool
+
+	other := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		sent.Store(true)
+	}))
+	defer other.Close()
+
+	server := httptest.NewServer(http.RedirectHandler(other.URL, http.StatusTemporaryRedirect))
+	defer server.Close()
+
+	_, err := transport.Dial(context.Background(), webSocketURL(server), transport.DialOptions{
+		BasicAuth: &transport.BasicAuth{Username: stationIdentity, Password: []byte(binaryPassword)},
+	})
+
+	refused, ok := errors.AsType[*transport.UpgradeRefusedError](err)
+	if !ok || refused.StatusCode != http.StatusTemporaryRedirect {
+		t.Errorf("error %v, want an upgrade that status 307 refuses", err)
+	}
+
+	if sent.Load() {
+		t.Error("the station followed the redirect")
 	}
 }
 

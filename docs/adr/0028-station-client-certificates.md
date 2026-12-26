@@ -65,7 +65,8 @@ once.
   one and one of another station. The CSMS refuses it
   with an HTTP status from 400 to 499, with a TLS alert, or when it closes
   the connection without an answer: the whitepaper
-  asks only that it ends the connection (A00.FR.407).
+  asks only that it ends the connection (A00.FR.407). For a station with a wrong
+  password a TLS alert is no refusal: the CSMS gets the password later.
 
 ### 4. A station gets a new certificate
 

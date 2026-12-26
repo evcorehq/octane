@@ -10,6 +10,7 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"slices"
 	"strings"
@@ -196,10 +197,11 @@ func cipherSuite(name string) (uint16, bool) {
 //	the CSMS refuses TLS versions older than 1.2
 //	the CSMS refuses TLS versions older than 1.2 with security profile {profile:int}
 //
-// At each endpoint it first opens a TLS 1.2 connection, to know that the CSMS answers. Then it
-// offers only TLS 1.0 and 1.1, and passes when that handshake fails (OCPP 1.6
-// Security Whitepaper, A00.FR.312 and A00.FR.314 for profile 2, A00.FR.416 and
-// A00.FR.418 for profile 3). Without a profile the step uses profile 2.
+// At each endpoint it first opens a TLS 1.2 connection, to know that the CSMS
+// answers. Then it offers only TLS 1.0 and 1.1, with every cipher suite, and
+// passes when the CSMS refuses that handshake (OCPP 1.6 Security Whitepaper,
+// A00.FR.312 and A00.FR.314 for profile 2, A00.FR.416 and A00.FR.418 for profile
+// 3). Without a profile the step uses profile 2.
 func csmsRefusesOldTLS(ctx context.Context, state api.State, args api.Args) error {
 	profile := profileOf(args)
 
@@ -220,10 +222,22 @@ func csmsRefusesOldTLS(ctx context.Context, state api.State, args api.Args) erro
 			)
 		}
 
+		if isUnanswered(err) {
+			return fmt.Errorf("lifecycle: no answer from %s to a client with TLS 1.0 and 1.1: %w", endpoint, err)
+		}
+
 		state.Logf("%s refused a client that offers only TLS 1.0 and 1.1: %v", endpoint, err)
 	}
 
 	return nil
+}
+
+// isUnanswered reports whether a TLS connection failed before the server could
+// refuse it: the dial failed, or no answer came in time.
+func isUnanswered(err error) bool {
+	failed, ok := errors.AsType[*net.OpError](err)
+
+	return ok && failed.Op == "dial" || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled)
 }
 
 // profileOf returns the security profile that the step names, or else profile 2.
@@ -244,6 +258,18 @@ func stationSuites() []uint16 {
 	suites = append(suites, tls.TLS_RSA_WITH_AES_128_GCM_SHA256, tls.TLS_RSA_WITH_AES_256_GCM_SHA384)
 
 	for _, suite := range secure {
+		suites = append(suites, suite.ID)
+	}
+
+	return suites
+}
+
+// everySuite returns the cipher suites that crypto/tls knows.
+func everySuite() []uint16 {
+	known := append(tls.CipherSuites(), tls.InsecureCipherSuites()...)
+	suites := make([]uint16, 0, len(known))
+
+	for _, suite := range known {
 		suites = append(suites, suite.ID)
 	}
 
@@ -272,6 +298,7 @@ func probe(
 	}
 	if maxVersion < tls.VersionTLS12 {
 		config.MinVersion = tls.VersionTLS10
+		config.CipherSuites = everySuite()
 	}
 
 	if profile == api.SecurityProfileClientCertificate {
