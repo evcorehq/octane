@@ -2,7 +2,7 @@
 
 **Test your CSMS against the OCPP specification, from the wire.**
 
-[![CI](https://github.com/evcorehq/octane/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/evcorehq/octane/actions/workflows/ci.yml)
+[![CI](https://github.com/evcorehq/octane/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/evcorehq/octane/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/evcorehq/octane)](https://github.com/evcorehq/octane/releases)
 [![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/octane.svg)](https://pkg.go.dev/github.com/evcorehq/octane)
 [![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/octane?logo=go)](./go.mod)

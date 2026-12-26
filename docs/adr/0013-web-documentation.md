@@ -96,7 +96,7 @@ Everything else is hand-written.
 
 - Hosted at `https://evcorehq.github.io/octane/`, on GitHub Pages. A domain of its own can
   come later.
-- Workflow `.github/workflows/docs.yml` runs on every push to `master` that
+- Workflow `.github/workflows/docs.yml` runs on every push to `main` that
   changes the site, the stories or the keywords:
   - Generates the data.
   - Builds the Docusaurus site.

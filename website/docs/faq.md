@@ -62,4 +62,4 @@ every message.
 ## What does it cost?
 
 Nothing. OCTANE is open source under the
-[MIT license](https://github.com/evcorehq/octane/blob/master/LICENSE).
+[MIT license](https://github.com/evcorehq/octane/blob/main/LICENSE).

@@ -429,7 +429,7 @@ function TryIt(): ReactNode {
           <Link className={styles.btnPrimary} to="/docs/getting-started">
             Get started
           </Link>
-          <Link className={styles.btnGhost} to={`${REPO}/blob/master/CONTRIBUTING.md`}>
+          <Link className={styles.btnGhost} to={`${REPO}/blob/main/CONTRIBUTING.md`}>
             Contribute a story
           </Link>
           <Link className={styles.btnGhost} to="/docs/faq">

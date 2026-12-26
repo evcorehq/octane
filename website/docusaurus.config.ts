@@ -52,7 +52,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/evcorehq/octane/tree/master/website/',
+          editUrl: 'https://github.com/evcorehq/octane/tree/main/website/',
           // Versioning per ADR 0013; enabled once the first release is tagged.
         },
         blog: false,

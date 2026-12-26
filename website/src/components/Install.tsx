@@ -50,7 +50,7 @@ $env:Path += ";$HOME\\octane"   # for this window`,
     value: 'go',
     label: 'Go',
     language: 'bash',
-    code: `go install github.com/evcorehq/octane/cmd/octane@${outdated ? 'master' : 'latest'}`,
+    code: `go install github.com/evcorehq/octane/cmd/octane@${outdated ? 'main' : 'latest'}`,
   },
   {
     value: 'docker',

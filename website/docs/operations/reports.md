@@ -56,7 +56,7 @@ story:
 
 A finding of a failed story names the requirement that the CSMS broke, such as
 `"requirements": ["M01.FR.07"]`. The example leaves out some fields. The
-[list of all fields](https://github.com/evcorehq/octane/blob/master/docs/concepts/reports.md)
+[list of all fields](https://github.com/evcorehq/octane/blob/main/docs/concepts/reports.md)
 is in the repository.
 
 Because the engine is [deterministic](../concepts/architecture.md), the same results
