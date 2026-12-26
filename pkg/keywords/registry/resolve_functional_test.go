@@ -304,29 +304,10 @@ func Test_registry_Resolve_domainVersionAgnosticMatchesOCPP16(t *testing.T) {
 	}
 }
 
-// Test_registry_Resolve_noMatchReturnsNoMatchError verifies that Resolve
-// returns *NoMatchError when the step text matches no registered pattern.
+// Test_registry_Resolve_noMatchReturnsNoMatchError verifies that a step that
+// matches no pattern gives a *NoMatchError with the text of the step, and no
+// suggestion when no pattern is near.
 func Test_registry_Resolve_noMatchReturnsNoMatchError(t *testing.T) {
-	// Invariant: Resolve wraps the unmatched step in *NoMatchError.
-	resetGlobalRegistry(t)
-
-	registerPrimitive(patternPrimitive)
-
-	_, err := Resolve(stepUnregistered, api.OCPP16)
-	if err == nil {
-		t.Fatal("Resolve: expected *NoMatchError, got nil")
-	}
-
-	var noMatch *NoMatchError
-	if !errors.As(err, &noMatch) {
-		t.Fatalf(fmtResolveErrType, err, err)
-	}
-}
-
-// Test_registry_Resolve_noMatchStepTextPreserved verifies that NoMatchError
-// carries the original unmatched step text verbatim.
-func Test_registry_Resolve_noMatchStepTextPreserved(t *testing.T) {
-	// Invariant: NoMatchError.StepText equals the input step string.
 	resetGlobalRegistry(t)
 
 	registerPrimitive(patternPrimitive)
@@ -338,17 +319,13 @@ func Test_registry_Resolve_noMatchStepTextPreserved(t *testing.T) {
 		t.Fatalf(fmtResolveErrType, err, err)
 	}
 
-	if noMatch.StepText != stepUnregistered {
-		t.Errorf(
-			"NoMatchError.StepText: want %q, got %q",
-			stepUnregistered,
-			noMatch.StepText,
-		)
+	if *noMatch != (NoMatchError{StepText: stepUnregistered}) {
+		t.Errorf("NoMatchError = %+v, want only the step text", *noMatch)
 	}
 }
 
 // Test_registry_Resolve_noMatchClosestPopulatedWhenNearPatternExists verifies
-// that NoMatchError.Closest is non-empty when a registered pattern is within
+// that NoMatchError.Closest is the near pattern when a registered pattern is within
 // Levenshtein distance 5 of the failed step text.
 func Test_registry_Resolve_noMatchClosestPopulatedWhenNearPatternExists(
 	t *testing.T,
@@ -370,39 +347,8 @@ func Test_registry_Resolve_noMatchClosestPopulatedWhenNearPatternExists(
 		t.Fatalf(fmtResolveErrType, err, err)
 	}
 
-	if noMatch.Closest == "" {
-		t.Errorf(
-			"NoMatchError.Closest: want non-empty suggestion for "+
-				"near-miss step %q against pattern %q",
-			stepNearMissInput,
-			patternNearMiss,
-		)
-	}
-}
-
-// Test_registry_Resolve_noMatchClosestEmptyWhenNoNearPattern verifies that
-// NoMatchError.Closest is empty when no registered pattern is within
-// Levenshtein distance 5 of the failed step text.
-func Test_registry_Resolve_noMatchClosestEmptyWhenNoNearPattern(t *testing.T) {
-	// Invariant: NoMatchError.Closest is empty when no pattern is within
-	// edit distance 5.
-	resetGlobalRegistry(t)
-
-	// Register a pattern that is very far from stepUnregistered.
-	registerPrimitive(patternPrimitive)
-
-	_, err := Resolve(stepUnregistered, api.OCPP16)
-
-	var noMatch *NoMatchError
-	if !errors.As(err, &noMatch) {
-		t.Fatalf(fmtResolveErrType, err, err)
-	}
-
-	if noMatch.Closest != "" {
-		t.Errorf(
-			"NoMatchError.Closest: want empty (no near pattern), got %q",
-			noMatch.Closest,
-		)
+	if noMatch.Closest != patternNearMiss {
+		t.Errorf("NoMatchError.Closest = %q, want %q", noMatch.Closest, patternNearMiss)
 	}
 }
 
@@ -622,28 +568,10 @@ func Test_registry_NoMatchError_errorStringWithClosest(t *testing.T) {
 
 	gotMsg := noMatchErr.Error()
 
-	const wantFragment = "did you mean"
+	const wantMsg = `no keyword matches step "some step" (did you mean: "some {s:string} step"?)`
 
-	if len(gotMsg) == 0 {
-		t.Fatal("NoMatchError.Error(): got empty string")
-	}
-
-	found := false
-
-	for idx := range len(gotMsg) - len(wantFragment) + 1 {
-		if gotMsg[idx:idx+len(wantFragment)] == wantFragment {
-			found = true
-
-			break
-		}
-	}
-
-	if !found {
-		t.Errorf(
-			"NoMatchError.Error(): want fragment %q in %q",
-			wantFragment,
-			gotMsg,
-		)
+	if gotMsg != wantMsg {
+		t.Errorf("NoMatchError.Error(): want %q, got %q", wantMsg, gotMsg)
 	}
 }
 

@@ -56,11 +56,11 @@ const (
 	// resetTypeSoft is the OCPP Reset type "Soft".
 	resetTypeSoft = "Soft"
 
-	// resetTypeHard is the OCPP Reset type "Hard".
-	resetTypeHard = "Hard"
-
 	// idTagValue is the idTag used in authorize and transaction tests.
 	idTagValue = "AABBCC"
+
+	// idTagOther is an idTag that no step expects.
+	idTagOther = "ZZYYXX"
 
 	// currentTimeValid is a valid RFC 3339 timestamp for payload tests.
 	currentTimeValid = "2024-01-01T12:00:00Z"
@@ -88,9 +88,6 @@ const (
 
 	// heartbeatIntervalInRange is a heartbeat interval within a typical range.
 	heartbeatIntervalInRange = 300
-
-	// heartbeatIntervalTooLow is a heartbeat interval below the typical minimum.
-	heartbeatIntervalTooLow = 5
 
 	// heartbeatIntervalMin is the minimum acceptable heartbeat interval.
 	heartbeatIntervalMin = 60

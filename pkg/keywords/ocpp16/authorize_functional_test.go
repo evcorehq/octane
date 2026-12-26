@@ -20,12 +20,6 @@ func Test_sendAuthorize_sendsCALLFrameWithIdTag(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-authorize-1",
-		map[string]any{
-			"idTagInfo": map[string]any{"status": statusAccepted},
-		},
-	})
 	state := newState(t, station)
 
 	fn := resolveFunc(t, patternSendAuthorize)

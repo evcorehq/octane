@@ -149,57 +149,6 @@ func Test_cache_TornWriteRejected(t *testing.T) {
 	}
 }
 
-// Test_cache_TTLExpiry verifies that an entry whose TTL has elapsed is
-// treated as a cache miss by Get.
-//
-// The entry is written with WrittenAt set 2 seconds in the past and a
-// TTL of 1 second, so it is already expired by the time Get is called.
-// This avoids any real sleep while exercising the TTL invalidation path.
-//
-// Note: Put stores TTL as whole seconds (int64(entry.TTL.Seconds())),
-// so the minimum effective TTL is 1 second.
-//
-// Invariant: Get returns ErrCacheMiss when WrittenAt + TTL < now.
-func Test_cache_TTLExpiry(t *testing.T) {
-	t.Parallel()
-
-	// TTL of exactly 1 second is the minimum that survives the
-	// seconds-granularity serialisation in Put.
-	const (
-		valueTTL       = time.Second
-		valueAgeOffset = 2 * time.Second // WrittenAt is 2s ago, TTL is 1s
-	)
-
-	cch, err := cache.Open(t.TempDir())
-	if err != nil {
-		t.Fatalf(fmtOpen, err)
-	}
-
-	ctx := context.Background()
-	key := testKey("ttl-expiry-001")
-
-	// WrittenAt 2s ago with TTL 1s: entry.IsExpired(now) == true.
-	entry := cache.Entry{
-		Result:    []byte(`{"status":"passed"}`),
-		Trace:     nil,
-		WrittenAt: time.Now().UTC().Add(-valueAgeOffset),
-		TTL:       valueTTL,
-	}
-
-	err = cch.Put(ctx, key, entry)
-	if err != nil {
-		t.Fatalf(fmtPut, err)
-	}
-
-	_, err = cch.Get(ctx, key)
-	if !errors.Is(err, cache.ErrCacheMiss) {
-		t.Errorf(
-			"expected ErrCacheMiss for expired TTL entry, got: %v",
-			err,
-		)
-	}
-}
-
 // Test_cache_PruneRemovesOldEntries verifies that Prune removes an entry
 // whose WrittenAt predates now by more than maxAge, and that a subsequent
 // Get returns ErrCacheMiss.

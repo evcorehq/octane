@@ -49,11 +49,6 @@ Scenario: Stress leaf passes
 // Test_runner_RunStress verifies correctness of the runner when 100 leaf
 // stories all share a single per-station prereq under MaxParallel:4.
 func Test_runner_RunStress(t *testing.T) {
-	// Skip under -short to keep CI fast.
-	if testing.Short() {
-		t.Skip("flake: stress test skipped under -short")
-	}
-
 	t.Parallel()
 
 	const (
@@ -107,16 +102,10 @@ func assertStressResult(
 		)
 	}
 
-	// Invariant: all stories must have passed.
-	for _, storyResult := range result.Stories {
-		if storyResult.Status != runner.StatusPassed {
-			t.Errorf(
-				"story %q: want StatusPassed, got %s",
-				storyResult.TestID,
-				storyResult.Status,
-			)
-		}
-	}
+	assertAllPassedBypassed(t, result.Stories)
 
-	assertSummaryAllPassed(t, result.Summary, expectedTotal)
+	want := runner.Summary{Total: expectedTotal, Passed: expectedTotal}
+	if got := result.Summary; got != want {
+		t.Errorf("Summary = %+v, want %+v", got, want)
+	}
 }

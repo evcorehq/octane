@@ -98,10 +98,7 @@ func xmlPassedStory() runner.StoryResult {
 		CacheStatus: runner.CacheHitPass,
 		StartedAt:   fixedTime(0),
 		FinishedAt:  fixedTime(finishedAt10),
-		Findings:    nil,
 		Trace:       passedTrace,
-		Cause:       "",
-		CauseChain:  nil,
 	}
 }
 
@@ -126,9 +123,6 @@ func xmlFailedStory() runner.StoryResult {
 				Severity: "warning",
 			},
 		},
-		Trace:      nil,
-		Cause:      "",
-		CauseChain: nil,
 	}
 }
 
@@ -143,8 +137,6 @@ func xmlSkippedStory() runner.StoryResult {
 		CacheStatus: runner.CacheBypassed,
 		StartedAt:   fixedTime(startAt20),
 		FinishedAt:  fixedTime(startAt20),
-		Findings:    nil,
-		Trace:       nil,
 		Cause:       "tc_heartbeat/CP01",
 		CauseChain:  []string{"tc_heartbeat/CP01"},
 	}

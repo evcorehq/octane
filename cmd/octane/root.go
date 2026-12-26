@@ -121,11 +121,7 @@ for subcommand-specific documentation.`,
 // exitPanic so that main's recover handler can call os.Exit with the
 // correct exit code. It is the public entry point called from main.
 func Execute() {
-	primitive.Register()
-	lifecycle.Register()
-	ocpp16.Register()
-	ocpp201.Register()
-	ocpp21.Register()
+	registerKeywords()
 
 	err := fang.Execute(
 		context.Background(),
@@ -138,6 +134,15 @@ func Execute() {
 	if err != nil {
 		dieErrf(exitcode.ToolError, "")
 	}
+}
+
+// registerKeywords registers every keyword that a story can use.
+func registerKeywords() {
+	primitive.Register()
+	lifecycle.Register()
+	ocpp16.Register()
+	ocpp201.Register()
+	ocpp21.Register()
 }
 
 // printError writes an error on one line, so that a program can read it.

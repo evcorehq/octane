@@ -14,9 +14,6 @@ import (
 	"testing"
 
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
-	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
-	"github.com/evcorehq/octane/pkg/keywords/ocpp16"
-	"github.com/evcorehq/octane/pkg/keywords/primitive"
 )
 
 // The tests in this file run the octane command tree in process. The
@@ -76,11 +73,7 @@ func captureFile(t *testing.T, target **os.File) func() string {
 func runOctane(t *testing.T, args ...string) cliResult {
 	t.Helper()
 
-	registerOnce.Do(func() {
-		primitive.Register()
-		lifecycle.Register()
-		ocpp16.Register()
-	})
+	registerOnce.Do(registerKeywords)
 
 	stopStdout := captureFile(t, &os.Stdout)
 	stopStderr := captureFile(t, &os.Stderr)

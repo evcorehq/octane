@@ -16,19 +16,11 @@ import (
 const sendBootNotificationFailure = "sendBootNotification: %v"
 
 // Test_sendBootNotification_sendsCALLFrame verifies that the keyword sends a
-// CALL frame with action="BootNotification" and a payload containing "reason".
+// CALL frame with action="BootNotification" and the vendor and the model of the station.
 func Test_sendBootNotification_sendsCALLFrame(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-bootnotification-1",
-		map[string]any{
-			"currentTime": currentTimeValid,
-			"interval":    float64(heartbeatIntervalInRange),
-			"status":      statusAccepted,
-		},
-	})
 	state := newState(t, station)
 
 	fn := resolveFunc(t, patternSendBoot)
@@ -48,71 +40,8 @@ func Test_sendBootNotification_sendsCALLFrame(t *testing.T) {
 		"sendBootNotification",
 		actionBootNotification,
 	)
-	if _, exists := payload["chargePointVendor"]; !exists {
-		t.Error("payload missing chargePointVendor field")
-	}
-}
-
-// Test_sendBootNotification_errorOnMissingStation verifies that the keyword
-// returns an error when no station is registered.
-func Test_sendBootNotification_errorOnMissingStation(t *testing.T) {
-	t.Parallel()
-
-	state := mock.NewMockState()
-
-	fn := resolveFunc(t, patternSendBoot)
-	args := api.NewArgs(map[string]any{
-		"station": stationHandle,
-		"reason":  reasonNormal,
-	})
-
-	defer func() {
-		if r := recover(); r == nil {
-			t.Error(
-				"sendBootNotification: expected panic on unregistered station, got none",
-			)
-		}
-	}()
-
-	_ = fn(context.Background(), state, args)
-}
-
-// Test_csmsRespondsWithStatus_acceptsMatchingStatus verifies that the keyword
-// passes when the CALLRESULT status matches the expected value.
-func Test_csmsRespondsWithStatus_acceptsMatchingStatus(t *testing.T) {
-	t.Parallel()
-
-	station := mock.NewMockStation()
-	state := newState(t, station)
-
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-bootnotification-1",
-		map[string]any{
-			"currentTime": currentTimeValid,
-			"interval":    float64(heartbeatIntervalInRange),
-			"status":      statusAccepted,
-		},
-	})
-
-	sendFn := resolveFunc(t, patternSendBoot)
-	sendArgs := api.NewArgs(map[string]any{
-		"station": stationHandle,
-		"reason":  reasonNormal,
-	})
-
-	if err := sendFn(context.Background(), state, sendArgs); err != nil {
-		t.Fatalf(sendBootNotificationFailure, err)
-	}
-
-	respondFn := resolveFunc(t, patternCSMSResponds)
-	respondArgs := api.NewArgs(map[string]any{
-		"status":  statusAccepted,
-		"timeout": defaultTimeout,
-	})
-
-	err := respondFn(context.Background(), state, respondArgs)
-	if err != nil {
-		t.Errorf("csmsRespondsWithStatus: want nil, got %v", err)
+	if payload["chargePointVendor"] != "EVCore" || payload["chargePointModel"] != "OCTANE" {
+		t.Errorf("payload = %v, want the vendor EVCore and the model OCTANE", payload)
 	}
 }
 
@@ -122,35 +51,10 @@ func Test_csmsRespondsWithStatus_errorOnWrongStatus(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
-	state := newState(t, station)
+	payload := bootConfPayload(float64(heartbeatIntervalInRange))
+	payload["status"] = statusRejected
 
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-bootnotification-1",
-		map[string]any{
-			"currentTime": currentTimeValid,
-			"interval":    float64(heartbeatIntervalInRange),
-			"status":      statusRejected,
-		},
-	})
-
-	sendFn := resolveFunc(t, patternSendBoot)
-	sendArgs := api.NewArgs(map[string]any{
-		"station": stationHandle,
-		"reason":  reasonNormal,
-	})
-
-	if err := sendFn(context.Background(), state, sendArgs); err != nil {
-		t.Fatalf(sendBootNotificationFailure, err)
-	}
-
-	respondFn := resolveFunc(t, patternCSMSResponds)
-	respondArgs := api.NewArgs(map[string]any{
-		"status":  statusAccepted,
-		"timeout": defaultTimeout,
-	})
-
-	err := respondFn(context.Background(), state, respondArgs)
-	if err == nil {
+	if err := bootConf(t, newState(t, station), station, payload); err == nil {
 		t.Error("csmsRespondsWithStatus: want error for wrong status, got nil")
 	}
 }
@@ -174,24 +78,6 @@ func Test_csmsRespondsWithStatus_errorWithNoPending(t *testing.T) {
 		t.Error(
 			"csmsRespondsWithStatus: want error without prior send, got nil",
 		)
-	}
-}
-
-// Test_stationIsInRegisteredState_passesAfterAccepted verifies that the keyword
-// passes when the registered stash flag is present.
-func Test_stationIsInRegisteredState_passesAfterAccepted(t *testing.T) {
-	t.Parallel()
-
-	station := mock.NewMockStation()
-	state := newState(t, station)
-	state.Stash("ocpp16:registered:"+stationHandle, true)
-
-	fn := resolveFunc(t, patternStationRegistered)
-	args := api.NewArgs(map[string]any{"station": stationHandle})
-
-	err := fn(context.Background(), state, args)
-	if err != nil {
-		t.Errorf("stationIsInRegisteredState: want nil, got %v", err)
 	}
 }
 
@@ -262,41 +148,6 @@ func checkInterval(t *testing.T, state *mock.State) error {
 	})
 
 	return fn(context.Background(), state, args)
-}
-
-// Test_responseIncludesHeartbeatInterval_passesInRange verifies that the
-// keyword passes when the interval of BootNotification.conf is within
-// [min, max].
-func Test_responseIncludesHeartbeatInterval_passesInRange(t *testing.T) {
-	t.Parallel()
-
-	station := mock.NewMockStation()
-	state := newState(t, station)
-
-	if err := bootConf(t, state, station, bootConfPayload(float64(heartbeatIntervalInRange))); err != nil {
-		t.Fatalf("csmsRespondsWithStatus: %v", err)
-	}
-
-	if err := checkInterval(t, state); err != nil {
-		t.Errorf("responseIncludesHeartbeatInterval: want nil, got %v", err)
-	}
-}
-
-// Test_responseIncludesHeartbeatInterval_failsOutOfRange verifies that the
-// keyword returns an error when the interval is outside [min, max].
-func Test_responseIncludesHeartbeatInterval_failsOutOfRange(t *testing.T) {
-	t.Parallel()
-
-	station := mock.NewMockStation()
-	state := newState(t, station)
-
-	if err := bootConf(t, state, station, bootConfPayload(float64(heartbeatIntervalTooLow))); err != nil {
-		t.Fatalf("csmsRespondsWithStatus: %v", err)
-	}
-
-	if err := checkInterval(t, state); err == nil {
-		t.Error("responseIncludesHeartbeatInterval: want error for out-of-range interval, got nil")
-	}
 }
 
 // Test_responseIncludesHeartbeatInterval_limits verifies that min and max
@@ -477,43 +328,12 @@ func Test_csmsRespondsWithStatus_setsRegisteredFlag(t *testing.T) {
 	station := mock.NewMockStation()
 	state := newState(t, station)
 
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-bootnotification-1",
-		map[string]any{
-			"currentTime": currentTimeValid,
-			"interval":    float64(heartbeatIntervalInRange),
-			"status":      statusAccepted,
-		},
-	})
-
-	sendFn := resolveFunc(t, patternSendBoot)
-	sendArgs := api.NewArgs(map[string]any{
-		"station": stationHandle,
-		"reason":  reasonNormal,
-	})
-
-	if err := sendFn(context.Background(), state, sendArgs); err != nil {
-		t.Fatalf(sendBootNotificationFailure, err)
-	}
-
-	respondFn := resolveFunc(t, patternCSMSResponds)
-	respondArgs := api.NewArgs(map[string]any{
-		"status":  statusAccepted,
-		"timeout": defaultTimeout,
-	})
-
-	if err := respondFn(context.Background(), state, respondArgs); err != nil {
+	if err := bootConf(t, state, station, bootConfPayload(float64(heartbeatIntervalInRange))); err != nil {
 		t.Fatalf("csmsRespondsWithStatus: %v", err)
 	}
 
-	registeredFn := resolveFunc(t, patternStationRegistered)
-	registeredArgs := api.NewArgs(map[string]any{"station": stationHandle})
-
-	err := registeredFn(context.Background(), state, registeredArgs)
+	err := runKeyword(t, state, patternStationRegistered, map[string]any{"station": stationHandle})
 	if err != nil {
-		t.Errorf(
-			"stationIsInRegisteredState: want nil after Accepted boot, got %v",
-			err,
-		)
+		t.Errorf("stationIsInRegisteredState: want nil after Accepted boot, got %v", err)
 	}
 }

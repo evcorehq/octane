@@ -13,7 +13,9 @@ import (
 func TestOCPPVersion(t *testing.T) {
 	t.Parallel()
 
-	for text, want := range map[string]api.OCPPVersion{"1.6": api.OCPP16, "2.0.1": api.OCPP201} {
+	for text, want := range map[string]api.OCPPVersion{
+		"1.6": api.OCPP16, "2.0.1": api.OCPP201, "2.1": api.OCPP21,
+	} {
 		got, ok := api.ParseOCPPVersion(text)
 		if got != want || !ok || got.String() != text || got.Subprotocol() != "ocpp"+text {
 			t.Errorf("ParseOCPPVersion(%q) = %v, %t with subprotocol %s", text, got, ok, got.Subprotocol())

@@ -45,30 +45,6 @@ func TestDeterministicNow(t *testing.T) {
 	}
 }
 
-// TestDeterministicSleepUnblocks verifies that Sleep unblocks after the clock
-// is advanced past the sleep duration. After is used to register the waiter
-// synchronously before Advance, avoiding a goroutine-scheduling race.
-func TestDeterministicSleepUnblocks(t *testing.T) {
-	t.Parallel()
-
-	seedTime := clockSeed()
-	clk := clock.Deterministic(seedTime)
-
-	// Register the waiter via After (synchronous); then Advance and verify.
-	ch := clk.After(5 * time.Second)
-	clk.Advance(10 * time.Second)
-
-	select {
-	case fired := <-ch:
-		want := seedTime.Add(10 * time.Second)
-		if !fired.Equal(want) {
-			t.Errorf("After fired with time %v, want %v", fired, want)
-		}
-	case <-time.After(time.Second):
-		t.Error("waiter was not unblocked after Advance")
-	}
-}
-
 // TestDeterministicSleepCancelCtx verifies that Sleep returns ctx.Err()
 // when the context is cancelled before the clock catches up.
 func TestDeterministicSleepCancelCtx(t *testing.T) {

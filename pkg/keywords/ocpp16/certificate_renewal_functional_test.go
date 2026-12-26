@@ -264,7 +264,10 @@ func Test_renewal_order(t *testing.T) {
 		args := stationArgs()
 		args["status"] = statusAccepted
 
-		if err := runKeyword(t, renewalState(t, mock.NewMockStation()), pattern, args); err == nil {
+		station := mock.NewMockStation()
+		queueCall(t, station, "CertificateSigned", `{"certificateChain":"pem"}`)
+
+		if err := runKeyword(t, renewalState(t, station), pattern, args); err == nil {
 			t.Errorf("%s: want error, got nil", pattern)
 		}
 	}

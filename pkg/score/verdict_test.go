@@ -35,15 +35,15 @@ func TestGrade(t *testing.T) {
 		want      string
 	}{
 		{1000, true, "A"},
-		{minA, true, "A"},
-		{minA, false, "B"},
-		{minA - 1, true, "B"},
-		{minB, true, "B"},
-		{minB - 1, true, "C"},
-		{minC, true, "C"},
-		{minC - 1, true, "D"},
-		{minD, true, "D"},
-		{minD - 1, true, "E"},
+		{900, true, "A"},
+		{900, false, "B"},
+		{899, true, "B"},
+		{750, true, "B"},
+		{749, true, "C"},
+		{600, true, "C"},
+		{599, true, "D"},
+		{400, true, "D"},
+		{399, true, "E"},
 		{0, false, "E"},
 	} {
 		if got := grade(tc.score, tc.essential); got != tc.want {

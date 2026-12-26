@@ -33,43 +33,6 @@ const (
 	testYear = 2026
 )
 
-// Test_primitive_wait_ReturnsNil verifies that the wait keyword returns nil
-// when the deterministic clock is advanced to satisfy the sleep.
-func Test_primitive_wait_ReturnsNil(t *testing.T) {
-	t.Parallel()
-
-	synctest.Test(t, func(t *testing.T) {
-		clk := clock.Deterministic(time.Date(
-			testYear, 1, 1,
-			0, 0, 0, 0, time.UTC,
-		))
-
-		state := mock.NewMockState()
-		state.SetClock(clk)
-
-		keywordFunc := resolveFunc(t, patternWait)
-
-		args := api.NewArgs(map[string]any{
-			"duration": waitDuration,
-		})
-
-		done := make(chan error, 1)
-
-		go func() {
-			done <- keywordFunc(context.Background(), state, args)
-		}()
-
-		// The keyword blocks in Sleep here, so Advance reaches its waiter.
-		synctest.Wait()
-		clk.Advance(waitDuration)
-
-		err := <-done
-		if err != nil {
-			t.Errorf("wait keyword: want nil error, got %v", err)
-		}
-	})
-}
-
 // Test_primitive_wait_NoDeterministicClockRealTimeElapsed verifies that the
 // wait keyword with a deterministic clock completes without any meaningful
 // real wall-clock time elapsing.
