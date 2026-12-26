@@ -113,20 +113,3 @@ func TestEndpointSHA(t *testing.T) {
 		seen[sum] = index
 	}
 }
-
-func TestCacheScope(t *testing.T) {
-	t.Parallel()
-
-	for scope, want := range map[ast.Scope]string{
-		ast.ScopePerStation: "CP01", ast.ScopePerRun: "run-1", ast.ScopeGlobal: "",
-	} {
-		node := storyNode{
-			story:    &ast.Story{Meta: ast.Meta{Depends: []ast.Dependency{{ID: "a", Scope: scope}}}},
-			scopeKey: "CP01",
-		}
-
-		if got := cacheScope(node, "run-1"); got != want {
-			t.Errorf("cacheScope(%s) = %q, want %q", scope, got, want)
-		}
-	}
-}

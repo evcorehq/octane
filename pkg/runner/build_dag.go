@@ -5,6 +5,7 @@ package runner
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/evcorehq/octane/pkg/runner/internal/dag"
 	"github.com/evcorehq/octane/pkg/story/ast"
@@ -95,25 +96,42 @@ func buildDAG(stories []*ast.Story, runID string) (*buildDAGResult, error) {
 			continue
 		}
 
-		for _, station := range stationHandles(storyAST) {
-			result.addNode(storyAST, station)
+		err := result.addStations(storyAST, runID)
+		if err != nil {
+			return nil, err
 		}
 	}
 
+	// A story that has no node yet is in a cycle, or a prerequisite of one.
 	for _, storyAST := range stories {
-		if len(storyAST.Meta.Depends) == 0 {
+		if result.hasNode(storyAST) {
 			continue
 		}
 
-		for _, station := range stationHandles(storyAST) {
-			err := result.addDependencies(storyAST, station, runID)
-			if err != nil {
-				return nil, err
-			}
+		err := result.addStations(storyAST, runID)
+		if err != nil {
+			return nil, err
 		}
 	}
 
 	return result, nil
+}
+
+// hasNode reports whether storyAST has a node in some scope.
+func (r *buildDAGResult) hasNode(storyAST *ast.Story) bool {
+	return slices.ContainsFunc(r.nodes, func(node storyNode) bool { return node.story == storyAST })
+}
+
+// addStations adds the node of each station that a story declares.
+func (r *buildDAGResult) addStations(storyAST *ast.Story, runID string) error {
+	for _, station := range stationHandles(storyAST) {
+		_, err := r.addNode(storyAST, station, runID)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // prerequisiteIDs returns the ids that the stories depend on.
@@ -140,49 +158,59 @@ func stationHandles(storyAST *ast.Story) []string {
 	return handles
 }
 
-// addNode adds the node of a story in one scope, unless it exists, and returns
-// its id.
-func (r *buildDAGResult) addNode(storyAST *ast.Story, scopeKey string) string {
+// addNode adds the node of a story in one scope with the nodes of all its
+// prerequisites, unless it exists, and returns its id.
+func (r *buildDAGResult) addNode(storyAST *ast.Story, scopeKey, runID string) (string, error) {
 	nodeID := makeNodeID(storyAST.Meta.ID, scopeKey)
 
-	if _, exists := r.index[nodeID]; !exists {
-		r.graph.AddNode(dag.Node{ID: nodeID})
-		r.index[nodeID] = len(r.nodes)
-		r.nodes = append(r.nodes, storyNode{story: storyAST, scopeKey: scopeKey, nodeID: nodeID})
+	if _, exists := r.index[nodeID]; exists {
+		return nodeID, nil
 	}
 
-	return nodeID
-}
+	r.graph.AddNode(dag.Node{ID: nodeID})
+	r.index[nodeID] = len(r.nodes)
+	r.nodes = append(r.nodes, storyNode{story: storyAST, scopeKey: scopeKey, nodeID: nodeID})
 
-// addDependencies adds the node of a story for one station, the nodes of its
-// prerequisites, and the edges between them. A prerequisite that is not in the
-// loaded set is ignored.
-func (r *buildDAGResult) addDependencies(storyAST *ast.Story, station, runID string) error {
-	dependent := r.addNode(storyAST, station)
+	// The node of a run or a global one is of no station: it needs its
+	// per-station prerequisites for all the stations of its story.
+	stations := []string{scopeKey}
+	if scopeKey == "" || scopeKey == runID {
+		stations = stationHandles(storyAST)
+	}
 
 	for _, dep := range storyAST.Meta.Depends {
 		prerequisite, ok := r.stories[dep.ID]
 		if !ok {
-			continue
+			continue // only in a run of one file, see checkPrerequisites
 		}
 
-		var scopeKey string
+		for _, prerequisiteKey := range scopeKeys(dep.Scope, stations, runID) {
+			from, err := r.addNode(prerequisite, prerequisiteKey, runID)
+			if err != nil {
+				return "", err
+			}
 
-		switch dep.Scope {
-		case ast.ScopePerStation:
-			scopeKey = station
-		case ast.ScopePerRun:
-			scopeKey = runID
-		case ast.ScopeGlobal:
-		default:
-			continue
-		}
-
-		err := r.graph.AddEdge(dag.Edge{From: r.addNode(prerequisite, scopeKey), To: dependent})
-		if err != nil {
-			return fmt.Errorf("%w: %w", ErrCycle, err)
+			err = r.graph.AddEdge(dag.Edge{From: from, To: nodeID})
+			if err != nil {
+				return "", fmt.Errorf("%w: %w", ErrCycle, err)
+			}
 		}
 	}
 
-	return nil
+	return nodeID, nil
+}
+
+// scopeKeys returns the scope keys of a prerequisite with scope, for a node
+// that needs it for stations.
+func scopeKeys(scope ast.Scope, stations []string, runID string) []string {
+	switch scope {
+	case ast.ScopePerRun:
+		return []string{runID}
+	case ast.ScopeGlobal:
+		return []string{""}
+	case ast.ScopePerStation:
+		return stations
+	default:
+		return nil
+	}
 }
