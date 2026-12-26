@@ -430,7 +430,7 @@ jobs:
           CSMS_API_URL: http://localhost:8080
           CSMS_API_KEY: ${{ secrets.TEST_CSMS_KEY }}
 
-      - uses: evcorehq/octane/action@master
+      - uses: evcorehq/octane/action@v0
         with:
           csms-endpoint: ws://localhost:9000
           control-endpoint: http://127.0.0.1:8100

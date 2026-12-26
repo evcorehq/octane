@@ -114,7 +114,7 @@ const RUN = `$ octane run scenarios/v16 --connection my-csms --progress text
 passed=82 failed=0 skipped=0 cache-hits=0
 report-dir=reports/18f4e0a0263842e8`;
 
-const ACTION = `- uses: evcorehq/octane/action@master
+const ACTION = `- uses: evcorehq/octane/action@v0
   with:
     csms-endpoint: ws://localhost:9000
     control-endpoint: http://127.0.0.1:8100
