@@ -1,399 +1,359 @@
 # OCTANE
 
-**OCPP Conformance Testing and Network Evaluation**
+**Test your CSMS against the OCPP specification, from the wire.**
 
+[![CI](https://github.com/evcorehq/octane/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/evcorehq/octane/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/evcorehq/octane)](https://github.com/evcorehq/octane/releases)
+[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/octane.svg)](https://pkg.go.dev/github.com/evcorehq/octane)
+[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/octane?logo=go)](./go.mod)
+[![OCPP 1.6J, 2.0.1 and 2.1](https://img.shields.io/badge/OCPP-1.6J%20%7C%202.0.1%20%7C%202.1-2ea44f)](#coverage)
+[![Documentation](https://img.shields.io/badge/docs-evcorehq.github.io-blue)](https://evcorehq.github.io/octane/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8.svg)](https://go.dev)
 
-OCTANE is a Go CLI for running declarative `.story` conformance tests against
-a Charging Station Management System (CSMS). It acts from the charging station
-side of an OCPP-J WebSocket connection, drives protocol exchanges, and reports
-whether the CSMS responds as expected on the wire.
+OCTANE (OCPP Conformance Testing & Network Evaluation) plays the charging
+station. It connects to your Charging Station Management System (CSMS) over
+OCPP-J, runs test stories, and checks every answer against the specification.
+Your CSMS needs no change and no test code.
 
-Current implementation status:
+![The OCTANE terminal interface filters the stories, runs two of them, and shows an OCPP message](./docs/assets/tui.gif)
 
-- OCPP 1.6 domain keywords are implemented under `pkg/keywords/ocpp16`.
-- OCPP 2.0.1 and OCPP 2.1 domain keywords are implemented under
-  `pkg/keywords/ocpp2`, with the messages in `ocpp201` and `ocpp21`.
-- The checked-in suite contains 82 OCPP 1.6 stories under `scenarios/v16`, and
-  207 OCPP 2.0.1 stories under `scenarios/v201`. 196 of them run in OCPP 2.1
-  too, next to the 108 OCPP 2.1 stories under `scenarios/v21`.
-- Stories are parsed into an AST, resolved through dependency ordering, run with
-  optional parallelism, and cached by content-addressed keys.
-- Reports are written as JSON, Robot Framework XML and JUnit XML, and on request
-  as HTML, Markdown and CSV.
-- Releases are published on GitHub Releases from `v0.1.1`: binaries, `.deb`
-  and `.rpm` packages, and the `ghcr.io/evcorehq/octane` image. You can
-  also run `go install github.com/evcorehq/octane/cmd/octane@latest` or
-  build from source.
+- **399 stories** for OCPP 1.6J, 2.0.1 and 2.1. Each one cites the specification.
+- **Verdicts from the wire only.** A failed step names the requirement that your
+  CSMS broke.
+- **Any CSMS.** A small [control adapter](#test-your-csms) connects OCTANE to the
+  API of your CSMS.
+- **For people and for CI.** A command line, a terminal interface and a GitHub
+  Action run the same engine.
+- **Reports** in JSON, JUnit XML, Robot Framework XML, HTML, Markdown and CSV, and a
+  [score](#score-and-trend) from 0 to 1000.
 
-Last reviewed: 2026-06-29.
+> [!NOTE]
+> OCTANE is in development, before v1.0.0: commands and report fields can still
+> change. The latest release, v0.1.1, has OCPP 1.6 only, and lacks `octane tui`,
+> `octane score` and `octane adapter`. For everything on this page,
+> [build from source](#install).
 
-## Prerequisites
+## Contents
 
-- Go 1.26 or later.
-- A reachable CSMS WebSocket endpoint, for example `ws://localhost:9210`.
-- Optional local tooling for development: `golangci-lint`, `gofumpt`, `golines`,
-  `gci`, `goreleaser`, `nfpm`, Docker, and pnpm.
+- [Quick start](#quick-start)
+- [Test your CSMS](#test-your-csms)
+- [Command line](#command-line)
+- [Terminal interface](#terminal-interface)
+- [Results](#results)
+- [Continuous integration](#continuous-integration)
+- [Stories](#stories)
+- [Coverage](#coverage)
+- [Install](#install)
+- [What OCTANE is not](#what-octane-is-not)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [License](#license)
 
-Install the optional Go tools with:
+## Quick start
+
+You need Git, Make, Go 1.26 or later, and a CSMS that accepts OCPP-J connections.
 
 ```bash
-make install-tools
-```
-
-## Build
-
-Build the CLI into `bin/octane`:
-
-```bash
+git clone https://github.com/evcorehq/octane
+cd octane
 make build
+
+./bin/octane run scenarios/v16 --story boot_sequence_accepted \
+  --csms-endpoint ws://localhost:9210 --progress text
 ```
-
-Or run directly with the Go toolchain:
-
-```bash
-go run ./cmd/octane --help
-```
-
-## Configure
-
-The repository includes a working starter config at `octane.yml`:
-
-```yaml
-storiesDir:  scenarios/v16
-ocppVersion: "1.6"
-maxParallel: 1
-parameters:
-  connectorId: "1"
-  valid_idTag: "AABBCC"
-  # idTag of RemoteStartTransaction.req (OCPP 1.6 section 6.33).
-  idTag: "AABBCC"
-  connectionTimeOut: "30s"
-  meterStart: "0"
-  meterStop: "1000"
-  # Sampled value of MeterValues.req, in Wh (OCPP 1.6 section 7.43).
-  meterValue: "500"
-  # ChangeConfiguration.req (OCPP 1.6 section 5.3): a key that section 9.1
-  # defines as read-write, and a valid value for it.
-  key: "MeterValueSampleInterval"
-  value: "60"
-  unknown_idTag: "UNKNOWN01"
-  expired_idTag: "EXPIRED01"
-  blocked_idTag: "BLOCKED01"
-```
-
-`unknown_idTag` must be an idTag the CSMS does not know. The stories that use
-`expired_idTag` and `blocked_idTag` provision them through the control
-endpoint, or a person stores them in the CSMS before the run.
-
-The CSMS endpoint is not stored in `octane.yml`. Pass it to `octane run` with
-`--csms-endpoint`.
-
-Configuration precedence is:
-
-1. Built-in defaults.
-2. `octane.yml`.
-3. `OCTANE_*` environment variables.
-4. CLI flags.
-
-See [docs/configuration.md](./docs/configuration.md) for the field reference.
-
-## Run
-
-Run the checked-in OCPP 1.6 suite against a local CSMS:
-
-```bash
-./bin/octane run --csms-endpoint ws://localhost:9210
-```
-
-Run one story:
-
-```bash
-./bin/octane run scenarios/v16/station_boot_accepted.story \
-  --csms-endpoint ws://localhost:9210
-```
-
-Override a story parameter at runtime:
-
-```bash
-./bin/octane run scenarios/v16/transaction_pluginfirst_accepted.story \
-  --csms-endpoint ws://localhost:9210 \
-  --param valid_idTag=AABBCC \
-  --param connectorId=1
-```
-
-Validate story syntax and structure without opening a CSMS connection:
-
-```bash
-./bin/octane validate stories scenarios/v16
-```
-
-A completed run prints a summary like:
 
 ```text
-passed=23 failed=0 skipped=0 cache-hits=0
-report-dir=reports/<run-id>
+[1/2] passed  station_connection_established (OCPP 1.6, 1.18s)
+[2/2] passed  boot_sequence_accepted (OCPP 1.6, 1.52s)
+passed=2 failed=0 skipped=0 cache-hits=0
+report-dir=reports/18f4e1b13edb9766
 ```
 
-Reports are written below `reports/` unless `--report-dir` is changed or set to
-an empty value.
+`--csms-endpoint` is the address of your CSMS without the station id. OCTANE adds
+the id, such as `/CP01`. It also runs the stories that the selected one depends on.
 
-## CLI Surface
+No CSMS at hand? With Docker, start the CitrineOS that OCTANE is tested against. It
+listens on `ws://localhost:9210`:
 
-Global flags:
+```bash
+(cd test/reference && docker compose up -d --wait)
+```
 
-| Flag | Purpose |
-|---|---|
-| `--config` | Path to `octane.yml`; defaults to `octane.yml`. |
-| `--cache-dir` | Override the content-addressed result cache directory. |
-| `--no-cache` | Bypass cached results and execute every selected story. |
-| `--verbose`, `-v` | Enable verbose output. |
+## Test your CSMS
 
-Main commands:
+Some stories need only a station. Others need an operator step first, such as "the
+CSMS knows this id token as Blocked" or "the CSMS sends a Reset now". A **control
+adapter** does these steps, so that the whole suite runs without a person.
 
-| Command | Purpose |
-|---|---|
-| `octane run [story-paths...]` | Run `.story` files or directories against a CSMS. |
-| `octane tui [story-paths...]` | Choose, run and watch stories on a full screen. |
-| `octane skip add`, `remove`, `list` | Record which stories not to run. They count as failed. |
-| `octane validate stories [paths...]` | Parse and validate stories without executing them. |
-| `octane compare <base-report> <other-report>` | Compare two run reports on the wire, ignoring free values. |
-| `octane score <report>...` | Rate a CSMS from 0 to 1000 for each OCPP version. |
-| `octane trend [report]...` | Draw how the results of a CSMS change from run to run. |
-| `octane keywords list` | Print the registered primitive and domain keywords. |
-| `octane keywords resolve <step-text>` | Resolve a story step to a keyword pattern. |
-| `octane cache info` | Print the effective cache location. |
-| `octane cache prune --max-age 24h` | Remove old or expired cache entries. |
-| `octane cache clear` | Remove all cached result entries. |
-| `octane cache key <story-id>` | Print the placeholder cache key hash for a story ID. |
-| `octane completion <shell>` | Generate shell completions. |
+```text
+OCTANE ── control contract (HTTP) ──> adapter ── your API ──> CSMS
+OCTANE <──────────────── OCPP over WebSocket ───────────────> CSMS
+```
 
-Useful `run` flags:
+An adapter is a small HTTP server that calls the API your CSMS already has. It never
+decides whether a story passes: OCTANE does, from the OCPP messages.
 
-| Flag | Purpose |
-|---|---|
-| `--csms-endpoint` | Base WebSocket URL of the CSMS under test. |
-| `--control-endpoint` | Base URL of the control adapter for operator steps (ADR 0021). Token in `OCTANE_CONTROL_TOKEN`. |
-| `--fleet-endpoint` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |
-| `--fleet-csms-endpoint` | Base WebSocket URL of the CSMS as the stations of a fleet see it. Default: `--csms-endpoint`. |
-| `--csms-basic-auth-endpoint` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
-| `--csms-tls-endpoint` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
-| `--csms-ca-file` | PEM file with the CAs that stations trust for security profiles 2 and 3. Default: the CAs of the system. |
-| `--csms-client-certificate-endpoint` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
-| `--csms-tls-ecdsa-endpoint` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-tls-endpoint`. |
-| `--csms-client-certificate-ecdsa-endpoint` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
-| `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
-| `--station-expired-cert-file`, `--station-other-cert-file` | PEM files with an expired certificate of the station and one with the commonName of another station (ADR 0041). Both come from the same CA and are for the key in `--station-key-file`. Without them, `chargingstation_clientcertificate_invalid` is skipped. |
-| `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. The program [`lab`](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md) gives the values of the certificate and log stories; `vat-number`, a VAT number that the CSMS accepts, comes from you. |
-| `--story` | Only the story with this id; `*` stands for any text. Repeat it for more stories. |
-| `--tag` | Only stories with this tag. Repeat it: a story must have all of them. |
-| `--spec` | Only stories whose `Spec-Ref` names this section, use case or block, such as `5.13`, `K01` or `K`. |
-| `--match` | Only stories with these words in the name, id, tags, `Spec-Ref` or path. |
-| `--failed-from` | Only the stories that failed in the report of an earlier run. |
-| `--max-parallel` | Maximum concurrently executing stories. |
-| `--shard N/M` | Run one shard of the selected story set in CI. |
-| `--ocpp-version` | Restrict execution to a declared OCPP version, `1.6`, `2.0.1`, `2.1`, or `all`. |
-| `--lock-timeout` | Maximum wait for a cache lock; default is `60s`. |
-| `--no-wait` | Fail immediately if a cache lock is busy. |
-| `--insecure-skip-verify` | Disable TLS certificate verification. |
-| `--param name=value` | Override a story parameter; may be repeated. |
-| `--report-dir` | Directory where per-run report subdirectories are written. |
-| `--report-format` | Reports to write: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. Default: the first three. |
-| `--progress` | Watch the run: `text` prints a line when a story ends, `json` every event for programs. |
-| `--no-trace-on-pass` | Omit wire traces from reports for passing stories. |
+### 1. Get an adapter
 
-Run `./bin/octane help <command>` for the authoritative command help.
+| Your CSMS | What to do |
+| --- | --- |
+| CitrineOS, Codetics OCPP, EVtivity or SteVe | Use the adapter in [octane-adapters](https://github.com/evcorehq/octane-adapters#adapters) |
+| Another CSMS, adapter in Go | Copy the template and follow [Write a control adapter](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md). The SDK serves the contract, so you write only the calls to your API |
+| Another CSMS, adapter in another language | Implement the [OpenAPI file](./docs/control-contract/openapi.yaml) of the contract |
+| Another CSMS, written by a coding agent | Use the prompt and the steps in [Agentic](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md#agentic) |
 
-## Story Format
+You do not have to support every operation. OCTANE skips a story when your adapter
+answers that a step is not supported.
 
-Stories are Gherkin-flavored text files with metadata, setup, scenario steps,
-dependencies, and teardown. This is the shape used by the checked-in suite:
+### 2. Describe your CSMS
+
+Write the two addresses into a connection profile, `connections/my-csms.yaml`:
+
+```yaml
+csmsEndpoint: ws://localhost:9000
+controlEndpoint: http://localhost:8100
+```
+
+### 3. Check the adapter
+
+`octane adapter check` tries each operation of the contract. An adapter is ready when
+no line says `breaks the contract`.
+
+![octane adapter check lists each operation of the contract and whether it works](./docs/assets/adapter-check.gif)
+
+### 4. Run the stories
+
+```bash
+./bin/octane run scenarios/v16 --connection my-csms --progress text
+```
+
+Without an adapter, OCTANE writes each operator step in the log for a person, and
+then waits for the message on the wire until the step times out.
+
+> [!WARNING]
+> Use a test installation, never production. The stories register stations and id
+> tokens in the CSMS, and they stay there.
+
+## Command line
+
+![octane list and octane run select three stories by tag and run them](./docs/assets/cli.gif)
+
+| Command | What it does |
+| --- | --- |
+| `octane run [paths...]` | Runs stories against a CSMS |
+| `octane list [paths...]` | Prints the stories that a filter selects |
+| `octane tui [paths...]` | Chooses, runs and watches stories on a full screen |
+| `octane adapter check [address]` | Tests whether a control adapter keeps the contract |
+| `octane score <report>...` | Rates a CSMS from 0 to 1000 for each OCPP version |
+| `octane trend [report]...` | Shows how the results change from run to run |
+| `octane compare <base> <other>` | Compares two run reports on the wire |
+| `octane skip add`, `remove`, `list` | Records which stories not to run. They count as failed |
+| `octane validate stories [paths...]` | Checks the syntax of stories, without a CSMS |
+| `octane keywords list`, `resolve` | Shows the steps that a story can use |
+| `octane cache info`, `prune`, `clear`, `key` | Manages the result cache |
+| `octane completion <shell>` | Writes the completion script of a shell |
+
+The filters work in `run`, `list` and `tui`. A story must match all of them:
+
+| Filter | Example | Selects |
+| --- | --- | --- |
+| `--story` | `--story 'chargingprofile_*'` | Stories by id |
+| `--tag` | `--tag reservation` | Stories by tag |
+| `--spec` | `--spec K01` | Stories that cite this section or use case |
+| `--match` | `--match "local list"` | Stories with these words |
+| `--ocpp-version` | `--ocpp-version 2.1` | Stories of one OCPP version, or `all` |
+| `--failed-from` | `--failed-from reports/` | The stories that failed in an earlier run |
+
+`octane.yml` in the repository limits a run to OCPP 1.6. For another version, give its
+folders and `--ocpp-version`:
+
+```bash
+./bin/octane run scenarios/v201 --ocpp-version 2.0.1 --connection my-csms
+./bin/octane run scenarios/v201 scenarios/v21 --ocpp-version 2.1 --connection my-csms
+```
+
+OCTANE stores the results of stories that passed, and does not run them again until
+the story, a parameter, the CSMS address or the version of OCTANE changes. After you
+change your CSMS, add `--no-cache`.
+
+All commands and flags are in the [CLI reference](./docs/cli-reference.md). The fields
+of `octane.yml` and the environment variables are in
+[Configuration](./docs/configuration.md).
+
+## Terminal interface
+
+```bash
+./bin/octane tui scenarios --connection my-csms
+```
+
+The screen shows the stories, their steps and the OCPP messages while they run. The
+keys of vim, the arrows and the mouse work.
+
+| Key | What it does |
+| --- | --- |
+| `/`, `f` | Search, or filter by tag, section and version |
+| `space`, `a` | Mark the story, or all stories of the list |
+| `r`, `R`, `F` | Run the marked stories, all of the list, or those that failed |
+| `enter` | Open the story, or the whole message |
+| `x` | Skip a story on purpose, with a reason |
+| `S`, `t` | Show the score, or the trend |
+| `y` | Copy the `octane run` command that does the same |
+| `?` | Show all keys |
+
+## Results
+
+A story that failed names the step, the requirement and what the CSMS answered:
+
+```text
+[1/1] failed  authorize_idtag_invalid (OCPP 1.6, 1.32s)
+        step "the CSMS responds to Authorize with idTagInfo.status \"Invalid\" within 30 seconds":
+        OCPP 1.6 section 4.1: ocpp16: station "CP01": Authorize.conf idTagInfo.status: want "Invalid", got "Accepted"
+```
+
+Each run writes its reports to `reports/<run-id>/`. The first three come by default;
+`--report-format all` writes every one:
+
+| File | Format | For |
+| --- | --- | --- |
+| `octane.json` | `json` | Programs: every story, finding and OCPP message |
+| `junit.xml` | `junit` | The test view of a CI system |
+| `output.xml` | `robot` | Robot Framework tools, such as `rebot` |
+| `report.html` | `html` | People: one page with the score, the findings and the messages |
+| `report.md` | `markdown` | A pull request comment or a job summary: the stories that did not pass |
+| `report.csv` | `csv` | A spreadsheet: one row for each story |
+
+[Reports](./docs/concepts/reports.md) describes every field.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | No story failed. A skipped story does not change the code |
+| `1` | A story failed |
+| `2` | An I/O error, an internal error, or a run that was stopped |
+| `64` | A wrong flag, configuration or story file |
+
+### Score and trend
+
+`octane score` turns the reports of a CSMS into a score from 0 to 1000 and a grade
+from A to E. `octane trend` draws one bar for each run, so you see whether your CSMS
+gets better.
+
+```bash
+./bin/octane score reports/<run-1> reports/<run-2> reports/<run-3>
+./bin/octane trend reports
+```
+
+The score is OCTANE's own measure, not a certificate.
+[ADR 0034](./docs/adr/0034-octane-score.md) explains the formula.
+
+## Continuous integration
+
+The [GitHub Action](./action/README.md) runs the released image. The stories and
+`octane.yml` come from your repository:
+
+```yaml
+- uses: actions/checkout@v4
+
+- uses: evcorehq/octane/action@v0
+  with:
+    csms-endpoint: wss://csms.example.org/ocpp
+    stories: scenarios/v16/
+```
+
+[examples/ci](./examples/README.md) has complete workflows for GitHub Actions and
+GitLab CI. [JUnit XML in CI systems](./docs/integrations/junit.md) also covers Jenkins
+and Azure DevOps. To split a suite across jobs, use `--shard 1/4`.
+
+## Stories
+
+A story is a text file that reads like the specification:
 
 ```text
 Meta
-    Name:        Connector reservation faulted
-    Id:          connector_reservation_faulted
-    Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow
-    Tags:        reservation, csms-initiated, wire-only
-    Stations:    1
-    Timeout:     90s
-    Parameters:  connectorId, valid_idTag, reservationId
+    Name:      Station boot accepted
+    Id:        station_boot_accepted
+    Tags:      helper, lifecycle, wire-only
+    Stations:  1
+    Timeout:   30s
     Depends:
-      - id:    connector_status_available
+      - id:    station_connection_established
         scope: per-station
 
-Background
-    Given the CSMS is reachable
-    And   station "CP01" is registered to the CSMS
-
-Scenario: CSMS handles a Faulted reservation response
-    Given the operator asks the CSMS to reserve connector {connectorId} of station "CP01" for idTag "{valid_idTag}"
-          with reservationId {reservationId} for 10 minutes
-    When  the CSMS sends ReserveNow with connectorId {connectorId} and idTag "{valid_idTag}"
-          to station "CP01" within 30 seconds
-    Then  station "CP01" responds with ReserveNow.conf status "Faulted"
-    And   the CSMS accepts the response without error within 5 seconds
-
-Teardown
-    Disconnect station "CP01"
+Scenario: Station registers with the CSMS and is accepted
+    When  station "CP01" sends BootNotification with reason "PowerUp"
+    Then  the CSMS responds with status "Accepted" within 30 seconds
+    And   station "CP01" is in the registered state
 ```
 
-The parser and validator live under `pkg/story`. Dependency ordering is handled
-by `pkg/runner`; dependency graph details are documented in
-[docs/concepts/dependency-graph.md](./docs/concepts/dependency-graph.md).
+`Depends` names the stories that must pass first. When one of them fails, OCTANE skips
+the stories that need it. See [Story syntax](./docs/concepts/story-syntax.md) and
+[Dependency graph](./docs/concepts/dependency-graph.md).
 
-## OCPP 1.6 Coverage
+## Coverage
 
-The checked-in `scenarios/v16` suite exercises these OCPP 1.6 flows:
+| OCPP version | Stories | Folder | Areas |
+| --- | --- | --- | --- |
+| 1.6J | 82 | [scenarios/v16](./scenarios/v16) | Core, firmware, local list, remote trigger, reservation, smart charging, and the Security Whitepaper |
+| 2.0.1 | 209 | [scenarios/v201](./scenarios/v201) | Security, configuration, authorization, transactions, meter values, remote control, firmware, logs, local list, reservation, smart charging, monitoring, display messages, cost, data transfer |
+| 2.1 | 306 | [scenarios/v21](./scenarios/v21) and [scenarios/v201](./scenarios/v201) | 198 stories of 2.0.1 that also hold for 2.1, and 108 of its own: ISO 15118, payment, tariffs, bidirectional charging, distributed energy resources, battery swap, event streams |
 
-| Area | Stories |
-|---|---|
-| Connection and boot | `station_connection_established`, `station_subprotocol_negotiated`, `station_boot_accepted`, `boot_sequence_accepted`, `station_heartbeat_after_idle` |
-| Status and heartbeat | `connector_status_available`, `meter_values_periodic_accepted` |
-| Authorization | `authorize_idtag_invalid`, `authorize_idtag_expired`, `authorize_idtag_blocked` |
-| Local transactions | `transaction_pluginfirst_accepted`, `transaction_identificationfirst_accepted`, `transaction_identificationfirst_connection_timeout_available`, `transaction_cachedidtag_accepted`, `transaction_stop_accepted`, `transaction_evside_disconnect_true_true` |
-| Offline and power loss | `transaction_offlinestart_accepted`, `transaction_offlinestart_deauthorized`, `transaction_offline_accepted`, `transaction_powerloss_stopped` |
-| Remote transactions | `transaction_remotestart_accepted`, `transaction_remotestart_rejected`, `transaction_remotestart_pluginfirst_accepted`, `transaction_remotestart_remotefirst_accepted`, `transaction_remotestart_connection_timeout_available`, `transaction_remotestop_accepted`, `transaction_remotestop_rejected` |
-| Connector control | `connector_unlock_accepted`, `connector_unlock_failed`, `connector_unlock_notsupported`, `connector_unlock_unknown`, `connector_lock_faulted`, `connector_availability_operative`, `connector_availability_inoperative` |
-| Station control | `station_reset_soft_accepted`, `station_reset_hard_accepted` |
-| Data transfer | `datatransfer_vendor_unknown` |
-| Configuration and cache | `configuration_get_accepted`, `configuration_getkey_accepted`, `configuration_change_accepted`, `configuration_change_rejected`, `configuration_change_notsupported`, `cache_clear_accepted` |
-| Diagnostics and triggers | `diagnostics_upload_accepted`, `diagnostics_upload_failed`, `trigger_message_accepted`, `trigger_message_rejected` |
-| Local list | `locallist_version_empty`, `locallist_version_notsupported`, `locallist_full_accepted`, `locallist_full_failed`, `locallist_full_notsupported`, `locallist_differential_accepted` |
-| Smart charging | `chargingprofile_txdefault_accepted`, `chargingprofile_tx_accepted`, `chargingprofile_clear_accepted`, `chargingprofile_composite_accepted`, `transaction_remotestart_chargingprofile_accepted` |
-| Security | `station_basicauth_accepted`, `station_tls_accepted`, `station_clientcertificate_accepted`, `station_password_update_accepted`, `station_securityprofile_upgrade_accepted`, `certificate_install_manufacturer_accepted`, `certificate_install_centralsystem_accepted`, `certificate_install_rejected`, `certificate_delete_accepted`, `log_security_upload_accepted`, `firmware_signed_update_accepted`, `firmware_signed_update_signature_invalid` |
-| Reservations | `connector_reservation_faulted`, `connector_reservation_rejected`, `connector_reservation_occupied`, `connector_reservation_unavailable`, `connector_reservation_expired`, `connector_cancelreservation_accepted`, `connector_cancelreservation_rejected`, `station_reservation_accepted`, `transaction_reservation_accepted`, `transaction_reservation_parentidtag_accepted` |
+`octane list scenarios --ocpp-version all` prints them all.
 
-## OCPP 2.0.1 Coverage
+## Install
 
-The stories in `scenarios/v201` write the payload of each message as the
-specification does (ADR 0029):
-
-| Area | Stories |
-|---|---|
-| Connection | `chargingstation_connection_established`, `chargingstation_subprotocol_negotiated` |
-| Boot and reset | `chargingstation_boot_accepted`, `chargingstation_boot_messages_refused`, `chargingstation_boot_pending`, `chargingstation_boot_triggered`, `chargingstation_reset_immediate_accepted`, `chargingstation_reset_onidle_accepted`, `chargingstation_reset_onidle_scheduled`, `evse_reset_immediate_accepted`, `evse_reset_onidle_accepted`, `evse_reset_onidle_scheduled` |
-| Security | `basicauthpassword_update_accepted`, `basicauthpassword_update_rejected`, `cacertificate_delete_accepted`, `cacertificate_delete_failed`, `cacertificate_install_csmsroot`, `cacertificate_install_failed`, `cacertificate_install_manufacturerroot`, `cacertificate_list_all`, `cacertificate_list_manufacturerroot`, `cacertificate_list_notfound`, `chargingstation_basicauth_accepted`, `chargingstation_clientcertificate_accepted`, `chargingstation_clientcertificate_invalid`, `chargingstation_clientcertificate_refused`, `chargingstation_tls_accepted`, `securityprofile_upgrade_accepted`, `stationcertificate_renew_accepted`, `stationcertificate_renew_rejected` |
-| Configuration | `basereport_configuration_accepted`, `basereport_full_accepted`, `customreport_component_accepted`, `networkprofile_set_accepted`, `networkprofile_set_failed`, `variables_get_multiple_accepted`, `variables_get_single_accepted`, `variables_set_multiple_accepted`, `variables_set_single_accepted` |
-| Authorization | `authorizationcache_clear_accepted`, `authorizationcache_clear_rejected`, `idtoken_blocked_refused`, `idtoken_expired_refused`, `idtoken_group_accepted`, `idtoken_unknown_refused`, `masterpass_stop_all_accepted`, `masterpass_stop_one_accepted` |
-| Transactions | `remotestart_authorize_accepted`, `remotestart_cable_timeout`, `remotestart_cablefirst_accepted`, `remotestart_remotefirst_accepted`, `transaction_cablefirst_accepted`, `transaction_cachedtoken_accepted`, `transaction_cachedtoken_refused`, `transaction_deauthorized_timeout`, `transaction_deauthorized_token`, `transaction_ev_notready`, `transaction_evside_reconnected`, `transaction_sequence_restarted`, `transaction_start_datasigned`, `transaction_start_energytransfer`, `transaction_start_parkingbay`, `transaction_start_powerpathclosed`, `transaction_stop_byev`, `transaction_stop_energytransfer`, `transaction_stop_evdisconnected`, `transaction_stop_local`, `transaction_stop_remote`, `transaction_tokenfirst_accepted`, `transactionstatus_ended_queued`, `transactionstatus_ongoing_empty`, `transactionstatus_ongoing_queued`, `transactionstatus_station_empty`, `transactionstatus_station_queued` |
-| Meter values | `metervalues_clock_ended`, `metervalues_clock_ended_signed`, `metervalues_clock_idle`, `metervalues_clock_transaction`, `metervalues_sampled_ended`, `metervalues_sampled_ended_signed`, `metervalues_sampled_updated`, `metervalues_start_evseknown`, `metervalues_start_evseunknown` |
-| Remote control | `chargingstation_changeavailability_inoperative`, `chargingstation_changeavailability_operative`, `chargingstation_changeavailability_scheduled`, `connector_changeavailability_inoperative`, `connector_changeavailability_operative`, `connector_changeavailability_scheduled`, `connector_lock_problem`, `connector_unlock_unlocked`, `evse_changeavailability_inoperative`, `evse_changeavailability_operative`, `evse_changeavailability_scheduled`, `triggermessage_firmwarestatus_idle`, `triggermessage_heartbeat_accepted`, `triggermessage_logstatus_idle`, `triggermessage_metervalues_evse`, `triggermessage_metervalues_station`, `triggermessage_statusnotification_available`, `triggermessage_statusnotification_occupied`, `triggermessage_transactionevent_evse`, `triggermessage_transactionevent_station`, `triggermessage_unsupported_notimplemented` |
-| Firmware and logs | `firmwareupdate_certificate_invalid`, `firmwareupdate_certificate_revoked`, `firmwareupdate_download_failed`, `firmwareupdate_download_scheduled`, `firmwareupdate_install_scheduled`, `firmwareupdate_installation_failed`, `firmwareupdate_installed_accepted`, `firmwareupdate_replaced_accepted`, `firmwareupdate_replaced_rejected`, `firmwareupdate_signature_invalid`, `firmwareupdate_transaction_scheduled`, `firmwareupdate_verification_failed`, `log_diagnostics_rejected`, `log_diagnostics_replaced`, `log_diagnostics_uploaded`, `log_security_uploaded` |
-| Local authorization list | `localauthlist_differential_accepted`, `localauthlist_differential_removed`, `localauthlist_full_accepted`, `localauthlist_full_empty`, `localauthlist_group_accepted`, `localauthlist_group_confirmed`, `localauthlist_version_accepted`, `localauthlist_version_none` |
-| Reservation | `reservation_cancel_accepted`, `reservation_connectortype_accepted`, `reservation_evse_accepted`, `reservation_evse_expired`, `reservation_evse_rejected`, `reservation_evse_removed`, `reservation_group_accepted`, `reservation_station_accepted`, `reservation_station_full` |
-| Monitoring and customer information | `customerinformation_clear_accepted`, `customerinformation_clear_localauthlist`, `customerinformation_clearreport_accepted`, `customerinformation_clearreport_empty`, `customerinformation_identifier_accepted`, `customerinformation_report_accepted`, `customerinformation_report_empty`, `customerinformation_report_rejected`, `monitoringbase_set_accepted`, `monitoringevent_hardwired_accepted`, `monitoringevent_periodic_accepted`, `monitoringevent_periodic_repeated`, `monitoringevent_threshold_cleared`, `monitoringlevel_set_accepted`, `monitoringlevel_set_rejected`, `monitoringreport_all_accepted`, `monitoringreport_component_accepted`, `monitoringreport_criteria_accepted`, `monitoringreport_criteriacomponent_accepted`, `monitoringreport_criterialist_accepted`, `variablemonitor_clear_rejected`, `variablemonitor_clear_split`, `variablemonitor_set_accepted` |
-| Display messages and cost | `cost_running_updated`, `cost_total_accepted`, `displaymessage_clear_accepted`, `displaymessage_clear_unknown`, `displaymessage_endtime_accepted`, `displaymessage_format_notsupported`, `displaymessage_get_all`, `displaymessage_get_id`, `displaymessage_get_none`, `displaymessage_get_priority`, `displaymessage_get_state`, `displaymessage_priority_notsupported`, `displaymessage_replace_accepted`, `displaymessage_set_accepted`, `displaymessage_set_rejected`, `displaymessage_starttime_accepted`, `displaymessage_state_notsupported`, `displaymessage_transaction_accepted`, `displaymessage_transaction_endtime`, `displaymessage_transaction_starttime`, `displaymessage_transaction_unknown` |
-| Smart charging | `chargingprofile_clear_criteria`, `chargingprofile_clear_id`, `chargingprofile_clear_unknown`, `chargingprofile_multiple_accepted`, `chargingprofile_recurring_accepted`, `chargingprofile_replace_accepted`, `chargingprofile_set_notsupported`, `chargingprofile_stationmax_accepted`, `chargingprofile_transaction_accepted`, `chargingprofile_txdefault_evse`, `chargingprofile_txdefault_station`, `chargingprofiles_get_all`, `chargingprofiles_get_evse`, `chargingprofiles_get_id`, `chargingprofiles_get_limitsource`, `chargingprofiles_get_purposelevel`, `chargingprofiles_get_stacklevel`, `chargingprofiles_get_station`, `compositeschedule_evse_accepted`, `compositeschedule_station_accepted`, `externallimit_cleared_idle`, `externallimit_cleared_transaction`, `externallimit_profile_reported`, `externallimit_set_notified`, `remotestart_chargingprofile_accepted` |
-| Data transfer | `customdata_received_accepted`, `datatransfer_vendor_refused` |
-
-## OCPP 2.1 Coverage
-
-A story of `scenarios/v201` with the tag `ocpp2.1` runs in OCPP 2.1 too (ADR
-0030). The stories in `scenarios/v21` are for OCPP 2.1 only:
-
-| Area | Stories |
-|---|---|
-| Connection | `chargingstation_subprotocol_negotiated_ocpp21`, `networkconfiguration_set_accepted`, `networkprofile_set_credentials` |
-| Security and certificates | `cacertificate_install_moroot`, `cacertificate_install_oemroot`, `cacertificate_install_v2groot`, `cacertificate_list_moroot`, `cacertificate_list_v2gchain`, `cacertificate_list_v2groot`, `certificatestatus_subca_accepted`, `stationcertificate_renew_requestid`, `v2g20certificate_renew_accepted`, `v2gcertificate_renew_accepted` |
-| Reset and resume | `chargingstation_reset_resume_idle`, `chargingstation_reset_resume_profile`, `chargingstation_reset_resume_transaction`, `transaction_resume_powerfailure` |
-| ISO 15118 authorization | `contract_certificate_accepted`, `contract_hashdata_accepted`, `contract_revoked_refused`, `evcertificate_install_accepted`, `evcertificate_install_multiple`, `evcertificate_update_accepted` |
-| Transaction limits | `transactionlimit_cost_csms`, `transactionlimit_cost_station`, `transactionlimit_energy_both`, `transactionlimit_energy_csms`, `transactionlimit_energy_station`, `transactionlimit_time_csms`, `transactionlimit_time_station` |
-| Payment | `payment_kiosk_centralcost`, `payment_kiosk_localcost`, `payment_qrcode_accepted`, `payment_qrcode_expired`, `payment_qrcode_incomplete`, `payment_receipt_bycsms`, `payment_settled_bycsms`, `payment_settlement_failed`, `payment_settlement_rejected`, `payment_terminal_canceled`, `payment_vatnumber_validated`, `prepaid_balance_accepted`, `prepaid_nocredit_refused` |
-| Tariff and cost | `cost_details_reported`, `tariff_default_cleared`, `tariff_default_conditionnotsupported`, `tariff_default_conditions`, `tariff_default_evses`, `tariff_default_toomanyelements`, `tariff_driver_received`, `tariff_transaction_changed`, `tariff_transaction_conditionnotsupported`, `tariff_transaction_toomanyelements` |
-| Smart charging | `chargingprofile_dynamic_pulled`, `chargingprofile_externalconstraints_id`, `chargingprofile_limitatsoc_accepted`, `chargingprofile_localtime_delayed`, `chargingprofile_offline_invalid`, `chargingprofile_priority_accepted`, `chargingprofile_resume_powerfailure`, `prioritycharging_remote_activated` |
-| Smart charging with ISO 15118 | `evneeds_dynamiccontrol_accepted`, `evneeds_dynamiccontrol_adjusted`, `evneeds_dynamiccontrol_noprofile`, `evneeds_renegotiated_again`, `evneeds_renegotiated_ev`, `evneeds_schedule_accepted`, `evneeds_scheduledcontrol_renegotiated`, `evschedule_exceeding_renegotiated`, `evschedule_renegotiated_csms`, `evschedule_renegotiated_csms_iso20` |
-| Bidirectional power transfer | `v2x_centralfrequency_pushed`, `v2x_centralsetpoint_accepted`, `v2x_chargingonly_upgraded`, `v2x_dynamicprofile_pulled`, `v2x_dynamicprofile_pushed`, `v2x_externallimits_accepted`, `v2x_externalsetpoint_accepted`, `v2x_idle_evsesleep`, `v2x_localfrequency_afrr`, `v2x_localfrequency_transaction`, `v2x_localloadbalancing_accepted`, `v2x_needs_notallowed`, `v2x_operationmode_idle` |
-| Distributed energy resources | `deralarm_undervoltage_reported`, `dercontrol_set_reported` |
-| Battery swap | `batteryswap_remote_accepted`, `batteryswap_remote_rejected` |
-| Monitoring and event streams | `eventstream_list_accepted`, `eventstream_periodic_accepted`, `monitoringreport_all_accepted_ocpp21`, `monitoringreport_component_accepted_ocpp21`, `monitoringreport_criteria_accepted_ocpp21`, `monitoringreport_criteriacomponent_accepted_ocpp21`, `monitoringreport_criterialist_accepted_ocpp21`, `monitoringreport_targetdelta_accepted` |
-| Logs, triggers and display | `displaymessage_language_notsupported`, `displaymessage_languages_accepted`, `log_datacollector_uploaded`, `log_http_authenticated`, `log_https_authenticated`, `triggermessage_customtrigger_accepted` |
-| Customer information and local lists | `customerinformation_certificate_cleared`, `customerinformation_clear_localauthlist_ocpp21`, `localauthlist_differential_accepted_ocpp21`, `localauthlist_differential_removed_ocpp21`, `localauthlist_full_accepted_ocpp21`, `localauthlist_full_empty_ocpp21` |
-
-Use `./bin/octane keywords list` to see the current registered keyword catalog.
-
-## Repository Layout
-
-| Path | Purpose |
-|---|---|
-| `cmd/octane` | Cobra CLI, command wiring, config loading, exit behavior. |
-| `pkg/story` | `.story` lexer, parser, AST, diagnostics, and parser tests. |
-| `pkg/runner` | Story execution, dependency traversal, sharding, skip logic, cache integration. |
-| `pkg/keywords` | Primitive, lifecycle, OCPP 1.6, OCPP 2.0.1, OCPP 2.1, API, and registry packages. |
-| `pkg/transport` | WebSocket dialing and station connection management. |
-| `pkg/wire` | OCPP-J frame parsing, encoding, and coercion. |
-| `pkg/cache` | Content-addressed result cache and file locking. |
-| `pkg/report` | Report model, and a writer for each report format. |
-| `pkg/engine` | Deterministic clock and random primitives for repeatable runs. |
-| `scenarios/v16` | Checked-in OCPP 1.6 conformance stories. |
-| `scenarios/v201` | Checked-in OCPP 2.0.1 conformance stories. Most run in OCPP 2.1 too. |
-| `scenarios/v21` | Checked-in conformance stories that only OCPP 2.1 has. |
-| `docs` | Configuration, CLI, concepts, ADRs, manpage sources, and integration docs. |
-| `examples` | Consumer examples, including CI snippets and a primitive story. |
-| `action` | Docker-based GitHub Action wrapper metadata and entrypoint. |
-| `website` | Docusaurus documentation site. |
-| `test/e2e` | End-to-end tests: OCTANE against the pinned CitrineOS. |
-| `test/reference` | Docker Compose files that start the pinned CitrineOS for the end-to-end tests. |
-| `packaging` | `nfpm` packaging configuration. |
-| `scripts` | Manpage, completion, and CI helper scripts, each with its bats test. |
-
-## Development
-
-Common local commands:
+**From source.** This gives you the current version and the stories:
 
 ```bash
-make format
-make lint
-make check            # lint, unit, functional, integration and script tests, build
-make test             # every level under -race with coverage floors, then the fuzzers
-make build
+git clone https://github.com/evcorehq/octane
+cd octane
+make build          # writes ./bin/octane
 ```
 
-[docs/testing.md](./docs/testing.md) is the testing policy: the four test
-levels, what a change owes, how to run each level, and the tests of this
-repository. A test file's level comes from its name and build constraint:
-`*_test.go` (unit), `*_functional_test.go`, `*_integration_test.go`
-(needs Docker) and `*_e2e_test.go` (`//go:build e2e`). Tests sit beside the
-code they test; the end-to-end tests are in `test/e2e`.
+**A release.** [GitHub Releases](https://github.com/evcorehq/octane/releases) has
+binaries for Linux, macOS and Windows, and `.deb` and `.rpm` packages. The image is
+`ghcr.io/evcorehq/octane`, for amd64 and arm64. No release contains the stories: take
+the folder `scenarios` from the Git tag of the same version.
+[Distribution](./docs/distribution.md) has the tags of the image.
 
-Additional procedures:
+## What OCTANE is not
+
+- **Not a certification.** Only the Open Charge Alliance certifies a CSMS. The
+  [conformance claim](./docs/conformance-claim.md) says what a passing run means.
+- **Not a CSMS**, and not a test tool for charging stations.
+- **Not tolerant.** OCTANE has no exceptions for a CSMS. A deviation from the
+  specification is a finding.
+- **Not for OCPP-S (SOAP).** It speaks OCPP-J only.
+
+## Documentation
+
+| Read | To |
+| --- | --- |
+| [Website](https://evcorehq.github.io/octane/) | Learn OCTANE with guides and references |
+| [Getting started](./docs/getting-started.md) | Make a first run |
+| [Write a control adapter](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md) | Connect OCTANE to your CSMS |
+| [CLI reference](./docs/cli-reference.md) | Look up a command or a flag |
+| [Configuration](./docs/configuration.md) | Set up `octane.yml` and the environment |
+| [Architecture](./ARCHITECTURE.md) | Understand the design and its principles |
+| [Decision records](./docs/adr/) | See why it is built this way |
+| [Changelog](./CHANGELOG.md) | See what changed |
+
+## Contributing
+
+Stories, keywords, fixes and documentation are welcome.
+[CONTRIBUTING.md](./CONTRIBUTING.md) has the rules, and
+[docs/testing.md](./docs/testing.md) says which tests a change needs.
 
 ```bash
-make test-unit        # unit tests only
-make test-functional  # functional tests only
-make test-integration # integration tests only (Docker)
-make test-race        # every level with the race detector
-make test-coverage    # every level under -race, each package held to its floor
-make test-fuzz        # each fuzz target for FUZZ_TIME (default 5s)
-make test-bench       # benchmarks, into reports/bench.txt
-make test-e2e         # end-to-end tests against the pinned CitrineOS (Docker Compose)
-make test-scripts     # bats tests of the shell scripts
-make lint-levels      # check the level of each test file
-make man              # regenerate man pages
-make completions      # regenerate shell completions
-make docs-html        # build the Docusaurus site
-make docs-serve       # serve docs on http://127.0.0.1:3000
-make package          # snapshot release artifacts through goreleaser
-make clean            # remove generated build artifacts
+make install-tools    # the linter versions that CI uses
+make check            # lint, tests and build (needs Docker and bats)
+make help             # every other target
 ```
 
-The CI workflows currently live in `.github/workflows/ci.yml`,
-`.github/workflows/docs.yml`, and `.github/workflows/release.yml`.
-
-## Exit Codes
-
-| Code | Meaning |
-|---|---|
-| `0` | Command succeeded; for `run`, no selected story failed. Skipped stories do not change the code (ADR 0026). |
-| `1` | One or more stories failed. |
-| `64` | Configuration, flag, or story validation error. |
-| `2` | I/O error or internal error (bug in OCTANE). |
+By opening a pull request you accept the
+[Contributor License Agreement](./CLA.md).
 
 ## License
 
-MIT. See [LICENSE](./LICENSE). Contributions are accepted under the
-[Contributor License Agreement](./CLA.md).
+[MIT](./LICENSE), copyright Alexis Sánchez.
 
-OCTANE is not affiliated with or endorsed by the Open Charge Alliance, LF
-Energy, or CitrineOS.
+OCTANE is not affiliated with or endorsed by the Open Charge Alliance, LF Energy or
+CitrineOS.
