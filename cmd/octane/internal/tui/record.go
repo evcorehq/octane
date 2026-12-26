@@ -20,11 +20,13 @@ type record struct {
 	// fromReport tells that the result comes from a report, which has no
 	// steps.
 	fromReport bool
-	cause      string
-	findings   []runner.Finding
-	steps      []runner.StepEvent
-	messages   []message
-	names      names
+	// isSkip tells that a recorded skip kept the story from running.
+	isSkip   bool
+	cause    string
+	findings []runner.Finding
+	steps    []runner.StepEvent
+	messages []message
+	names    names
 }
 
 // newRecord returns the record of a story that waits.
@@ -93,6 +95,7 @@ func (r *record) end(result *runner.StoryResult) {
 	r.finished = result.FinishedAt
 	r.isCached = result.CacheStatus == runner.CacheHitPass || result.CacheStatus == runner.CacheHitSkip
 	r.cause = result.Cause
+	r.isSkip = result.Failure == runner.FailureSkip && result.Status == runner.StatusFailed
 	r.findings = append(r.findings, result.Findings...)
 }
 

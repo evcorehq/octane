@@ -229,7 +229,8 @@ octane tui --tag reservation --csms-endpoint ws://localhost:9210
 octane tui --report reports/        # the last report, without a CSMS
 ```
 
-It takes the flags of `octane run`, except `--progress` and `--fail-on`. The
+It takes the flags of `octane run`, except `--progress`, `--fail-on` and
+`--ignore-skips`. The
 filter flags set the filter at the start. `--report` shows a report at the
 start. Without `--csms-endpoint` nothing can run.
 
@@ -251,6 +252,7 @@ start. Without `--csms-endpoint` nothing can run.
 | `f` | Filter by words, section, OCPP version and tags |
 | `c` | Clear the filter |
 | `space`, `a` | Mark the story, or all stories of the list |
+| `x` | Skip the marked stories, or the selected one, after a field for the reason. When all of them are skipped, execute them again. `octane skip` does the same. |
 | `r` | Run the marked stories, or the selected one |
 | `R` | Run all stories of the list |
 | `F` | Run the failed stories again, and those skipped because of them |

@@ -80,12 +80,15 @@ func (m *Model) fillStories(width, height int) {
 
 	for index, id := range m.visible {
 		one, mark, took := m.records[id], space, ""
+		symbol := m.symbolOf(one)
 
 		if m.marked[id] {
 			mark = m.colors.key.Render("■")
 		}
 
 		switch {
+		case m.isSkip(id):
+			symbol, took = m.colors.badText.Render(skipSymbol), "skip"
 		case one == nil, one.state == stateWaiting, one.state == stateSkipped:
 		case one.isCached:
 			took = "cached"
@@ -94,7 +97,7 @@ func (m *Model) fillStories(width, height int) {
 		}
 
 		rows[index] = table.Row{
-			space + mark, m.symbolOf(one), m.colors.plain.Render(clean(id)),
+			space + mark, symbol, m.colors.plain.Render(clean(id)),
 			m.colors.faint.Render(m.stories[id].OCPPVersion),
 			m.colors.faint.Render(fmt.Sprintf("%*s", timeWidth, took)),
 		}
@@ -288,6 +291,10 @@ func specText(story *runner.SelectedStory) string {
 
 // stateText says how the selected story did, and why it did not pass.
 func (m *Model) stateText() string {
+	if skip, found := m.skips[m.selected]; found {
+		return m.colors.badText.Render(skipSymbol + space + skipText(skip))
+	}
+
 	one := m.records[m.selected]
 	if one == nil {
 		return m.colors.faint.Render("not run yet")

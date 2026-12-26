@@ -16,6 +16,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   CSMS presents its ECDSA certificate, when it has one address for each of its
   two certificates. The TLS steps then check both addresses. The action has the
   inputs, and a connection profile has the fields, with the same names.
+- The key `x` of `octane tui` skips the selected or the marked stories, with a
+  reason, or executes them again (ADR 0038). It no longer opens the menu, which
+  `?` still does.
 - `octane skip add`, `remove` and `list` record which stories not to run, with a
   reason, a name and a date (ADR 0038). Each CSMS has its own file, beside its
   connection profile. A skipped story counts as failed, in the exit code and in
