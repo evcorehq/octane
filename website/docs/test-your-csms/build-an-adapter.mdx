@@ -16,12 +16,12 @@ Take the language of your CSMS, so that your team can maintain the adapter:
 
 | Language | The whole program | Needs | Start it with |
 |---|---|---|---|
-| Python | [adapter.py](https://github.com/evcorehq/octane/blob/master/website/examples/python/adapter.py) | Python 3.10 | `python3 adapter.py` |
-| Go | [main.go](https://github.com/evcorehq/octane/blob/master/website/examples/go/main.go) | Go 1.26, the [SDK](https://pkg.go.dev/github.com/evcorehq/octane-adapters/control) | `go run .` |
-| TypeScript | [adapter.mts](https://github.com/evcorehq/octane/blob/master/website/examples/typescript/adapter.mts) | Node.js 22.18 | `node adapter.mts` |
-| Java | [Adapter.java](https://github.com/evcorehq/octane/blob/master/website/examples/java/src/main/java/Adapter.java), [pom.xml](https://github.com/evcorehq/octane/blob/master/website/examples/java/pom.xml) | Java 21, Maven, Jackson | `mvn compile exec:java` |
-| C# | [adapter.cs](https://github.com/evcorehq/octane/blob/master/website/examples/csharp/adapter.cs) | .NET 10 | `dotnet run adapter.cs` |
-| Rust | [main.rs](https://github.com/evcorehq/octane/blob/master/website/examples/rust/src/main.rs), [Cargo.toml](https://github.com/evcorehq/octane/blob/master/website/examples/rust/Cargo.toml) | Rust 1.88, axum, reqwest | `cargo run` |
+| Python | [adapter.py](https://github.com/evcorehq/octane/blob/main/website/examples/python/adapter.py) | Python 3.10 | `python3 adapter.py` |
+| Go | [main.go](https://github.com/evcorehq/octane/blob/main/website/examples/go/main.go) | Go 1.26, the [SDK](https://pkg.go.dev/github.com/evcorehq/octane-adapters/control) | `go run .` |
+| TypeScript | [adapter.mts](https://github.com/evcorehq/octane/blob/main/website/examples/typescript/adapter.mts) | Node.js 22.18 | `node adapter.mts` |
+| Java | [Adapter.java](https://github.com/evcorehq/octane/blob/main/website/examples/java/src/main/java/Adapter.java), [pom.xml](https://github.com/evcorehq/octane/blob/main/website/examples/java/pom.xml) | Java 21, Maven, Jackson | `mvn compile exec:java` |
+| C# | [adapter.cs](https://github.com/evcorehq/octane/blob/main/website/examples/csharp/adapter.cs) | .NET 10 | `dotnet run adapter.cs` |
+| Rust | [main.rs](https://github.com/evcorehq/octane/blob/main/website/examples/rust/src/main.rs), [Cargo.toml](https://github.com/evcorehq/octane/blob/main/website/examples/rust/Cargo.toml) | Rust 1.88, axum, reqwest | `cargo run` |
 
 All of them do the same. `octane adapter check` checks each one on every change of
 this site. For another language, read them as a pattern: the contract is

@@ -3,7 +3,7 @@
 import type {ReactNode} from 'react';
 import {storyFiles, versionNamed} from './data';
 
-const SOURCE = 'https://github.com/evcorehq/octane/blob/master/';
+const SOURCE = 'https://github.com/evcorehq/octane/blob/main/';
 
 // A story writes "-5.13" for section 5.13, because it holds ASCII only.
 const withSections = (specRef: string) => specRef.replace(/(^|\s)-(?=[A-Z]?\d)/g, '$1§');

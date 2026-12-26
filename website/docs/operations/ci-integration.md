@@ -117,7 +117,7 @@ The published action wraps the binary in a container:
 The addresses, certificates and values of [`octane run`](../reference/cli.md) are
 inputs too, under the same names: `connection`, `control-endpoint`,
 `csms-tls-endpoint`, `values-file` and so on. The file
-[action.yml](https://github.com/evcorehq/octane/blob/master/action/action.yml)
+[action.yml](https://github.com/evcorehq/octane/blob/main/action/action.yml)
 has them all.
 
 #### Action outputs

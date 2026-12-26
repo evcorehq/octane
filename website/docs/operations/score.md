@@ -68,7 +68,7 @@ An area with an essential use case is never out of scope.
   calls a tie a tie.
 
 The score is no certification, and it does not measure speed or capacity.
-[ADR 0034](https://github.com/evcorehq/octane/blob/master/docs/adr/0034-octane-score.md)
+[ADR 0034](https://github.com/evcorehq/octane/blob/main/docs/adr/0034-octane-score.md)
 has the reasons for each rule.
 
 ## Next
