@@ -47,6 +47,9 @@ behavior you need.
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate
+[domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and an unknown certificate
+[domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and an expired certificate
+[domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and the certificate of another station
 [domain] station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong username
 [domain] the CSMS refuses the connection
 [domain] the CSMS presents a valid server certificate

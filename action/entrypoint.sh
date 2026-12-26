@@ -104,6 +104,14 @@ if [[ -n "${INPUT_STATION_KEY_FILE:-}" ]]; then
     RUN_ARGS+=(--station-key-file "${INPUT_STATION_KEY_FILE}")
 fi
 
+if [[ -n "${INPUT_STATION_EXPIRED_CERT_FILE:-}" ]]; then
+    RUN_ARGS+=(--station-expired-cert-file "${INPUT_STATION_EXPIRED_CERT_FILE}")
+fi
+
+if [[ -n "${INPUT_STATION_OTHER_CERT_FILE:-}" ]]; then
+    RUN_ARGS+=(--station-other-cert-file "${INPUT_STATION_OTHER_CERT_FILE}")
+fi
+
 if [[ -n "${INPUT_VALUES_FILE:-}" ]]; then
     RUN_ARGS+=(--values-file "${INPUT_VALUES_FILE}")
 fi

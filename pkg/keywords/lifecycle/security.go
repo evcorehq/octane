@@ -27,8 +27,8 @@ type connectionAttempt struct {
 	station string
 	// err is the dial error, or nil when the CSMS accepted the station.
 	err error
-	// badCertificate is true when the station sent no certificate, or one that
-	// the CSMS cannot know.
+	// badCertificate is true when the station sent no certificate, or an
+	// invalid one.
 	badCertificate bool
 }
 
@@ -50,6 +50,11 @@ const (
 	// credentialUnknown is a certificate for the station that no CA of the
 	// CSMS signed.
 	credentialUnknown
+	// credentialExpired is the certificate of the station from an earlier
+	// time: its validity period has ended.
+	credentialExpired
+	// credentialOther is a valid certificate of another station.
+	credentialOther
 )
 
 var errNoConnectionAttempt = errors.New(
@@ -92,6 +97,8 @@ func connectWithProfile(version api.OCPPVersion) api.Func {
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong username
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and an unknown certificate
+//	station {station:string} tries to connect to the CSMS with security profile {profile:int} and an expired certificate
+//	station {station:string} tries to connect to the CSMS with security profile {profile:int} and the certificate of another station
 //
 // The step does not fail on the answer of the CSMS: it records the outcome
 // for "the CSMS refuses the connection". It closes a connection that the CSMS
@@ -102,7 +109,8 @@ func tryToConnect(version api.OCPPVersion, password credential) api.Func {
 		profile := args.Int("profile")
 
 		connection, err := dialProfile(ctx, state, version, station, profile, password)
-		if errors.Is(err, api.ErrNotSupported) || errors.Is(err, api.ErrInvalidSecurityProfile) {
+		if errors.Is(err, api.ErrNotSupported) || errors.Is(err, api.ErrInvalidSecurityProfile) ||
+			errors.Is(err, api.ErrNotExpired) {
 			return fmt.Errorf("lifecycle: station %q: connect with security profile %d: %w", station, profile, err)
 		}
 
@@ -225,16 +233,9 @@ func prove(
 	}
 
 	if profile == api.SecurityProfileClientCertificate {
-		certificate, err := currentCertificate(state, station)
+		certificate, err := certificateOf(state, station, proof)
 		if err != nil {
 			return err
-		}
-
-		if proof == credentialUnknown {
-			certificate, err = unknownCertificate(certificate.Leaf.Subject)
-			if err != nil {
-				return err
-			}
 		}
 
 		sendCertificate(certificate, options.TLSConfig)
@@ -250,6 +251,24 @@ func prove(
 	options.BasicAuth = credentials
 
 	return nil
+}
+
+// certificateOf returns the certificate that the station sends as proof.
+func certificateOf(state api.State, station string, proof credential) (*tls.Certificate, error) {
+	switch proof { //nolint:exhaustive // the others are the certificate of the station
+	case credentialExpired:
+		return state.Security().Expired(state.Now()) //nolint:wrapcheck // the callers add the station and the profile
+	case credentialOther:
+		return state.Security().Other() //nolint:wrapcheck // as above
+	default:
+	}
+
+	certificate, err := currentCertificate(state, station)
+	if err != nil || proof != credentialUnknown {
+		return certificate, err
+	}
+
+	return unknownCertificate(certificate.Leaf.Subject)
 }
 
 // sendCertificate makes config send certificate. The station sends it also

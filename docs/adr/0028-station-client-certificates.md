@@ -61,7 +61,8 @@ once.
 - The station always sends its certificate, also when the CSMS does not
   list the CA of it. The CSMS decides, not the station.
 - A station can try to connect with no certificate, or with an unknown one:
-  the subject of the station, signed by its own key. The CSMS refuses it
+  the subject of the station, signed by its own key. ADR 0041 adds an expired
+  one and one of another station. The CSMS refuses it
   with an HTTP status from 400 to 499, with a TLS alert, or when it closes
   the connection without an answer: the whitepaper
   asks only that it ends the connection (A00.FR.407).
