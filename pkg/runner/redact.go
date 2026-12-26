@@ -16,7 +16,7 @@ const hiddenPassword = "***"
 // operator steps by hand may choose any password.
 var (
 	passwordFrame = regexp.MustCompile(`(?i)"AuthorizationKey"`)
-	frameValue    = regexp.MustCompile(`"value"\s*:\s*"[^"]*"`)
+	frameValue    = regexp.MustCompile(`"value"\s*:\s*"(?:[^"\\]|\\.)*"`)
 )
 
 // redactor hides the station passwords of a run (ADR 0027, constitution
