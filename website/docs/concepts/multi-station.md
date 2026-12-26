@@ -21,7 +21,7 @@ Meta
     Stations: 2
 ```
 
-At preflight the runner allocates handles `CP01`, `CP02`, … and connects
+When the story starts, the runner allocates handles `CP01`, `CP02`, … and connects
 each to its own WebSocket (the endpoint with a per-station path appended;
 see [connection profiles](./profiles.md)). Steps then reference stations
 by handle:
@@ -31,11 +31,11 @@ When  station "CP01" sends BootNotification with reason "PowerUp"
 When  station "CP02" sends BootNotification with reason "PowerUp"
 ```
 
-## Sequential by default, concurrent on request
+## Steps run in order
 
-Steps run **sequentially in declared order** — predictable and easy to
-reason about. When a scenario genuinely needs concurrency on the wire, opt
-in with a `Parallel … End-Parallel` block:
+Steps run **one after the other, in the order of the file**.
+
+The grammar also has a `Parallel … End-Parallel` block:
 
 ```text
 Parallel
@@ -44,7 +44,11 @@ Parallel
 End-Parallel
 ```
 
-Inside the block the enclosed steps are dispatched concurrently.
+:::caution The block does not run in parallel yet
+The parser accepts the block, but the runner executes its steps one after the
+other. To put load on a CSMS, use a fleet of virtual stations: the step
+`a fleet of 20 stations charges at the CSMS` (ADR 0032).
+:::
 
 ## Per-station prerequisites
 
@@ -60,13 +64,6 @@ and `global` for setup shared across the cache window — see
 Per-station state, per-step latencies, and wire traces are recorded for
 **every** station, so a report shows exactly what each handle sent and
 received.
-
-:::note Determinism modulo concurrency
-OCTANE is deterministic — same inputs, same outputs — *except* for the
-ordering of genuinely concurrent operations. Two sends inside a `Parallel`
-block may reach the CSMS in either order; the report records both observed
-orders rather than pretending to a single canonical one.
-:::
 
 ## Next
 

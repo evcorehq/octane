@@ -53,22 +53,24 @@ docker compose up -d --wait
 The base WebSocket URL is the endpoint **without** a station path —
 OCTANE appends `/CP01`, `/CP02`, … per simulated station automatically.
 
-## 3. Create `octane.yml`
+## 3. Look at `octane.yml`
 
-Drop an `octane.yml` in the directory you run OCTANE from. The keys are
-**camelCase**:
+The repository has an `octane.yml`, and OCTANE reads it from the directory that you
+run it in. It holds the values for the placeholders of the OCPP 1.6 stories:
 
 ```yaml
-storiesDir: scenarios/v16     # where .story files are discovered
-ocppVersion: "1.6"            # empty means "all versions"
+storiesDir:  scenarios/v16
+ocppVersion: "1.6"
 maxParallel: 1
+parameters:
+  connectorId: "1"
+  valid_idTag: "AABBCC"
+  # …
 ```
 
-:::note The endpoint is not in `octane.yml`
-The CSMS endpoint typically differs between environments, so it is passed
-on the command line with `--csms-endpoint` (or via the GitHub Action),
-not stored in the config file.
-:::
+If you write your own file, keep `parameters`. A story without its values fails.
+The address of the CSMS is not in the file, because it changes from one environment
+to the next.
 
 See the [configuration reference](./reference/config-schema.md) for every
 field, its default, and the matching environment variable.
@@ -76,9 +78,12 @@ field, its default, and the matching environment variable.
 ## 4. Run your first story
 
 ```bash
-./octane run scenarios/v16/station_boot_accepted.story \
+./octane run scenarios/v16 --story station_boot_accepted \
     --csms-endpoint ws://localhost:9210
 ```
+
+`--story` also runs the stories that this one depends on. Here that is
+`station_connection_established`, so the summary counts two stories.
 
 OCTANE establishes the WebSocket connection, identifies itself as the
 station declared in the story, drives the OCPP exchange, and asserts the
@@ -95,11 +100,23 @@ With no story paths given, OCTANE discovers every `.story` file under
 into topological order, and executes it — skipping anything the cache
 already knows passed.
 
-Some stories need an operator step, such as "ask the CSMS to reset this
-station". OCTANE prints each one for a person to do. A
-[control adapter](./operations/other-csms.md) does them for you.
+Most stories need an operator step, such as "ask the CSMS to reset this station".
+Without a control adapter, OCTANE only logs the step, and the story fails unless a
+person does it in time. [Build an adapter](./test-your-csms/build-an-adapter.mdx) to
+run them all.
 
-## 6. Read the result summary
+## 6. Watch it on a full screen
+
+The same stories, with every step and OCPP message while they run:
+
+```bash
+./octane tui scenarios/v16 --csms-endpoint ws://localhost:9210
+```
+
+Press `r` to run a story, `R` to run all, and `?` for the other keys.
+[The terminal interface](./operations/tui.md) shows more.
+
+## 7. Read the result summary
 
 On completion OCTANE prints a one-line summary and the report location:
 
@@ -122,6 +139,7 @@ run writes a deterministic `octane.json`, a Robot Framework `output.xml` and a
 
 ## Where to go next
 
+- **[Test your CSMS](./test-your-csms/index.mdx)** — your own CSMS, and the adapter for it.
 - **[Author your first story](./authoring/first-story.md)** — write a
   conformance scenario from scratch.
 - **[Stories](./concepts/stories.md)** — the anatomy of a `.story` file.

@@ -21,8 +21,8 @@ A run writes the first three by default. `--report-format all` writes every one.
 The run also prints the location to stdout:
 
 ```text
-passed=21 failed=0 skipped=0 cache-hits=6
-report-dir=reports/run-20260628-1/
+passed=82 failed=0 skipped=0 cache-hits=0
+report-dir=reports/18f4b5e72a48f21e
 ```
 
 Change the base directory with `--report-dir` (default `reports/`).
@@ -62,6 +62,10 @@ is in the repository.
 Because the engine is [deterministic](../concepts/architecture.md), the same results
 give the same bytes, except for the times. So a difference between two reports is a
 difference in behavior.
+[`octane compare`](../reference/cli.md#octane-compare) shows those differences.
+
+`failure` says whose fault it is: `wire` is the CSMS, `setup` is the test setup,
+and `skip` is a story that you decided to skip.
 
 With `--connection`, the field `connection` holds the name of the profile.
 [`octane trend`](../reference/cli.md) uses it to keep the runs of two CSMSs apart.
@@ -78,10 +82,9 @@ whether the CSMS gets better. A CI job that wants the chart must keep the
 |---|---|
 | `passed` | Ran; every assertion held. |
 | `failed` | Ran; at least one assertion failed. Or a person decided to skip it with [`octane skip`](../reference/cli.md): the entry then has `"failure": "skip"`, and `skip` holds the reason, the name and the date. |
-| `skipped` | Did not run because a prerequisite failed. The entry points to the failing prerequisite. |
+| `skipped` | Gave no answer: a prerequisite failed, the CSMS or the setup does not offer what the story needs, or the run was stopped. `cause` and `causeChain` say why. |
 
-A `skipped` story is not a passing story — it means OCTANE could not reach
-the point where the assertion would be exercised. See
+A `skipped` story is not a passing story. See
 [dependency graph & caching](../concepts/dependency-graph.md).
 
 ## Wire traces
@@ -112,6 +115,15 @@ The file has no wire traces, because a CI system shows it to more people. See
 [CI integration](./ci-integration.md#test-results-in-the-ci-system) for the
 configuration of each system.
 
+## Read it on a full screen
+
+```bash
+octane tui --report reports/
+```
+
+[The terminal interface](./tui.md) opens the newest report, with every step and
+message. It needs no CSMS.
+
 ## Consuming `output.xml`
 
 `output.xml` conforms to the Robot Framework 7.x schema, so the existing
@@ -119,7 +131,7 @@ reporting ecosystem works without adapters:
 
 ```bash
 # Generate a standalone HTML report and log from output.xml:
-rebot reports/run-20260628-1/output.xml
+rebot reports/18f4b5e72a48f21e/output.xml
 ```
 
 Common integrations:

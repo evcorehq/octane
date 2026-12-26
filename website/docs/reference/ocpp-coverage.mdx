@@ -1,0 +1,48 @@
+---
+sidebar_position: 5
+---
+
+import {AreaTable, StoryCount, StoryList} from '@site/src/components/Coverage';
+
+# OCPP Coverage
+
+OCTANE has <StoryCount /> stories for **OCPP 1.6J**, **OCPP 2.0.1** and **OCPP
+2.1**. This page is made from the story files when the site is built.
+
+An area is a feature profile of OCPP 1.6, a part of its Security Whitepaper, or a
+functional block of OCPP 2.x. [The score](../operations/score.md) uses the same
+areas. A story for OCPP 2.0.1 can run in OCPP 2.1 too, and is then in both lists.
+
+## OCPP 1.6
+
+<AreaTable version="1.6" />
+
+<StoryList version="1.6" />
+
+`UpdateFirmware` has no story yet. `SignedUpdateFirmware` of the Security
+Whitepaper has.
+
+## OCPP 2.0.1
+
+<AreaTable version="2.0.1" />
+
+<StoryList version="2.0.1" />
+
+## OCPP 2.1
+
+<AreaTable version="2.1" />
+
+<StoryList version="2.1" />
+
+## What this does not say
+
+A story checks one behavior. A long list is no proof that every requirement of the
+specification has a story. When you miss one,
+[write it](../authoring/first-story.md) or
+[open an issue](https://github.com/evcorehq/octane/issues).
+
+## Next
+
+- **[Keyword catalog](./keyword-catalog.mdx)** — what a story can say.
+- **[What OCTANE is not](../concepts/what-octane-is-not.md)** — the limits of a
+  passed run.

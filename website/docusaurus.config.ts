@@ -111,8 +111,24 @@ const config: Config = {
           position: 'left',
         },
         {
-          to: '/docs/reference/cli',
-          label: 'Reference',
+          to: '/docs/test-your-csms',
+          label: 'Test your CSMS',
+          position: 'left',
+          activeBaseRegex: '/docs/test-your-csms/?$',
+        },
+        {
+          to: '/docs/test-your-csms/build-an-adapter',
+          label: 'Build an adapter',
+          position: 'left',
+        },
+        {
+          to: '/docs/reference/ocpp-coverage',
+          label: 'Coverage',
+          position: 'left',
+        },
+        {
+          to: '/docs/faq',
+          label: 'Questions',
           position: 'left',
         },
         {
@@ -128,8 +144,11 @@ const config: Config = {
         {
           title: 'Docs',
           items: [
+            { label: 'Test your CSMS', to: '/docs/test-your-csms' },
+            { label: 'Build an adapter', to: '/docs/test-your-csms/build-an-adapter' },
             { label: 'Introduction', to: '/docs/intro' },
             { label: 'Getting started', to: '/docs/getting-started' },
+            { label: 'Terminal interface', to: '/docs/operations/tui' },
             { label: 'Authoring stories', to: '/docs/authoring/first-story' },
             { label: 'CLI reference', to: '/docs/reference/cli' },
           ],
@@ -137,6 +156,8 @@ const config: Config = {
         {
           title: 'Concepts',
           items: [
+            { label: 'What OCTANE is not', to: '/docs/concepts/what-octane-is-not' },
+            { label: 'The score', to: '/docs/operations/score' },
             { label: 'Wire conformance', to: '/docs/concepts/wire-conformance' },
             { label: 'Architecture', to: '/docs/concepts/architecture' },
             {
@@ -151,10 +172,13 @@ const config: Config = {
           items: [
             { label: 'GitHub', href: 'https://github.com/evcorehq/octane' },
             {
-              label: 'OCPP 1.6 (Open Charge Alliance)',
-              href: 'https://www.openchargealliance.org/protocols/ocpp-16/',
+              label: 'CSMS adapters',
+              href: 'https://github.com/evcorehq/octane-adapters',
             },
-            { label: 'CitrineOS', href: 'https://citrineos.github.io/' },
+            {
+              label: 'Open Charge Alliance',
+              href: 'https://openchargealliance.org/',
+            },
           ],
         },
       ],

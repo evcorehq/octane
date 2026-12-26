@@ -1,0 +1,449 @@
+---
+sidebar_position: 2
+title: Build an Adapter
+---
+
+import {Example, OperationTable} from '@site/src/components/Adapter';
+
+# Build an Adapter
+
+A control adapter is a small HTTP server. OCTANE asks it for an operator step, such
+as "send a Reset to CP01", and it calls the API of your CSMS. This guide builds one
+from an empty file to a run of every story.
+
+The code is complete: the parts on this page make one program, about 200 lines of
+Python without a dependency, or 160 of Go with the
+[SDK](https://pkg.go.dev/github.com/evcorehq/octane-adapters/control). Use any
+other language in the same way. The contract is
+[plain HTTP and JSON](./control-contract.mdx).
+
+The whole program:
+[adapter.py](https://github.com/evcorehq/octane/blob/master/website/examples/python/adapter.py)
+or
+[main.go](https://github.com/evcorehq/octane/blob/master/website/examples/go/main.go).
+`octane adapter check` checks both on each change of this site.
+
+## How a story uses the adapter
+
+This is the story `station_reset_soft_accepted`, message by message:
+
+```text
+OCTANE                          adapter                  your CSMS
+  │                                │                          │
+  │ PUT /v1/stations/CP01          │                          │
+  │───────────────────────────────>│ your API: add a station  │
+  │                            204 │─────────────────────────>│
+  │<───────────────────────────────│                          │
+  │                                                           │
+  │ OCPP: connect, BootNotification                           │
+  │<─────────────────────────────────────────────────────────>│
+  │                                                           │
+  │ POST /v1/stations/CP01/commands/Reset   {"type":"Soft"}   │
+  │───────────────────────────────>│ your API: send a Reset   │
+  │                            202 │─────────────────────────>│
+  │<───────────────────────────────│                          │
+  │                                                           │
+  │ OCPP: Reset {"type":"Soft"}                               │
+  │<──────────────────────────────────────────────────────────│
+  │ OCPP: {"status":"Accepted"}                               │
+  │──────────────────────────────────────────────────────────>│
+```
+
+Two things follow from it:
+
+- **The adapter never says whether a story passes.** `202` means "I asked the CSMS".
+  OCTANE then waits for the `Reset` on the wire and checks it.
+- **The station answers the command after your answer to OCTANE.** An adapter that
+  waits for the station waits for itself. [Step 4](#4-send-a-command) shows how to
+  avoid that.
+
+## Before you start
+
+You need:
+
+- your CSMS in a test installation, and the address where stations connect;
+- the API that your users, your web page or your operators use;
+- [OCTANE](../installation.md), and Python 3.10 or Go 1.26 for the example.
+
+The adapter uses only the public API. Do not write into the database, and do not add
+a route for tests to your CSMS: you would then test another path than your users
+take.
+
+## 1. Map your API
+
+Find the call of your API for each row, before you write code:
+
+| Operation | What your API must do | If it cannot |
+|---|---|---|
+| Register a station | Make a station id known, so that it may connect and gets `Accepted` for its `BootNotification` | A CSMS that accepts every station needs no call: answer `204` |
+| Send a command | Send an OCPP request with the payload that OCTANE gives | Answer `501` for the commands that it lacks |
+| Provision an id token | Store a token with a status, and with an expiry date, a type or a group | Answer `501` for the fields that it cannot store |
+| Set the BootNotification answer | Answer a station with `Pending` or `Rejected` | Answer `501` |
+
+Build them in this order. This is how many stories you reach after each one:
+
+<OperationTable />
+
+The table counts operations. A story can also need a value that your CSMS has no
+place for, such as a group of id tokens. It is then skipped.
+
+For each call, look up four things. They decide most of the code:
+
+1. **Does a command answer when it is sent, or when the station has answered?**
+2. **What happens the second time?** Each story registers its station again. A second
+   "create" must not fail, and new values must replace the old ones.
+3. **Which answers mean what?** Find those for "unknown station", "station not
+   connected", "refused" and "not signed in".
+4. **Do the names follow OCPP?** If your API calls `connectorId` something else, you
+   need a table of names.
+
+In this guide the CSMS has the name My CSMS, and this API:
+
+| Request | Does |
+|---|---|
+| `PUT /stations/{id}` | Adds or replaces a station |
+| `POST /stations/{id}/commands/{action}` | Sends the OCPP request, and answers when the station has answered |
+| `PUT /tokens/{id}` | Adds or replaces an id token |
+| `PUT /stations/{id}/boot-notification` | Sets the answer to the next `BootNotification` |
+
+## 2. Call your CSMS, and give each failure its meaning
+
+Start with the settings. The key of your API comes from the environment, never from
+the code:
+
+<Example part="settings" />
+
+OCTANE decides from your answer what happens to the story. So a failure must say
+whose it is:
+
+| Answer | Code in the body | Use it when | OCTANE then |
+|---|---|---|---|
+| `400` | `invalid_request` | the request breaks the contract | fails the story: the test setup is wrong |
+| `401` | `unauthorized` | the bearer token is wrong | fails the story: the test setup is wrong |
+| `404` | `unknown_station` | your CSMS does not know the station | fails the story: the test setup is wrong |
+| `501` | `not_supported` | your CSMS has no API for the operation, or for one field of it | **skips** the story |
+| `502` | `csms_refused` | your CSMS refused a valid request | fails the story: **the CSMS** is at fault |
+| `503` | `csms_unavailable` | your CSMS does not answer | fails the story: the test setup is wrong |
+
+The body is always `{"error": "<code>", "message": "<text>"}`. Put the answer of
+your CSMS into the message. OCTANE shows it next to the failed step, and it is often
+all that you need to find the cause.
+
+In Python that is one exception. In Go, the SDK has `ErrNotSupported`,
+`ErrUnknownStation`, `ErrCSMSRefused` and `ErrCSMSUnavailable`, and gives the answers
+`400` and `401` itself.
+
+<Example part="errors" />
+
+Now the call to your API. This is the part to adapt first: the sign-in, and the
+statuses of your answers.
+
+<Example part="csms" />
+
+## 3. Register a station
+
+OCTANE sends this before a station connects:
+
+```http
+PUT /v1/stations/CP01
+
+{"ocppVersion": "1.6"}
+```
+
+After your `204`, the CSMS must accept the connection of `CP01` and answer its
+`BootNotification` with `Accepted`.
+
+<Example part="register" />
+
+What to watch for:
+
+- **The version changes.** The same `CP01` is a station of OCPP 1.6 in one story and of
+  OCPP 2.1 in the next. If your CSMS stores the version, replace it.
+- **There can be more than one switch.** A station can exist and still wait for an
+  approval, or stay blocked from an earlier story. Set all of them.
+- **Security profiles.** Some stories send `securityProfile` with a password or the
+  names of a client certificate. The example answers `501`, so OCTANE skips them.
+  [The contract](./control-contract.mdx#register-a-station) has the fields. Add them
+  when the rest works.
+
+## 4. Send a command
+
+The action is in the path, and the body is the payload that your CSMS must send:
+
+```http
+POST /v1/stations/CP01/commands/RemoteStartTransaction
+
+{"connectorId": 1, "idTag": "AABBCC"}
+```
+
+Answer `202` when the CSMS was asked. If your API answers before the station does,
+call it and return. If it waits for the station, let it wait in the background:
+
+<Example part="command" />
+
+What to watch for:
+
+- **Send the payload as it is.** Do not repair it, add a default value or drop a
+  member. If your API has no place for a member, answer `501`. The story would
+  otherwise test something else than it says.
+- **A refusal by the station is no failure.** The station of OCTANE rejects some
+  commands on purpose. If your API then answers `4xx` or `502`, the command did arrive,
+  so answer `202`.
+- **A station that is not connected is a failure.** Nothing was sent: answer `502`.
+  Turn off a queue that keeps the command for later. It would reach another story.
+- **Your CSMS may choose its own numbers**, such as the `reservationId` or the
+  `requestId`. That is fine. OCTANE reads them from the wire.
+- **One route for each action.** Use a table from the action to the route and its
+  names, and answer `501` for an action that is not in it.
+
+[The contract](./control-contract.mdx#send-a-command) lists the commands that the
+stories use, with the number of stories. Start at the top.
+
+## 5. Provision an id token
+
+```http
+PUT /v1/id-tokens/BLOCKED01
+
+{"status": "Blocked"}
+```
+
+After your `204`, the CSMS answers an `Authorize` for this token with that status.
+A token of OCPP 2.x also has a `type`:
+
+```http
+PUT /v1/id-tokens/04A1B2C3
+
+{"status": "Accepted", "type": "ISO14443"}
+```
+
+<Example part="token" />
+
+What to watch for:
+
+- **A token can hold `/`, `?` and `%`**, encoded in the path. Decode it once, after
+  you split the path.
+- **A field that is missing must go away.** If an earlier story gave the token an
+  expiry date, the next `PUT` without one removes it.
+- **OCPP 1.6 has no type.** If your CSMS keeps tokens by type, a second one with the
+  same text can win. Update the one that it uses for OCPP 1.6.
+- **An accepted token may need an owner.** Some CSMSs stop the transaction of a token
+  without a user. Give it one.
+- **A search can find a part of a text.** Compare the whole id.
+
+## 6. Set the BootNotification answer
+
+A few stories check that a station waits when the CSMS answers `Pending` or
+`Rejected`:
+
+```http
+PUT /v1/stations/CP01/boot-notification
+
+{"status": "Pending", "interval": 60}
+```
+
+<Example part="boot" />
+
+If your CSMS always accepts a station that it knows, leave the operation out and
+answer `501`.
+
+OCPP 2.1 has [four more operations](./control-contract.mdx#operations-of-ocpp-21),
+for the cost limit of a transaction, charging profiles and payments. Few stories need
+them.
+
+## 7. Serve the contract
+
+In Go this is done: `control.Run` in the settings serves every request, checks it, and
+answers `501` for each operation without a method.
+
+In Python, one function sends each request to its operation. Three rules matter:
+
+- refuse a member that the contract does not have with `400`, so a new member of a
+  later OCTANE is never ignored;
+- answer `501` for an operation that you do not have;
+- check the bearer token when you set one.
+
+<Example part="server" />
+
+The program listens on `127.0.0.1` only. Keep it so, or set `CONTROL_TOKEN` here and
+`OCTANE_CONTROL_TOKEN` for OCTANE: whoever reaches the adapter controls your CSMS.
+
+## 8. Try one step by hand
+
+Start your CSMS and the adapter:
+
+```bash
+CSMS_API_URL=http://localhost:8080 CSMS_API_KEY="$MY_KEY" python3 adapter.py
+```
+
+Then block a token:
+
+```bash
+curl -i -X PUT http://127.0.0.1:8100/v1/id-tokens/BLOCKED01 \
+  -d '{"status":"Blocked"}'
+```
+
+You get `204`, or a body that says what failed. Look in your CSMS, through its own web
+page, that the token is there and blocked. No other step of this guide can see that
+for you.
+
+## 9. Check the contract
+
+`octane adapter check` sends every operation, and requests that an adapter must refuse.
+With the address of your CSMS, it also connects a station and checks that a command
+arrives:
+
+```bash
+octane adapter check http://127.0.0.1:8100 \
+  --csms-endpoint ws://localhost:9000
+```
+
+```text
+Check                                          Result         Detail
+Register a station of OCPP 1.6                 works
+Register it again                              works
+Set a password (OCPP 1.6)                      not supported  My CSMS has no API for security profiles
+Provision an id token: Blocked                 works
+Provision an id token with special characters  works
+Give an id token an account                    not supported  My CSMS has no API for account
+Refuse a member that is not in the contract    works
+A command arrives at the station (OCPP 1.6)    works
+…
+```
+
+| Result | Do this |
+|---|---|
+| `works` | Nothing. |
+| `not supported` | Compare it with your map of step 1. Is it a gap of your CSMS, or did you leave it for later? |
+| `breaks the contract` | Fix the adapter. The detail says what is wrong. |
+
+The adapter is ready when no line says `breaks the contract`.
+
+## 10. Run the first stories
+
+Take one story for each operation, in this order: register a station, send a command,
+provision an id token. For OCPP 1.6:
+
+```bash
+octane run scenarios/v16 --csms-endpoint ws://localhost:9000 \
+  --control-endpoint http://127.0.0.1:8100 \
+  --story boot_sequence_accepted \
+  --story station_reset_soft_accepted \
+  --story authorize_idtag_blocked
+```
+
+For OCPP 2.0.1:
+
+```bash
+octane run scenarios --csms-endpoint ws://localhost:9000 \
+  --control-endpoint http://127.0.0.1:8100 --ocpp-version 2.0.1 \
+  --story chargingstation_boot_accepted \
+  --story chargingstation_reset_onidle_accepted \
+  --story idtoken_blocked_refused
+```
+
+For OCPP 2.1, use `--ocpp-version 2.1` and add `@2.1` to each id, for example
+`chargingstation_boot_accepted@2.1`. OCTANE also runs the stories that these depend
+on, so the summary counts a few more.
+
+Run them in the directory of the OCTANE repository. Its `octane.yml` holds the values
+for the placeholders of the stories, such as `{connectorId}`.
+
+Then put the addresses into a [connection profile](../concepts/profiles.md),
+`connections/my-csms.yaml`:
+
+```yaml
+csmsEndpoint: ws://localhost:9000
+controlEndpoint: http://127.0.0.1:8100
+```
+
+And run everything:
+
+```bash
+octane tui --connection my-csms --ocpp-version all scenarios
+```
+
+## 11. Find out who is wrong
+
+Your CSMS will fail stories. That is what they are for. A failed step
+names the requirement that it enforces, and shows what it wanted and what it got:
+
+```text
+step "the CSMS responds to Authorize with idTagInfo.status
+\"Blocked\" within 30 seconds":
+OCPP 1.6 section 4.1: ocpp16: station "CP01": Authorize.conf idTagInfo.status:
+want "Blocked", got "Invalid"
+```
+
+Here, either the adapter did not store the token as blocked, or the CSMS does not
+answer with the status that it stored. Before you fix something, see which side it is,
+from the messages of the story:
+
+| What you see | Who is wrong |
+|---|---|
+| `adapter answered HTTP 4xx` or `503` | The adapter, or the test setup |
+| `adapter answered HTTP 502` | Your CSMS refused the step. The message says why. |
+| The command never arrives | Your CSMS, or an adapter that said `202` too early. Send the same command by hand. |
+| The command arrives with another payload than the step asks for | The adapter changed it, or your API did |
+| The command is right, and the answer of the CSMS is not | **Your CSMS.** Read the requirement that the step names. |
+
+:::danger Do not make the adapter help
+Do not retry a command, correct a payload or wait a little longer to get a story
+through. You would hide the fault that your customers will find.
+:::
+
+Other things that look like a fault of the adapter:
+
+- **A story passes alone and fails in a full run.** Something of an earlier story
+  stayed: a token, a charging profile, a queue. A `PUT` must replace everything.
+- **The first command after a boot is another one than the story expects.** Your CSMS
+  configures each station that starts. Look for a setting that turns it off.
+- **Nothing works after some minutes.** The sign-in ran out, or your CSMS limits the
+  number of sign-ins. Sign in once, keep the token, and renew it when the CSMS refuses
+  it.
+
+## Run it in CI
+
+Start your CSMS and the adapter in the workflow of your CSMS, then run the stories:
+
+```yaml
+jobs:
+  ocpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The stories and their values.
+      - uses: actions/checkout@v7
+        with:
+          repository: evcorehq/octane
+          path: octane
+
+      - name: Start the CSMS and the adapter
+        run: |
+          docker compose up --detach --wait
+          python3 octane-adapter/adapter.py &
+        env:
+          CSMS_API_URL: http://localhost:8080
+          CSMS_API_KEY: ${{ secrets.TEST_CSMS_KEY }}
+
+      - uses: evcorehq/octane/action@master
+        with:
+          csms-endpoint: ws://localhost:9000
+          control-endpoint: http://127.0.0.1:8100
+          stories: octane/scenarios/v16
+          config: octane/octane.yml
+```
+
+The job fails when a story fails. While you work on the faults, you can
+record the stories that must not run yet with [`octane skip`](../reference/cli.md#octane-skip), or
+compare with its last report with [`octane compare`](../reference/cli.md#octane-compare).
+[CI integration](../operations/ci-integration.md) has every input.
+
+## Then
+
+- **More stories.** Those about security profiles, certificates, firmware and logs need
+  [more settings](./control-contract.mdx#what-else-a-story-can-need) than the address of
+  an adapter.
+- **Share it.** An adapter for an open-source CSMS can join
+  [octane-adapters](https://github.com/evcorehq/octane-adapters/blob/main/CONTRIBUTING.md#adapters),
+  where CI runs it against the CSMS.

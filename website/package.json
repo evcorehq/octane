@@ -5,15 +5,16 @@
   "packageManager": "pnpm@10.16.1",
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "docusaurus start",
-    "build": "docusaurus build",
+    "generate": "node scripts/generate.mjs",
+    "start": "pnpm generate && docusaurus start",
+    "build": "pnpm generate && docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
-    "typecheck": "tsc"
+    "typecheck": "pnpm generate && tsc"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.1",

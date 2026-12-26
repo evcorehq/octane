@@ -1,0 +1,60 @@
+---
+sidebar_position: 5
+title: Adapters That Exist
+---
+
+# Adapters That Exist
+
+The repository [octane-adapters](https://github.com/evcorehq/octane-adapters) has an
+adapter for each of these:
+
+| CSMS | OCPP versions of the adapter | Uses |
+|---|---|---|
+| [CitrineOS](https://github.com/evcorehq/octane-adapters/blob/main/cmd/citrineos-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its REST and GraphQL APIs |
+| [Codetics OCPP](https://github.com/evcorehq/octane-adapters/blob/main/cmd/codetics-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its HTTP API |
+| [EVtivity](https://github.com/evcorehq/octane-adapters/blob/main/cmd/evtivity-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its REST API |
+| [SteVe](https://github.com/evcorehq/octane-adapters/blob/main/cmd/steve-adapter/main.go) | 1.6 | Its REST API and web pages |
+
+Each link opens the program, whose first lines list its settings. An adapter here says
+nothing about how well the CSMS follows OCPP.
+
+## Use one
+
+1. Start the CSMS, then its adapter. This example is for EVtivity:
+
+   ```bash
+   docker run --rm --network host \
+     --env CONTROL_LISTEN_ADDRESS=127.0.0.1:8100 \
+     --env EVTIVITY_API_URL=http://localhost:7102 \
+     --env EVTIVITY_EMAIL=admin@example.com \
+     --env EVTIVITY_PASSWORD \
+     ghcr.io/evcorehq/octane-adapters/evtivity-adapter:latest
+   ```
+
+   With Go, `go run github.com/evcorehq/octane-adapters/cmd/evtivity-adapter@latest` does
+   the same.
+
+2. Write the addresses into a [connection profile](../concepts/profiles.md),
+   `connections/my-csms.yaml`:
+
+   ```yaml
+   csmsEndpoint: ws://localhost:7103
+   controlEndpoint: http://127.0.0.1:8100
+   ```
+
+3. Check the adapter, and that a command arrives at a station:
+
+   ```bash
+   octane adapter check --connection my-csms
+   ```
+
+4. Run the stories:
+
+   ```bash
+   octane run --connection my-csms scenarios/v16
+   ```
+
+## Your CSMS is not here
+
+[Build an adapter](./build-an-adapter.mdx). If your CSMS is open source, you can add it to
+the repository.

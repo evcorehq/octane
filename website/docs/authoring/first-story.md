@@ -14,7 +14,7 @@ Conformance starts with the specification. We will test the **plug-in-first
 transaction start**: the driver plugs in *before* presenting a token, the
 connector moves to `Preparing`, the station authorizes, then starts the
 transaction. That touches three OCPP 1.6 sections: StatusNotification
-(§6.13), Authorize (§6.2), and StartTransaction (§6.16).
+(4.9), Authorize (4.1), and StartTransaction (4.8).
 
 Every conformance story must record this traceability in `Spec-Ref`.
 
@@ -24,14 +24,11 @@ Every conformance story must record this traceability in `Spec-Ref`.
 Meta
     Name:        Transaction start plugin-first accepted
     Id:          transaction_pluginfirst_accepted
-    Spec-Ref:    OCPP-J 1.6 §4.9 StatusNotification, §4.1 Authorize, §4.8 StartTransaction
+    Spec-Ref:    OCPP-J 1.6 -4.9 StatusNotification, -4.1 Authorize, -4.8 StartTransaction
     Tags:        transaction, charging, wire-only
     Stations:    1
-    Timeout:     60s
-    Parameters:  connectorId, idTag, meterStart
-    Depends:
-      - id:    connector_status_available
-        scope: per-station
+    Timeout:     120s
+    Parameters:  connectorId, valid_idTag, meterStart, meterStop
 ```
 
 - `Id` is the stable identifier used by dependencies, the cache, and
@@ -39,22 +36,23 @@ Meta
 - `Spec-Ref` is mandatory here because this is a conformance story (a
   [helper](../concepts/stories.md) would omit it and add the `helper` tag).
 - `Parameters` declares inputs interpolated into steps as `{connectorId}`,
-  `"{idTag}"`, and `{meterStart}`.
-- `Depends` says this story needs the connector in the `Available` state
-  first; the runner runs that prerequisite (and *its* prerequisites)
-  automatically. See [dependency graph](../concepts/dependency-graph.md).
+  `"{valid_idTag}"`, and `{meterStart}`. The values are in
+  `octane.yml`, and `--param` replaces one.
+- This story sets up its own station. A story can also name others that must pass
+  first, with `Depends`. See [dependency graph](../concepts/dependency-graph.md).
 
 ## 3. Set up the `Background`
 
 `Background` holds the `Given` preconditions. Some preconditions are
-genuinely external — OCTANE cannot provision an `idTag` over the wire
-(that would be CSMS-specific adaptation), so it states the requirement and
-leaves it to the operator.
+external: a station cannot provision an `idTag` over the wire. The story states
+it as an operator step, which a [control adapter](../test-your-csms/index.mdx) or
+a person does.
 
 ```text
 Background
     Given the CSMS is reachable
-    And   the operator has provisioned id token "{idTag}" with status "Accepted"
+    And   the operator has registered station "CP01"
+    And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 ```
 
 ## 4. Write the `Scenario` steps
@@ -64,13 +62,19 @@ action; `Then` / `And` assert the response.
 
 ```text
 Scenario: Plug-in precedes authorization; transaction starts cleanly
+    When  station "CP01" connects to the CSMS
+    Then  the OCPP-J handshake completes within 5 seconds
+
+    When  station "CP01" sends BootNotification with reason "PowerUp"
+    Then  the CSMS responds with status "Accepted" within 30 seconds
+
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Preparing"
     Then  the CSMS acknowledges the status within 10 seconds
 
-    When  station "CP01" sends Authorize with idTag "{idTag}"
+    When  station "CP01" sends Authorize with idTag "{valid_idTag}"
     Then  the CSMS responds to Authorize with idTagInfo.status "Accepted" within 30 seconds
 
-    When  station "CP01" starts a transaction on connector {connectorId} with idTag "{idTag}" and meterStart {meterStart}
+    When  station "CP01" starts a transaction on connector {connectorId} with idTag "{valid_idTag}" and meterStart {meterStart}
     Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
     And   the StartTransaction response assigns a positive transactionId
 
@@ -80,11 +84,14 @@ Scenario: Plug-in precedes authorization; transaction starts cleanly
 
 ## 5. Clean up with `Teardown`
 
-`Teardown` runs regardless of how the scenario ended.
+`Teardown` runs regardless of how the scenario ended. This one ends the
+transaction, so that the id token is free for the next story.
 
 ```text
 Teardown
-    Disconnect station "CP01"
+    When  station "CP01" stops transaction 0 with meterStop {meterStop} and reason "Local"
+    Then  the CSMS accepts StopTransaction within 30 seconds
+    And   Disconnect station "CP01"
 ```
 
 ## 6. Validate before running
@@ -113,18 +120,20 @@ and column.
 ## 7. Run it
 
 ```bash
-octane run scenarios/v16/transaction_pluginfirst_accepted.story \
+octane run scenarios/v16 --story transaction_pluginfirst_accepted \
     --csms-endpoint ws://localhost:9210
 ```
 
-The runner resolves the `Depends` chain first (connecting and booting the
-station), then executes your scenario and prints a summary plus the report
-location.
+`--story` also runs the stories under `Depends:`. A path to one
+`.story` file runs that file alone, and a step that needs an earlier story fails.
+
+OCTANE runs the scenario and prints a summary and the report location. To watch
+the messages while they are sent, run it in [`octane tui`](../operations/tui.md).
 
 ## How a step finds its keyword
 
-If a step does not match any registered keyword, the run fails at preflight
-with the closest suggestions. To check a step interactively:
+If a step does not match any registered keyword, the story fails with the closest
+suggestion. To check a step before the run:
 
 ```bash
 octane keywords resolve "station \"CP01\" sends Heartbeat"

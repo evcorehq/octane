@@ -1,17 +1,28 @@
 name: Docs
 
 # A pull request builds the site, which fails on a broken link. A push to
-# master also deploys it.
+# master deploys it. The lists of stories and keywords come from the code, so a
+# change there builds the site too.
 on:
   push:
     branches: [master]
     paths:
       - 'website/**'
+      - 'scenarios/**'
+      - 'cmd/octane/**'
+      - 'pkg/control/**'
+      - 'pkg/keywords/**'
+      - 'pkg/score/**'
       - '.github/workflows/docs.yml'
   pull_request:
     branches: [master]
     paths:
       - 'website/**'
+      - 'scenarios/**'
+      - 'cmd/octane/**'
+      - 'pkg/control/**'
+      - 'pkg/keywords/**'
+      - 'pkg/score/**'
       - '.github/workflows/docs.yml'
 
 permissions:
@@ -24,6 +35,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.0
+
+      # The site lists the stories and the keywords that octane prints.
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
 
       - uses: actions/setup-node@v6.4.0
         with:
@@ -39,6 +55,9 @@ jobs:
       - name: Check types
         working-directory: website
         run: pnpm typecheck
+
+      - name: Check the example adapters
+        run: website/examples/check.sh
 
       - name: Build website
         working-directory: website
@@ -60,6 +79,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7.0.0
+
+      # The site lists the stories and the keywords that octane prints.
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
 
       - uses: actions/setup-node@v6.4.0
         with:
