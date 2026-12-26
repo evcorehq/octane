@@ -9,6 +9,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Fixed
+
+- A CSMS that sends a message that is no OCPP-J message now fails the story: a
+  binary WebSocket message, or a text that is not one JSON array. OCTANE ignored
+  such a message before, so a story passed when the right answer came after it.
+
 ### Changed
 
 - Every report format is written from one model (ADR 0043):

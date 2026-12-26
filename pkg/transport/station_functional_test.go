@@ -136,11 +136,14 @@ func TestStation_SendTextExpectTextKeepsTheBytes(t *testing.T) {
 	}
 }
 
-func TestStation_DropsNonJSONAndBinaryFrames(t *testing.T) {
+func TestStation_ReportsMessagesThatAreNoOCPPJ(t *testing.T) {
 	t.Parallel()
 
 	// The server sends a binary message and a text message that is not JSON
-	// before a valid frame: Expect delivers only the valid frame.
+	// before a valid frame: each one is an error, then the frame comes. The
+	// last two frames are valid JSON, but Go cannot decode their number.
+	const hugeNumber = `[3,"8",{"cost":1e400}]`
+
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 			Subprotocols: []string{subprotocol},
@@ -154,6 +157,8 @@ func TestStation_DropsNonJSONAndBinaryFrames(t *testing.T) {
 		_ = conn.Write(r.Context(), websocket.MessageBinary, []byte{0x01})
 		_ = conn.Write(r.Context(), websocket.MessageText, []byte("not json"))
 		_ = conn.Write(r.Context(), websocket.MessageText, []byte(`[3,"7",{}]`))
+		_ = conn.Write(r.Context(), websocket.MessageText, []byte(hugeNumber))
+		_ = conn.Write(r.Context(), websocket.MessageText, []byte(hugeNumber))
 		_, _, _ = conn.Read(r.Context())
 	}))
 	t.Cleanup(srv.Close)
@@ -168,6 +173,18 @@ func TestStation_DropsNonJSONAndBinaryFrames(t *testing.T) {
 
 	t.Cleanup(func() { _ = sta.Close() })
 
+	var invalid *transport.InvalidMessageError
+
+	_, err = sta.Expect(ctx)
+	if !errors.As(err, &invalid) || !invalid.Binary || string(invalid.Data) != "\x01" {
+		t.Errorf("first Expect error = %v, want *InvalidMessageError for the binary message", err)
+	}
+
+	_, err = sta.ExpectText(ctx)
+	if !errors.As(err, &invalid) || invalid.Binary || string(invalid.Data) != "not json" {
+		t.Errorf("ExpectText error = %v, want *InvalidMessageError for the text message", err)
+	}
+
 	frame, err := sta.Expect(ctx)
 	if err != nil {
 		t.Fatalf("Expect: %v", err)
@@ -175,6 +192,15 @@ func TestStation_DropsNonJSONAndBinaryFrames(t *testing.T) {
 
 	if len(frame) != 3 || frame[1] != "7" {
 		t.Errorf("Expect = %v, want [3 7 map[]]", frame)
+	}
+
+	text, err := sta.ExpectText(ctx)
+	if err != nil || string(text) != hugeNumber {
+		t.Errorf("ExpectText = %s, %v; want %s", text, err, hugeNumber)
+	}
+
+	if frame, err := sta.Expect(ctx); err == nil || frame != nil {
+		t.Errorf("Expect = %v, %v; want only an error", frame, err)
 	}
 }
 
