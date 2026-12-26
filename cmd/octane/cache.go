@@ -3,6 +3,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -65,9 +66,7 @@ func newCachePruneCmd(globalFlags *globalFlagsT) *cobra.Command {
 		Use:   "prune",
 		Short: "Remove cache entries older than --max-age",
 		Long: `prune removes entries whose WrittenAt plus max-age is before now,
-and entries whose TTL has expired.
-
-Empty fanout directories are removed after pruning.`,
+and entries whose TTL has expired.`,
 		Run: func(*cobra.Command, []string) {
 			pruneCache(mustCacheDir(globalFlags), maxAge)
 		},
@@ -77,7 +76,7 @@ Empty fanout directories are removed after pruning.`,
 		&maxAge,
 		"max-age",
 		defaultMaxAge,
-		"maximum age of cache entries to keep (e.g. 24h, 7d)",
+		"maximum age of cache entries to keep (e.g. 24h, 168h)",
 	)
 
 	return cmd
@@ -118,16 +117,12 @@ not name a stored result.`,
 }
 
 // resolveCacheDirForCLI returns the effective cache directory using
-// the --cache-dir global flag, then $OCTANE_CACHE_DIR,
-// then $XDG_CACHE_HOME/octane/cache/, then $HOME/.cache/octane/cache/
-// as fallbacks.
+// the --cache-dir global flag, then $OCTANE_CACHE_DIR, then cacheDir of
+// octane.yml, then $XDG_CACHE_HOME/octane/cache/, then
+// $HOME/.cache/octane/cache/ as fallbacks.
 func resolveCacheDirForCLI(globalFlags *globalFlagsT) (string, error) {
-	if globalFlags.cacheDir != "" {
-		return globalFlags.cacheDir, nil
-	}
-
-	if envDir := os.Getenv("OCTANE_CACHE_DIR"); envDir != "" {
-		return envDir, nil
+	if dir := cmp.Or(globalFlags.cacheDir, mustConfig(globalFlags).CacheDir); dir != "" {
+		return dir, nil
 	}
 
 	if xdgHome := os.Getenv("XDG_CACHE_HOME"); xdgHome != "" {

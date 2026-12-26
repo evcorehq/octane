@@ -75,6 +75,18 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A keyword with a malformed pattern stops the program at startup, and "did you mean"
   suggests only steps of the OCPP version of the story.
 - The examples of the Action use `172.17.0.1`. `localhost` is the container of the action.
+- `octane cache info`, `prune` and `clear` use `cacheDir` of `octane.yml`, as `octane run`
+  does. `clear` emptied another directory.
+- `octane keywords resolve` finds the keywords of every OCPP version. It found only those
+  without a version.
+- `--insecure-skip-verify=false`, `--max-parallel 0`, `--lock-timeout 0` and
+  `OCTANE_INSECURE_SKIP_VERIFY=false` replace the value of `octane.yml`.
+- A report directory can have characters of a pattern, such as `[`, in its name.
+- `octane run` prints no `report-dir=` for a report that it could not write.
+- `octane tui`: after you clear a filter, the keys act on the highlighted story. They acted
+  on another one, or on a story that the filter hides.
+- `octane tui`: an answer shows the action of its own request when the CSMS and the station
+  use the same message id.
 
 ## [0.2.0] - 2026-12-26
 

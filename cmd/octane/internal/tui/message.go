@@ -17,15 +17,20 @@ import (
 
 // message is an OCPP message in the words of a person who reads it.
 type message struct {
-	at         time.Time
-	station    string
-	isReceived bool
-	// isLive tells that the time and the direction are known. A report does
-	// not have them.
-	isLive bool
+	source
 	envelope
 
 	raw []byte
+}
+
+// source says where a message comes from.
+type source struct {
+	at         time.Time
+	station    string
+	isReceived bool
+	// isLive tells that the time, the station and the direction are known. A
+	// report does not have them.
+	isLive bool
 }
 
 // envelope is what the frame of a message says.
@@ -49,12 +54,47 @@ const (
 	kindUnknown     = "not a valid OCPP-J message"
 )
 
-// names finds the action of an answer, which does not carry it, by the
-// station and the id of the message.
-type names map[string]string
+// names finds the action of an answer, which does not carry it, by its
+// request.
+type names map[requestKey]*request
+
+// requestKey names a request. The CSMS and a station can use the same id.
+type requestKey struct {
+	station  string
+	fromCSMS bool
+	id       string
+}
+
+// request is what an answer needs of its request. The action is empty when
+// two open requests of a report have the same key.
+type request struct {
+	action     string
+	isAnswered bool
+}
+
+// add keeps the action of a request.
+func (n names) add(key requestKey, action string) {
+	if open := n[key]; open != nil && !open.isAnswered && open.action != action {
+		action = ""
+	}
+
+	n[key] = &request{action: action}
+}
+
+// answer returns the action of the request that an answer belongs to.
+func (n names) answer(key requestKey) string {
+	found := n[key]
+	if found == nil {
+		return ""
+	}
+
+	found.isAnswered = true
+
+	return found.action
+}
 
 // newMessage reads the frame of a message of an OCPP version.
-func newMessage(raw []byte, version, station string, known names) message {
+func newMessage(raw []byte, version string, from source, known names) message {
 	read := map[string]func([]byte) (envelope, error){
 		api.OCPP201.String(): read201, api.OCPP21.String(): read21,
 	}[version]
@@ -68,14 +108,21 @@ func newMessage(raw []byte, version, station string, known names) message {
 		found = envelope{kind: kindUnknown, content: string(raw)}
 	}
 
-	key := station + space + found.id
-	if found.action != "" {
-		known[key] = found.action
-	} else {
-		found.action = known[key]
+	key := requestKey{station: from.station, fromCSMS: from.isReceived, id: found.id}
+
+	switch found.kind {
+	case kindCall, kindSend:
+		known.add(key, found.action)
+	case kindResult, kindError:
+		// The other side sent the request.
+		key.fromCSMS = from.isLive && !from.isReceived
+		found.action = known.answer(key)
+	case kindResultError:
+		found.action = known.answer(key)
+	default:
 	}
 
-	return message{station: station, envelope: found, raw: raw}
+	return message{source: from, envelope: found, raw: raw}
 }
 
 // errorText returns the code and the text of an error message.

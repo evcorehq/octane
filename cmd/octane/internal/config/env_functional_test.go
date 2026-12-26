@@ -74,6 +74,19 @@ func TestApplyEnv_SkipVerifyAcceptsOne(t *testing.T) {
 	}
 }
 
+// TestApplyEnv_SkipVerifyTurnsOff asserts that the variable also turns off
+// what octane.yml turns on.
+func TestApplyEnv_SkipVerifyTurnsOff(t *testing.T) {
+	cfg := config.Default()
+	cfg.InsecureSkipVerify = true
+
+	t.Setenv("OCTANE_INSECURE_SKIP_VERIFY", "false")
+
+	if config.ApplyEnv(cfg).InsecureSkipVerify {
+		t.Error("InsecureSkipVerify = true, want false")
+	}
+}
+
 // TestApplyEnv_InvalidNumbersLeaveDefaults asserts that a value that does
 // not parse leaves the field unchanged.
 func TestApplyEnv_InvalidNumbersLeaveDefaults(t *testing.T) {

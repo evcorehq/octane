@@ -13,9 +13,6 @@ octane-cache-prune - Remove cache entries older than --max-age
 prune removes entries whose WrittenAt plus max-age is before now,
 and entries whose TTL has expired.
 
-.PP
-Empty fanout directories are removed after pruning.
-
 
 .SH OPTIONS
 \fB-h\fP, \fB--help\fP[=false]
@@ -23,7 +20,7 @@ Empty fanout directories are removed after pruning.
 
 .PP
 \fB--max-age\fP=24h0m0s
-	maximum age of cache entries to keep (e.g. 24h, 7d)
+	maximum age of cache entries to keep (e.g. 24h, 168h)
 
 
 .SH OPTIONS INHERITED FROM PARENT COMMANDS

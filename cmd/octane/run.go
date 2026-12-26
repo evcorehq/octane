@@ -86,7 +86,23 @@ type runFlagsT struct {
 	ignoreSkips bool
 
 	params []string
+
+	// changed tells that a flag is on the command line. It is nil for a command
+	// without the flags of a run.
+	changed func(name string) bool
 }
+
+// isGiven tells that the flag is on the command line.
+func (f *runFlagsT) isGiven(name string) bool {
+	return f.changed != nil && f.changed(name)
+}
+
+// Flags whose zero value also replaces the one of octane.yml.
+const (
+	flagMaxParallel        = "max-parallel"
+	flagLockTimeout        = "lock-timeout"
+	flagInsecureSkipVerify = "insecure-skip-verify"
+)
 
 const (
 	// allVersions is the OCPP version that stands for every version. It
@@ -169,10 +185,11 @@ func registerStoryRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 // TLS settings.
 func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags := cmd.Flags()
+	flags.changed = cmdFlags.Changed
 
 	cmdFlags.IntVar(
 		&flags.maxParallel,
-		"max-parallel",
+		flagMaxParallel,
 		0,
 		"maximum number of stories to run concurrently",
 	)
@@ -193,7 +210,7 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 
 	cmdFlags.DurationVar(
 		&flags.lockTimeout,
-		"lock-timeout",
+		flagLockTimeout,
 		0,
 		"maximum wait time to acquire a cache lock (default: 60s)",
 	)
@@ -207,7 +224,7 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 
 	cmdFlags.BoolVar(
 		&flags.insecureSkipVerify,
-		"insecure-skip-verify",
+		flagInsecureSkipVerify,
 		false,
 		"disable TLS certificate verification (WARNING: insecure)",
 	)
@@ -401,18 +418,7 @@ func loadRunConfig(
 	globalFlags *globalFlagsT,
 	flags *runFlagsT,
 ) (config.Config, shardSpec) {
-	cfg, err := config.Load(globalFlags.configPath)
-	if err != nil {
-		dieErrf(
-			exitcode.ConfigError,
-			"octane: %q: config error: %v\n",
-			globalFlags.configPath,
-			err,
-		)
-	}
-
-	cfg = config.ApplyEnv(cfg)
-	cfg = applyRunFlagOverrides(cfg, globalFlags, flags)
+	cfg := applyRunFlagOverrides(mustConfig(globalFlags), globalFlags, flags)
 
 	if cfg.InsecureSkipVerify {
 		_, _ = fmt.Fprintln(
@@ -432,6 +438,22 @@ func loadRunConfig(
 	}
 
 	return cfg, shard
+}
+
+// mustConfig returns the config of octane.yml and the environment. It exits
+// with a configuration error for a wrong file.
+func mustConfig(globalFlags *globalFlagsT) config.Config {
+	cfg, err := config.Load(globalFlags.configPath)
+	if err != nil {
+		dieErrf(
+			exitcode.ConfigError,
+			"octane: %q: config error: %v\n",
+			globalFlags.configPath,
+			err,
+		)
+	}
+
+	return config.ApplyEnv(cfg)
 }
 
 // printRunSummary writes the one-line result summary to stdout.
@@ -493,7 +515,7 @@ func writeReports(result *runner.RunResult, flags *runFlagsT) (string, error) {
 
 	err = report.WriteFiles(reportPath, rep, formats)
 	if err != nil {
-		return reportPath, fmt.Errorf("write reports: %w", err)
+		return "", fmt.Errorf("write reports: %w", err)
 	}
 
 	return reportPath, nil
@@ -520,19 +542,28 @@ func mustReportFormats(flags *runFlagsT) {
 	}
 }
 
-// applyRunFlagOverrides returns cfg with the values of the flags. The zero
-// value of a flag means that the operator did not set it.
+// applyRunFlagOverrides returns cfg with the values of the flags on the
+// command line. An empty text means that the operator did not set the flag.
 func applyRunFlagOverrides(
 	cfg config.Config,
 	globalFlags *globalFlagsT,
 	flags *runFlagsT,
 ) config.Config {
-	cfg.MaxParallel = cmp.Or(flags.maxParallel, cfg.MaxParallel)
 	cfg.OCPPVersion = cmp.Or(flags.ocppVersion, cfg.OCPPVersion)
-	cfg.LockTimeout = cmp.Or(flags.lockTimeout, cfg.LockTimeout)
 	cfg.FailOn = cmp.Or(flags.failOn, cfg.FailOn)
-	cfg.InsecureSkipVerify = cfg.InsecureSkipVerify || flags.insecureSkipVerify
 	cfg.CacheDir = cmp.Or(globalFlags.cacheDir, cfg.CacheDir)
+
+	if flags.isGiven(flagMaxParallel) {
+		cfg.MaxParallel = flags.maxParallel
+	}
+
+	if flags.isGiven(flagLockTimeout) {
+		cfg.LockTimeout = flags.lockTimeout
+	}
+
+	if flags.isGiven(flagInsecureSkipVerify) {
+		cfg.InsecureSkipVerify = flags.insecureSkipVerify
+	}
 
 	overrides, err := parseParameterOverrides(flags.params)
 	if err != nil {

@@ -479,8 +479,8 @@ Resolve a step text to a keyword pattern.
 octane keywords resolve <step-text> [flags]
 ```
 
-Matches `<step-text>` against the registered keywords. On a successful
-match, prints the matched pattern, layer, and OCPP version. On no match,
+Matches `<step-text>` against the registered keywords of each OCPP version. For
+each match, prints the pattern, layer, and OCPP version. On no match,
 prints a `no match` message and the closest suggestion (Levenshtein
 distance ≤ 5), if available.
 
@@ -499,7 +499,7 @@ octane cache info [flags]
 ```
 
 The directory is resolved by the following chain: `--cache-dir` flag,
-then `OCTANE_CACHE_DIR` env var, then `$XDG_CACHE_HOME/octane/cache`,
+then `OCTANE_CACHE_DIR` env var, then `cacheDir` of `octane.yml`, then `$XDG_CACHE_HOME/octane/cache`,
 then `$HOME/.cache/octane/cache`.
 
 **Exit codes:** `0` on success; `2` if the home directory cannot be
