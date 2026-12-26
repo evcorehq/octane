@@ -76,7 +76,7 @@ func Test_csmsRespondsToStartTransaction_stashesTransactionId(t *testing.T) {
 		t.Fatalf("csmsRespondsToStartTransaction: %v", err)
 	}
 
-	if id, _ := state.Pop("ocpp16:transaction_id"); id != transactionIDPositive {
+	if id, _ := state.Pop(transactionStashKey); id != transactionIDPositive {
 		t.Errorf("transactionId stash = %v, want %d", id, transactionIDPositive)
 	}
 }

@@ -132,11 +132,10 @@ func stationRespondsWithReserveNow(
 //
 //	the CSMS accepts the response without error within {timeout:duration}
 //
-// It waits for the given duration to confirm that no CALLERROR for the
-// ReserveNow.conf arrives from the CSMS. A timeout (no frame received) is
-// the passing case; a CALLERROR with the uniqueID of the ReserveNow CALL is
-// a failure. A CSMS CALL that arrives meanwhile is kept for the next CSMS
-// step.
+// It waits for the whole duration to confirm that no CALLERROR for the
+// ReserveNow.conf arrives from the CSMS: one with the uniqueID of the
+// ReserveNow CALL is a failure. A CSMS CALL that arrives meanwhile is kept
+// for the next CSMS step.
 func csmsAcceptsReserveResponse(
 	ctx context.Context,
 	state api.State,
@@ -164,50 +163,38 @@ func csmsAcceptsReserveResponse(
 	subCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	message, err := readMessage(subCtx, sv, waiting.station)
-	if err != nil {
-		// Timeout means the CSMS sent nothing: the reservation response was accepted.
-		return handleReserveExpectError(state, waiting.station, err)
-	}
+	for {
+		message, err := readMessage(subCtx, sv, waiting.station)
+		if err != nil {
+			return handleReserveExpectError(ctx, state, waiting.station, err)
+		}
 
-	switch message := message.(type) {
-	case ocpp16json.CallError:
-		if message.UniqueId().String() == waiting.uniqueID {
+		if call, ok := message.(ocpp16json.Call); ok {
+			holdCall(state, waiting.station, call)
+		}
+
+		if refusal, ok := message.(ocpp16json.CallError); ok && refusal.UniqueId().String() == waiting.uniqueID {
 			return fmt.Errorf(
 				"ocpp16: station %q: CSMS rejected ReserveNow.conf with CALLERROR %s: %s",
-				waiting.station, message.ErrorCode(), message.ErrorDescription(),
+				waiting.station, refusal.ErrorCode(), refusal.ErrorDescription(),
 			)
 		}
-	case ocpp16json.Call:
-		holdCall(state, waiting.station, message)
-	default:
+
+		state.Logf(
+			"station %q: received a %s after ReserveNow.conf, not a CALLERROR for it",
+			waiting.station, message.MessageType(),
+		)
 	}
-
-	state.Logf(
-		"station %q: received a %s after ReserveNow.conf, not a CALLERROR for it (CSMS accepted)",
-		waiting.station, message.MessageType(),
-	)
-
-	return nil
 }
 
-func handleReserveExpectError(
-	state api.State,
-	station string,
-	err error,
-) error {
-	if errors.Is(err, context.DeadlineExceeded) {
-		state.Logf(
-			"station %q: no CALLERROR within timeout (ReserveNow.conf accepted)",
-			station,
-		)
+// handleReserveExpectError returns nil when err is the end of the wait of the
+// step: no CALLERROR came. The end of the run, ctx, proves nothing.
+func handleReserveExpectError(ctx context.Context, state api.State, station string, err error) error {
+	if ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
+		state.Logf("station %q: no CALLERROR within timeout (ReserveNow.conf accepted)", station)
 
 		return nil
 	}
 
-	return fmt.Errorf(
-		"ocpp16: station %q: expect after ReserveNow.conf: %w",
-		station,
-		err,
-	)
+	return fmt.Errorf("ocpp16: station %q: expect after ReserveNow.conf: %w", station, err)
 }
