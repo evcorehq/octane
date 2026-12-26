@@ -261,6 +261,7 @@ start. Without `--csms-endpoint` nothing can run.
 | `y` | Copy the `octane run` command for the marked stories, or for the list |
 | `o` | Open an earlier report |
 | `S` | Show the score of the CSMS from the open report, as `octane score` gives it |
+| `t` | Show the chart of the runs in `--report-dir`, as `octane trend` gives it |
 | `z` | Zoom the pane |
 | `?` | All keys |
 | `q` | Quit |
@@ -408,6 +409,52 @@ areas that both have count.
 
 **Exit codes.** `0` when there is a score, whatever it is; `64` for a wrong
 report, file or flag.
+
+## `octane trend`
+
+Show how the results of a CSMS change from run to run (ADR 0039): one bar for each
+run, for each OCPP version, the oldest run first. It runs no story and contacts no
+CSMS.
+
+```text
+octane trend [report]... [flags]
+```
+
+Each argument is an `octane.json` file, or a report directory, which gives all its
+runs. Without an argument it reads `reports/`.
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--last` | int | `20` | How many runs to show for each OCPP version, the last ones. `0` shows all. |
+| `--connection` | string | `` | Only the runs with this connection profile, by path or by name. Needed when the reports name more than one profile. |
+| `--format` | string | `text` | `text` or `json`. |
+
+```text
+$ octane trend
+█ passed   ▓ failed   ▒ skipped on purpose   ░ cannot run   · not run yet
+
+OCPP 1.6   stories 79   runs 3 of 3   2026-12-01 to 2026-12-16
+
+RUN                                                    PASS  FAIL  SKIP  BLOCK  TODO  SCORE
+12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    46 E
+12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     288 E
+12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     578 D
+
+First to last: passed +37, failed +3, skipped +6, score +532
+```
+
+A bar shows the last result of every story up to that run. So a run of a few
+stories changes only these stories, and is no drop.
+
+- `SKIP` is a story that a person decided not to run (`octane skip`). It counts as
+  failed in the score.
+- `BLOCK` is a story that gave no answer: it cannot run against this CSMS, a
+  prerequisite failed, or the test setup is wrong.
+- `TODO` is a story that only a later run has.
+
+The chart goes back as far as the reports that you keep.
+
+**Exit codes.** `0` when there is a chart; `64` for a wrong report or flag.
 
 ## `octane keywords`
 

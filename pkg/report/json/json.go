@@ -43,6 +43,7 @@ type jsonReport struct {
 	SchemaVersion int         `json:"schemaVersion"`
 	OctaneVersion string      `json:"octaneVersion"`
 	RunID         string      `json:"runId"`
+	Connection    string      `json:"connection,omitempty"`
 	StartedAt     string      `json:"startedAt"`
 	FinishedAt    string      `json:"finishedAt"`
 	Summary       jsonSummary `json:"summary"`
@@ -136,6 +137,7 @@ func buildJSONReport(rep *model.Report, opts report.JSONOptions) jsonReport {
 		SchemaVersion: rep.SchemaVersion,
 		OctaneVersion: rep.OctaneVersion,
 		RunID:         rep.RunID,
+		Connection:    opts.Connection,
 		StartedAt:     rep.StartedAt.Format(rfc3339),
 		FinishedAt:    rep.FinishedAt.Format(rfc3339),
 		Summary:       buildJSONSummary(rep.Summary),

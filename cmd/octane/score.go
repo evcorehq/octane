@@ -23,6 +23,9 @@ import (
 // percent turns a share into a percentage.
 const percent = 100
 
+// scoreColumn is the name of the column with a score.
+const scoreColumn = "SCORE"
+
 var (
 	errScopeForm = errors.New(`want <version>:<area>, such as "1.6:Reservation"`)
 	errSameRun   = errors.New("two reports are of the same run")
@@ -219,7 +222,7 @@ func loadRuns(paths []string) ([]score.Run, error) {
 
 		seen[report.RunID] = true
 
-		if !slices.ContainsFunc(report.Stories, func(s reportedStory) bool { return s.SpecRef != emptyFlagValue }) {
+		if !hasSpecRef(report.Stories) {
 			return nil, fmt.Errorf("%s: %w", path, errOldReport)
 		}
 
@@ -229,6 +232,11 @@ func loadRuns(paths []string) ([]score.Run, error) {
 	}
 
 	return runs, nil
+}
+
+// hasSpecRef tells whether a story names its section of the specification.
+func hasSpecRef(stories []reportedStory) bool {
+	return slices.ContainsFunc(stories, func(s reportedStory) bool { return s.SpecRef != emptyFlagValue })
 }
 
 // scored returns the story as a score reads it.
@@ -295,7 +303,7 @@ func printVersion(out io.Writer, version score.VersionScore) error {
 	_, _ = fmt.Fprintf(out, "OCPP %s   %d   grade %s   could reach %d   scope %d of %d areas\n\n",
 		version.OCPPVersion, version.Score, version.Grade, version.CouldReach, scope, len(version.Areas))
 
-	err := printTable(out, []string{"  AREA", "SCORE", "COULD REACH", "STORIES"}, rows)
+	err := printTable(out, []string{"  AREA", scoreColumn, "COULD REACH", "STORIES"}, rows)
 	if err != nil {
 		return err
 	}
@@ -332,7 +340,7 @@ func printCertificates(out io.Writer, certificates []score.CertificateScore) err
 		rows[index] = []string{"  " + one.Name, value, fmt.Sprintf("%d of %d", one.Passed, one.Mandatory), ready}
 	}
 
-	err := printTable(out, []string{"  CERTIFICATE", "SCORE", "MANDATORY CASES", "READY"}, rows)
+	err := printTable(out, []string{"  CERTIFICATE", scoreColumn, "MANDATORY CASES", "READY"}, rows)
 	if err != nil {
 		return err
 	}

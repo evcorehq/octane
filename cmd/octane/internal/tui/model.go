@@ -191,8 +191,14 @@ func (m *Model) moveSpinner(msg spinner.TickMsg) tea.Cmd {
 }
 
 // passOn gives a message, such as the blink of a cursor or a pasted text, to
-// the field that has the focus.
+// the field that has the focus. The chart of the runs has its own window.
 func (m *Model) passOn(msg tea.Msg) tea.Cmd {
+	if chart, isChart := msg.(trendMsg); isChart {
+		m.showTrend(chart)
+
+		return nil
+	}
+
 	if m.form != nil {
 		return m.passForm(msg)
 	}
@@ -277,6 +283,7 @@ func (m *Model) commands() []choice {
 		{m.keys.cache, m.toggleCache},
 		{m.keys.report, m.openReports},
 		{m.keys.score, m.openScore},
+		{m.keys.trend, m.openTrend},
 		{m.keys.zoom, m.toggleZoom},
 		{m.keys.quit, m.quit},
 	}

@@ -487,6 +487,7 @@ func writeReports(result *runner.RunResult, flags *runFlagsT) (string, error) {
 	err := reportjson.WriteJSON(result, reportPath, reportpkg.JSONOptions{
 		NoTraceOnPass: flags.noTraceOnPass,
 		OctaneVersion: version,
+		Connection:    connectionName(flags.connection),
 	})
 	if err != nil {
 		err = fmt.Errorf("JSON report write failed: %w", err)

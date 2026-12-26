@@ -77,6 +77,10 @@ type Config struct {
 	// Score returns the score of the CSMS from the report at a path, as text.
 	Score func(path string) (string, error)
 
+	// Trend returns the chart of the earlier runs, as text of at most width
+	// cells.
+	Trend func(width int) (string, error)
+
 	// Report is the path of the report to show at the start, or empty.
 	Report string
 }

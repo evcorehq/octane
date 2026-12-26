@@ -29,6 +29,7 @@ type keyMap struct {
 	skip                         key.Binding
 	run, runAll, runFailed, stop key.Binding
 	cache, copy, report, score   key.Binding
+	trend                        key.Binding
 	zoom, clear                  key.Binding
 	menu, quit, yes, no          key.Binding
 }
@@ -68,6 +69,7 @@ func newKeyMap() keyMap {
 		copy:      bind("y", "copy the command", "y"),
 		report:    bind("o", "open an earlier report", "o"),
 		score:     bind("S", "show the score of the CSMS", "S"),
+		trend:     bind("t", "show how the results change from run to run", "t"),
 		zoom:      bind("z", "zoom the pane", "z"),
 		menu:      bind("?", "all keys", "?"),
 		quit:      bind("q", "quit", "q", interrupt),

@@ -38,6 +38,8 @@ type harness struct {
 	// failure.
 	skips   map[string]runner.Skip
 	skipErr error
+	// trendErr is the failure of the chart.
+	trendErr error
 }
 
 // skip and execute stand for the program that keeps the recorded skips.
@@ -115,6 +117,9 @@ func newHarness(t *testing.T, run func(context.Context, func(runner.Event)) erro
 
 			return testScore, nil
 		},
+		Trend: func(width int) (string, error) {
+			return fmt.Sprintf("OCPP 1.6, %d cells\n██▓▒░·  677 C\n", width), made.trendErr
+		},
 	})
 
 	// A cursor that blinks would make every key of a field wait.
@@ -171,7 +176,7 @@ func (h *harness) do(cmd tea.Cmd) {
 		}
 	case tea.QuitMsg:
 		h.hasQuit = true
-	case eventsMsg, endMsg:
+	case eventsMsg, endMsg, trendMsg:
 		h.send(msg)
 	default:
 		if text := fmt.Sprintf("%T", msg); strings.Contains(text, "lipboard") {
@@ -484,6 +489,38 @@ func TestModel_Score(t *testing.T) {
 
 	h.press("esc", "R", "S")
 	h.shows("✗ no score of reports/r1")
+}
+
+func TestModel_Trend(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.press("t")
+	h.shows("Trend", "OCPP 1.6, 72 cells", "██▓▒░·  677 C", "y copies")
+	h.press("y")
+	h.shows("copied the trend")
+
+	if want := []string{"OCPP 1.6, 72 cells\n██▓▒░·  677 C\n"}; !slices.Equal(h.copied, want) {
+		t.Errorf("copied %q, want %q", h.copied, want)
+	}
+
+	h.press("esc")
+	h.lacks("72 cells")
+
+	h.trendErr = errors.New("no report")
+	h.press("t")
+	h.shows("✗ no report")
+}
+
+// The chart does not close what the user opened while it was read.
+func TestModel_TrendWaits(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.press("?")
+	h.send(trendMsg{text: "72 cells"})
+	h.shows("all keys", "the trend is ready: press t")
+	h.lacks("72 cells")
 }
 
 // waitForStop gives the events of a run whose story goes on until it is
