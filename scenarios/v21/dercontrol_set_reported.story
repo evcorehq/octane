@@ -6,10 +6,8 @@
 # the others, one type that the station does not have, and one control by
 # its id. The station reports each control that it has.
 #
-# The parts of OCPP 2.1 contradict each other here. This story sends
-# EnterService with isDefault false, as the OCA test case for R04 does
-# (Part 6). R04.FR.14 (Part 2) forbids it: EnterService exists only as a
-# default control. So a CSMS that refuses this control follows Part 2.
+# The values for the return to service (EnterService) exist only as a
+# default control, so the CSMS sends them with isDefault true (R04.FR.14).
 
 Meta
     Name:        DER control settings
@@ -59,10 +57,10 @@ Scenario: CSMS sets, reads and clears the DER controls
     When  station "CP01" answers SetDERControl {"status": "Accepted"}
 
     When  the operator asks the CSMS to send SetDERControl
-          {"isDefault": false, "controlId": "enterservice_1", "controlType": "EnterService", "enterService":
+          {"isDefault": true, "controlId": "enterservice_1", "controlType": "EnterService", "enterService":
           {"priority": 1, "highVoltage": 250, "lowVoltage": 210, "highFreq": 50.5, "lowFreq": 49.5}} to station
           "CP01"
-    Then  the CSMS sends SetDERControl {"isDefault": false, "controlId": "enterservice_1",
+    Then  the CSMS sends SetDERControl {"isDefault": true, "controlId": "enterservice_1",
           "controlType": "EnterService", "enterService": {"priority": 1, "highVoltage": 250, "lowVoltage": 210,
           "highFreq": 50.5, "lowFreq": 49.5}} to station "CP01" within 30 seconds
 
