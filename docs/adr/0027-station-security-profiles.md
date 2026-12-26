@@ -60,9 +60,10 @@ about profile 2 that ignores the server certificate checks nothing.
 ### 3. The new password is derived, not configured
 
 A story that changes the password needs a second one. OCTANE derives it
-from the first: the first 20 bytes of its SHA-256 hash. The same
-password always gives the same new password (principle IV), and the
-operator configures one secret, not two.
+from the first: 20 hexadecimal digits of its SHA-256 hash, so that a
+CSMS that stores passwords as text can take it. The same password always
+gives the same new password (principle IV), and the operator configures
+one secret, not two.
 
 ### 4. Passwords never reach an artefact
 
