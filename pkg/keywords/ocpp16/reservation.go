@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
@@ -23,7 +22,7 @@ const fieldParentIDTag = "parentIdTag"
 
 // errNoReservation is returned by the keywords for "the reservation" when
 // the station received no ReserveNow.req in this scenario.
-var errNoReservation = errors.New("ocpp16: no reservation: the station received no ReserveNow.req")
+var errNoReservation = api.MissingStepError("ocpp16: no reservation: the station received no ReserveNow.req")
 
 // operatorAsksReservation implements:
 //

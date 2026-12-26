@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -13,7 +12,6 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 const (
@@ -30,7 +28,9 @@ const (
 
 // errNoLocalListUpdate is returned by the keywords for "the local list
 // update" when the station received no SendLocalList.req in this scenario.
-var errNoLocalListUpdate = errors.New("ocpp16: no local list update: the station received no SendLocalList.req")
+var errNoLocalListUpdate = api.MissingStepError(
+	"ocpp16: no local list update: the station received no SendLocalList.req",
+)
 
 func registerLocalListKeywords() {
 	const update = "the local list update of station {station:string}"
@@ -50,9 +50,21 @@ func registerLocalListKeywords() {
 			Pattern: "the CSMS sends SendLocalList with updateType {updateType:string}" + csmsSendsSuffix,
 			Func:    csmsSendsLocalList,
 		},
-		{Pattern: update + " has idTag {idTag:string} with status {status:string}", Func: localListHas},
-		{Pattern: update + " has only idTag {idTag:string} with status {status:string}", Func: localListHasOnly},
-		{Pattern: "the listVersion of " + update + " is higher than before", Func: localListVersionIsHigher},
+		{
+			Pattern:     update + " has idTag {idTag:string} with status {status:string}",
+			Func:        localListHas,
+			Requirement: requirementLocalList,
+		},
+		{
+			Pattern:     update + " has only idTag {idTag:string} with status {status:string}",
+			Func:        localListHasOnly,
+			Requirement: requirementLocalList,
+		},
+		{
+			Pattern:     "the listVersion of " + update + " is higher than before",
+			Func:        localListVersionIsHigher,
+			Requirement: requirementLocalList,
+		},
 		{
 			Pattern: "station {station:string} responds to SendLocalList with status {status:string}",
 			Func:    stationRespondsToSendLocalList,
@@ -60,7 +72,7 @@ func registerLocalListKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 

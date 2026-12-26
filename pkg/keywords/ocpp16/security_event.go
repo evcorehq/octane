@@ -10,7 +10,6 @@ import (
 	"github.com/evcorehq/ocpp16messages/securityeventnotification"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // fieldType is the field of SecurityEventNotification.req that names the
@@ -30,7 +29,7 @@ func registerSecurityEventKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 

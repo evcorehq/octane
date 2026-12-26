@@ -14,7 +14,6 @@ import (
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // authorizationKey is the configuration key that holds the password of the
@@ -33,7 +32,7 @@ var (
 	errPasswordForm = errors.New("AuthorizationKey: want 16 to 20 bytes in hexadecimal form")
 
 	// errNoNewPassword is returned when the station has no new password.
-	errNoNewPassword = errors.New("the CSMS sent no new password in this story")
+	errNoNewPassword = api.MissingStepError("the CSMS sent no new password in this story")
 )
 
 func registerPasswordKeywords() {
@@ -45,6 +44,8 @@ func registerPasswordKeywords() {
 		{
 			Pattern: "the CSMS sends ChangeConfiguration with a new password" + csmsSendsSuffix,
 			Func:    csmsSendsNewPassword,
+			// The whitepaper has a requirement of its own for this key.
+			Requirement: "A01.FR.02",
 		},
 		{
 			Pattern: "station {station:string} stores the new password",
@@ -53,7 +54,7 @@ func registerPasswordKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 

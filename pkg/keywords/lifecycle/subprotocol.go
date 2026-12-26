@@ -19,7 +19,7 @@ import (
 const subprotocolOfferKey = "lifecycle:subprotocol_offer"
 
 var (
-	errNoSubprotocolOffer = errors.New(
+	errNoSubprotocolOffer = api.MissingStepError(
 		"no subprotocol offer; call 'station {station} offers subprotocols {subprotocols} to the CSMS' first",
 	)
 	errEmptySubprotocolList = errors.New("the subprotocol list is empty")

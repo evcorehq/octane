@@ -101,18 +101,23 @@ func checkCertificate(certificate *x509.Certificate, host string) error {
 	var broken []error
 
 	if certificate.SerialNumber == nil || certificate.SerialNumber.Sign() == 0 {
-		broken = append(broken, errors.New("no serial number (A00.FR.508)"))
+		broken = append(broken, breaks("A00.FR.508", errors.New("no serial number")))
 	}
 
 	if len(certificate.Subject.Organization) == 0 {
-		broken = append(broken, errors.New("the subject has no organizationName (A00.FR.509)"))
+		broken = append(broken, breaks("A00.FR.509", errors.New("the subject has no organizationName")))
 	}
 
 	if name := certificate.Subject.CommonName; !strings.EqualFold(name, host) {
-		broken = append(broken, fmt.Errorf("commonName %q, want the domain name %q (A00.FR.510)", name, host))
+		broken = append(broken, breaks("A00.FR.510", fmt.Errorf("commonName %q, want the domain name %q", name, host)))
 	}
 
 	return errors.Join(append(broken, checkKeySize(certificate.PublicKey))...)
+}
+
+// breaks returns err with the requirement that the CSMS broke.
+func breaks(requirement string, err error) error {
+	return &api.RequirementError{Requirement: requirement, Err: err}
 }
 
 // checkKeySize checks the size of an RSA or elliptic curve key.
@@ -120,11 +125,14 @@ func checkKeySize(key any) error {
 	switch key := key.(type) {
 	case *rsa.PublicKey:
 		if bits := key.N.BitLen(); bits < minRSABits {
-			return fmt.Errorf("RSA key of %d bits, want at least %d (A00.FR.502)", bits, minRSABits)
+			return breaks("A00.FR.502", fmt.Errorf("RSA key of %d bits, want at least %d", bits, minRSABits))
 		}
 	case *ecdsa.PublicKey:
 		if bits := key.Curve.Params().BitSize; bits < minECDSABits {
-			return fmt.Errorf("elliptic curve key of %d bits, want at least %d (A00.FR.503)", bits, minECDSABits)
+			return breaks(
+				"A00.FR.503",
+				fmt.Errorf("elliptic curve key of %d bits, want at least %d", bits, minECDSABits),
+			)
 		}
 	default:
 	}

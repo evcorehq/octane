@@ -37,6 +37,13 @@ const (
 func Register(protocol Protocol) {
 	k := keywords{protocol: protocol}
 
+	// The requirement of a payload, a command or a silence depends on the story,
+	// so the step names it (ADR 0042).
+	requirements := map[string]string{
+		patternCSMSAnswers + withinTimeout:             sectionResult,
+		patternCSMSAnswers + withError + withinTimeout: requirementCallErrors,
+	}
+
 	for pattern, keyword := range map[string]api.Func{
 		patternStationSends:                                        k.stationSends,
 		patternStationSends + withPayload:                          k.stationSends,
@@ -64,6 +71,7 @@ func Register(protocol Protocol) {
 			Layer:       api.LayerDomain,
 			OCPPVersion: protocol.Version,
 			Func:        keyword,
+			Requirement: requirements[pattern],
 		})
 	}
 

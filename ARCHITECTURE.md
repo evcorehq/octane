@@ -897,6 +897,7 @@ are Accepted.
 | 0039 | A Chart Shows How the Results Change                                           |
 | 0040 | Evidence for the Certificate Stories                                           |
 | 0041 | Invalid Station Certificates From the Operator                                 |
+| 0042 | A Failed Step Names the Requirement It Enforces                                |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

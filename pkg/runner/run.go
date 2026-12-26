@@ -33,7 +33,7 @@ const defaultLockTimeout = 60 * time.Second
 const emptyCause = ""
 
 // errStationNotRegistered is returned when a station handle is not registered.
-var errStationNotRegistered = errors.New("runner: station not registered")
+var errStationNotRegistered = api.MissingStepError("runner: station not registered")
 
 // errUnknownVersion is returned for a Config.OCPPVersion that OCTANE has no
 // keywords for.

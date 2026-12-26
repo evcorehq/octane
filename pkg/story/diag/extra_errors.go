@@ -58,3 +58,26 @@ func (e *UnexpectedTokenError) Error() string {
 	return fmt.Sprintf("%s:%d:%d: unexpected %s, expected %s; %s",
 		e.File, e.Line, e.Column, e.Got, e.Expected, e.Suggestion)
 }
+
+// UnknownRequirementError indicates that a step names a requirement that an
+// OCPP version of the story does not have (ADR 0042).
+type UnknownRequirementError struct {
+	// File is the filesystem path of the .story file.
+	File string
+	// Line is the 1-based line number of the step.
+	Line int
+	// Column is the 1-based column number of the step.
+	Column int
+	// Requirement is the reference that does not exist.
+	Requirement string
+	// StepText is the text of the step.
+	StepText string
+	// Suggestion is a human-readable hint for fixing the problem.
+	Suggestion string
+}
+
+// Error returns a formatted diagnostic string.
+func (e *UnknownRequirementError) Error() string {
+	return fmt.Sprintf("%s:%d:%d: unknown requirement %q in step %q; %s",
+		e.File, e.Line, e.Column, e.Requirement, e.StepText, e.Suggestion)
+}

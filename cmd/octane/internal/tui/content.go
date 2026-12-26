@@ -462,7 +462,12 @@ func (m *Model) oneStep(step runner.StepEvent, waiting string, width int) []stri
 	}
 
 	if step.Error != "" {
-		for _, line := range wrap(oneLine(step.Error), width-indent) {
+		reason := step.Error
+		if len(step.Requirements) > none {
+			reason = strings.Join(step.Requirements, ", ") + ": " + reason
+		}
+
+		for _, line := range wrap(oneLine(reason), width-indent) {
 			lines = append(lines, strings.Repeat(space, indent)+ink.Render(line))
 		}
 	}

@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -116,7 +115,7 @@ func csmsAcknowledgesStatus(
 
 	info, ok := popPending(state)
 	if !ok {
-		return errors.New(
+		return api.MissingStepError(
 			"ocpp16: no pending StatusNotification; call sendStatusNotification first",
 		)
 	}
@@ -157,11 +156,11 @@ func connectorIsInState(
 
 	val, ok := s.Pop(key)
 	if !ok {
-		return fmt.Errorf(
+		return api.MissingStepError(fmt.Sprintf(
 			"ocpp16: connector %d of station %q: no status recorded; "+
 				"call sendStatusNotification first",
 			connectorID, station,
-		)
+		))
 	}
 
 	// Re-stash so subsequent checks in the same scenario still see the value.

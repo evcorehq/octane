@@ -87,7 +87,7 @@ func expectAcknowledgment[P ocpp16json.Payload](
 ) error {
 	info, ok := popPending(state)
 	if !ok || info.action != string(action) {
-		return fmt.Errorf("ocpp16: no pending %s; send one first", action)
+		return api.MissingStepError(fmt.Sprintf("ocpp16: no pending %s; send one first", action))
 	}
 
 	if _, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout); err != nil {
@@ -174,7 +174,10 @@ func readMessage(ctx context.Context, sv api.StationValue, station string) (ocpp
 
 	message, err := ocpp16json.Parse(data)
 	if err != nil {
-		return nil, fmt.Errorf("ocpp16: station %q: parse frame: %w", station, err)
+		return nil, &api.RequirementError{
+			Requirement: sectionFrame,
+			Err:         fmt.Errorf("ocpp16: station %q: parse frame: %w", station, err),
+		}
 	}
 
 	return message, nil
@@ -236,15 +239,17 @@ func readConfirmation[P ocpp16json.Payload](
 	switch message := message.(type) {
 	case ocpp16json.CallResult:
 		if got := message.UniqueId().String(); got != msgID {
-			return none, fmt.Errorf(
-				"ocpp16: station %q: %s: CALLRESULT answers message id %q, want %q (OCPP-J 1.6 section 4.1.4)",
+			return none, &api.RequirementError{Requirement: sectionMessageID, Err: fmt.Errorf(
+				"ocpp16: station %q: %s: CALLRESULT answers message id %q, want %q",
 				station, action, got, msgID,
-			)
+			)}
 		}
 
 		conf, err := ocpp16json.DecodePayload[P](message.Payload())
 		if err != nil {
-			return none, fmt.Errorf("ocpp16: station %q: %s.conf: %w", station, action, err)
+			err = fmt.Errorf("ocpp16: station %q: %s.conf: %w", station, action, err)
+
+			return none, brokenMessage(action, true, err)
 		}
 
 		return conf, nil
@@ -287,7 +292,9 @@ func expectRequest[P ocpp16json.Payload](
 
 	req, err := ocpp16json.DecodePayload[P](call.Payload())
 	if err != nil {
-		return emptyUniqueID, none, fmt.Errorf("ocpp16: station %q: %s.req: %w", station, action, err)
+		err = fmt.Errorf("ocpp16: station %q: %s.req: %w", station, action, err)
+
+		return emptyUniqueID, none, brokenMessage(action, false, err)
 	}
 
 	return call.UniqueId().String(), req, nil

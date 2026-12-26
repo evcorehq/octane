@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
 	"github.com/evcorehq/ocpp16messages/heartbeat"
@@ -58,7 +57,7 @@ func csmsRespondsToHeartbeat(
 
 	info, ok := popPending(state)
 	if !ok {
-		return errors.New(
+		return api.MissingStepError(
 			"ocpp16: no pending Heartbeat; call sendHeartbeat first",
 		)
 	}
@@ -91,7 +90,7 @@ func heartbeatResponseIncludesCurrentTime(
 ) error {
 	conf, ok := peekConfirmation[heartbeat.Conf](state)
 	if !ok {
-		return errors.New(
+		return api.MissingStepError(
 			"ocpp16: no Heartbeat.conf stashed; call csmsRespondsToHeartbeat first",
 		)
 	}

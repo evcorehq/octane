@@ -169,6 +169,25 @@ Scenario: Station registers with the CSMS
     And   station "CP01" is in the registered state
 ```
 
+### Requirements
+
+A step can end with the requirements that it enforces, in square brackets. When
+the step fails, the report names them (ADR 0042):
+
+```story
+    Then  the CSMS answers {"status": "Rejected"} within 10 seconds [Q01.FR.04]
+    And   the CSMS sends nothing for 5 seconds [E05.FR.09, E05.FR.10]
+```
+
+A requirement is an id of the specification, such as `M01.FR.07`, a use case, such
+as `C16`, or a section: `OCPP 1.6 section 4.2`, `OCPP-J 1.6 section 4.2`,
+`Security Whitepaper section 5.1` or `Part 4 section 4.2.2`. It must exist in each
+OCPP version in the `Tags`, or the story does not parse.
+
+Many keywords have a requirement of their own, which the brackets replace. A step
+that checks nothing of the CSMS, such as `station "CP01" sends Heartbeat`, needs
+none.
+
 ---
 
 ## Parameters
