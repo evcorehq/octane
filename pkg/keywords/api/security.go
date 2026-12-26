@@ -181,9 +181,10 @@ func (s Security) Password() (string, error) {
 }
 
 // NextPassword returns the password that a story gives a station in place of
-// StationPassword: the first 20 bytes of its SHA-256 hash, in hexadecimal
-// form. It is always the same for the same StationPassword. It is empty when
-// StationPassword is empty.
+// StationPassword: 20 hexadecimal digits of its SHA-256 hash, as the
+// hexadecimal form of their text. So its bytes are printable, for a CSMS that
+// stores a password as text. It is always the same for the same
+// StationPassword. It is empty when StationPassword is empty.
 func (s Security) NextPassword() string {
 	if s.StationPassword == "" {
 		return ""
@@ -191,7 +192,9 @@ func (s Security) NextPassword() string {
 
 	sum := sha256.Sum256([]byte(s.StationPassword))
 
-	return hex.EncodeToString(sum[:maxPasswordBytes])
+	digits := hex.EncodeToString(sum[:])[:maxPasswordBytes]
+
+	return hex.EncodeToString([]byte(digits))
 }
 
 // StationRegistration is what the CSMS learns about a station when the
