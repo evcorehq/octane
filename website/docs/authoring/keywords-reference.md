@@ -54,11 +54,6 @@ distance.
 prints `[<layer>] [<ocpp-version>] <pattern>` for every registered keyword.
 `octane keywords resolve "<step text>"` shows which pattern a step resolves
 to, or the closest suggestion.
-
-In the current pre-alpha build, `octane keywords list` wires in only the
-**primitive** layer; the domain catalog below is defined in source
-(`pkg/keywords/ocpp16`). Treat `octane keywords list` as the source of
-truth for what is actually loaded.
 :::
 
 ## Domain keywords — lifecycle, boot & status
@@ -247,5 +242,5 @@ operate directly on the WebSocket and OCPP-J frames.
   vocabulary in a compact, machine-style listing.
 - **[Author your first story](./first-story.md)** — see keywords in
   context.
-- **[OCPP 1.6 coverage](../reference/ocpp-coverage.md)** — which messages
+- **[OCPP coverage](../reference/ocpp-coverage.md)** — which messages
   have stories today.

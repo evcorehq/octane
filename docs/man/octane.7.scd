@@ -13,7 +13,7 @@ published OCPP specifications, automated and CI-friendly.
 
 This page explains the concepts. *octane*(1) is the command-line
 reference; *octane.story*(5) and *octane.yml*(5) document the file
-formats; the website at <https://octane.dev/> hosts tutorials and the
+formats; the website at <https://evcorehq.github.io/octane/> hosts tutorials and the
 keyword catalog.
 
 # WIRE CONFORMANCE
@@ -126,5 +126,5 @@ specifications via the *Spec-Ref* meta key in each story file.
 
 *octane*(1), *octane.story*(5), *octane.yml*(5)
 
-Project home: <https://octane.dev/>
-Source code:  <https://github.com/octane-project/octane>
+Project home: <https://evcorehq.github.io/octane/>
+Source code:  <https://github.com/evcorehq/octane>

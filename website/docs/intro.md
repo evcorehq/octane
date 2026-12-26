@@ -5,8 +5,8 @@ sidebar_position: 1
 # Introduction
 
 **OCTANE** — *OCPP Conformance Testing & Network Evaluation* — is an
-open-source conformance harness for **OCPP 1.6J** Charging Station
-Management Systems (CSMS).
+open-source conformance harness for Charging Station Management Systems
+(CSMS) that speak **OCPP 1.6J**, **OCPP 2.0.1** or **OCPP 2.1**.
 
 OCTANE impersonates one or more charging stations over the OCPP-J
 WebSocket protocol, drives your CSMS through real message exchanges, and
@@ -22,8 +22,8 @@ octane run scenarios/v16 --csms-endpoint ws://localhost:9210
 ```
 
 ```text
-passed=21 failed=0 skipped=0 cache-hits=6
-report-dir=reports/run-20260628-1/
+passed=82 failed=0 skipped=0 cache-hits=0
+report-dir=reports/18f4b5e72a48f21e
 ```
 
 ## What OCTANE does
@@ -59,9 +59,11 @@ report-dir=reports/run-20260628-1/
   **not** implement OCPP-S (SOAP).
 
 :::info Project status
-OCTANE is **pre-alpha**. The core engine is implemented and the OCPP 1.6
-keyword layer covers 17 message types across 21 stories. There are no
-published packages yet — you [build from source](./installation.md).
+OCTANE is in development, before v1.0.0: commands and report fields can still
+change. It has stories for OCPP 1.6, 2.0.1 and 2.1; see
+[OCPP coverage](./reference/ocpp-coverage.md). The latest release, `v0.1.1`,
+has OCPP 1.6 only. For everything on this site,
+[build from source](./installation.md#build-from-source).
 :::
 
 ## Where to start

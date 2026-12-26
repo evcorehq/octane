@@ -73,11 +73,11 @@ nfpms:
       - deb
       - rpm
     vendor: "Alexis Sánchez"
-    homepage: "https://octane.dev"
-    maintainer: "Alexis Sánchez <maintainers@octane.dev>"
+    homepage: "https://evcorehq.github.io/octane/"
+    maintainer: "Alexis Sánchez <aasanchez@users.noreply.github.com>"
     description: |
       OCPP Conformance Testing & Network Evaluation.
-      Wire-only conformance harness for OCPP 1.6J and 2.0.1.
+      Wire-only conformance harness for OCPP 1.6J, 2.0.1 and 2.1.
     license: "MIT"
     section: net
     priority: optional
@@ -110,7 +110,7 @@ brews:
       name: homebrew-octane
       branch: main
       token: '{{ index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}'
-    homepage: "https://octane.dev"
+    homepage: "https://evcorehq.github.io/octane/"
     description: "OCPP Conformance Testing & Network Evaluation"
     license: "MIT"
     install: |
