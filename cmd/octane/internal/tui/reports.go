@@ -24,7 +24,7 @@ func (m *Model) openReports() tea.Cmd {
 
 	switch {
 	case err != nil:
-		m.warn(oneLine(err.Error()))
+		m.warnError(err)
 
 		return nil
 	case len(paths) == none:
@@ -55,7 +55,7 @@ func (m *Model) openReports() tea.Cmd {
 func (m *Model) openReport(path string) {
 	report, err := m.cfg.Open(path)
 	if err != nil {
-		m.warn(oneLine(err.Error()))
+		m.warnError(err)
 
 		return
 	}

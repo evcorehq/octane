@@ -16,19 +16,11 @@ import (
 	"github.com/evcorehq/octane/pkg/report/model"
 )
 
-// xmlHeader is written verbatim before the marshaled XML body.
-const xmlHeader = `<?xml version="1.0" encoding="UTF-8"?>` + "\n"
-
 // octaneGenerator is the generator string embedded in the <robot> element.
 const octaneGenerator = "octane/0.1.0"
 
 // suiteID is the fixed ID for the outer <suite> element.
 const suiteID = "s1"
-
-// severityMajor is the severity threshold at which a finding is mapped to an
-// ERROR-level message. Findings with severity "error" meet this threshold;
-// "warning" and "info" become WARN-level messages.
-const severityMajor = "error"
 
 // schemaVersion is the version of the Robot Framework output.xml schema that
 // the emitter follows: 5, the schema of Robot Framework 7.x (ADR 0024).
@@ -165,7 +157,7 @@ func Write(out io.Writer, rep *model.Report) error {
 		return fmt.Errorf("report: marshal XML: %w", err)
 	}
 
-	_, err = io.WriteString(out, xmlHeader+string(data)+"\n")
+	_, err = io.WriteString(out, xml.Header+string(data)+"\n")
 	if err != nil {
 		return fmt.Errorf("report: write XML: %w", err)
 	}
@@ -185,7 +177,7 @@ func buildRobotXML(rep *model.Report) xmlRobot {
 		Status: xmlStatus{
 			Status:  suiteStatus(rep.Stories),
 			Start:   robotTime(rep.StartedAt),
-			Elapsed: robotElapsed(rep.StartedAt, rep.FinishedAt),
+			Elapsed: robotElapsed(rep.Duration()),
 		},
 	}
 
@@ -319,8 +311,8 @@ func buildTest(idx int, story model.StoryReport) xmlTest {
 	status := statusString(story.Status)
 
 	kws := buildKeywords(story)
-	if findings, ok := buildFindingsKeyword(story, status); ok {
-		kws = append(kws, findings)
+	if len(story.Findings) > 0 {
+		kws = append(kws, buildFindingsKeyword(story, status))
 	}
 
 	return xmlTest{
@@ -332,7 +324,7 @@ func buildTest(idx int, story model.StoryReport) xmlTest {
 		Status: xmlStatus{
 			Status:  status,
 			Start:   robotTime(story.StartedAt),
-			Elapsed: robotElapsed(story.StartedAt, story.FinishedAt),
+			Elapsed: robotElapsed(story.Duration()),
 			Text:    findingsText(story.Findings),
 		},
 	}
@@ -352,16 +344,8 @@ func findingsText(findings []model.Finding) string {
 
 // buildFindingsKeyword puts the findings of a story in one <kw> element, one
 // <msg> per finding, stamped with the time the story finished. The keyword
-// has the status of its test. The second result is false when the story has
-// no findings: no keyword is written then.
-func buildFindingsKeyword(story model.StoryReport, status string) (xmlKw, bool) {
-	if len(story.Findings) == 0 {
-		return xmlKw{
-			Messages: nil,
-			Status:   xmlStatus{},
-		}, false
-	}
-
+// has the status of its test.
+func buildFindingsKeyword(story model.StoryReport, status string) xmlKw {
 	at := robotTime(story.FinishedAt)
 
 	return xmlKw{
@@ -371,9 +355,9 @@ func buildFindingsKeyword(story model.StoryReport, status string) (xmlKw, bool) 
 		Status: xmlStatus{
 			Status:  status,
 			Start:   at,
-			Elapsed: robotElapsed(story.FinishedAt, story.FinishedAt),
+			Elapsed: robotElapsed(0),
 		},
-	}, true
+	}
 }
 
 // buildMessages converts story findings to <msg> elements with the given
@@ -384,7 +368,7 @@ func buildMessages(findings []model.Finding, at string) []xmlMsg {
 
 	for _, finding := range findings {
 		level := levelWarn
-		if finding.Severity == severityMajor {
+		if finding.Severity == model.SeverityError {
 			level = levelError
 		}
 
@@ -421,7 +405,7 @@ func buildKeywords(story model.StoryReport) []xmlKw {
 			Status: xmlStatus{
 				Status:  robotStatusPass,
 				Start:   frameTime,
-				Elapsed: robotElapsed(story.StartedAt, story.StartedAt),
+				Elapsed: robotElapsed(0),
 			},
 		}
 	}

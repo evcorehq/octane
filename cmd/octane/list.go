@@ -93,6 +93,15 @@ Exit codes: 0, also when no story matches; 2 when a story cannot be read;
 	return cmd
 }
 
+// checkFormat returns an error for an unknown value of --format.
+func checkFormat(format string) error {
+	if format != formatText && format != formatJSON {
+		return fmt.Errorf("--format: got %q, want %q or %q", format, formatText, formatJSON)
+	}
+
+	return nil
+}
+
 // listStories is the RunE function of "octane list".
 func listStories(
 	out io.Writer,
@@ -100,9 +109,8 @@ func listStories(
 	globalFlags *globalFlagsT,
 	flags *listFlagsT,
 ) error {
-	if flags.format != formatText && flags.format != formatJSON {
-		dieErrf(exitcode.ConfigError, "octane: --format: got %q, want %q or %q\n",
-			flags.format, formatText, formatJSON)
+	if err := checkFormat(flags.format); err != nil {
+		dieErrf(exitcode.ConfigError, "octane: %v\n", err)
 	}
 
 	cfg, _ := loadRunConfig(globalFlags, &runFlagsT{ocppVersion: flags.ocppVersion})

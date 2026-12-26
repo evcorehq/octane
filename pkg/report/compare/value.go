@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -42,21 +43,10 @@ func diffValues(path string, base, other any) string {
 
 // diffObjects returns the first difference between two JSON objects.
 func diffObjects(path string, base, other map[string]any) string {
-	names := make([]string, 0, len(base)+len(other))
+	all := maps.Clone(base)
+	maps.Copy(all, other)
 
-	for name := range base {
-		names = append(names, name)
-	}
-
-	for name := range other {
-		if _, ok := base[name]; !ok {
-			names = append(names, name)
-		}
-	}
-
-	slices.Sort(names)
-
-	for _, name := range names {
+	for _, name := range slices.Sorted(maps.Keys(all)) {
 		fieldPath := path + "." + name
 
 		baseField, inBase := base[name]

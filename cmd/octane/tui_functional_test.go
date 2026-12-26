@@ -105,14 +105,14 @@ func TestTUI_RunAndOpenReport(t *testing.T) {
 			return run(ctx, request, observe)
 		},
 		Command: func(tui.Request) string { return "" },
-		Reports: func() ([]string, error) { return reportFiles(reports) },
+		Reports: func() ([]string, error) { return runDirs(reports) },
 		Open:    loadReport,
 	}, io.MultiReader(strings.NewReader("r"), keys), screen)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	files, err := reportFiles(reports)
+	files, err := runDirs(reports)
 	if err != nil || len(files) != 1 {
 		t.Fatalf("reports %v, %v", files, err)
 	}

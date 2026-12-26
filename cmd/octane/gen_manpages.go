@@ -37,8 +37,8 @@ func newGenManPagesCmd(root *cobra.Command) *cobra.Command {
 		Use:    "gen-manpages",
 		Short:  "Generate roff man pages from cobra command tree (hidden)",
 		Hidden: true,
-		RunE: func(c *cobra.Command, args []string) error {
-			return runGenManPages(c, args, root, outDir, section)
+		Run: func(*cobra.Command, []string) {
+			writeManPages(root, outDir, section)
 		},
 	}
 
@@ -68,36 +68,18 @@ func newGenManPagesCmd(root *cobra.Command) *cobra.Command {
 	return cmd
 }
 
-// runGenManPages is the RunE function for the hidden gen-manpages
-// subcommand. It creates the output directory and delegates to
-// cobra/doc.GenManTree.
-func runGenManPages(
-	_ *cobra.Command,
-	_ []string,
-	root *cobra.Command,
-	outDir string,
-	section int,
-) error {
+// writeManPages writes the man pages of root and its subcommands to outDir,
+// and creates that directory.
+func writeManPages(root *cobra.Command, outDir string, section int) {
 	err := os.MkdirAll(outDir, outDirPerm)
 	if err != nil {
-		dieErrf(
-			exitcode.ToolError,
-			"octane: gen-manpages: mkdir %q: %v\n",
-			outDir,
-			err,
-		)
-
-		return nil
+		dieErrf(exitcode.ToolError, "octane: gen-manpages: mkdir %q: %v\n", outDir, err)
 	}
 
-	header := new(doc.GenManHeader)
-	header.Title = "OCTANE"
-	header.Section = strconv.Itoa(section)
+	header := &doc.GenManHeader{Title: "OCTANE", Section: strconv.Itoa(section)}
 
 	err = doc.GenManTree(root, header, outDir)
 	if err != nil {
 		dieErrf(exitcode.ToolError, "octane: gen-manpages: %v\n", err)
 	}
-
-	return nil
 }

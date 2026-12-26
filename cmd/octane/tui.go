@@ -56,16 +56,7 @@ Press ? for all keys. The keys of vim, the arrows and the mouse work.`,
 		},
 	}
 
-	registerFilterFlags(cmd, &flags.filter)
-	registerRunExecutionFlags(cmd, flags)
-	registerSkipsFlag(cmd, flags)
-	registerRunConnectionFlag(cmd, flags)
-	registerRunSecurityFlags(cmd, flags)
-	registerRunValuesFlag(cmd, flags)
-	registerRunCertificateFlags(cmd, flags)
-	registerRunECDSAFlags(cmd, flags)
-	registerRunFleetFlags(cmd, flags)
-	registerRunReportFlags(cmd, flags)
+	registerStoryRunFlags(cmd, flags)
 	cmd.Flags().StringVar(&report, "report", "",
 		"show this report at the start: an octane.json, or a report directory, which gives its last run")
 
@@ -123,7 +114,7 @@ func openTUI(
 				}
 			})
 		},
-		Execute: func(ids []string) (map[string]runner.Skip, error) {
+		Unskip: func(ids []string) (map[string]runner.Skip, error) {
 			return changeSkips(flags, func(set skips.Set) {
 				for _, id := range ids {
 					delete(set, id)
@@ -135,7 +126,7 @@ func openTUI(
 		Command: func(request tui.Request) string {
 			return runCommand(cmd, storyPaths, cfg, request)
 		},
-		Reports: func() ([]string, error) { return reportFiles(flags.reportDir) },
+		Reports: func() ([]string, error) { return runDirs(flags.reportDir) },
 		Open:    loadReport,
 		Score:   scoreText,
 		Trend: func(width int) (string, error) {
@@ -263,9 +254,9 @@ func quote(text string) string {
 	return "'" + strings.ReplaceAll(text, "'", `'\''`) + "'"
 }
 
-// reportFiles returns the octane.json files below a report directory, the
-// last run first.
-func reportFiles(dir string) ([]string, error) {
+// runDirs returns the report directories of the runs below dir, the last run
+// first.
+func runDirs(dir string) ([]string, error) {
 	if dir == "" {
 		return nil, nil
 	}

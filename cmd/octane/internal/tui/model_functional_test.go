@@ -52,7 +52,7 @@ func (h *harness) skip(ids []string, reason string) (map[string]runner.Skip, err
 	return h.skips, h.skipErr
 }
 
-func (h *harness) execute(ids []string) (map[string]runner.Skip, error) {
+func (h *harness) unskip(ids []string) (map[string]runner.Skip, error) {
 	h.skips = maps.Clone(h.skips)
 	for _, id := range ids {
 		delete(h.skips, id)
@@ -106,7 +106,7 @@ func newHarness(t *testing.T, run func(context.Context, func(runner.Event)) erro
 			return "reports/r1", run(ctx, observe)
 		},
 		Skip:    made.skip,
-		Execute: made.execute,
+		Unskip:  made.unskip,
 		Command: func(request Request) string { return fmt.Sprint("octane run ", request.Filter) },
 		Reports: func() ([]string, error) { return []string{"reports/r2", "reports/r1"}, nil },
 		Open:    testReport,

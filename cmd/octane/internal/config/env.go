@@ -3,16 +3,11 @@
 package config
 
 import (
+	"cmp"
 	"os"
 	"strconv"
 	"time"
 )
-
-// skipVerifyTrue is the string "true" accepted by OCTANE_INSECURE_SKIP_VERIFY.
-const skipVerifyTrue = "true"
-
-// skipVerifyOne is the value "1" accepted by OCTANE_INSECURE_SKIP_VERIFY.
-const skipVerifyOne = "1"
 
 // ApplyEnv overlays environment variable values on top of cfg and
 // returns the updated Config. Fields whose corresponding environment
@@ -34,81 +29,20 @@ const skipVerifyOne = "1"
 // invalid value. Strict validation of the final [Config] is the
 // caller's responsibility after all layers have been applied.
 func ApplyEnv(cfg Config) Config {
-	cfg = applyEnvStrings(cfg)
-	cfg = applyEnvNumerics(cfg)
-	cfg = applyEnvSkipVerify(cfg)
+	cfg.CacheDir = cmp.Or(os.Getenv("OCTANE_CACHE_DIR"), cfg.CacheDir)
+	cfg.OCPPVersion = cmp.Or(os.Getenv("OCTANE_OCPP_VERSION"), cfg.OCPPVersion)
+	cfg.FailOn = cmp.Or(os.Getenv("OCTANE_FAIL_ON"), cfg.FailOn)
 
-	return cfg
-}
-
-// applyEnvStrings applies string-typed environment variables to cfg.
-func applyEnvStrings(cfg Config) Config {
-	if v := os.Getenv("OCTANE_CACHE_DIR"); v != "" {
-		cfg.CacheDir = v
+	if workers, err := strconv.Atoi(os.Getenv("OCTANE_MAX_PARALLEL")); err == nil {
+		cfg.MaxParallel = workers
 	}
 
-	if v := os.Getenv("OCTANE_OCPP_VERSION"); v != "" {
-		cfg.OCPPVersion = v
+	if timeout, err := time.ParseDuration(os.Getenv("OCTANE_LOCK_TIMEOUT")); err == nil {
+		cfg.LockTimeout = timeout
 	}
 
-	if v := os.Getenv("OCTANE_FAIL_ON"); v != "" {
-		cfg.FailOn = v
-	}
-
-	return cfg
-}
-
-// applyEnvNumerics applies numeric and duration environment variables to cfg.
-func applyEnvNumerics(cfg Config) Config {
-	cfg = applyEnvMaxParallel(cfg)
-	cfg = applyEnvLockTimeout(cfg)
-
-	return cfg
-}
-
-// applyEnvMaxParallel applies OCTANE_MAX_PARALLEL to cfg when the variable
-// is set and contains a valid integer.
-func applyEnvMaxParallel(cfg Config) Config {
-	v := os.Getenv("OCTANE_MAX_PARALLEL")
-	if v == "" {
-		return cfg
-	}
-
-	parsed, err := strconv.Atoi(v)
-	if err != nil {
-		return cfg
-	}
-
-	cfg.MaxParallel = parsed
-
-	return cfg
-}
-
-// applyEnvLockTimeout applies OCTANE_LOCK_TIMEOUT to cfg when the variable
-// is set and contains a valid duration string.
-func applyEnvLockTimeout(cfg Config) Config {
-	v := os.Getenv("OCTANE_LOCK_TIMEOUT")
-	if v == "" {
-		return cfg
-	}
-
-	parsed, err := time.ParseDuration(v)
-	if err != nil {
-		return cfg
-	}
-
-	cfg.LockTimeout = parsed
-
-	return cfg
-}
-
-// applyEnvSkipVerify applies OCTANE_INSECURE_SKIP_VERIFY to cfg.
-// OCTANE_INSECURE_SKIP_VERIFY is intentionally supported via env var
-// (needed for headless CI environments that cannot pass CLI flags).
-// A warning banner is always emitted by the CLI when this is active.
-func applyEnvSkipVerify(cfg Config) Config {
-	v := os.Getenv("OCTANE_INSECURE_SKIP_VERIFY")
-	if v == skipVerifyTrue || v == skipVerifyOne {
+	// The CLI prints a warning when this is on.
+	if v := os.Getenv("OCTANE_INSECURE_SKIP_VERIFY"); v == "true" || v == "1" {
 		cfg.InsecureSkipVerify = true
 	}
 

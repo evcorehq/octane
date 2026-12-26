@@ -96,19 +96,18 @@ func NewModel(ctx context.Context, cfg Config) *Model {
 
 	model := &Model{
 		ctx: ctx, cfg: cfg, now: time.Now,
-		keys:     keys,
-		stories:  make(map[string]*runner.SelectedStory, len(cfg.Stories)),
-		records:  map[string]*record{},
-		request:  cfg.Start,
-		marked:   map[string]bool{},
-		focus:    storiesPane,
-		side:     storiesPane,
-		steps:    viewport.New(),
-		spinner:  spinner.New(spinner.WithSpinner(spinner.MiniDot)),
-		search:   search,
-		reason:   reason,
-		skips:    cfg.Skips,
-		selected: "",
+		keys:    keys,
+		stories: make(map[string]*runner.SelectedStory, len(cfg.Stories)),
+		records: map[string]*record{},
+		request: cfg.Start,
+		marked:  map[string]bool{},
+		focus:   storiesPane,
+		side:    storiesPane,
+		steps:   viewport.New(),
+		spinner: spinner.New(spinner.WithSpinner(spinner.MiniDot)),
+		search:  search,
+		reason:  reason,
+		skips:   cfg.Skips,
 	}
 	model.steps.KeyMap = keys.view()
 	model.setTheme(colors)
@@ -218,6 +217,9 @@ func (m *Model) passOn(msg tea.Msg) tea.Cmd {
 
 // warn shows what the user must know.
 func (m *Model) warn(text string) { m.notice = notice{text: text, failed: true} }
+
+// warnError shows an error on one line.
+func (m *Model) warnError(err error) { m.warn(oneLine(err.Error())) }
 
 // press takes a key. An open window or field takes it first.
 func (m *Model) press(msg tea.KeyPressMsg) tea.Cmd {

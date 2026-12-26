@@ -218,9 +218,12 @@ func Calculate(runs []Run, options Options) (Report, error) {
 	return report, nil
 }
 
+// storyKey names a story of one OCPP version.
+type storyKey struct{ version, id string }
+
 // tallies counts the results of each story, sorted by id, for each version.
 func tallies(runs []Run) (map[string][]tally, error) {
-	counts := map[Area]*tally{} // the story id is the name
+	counts := map[storyKey]*tally{}
 
 	for _, run := range runs {
 		for key, result := range mergeResults(run) {
@@ -245,7 +248,7 @@ func tallies(runs []Run) (map[string][]tally, error) {
 
 	versions := map[string][]tally{}
 	for key, count := range counts {
-		versions[key.OCPPVersion] = append(versions[key.OCPPVersion], *count)
+		versions[key.version] = append(versions[key.version], *count)
 	}
 
 	for _, stories := range versions {
@@ -257,15 +260,15 @@ func tallies(runs []Run) (map[string][]tally, error) {
 
 // mergeResults returns the result of each story that counts. The worst result
 // decides when a story ran for more than one station.
-func mergeResults(run Run) map[Area]Result {
-	merged := map[Area]Result{}
+func mergeResults(run Run) map[storyKey]Result {
+	merged := map[storyKey]Result{}
 
 	for _, result := range run {
 		if result.SpecRef == "" {
 			continue
 		}
 
-		key := Area{OCPPVersion: result.OCPPVersion, Name: result.ID}
+		key := storyKey{version: result.OCPPVersion, id: result.ID}
 		if other, ok := merged[key]; ok {
 			result.Outcome = max(result.Outcome, other.Outcome)
 			result.Cached = result.Cached || other.Cached

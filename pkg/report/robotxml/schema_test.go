@@ -453,7 +453,7 @@ func TestRobotElapsed(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		if got := robotElapsed(start, tc.end); got != tc.want {
+		if got := robotElapsed(model.StoryReport{StartedAt: start, FinishedAt: tc.end}.Duration()); got != tc.want {
 			t.Errorf("%s: robotElapsed = %q, want %q", tc.name, got, tc.want)
 		}
 	}

@@ -109,8 +109,8 @@ Exit codes: 0 when there is a chart; 64 for a wrong report or flag.`,
 
 // runTrend writes the trend of the reports at paths to out.
 func runTrend(out io.Writer, paths []string, flags *trendFlagsT) error {
-	if flags.format != formatText && flags.format != formatJSON {
-		return fmt.Errorf("--format: got %q, want %q or %q", flags.format, formatText, formatJSON)
+	if err := checkFormat(flags.format); err != nil {
+		return err
 	}
 
 	if flags.last < 0 {
@@ -235,7 +235,7 @@ func trendFiles(paths []string) ([]string, error) {
 			continue
 		}
 
-		runs, err := reportFiles(path)
+		runs, err := runDirs(path)
 		if err != nil {
 			return nil, err
 		}

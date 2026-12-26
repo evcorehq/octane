@@ -3,6 +3,7 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -174,9 +175,9 @@ func registerSkipFilterFlags(cmd *cobra.Command, flags *skipFlagsT) {
 		`only stories for this OCPP version: "1.6", "2.0.1", "2.1", or "all"`)
 }
 
-// registerRunSkipFlags registers the flags of "octane run" for recorded skips.
-func registerRunSkipFlags(cmd *cobra.Command, flags *runFlagsT) {
-	registerSkipsFlag(cmd, flags)
+// registerIgnoreSkipsFlag registers the flag of "octane run" that runs the
+// stories with a recorded skip. It needs the flag of [registerSkipsFlag].
+func registerIgnoreSkipsFlag(cmd *cobra.Command, flags *runFlagsT) {
 	cmd.Flags().BoolVar(&flags.ignoreSkips, flagIgnoreSkips, false,
 		"run the stories with a recorded skip too")
 	cmd.MarkFlagsMutuallyExclusive(flagSkips, flagIgnoreSkips)
@@ -193,7 +194,7 @@ func registerSkipsFlag(cmd *cobra.Command, flags *runFlagsT) {
 // or else the one for the connection profile.
 func skipsPath(file, connection string) (string, error) {
 	if file != "" || connection == "" {
-		return orDefault(file), nil
+		return cmp.Or(file, skips.DefaultFile), nil
 	}
 
 	profile, err := findConnection(connection)
@@ -202,15 +203,6 @@ func skipsPath(file, connection string) (string, error) {
 	}
 
 	return skips.PathFor(profile), nil
-}
-
-// orDefault returns file, or the default one when it is empty.
-func orDefault(file string) string {
-	if file == "" {
-		return skips.DefaultFile
-	}
-
-	return file
 }
 
 // mustSkips returns the recorded skips for a run, and tells on stderr that
@@ -371,8 +363,8 @@ func storiesToRemove(
 
 // listSkips is the RunE function of "octane skip list".
 func listSkips(out io.Writer, flags *skipFlagsT) error {
-	if flags.format != formatText && flags.format != formatJSON {
-		return fmt.Errorf("--format: got %q, want %q or %q", flags.format, formatText, formatJSON)
+	if err := checkFormat(flags.format); err != nil {
+		return err
 	}
 
 	path, set, err := openSkips(flags)

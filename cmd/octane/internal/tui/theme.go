@@ -27,7 +27,7 @@ type theme struct {
 	isDark                                bool
 	text, dim, line, accent, bar          color.Color
 	chosen                                color.Color
-	good, busy, warning, bad, off         color.Color
+	good, busy, warning, bad              color.Color
 	strong, plain, faint, title, key      lipgloss.Style
 	goodText, badText, warnText, busyText lipgloss.Style
 }
@@ -51,7 +51,6 @@ func newTheme(isDark bool) theme {
 		busy:    hex("#1f63d6", "#4c9dff"),
 		warning: hex("#8f5d00", "#c98f2b"),
 		bad:     hex("#c02a29", "#e5504f"),
-		off:     hex("#77829a", "#66728a"),
 	}
 
 	ink := func(one color.Color) lipgloss.Style { return lipgloss.NewStyle().Foreground(one) }

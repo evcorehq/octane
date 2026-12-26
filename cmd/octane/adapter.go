@@ -74,8 +74,8 @@ run; 64 for a wrong flag or address.`,
 
 // checkAdapter is the RunE function of "octane adapter check".
 func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format string) error {
-	if format != formatText && format != formatJSON {
-		dieErrf(exitcode.ConfigError, "octane: --format: got %q, want %q or %q\n", format, formatText, formatJSON)
+	if err := checkFormat(format); err != nil {
+		dieErrf(exitcode.ConfigError, "octane: %v\n", err)
 	}
 
 	if flags.controlEndpoint == "" {

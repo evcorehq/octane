@@ -25,25 +25,15 @@ const (
 	hexadecimal = "6f6374616e652d636865636b2d303031"
 )
 
-// Codes of the error answers of the contract.
-const (
-	codeInvalidRequest = "invalid_request"
-	codeUnauthorized   = "unauthorized"
-	codeUnknownStation = "unknown_station"
-	codeNotSupported   = "not_supported"
-	codeCSMSRefused    = "csms_refused"
-	codeUnavailable    = "csms_unavailable"
-)
-
 // codes gives the code of each error status of the contract.
 func codes() map[int]string {
 	return map[int]string{
-		http.StatusBadRequest:         codeInvalidRequest,
-		http.StatusUnauthorized:       codeUnauthorized,
-		http.StatusNotFound:           codeUnknownStation,
-		http.StatusNotImplemented:     codeNotSupported,
-		http.StatusBadGateway:         codeCSMSRefused,
-		http.StatusServiceUnavailable: codeUnavailable,
+		http.StatusBadRequest:         "invalid_request",
+		http.StatusUnauthorized:       "unauthorized",
+		http.StatusNotFound:           "unknown_station",
+		http.StatusNotImplemented:     "not_supported",
+		http.StatusBadGateway:         "csms_refused",
+		http.StatusServiceUnavailable: "csms_unavailable",
 	}
 }
 

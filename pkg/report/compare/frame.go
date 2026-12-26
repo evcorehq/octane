@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"time"
 
@@ -106,7 +107,7 @@ func (n *normalizer) frame(raw json.RawMessage) frame {
 	}
 
 	uid := msg.UniqueId().String()
-	out := frame{id: n.id(uid)}
+	out := frame{id: firstUse(n.ids, uid)}
 
 	switch typed := msg.(type) {
 	case ocpp16json.Call:
@@ -127,11 +128,6 @@ func (n *normalizer) frame(raw json.RawMessage) frame {
 	}
 
 	return out
-}
-
-// id returns the order of first use of a message id in the trace.
-func (n *normalizer) id(uid string) int {
-	return firstUse(n.ids, uid)
 }
 
 // transactionID replaces a transaction id by its order of first use in the
@@ -194,7 +190,8 @@ func (n *normalizer) value(value any) any {
 
 // object replaces the free values in a decoded JSON object.
 func (n *normalizer) object(object map[string]any) map[string]any {
-	for _, name := range sortedKeys(object) {
+	// The order gives each transaction id the same number in both traces.
+	for _, name := range slices.Sorted(maps.Keys(object)) {
 		field := object[name]
 
 		switch {
@@ -269,18 +266,4 @@ func diffFrames(base, other frame) string {
 	}
 
 	return ""
-}
-
-// sortedKeys returns the names of an object in sorted order, so transaction
-// ids in one payload get their order of first use in a fixed order.
-func sortedKeys(object map[string]any) []string {
-	names := make([]string, 0, len(object))
-
-	for name := range object {
-		names = append(names, name)
-	}
-
-	slices.Sort(names)
-
-	return names
 }

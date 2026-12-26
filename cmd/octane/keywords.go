@@ -42,7 +42,11 @@ sorted by layer (primitive then domain), OCPP version, and pattern.
 
 Each line is formatted as:
   [<layer>] [<ocpp-version>] <pattern>`,
-		RunE: keywordsList,
+		Run: func(*cobra.Command, []string) {
+			for _, keyword := range registry.All() {
+				_, _ = fmt.Fprintf(os.Stdout, "[%s] [%s] %s\n", keyword.Layer, keyword.OCPPVersion, keyword.Pattern)
+			}
+		},
 	}
 }
 
@@ -61,29 +65,6 @@ the closest suggestion (if any) and exits 0.`,
 	}
 }
 
-// keywordsList is the RunE function for "octane keywords list".
-func keywordsList(_ *cobra.Command, _ []string) error {
-	all := registry.All()
-
-	if len(all) == 0 {
-		_, _ = fmt.Fprintln(os.Stdout, "(no keywords registered)")
-
-		return nil
-	}
-
-	for _, keyword := range all {
-		_, _ = fmt.Fprintf(
-			os.Stdout,
-			"[%s] [%s] %s\n",
-			keyword.Layer,
-			keyword.OCPPVersion,
-			keyword.Pattern,
-		)
-	}
-
-	return nil
-}
-
 // keywordsResolve is the RunE function for "octane keywords resolve".
 // It resolves the given step text against registered keywords and
 // prints the matched pattern, layer, and OCPP version, or a "no
@@ -92,19 +73,17 @@ func keywordsResolve(_ *cobra.Command, args []string) error {
 	stepText := args[0]
 
 	match, err := registry.Resolve(stepText, ocppVersionAny)
-	if err != nil {
-		var noMatch *registry.NoMatchError
+	if noMatch, ok := errors.AsType[*registry.NoMatchError](err); ok {
+		_, _ = fmt.Fprintf(os.Stdout, "no match for: %q\n", stepText)
 
-		if errors.As(err, &noMatch) {
-			_, _ = fmt.Fprintf(os.Stdout, "no match for: %q\n", stepText)
-
-			if noMatch.Closest != "" {
-				_, _ = fmt.Fprintf(os.Stdout, "closest: %q\n", noMatch.Closest)
-			}
-
-			return nil
+		if noMatch.Closest != "" {
+			_, _ = fmt.Fprintf(os.Stdout, "closest: %q\n", noMatch.Closest)
 		}
 
+		return nil
+	}
+
+	if err != nil {
 		return fmt.Errorf("resolve: %w", err)
 	}
 

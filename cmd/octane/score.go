@@ -105,8 +105,8 @@ file or flag.`,
 
 // runScore writes the score of the reports at paths to out.
 func runScore(out io.Writer, paths []string, flags *scoreFlagsT) error {
-	if flags.format != formatText && flags.format != formatJSON {
-		return fmt.Errorf("--format: got %q, want %q or %q", flags.format, formatText, formatJSON)
+	if err := checkFormat(flags.format); err != nil {
+		return err
 	}
 
 	result, err := calculateScore(paths, flags)
