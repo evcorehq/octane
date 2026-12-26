@@ -33,7 +33,7 @@ exists as a command, and that command comes first:
 | Watch the run | `octane run --progress text` or `json` |
 | Read an earlier run | The report files |
 
-The TUI shows the `octane run` command that does the same as its selection. It
+The TUI copies the `octane run` command that does the same as its selection. It
 calls `runner.Run`, as `octane run` does, and writes the same reports. It never
 decides a result.
 
@@ -80,6 +80,12 @@ goes through the same redaction as the report.
 `--progress json` prints one JSON object for each event. Without the flag the
 output of `octane run` does not change.
 
+A run can be stopped: with `Ctrl-C`, or with a key in the TUI. The story that
+runs does its Teardown, so that it leaves no open transaction at the CSMS. It
+counts as skipped, as the stories after it: a stop is no failure of the CSMS.
+The report is written, and `octane run` ends with exit code 2, so that CI never
+takes a stopped run for a passed one.
+
 ### 5. New dependencies
 
 | Module | Reason |
@@ -88,12 +94,17 @@ output of `octane run` does not change.
 | `charm.land/lipgloss/v2` | Tables, colours and layout |
 | `github.com/charmbracelet/x/term` | The width of the terminal |
 | `charm.land/bubbletea/v2` | The loop of the TUI |
-| `charm.land/bubbles/v2` | Lists, text input, scrolling, key help |
-| `charm.land/huh/v2` | Forms in the TUI |
+| `charm.land/bubbles/v2` | Tables, text input, scrolling, progress and key help |
+| `charm.land/huh/v2` | The filter form of the TUI |
+| `charm.land/glamour/v2` | Colours for the JSON of a message |
 
 They are used in `cmd/octane` only. No package under `pkg/` imports them, so the
 engine stays free of them. Their output has no colour codes when it does not go
 to a terminal.
+
+`github.com/charmbracelet/x/ansi` cuts a line that has colours, and
+`github.com/spf13/pflag`, the flags of cobra, gives the values for the command
+that the TUI copies. Both were indirect dependencies.
 
 ## Alternatives
 

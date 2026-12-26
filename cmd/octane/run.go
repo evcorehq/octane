@@ -151,6 +151,7 @@ func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerRunCertificateFlags(cmd, flags)
 	registerRunFleetFlags(cmd, flags)
 	registerRunOutputFlags(cmd, flags)
+	registerRunReportFlags(cmd, flags)
 }
 
 // registerRunExecutionFlags registers the execution-control flags for
@@ -247,7 +248,7 @@ func registerRunFleetFlags(cmd *cobra.Command, flags *runFlagsT) {
 }
 
 // registerRunOutputFlags registers the output and reporting flags for
-// "octane run": fail-on threshold, report directory, and trace settings.
+// "octane run": fail-on threshold and progress.
 func registerRunOutputFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags := cmd.Flags()
 
@@ -259,18 +260,24 @@ func registerRunOutputFlags(cmd *cobra.Command, flags *runFlagsT) {
 	)
 
 	cmdFlags.StringVar(
-		&flags.reportDir,
-		"report-dir",
-		defaultReportDir,
-		"directory in which per-run report subdirectories are written",
-	)
-
-	cmdFlags.StringVar(
 		&flags.progress,
 		"progress",
 		emptyFlagValue,
 		`watch the run on stdout: "text" for a line when a story ends, `+
 			`"json" for one JSON object for each event, step and OCPP message`,
+	)
+}
+
+// registerRunReportFlags registers the flags of the reports: their directory
+// and the trace settings.
+func registerRunReportFlags(cmd *cobra.Command, flags *runFlagsT) {
+	cmdFlags := cmd.Flags()
+
+	cmdFlags.StringVar(
+		&flags.reportDir,
+		"report-dir",
+		defaultReportDir,
+		"directory in which per-run report subdirectories are written",
 	)
 
 	cmdFlags.BoolVar(
@@ -296,28 +303,8 @@ func runStories(
 		storyPaths = []string{cfg.StoriesDir}
 	}
 
-	runnerCfg := runner.Config{
-		StoryPaths:         storyPaths,
-		MaxParallel:        cfg.MaxParallel,
-		LockTimeout:        cfg.LockTimeout,
-		NoWait:             flags.noWait,
-		Filter:             mustFilter(&flags.filter),
-		ShardIndex:         shard.index,
-		ShardTotal:         shard.total,
-		CacheDir:           cfg.CacheDir,
-		NoCache:            globalFlags.noCache,
-		OctaneVersion:      version + " " + commit,
-		NoTraceOnPass:      flags.noTraceOnPass,
-		OCPPVersion:        cfg.OCPPVersion,
-		InsecureSkipVerify: cfg.InsecureSkipVerify,
-		CSMSEndpoint:       flags.csmsEndpoint,
-		Control:            newControlClient(flags.controlEndpoint),
-		Fleet:              newFleetClient(flags),
-		Observe:            newProgress(os.Stdout, flags.progress),
-		Security:           mustSecurity(flags),
-		Values:             mustValues(flags.valuesFile),
-		Parameters:         cfg.Parameters,
-	}
+	runnerCfg := newRunnerConfig(cfg, shard, storyPaths, globalFlags, flags)
+	runnerCfg.Observe = newProgress(os.Stdout, flags.progress)
 
 	// The first Ctrl-C stops the run in order: the story that runs ends its
 	// Teardown, and the report is written. The second one kills the program.
@@ -337,7 +324,11 @@ func runStories(
 		return nil
 	}
 
-	reportDir := writeReports(result, flags)
+	reportDir, err := writeReports(result, flags)
+	if err != nil {
+		_, _ = fmt.Fprintf(os.Stderr, "octane: warning: %v\n", err)
+	}
+
 	printRunEnd(result, reportDir, flags.progress)
 
 	if ctx.Err() != nil {
@@ -349,6 +340,38 @@ func runStories(
 	}
 
 	return nil
+}
+
+// newRunnerConfig returns the configuration of a run for the flags, without an
+// observer. It exits with a configuration error for a wrong flag.
+func newRunnerConfig(
+	cfg config.Config,
+	shard shardSpec,
+	storyPaths []string,
+	globalFlags *globalFlagsT,
+	flags *runFlagsT,
+) runner.Config {
+	return runner.Config{
+		StoryPaths:         storyPaths,
+		MaxParallel:        cfg.MaxParallel,
+		LockTimeout:        cfg.LockTimeout,
+		NoWait:             flags.noWait,
+		Filter:             mustFilter(&flags.filter),
+		ShardIndex:         shard.index,
+		ShardTotal:         shard.total,
+		CacheDir:           cfg.CacheDir,
+		NoCache:            globalFlags.noCache,
+		OctaneVersion:      version + " " + commit,
+		NoTraceOnPass:      flags.noTraceOnPass,
+		OCPPVersion:        cfg.OCPPVersion,
+		InsecureSkipVerify: cfg.InsecureSkipVerify,
+		CSMSEndpoint:       flags.csmsEndpoint,
+		Control:            newControlClient(flags.controlEndpoint),
+		Fleet:              newFleetClient(flags),
+		Security:           mustSecurity(flags),
+		Values:             mustValues(flags.valuesFile),
+		Parameters:         cfg.Parameters,
+	}
 }
 
 // loadRunConfig loads, applies env vars, and overrides the config, then
@@ -428,41 +451,30 @@ func printRunEnd(result *runner.RunResult, reportDir, progress string) {
 }
 
 // writeReports writes JSON and Robot XML reports when a report dir is
-// configured, and returns the directory of this run.
-func writeReports(result *runner.RunResult, flags *runFlagsT) string {
+// configured, and returns the directory of this run. A report that cannot be
+// written does not change the result of the run.
+func writeReports(result *runner.RunResult, flags *runFlagsT) (string, error) {
 	if flags.reportDir == emptyFlagValue {
-		return emptyFlagValue
+		return emptyFlagValue, nil
 	}
 
 	reportPath := filepath.Join(flags.reportDir, result.RunID)
 
-	jsonOpts := reportpkg.JSONOptions{
+	err := reportjson.WriteJSON(result, reportPath, reportpkg.JSONOptions{
 		NoTraceOnPass: flags.noTraceOnPass,
 		OctaneVersion: version,
-	}
-
-	jsonErr := reportjson.WriteJSON(result, reportPath, jsonOpts)
-	if jsonErr != nil {
-		_, _ = fmt.Fprintf(
-			os.Stderr,
-			"octane: warning: JSON report write failed: %v\n",
-			jsonErr,
-		)
+	})
+	if err != nil {
+		err = fmt.Errorf("JSON report write failed: %w", err)
 	}
 
 	// RobotXMLOptions: SuiteName defaults to "OCTANE Conformance".
-	xmlOpts := reportpkg.RobotXMLOptions{}
-
-	xmlErr := robotxml.WriteRobotXML(result, reportPath, xmlOpts)
+	xmlErr := robotxml.WriteRobotXML(result, reportPath, reportpkg.RobotXMLOptions{})
 	if xmlErr != nil {
-		_, _ = fmt.Fprintf(
-			os.Stderr,
-			"octane: warning: Robot XML report write failed: %v\n",
-			xmlErr,
-		)
+		err = errors.Join(err, fmt.Errorf("robot XML report write failed: %w", xmlErr))
 	}
 
-	return reportPath
+	return reportPath, err
 }
 
 // applyRunFlagOverrides builds a FlagOverrides from the run-specific

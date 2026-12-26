@@ -25,6 +25,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   input `progress`. The runner gives the same events to `Config.Observe`.
 - `Ctrl-C` stops `octane run` in order: the story that runs does its Teardown,
   and the report is written. The exit code is 2.
+- `octane tui` opens a full screen to filter, mark, run and watch stories, with
+  their steps and OCPP messages (ADR 0033). It opens earlier reports too, and
+  copies the `octane run` command that does the same.
 - `octane list` prints the stories that these filters select, as a table or as
   JSON, and with `--tags` the tags. It runs nothing.
 - `--ocpp-version all` selects the stories of every version, also when

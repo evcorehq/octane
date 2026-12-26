@@ -102,6 +102,7 @@ for subcommand-specific documentation.`,
 
 	cmd.AddCommand(newRunCmd(flags))
 	cmd.AddCommand(newListCmd(flags))
+	cmd.AddCommand(newTUICmd(flags))
 	cmd.AddCommand(newValidateCmd())
 	cmd.AddCommand(newCompareCmd())
 	cmd.AddCommand(newCacheCmd(flags))
