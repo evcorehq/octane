@@ -1,7 +1,8 @@
 # Distribution
 
-OCTANE is published as a multi-architecture container image to the GitHub
-Container Registry (GHCR). The image does not contain the stories: take the folder
+OCTANE is published as packages for Linux, macOS and Windows, which
+[Install](../README.md#install) describes, and as a multi-architecture container image
+on the GitHub Container Registry (GHCR). The image does not contain the stories: take the folder
 `scenarios` from the Git tag of the same version. The latest release, `v0.1.1`, has
 OCPP 1.6 only.
 

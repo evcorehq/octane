@@ -4,23 +4,25 @@ This guide takes a CSMS developer to a first run, and then to a run of a whole s
 You need a CSMS that accepts OCPP-J connections. For a CSMS in Docker, see
 [No CSMS at hand](#no-csms-at-hand).
 
-## 1. Build OCTANE
+## 1. Install OCTANE
 
-You need Git, Make and Go 1.26 or later.
+With Go 1.26 or later, install the current version, and clone the repository for the
+stories:
 
 ```bash
+go install github.com/evcorehq/octane/cmd/octane@master
 git clone https://github.com/evcorehq/octane
 cd octane
-make build          # writes ./bin/octane
 ```
 
-The clone has the stories too. No release contains them, and the latest release,
-v0.1.1, has OCPP 1.6 only.
+There are also [packages](../README.md#install) for Linux, macOS and Windows. The latest
+release, v0.1.1, has OCPP 1.6 only and lacks `octane adapter` and `--story`. No package
+contains the stories.
 
 ## 2. Make a first run
 
 ```bash
-./bin/octane run scenarios/v16 --story boot_sequence_accepted \
+octane run scenarios/v16 --story boot_sequence_accepted \
   --csms-endpoint ws://localhost:9210 --progress text
 ```
 
@@ -80,8 +82,8 @@ adapter does these steps through the API of your CSMS.
 3. Check the adapter, then run the suite:
 
    ```bash
-   ./bin/octane adapter check --connection my-csms
-   ./bin/octane run scenarios/v16 --connection my-csms --progress text
+   octane adapter check --connection my-csms
+   octane run scenarios/v16 --connection my-csms --progress text
    ```
 
 Without an adapter, OCTANE writes each operator step in the log for a person.
@@ -89,8 +91,8 @@ Without an adapter, OCTANE writes each operator step in the log for a person.
 For OCPP 2.0.1 and 2.1, give the folders and the version:
 
 ```bash
-./bin/octane run scenarios/v201 --ocpp-version 2.0.1 --connection my-csms
-./bin/octane run scenarios/v201 scenarios/v21 --ocpp-version 2.1 --connection my-csms
+octane run scenarios/v201 --ocpp-version 2.0.1 --connection my-csms
+octane run scenarios/v201 scenarios/v21 --ocpp-version 2.1 --connection my-csms
 ```
 
 Use a test installation, never production: the stories store stations and id tokens in
