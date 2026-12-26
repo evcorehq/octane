@@ -157,6 +157,10 @@
   gap: 0.6rem;
 }
 
+.installLine a {
+  color: var(--octane-green-bright);
+}
+
 .installLine code {
   overflow-wrap: anywhere;
   background: rgba(255, 255, 255, 0.05);
@@ -435,9 +439,7 @@
 
 
 .tryCode {
-  max-width: 52rem;
-  border: 1px solid var(--octane-term-border);
-  border-radius: 10px;
+  max-width: 58rem;
 }
 
 /* ---------- Responsive ---------- */

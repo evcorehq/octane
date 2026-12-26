@@ -4,39 +4,48 @@ sidebar_position: 3
 
 # Installation
 
-Releases are published on
-[GitHub Releases](https://github.com/evcorehq/octane/releases) from
-`v0.1.1` onwards, as binaries, `.deb` and `.rpm` packages, and a container
-image. You can also install with `go install` or build from source.
+import {GetStories, Install, OutdatedRelease} from '@site/src/components/Install';
 
-:::caution The latest release is older than this site
-`v0.1.1` runs OCPP 1.6 only, and has no `octane score`, `octane tui`,
-`octane trend`, `octane skip` or control adapters. Until the next release,
-[build from source](#build-from-source) to follow this site.
-:::
+Install a package, get the stories, and check that OCTANE runs. You need no other
+program.
 
-The stories are files in the repository, not part of the packages. Clone the
-repository to get them, also when you install a package.
+<OutdatedRelease />
 
-## Install a release
+## 1. Install OCTANE
+
+<Install />
+
+The packages are for Linux and macOS on amd64 and arm64, and for Windows on amd64.
+The `.deb` and `.rpm` packages also install the man pages and the completion for bash
+and zsh. The archives contain both. The Go command needs Go 1.26 or newer.
+
+For another Linux distribution, take the `linux` archive from
+[GitHub Releases](https://github.com/evcorehq/octane/releases/latest). That page has
+every file.
+
+## 2. Get the stories
+
+The stories are not in the packages. Take them from the same version, in the
+directory where you want to work:
+
+<GetStories />
+
+That directory also has the `octane.yml` with the values that the stories need. Run
+the commands of this site there.
+
+## 3. Check it
 
 ```bash
-# Go toolchain (Go 1.26 or newer)
-go install github.com/evcorehq/octane/cmd/octane@latest   # latest release
-go install github.com/evcorehq/octane/cmd/octane@master   # newest code
-
-# Container image (linux/amd64 and linux/arm64)
-docker pull ghcr.io/evcorehq/octane:v0
-docker run --rm ghcr.io/evcorehq/octane:v0 octane --version
+octane --version
+octane list scenarios/v16
 ```
 
-For Debian/Ubuntu and Fedora/RHEL, download the `.deb` or `.rpm` file from
-the release page and install it with `sudo apt install ./octane_*.deb` or
-`sudo dnf install ./octane-*.rpm`. For other platforms, download the
-archive for your operating system and architecture; it contains the binary,
-man pages, and shell completions.
+Then go to [Test your CSMS](./test-your-csms/index.mdx).
 
-Verify a download against the signed checksums:
+## Verify a download
+
+Each release has signed checksums. Download `checksums.txt` and
+`checksums.txt.sigstore.json` from the release page, next to your package, and run:
 
 ```bash
 cosign verify-blob \
@@ -47,13 +56,10 @@ cosign verify-blob \
 sha256sum --ignore-missing -c checksums.txt
 ```
 
-## Requirements
-
-- **Go 1.26 or newer** (`go version`), to build from source
-- A POSIX-like shell for the examples (Linux, macOS, or WSL on Windows)
-- Optionally **Docker**, to run the reference CSMS (CitrineOS)
-
 ## Build from source
+
+For the newest code, or to change OCTANE. You need Go 1.26 or newer. The clone has the
+stories too.
 
 ```bash
 git clone https://github.com/evcorehq/octane
@@ -119,7 +125,7 @@ man 5 octane.story    # story DSL reference
 man 7 octane          # concepts overview
 ```
 
-## Not yet available
+## Not available
 
 - **Homebrew:** the release can update a tap at
   `evcorehq/homebrew-octane`, but the tap does not exist yet.
