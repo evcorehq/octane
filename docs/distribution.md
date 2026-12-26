@@ -1,7 +1,9 @@
 # Distribution
 
 OCTANE is published as a multi-architecture container image to the GitHub
-Container Registry (GHCR).
+Container Registry (GHCR). The image does not contain the stories: take the folder
+`scenarios` from the Git tag of the same version. The latest release, `v0.1.1`, has
+OCPP 1.6 only.
 
 ## Image coordinates
 
@@ -61,7 +63,7 @@ conformance:
     paths:
       - .octane-cache/
   script:
-    - octane run scenarios/ --fail-on major
+    - octane run scenarios/v16 --csms-endpoint "${CSMS_ENDPOINT}"
 ```
 
 `OCTANE_CACHE_DIR` sets the cache root; the GitLab cache block then persists
@@ -76,7 +78,7 @@ Mount the directory that holds your stories and `octane.yml`, then run
 docker run --rm -v "$(pwd)":/work -w /work \
   --add-host=host.docker.internal:host-gateway \
   ghcr.io/evcorehq/octane:v0.1.1 \
-  octane run scenarios/ --csms-endpoint ws://host.docker.internal:9210
+  octane run scenarios/v16 --csms-endpoint ws://host.docker.internal:9210
 ```
 
 ## Release cadence
@@ -102,12 +104,12 @@ pull by digest:
 docker pull ghcr.io/evcorehq/octane@sha256:<digest>
 ```
 
-Digests are stable across architectures for a given manifest list. Record the
+The digest of a manifest list covers every architecture. Record the
 digest in your pipeline configuration alongside the tag for human readability.
 
 ## Caching note
 
-OCTANE caches parsed scenario artefacts under `OCTANE_CACHE_DIR` to speed up
+OCTANE caches the results of stories under `OCTANE_CACHE_DIR` to speed up
 repeated runs.
 
 - **GitHub Actions**: pair the image with `actions/cache@v4`, using a cache

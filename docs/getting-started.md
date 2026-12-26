@@ -1,109 +1,114 @@
-# Getting Started with OCTANE
+# Getting started with OCTANE
 
-This guide takes a CSMS developer from zero to a first conformance run in
-under five minutes. It assumes you have a CSMS listening on a WebSocket
-endpoint and want to verify its OCPP wire behavior.
+This guide takes a CSMS developer to a first run, and then to a run of a whole suite.
+You need a CSMS that accepts OCPP-J connections. For a CSMS in Docker, see
+[No CSMS at hand](#no-csms-at-hand).
 
-## Prerequisites
+## 1. Build OCTANE
 
-- **Go 1.26 or later** — required for the `go install` path.
-- Or **Docker** — the GHCR image includes the binary; no Go toolchain needed.
-- A reachable CSMS WebSocket endpoint (local or remote).
-
-## Install
-
-### Option A: Go toolchain
-
-```bash
-go install github.com/evcorehq/octane/cmd/octane@latest
-```
-
-The binary is placed in `$GOPATH/bin/octane` (or `$HOME/go/bin/octane`).
-
-### Option B: Docker
-
-```bash
-docker pull ghcr.io/evcorehq/octane:latest
-```
-
-Use the image in place of the binary:
-
-```bash
-docker run --rm ghcr.io/evcorehq/octane:latest octane --version
-```
-
-### Option C: Build from source
+You need Git, Make and Go 1.26 or later.
 
 ```bash
 git clone https://github.com/evcorehq/octane
 cd octane
-make build          # binary lands at ./bin/octane
+make build          # writes ./bin/octane
 ```
 
-## Point OCTANE at your CSMS
+The clone has the stories too. No release contains them, and the latest release,
+v0.1.1, has OCPP 1.6 only.
 
-Create a minimal `octane.yml` in the directory where you will run OCTANE:
-
-```yaml
-storiesDir:  scenarios/v16
-ocppVersion: "1.6"
-```
-
-Every setting has a built-in default. Give the CSMS endpoint with
-`--csms-endpoint` when you run OCTANE: it is the base WebSocket URL,
-without a station path. For the reference CitrineOS rig in
-`test/reference` it is `ws://localhost:9210`. For the full configuration reference see
-[`docs/configuration.md`](./configuration.md).
-
-## Run the v16 suite
+## 2. Make a first run
 
 ```bash
-octane run scenarios/v16/ --csms-endpoint ws://localhost:9210
+./bin/octane run scenarios/v16 --story boot_sequence_accepted \
+  --csms-endpoint ws://localhost:9210 --progress text
 ```
 
-OCTANE discovers every `.story` file under `scenarios/v16/`, builds the
-dependency graph, and executes stories against the endpoint declared in
-`octane.yml`. Stories that depend on others wait for their prerequisites
-to pass first.
+`--csms-endpoint` is the base WebSocket URL of your CSMS, without a station id. OCTANE
+adds the id of each station, such as `/CP01`. When the CSMS refuses unknown stations,
+register `CP01` in it first, or use a control adapter (step 4).
 
-To run a single story:
-
-```bash
-octane run scenarios/v16/boot_notification_accepted.story
-```
-
-To dry-validate story files without executing them:
-
-```bash
-octane validate stories scenarios/v16/
-```
-
-## Read the output
-
-A successful run prints one summary line to stdout:
-
-```
-passed=12 failed=0 skipped=0 cache-hits=8
+```text
+[1/2] passed  station_connection_established (OCPP 1.6, 1.18s)
+[2/2] passed  boot_sequence_accepted (OCPP 1.6, 1.52s)
+passed=2 failed=0 skipped=0 cache-hits=0
+report-dir=reports/18f4e1b13edb9766
 ```
 
 | Field | Meaning |
 |---|---|
-| `passed` | Stories that completed and all assertions held. |
-| `failed` | Stories where at least one assertion failed or the run errored. |
-| `skipped` | Stories skipped because a prerequisite failed. |
-| `cache-hits` | Stories satisfied from the content-addressed result cache. |
+| `passed` | Stories in which every check held. |
+| `failed` | Stories in which a check failed, the setup was wrong, or that a person decided to skip. |
+| `skipped` | Stories that did not run: a prerequisite failed, or a step cannot run against this CSMS. |
+| `cache-hits` | Stories with a stored result from an earlier run. |
 
-When one or more stories fail, OCTANE exits with code 1 and the failed
-stories are listed above the summary line. Exit code 0 means all stories
-passed (or were satisfied by the cache).
+To run one story, give its folder and `--story`. OCTANE then finds the stories that it
+depends on. With the path of one file, it does not see the other files.
+
+## 3. Read a failure
+
+`--progress text` prints the failed steps, the requirement and the answer of the CSMS:
+
+```text
+[1/1] failed  authorize_idtag_invalid (OCPP 1.6, 1.32s)
+        step "the CSMS responds to Authorize with idTagInfo.status \"Invalid\" within 30 seconds":
+        OCPP 1.6 section 4.1: ocpp16: station "CP01": Authorize.conf idTagInfo.status: want "Invalid", got "Accepted"
+```
+
+The OCPP messages of the story are in `octane.json`. `octane tui --report reports/`
+shows them on a screen. Exit code 1 means that a story failed. See
+[Reports](./concepts/reports.md).
+
+After you change your CSMS, add `--no-cache`. OCTANE cannot see that the CSMS changed,
+and would use the stored results of the stories that passed.
+
+## 4. Run a whole suite
+
+Many stories need an operator step, such as "the CSMS sends a Reset now". A control
+adapter does these steps through the API of your CSMS.
+
+1. Take the adapter of your CSMS from
+   [octane-adapters](https://github.com/evcorehq/octane-adapters#adapters), or
+   [write one](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md).
+2. Write the addresses into `connections/my-csms.yaml`:
+
+   ```yaml
+   csmsEndpoint: ws://localhost:9210
+   controlEndpoint: http://localhost:8100
+   ```
+
+3. Check the adapter, then run the suite:
+
+   ```bash
+   ./bin/octane adapter check --connection my-csms
+   ./bin/octane run scenarios/v16 --connection my-csms --progress text
+   ```
+
+Without an adapter, OCTANE writes each operator step in the log for a person.
+
+For OCPP 2.0.1 and 2.1, give the folders and the version:
+
+```bash
+./bin/octane run scenarios/v201 --ocpp-version 2.0.1 --connection my-csms
+./bin/octane run scenarios/v201 scenarios/v21 --ocpp-version 2.1 --connection my-csms
+```
+
+Use a test installation, never production: the stories store stations and id tokens in
+the CSMS.
+
+## No CSMS at hand
+
+With Docker, start the CitrineOS that OCTANE is tested against. It listens on
+`ws://localhost:9210`:
+
+```bash
+(cd test/reference && docker compose up -d --wait)
+```
 
 ## Next steps
 
-- **Configuration reference** — every flag, every env var, every
-  `octane.yml` field: [`docs/configuration.md`](./configuration.md)
-- **Full CLI reference** — all subcommands and flags:
-  [`docs/cli-reference.md`](./cli-reference.md)
-- **CI integration examples** — ready-to-use GitHub Actions and GitLab CI
-  pipelines: [`examples/ci/`](../examples/ci/)
-- **Scenario authoring** — how to write `.story` files:
-  [`docs/concepts/dependency-graph.md`](./concepts/dependency-graph.md)
+- [Configuration](./configuration.md): the fields of `octane.yml` and the environment
+  variables.
+- [CLI reference](./cli-reference.md): all commands and flags.
+- [CI examples](../examples/README.md): GitHub Actions and GitLab CI.
+- [Story syntax](./concepts/story-syntax.md): how to write a story.

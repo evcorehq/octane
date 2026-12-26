@@ -17,9 +17,11 @@ OCTANE organizes keywords into exactly two layers (ADR 0007; constitution
 principle XII):
 
 ```txt
-Layer 2  Domain keywords    pkg/keywords/domain/v16/
-                            pkg/keywords/domain/
-                            pkg/keywords/domain/v21/
+Layer 2  Domain keywords    pkg/keywords/lifecycle/   every OCPP version
+                            pkg/keywords/ocpp16/      OCPP 1.6
+                            pkg/keywords/ocpp2/       OCPP 2.0.1 and 2.1
+                            pkg/keywords/ocpp201/     the messages of OCPP 2.0.1
+                            pkg/keywords/ocpp21/      the messages of OCPP 2.1
 
 Layer 1  Primitive keywords pkg/keywords/primitive/
 ```
@@ -136,7 +138,7 @@ the step fails, unless the step names requirements itself (ADR 0042).
 
 ## Resolver error types
 
-### `*registry.ErrNoMatch`
+### `*registry.NoMatchError`
 
 Returned when no registered keyword pattern matches the step text. The error
 carries:
@@ -146,7 +148,7 @@ carries:
   empty string when no pattern is within edit distance 5.
 
 ```go
-var noMatch *registry.ErrNoMatch
+var noMatch *registry.NoMatchError
 if errors.As(err, &noMatch) {
     fmt.Println("unmatched step:", noMatch.StepText)
     if noMatch.Closest != "" {
@@ -158,7 +160,7 @@ if errors.As(err, &noMatch) {
 The `Closest` field is populated only when the nearest pattern's Levenshtein
 distance is 5 or less. Patterns farther than this are not surfaced.
 
-### `*registry.ErrTypeMismatch`
+### `*registry.TypeMismatchError`
 
 Returned when a pattern matches structurally but a placeholder value cannot be
 coerced to its declared type. For example, a step supplying `"abc"` for a
@@ -171,7 +173,7 @@ The error carries:
 - `Got` — the raw string token from the step text.
 
 ```go
-var mismatch *registry.ErrTypeMismatch
+var mismatch *registry.TypeMismatchError
 if errors.As(err, &mismatch) {
     fmt.Printf(
         "argument %q: expected %s, got %q\n",
@@ -191,8 +193,8 @@ if errors.As(err, &mismatch) {
 order is deterministic and byte-identical across calls with the same set of
 registered keywords (constitution principle IV).
 
-The CLI commands `octane keywords list` and `octane keywords resolve` (defined
-in spec 006) expose this data for interactive inspection.
+The CLI commands `octane keywords list` and `octane keywords resolve` expose
+this data for interactive inspection.
 
 ---
 

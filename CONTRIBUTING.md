@@ -69,7 +69,7 @@ conformant CSMS behavior looks like; that is what OCTANE tests.
 
 In practice:
 
-- Open the relevant OCPP spec PDF (1.6J, 1.6, or 2.1).
+- Open the relevant OCPP spec PDF (1.6J, 2.0.1, or 2.1).
 - Locate the section describing the message or behavior you want
   to test.
 - Read the normative text — request schema, response schema,
@@ -91,13 +91,13 @@ Story filenames and IDs follow `<resource>_<function>_<desire>`
 
 | Filename | What it tests |
 |----------|---------------|
-| `boot_notification_accepted.story` | Successful boot registration |
-| `boot_notification_malformed.story` | Wire-level rejection of malformed boot |
+| `boot_sequence_accepted.story` | Station boot and BootNotification accepted |
+| `authorize_idtag_blocked.story` | CSMS answers Blocked for a blocked idTag |
 | `connector_reservation_faulted.story` | CSMS handles a Faulted reservation response |
-| `authorize_concurrent_rejected.story` | Concurrent authorize attempt rejected |
+| `transaction_offline_accepted.story` | CSMS accepts a transaction that ran offline |
 
 The `desire` slot prefers a specific protocol-level state when one
-applies (`faulted`, `concurrenttx`, `accepted`) over a generic
+applies (`faulted`, `blocked`, `accepted`) over a generic
 outcome category (`success`, `failure`).
 
 ### Required Meta keys for conformance stories
@@ -118,9 +118,8 @@ Meta
 `Spec-Ref` MUST cite the OCPP specification, not a third-party
 testing tool. The format is one of:
 
-- `OCPP 1.6 -B01 BootNotification`
 - `OCPP-J 1.6 -5.13 ReserveNow`
-- `OCPP 1.6 -C01 Authorize`
+- `OCPP 2.0.1 and 2.1 Part 2 -K10 Clear Charging Profile`
 
 ### Required prose comment block
 
@@ -132,10 +131,10 @@ own words. Do not copy from any third-party source.
 Example:
 
 ```
-# Validates that a CSMS implementing OCPP 1.6 -B01 BootNotification
+# Validates that a CSMS implementing OCPP 1.6 section 4.2 BootNotification
 # replies to a well-formed BootNotification.req with a
-# BootNotificationResponse carrying status "Accepted" and a
-# heartbeatInterval within the spec-permitted range.
+# BootNotification.conf that has the status "Accepted" and an
+# interval.
 #
 # Single-station, wire-only conformance test. Depends on a
 # successful WebSocket connection but assumes no prior CSMS state.
@@ -151,9 +150,9 @@ Differences from conformance stories:
 - **No `Spec-Ref`** — helpers do not assert conformance to a
   specification section in their own right.
 - **Tag `helper`** — required.
-- **Filename matches the ID** — kebab-case snake_case as before.
+- **Filename matches the ID** — snake_case as before.
 - **Lives alongside conformance stories** — under
-  `scenarios/v16/`, `scenarios/`, etc. (no separate
+  `scenarios/v16/`, `scenarios/v201/`, etc. (no separate
   `helpers/` directory).
 
 The parser enforces the distinction: a story tagged `helper` MUST
@@ -425,32 +424,42 @@ The file carries `//go:build ignore` and is not compiled by
 
 ## OCPP 1.6 data types
 
-**All OCPP 1.6 data types must come from `github.com/evcorehq/ocpp16types`
-(ADR 0020).** This is an absolute rule: never declare a local struct,
-type alias, or constant for any type defined by the OCPP 1.6
-specification.
+**OCTANE declares no OCPP type of its own (ADR 0020).** Never write a local struct,
+type alias or constant for something that the OCPP 1.6 specification defines. Three
+modules have it all:
 
-Types covered by this rule:
+| Module | Has | Examples |
+|--------|-----|----------|
+| `github.com/evcorehq/ocpp16types` | Field types, enumerations and classes | `CiString20Type`, `DateTime`, `RegistrationStatus`, `IdTagInfo` |
+| `github.com/evcorehq/ocpp16messages` | One package for each message, with `NewReq` and `NewConf` | `bootnotification`, `authorize` |
+| `github.com/evcorehq/ocpp16j` | OCPP-J messages: Call, CallResult and CallError | `Parse`, `NewCall`, `EncodePayload` |
 
-| Category | Examples |
-|----------|---------|
-| Request / response | `BootNotificationRequest`, `BootNotificationResponse`, `HeartbeatRequest` |
-| Notifications | `MeterValuesRequest`, `StatusNotificationRequest` |
-| Enumerations | `RegistrationStatus`, `ChargePointStatus`, `AuthorizationStatus` |
-| Sub-objects | `IdTagInfo`, `MeterValue`, `SampledValue` |
-| Field types | `CiString20Type`, `CiString50Type` |
-
-Import the module with the project-standard alias:
+Build a message with the constructor of its package:
 
 ```go
-import ocpp16 "github.com/evcorehq/ocpp16types"
+import (
+    "github.com/evcorehq/ocpp16messages/bootnotification"
+    "github.com/evcorehq/ocpp16types"
+)
 
-// Use as:
-req := ocpp16.BootNotificationRequest{
-    ChargePointModel:  args.String("model"),
-    ChargePointVendor: args.String("vendor"),
+vendor, err := ocpp16types.NewCiString20Type("EVCore")
+if err != nil {
+    return fmt.Errorf("chargePointVendor: %w", err)
 }
+
+model, err := ocpp16types.NewCiString20Type("OCTANE")
+if err != nil {
+    return fmt.Errorf("chargePointModel: %w", err)
+}
+
+req := bootnotification.NewReq(bootnotification.ReqFields{
+    ChargePointVendor: vendor,
+    ChargePointModel:  model,
+})
 ```
+
+OCPP 2.0.1 has the same three modules, `ocpp201types`, `ocpp201messages` and
+`ocpp201j` (ADR 0029), and so has OCPP 2.1 (ADR 0030).
 
 If the type you need is absent from `ocpp16types`:
 
@@ -502,9 +511,8 @@ CitrineOS. A shell script with logic has a bats test beside it
 
 ## Commits and PRs
 
-Commits follow the Conventional Commits specification with a JIRA
-prefix when applicable, GPG-signed. Use the `qtech-commit` skill
-if you have it.
+Commits follow the Conventional Commits specification, such as
+`fix(transport): close the connection after a timeout`.
 
 PRs are scoped: one feature, one ADR, or one fix. PRs larger than
 ~600 lines are split.

@@ -22,17 +22,15 @@ OCTANE drives the CSMS by impersonating one or more charging stations
 over OCPP-J WebSocket connections. It sends OCPP messages, observes
 responses, and matches them against the OCPP specification.
 
-OCTANE *never* requires changes to the CSMS, *never* uses privileged
-admin APIs, and *never* depends on a vendor-implemented adapter. A
-CSMS team runs OCTANE against an existing instance with a single
-command.
+OCTANE *never* requires changes to the CSMS. Some stories need an
+operator step, such as asking the CSMS to send a command. A control
+adapter does it: a small HTTP server that calls the API of the CSMS.
+Without one, OCTANE logs the step for a person. The verdict always comes
+from the wire.
 
 The honest scope of this approach is *wire conformance to OCPP*.
-Scenarios that require privileged CSMS introspection (audit log
-content, billing pipeline behavior, internal state transitions
-invisible on the wire) are either out of scope or marked
-*operator-assisted* — runnable interactively, skipped automatically
-in CI mode.
+What is invisible on the wire (audit log content, billing, internal
+state) is out of scope.
 
 # STORIES
 
@@ -66,15 +64,14 @@ principle XII).
 # CONNECTION PROFILES
 
 A connection profile is a small YAML file that describes how to reach
-the CSMS at the network level: URL template, port, subprotocol
-mapping, supported auth modes. Connection profiles are user
+the CSMS at the network level: its addresses, and the address of its
+control adapter. Connection profiles are user
 configuration, not vendor adaptation. They contain *no* conformance
 logic and *no* keyword overrides — by constitutional rule they cannot
 let a non-conformant CSMS pass a conformance test.
 
-OCTANE ships sample connection profiles for well-known open-source
-CSMSes (CitrineOS, SteVe, MaEVe). The profile is selected via the
-*connection* key in *octane.yml*(5) or the *--connection* flag.
+The flag *--connection* selects the profile. *octane.yml*(5) has its
+fields.
 
 # MULTI-STATION ORCHESTRATION
 
@@ -83,8 +80,8 @@ coordinating two or more simulated stations. A story declares the
 station count in its *Meta* section; the runner allocates handles
 *"CP01"*, *"CP02"*, and so on. Steps reference stations by handle.
 
-Parallel execution is opt-in via *Parallel ... End-Parallel* blocks.
-Outside parallel blocks, steps run sequentially in declared order.
+Steps run one after the other, in declared order. The DSL reserves
+*Parallel ... End-Parallel* blocks; their steps run in order too.
 
 # REPORTS
 
@@ -102,13 +99,17 @@ modulo timestamps.
 
 # EXIT CODES
 
-. *0*  success
-. *1*  one or more findings exceeded the configured *fail-on* threshold
-. *2*  transport error (CSMS unreachable, TLS failure)
-. *3*  preflight failed (no profile, missing capabilities, conflicting state)
-. *4*  story parse or keyword resolution failed
-. *5*  configuration missing or invalid
-. *6*  internal error
+*0*
+	No story failed. A skipped story does not change the code.
+
+*1*
+	A story failed.
+
+*2*
+	I/O error, internal error, or a run that was stopped.
+
+*64*
+	Wrong flag, configuration or story file.
 
 # CONFORMANCE SCOPE
 

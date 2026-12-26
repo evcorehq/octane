@@ -1,7 +1,7 @@
 # Primitive keyword catalog
 
 Primitive keywords are the transport-level building blocks of OCTANE's story
-DSL (spec 004). They speak only OCPP-J framing — opening WebSocket connections,
+DSL. They speak only OCPP-J framing — opening WebSocket connections,
 sending and receiving frames, asserting connection state, and sleeping the
 deterministic clock. They carry no OCPP message semantics.
 
@@ -28,10 +28,10 @@ deterministic-clock mode (the default in test suites) no real wall-clock time
 elapses.
 
 When the deadline passes before a matching frame arrives, the keyword returns
-`*primitive.ErrTimeout`. Use `errors.As` to inspect the fields:
+`*primitive.TimeoutError`. Use `errors.As` to inspect the fields:
 
 ```go
-var te *primitive.ErrTimeout
+var te *primitive.TimeoutError
 if errors.As(err, &te) {
     fmt.Println("station:", te.Station)   // handle name
     fmt.Println("timeout:", te.Timeout)   // configured duration
@@ -159,7 +159,7 @@ send raw bytes {bytes:string} on station {station:string}
 Decodes the hex string to bytes, parses the bytes as a JSON array into a
 `[]any` value, and sends it via the station's `Send` method. Intended for
 negative-path conformance testing — constructing deliberately malformed or
-extension OCPP-J frames (spec 004 OQ1).
+extension OCPP-J frames.
 
 Returns an error if:
 - the hex string is invalid,
@@ -188,7 +188,7 @@ expect any frame on station {station:string} within {timeout:duration}
 Blocks until one OCPP-J frame arrives on the station's WebSocket connection or
 the deadline elapses. The deadline is `state.Now().Add(timeout)`.
 
-Returns `nil` on success. Returns `*ErrTimeout` if the deadline elapses before
+Returns `nil` on success. Returns `*TimeoutError` if the deadline elapses before
 any frame arrives. Returns a wrapped station error for other read failures.
 
 **Example story step:**
@@ -216,7 +216,7 @@ Loops over received frames under a single shared deadline
 `messageType` are silently discarded and the loop continues. The first
 matching frame causes the keyword to return `nil`.
 
-Returns `*ErrTimeout` if no matching frame arrives before the deadline.
+Returns `*TimeoutError` if no matching frame arrives before the deadline.
 Returns a wrapped station error for non-timeout read failures.
 
 **Example story step:**
@@ -238,8 +238,7 @@ wait {duration:duration}
 | `duration` | `duration` | How long to pause, e.g. `1 second`, `1s` |
 
 Calls `state.Sleep(ctx, duration)`. In deterministic-clock mode the injected
-clock advances without any real wall-clock delay (constitution principle IV,
-spec 004 AC5). In production mode the runner's real clock is used.
+clock advances without any real wall-clock delay (constitution principle IV). In production mode the runner's real clock is used.
 
 Returns a wrapped context error if the context is cancelled before the duration
 elapses.
