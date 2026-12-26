@@ -99,9 +99,6 @@ type jsonFinding struct {
 	Requirements []string `json:"requirements,omitempty"`
 }
 
-// rfc3339 is the time layout used throughout the JSON report.
-const rfc3339 = time.RFC3339
-
 // Write writes rep to out as JSON with 2-space indentation.
 func Write(out io.Writer, rep *model.Report) error {
 	data, err := json.MarshalIndent(buildJSONReport(rep), "", "  ")
@@ -129,8 +126,8 @@ func buildJSONReport(rep *model.Report) jsonReport {
 		Target:        rep.Target,
 		Shard:         rep.Shard,
 		OCPPVersions:  rep.OCPPVersions,
-		StartedAt:     rep.StartedAt.Format(rfc3339),
-		FinishedAt:    rep.FinishedAt.Format(rfc3339),
+		StartedAt:     rep.StartedAt.Format(time.RFC3339),
+		FinishedAt:    rep.FinishedAt.Format(time.RFC3339),
 		DurationMS:    rep.Duration().Milliseconds(),
 		Summary:       jsonSummary(rep.Summary),
 		Scores:        buildJSONScores(rep.Scores),
@@ -183,8 +180,8 @@ func buildJSONStory(src model.StoryReport) jsonStory {
 		Failure:      src.Failure,
 		Skip:         buildJSONSkip(src.Skip),
 		CacheStatus:  src.CacheStatus,
-		StartedAt:    src.StartedAt.Format(rfc3339),
-		FinishedAt:   src.FinishedAt.Format(rfc3339),
+		StartedAt:    src.StartedAt.Format(time.RFC3339),
+		FinishedAt:   src.FinishedAt.Format(time.RFC3339),
 		DurationMS:   src.DurationMS,
 		Findings:     buildJSONFindings(src.Findings),
 		TracePresent: src.TracePresent,
@@ -202,7 +199,7 @@ func buildJSONSkip(src *model.Skip) *jsonSkip {
 
 	skip := &jsonSkip{Reason: src.Reason, By: src.By}
 	if !src.At.IsZero() {
-		skip.At = src.At.UTC().Format(rfc3339)
+		skip.At = src.At.UTC().Format(time.RFC3339)
 	}
 
 	return skip
@@ -247,11 +244,7 @@ func buildJSONFindings(src []model.Finding) []jsonFinding {
 	out := make([]jsonFinding, len(src))
 
 	for idx, f := range src {
-		out[idx] = jsonFinding{
-			Message:      f.Message,
-			Severity:     f.Severity,
-			Requirements: f.Requirements,
-		}
+		out[idx] = jsonFinding(f)
 	}
 
 	slices.SortFunc(out, func(a, b jsonFinding) int {

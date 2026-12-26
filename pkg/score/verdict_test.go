@@ -63,7 +63,7 @@ func TestMergeResults(t *testing.T) {
 
 	for _, run := range []Run{{good, bad}, {bad, good}} {
 		got := mergeResults(append(run, Result{ID: "helper", OCPPVersion: "1.6"}))
-		if one := got[Area{OCPPVersion: "1.6", Name: "a"}]; len(got) != 1 || one.Outcome != want.Outcome ||
+		if one := got[storyKey{version: "1.6", id: "a"}]; len(got) != 1 || one.Outcome != want.Outcome ||
 			one.Cached != want.Cached || one.Skipped != want.Skipped {
 			t.Errorf("mergeResults = %+v, want only %+v", got, want)
 		}

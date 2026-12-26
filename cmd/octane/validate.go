@@ -45,97 +45,62 @@ Output:
 
 The command exits 0 when all files are valid, or 64 (config error)
 when any file fails to parse.`,
-		RunE: validateStories,
+		Run: func(_ *cobra.Command, storyPaths []string) {
+			validateStories(storyPaths)
+		},
 	}
 }
 
-// validateStories is the RunE function for "octane validate stories".
-func validateStories(_ *cobra.Command, storyPaths []string) error {
+// validateStories parses the stories at storyPaths and reports each result.
+func validateStories(storyPaths []string) {
 	if len(storyPaths) == 0 {
 		storyPaths = []string{"."}
 	}
 
-	storyFiles, err := collectAllStoryFiles(storyPaths)
-	if err != nil {
-		dieErrf(exitcode.ToolError, "octane: walk: %v\n", err)
-
-		return nil
-	}
-
-	if anyFailed := parseAndReportFiles(storyFiles); anyFailed {
-		dieErrf(exitcode.ConfigError, "")
-	}
-
-	return nil
-}
-
-// collectAllStoryFiles collects .story files from all provided roots.
-func collectAllStoryFiles(roots []string) ([]string, error) {
 	var files []string
 
-	for _, root := range roots {
+	for _, root := range storyPaths {
 		found, err := collectStoryFiles(root)
 		if err != nil {
-			return nil, fmt.Errorf("walk %q: %w", root, err)
+			dieErrf(exitcode.ToolError, "octane: walk: walk %q: %v\n", root, err)
 		}
 
 		files = append(files, found...)
 	}
 
-	return files, nil
-}
-
-// parseAndReportFiles parses each file and reports results to stdout/stderr.
-// It returns true if any file failed to parse.
-func parseAndReportFiles(paths []string) bool {
 	anyFailed := false
 
-	for _, path := range paths {
-		if failed := parseAndReportFile(path); failed {
+	for _, path := range files {
+		err := validateStory(path)
+		if err != nil {
+			_, _ = fmt.Fprintf(os.Stderr, "ERROR: %s: %v\n", path, err)
 			anyFailed = true
+
+			continue
 		}
+
+		_, _ = fmt.Fprintf(os.Stdout, "OK: %s\n", path)
 	}
 
-	return anyFailed
+	if anyFailed {
+		dieErrf(exitcode.ConfigError, "")
+	}
 }
 
-// parseAndReportFile parses a single story file and writes the result to
-// stdout (OK) or stderr (ERROR). It returns true when the file failed.
-func parseAndReportFile(path string) bool {
-	data, err := readStoryFile(path)
-	if err != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "ERROR: %s: %v\n", path, err)
-
-		return true
-	}
-
-	_, parseErr := story.Parse(path, data)
-	if parseErr != nil {
-		_, _ = fmt.Fprintf(os.Stderr, "ERROR: %s: %v\n", path, parseErr)
-
-		return true
-	}
-
-	_, _ = fmt.Fprintf(os.Stdout, "OK: %s\n", path)
-
-	return false
-}
-
-// readStoryFile reads the story file at path. The path originates
-// from CLI arguments and is therefore operator-controlled.
-func readStoryFile(path string) ([]byte, error) {
+// validateStory parses the story file at path.
+func validateStory(path string) error {
 	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
-		return nil, fmt.Errorf("validate: read story file: %w", err)
+		return fmt.Errorf("validate: read story file: %w", err)
 	}
 
-	return data, nil
+	_, err = story.Parse(path, data)
+
+	return err //nolint:wrapcheck // it names the file and the line
 }
 
-// collectStoryFiles recursively collects all .story file paths under
-// root. If root is a file, it is returned as-is regardless of its
-// extension (the caller determines which paths to validate). If root
-// is a directory it is walked recursively.
+// collectStoryFiles returns root when it is a file, whatever its extension, or
+// else the .story files in the directory root and below.
 func collectStoryFiles(root string) ([]string, error) {
 	info, err := os.Stat(root)
 	if err != nil {
@@ -146,15 +111,10 @@ func collectStoryFiles(root string) ([]string, error) {
 		return []string{root}, nil
 	}
 
-	return walkStoryDir(root)
-}
-
-// walkStoryDir walks dir recursively and returns all .story file paths.
-func walkStoryDir(dir string) ([]string, error) {
 	var files []string
 
-	err := filepath.WalkDir(
-		dir,
+	err = filepath.WalkDir(
+		root,
 		func(path string, dirEntry fs.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				return walkErr

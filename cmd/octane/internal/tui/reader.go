@@ -52,7 +52,7 @@ func (m *Model) openScore() tea.Cmd {
 
 	text, err := m.cfg.Score(m.last.report)
 	if err != nil {
-		m.warn(oneLine(err.Error()))
+		m.warnError(err)
 
 		return nil
 	}

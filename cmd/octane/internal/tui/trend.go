@@ -30,7 +30,7 @@ func (m *Model) openTrend() tea.Cmd {
 func (m *Model) showTrend(msg trendMsg) {
 	switch {
 	case msg.err != nil:
-		m.warn(oneLine(msg.err.Error()))
+		m.warnError(msg.err)
 	case m.menu != nil, m.reader != nil, m.form != nil, m.reason.Focused(), m.search.Focused():
 		m.notice = notice{text: "the trend is ready: press t"}
 	default:

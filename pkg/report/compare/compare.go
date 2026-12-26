@@ -3,6 +3,7 @@
 package compare
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 )
@@ -86,15 +87,7 @@ func Compare(base, other []byte, opts Options) ([]Difference, error) {
 	}
 
 	slices.SortStableFunc(diffs, func(a, b Difference) int {
-		if a.Story < b.Story {
-			return -1
-		}
-
-		if a.Story > b.Story {
-			return 1
-		}
-
-		return a.Frame - b.Frame
+		return cmp.Or(cmp.Compare(a.Story, b.Story), cmp.Compare(a.Frame, b.Frame))
 	})
 
 	return diffs, nil

@@ -40,21 +40,14 @@ To load completions in the current shell session:
     octane completion powershell | Out-String | Invoke-Expression`,
 		Args:      cobra.ExactArgs(1),
 		ValidArgs: []string{shellBash, shellZsh, "fish", "powershell"},
-		RunE: func(cmd *cobra.Command, args []string) error {
-			return generateCompletion(cmd, args, root)
+		Run: func(_ *cobra.Command, args []string) {
+			generateCompletion(root, args[0])
 		},
 	}
 }
 
-// generateCompletion is the RunE function for "octane completion".
-// It delegates to cobra's built-in shell completion generators.
-func generateCompletion(
-	_ *cobra.Command,
-	args []string,
-	root *cobra.Command,
-) error {
-	shell := args[0]
-
+// generateCompletion prints the completion script of root for shell.
+func generateCompletion(root *cobra.Command, shell string) {
 	var err error
 
 	switch shell {
@@ -67,19 +60,11 @@ func generateCompletion(
 	case "powershell":
 		err = root.GenPowerShellCompletionWithDesc(os.Stdout)
 	default:
-		dieErrf(
-			exitcode.ConfigError,
-			"octane: unsupported shell %q;"+
-				" valid values: bash, zsh, fish, powershell\n",
-			shell,
-		)
-
-		return nil
+		dieErrf(exitcode.ConfigError,
+			"octane: unsupported shell %q; valid values: bash, zsh, fish, powershell\n", shell)
 	}
 
 	if err != nil {
 		dieErrf(exitcode.ToolError, "octane: generate completion: %v\n", err)
 	}
-
-	return nil
 }

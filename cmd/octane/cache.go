@@ -26,10 +26,6 @@ const defaultMaxAge = 24 * time.Hour
 // when the real inputs are not available at the CLI layer.
 const placeholderSHA = "00000000"
 
-// errFmtOctane is the single-argument error format used throughout cache
-// subcommand handlers.
-const errFmtOctane = "octane: %v\n"
-
 // cacheDirName is the directory name component used in XDG cache paths.
 const cacheDirName = "cache"
 
@@ -55,8 +51,8 @@ func newCacheInfoCmd(globalFlags *globalFlagsT) *cobra.Command {
 	return &cobra.Command{
 		Use:   "info",
 		Short: "Print the cache directory location",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			return cacheInfo(cmd, args, globalFlags)
+		Run: func(*cobra.Command, []string) {
+			_, _ = fmt.Fprintf(os.Stdout, "cache dir: %s\n", mustCacheDir(globalFlags))
 		},
 	}
 }
@@ -72,8 +68,8 @@ func newCachePruneCmd(globalFlags *globalFlagsT) *cobra.Command {
 and entries whose TTL has expired.
 
 Empty fanout directories are removed after pruning.`,
-		RunE: func(c *cobra.Command, args []string) error {
-			return cachePrune(c, args, globalFlags, maxAge)
+		Run: func(*cobra.Command, []string) {
+			pruneCache(mustCacheDir(globalFlags), maxAge)
 		},
 	}
 
@@ -97,8 +93,8 @@ cache directory, effectively invalidating all cached test results.
 
 The cache directory structure itself (version.json, locks/) is
 preserved; only result entries are removed.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			return cacheClear(cmd, args, globalFlags)
+		Run: func(*cobra.Command, []string) {
+			clearCache(mustCacheDir(globalFlags))
 		},
 	}
 }
@@ -115,7 +111,9 @@ key components (CSMS endpoint, story content, parameters).
 The key of a stored result covers the real values, so this hash does
 not name a stored result.`,
 		Args: cobra.ExactArgs(1),
-		RunE: cacheKey,
+		Run: func(_ *cobra.Command, args []string) {
+			printCacheKey(args[0])
+		},
 	}
 }
 
@@ -144,89 +142,52 @@ func resolveCacheDirForCLI(globalFlags *globalFlagsT) (string, error) {
 	return filepath.Join(homeDir, ".cache", "octane", cacheDirName), nil
 }
 
-// cacheInfo is the RunE function for "octane cache info".
-func cacheInfo(_ *cobra.Command, _ []string, globalFlags *globalFlagsT) error {
+// mustCacheDir is resolveCacheDirForCLI, but it exits with a tool error.
+func mustCacheDir(globalFlags *globalFlagsT) string {
 	cacheDir, err := resolveCacheDirForCLI(globalFlags)
 	if err != nil {
-		dieErrf(exitcode.ToolError, errFmtOctane, err)
-
-		return nil
+		dieErrf(exitcode.ToolError, "octane: %v\n", err)
 	}
 
-	_, _ = fmt.Fprintf(os.Stdout, "cache dir: %s\n", cacheDir)
-
-	return nil
+	return cacheDir
 }
 
-// cachePrune is the RunE function for "octane cache prune".
-func cachePrune(
-	_ *cobra.Command,
-	_ []string,
-	globalFlags *globalFlagsT,
-	maxAge time.Duration,
-) error {
-	cacheDir, err := resolveCacheDirForCLI(globalFlags)
-	if err != nil {
-		dieErrf(exitcode.ToolError, errFmtOctane, err)
-
-		return nil
-	}
-
+// pruneCache removes the entries older than maxAge from the cache in cacheDir.
+func pruneCache(cacheDir string, maxAge time.Duration) {
 	cacheStore, err := cache.Open(cacheDir)
 	if err != nil {
 		dieErrf(exitcode.ToolError, "octane: open cache: %v\n", err)
-
-		return nil
 	}
 
 	err = cacheStore.Prune(context.Background(), maxAge)
 	if err != nil {
 		dieErrf(exitcode.ToolError, "octane: prune cache: %v\n", err)
-
-		return nil
 	}
 
 	_, _ = fmt.Fprintln(os.Stdout, "pruned cache")
-
-	return nil
 }
 
-// cacheClear is the RunE function for "octane cache clear".
-func cacheClear(_ *cobra.Command, _ []string, globalFlags *globalFlagsT) error {
-	cacheDir, err := resolveCacheDirForCLI(globalFlags)
-	if err != nil {
-		dieErrf(exitcode.ToolError, errFmtOctane, err)
-
-		return nil
-	}
-
+// clearCache removes all results from the cache in cacheDir.
+func clearCache(cacheDir string) {
 	resultsDir := filepath.Join(cacheDir, "results")
 
-	err = os.RemoveAll(resultsDir)
+	err := os.RemoveAll(resultsDir)
 	if err != nil {
 		dieErrf(exitcode.ToolError, "octane: remove results dir: %v\n", err)
-
-		return nil
 	}
 
 	err = os.MkdirAll(resultsDir, dirMode)
 	if err != nil {
 		dieErrf(exitcode.ToolError, "octane: recreate results dir: %v\n", err)
-
-		return nil
 	}
 
 	_, _ = fmt.Fprintln(os.Stdout, "cache cleared")
-
-	return nil
 }
 
-// cacheKey is the RunE function for "octane cache key".
-func cacheKey(_ *cobra.Command, args []string) error {
-	storyID := args[0]
-
-	// The real values come from the settings of a run, which this command
-	// does not have (see buildCacheKey in pkg/runner).
+// printCacheKey prints the hash for a story id. The real values of the other
+// parts come from the settings of a run, which this command does not have (see
+// buildCacheKey in pkg/runner).
+func printCacheKey(storyID string) {
 	key := cache.Key{
 		TestID:          storyID,
 		CSMSEndpointSHA: placeholderSHA,
@@ -236,7 +197,5 @@ func cacheKey(_ *cobra.Command, args []string) error {
 		ParameterSHA:    placeholderSHA,
 	}
 
-	_, _ = fmt.Fprintf(os.Stdout, "%s\n", key.Hash())
-
-	return nil
+	_, _ = fmt.Fprintln(os.Stdout, key.Hash())
 }
