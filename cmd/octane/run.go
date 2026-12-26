@@ -279,6 +279,7 @@ func runStories(
 		ShardTotal:         shard.total,
 		CacheDir:           cfg.CacheDir,
 		NoCache:            globalFlags.noCache,
+		OctaneVersion:      version + " " + commit,
 		NoTraceOnPass:      flags.noTraceOnPass,
 		OCPPVersion:        cfg.OCPPVersion,
 		InsecureSkipVerify: cfg.InsecureSkipVerify,

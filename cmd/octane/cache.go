@@ -112,8 +112,8 @@ func newCacheKeyCmd() *cobra.Command {
 for the given story ID with placeholder values for the remaining
 key components (CSMS endpoint, story content, parameters).
 
-This is useful for locating cached entries on the filesystem or
-for debugging cache invalidation behaviour.`,
+The key of a stored result covers the real values, so this hash does
+not name a stored result.`,
 		Args: cobra.ExactArgs(exactlyOneArg),
 		RunE: cacheKey,
 	}
@@ -225,10 +225,8 @@ func cacheClear(_ *cobra.Command, _ []string, globalFlags *globalFlagsT) error {
 func cacheKey(_ *cobra.Command, args []string) error {
 	storyID := args[firstArgIndex]
 
-	// Use placeholder SHAs as documented in pkg/runner/run.go
-	// buildCacheKey. The real values require the CSMS endpoint
-	// (spec 002), story content hash (spec 001), and parameter
-	// hash (spec 003) which are not yet available at the CLI layer.
+	// The real values come from the settings of a run, which this command
+	// does not have (see buildCacheKey in pkg/runner).
 	key := cache.Key{
 		TestID:          storyID,
 		ScopeKey:        emptyFlagValue,

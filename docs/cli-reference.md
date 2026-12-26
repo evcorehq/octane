@@ -241,10 +241,10 @@ Print the cache key SHA-256 hash for a story ID.
 octane cache key <story-id> [flags]
 ```
 
-Prints the hex digest used as the filesystem cache key for the given
-story ID. The remaining key components (CSMS endpoint, story content,
-parameters) are filled with placeholder values. Useful for locating
-cached entries on disk or debugging cache invalidation.
+Prints the hex digest of a cache key for the given story ID. The
+remaining key components (CSMS endpoint, story content, parameters) are
+filled with placeholder values. The key of a stored result covers the
+real values, so this hash does not name a stored result.
 
 **Exit codes:** `0` always.
 

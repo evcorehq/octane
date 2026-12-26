@@ -2,6 +2,11 @@
 
 - **Status:** Accepted
 - **Date:** 2026-04-26
+- **Amended:** 2026-12-26 — only a passed story is stored, so `status` is
+  always `passed`. A failed story runs again in the next run. The hash of the
+  endpoint covers every CSMS address of the run, the client certificate, the
+  TLS check, and whether there is a control endpoint. The hash of the
+  parameters also covers the values of the run (ADR 0031)
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** II (Two Distribution Surfaces,
   One Engine), IV (Determinism), V (Stdlib-Heavy), X (Security)
