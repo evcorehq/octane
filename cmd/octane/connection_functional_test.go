@@ -20,6 +20,8 @@ csmsEndpoint: ws://csms:1
 csmsBasicAuthEndpoint: ws://csms:2
 csmsTlsEndpoint: wss://csms:3
 csmsClientCertificateEndpoint: wss://csms:4
+csmsTlsEcdsaEndpoint: wss://csms:6
+csmsClientCertificateEcdsaEndpoint: wss://csms:7
 csmsCaFile: tls/ca.pem
 controlEndpoint: http://adapter:5
 controlTokenEnv: MY_TOKEN
@@ -60,6 +62,8 @@ func TestApplyConnection(t *testing.T) {
 		"basic":       {flags.csmsBasicAuthEndpoint, "ws://csms:2"},
 		"tls":         {flags.csmsTLSEndpoint, "wss://flag:9"},
 		"certificate": {flags.csmsClientCertificateEndpoint, "wss://csms:4"},
+		"tls ecdsa":   {flags.csmsTLSECDSAEndpoint, "wss://csms:6"},
+		"cert ecdsa":  {flags.csmsClientCertificateECDSAEndpoint, "wss://csms:7"},
 		"ca":          {flags.csmsCAFile, filepath.Join(dir, "tls/ca.pem")},
 		"control":     {flags.controlEndpoint, "http://adapter:5"},
 		"token":       {secret(flags.controlTokenEnv, controlTokenEnv), "token"},

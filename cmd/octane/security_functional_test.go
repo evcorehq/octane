@@ -42,6 +42,9 @@ func TestNewSecurity(t *testing.T) {
 		csmsClientCertificateEndpoint: "wss://csms:8444",
 		stationCertFile:               files.certificate,
 		stationKeyFile:                files.key,
+
+		csmsTLSECDSAEndpoint:               "wss://csms:8445",
+		csmsClientCertificateECDSAEndpoint: "wss://csms:8446",
 	})
 	if err != nil {
 		t.Fatalf("newSecurity: %v", err)
@@ -50,6 +53,10 @@ func TestNewSecurity(t *testing.T) {
 	if got.BasicAuthURL != "ws://csms:8082" || got.TLSURL != "wss://csms:8443" ||
 		got.StationPassword != testStationPassword || got.RootCAs == nil {
 		t.Errorf("newSecurity = %+v", got)
+	}
+
+	if got.TLSECDSAURL != "wss://csms:8445" || got.ClientCertificateECDSAURL != "wss://csms:8446" {
+		t.Errorf("ECDSA endpoints = %q, %q", got.TLSECDSAURL, got.ClientCertificateECDSAURL)
 	}
 
 	certificate, err := got.Certificate()
@@ -115,11 +122,13 @@ func TestRunCommand_SecurityErrors(t *testing.T) {
 
 	for name, args := range map[string][]string{
 		"TLS endpoint without TLS": {"--csms-tls-endpoint", "ws://csms:8443"},
+		"ECDSA endpoint":           {"--csms-tls-ecdsa-endpoint", "ws://csms:8445"},
 		"Basic auth endpoint":      {"--csms-basic-auth-endpoint", "http://csms"},
 		"missing CA file":          {"--csms-ca-file", filepath.Join(dir, "missing.pem")},
 		"CA file without PEM":      {"--csms-ca-file", notPEM},
 
 		"client certificate endpoint": {"--csms-client-certificate-endpoint", "ws://csms:8444"},
+		"client certificate ECDSA":    {"--csms-client-certificate-ecdsa-endpoint", "ws://csms:8446"},
 		"certificate without key":     {"--station-cert-file", unnamed.certificate},
 		"certificate without a name":  {"--station-cert-file", unnamed.certificate, "--station-key-file", unnamed.key},
 	} {

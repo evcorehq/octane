@@ -256,6 +256,20 @@ func tlsServerState(t *testing.T, subject pkix.Name, config *tls.Config, handler
 	roots.AddCert(rsaLeaf)
 	roots.AddCert(ecdsaLeaf)
 
+	state := mock.NewMockState()
+	state.SetSecurity(api.Security{
+		TLSURL:          startTLS(t, handler, config),
+		RootCAs:         roots,
+		StationPassword: stationPassword,
+	})
+
+	return state
+}
+
+// startTLS starts a server with config and returns its wss URL.
+func startTLS(t *testing.T, handler http.Handler, config *tls.Config) string {
+	t.Helper()
+
 	server := httptest.NewUnstartedServer(handler)
 	server.TLS = config
 	server.StartTLS()
@@ -266,14 +280,7 @@ func tlsServerState(t *testing.T, subject pkix.Name, config *tls.Config, handler
 		t.Fatal(err)
 	}
 
-	state := mock.NewMockState()
-	state.SetSecurity(api.Security{
-		TLSURL:          "wss://" + net.JoinHostPort(serverHost, port),
-		RootCAs:         roots,
-		StationPassword: stationPassword,
-	})
-
-	return state
+	return "wss://" + net.JoinHostPort(serverHost, port)
 }
 
 func validSubject() pkix.Name {
@@ -318,6 +325,99 @@ func Test_lifecycle_security_tls(t *testing.T) {
 
 	if err := run(t, state, patternCipherSuite, map[string]any{"suite": "TLS_NO_SUCH_SUITE"}); err == nil {
 		t.Error("an unknown cipher suite: no error")
+	}
+}
+
+// twoAddressState returns a state whose CSMS presents its RSA certificate at
+// one address, with only the two RSA suites, and its ECDSA certificate, for
+// subject, at another with ecdsaConfig.
+func twoAddressState(t *testing.T, subject pkix.Name, ecdsaConfig *tls.Config) *mock.State {
+	t.Helper()
+
+	rsaKey, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ecdsaKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	rsaCert, rsaLeaf := newCertificate(t, validSubject(), rsaKey)
+	ecdsaCert, ecdsaLeaf := newCertificate(t, subject, ecdsaKey)
+	ecdsaConfig.Certificates = []tls.Certificate{ecdsaCert}
+
+	roots := x509.NewCertPool()
+	roots.AddCert(rsaLeaf)
+	roots.AddCert(ecdsaLeaf)
+
+	handler := requirePassword(t, stationPassword, http.StatusUnauthorized)
+
+	state := mock.NewMockState()
+	state.SetSecurity(api.Security{
+		TLSURL: startTLS(t, handler, &tls.Config{
+			MinVersion: tls.VersionTLS12, CipherSuites: requiredSuites()[2:],
+			Certificates: []tls.Certificate{rsaCert},
+		}),
+		TLSECDSAURL:     startTLS(t, handler, ecdsaConfig),
+		RootCAs:         roots,
+		StationPassword: stationPassword,
+	})
+
+	return state
+}
+
+// A CSMS may present its two certificates at two addresses.
+func Test_lifecycle_security_twoAddresses(t *testing.T) {
+	t.Parallel()
+
+	state := twoAddressState(t, validSubject(), &tls.Config{
+		MinVersion: tls.VersionTLS12, CipherSuites: requiredSuites()[:2],
+	})
+
+	if err := run(t, state, patternConnectProfile, profileArgs(2)); err != nil {
+		t.Errorf("connect: %v", err)
+	}
+
+	for _, pattern := range []string{patternCertificate, patternOldTLS} {
+		if err := run(t, state, pattern, nil); err != nil {
+			t.Errorf("%s: %v", pattern, err)
+		}
+	}
+
+	for _, suite := range requiredSuites() {
+		args := map[string]any{"suite": tls.CipherSuiteName(suite)}
+		if err := run(t, state, patternCipherSuite, args); err != nil {
+			t.Errorf("cipher suite %s: %v", tls.CipherSuiteName(suite), err)
+		}
+	}
+
+	// Without the second address, the first one must offer every suite.
+	security := state.Security()
+	security.TLSECDSAURL = ""
+	state.SetSecurity(security)
+
+	args := map[string]any{"suite": tls.CipherSuiteName(requiredSuites()[0])}
+	if err := run(t, state, patternCipherSuite, args); err == nil {
+		t.Error("an ECDSA suite at the RSA address: no error")
+	}
+}
+
+// The second address must follow the same rules as the first one.
+func Test_lifecycle_security_ecdsaAddressBroken(t *testing.T) {
+	t.Parallel()
+
+	unnamed := twoAddressState(t, pkix.Name{CommonName: serverHost}, &tls.Config{MinVersion: tls.VersionTLS12})
+	if err := run(t, unnamed, patternCertificate, nil); err == nil {
+		t.Error("a certificate without an organization: no error")
+	}
+
+	oldTLS := twoAddressState(t, validSubject(), &tls.Config{ //nolint:gosec // the server under test must be broken
+		MinVersion: tls.VersionTLS10,
+	})
+	if err := run(t, oldTLS, patternOldTLS, nil); err == nil {
+		t.Error("an address that accepts TLS 1.0: no error")
 	}
 }
 

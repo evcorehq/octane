@@ -126,6 +126,12 @@ endpoints, the CAs, the password and the certificate come from
 step that misses a setting ends the story as
 `skipped`.
 
+A CSMS presents an RSA and an ECDSA certificate. When it does so at two
+addresses, `--csms-tls-ecdsa-endpoint` and
+`--csms-client-certificate-ecdsa-endpoint` name the one with the ECDSA
+certificate (ADR 0037). The TLS steps then check both addresses, and each cipher
+suite at the address of its certificate.
+
 ## Domain keywords — authorize, transactions & metering
 
 | Pattern |

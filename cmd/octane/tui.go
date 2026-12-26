@@ -57,6 +57,7 @@ Press ? for all keys. The keys of vim, the arrows and the mouse work.`,
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
 	registerRunCertificateFlags(cmd, flags)
+	registerRunECDSAFlags(cmd, flags)
 	registerRunFleetFlags(cmd, flags)
 	registerRunReportFlags(cmd, flags)
 	cmd.Flags().StringVar(&report, "report", emptyFlagValue,

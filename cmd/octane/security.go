@@ -22,7 +22,8 @@ import (
 // AuthorizationKey (ADR 0027).
 const stationPasswordEnv = "OCTANE_STATION_PASSWORD"
 
-// Names of the flags for security profiles (ADR 0027, ADR 0028).
+// Names of the flags for security profiles (ADR 0027, ADR 0028,
+// ADR 0037).
 const (
 	flagBasicAuthEndpoint = "csms-basic-auth-endpoint"
 	flagTLSEndpoint       = "csms-tls-endpoint"
@@ -31,6 +32,9 @@ const (
 	flagClientCertificateEndpoint = "csms-client-certificate-endpoint"
 	flagStationCertFile           = "station-cert-file"
 	flagStationKeyFile            = "station-key-file"
+
+	flagTLSECDSAEndpoint               = "csms-tls-ecdsa-endpoint"
+	flagClientCertificateECDSAEndpoint = "csms-client-certificate-ecdsa-endpoint"
 )
 
 var (
@@ -94,6 +98,28 @@ func registerRunCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
 	)
 }
 
+// registerRunECDSAFlags registers the flags of "octane run" for a CSMS that
+// presents its RSA and its ECDSA certificate at two addresses.
+func registerRunECDSAFlags(cmd *cobra.Command, flags *runFlagsT) {
+	cmdFlags := cmd.Flags()
+
+	cmdFlags.StringVar(
+		&flags.csmsTLSECDSAEndpoint,
+		flagTLSECDSAEndpoint,
+		emptyFlagValue,
+		"base WebSocket URL for security profile 2 where the CSMS presents its ECDSA certificate "+
+			"(default: --csms-tls-endpoint)",
+	)
+
+	cmdFlags.StringVar(
+		&flags.csmsClientCertificateECDSAEndpoint,
+		flagClientCertificateECDSAEndpoint,
+		emptyFlagValue,
+		"base WebSocket URL for security profile 3 where the CSMS presents its ECDSA certificate "+
+			"(default: --csms-client-certificate-endpoint, or --csms-tls-ecdsa-endpoint without it)",
+	)
+}
+
 // newSecurity returns the settings for security profiles from the flags and
 // the environment.
 func newSecurity(flags *runFlagsT) (api.Security, error) {
@@ -105,6 +131,9 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 
 		ClientCertificateURL: flags.csmsClientCertificateEndpoint,
 		StationCertificate:   nil,
+
+		TLSECDSAURL:               flags.csmsTLSECDSAEndpoint,
+		ClientCertificateECDSAURL: flags.csmsClientCertificateECDSAEndpoint,
 	}
 
 	if err := security.Validate(); err != nil {
@@ -115,12 +144,15 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		return api.Security{}, fmt.Errorf("--%s: %w", flagBasicAuthEndpoint, err)
 	}
 
-	if err := checkEndpoint(security.TLSURL, "wss"); err != nil {
-		return api.Security{}, fmt.Errorf("--%s: %w", flagTLSEndpoint, err)
-	}
-
-	if err := checkEndpoint(security.ClientCertificateURL, "wss"); err != nil {
-		return api.Security{}, fmt.Errorf("--%s: %w", flagClientCertificateEndpoint, err)
+	for _, endpoint := range []struct{ flag, url string }{
+		{flagTLSEndpoint, security.TLSURL},
+		{flagTLSECDSAEndpoint, security.TLSECDSAURL},
+		{flagClientCertificateEndpoint, security.ClientCertificateURL},
+		{flagClientCertificateECDSAEndpoint, security.ClientCertificateECDSAURL},
+	} {
+		if err := checkEndpoint(endpoint.url, "wss"); err != nil {
+			return api.Security{}, fmt.Errorf("--%s: %w", endpoint.flag, err)
+		}
 	}
 
 	roots, err := loadRoots(flags.csmsCAFile)
