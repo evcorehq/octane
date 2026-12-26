@@ -85,11 +85,11 @@ requests too. For each operation it prints one of three results:
 | breaks the contract | any other answer, with what was wrong in it |
 
 - The exit code is 1 when an answer breaks the contract.
-- It uses its own station and id token, `OCTANE-CHECK`, so it changes no data that
-  a person made. The CSMS keeps both after the check.
+- It uses its own station, `OCTANE-CHECK`, and its own id tokens, so it changes
+  no data that a person made. The CSMS keeps them after the check.
 - With `--csms-endpoint` it also connects that station, and checks that a command
-  arrives on the wire. Without it, a command to a station that is not connected
-  may be refused.
+  arrives on the wire, over OCPP 1.6. Without it, a command to a station that is
+  not connected may be refused.
 
 The check says whether the adapter keeps the contract. It says nothing about the
 conformance of the CSMS, and it writes no report.

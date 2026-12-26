@@ -11,6 +11,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- `octane adapter check <address>` tests whether a control adapter keeps the
+  control contract (ADR 0035). With `--csms-endpoint` it also checks that a
+  command arrives at a station.
 - `octane score` rates a CSMS from its run reports (ADR 0034): a score from 0 to
   1000 and a grade for each OCPP version, the areas of the specification behind
   it, and the range when the weights change. `--out-of-scope` leaves out an area
