@@ -64,6 +64,15 @@ The JSON above shows the *kind* of information `octane.json` carries; treat
 the actual file emitted by your build as authoritative.
 :::
 
+With `--connection`, the field `connection` holds the name of the profile.
+[`octane trend`](../reference/cli.md) uses it to keep the runs of two CSMSs apart.
+
+## Results over time
+
+`octane trend` draws one bar for each run in the report directory, and shows
+whether the CSMS gets better. A CI job that wants the chart must keep the
+`octane.json` files of its earlier runs.
+
 ## Story statuses
 
 | Status | Meaning |

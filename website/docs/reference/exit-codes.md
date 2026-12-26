@@ -38,6 +38,8 @@ internal bug. The canonical values are defined in
   recorded skip counts as failed, so `octane run` exits `1`.
 - **`octane score`** exits `0` when there is a score, whatever it is, and
   `64` for a wrong report, file or flag.
+- **`octane trend`** exits `0` when there is a chart, and `64` for a wrong
+  report or flag.
 - **`octane adapter check`** exits `0` when the adapter keeps the control
   contract, `1` when an answer breaks it, `64` for a wrong flag or address,
   and `2` when the check was stopped.

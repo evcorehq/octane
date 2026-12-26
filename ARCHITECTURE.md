@@ -650,6 +650,9 @@ report. Defined in **ADR 0038**.
 score from 0 to 1000 for each OCPP version. `pkg/score` holds the formula.
 Defined in **ADR 0034**.
 
+`octane trend` draws one bar for each run, from the same reports. It shows how
+the results of a CSMS change. Defined in **ADR 0039**.
+
 The Robot XML emitter pins to the Robot Framework 7.x schema, version
 5. A golden test asserts the produced XML matches a fixed file; an
 integration test pipes the XML through Robot's own `rebot` tool to
@@ -669,6 +672,7 @@ octane run scenarios/v16/station_boot_accepted.story --csms-endpoint ws://localh
 octane validate stories scenarios/v16                                 # no CSMS connection
 octane compare reports/citrineos reports/engine                       # same behaviour on the wire?
 octane score reports/run-1 reports/run-2 reports/run-3                # how good is this CSMS?
+octane trend reports                                                  # does it get better?
 ```
 
 Configuration resolves in this order, each level overriding the
@@ -847,7 +851,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0038. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0039. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -890,6 +894,7 @@ are Accepted.
 | 0036 | A Station Answers Commands That No Step Expects                                |
 | 0037 | A Separate Address for the ECDSA Certificate                                   |
 | 0038 | A Person Can Decide to Skip a Story, and That Is a Failure                     |
+| 0039 | A Chart Shows How the Results Change                                           |
 
 Decisions that are implemented but not yet recorded as ADRs:
 
