@@ -191,6 +191,14 @@ docs-serve: ## Run the Docusaurus dev server on http://127.0.0.1:3000.
 # ----------------------------------------------------------------------
 
 ##@ Packaging
+.PHONY: recordings
+recordings: build ## Record docs/assets/*.gif with vhs (docs/recordings/README.md). Needs a CSMS and OCTANE_DEMO_DIR.
+	@test -n "$(OCTANE_DEMO_DIR)" || { echo "set OCTANE_DEMO_DIR, see docs/recordings/README.md"; exit 64; }
+	for tape in docs/recordings/*.tape; do \
+		PATH="$(CURDIR)/bin:$$PATH" OCTANE_DEMO_DIR="$(OCTANE_DEMO_DIR)" vhs "$$tape" || exit 1; \
+	done
+	gifsicle --batch -O3 --lossy=40 docs/assets/*.gif
+
 .PHONY: package
 package: build man completions ## Snapshot release: binaries + .deb + .rpm + Homebrew formula.
 	goreleaser release --snapshot --clean
