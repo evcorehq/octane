@@ -22,6 +22,7 @@ func TestRedactor(t *testing.T) {
 		`[2,"1","ChangeConfiguration",{"key":"AuthorizationKey","value":"0f0f"}]`: `[2,"1",` +
 			`"ChangeConfiguration",{"key":"AuthorizationKey","value":"***"}]`,
 		`{"value" : "0f0f","key":"authorizationkey"}`: `{"value":"***","key":"authorizationkey"}`,
+		`{"key":"AuthorizationKey","value":"a\"b\\"}`: `{"key":"AuthorizationKey","value":"***"}`,
 		`{"key":"HeartbeatInterval","value":"0f0f"}`:  `{"key":"HeartbeatInterval","value":"0f0f"}`,
 		"nothing to hide": "nothing to hide",
 	} {

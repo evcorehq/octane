@@ -42,9 +42,18 @@ var jwtRE = regexp.MustCompile(
 // recursively, and re-serialized. If parsing fails the original bytes are
 // returned unchanged (the frame is treated as opaque data).
 func Frame(raw []byte) []byte {
+	if !json.Valid(raw) {
+		return raw
+	}
+
+	// Numbers keep their text: a float64 would change the digits of a large one,
+	// and would refuse a valid one such as 1e400.
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+
 	var value any
 
-	err := json.Unmarshal(raw, &value)
+	err := decoder.Decode(&value)
 	if err != nil {
 		return raw
 	}
