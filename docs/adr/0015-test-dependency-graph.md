@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-04-26
+- **Amended:** 2026-12-26 — a cycle ends the run with exit code 2, the one that
+  `octane` has for it.
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** I (Conformance Above
   Convenience), IV (Determinism)
@@ -114,8 +116,8 @@ At preflight (before any wire activity):
    this order: deepest prerequisites first, the user-requested
    stories last.
 5. **Detect cycles.** A cycle in the prerequisite graph is a
-   programming error and aborts the run with exit 4 (preflight
-   failure) before any wire activity happens.
+   programming error and aborts the run with exit 2 (tool
+   error) before any wire activity happens.
 6. **Detect unresolved IDs.** A `Depends:` entry referencing a
    non-existent story ID also aborts at preflight.
 

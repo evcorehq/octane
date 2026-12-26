@@ -14,7 +14,9 @@ import (
 // record is what the interface knows about the last run of a story. A story
 // that runs in more than one scope has one record, with the worst result.
 type record struct {
-	state             state
+	state state
+	// worst is the worst result of the scopes that ended.
+	worst             state
 	started, finished time.Time
 	isCached          bool
 	// fromReport tells that the result comes from a report, which has no
@@ -83,9 +85,11 @@ func (r *record) endStep(step runner.StepEvent) {
 
 // end adds the result of the story.
 func (r *record) end(result *runner.StoryResult) {
-	if r.state != stateFailed {
-		r.state = stateOf(result.Status)
+	if got := stateOf(result.Status); r.worst != stateFailed && (r.worst != stateSkipped || got == stateFailed) {
+		r.worst = got
 	}
+
+	r.state = r.worst
 
 	if r.started.IsZero() {
 		r.started = result.StartedAt

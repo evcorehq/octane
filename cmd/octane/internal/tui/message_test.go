@@ -110,6 +110,32 @@ func TestHowLong(t *testing.T) {
 	}
 }
 
+// A story in more than one scope shows its worst result.
+func TestRecord_WorstResult(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		want   state
+		scopes []runner.Status
+	}{
+		{stateSkipped, []runner.Status{runner.StatusSkipped, runner.StatusPassed}},
+		{stateSkipped, []runner.Status{runner.StatusPassed, runner.StatusSkipped}},
+		{stateFailed, []runner.Status{runner.StatusFailed, runner.StatusSkipped, runner.StatusPassed}},
+		{statePassed, []runner.Status{runner.StatusPassed, runner.StatusPassed}},
+	} {
+		one := newRecord()
+
+		for _, status := range test.scopes {
+			one.take(runner.Event{Kind: runner.EventStoryStarted})
+			one.take(runner.Event{Kind: runner.EventStoryFinished, Result: &runner.StoryResult{Status: status}})
+		}
+
+		if one.state != test.want {
+			t.Errorf("%v: got state %v, want %v", test.scopes, one.state, test.want)
+		}
+	}
+}
+
 func TestRecord_Reason(t *testing.T) {
 	t.Parallel()
 

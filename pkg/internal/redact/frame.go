@@ -154,12 +154,20 @@ func scrubString(s string) string {
 
 // Patterns of the credentials that free text can hold.
 var (
-	// quotedFieldRE matches a credential field of JSON in a text, with its
-	// value. The quotes have a backslash when the text quotes the JSON.
-	quotedFieldRE = regexp.MustCompile(`(?i)(\\*"(?:` + credentialNames + `)\\*"\s*:\s*\\*")[^"\\]+`)
+	// fieldRE matches a credential field of JSON in a text, with its value. A
+	// backslash in the value belongs to the character after it.
+	fieldRE = regexp.MustCompile(`(?i)("(?:` + credentialNames + `)"\s*:\s*")(?:[^"\\]|\\.)+`)
+
+	// quotedFieldRE matches such a field when the text quotes the JSON, so
+	// that each quote and each backslash has a backslash of its own.
+	quotedFieldRE = regexp.MustCompile(
+		`(?i)(\\"(?:` + credentialNames + `)\\"\s*:\s*\\")(?:[^"\\]|\\\\(?:\\.|[^\\]))+`)
+
+	// deepFieldRE matches such a field in a text that is quoted more than once.
+	deepFieldRE = regexp.MustCompile(`(?i)(\\{2,}"(?:` + credentialNames + `)\\+"\s*:\s*\\+")[^"\\]+`)
 
 	// userInfoRE matches the user and the password of a URL.
-	userInfoRE = regexp.MustCompile(`(?i)([a-z][a-z0-9+.-]*://)[^\s/?#"'@]+@`)
+	userInfoRE = regexp.MustCompile(`(?i)([a-z][a-z0-9+.-]*://)[^\s/?#"']+@`)
 
 	// authSchemeRE matches the credentials of an Authorization header.
 	authSchemeRE = regexp.MustCompile(`(?i)\b(authorization:\s*(?:basic|bearer)|bearer)\s+[a-z0-9._~+/=-]{8,}`)
@@ -173,7 +181,11 @@ func Text(text string) string {
 	text = scrubString(text)
 	text = authSchemeRE.ReplaceAllString(text, "${1} "+Placeholder)
 
-	return quotedFieldRE.ReplaceAllString(text, "${1}"+Placeholder)
+	for _, field := range []*regexp.Regexp{fieldRE, quotedFieldRE, deepFieldRE} {
+		text = field.ReplaceAllString(text, "${1}"+Placeholder)
+	}
+
+	return text
 }
 
 // Endpoint returns the scheme and the host of a URL. Its path, its query and its
