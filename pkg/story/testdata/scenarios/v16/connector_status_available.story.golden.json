@@ -9,7 +9,7 @@
       "wire-only"
     ],
     "stations": 1,
-    "timeout": 10000000000,
+    "timeout": 90000000000,
     "parameters": null,
     "depends": [
       {

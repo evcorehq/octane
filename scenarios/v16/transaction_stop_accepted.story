@@ -18,7 +18,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -4.10 StopTransaction
     Tags:        transaction, charging, wire-only
     Stations:    1
-    Timeout:     60s
+    Timeout:     210s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
     Depends:
       - id:    transaction_pluginfirst_accepted

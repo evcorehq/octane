@@ -82,8 +82,8 @@ type Meta struct {
 	// Stations is the declared station count for preflight resource
 	// allocation (required, >= 1).
 	Stations int `json:"stations"`
-	// Timeout is the default per-step timeout. Zero means use the
-	// global default from configuration.
+	// Timeout is the longest time for the story and its prerequisites,
+	// without the Teardown. Zero means no limit.
 	Timeout time.Duration `json:"timeout"`
 	// Parameters declares story inputs that resolve from octane.yml.
 	// Empty when the story takes no parameters.

@@ -28,7 +28,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.11 RemoteStartTransaction, -4.1 Authorize, -4.8 StartTransaction, -4.9 StatusNotification
     Tags:        transaction, csms-initiated, charging, wire-only
     Stations:    1
-    Timeout:     150s
+    Timeout:     210s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
 
 Background

@@ -21,7 +21,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.17 TriggerMessage, -4.4 DiagnosticsStatusNotification, -4.5 FirmwareStatusNotification
     Tags:        trigger, csms-initiated, wire-only
     Stations:    1
-    Timeout:     240s
+    Timeout:     330s
     Parameters:  connectorId, meterValue
     Depends:
       - id:    connector_status_available

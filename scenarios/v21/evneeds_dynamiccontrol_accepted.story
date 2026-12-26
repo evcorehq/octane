@@ -10,7 +10,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -K19 ISO 15118-20 Dynamic Control Mode
     Tags:        ocpp2.1, smartcharging, iso15118, transaction, v2x, dynamic, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     300s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

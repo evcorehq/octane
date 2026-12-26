@@ -14,7 +14,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -C17 Authorization with prepaid card
     Tags:        ocpp2.1, authorization, prepaid, limit, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     240s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

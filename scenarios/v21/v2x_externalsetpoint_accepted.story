@@ -10,7 +10,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -Q05 External V2X setpoint control with a charging profile from CSMS
     Tags:        ocpp2.1, v2x, smartcharging, csms-initiated, ems, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     210s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

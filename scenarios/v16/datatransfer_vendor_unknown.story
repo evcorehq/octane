@@ -17,7 +17,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -4.3 DataTransfer, -7.23 DataTransferStatus
     Tags:        datatransfer, wire-only
     Stations:    1
-    Timeout:     60s
+    Timeout:     120s
 
 Background
     Given the CSMS is reachable

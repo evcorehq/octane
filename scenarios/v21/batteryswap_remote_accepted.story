@@ -12,7 +12,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -S02 Battery Swap Remote Start, -S03 Battery Swap In/Out
     Tags:        ocpp2.1, batteryswap, transaction, csms-initiated, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     330s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

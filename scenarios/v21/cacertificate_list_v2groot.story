@@ -9,7 +9,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -M03 Retrieve list of available certificates from a Charging Station
     Tags:        ocpp2.1, certificate, iso15118, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     180s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

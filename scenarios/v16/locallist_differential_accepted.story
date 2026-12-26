@@ -24,7 +24,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.15 SendLocalList, -7.1 AuthorizationData
     Tags:        locallist, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     180s
     Parameters:  valid_idTag, member_idTag
     Depends:
       - id:    connector_status_available

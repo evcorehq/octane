@@ -16,7 +16,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -4.1 Authorize, -7.2 AuthorizationStatus
     Tags:        authorize, wire-only
     Stations:    1
-    Timeout:     60s
+    Timeout:     120s
     Parameters:  expired_idTag
 
 Background

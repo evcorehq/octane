@@ -16,7 +16,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.1 CancelReservation, -5.13 ReserveNow, -4.9 StatusNotification
     Tags:        reservation, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     180s
     Parameters:  connectorId, valid_idTag, reservationId
     Depends:
       - id:    connector_status_available

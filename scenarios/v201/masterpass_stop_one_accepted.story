@@ -11,7 +11,7 @@ Meta
     Spec-Ref:    OCPP 2.0.1 and 2.1 Part 2 -C16 Stop Transaction with a Master Pass
     Tags:        ocpp2.0.1, ocpp2.1, authorization, transaction, wire-only
     Stations:    1
-    Timeout:     240s
+    Timeout:     360s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

@@ -17,7 +17,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.9 GetDiagnostics, -4.4 DiagnosticsStatusNotification
     Tags:        diagnostics, csms-initiated, wire-only
     Stations:    1
-    Timeout:     90s
+    Timeout:     150s
     Parameters:  diagnostics_location
     Depends:
       - id:    connector_status_available

@@ -13,7 +13,7 @@ Meta
     Id:        connector_status_available
     Tags:      helper, lifecycle, wire-only
     Stations:  1
-    Timeout:   10s
+    Timeout:   90s
     Depends:
       - id:    station_boot_accepted
         scope: per-station

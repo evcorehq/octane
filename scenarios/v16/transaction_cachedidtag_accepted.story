@@ -27,7 +27,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -3.5.1 Authorization Cache, -4.9 StatusNotification, -4.8 StartTransaction
     Tags:        transaction, charging, cache, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     180s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
 
 Background
