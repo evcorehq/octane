@@ -13,25 +13,11 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 )
 
-const (
-	// maxLevenshteinSuggestion is the inclusive upper bound on the
-	// Levenshtein edit distance for a pattern to be included as a
-	// "did you mean?" suggestion in [NoMatchError.Closest]. Patterns
-	// farther than this distance are not surfaced.
-	maxLevenshteinSuggestion = 5
-
-	// noSuggestion is returned by closestPattern when no close match is found.
-	noSuggestion = ""
-
-	// emptySliceLen is the zero-capacity sentinel for make([]T, 0, n) calls.
-	emptySliceLen = 0
-
-	// zeroLayer is the zero-value sentinel for api.Layer fields.
-	zeroLayer api.Layer = 0
-
-	// zeroOCPPVersion is the zero-value sentinel for api.OCPPVersion fields.
-	zeroOCPPVersion api.OCPPVersion = 0
-)
+// maxLevenshteinSuggestion is the inclusive upper bound on the
+// Levenshtein edit distance for a pattern to be included as a
+// "did you mean?" suggestion in [NoMatchError.Closest]. Patterns
+// farther than this distance are not surfaced.
+const maxLevenshteinSuggestion = 5
 
 // Match is the successful result of a [Resolve] call. It pairs the
 // matched [api.Keyword] with the bound [api.Args] whose values have
@@ -106,7 +92,7 @@ func eligibleCandidates(
 	all []api.Keyword,
 	ocppVersion api.OCPPVersion,
 ) []api.Keyword {
-	out := make([]api.Keyword, emptySliceLen, len(all))
+	out := make([]api.Keyword, 0, len(all))
 
 	for _, keyword := range all {
 		if !isEligible(keyword, ocppVersion) {
@@ -141,13 +127,11 @@ func isEligible(keyword api.Keyword, ocppVersion api.OCPPVersion) bool {
 	}
 
 	// Domain layer: zero OCPPVersion means version-agnostic.
-	return keyword.OCPPVersion == zeroOCPPVersion ||
-		keyword.OCPPVersion == ocppVersion
+	return keyword.OCPPVersion == 0 || keyword.OCPPVersion == ocppVersion
 }
 
-// tryMatch attempts to match step against keyword's pattern. It
-// returns a non-nil *Match on success, nil on a pattern mismatch, or
-// a non-nil error when coercion fails.
+// tryMatch attempts to match step against keyword's pattern. The bool
+// is false on a pattern mismatch.
 //
 // A *[TypeMismatchError] is returned when the pattern matches
 // structurally but a placeholder value cannot be coerced to its
@@ -155,56 +139,31 @@ func isEligible(keyword api.Keyword, ocppVersion api.OCPPVersion) bool {
 func tryMatch(step string, keyword api.Keyword) (Match, bool, error) {
 	tokens, err := pattern.Parse(keyword.Pattern)
 	if err != nil {
-		// A malformed pattern should have been caught at Register
-		// time; skip it defensively rather than surfacing a parse
-		// error to the caller.
-		return Match{ //nolint:nilerr // defensive skip; not caller-visible
-			Keyword: api.Keyword{
-				Pattern:     "",
-				Layer:       zeroLayer,
-				OCPPVersion: zeroOCPPVersion,
-				Func:        nil,
-			},
-			Args: api.Args{},
-		}, false, nil
+		// A malformed pattern is an error of its author, not of the
+		// story: skip it rather than surfacing a parse error to the
+		// caller.
+		return Match{}, false, nil //nolint:nilerr // defensive skip; not caller-visible
 	}
 
 	captures, matched := pattern.Match(tokens, step)
 	if !matched {
-		return Match{
-			Keyword: api.Keyword{
-				Pattern:     "",
-				Layer:       zeroLayer,
-				OCPPVersion: zeroOCPPVersion,
-				Func:        nil,
-			},
-			Args: api.Args{},
-		}, false, nil
+		return Match{}, false, nil
 	}
 
-	coerced, coerceErr := pattern.Coerce(captures, tokens)
-	if coerceErr != nil {
-		var coercErr *pattern.CoercionError
-		if errors.As(coerceErr, &coercErr) {
-			return Match{}, false, &TypeMismatchError{
-				ArgName:  coercErr.ArgName,
-				Expected: coercErr.Expected,
-				Got:      coercErr.Got,
-			}
+	coerced, err := pattern.Coerce(captures, tokens)
+	if mismatch, ok := errors.AsType[*pattern.CoercionError](err); ok {
+		return Match{}, false, &TypeMismatchError{
+			ArgName:  mismatch.ArgName,
+			Expected: mismatch.Expected,
+			Got:      mismatch.Got,
 		}
-
-		return Match{}, false, fmt.Errorf(
-			"registry: coerce args: %w",
-			coerceErr,
-		)
 	}
 
-	result := Match{
-		Keyword: keyword,
-		Args:    api.NewArgs(coerced),
+	if err != nil {
+		return Match{}, false, fmt.Errorf("registry: coerce args: %w", err)
 	}
 
-	return result, true, nil
+	return Match{Keyword: keyword, Args: api.NewArgs(coerced)}, true, nil
 }
 
 // closestPattern returns the registered pattern string whose
@@ -218,12 +177,8 @@ func closestPattern(step string, all []api.Keyword) string {
 	}
 
 	closest := levenshtein.Closest(step, patterns)
-	if closest == noSuggestion {
-		return noSuggestion
-	}
-
 	if levenshtein.Distance(step, closest) > maxLevenshteinSuggestion {
-		return noSuggestion
+		return ""
 	}
 
 	return closest

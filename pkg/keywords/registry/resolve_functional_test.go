@@ -15,7 +15,7 @@
 //   - Type coercion failure → *TypeMismatchError returned (AC5).
 //   - Multiple placeholders resolved correctly into api.Args (AC3).
 //
-// Tests use package registry (white-box) to access the unexported reset().
+// Tests use package registry (white-box) to access the unexported global.
 // Tests that mutate the global registry call resetGlobalRegistry, which
 // fails the test if it runs in parallel. Tests that construct local state
 // only may call t.Parallel().

@@ -3,17 +3,12 @@
 package pattern
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"strconv"
 	"strings"
 	"time"
 )
-
-// errUnknownPlaceholderType is returned when a placeholder's type is
-// not supported.
-var errUnknownPlaceholderType = errors.New("internal: unknown placeholder type")
 
 // float64BitSize is the bit-width passed to strconv.ParseFloat.
 const float64BitSize = 64
@@ -101,14 +96,16 @@ func Coerce(
 			continue
 		}
 
-		raw, ok := captures[tok.Name]
+		captured, ok := captures[tok.Name]
 		if !ok {
 			continue
 		}
 
-		coerced, err := coerceOne(tok.Name, tok.Type, unquote(raw))
-		if err != nil {
-			return nil, err
+		raw := unquote(captured)
+
+		coerced, ok := coerceOne(tok.Type, raw)
+		if !ok {
+			return nil, &CoercionError{ArgName: tok.Name, Expected: string(tok.Type), Got: raw}
 		}
 
 		result[tok.Name] = coerced
@@ -118,83 +115,33 @@ func Coerce(
 }
 
 // coerceOne converts a single raw string value to the Go type
-// declared by pType. It returns a *CoercionError when the
-// conversion fails.
-func coerceOne(
-	name string,
-	pType PlaceholderType,
-	raw string,
-) (any, error) {
+// declared by pType. It returns false when the conversion fails.
+func coerceOne(pType PlaceholderType, raw string) (any, bool) {
 	switch pType {
 	case TypeString, TypeAny, TypeStation:
-		return raw, nil
+		return raw, true
 
 	case TypeInt:
-		return coerceInt(name, raw)
+		value, err := strconv.Atoi(raw)
+
+		return value, err == nil
 
 	case TypeFloat:
-		return coerceFloat(name, raw)
+		// No step can use Inf or NaN.
+		value, err := strconv.ParseFloat(raw, float64BitSize)
+
+		return value, err == nil && !math.IsInf(value, 0) && !math.IsNaN(value)
 
 	case TypeBool:
-		return coerceBool(name, raw)
+		value := strings.ToLower(raw)
+
+		return value == "true", value == "true" || value == "false"
 
 	case TypeDuration:
-		return coerceDuration(name, raw)
+		return coerceDuration(raw)
 
-	default:
-		// Parse rejects unknown types at registration time, so
-		// reaching this branch indicates an internal invariant
-		// violation rather than a user-facing authoring error.
-		return nil, fmt.Errorf(
-			"%w %q for argument %q",
-			errUnknownPlaceholderType,
-			pType,
-			name,
-		)
-	}
-}
-
-// coerceInt parses raw as a base-10 integer.
-func coerceInt(name, raw string) (any, error) {
-	intVal, err := strconv.Atoi(raw)
-	if err != nil {
-		return nil, &CoercionError{
-			ArgName:  name,
-			Expected: string(TypeInt),
-			Got:      raw,
-		}
-	}
-
-	return intVal, nil
-}
-
-// coerceFloat parses raw as a finite 64-bit float. No step can use Inf or NaN.
-func coerceFloat(name, raw string) (any, error) {
-	floatVal, err := strconv.ParseFloat(raw, float64BitSize)
-	if err != nil || math.IsInf(floatVal, 0) || math.IsNaN(floatVal) {
-		return nil, &CoercionError{
-			ArgName:  name,
-			Expected: string(TypeFloat),
-			Got:      raw,
-		}
-	}
-
-	return floatVal, nil
-}
-
-// coerceBool parses raw as a case-insensitive boolean ("true"/"false").
-func coerceBool(name, raw string) (any, error) {
-	switch strings.ToLower(raw) {
-	case "true":
-		return true, nil
-	case "false":
-		return false, nil
-	default:
-		return nil, &CoercionError{
-			ArgName:  name,
-			Expected: string(TypeBool),
-			Got:      raw,
-		}
+	default: // Parse refuses any other type.
+		return nil, false
 	}
 }
 
@@ -218,22 +165,13 @@ const durationWords = 2
 // coerceDuration parses raw with time.ParseDuration, or as a number and a
 // unit in words, such as "5 seconds". A negative duration is rejected in
 // both forms: a timeout or a pause below zero has no meaning.
-func coerceDuration(name, raw string) (any, error) {
-	durVal, err := time.ParseDuration(raw)
-	if err == nil && durVal >= 0 {
-		return durVal, nil
+func coerceDuration(raw string) (time.Duration, bool) {
+	duration, err := time.ParseDuration(raw)
+	if err == nil && duration >= 0 {
+		return duration, true
 	}
 
-	durVal, ok := parseWordDuration(raw)
-	if !ok {
-		return nil, &CoercionError{
-			ArgName:  name,
-			Expected: string(TypeDuration),
-			Got:      raw,
-		}
-	}
-
-	return durVal, nil
+	return parseWordDuration(raw)
 }
 
 // parseWordDuration parses a duration in words, such as "5 seconds" or

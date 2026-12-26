@@ -19,9 +19,6 @@ import (
 // parser_meta and parser_steps.
 const fmtPosExpected = "%s:%d:%d: %w, got %s"
 
-// emptySliceLen is the zero-length sentinel for make([]T, 0, n) calls.
-const emptySliceLen = 0
-
 // Sentinel errors for parser_meta parse failures.
 var (
 	errExpectedMetaSection = errors.New(
@@ -33,9 +30,7 @@ var (
 	errStationsOutOfRange = errors.New(
 		"stations value is out of range; must be between 1 and 10000",
 	)
-	errExpectedMetaKey         = errors.New("expected meta key")
-	errExpectedColonAfterKey   = errors.New("expected ':' after meta key")
-	errExpectedValueAfterColon = errors.New("expected value after ':'")
+	errExpectedMetaKey = errors.New("expected meta key")
 )
 
 // metaEntry is the internal representation of a single parsed meta line.
@@ -46,67 +41,32 @@ type metaEntry struct {
 	column int
 }
 
-// parseMeta implements T-001-20, T-001-21, T-001-23.
+// parseMeta parses the Meta section.
 //
 // It expects the token stream to begin with TokenMeta followed by one or
 // more indented meta-entry lines. After all entries are collected it
 // validates that required keys are present and that the Spec-Ref / helper
 // tag contract is respected.
-// zeroMeta is the zero-value ast.Meta returned on parse failure.
-func zeroMeta() ast.Meta {
-	return ast.Meta{
-		Name:       emptyStr,
-		ID:         emptyStr,
-		SpecRef:    nil,
-		Tags:       nil,
-		Stations:   tokenZeroPos,
-		Timeout:    tokenZeroPos,
-		Parameters: nil,
-		CacheTTL:   nil,
-		Depends:    nil,
-		Position:   ast.Position{Line: tokenZeroPos, Column: tokenZeroPos},
-	}
-}
-
 func (p *parser) parseMeta() (ast.Meta, error) {
 	tok := p.lex.Next()
 	if tok.Kind != lex.TokenMeta {
-		return zeroMeta(), fmt.Errorf(
+		return ast.Meta{}, fmt.Errorf(
 			fmtPosExpected,
 			p.file, tok.Line, tok.Column, errExpectedMetaSection, tok.Kind,
 		)
 	}
 
-	meta := ast.Meta{
-		Name:       emptyStr,
-		ID:         emptyStr,
-		SpecRef:    nil,
-		Tags:       nil,
-		Stations:   tokenZeroPos,
-		Timeout:    tokenZeroPos,
-		Parameters: nil,
-		CacheTTL:   nil,
-		Depends:    nil,
-		Position:   ast.Position{Line: tok.Line, Column: tok.Column},
-	}
-
-	tracker := &metaTracker{
-		hasName:       false,
-		hasID:         false,
-		hasStations:   false,
-		hasTags:       false,
-		specRefLine:   tokenZeroPos,
-		specRefColumn: tokenZeroPos,
-	}
+	meta := ast.Meta{Position: ast.Position{Line: tok.Line, Column: tok.Column}}
+	tracker := &metaTracker{}
 
 	err := p.collectMetaEntries(&meta, tracker)
 	if err != nil {
-		return zeroMeta(), err
+		return ast.Meta{}, err
 	}
 
 	err = validateMetaRequired(p.file, meta, tracker)
 	if err != nil {
-		return zeroMeta(), err
+		return ast.Meta{}, err
 	}
 
 	return meta, nil
@@ -142,13 +102,12 @@ func (p *parser) collectMetaEntries(
 	return nil
 }
 
-// metaTracker records which optional/required keys have been seen so that
-// post-loop validation can detect missing keys without using a map.
+// metaTracker records what the validation after the loop needs and ast.Meta
+// does not hold: the keys that may have an empty value, and the position of
+// Spec-Ref.
 type metaTracker struct {
 	hasName       bool
 	hasID         bool
-	hasStations   bool
-	hasTags       bool
 	specRefLine   int
 	specRefColumn int
 }
@@ -162,7 +121,7 @@ func (p *parser) applyMetaEntry(
 ) error {
 	switch entry.key {
 	case "Stations":
-		return p.applyMetaStations(meta, tracker, entry)
+		return p.applyMetaStations(meta, entry)
 
 	case "Timeout":
 		return p.applyMetaTimeout(meta, entry)
@@ -204,33 +163,18 @@ func applyMetaSimpleEntry(
 		tracker.specRefColumn = entry.column
 
 	case "Tags":
-		applyMetaTags(meta, tracker, entry.value)
+		meta.Tags = append(meta.Tags, splitList(entry.value)...)
 
 	case "Parameters":
-		applyMetaParameters(meta, entry.value)
+		meta.Parameters = append(meta.Parameters, splitList(entry.value)...)
 
 	default: // Unknown keys are silently tolerated for forward compatibility.
-	}
-}
-
-// applyMetaTags appends non-empty comma-separated tags to meta.Tags.
-func applyMetaTags(
-	meta *ast.Meta,
-	tracker *metaTracker,
-	value string,
-) {
-	for _, tag := range splitTrimmed(value, ",") {
-		if tag != emptyStr {
-			meta.Tags = append(meta.Tags, tag)
-			tracker.hasTags = true
-		}
 	}
 }
 
 // applyMetaStations parses and validates the Stations integer value.
 func (p *parser) applyMetaStations(
 	meta *ast.Meta,
-	tracker *metaTracker,
 	entry metaEntry,
 ) error {
 	count, err := strconv.Atoi(entry.value)
@@ -253,7 +197,6 @@ func (p *parser) applyMetaStations(
 	}
 
 	meta.Stations = count
-	tracker.hasStations = true
 
 	return nil
 }
@@ -271,16 +214,6 @@ func (p *parser) applyMetaTimeout(meta *ast.Meta, entry metaEntry) error {
 	meta.Timeout = dur
 
 	return nil
-}
-
-// applyMetaParameters appends non-empty comma-separated parameters to
-// meta.Parameters.
-func applyMetaParameters(meta *ast.Meta, value string) {
-	for _, param := range splitTrimmed(value, ",") {
-		if param != emptyStr {
-			meta.Parameters = append(meta.Parameters, param)
-		}
-	}
 }
 
 // applyMetaCacheTTL parses the Cache-TTL duration value.
@@ -318,44 +251,23 @@ func validateMetaRequired(
 	meta ast.Meta,
 	tracker *metaTracker,
 ) error {
-	if !tracker.hasName {
-		return &diag.MissingKeyError{
-			File:       file,
-			Line:       meta.Position.Line,
-			Column:     meta.Position.Column,
-			Key:        "Name",
-			Suggestion: "add 'Name: <test name>' to the Meta section",
-		}
-	}
-
-	if !tracker.hasID {
-		return &diag.MissingKeyError{
-			File:       file,
-			Line:       meta.Position.Line,
-			Column:     meta.Position.Column,
-			Key:        "Id",
-			Suggestion: "add 'Id: <snake_case_id>' to the Meta section",
-		}
-	}
-
-	if !tracker.hasStations {
-		return &diag.MissingKeyError{
-			File:       file,
-			Line:       meta.Position.Line,
-			Column:     meta.Position.Column,
-			Key:        "Stations",
-			Suggestion: "add 'Stations: 1' to the Meta section",
-		}
-	}
-
-	if !tracker.hasTags {
-		return &diag.MissingKeyError{
-			File:   file,
-			Line:   meta.Position.Line,
-			Column: meta.Position.Column,
-			Key:    "Tags",
-			Suggestion: "add 'Tags: <comma-separated tags>'" +
-				" to the Meta section",
+	for _, required := range []struct {
+		present         bool
+		key, suggestion string
+	}{
+		{tracker.hasName, "Name", "add 'Name: <test name>' to the Meta section"},
+		{tracker.hasID, "Id", "add 'Id: <snake_case_id>' to the Meta section"},
+		{meta.Stations != 0, "Stations", "add 'Stations: 1' to the Meta section"},
+		{len(meta.Tags) > 0, "Tags", "add 'Tags: <comma-separated tags>' to the Meta section"},
+	} {
+		if !required.present {
+			return &diag.MissingKeyError{
+				File:       file,
+				Line:       meta.Position.Line,
+				Column:     meta.Position.Column,
+				Key:        required.key,
+				Suggestion: required.suggestion,
+			}
 		}
 	}
 
@@ -366,7 +278,7 @@ func validateMetaRequired(
 //   - helper stories must NOT have Spec-Ref
 //   - conformance stories MUST have Spec-Ref
 func validateSpecRef(file string, meta ast.Meta, tracker *metaTracker) error {
-	isHelper := containsTag(meta.Tags, "helper")
+	isHelper := slices.Contains(meta.Tags, "helper")
 
 	if isHelper && meta.SpecRef != nil {
 		return &diag.SpecRefOnHelperError{
@@ -395,37 +307,14 @@ func validateSpecRef(file string, meta ast.Meta, tracker *metaTracker) error {
 func (p *parser) parseMetaEntry() (metaEntry, error) {
 	keyTok := p.lex.Next()
 	if keyTok.Kind != lex.TokenMetaKey {
-		return failedMetaEntry(keyTok), fmt.Errorf(
-			"%s:%d:%d: %w, got %s",
-			p.file, keyTok.Line, keyTok.Column,
-			errExpectedMetaKey, keyTok.Kind,
+		return metaEntry{}, fmt.Errorf(
+			fmtPosExpected,
+			p.file, keyTok.Line, keyTok.Column, errExpectedMetaKey, keyTok.Kind,
 		)
 	}
 
-	colonTok := p.lex.Next()
-	if colonTok.Kind != lex.TokenColon {
-		return failedMetaEntry(colonTok), fmt.Errorf(
-			"%s:%d:%d: %w %q, got %s",
-			p.file,
-			colonTok.Line,
-			colonTok.Column,
-			errExpectedColonAfterKey,
-			keyTok.Literal,
-			colonTok.Kind,
-		)
-	}
-
+	_ = p.lex.Next() // the lexer gives a colon and a value after each key
 	valTok := p.lex.Next()
-	if valTok.Kind != lex.TokenValue {
-		return failedMetaEntry(valTok), fmt.Errorf(
-			"%s:%d:%d: %w, got %s",
-			p.file,
-			valTok.Line,
-			valTok.Column,
-			errExpectedValueAfterColon,
-			valTok.Kind,
-		)
-	}
 
 	return metaEntry{
 		key:    strings.TrimSpace(keyTok.Literal),
@@ -435,31 +324,16 @@ func (p *parser) parseMetaEntry() (metaEntry, error) {
 	}, nil
 }
 
-// failedMetaEntry returns the empty metaEntry reported alongside a parse
-// error at tok.
-func failedMetaEntry(tok lex.Token) metaEntry {
-	return metaEntry{
-		key:    emptyStr,
-		value:  emptyStr,
-		line:   tok.Line,
-		column: tok.Column,
-	}
-}
+// splitList returns the values of a comma-separated list, without the empty
+// ones.
+func splitList(list string) []string {
+	var values []string
 
-// splitTrimmed splits s by sep and trims whitespace from each element.
-func splitTrimmed(s, sep string) []string {
-	parts := strings.Split(s, sep)
-
-	result := make([]string, emptySliceLen, len(parts))
-
-	for _, part := range parts {
-		result = append(result, strings.TrimSpace(part))
+	for value := range strings.SplitSeq(list, ",") {
+		if value = strings.TrimSpace(value); value != "" {
+			values = append(values, value)
+		}
 	}
 
-	return result
-}
-
-// containsTag reports whether tags contains the given tag (case-sensitive).
-func containsTag(tags []string, tag string) bool {
-	return slices.Contains(tags, tag)
+	return values
 }

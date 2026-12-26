@@ -3,9 +3,6 @@
 // Package lex defines the token types and lexer interface for the .story
 // DSL. This package is a leaf in the dependency graph: it imports nothing
 // from the octane module and relies only on the standard library.
-//
-// The lexer contract is defined here (T-001-04); the byte-stream
-// implementation is provided by T-001-10.
 package lex
 
 import (
@@ -13,28 +10,8 @@ import (
 	"strings"
 )
 
-// emptyLiteral is the named empty-string sentinel for token Literal fields,
-// required by the add-constant linter rule.
-const emptyLiteral = ""
-
-// initialPos is the starting byte offset in the source.
-const initialPos = 0
-
-// initialLine is the starting line number (1-based).
-const initialLine = 1
-
-// initialCol is the starting column number (1-based).
-const initialCol = 1
-
-// nextByte is the lookahead offset for checking the following byte.
-const nextByte = 1
-
 // noColon flags that no ':' separator has been found yet.
 const noColon = -1
-
-// zeroCount is the initial value for leading-space counters, required by
-// the add-constant linter rule.
-const zeroCount = 0
 
 // TokenKind identifies the type of a lexical token produced by the lexer.
 type TokenKind int
@@ -194,28 +171,6 @@ type Lexer interface {
 	Peek() Token
 }
 
-// normaliseCRLF replaces every \r\n pair with a single \n (T-001-11). Lone
-// \r bytes that are not followed by \n are left as-is so that illegal-byte
-// detection downstream can handle them.
-func normaliseCRLF(src []byte) []byte {
-	out := make([]byte, initialPos, len(src))
-
-	for idx := initialPos; idx < len(src); idx++ {
-		isCRLF := src[idx] == '\r' &&
-			idx+nextByte < len(src) && src[idx+nextByte] == '\n'
-		if isCRLF {
-			out = append(out, '\n')
-			idx++ // skip the paired \n; loop increment advances past it
-
-			continue
-		}
-
-		out = append(out, src[idx])
-	}
-
-	return out
-}
-
 // Tokenizer is the concrete byte-stream implementation of the Lexer
 // interface.
 //
@@ -236,16 +191,13 @@ type Tokenizer struct {
 }
 
 // NewLexer returns a *Tokenizer that tokenises src. The file parameter is
-// used only for error messages. CRLF sequences in src are normalised to LF
-// before any tokenisation occurs (T-001-11).
+// not used. CRLF sequences in src are normalised to LF before any
+// tokenisation occurs. A lone \r is left as it is.
 func NewLexer(_ string, src []byte) *Tokenizer {
 	return &Tokenizer{
-		src:     normaliseCRLF(src),
-		pos:     initialPos,
-		line:    initialLine,
-		col:     initialCol,
-		queue:   nil,
-		inSteps: false,
+		src:  bytes.ReplaceAll(src, []byte("\r\n"), []byte("\n")),
+		line: 1,
+		col:  1,
 	}
 }
 
@@ -265,9 +217,9 @@ func (l *Tokenizer) Peek() Token {
 // TokenEOF is first returned, every subsequent call also returns
 // TokenEOF.
 func (l *Tokenizer) Next() Token {
-	if len(l.queue) > initialPos {
-		tok := l.queue[initialPos]
-		l.queue = l.queue[nextByte:]
+	if len(l.queue) > 0 {
+		tok := l.queue[0]
+		l.queue = l.queue[1:]
 
 		return tok
 	}
@@ -284,9 +236,7 @@ func (l *Tokenizer) scan() Token {
 			return l.eofToken()
 		}
 
-		nextByte := l.src[l.pos]
-
-		switch nextByte {
+		switch l.src[l.pos] {
 		case '\n':
 			// Blank line — skip silently and continue.
 			l.advance()
@@ -310,23 +260,9 @@ func (l *Tokenizer) scan() Token {
 // literal includes the '#' and all bytes through the end of the line.
 // The terminating newline is consumed but not emitted.
 func (l *Tokenizer) scanComment() Token {
-	startLine, startCol := l.line, l.col
-	start := l.pos
+	line, col := l.line, l.col
 
-	for l.pos < len(l.src) && l.src[l.pos] != '\n' {
-		l.advance()
-	}
-
-	tok := Token{
-		Kind:    TokenComment,
-		Literal: string(l.src[start:l.pos]),
-		Line:    startLine,
-		Column:  startCol,
-	}
-
-	l.consumeNewline()
-
-	return tok
+	return Token{Kind: TokenComment, Literal: l.takeLine(), Line: line, Column: col}
 }
 
 // indentWidth is the exact number of spaces that constitute one level of
@@ -341,75 +277,34 @@ const indentWidth = 4
 // The TokenIndent literal carries all leading spaces so callers can
 // determine the indentation depth (len(tok.Literal) / indentWidth).
 func (l *Tokenizer) scanIndentedLine() Token {
-	startLine, startCol := l.line, l.col
-
 	count := l.countLeadingSpaces()
-
 	if count < indentWidth {
-		return l.scanUnderIndented(startLine, startCol, count)
+		return l.scanIllegalLine()
 	}
 
-	return l.scanProperlyIndented(startLine, startCol, count)
-}
-
-// scanUnderIndented handles a line with fewer than four leading spaces, which
-// is not a valid indent level. It consumes the malformed line and returns
-// TokenIllegal.
-func (l *Tokenizer) scanUnderIndented(
-	startLine, startCol, count int,
-) Token {
-	raw := l.src[l.pos : l.pos+count]
-
-	for range count {
-		l.advance()
-	}
-
-	start := l.pos
-
-	for l.pos < len(l.src) && l.src[l.pos] != '\n' {
-		l.advance()
-	}
-
-	literal := string(raw) + string(l.src[start:l.pos])
-	l.consumeNewline()
-
-	return Token{
-		Kind:    TokenIllegal,
-		Literal: literal,
-		Line:    startLine,
-		Column:  startCol,
-	}
+	return l.scanProperlyIndented(count)
 }
 
 // scanProperlyIndented handles a line with at least four leading spaces.
 // It dispatches to blank-line, comment, step-keyword, or meta-entry
 // handling.
-func (l *Tokenizer) scanProperlyIndented(
-	startLine, startCol, count int,
-) Token {
-	indentLiteral := strings.Repeat(" ", count)
-
-	for range count {
-		l.advance()
-	}
-
+func (l *Tokenizer) scanProperlyIndented(count int) Token {
 	indentTok := Token{
 		Kind:    TokenIndent,
-		Literal: indentLiteral,
-		Line:    startLine,
-		Column:  startCol,
+		Literal: strings.Repeat(" ", count),
+		Line:    l.line,
+		Column:  l.col,
 	}
+
+	l.consumeBytes(count)
 
 	// Blank indented line (only spaces before newline / EOF).
 	if l.pos >= len(l.src) || l.src[l.pos] == '\n' {
 		l.consumeNewline()
 
-		return Token{
-			Kind:    TokenIllegal,
-			Literal: indentLiteral,
-			Line:    startLine,
-			Column:  startCol,
-		}
+		indentTok.Kind = TokenIllegal
+
+		return indentTok
 	}
 
 	// Comment after indent — emit TokenIndent and let next scan() pick
@@ -419,16 +314,14 @@ func (l *Tokenizer) scanProperlyIndented(
 	}
 
 	// Try step keywords first.
-	if res := l.tryStepKeyword(); res.matched {
-		l.enqueue(res.textTok)
-
-		return l.withIndentQueued(indentTok, res.keywordTok)
+	if l.scanStep() {
+		return indentTok
 	}
 
 	// A line with no keyword below a section with steps continues a step, or
 	// is a bare action. The parser decides.
 	if l.inSteps {
-		l.enqueue(l.scanIllegalLineFrom(l.pos, l.line, l.col))
+		l.enqueue(l.scanIllegalLine())
 
 		return indentTok
 	}
@@ -437,32 +330,14 @@ func (l *Tokenizer) scanProperlyIndented(
 	return l.scanMetaEntry(indentTok)
 }
 
-// withIndentQueued prepends kwTok to the front of the queue so that the
-// sequence emitted is: indentTok (returned now), kwTok (next), and
-// whatever was already in the queue after that (e.g. textTok).
-func (l *Tokenizer) withIndentQueued(indentTok, kwTok Token) Token {
-	l.queue = append([]Token{kwTok}, l.queue...)
-
-	return indentTok
-}
-
-// stepMatchResult carries the result of a step-keyword match attempt.
-type stepMatchResult struct {
-	keywordTok Token
-	textTok    Token
-	matched    bool
-}
-
-// tryStepKeyword checks whether the current position starts with one of
-// the five step keywords. If so, it consumes the keyword and the
-// following step text up to EOL and returns the populated stepMatchResult.
-func (l *Tokenizer) tryStepKeyword() stepMatchResult {
-	type stepEntry struct {
+// scanStep checks whether the current position starts with one of the five step
+// keywords. If so, it enqueues the keyword and the step text up to EOL, and
+// returns true.
+func (l *Tokenizer) scanStep() bool {
+	steps := [...]struct {
 		text string
 		kind TokenKind
-	}
-
-	steps := [...]stepEntry{
+	}{
 		{"Given", TokenGiven},
 		{"When", TokenWhen},
 		{"Then", TokenThen},
@@ -471,75 +346,27 @@ func (l *Tokenizer) tryStepKeyword() stepMatchResult {
 	}
 
 	for _, step := range steps {
-		if res := l.matchStepKeyword(step.text, step.kind); res.matched {
-			return res
+		if !l.atStepKeyword(step.text) {
+			continue
 		}
+
+		keyword := Token{Kind: step.kind, Literal: step.text, Line: l.line, Column: l.col}
+		l.consumeBytes(len(step.text))
+		l.skipSpace()
+		l.enqueue(keyword, l.scanText())
+
+		return true
 	}
 
-	illegal := Token{
-		Kind:    TokenIllegal,
-		Literal: emptyLiteral,
-		Line:    initialPos,
-		Column:  initialPos,
-	}
-
-	return stepMatchResult{
-		keywordTok: illegal,
-		textTok:    illegal,
-		matched:    false,
-	}
+	return false
 }
 
-// matchStepKeyword attempts to match a single step keyword at the current
-// position. It returns a stepMatchResult with matched=true on success.
-func (l *Tokenizer) matchStepKeyword(
-	text string,
-	kind TokenKind,
-) stepMatchResult {
-	noMatch := Token{
-		Kind:    TokenIllegal,
-		Literal: emptyLiteral,
-		Line:    initialPos,
-		Column:  initialPos,
-	}
+// atStepKeyword reports whether keyword is at the current position, with a
+// space, the end of the line or the end of the file after it.
+func (l *Tokenizer) atStepKeyword(keyword string) bool {
+	rest, found := bytes.CutPrefix(l.src[l.pos:], []byte(keyword))
 
-	if !l.hasPrefix(text) {
-		return stepMatchResult{
-			keywordTok: noMatch,
-			textTok:    noMatch,
-			matched:    false,
-		}
-	}
-
-	// Ensure the keyword is followed by a space or end-of-line.
-	afterKeyword := l.pos + len(text)
-	if afterKeyword < len(l.src) &&
-		l.src[afterKeyword] != ' ' &&
-		l.src[afterKeyword] != '\n' {
-		return stepMatchResult{
-			keywordTok: noMatch,
-			textTok:    noMatch,
-			matched:    false,
-		}
-	}
-
-	kwLine, kwCol := l.line, l.col
-	l.consumeBytes(len(text))
-
-	// Consume the single separating space if present.
-	if l.pos < len(l.src) && l.src[l.pos] == ' ' {
-		l.advance()
-	}
-
-	kwTok := Token{
-		Kind:    kind,
-		Literal: text,
-		Line:    kwLine,
-		Column:  kwCol,
-	}
-	textTok := l.scanToEOLasText()
-
-	return stepMatchResult{keywordTok: kwTok, textTok: textTok, matched: true}
+	return found && (len(rest) == 0 || rest[0] == ' ' || rest[0] == '\n')
 }
 
 // scanMetaEntry scans a meta-entry line of the form "Key: Value" after
@@ -548,56 +375,23 @@ func (l *Tokenizer) matchStepKeyword(
 //
 // If no colon is found on the line, a TokenIllegal is returned instead.
 func (l *Tokenizer) scanMetaEntry(indentTok Token) Token {
-	keyLine, keyCol := l.line, l.col
-	start := l.pos
-
 	colonPos := l.findColonOnLine()
-
 	if colonPos == noColon {
-		return l.scanIllegalLineFrom(start, keyLine, keyCol)
+		return l.scanIllegalLine()
 	}
 
-	// Consume up to (but not including) the colon.
-	for l.pos < colonPos {
-		l.advance()
+	key := Token{
+		Kind:    TokenMetaKey,
+		Literal: string(l.src[l.pos:colonPos]),
+		Line:    l.line,
+		Column:  l.col,
 	}
+	l.consumeBytes(len(key.Literal))
 
-	keyLiteral := string(l.src[start:l.pos])
-
-	colonLine, colonCol := l.line, l.col
-	l.advance() // consume ':'
-
-	// Collect the value: trim leading whitespace, then read to EOL.
-	valLine, valCol := l.line, l.col
-	valStart := l.pos
-
-	for l.pos < len(l.src) && l.src[l.pos] != '\n' {
-		l.advance()
-	}
-
-	valLiteral := strings.TrimSpace(string(l.src[valStart:l.pos]))
-	l.consumeNewline()
-
-	l.enqueue(
-		Token{
-			Kind:    TokenMetaKey,
-			Literal: keyLiteral,
-			Line:    keyLine,
-			Column:  keyCol,
-		},
-		Token{
-			Kind:    TokenColon,
-			Literal: ":",
-			Line:    colonLine,
-			Column:  colonCol,
-		},
-		Token{
-			Kind:    TokenValue,
-			Literal: valLiteral,
-			Line:    valLine,
-			Column:  valCol,
-		},
-	)
+	colon := l.scanColon()
+	value := l.scanText()
+	value.Kind = TokenValue
+	l.enqueue(key, colon, value)
 
 	return indentTok
 }
@@ -606,37 +400,22 @@ func (l *Tokenizer) scanMetaEntry(indentTok Token) Token {
 // ':' character before the end of the current line. It returns the byte
 // index of the colon, or noColon (-1) when none is found.
 func (l *Tokenizer) findColonOnLine() int {
-	srcLen := len(l.src)
+	line, _, _ := bytes.Cut(l.src[l.pos:], []byte("\n"))
 
-	for scanIdx := l.pos; scanIdx < srcLen; scanIdx++ {
-		if l.src[scanIdx] == '\n' {
-			break
-		}
-
-		if l.src[scanIdx] == ':' {
-			return scanIdx
-		}
+	offset := bytes.IndexByte(line, ':')
+	if offset < 0 {
+		return noColon
 	}
 
-	return noColon
+	return l.pos + offset
 }
 
-// scanIllegalLineFrom consumes the rest of the current line starting from
-// start and returns a TokenIllegal.
-func (l *Tokenizer) scanIllegalLineFrom(start, line, col int) Token {
-	for l.pos < len(l.src) && l.src[l.pos] != '\n' {
-		l.advance()
-	}
+// scanIllegalLine consumes the rest of the current line and returns it as a
+// TokenIllegal.
+func (l *Tokenizer) scanIllegalLine() Token {
+	line, col := l.line, l.col
 
-	literal := string(l.src[start:l.pos])
-	l.consumeNewline()
-
-	return Token{
-		Kind:    TokenIllegal,
-		Literal: literal,
-		Line:    line,
-		Column:  col,
-	}
+	return Token{Kind: TokenIllegal, Literal: l.takeLine(), Line: line, Column: col}
 }
 
 // endsKeyword reports whether a section keyword that ends at end is a whole
@@ -657,7 +436,6 @@ func (l *Tokenizer) scanSectionLine() Token {
 		kind TokenKind
 	}
 
-	// End-Parallel must precede Parallel to avoid prefix mis-match.
 	sections := [...]sectionEntry{
 		{"End-Parallel", TokenEndParallel},
 		{"Background", TokenBackground},
@@ -668,30 +446,22 @@ func (l *Tokenizer) scanSectionLine() Token {
 		{"Meta", TokenMeta},
 	}
 
-	kwLine, kwCol := l.line, l.col
-
 	for _, sect := range sections {
 		if !l.hasPrefix(sect.text) || !l.endsKeyword(l.pos+len(sect.text)) {
 			continue
 		}
 
-		l.consumeBytes(len(sect.text))
+		keyword := Token{Kind: sect.kind, Literal: sect.text, Line: l.line, Column: l.col}
 		l.inSteps = sect.kind != TokenMeta
 
-		kwTok := Token{
-			Kind:    sect.kind,
-			Literal: sect.text,
-			Line:    kwLine,
-			Column:  kwCol,
-		}
-
+		l.consumeBytes(len(sect.text))
 		l.consumeSectionLineRemainder()
 
-		return kwTok
+		return keyword
 	}
 
 	// Unknown unindented content.
-	return l.scanIllegalToEOL(kwLine, kwCol)
+	return l.scanIllegalLine()
 }
 
 // consumeSectionLineRemainder handles the rest of an unindented section-
@@ -700,75 +470,52 @@ func (l *Tokenizer) scanSectionLine() Token {
 func (l *Tokenizer) consumeSectionLineRemainder() {
 	if l.pos >= len(l.src) || l.src[l.pos] != ':' {
 		// No colon: endsKeyword found only spaces.
-		for l.pos < len(l.src) && l.src[l.pos] != '\n' {
-			l.advance()
-		}
-
-		l.consumeNewline()
+		_ = l.takeLine()
 
 		return
 	}
 
-	colonLine, colonCol := l.line, l.col
-	l.advance() // consume ':'
+	colon := l.scanColon()
+	l.skipSpace()
+	l.enqueue(colon, l.scanText())
+}
 
-	colonTok := Token{
-		Kind:    TokenColon,
-		Literal: ":",
-		Line:    colonLine,
-		Column:  colonCol,
-	}
+// scanColon consumes the ':' at the current position.
+func (l *Tokenizer) scanColon() Token {
+	colon := Token{Kind: TokenColon, Literal: ":", Line: l.line, Column: l.col}
+	l.advance()
 
-	// Skip optional space after colon.
+	return colon
+}
+
+// skipSpace consumes one space, when there is one.
+func (l *Tokenizer) skipSpace() {
 	if l.pos < len(l.src) && l.src[l.pos] == ' ' {
 		l.advance()
 	}
-
-	textTok := l.scanToEOLasText()
-	l.enqueue(colonTok, textTok)
 }
 
-// scanToEOLasText reads from the current position to the end of the line,
-// trims surrounding whitespace, and returns a TokenText. The newline is
-// consumed.
-func (l *Tokenizer) scanToEOLasText() Token {
-	startLine, startCol := l.line, l.col
+// scanText consumes the rest of the current line and returns it as a
+// TokenText, without the whitespace around it.
+func (l *Tokenizer) scanText() Token {
+	line, col := l.line, l.col
+
+	return Token{Kind: TokenText, Literal: strings.TrimSpace(l.takeLine()), Line: line, Column: col}
+}
+
+// takeLine consumes the rest of the current line and its newline. It returns
+// the text without the newline.
+func (l *Tokenizer) takeLine() string {
 	start := l.pos
 
 	for l.pos < len(l.src) && l.src[l.pos] != '\n' {
 		l.advance()
 	}
 
-	literal := strings.TrimSpace(string(l.src[start:l.pos]))
+	text := string(l.src[start:l.pos])
 	l.consumeNewline()
 
-	return Token{
-		Kind:    TokenText,
-		Literal: literal,
-		Line:    startLine,
-		Column:  startCol,
-	}
-}
-
-// scanIllegalToEOL reads from the current position to end of line and
-// returns TokenIllegal positioned at startLine/startCol. The newline is
-// consumed.
-func (l *Tokenizer) scanIllegalToEOL(startLine, startCol int) Token {
-	start := l.pos
-
-	for l.pos < len(l.src) && l.src[l.pos] != '\n' {
-		l.advance()
-	}
-
-	literal := string(l.src[start:l.pos])
-	l.consumeNewline()
-
-	return Token{
-		Kind:    TokenIllegal,
-		Literal: literal,
-		Line:    startLine,
-		Column:  startCol,
-	}
+	return text
 }
 
 // scanIllegalByte emits TokenIllegal for a single forbidden byte (e.g. tab).
@@ -806,7 +553,7 @@ func (l *Tokenizer) advance() {
 
 	if l.src[l.pos] == '\n' {
 		l.line++
-		l.col = initialCol
+		l.col = 1
 	} else {
 		l.col++
 	}
@@ -824,12 +571,7 @@ func (l *Tokenizer) consumeNewline() {
 // hasPrefix reports whether the source starting at the current position
 // begins with the given prefix string.
 func (l *Tokenizer) hasPrefix(prefix string) bool {
-	end := l.pos + len(prefix)
-	if end > len(l.src) {
-		return false
-	}
-
-	return string(l.src[l.pos:end]) == prefix
+	return bytes.HasPrefix(l.src[l.pos:], []byte(prefix))
 }
 
 // consumeBytes advances the cursor by exactly n bytes.
@@ -842,7 +584,7 @@ func (l *Tokenizer) consumeBytes(n int) {
 // countLeadingSpaces returns the number of consecutive space bytes at the
 // current position without advancing the cursor.
 func (l *Tokenizer) countLeadingSpaces() int {
-	count := zeroCount
+	count := 0
 
 	for l.pos+count < len(l.src) && l.src[l.pos+count] == ' ' {
 		count++
