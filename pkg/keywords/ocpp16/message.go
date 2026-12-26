@@ -118,6 +118,19 @@ func sendConfirmation[P ocpp16json.Payload](
 		return fmt.Errorf("ocpp16: station %q: %s message id: %w", station, action, err)
 	}
 
+	return sendResult(ctx, state, station, callID, action, payload)
+}
+
+// sendResult sends payload in the CallResult that answers the CSMS's Call of
+// action.
+func sendResult(
+	ctx context.Context,
+	state api.State,
+	station string,
+	callID ocpp16json.UniqueId,
+	action ocpp16json.Action,
+	payload json.RawMessage,
+) error {
 	result, err := ocpp16json.NewCallResult(callID, payload)
 	if err != nil {
 		return fmt.Errorf("ocpp16: station %q: build %s CALLRESULT: %w", station, action, err)
@@ -252,6 +265,9 @@ func readConfirmation[P ocpp16json.Payload](
 // reads its Payload as the request P. A Call that expectConfirmation kept
 // comes first. It returns the UniqueId of the Call, which the answer must
 // repeat (OCPP-J 1.6 section 4.1.4).
+//
+// A CSMS may send any command at any moment, so the station answers each other
+// Call by itself, and the wait goes on (ADR 0036).
 func expectRequest[P ocpp16json.Payload](
 	ctx context.Context,
 	state api.State,
@@ -261,24 +277,12 @@ func expectRequest[P ocpp16json.Payload](
 ) (string, P, error) {
 	var none P
 
-	message, err := nextCSMSMessage(ctx, state, station, timeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	call, err := expectCall(ctx, state, station, action)
 	if err != nil {
 		return emptyUniqueID, none, err
-	}
-
-	call, ok := message.(ocpp16json.Call)
-	if !ok {
-		return emptyUniqueID, none, fmt.Errorf(
-			"ocpp16: station %q: want a %s CALL, got a %s",
-			station, action, message.MessageType(),
-		)
-	}
-
-	if call.Action() != action {
-		return emptyUniqueID, none, fmt.Errorf(
-			"ocpp16: station %q: expected %s CALL, got action %q",
-			station, action, call.Action(),
-		)
 	}
 
 	req, err := ocpp16json.DecodePayload[P](call.Payload())
@@ -289,14 +293,53 @@ func expectRequest[P ocpp16json.Payload](
 	return call.UniqueId().String(), req, nil
 }
 
-// nextCSMSMessage returns the Call that expectConfirmation kept for the
-// station, or else the next message on the wire within timeout.
-func nextCSMSMessage(
+// expectCall returns the next Call of action, and answers each other one before
+// it.
+func expectCall(
 	ctx context.Context,
 	state api.State,
 	station string,
-	timeout time.Duration,
-) (ocpp16json.Message, error) {
+	action ocpp16json.Action,
+) (ocpp16json.Call, error) {
+	var answered []string
+
+	for {
+		message, err := nextCSMSMessage(ctx, state, station)
+		if err != nil {
+			return ocpp16json.Call{}, nameAnswered(err, answered)
+		}
+
+		call, ok := message.(ocpp16json.Call)
+		if !ok {
+			return ocpp16json.Call{}, fmt.Errorf(
+				"ocpp16: station %q: want a %s CALL, got a %s",
+				station, action, message.MessageType(),
+			)
+		}
+
+		if call.Action() == action {
+			return call, nil
+		}
+
+		ok, err = answerUnexpected(ctx, state, station, call)
+		if err != nil {
+			return ocpp16json.Call{}, err
+		}
+
+		if !ok {
+			return ocpp16json.Call{}, fmt.Errorf(
+				"ocpp16: station %q: expected %s CALL, got action %q",
+				station, action, call.Action(),
+			)
+		}
+
+		answered = append(answered, string(call.Action()))
+	}
+}
+
+// nextCSMSMessage returns the Call that expectConfirmation kept for the
+// station, or else the next message on the wire.
+func nextCSMSMessage(ctx context.Context, state api.State, station string) (ocpp16json.Message, error) {
 	if call, ok := takeHeldCall(state, station); ok {
 		return call, nil
 	}
@@ -306,10 +349,7 @@ func nextCSMSMessage(
 		return nil, fmt.Errorf(stationNotConnectedFormat, station, err)
 	}
 
-	subCtx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-
-	return readMessage(subCtx, sv, station)
+	return readMessage(ctx, sv, station)
 }
 
 // holdCall appends call to the CSMS Calls kept for the station.

@@ -214,19 +214,22 @@ func shown(state api.State, payload []byte) string {
 //	the CSMS sends {action:string} to station {station:string} within {timeout:duration}
 //	the CSMS sends {action:string} {payload:any} to station {station:string} within {timeout:duration}
 //
-// It passes when the next CALL of the CSMS is action, with a valid request that
-// matches payload. The station has to answer it with a later step. The station
-// first answers each other CALL that it is ready to answer.
+// It passes when the CSMS sends a CALL of action, with a valid request that
+// matches payload. The station has to answer it with a later step. A CSMS may send
+// any command at any moment, so the station first answers each other CALL by
+// itself (ADR 0036).
 func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 
 	ctx, cancel := context.WithTimeout(ctx, args.Duration("timeout"))
 	defer cancel()
 
+	var others []string
+
 	for {
 		call, err := k.receiveCall(ctx, state, station)
 		if err != nil {
-			return fmt.Errorf("station %q: %s: %w", station, action, err)
+			return fmt.Errorf("station %q: %s: %w", station, action, nameAnswered(err, others))
 		}
 
 		wrong := k.checkCall(state, args, action, call)
@@ -245,6 +248,8 @@ func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args)
 		if !answered {
 			return fmt.Errorf("station %q: %s: %w", station, action, wrong)
 		}
+
+		others = append(others, call.Action)
 	}
 }
 
@@ -252,9 +257,8 @@ func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args)
 //
 //	station {station:string} is ready to answer {action:string} {payload:any}
 //
-// From now on the station answers each CALL of action that no step expects. A
-// CSMS may ask a station for information at any moment, and a step that waits
-// for another CALL must not fail because of it.
+// From now on the station gives this answer to each CALL of action that no step
+// expects, in place of the one of [harmlessAnswer].
 func (k keywords) stationReadyToAnswer(_ context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 
@@ -268,60 +272,57 @@ func (k keywords) stationReadyToAnswer(_ context.Context, state api.State, args 
 	return nil
 }
 
-// usualAnswer returns the answer of every station to a CALL that a CSMS may send
-// at any moment: the cost of a running transaction, or a question about the
-// station. It says that the station has nothing to tell. It returns nil for any
-// other action.
-func usualAnswer(action string) json.RawMessage {
-	switch action {
-	case "CostUpdated":
-		return json.RawMessage(`{}`)
-	case "GetBaseReport":
-		return json.RawMessage(`{"status":"Rejected"}`)
-	case "GetChargingProfiles":
-		return json.RawMessage(`{"status":"NoProfiles"}`)
-	case "GetDisplayMessages":
-		return json.RawMessage(`{"status":"Unknown"}`)
-	default:
-		return nil
-	}
-}
-
-// answerReady answers call when the station is ready to answer its action. It
-// reports false when it is not. The step waits for the action expected, or for
-// none when it is empty.
+// answerReady answers call, which no step expects: with the answer that the story
+// gave the station, or else with [harmlessAnswer]. The step waits for the action
+// expected, or for silence when it is empty.
 //
-// Each station is ready to answer the actions of [usualAnswer], unless the step
-// waits for that action: then the payload is wrong, and the step has to say so.
+// It reports false when the step has to fail: the payload of the expected action
+// is wrong, the CSMS breaks a silence, or a CSMS does not send action to a station.
 func (k keywords) answerReady(
 	ctx context.Context, state api.State, station, expected string, call Frame,
 ) (bool, error) {
-	key := readyKey(station, call.Action)
-	value, _ := state.Pop(key)
-
-	payload, ok := value.(json.RawMessage)
-
-	switch {
-	case ok:
-		state.Stash(key, payload)
-	case call.Action == expected:
-		return false, nil
-	default:
-		payload = usualAnswer(call.Action)
+	payload, err := k.unexpectedAnswer(state, station, expected, call)
+	if payload == nil || err != nil {
+		return false, err
 	}
 
-	if payload == nil {
-		return false, nil
-	}
-
-	err := k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: call.Action, Payload: payload})
+	err = k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: call.Action, Payload: payload})
 	if err != nil {
 		return false, err
 	}
 
-	state.Logf("station %q answered %s, which no step expected", station, call.Action)
+	state.Logf("station %q answered %s, which no step expected, with %s", station, call.Action, payload)
 
 	return true, nil
+}
+
+// unexpectedAnswer returns the answer to call, or nil when the step has to fail.
+func (k keywords) unexpectedAnswer(
+	state api.State, station, expected string, call Frame,
+) (json.RawMessage, error) {
+	key := readyKey(station, call.Action)
+	value, _ := state.Pop(key)
+
+	if payload, ok := value.(json.RawMessage); ok {
+		state.Stash(key, payload)
+
+		return payload, nil
+	}
+
+	if call.Action == expected || (expected == "" && !isQuestion(call.Action)) {
+		return nil, nil
+	}
+
+	known, err := k.message(call.Action)
+	if err != nil {
+		return nil, err
+	}
+
+	if _, err := known.Request(call.Payload); err != nil {
+		return nil, fmt.Errorf("the CSMS sent a message that is not valid: %w", err)
+	}
+
+	return harmlessAnswer(call.Action, call.Payload)
 }
 
 func (k keywords) checkCall(state api.State, args api.Args, action string, call Frame) error {

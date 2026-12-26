@@ -141,7 +141,7 @@ func Test_csmsSends_fails(t *testing.T) {
 	t.Parallel()
 
 	for message, want := range map[string]string{
-		`[2,"c1","ClearCache",{}]`:              "sent another message: ClearCache",
+		`[2,"c1","ClearCache",{}]`:              "the CSMS sent only: ClearCache",
 		`[2,"c1","Reset",{"type":"Immediate"}]`: "type is Immediate, want OnIdle",
 		`[2,"c1","Reset",{"type":"Now"}]`:       "type",
 		`[3,"c1",{}]`:                           "want a CALL of the CSMS",

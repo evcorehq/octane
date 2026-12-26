@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: MIT
+
+//go:build !unit && !integration
+
+package ocpp16_test
+
+import (
+	"encoding/json"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+)
+
+const (
+	unexpectedHash = `{"hashAlgorithm":"SHA256","issuerNameHash":"aa","issuerKeyHash":"bb","serialNumber":"1"}`
+	unexpectedLog  = `{"remoteLocation":"https://example.com"}`
+	unexpectedFirm = `{"location":"https://example.com","retrieveDateTime":"2026-01-02T04:00:00Z",` +
+		`"signingCertificate":"pem","signature":"c2ln"}`
+	unexpectedProfile = `{"chargingProfileId":1,"stackLevel":0,"chargingProfilePurpose":"TxDefaultProfile",` +
+		`"chargingProfileKind":"Relative","chargingSchedule":{"chargingRateUnit":"A",` +
+		`"chargingSchedulePeriod":[{"startPeriod":0,"limit":6}]}}`
+	answerRejected = `{"status":"Rejected"}`
+)
+
+// queueCall queues a CSMS CALL with the message id csmsUniqueID.
+func queueCall(t *testing.T, station *mock.Station, action, request string) {
+	t.Helper()
+
+	var payload map[string]any
+	if err := json.Unmarshal([]byte(request), &payload); err != nil {
+		t.Fatalf("request %s: %v", request, err)
+	}
+
+	station.QueueFrame([]any{msgTypeCall, csmsUniqueID, action, payload})
+}
+
+// Test_unexpectedCall_answered verifies that the station answers every CALL that
+// a CSMS can send, and that the step still gets the one that it waits for.
+func Test_unexpectedCall_answered(t *testing.T) {
+	t.Parallel()
+
+	for _, call := range []struct{ action, request, answer string }{
+		{"CancelReservation", `{"reservationId":1}`, answerRejected},
+		{"CertificateSigned", `{"certificateChain":"pem"}`, answerRejected},
+		{"ChangeAvailability", `{"connectorId":0,"type":"Inoperative"}`, answerRejected},
+		{"ChangeConfiguration", `{"key":"HeartbeatInterval","value":"60"}`, answerRejected},
+		{"ClearCache", `{}`, answerRejected},
+		{"ClearChargingProfile", `{}`, `{"status":"Unknown"}`},
+		{"DataTransfer", `{"vendorId":"v"}`, `{"status":"UnknownVendorId"}`},
+		{"DeleteCertificate", `{"certificateHashData":` + unexpectedHash + `}`, `{"status":"NotFound"}`},
+		{"ExtendedTriggerMessage", `{"requestedMessage":"Heartbeat"}`, answerRejected},
+		{"GetCompositeSchedule", `{"connectorId":1,"duration":60}`, answerRejected},
+		{"GetConfiguration", `{}`, `{}`},
+		{"GetConfiguration", `{"key":["HeartbeatInterval"]}`, `{"unknownKey":["HeartbeatInterval"]}`},
+		{"GetDiagnostics", `{"location":"ftp://example.com"}`, `{}`},
+		{"GetInstalledCertificateIds", `{"certificateType":"CentralSystemRootCertificate"}`, `{"status":"NotFound"}`},
+		{"GetLocalListVersion", `{}`, `{"listVersion":0}`},
+		{"GetLog", `{"logType":"SecurityLog","requestId":1,"log":` + unexpectedLog + `}`, answerRejected},
+		{"InstallCertificate", `{"certificateType":"CentralSystemRootCertificate","certificate":"pem"}`, answerRejected},
+		{"RemoteStartTransaction", `{"idTag":"A1"}`, answerRejected},
+		{"RemoteStopTransaction", `{"transactionId":1}`, answerRejected},
+		{
+			"ReserveNow",
+			`{"connectorId":1,"expiryDate":"2026-01-02T04:00:00Z","idTag":"A1","reservationId":1}`, answerRejected,
+		},
+		{"SendLocalList", `{"listVersion":1,"updateType":"Full"}`, `{"status":"Failed"}`},
+		{"SetChargingProfile", `{"connectorId":1,"csChargingProfiles":` + unexpectedProfile + `}`, answerRejected},
+		{"SignedUpdateFirmware", `{"requestId":1,"firmware":` + unexpectedFirm + `}`, answerRejected},
+		{"TriggerMessage", `{"requestedMessage":"Heartbeat"}`, answerRejected},
+		{"UnlockConnector", `{"connectorId":1}`, `{"status":"UnlockFailed"}`},
+		{"UpdateFirmware", `{"location":"ftp://example.com","retrieveDate":"2026-01-02T04:00:00Z"}`, `{}`},
+	} {
+		t.Run(call.action, func(t *testing.T) {
+			t.Parallel()
+
+			station := mock.NewMockStation()
+			queueCall(t, station, call.action, call.request)
+			queueCall(t, station, actionReset, `{"type":"Soft"}`)
+
+			if err := expectSoftReset(t, station, defaultTimeout); err != nil {
+				t.Fatal(err)
+			}
+
+			requireSent(t, station, call.answer)
+		})
+	}
+
+	// Reset itself, while the step waits for another CALL.
+	station := mock.NewMockStation()
+	queueCall(t, station, actionReset, `{"type":"Hard"}`)
+	queueCall(t, station, "ClearCache", `{}`)
+
+	err := runKeyword(t, newState(t, station), patternCSMSSendClearCache, map[string]any{
+		"station": stationHandle, "timeout": defaultTimeout,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	requireSent(t, station, answerRejected)
+}
+
+// Test_unexpectedCall_namedInError verifies that a step whose CALL does not come
+// names the ones that came.
+func Test_unexpectedCall_namedInError(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	queueCall(t, station, "ClearCache", `{}`)
+	queueCall(t, station, "GetConfiguration", `{}`)
+
+	err := expectSoftReset(t, station, 10*time.Millisecond)
+	if err == nil || !strings.Contains(err.Error(), "the CSMS sent only: ClearCache, GetConfiguration") {
+		t.Errorf("error = %v, want the CALLs that came", err)
+	}
+}
+
+// Test_unexpectedCall_notAllowed verifies that the step fails on a CALL that
+// breaks OCPP: one with a wrong payload, or one that only a station sends.
+func Test_unexpectedCall_notAllowed(t *testing.T) {
+	t.Parallel()
+
+	for action, want := range map[string]string{
+		"ChangeConfiguration": "the request is not valid",
+		"Heartbeat":           `got action "Heartbeat"`,
+	} {
+		station := mock.NewMockStation()
+		queueCall(t, station, action, `{}`)
+
+		err := expectSoftReset(t, station, defaultTimeout)
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: error = %v, want it to contain %q", action, err, want)
+		}
+
+		if sent := station.SentFrames(); len(sent) != 0 {
+			t.Errorf("%s: sent %v, want nothing", action, sent)
+		}
+	}
+}
+
+// Test_unexpectedCall_sendFails verifies that the step fails when the station
+// cannot answer.
+func Test_unexpectedCall_sendFails(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	station.SetSendError(errAdapterDown)
+	queueCall(t, station, "ClearCache", `{}`)
+
+	err := expectSoftReset(t, station, defaultTimeout)
+	if err == nil || !strings.Contains(err.Error(), "answer to ClearCache, which no step expects") {
+		t.Errorf("error = %v, want the answer that failed", err)
+	}
+}
+
+func expectSoftReset(t *testing.T, station *mock.Station, timeout time.Duration) error {
+	t.Helper()
+
+	return runKeyword(t, newState(t, station), patternCSMSSendReset, map[string]any{
+		"resetType": resetTypeSoft, "station": stationHandle, "timeout": timeout,
+	})
+}
+
+// requireSent checks the only message of station: the CALLRESULT with payload.
+func requireSent(t *testing.T, station *mock.Station, payload string) {
+	t.Helper()
+
+	sent, err := json.Marshal(station.SentFrames())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var got, want any
+	if err := json.Unmarshal(sent, &got); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := json.Unmarshal([]byte(`[[3,"`+csmsUniqueID+`",`+payload+`]]`), &want); err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("sent %v, want %v", got, want)
+	}
+}
