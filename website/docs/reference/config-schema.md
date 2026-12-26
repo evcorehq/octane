@@ -81,7 +81,7 @@ run time. See [connection profiles](../concepts/profiles.md).
 | `OCTANE_OCPP_VERSION`         | string   | `ocppVersion` / `--ocpp-version`                | Restrict to this OCPP version.        |
 | `OCTANE_LOCK_TIMEOUT`         | duration | `lockTimeout` / `--lock-timeout`                | Cache-lock acquisition timeout.       |
 | `OCTANE_FAIL_ON`              | string   | `failOn` / `--fail-on`                          | No effect yet: any failed story fails the run. |
-| `OCTANE_INSECURE_SKIP_VERIFY` | bool     | `insecureSkipVerify` / `--insecure-skip-verify` | Accepts `true` or `1`.                |
+| `OCTANE_INSECURE_SKIP_VERIFY` | bool     | `insecureSkipVerify` / `--insecure-skip-verify` | `true` or `1`; `false` or `0` turns it off. |
 | `OCTANE_CONTROL_TOKEN`        | string   | —                                               | Bearer token for the control adapter. |
 | `OCTANE_STATION_PASSWORD`     | string   | —                                               | Station password for security profiles 1 and 2, 16 to 20 bytes in hexadecimal form. Never written to a report. |
 

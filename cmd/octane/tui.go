@@ -261,9 +261,9 @@ func runDirs(dir string) ([]string, error) {
 		return nil, nil
 	}
 
-	files, err := filepath.Glob(filepath.Join(dir, "*", reportFileName))
+	files, err := reportsBelow(dir)
 	if err != nil {
-		return nil, fmt.Errorf("find reports: %w", err)
+		return nil, err
 	}
 
 	runs := make([]string, len(files))

@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 
@@ -35,7 +36,7 @@ func (m *Model) matches(story *runner.SelectedStory) bool {
 }
 
 // refilter brings the list up to date. The cursor stays on its story, or goes
-// to the first one.
+// to the first one. Without a story in the list, none is selected.
 func (m *Model) refilter() {
 	m.visible = m.visible[:none]
 
@@ -45,10 +46,20 @@ func (m *Model) refilter() {
 		}
 	}
 
-	if !slices.Contains(m.visible, m.selected) && len(m.visible) > none {
+	if len(m.visible) == none {
+		m.selected = ""
+	} else if !slices.Contains(m.visible, m.selected) {
 		m.selected = m.visible[none]
 	}
 
+	m.pointAtSelected()
+}
+
+// pointAtSelected puts the cursor of the list on the selected story. The table
+// keeps its cursor in the rows that it has, so it first needs as many rows as
+// the list.
+func (m *Model) pointAtSelected() {
+	m.list.SetRows(make([]table.Row, len(m.visible)))
 	m.list.SetCursor(max(none, slices.Index(m.visible, m.selected)))
 }
 

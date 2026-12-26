@@ -4,7 +4,6 @@ package tui
 
 import (
 	"context"
-	"slices"
 	"time"
 
 	"charm.land/bubbles/v2/help"
@@ -167,7 +166,7 @@ func (m *Model) take(msg tea.Msg) tea.Cmd {
 func (m *Model) setTheme(colors theme) {
 	m.colors = colors
 	m.list = newGrid(&m.colors, &m.keys)
-	m.list.SetCursor(slices.Index(m.visible, m.selected))
+	m.pointAtSelected()
 	m.failures = newGrid(&m.colors, &m.keys)
 	m.messages = newGrid(&m.colors, &m.keys)
 	m.help = newHelp(&m.colors)

@@ -81,7 +81,7 @@ parameters:
 | `OCTANE_OCPP_VERSION` | string | `--ocpp-version` | `ocppVersion` | Restrict run to this OCPP version. |
 | `OCTANE_LOCK_TIMEOUT` | duration | `--lock-timeout` | `lockTimeout` | Cache-lock acquisition timeout. |
 | `OCTANE_FAIL_ON` | string | `--fail-on` | `failOn` | Failure threshold (`any` or `major`). It has no effect yet. |
-| `OCTANE_INSECURE_SKIP_VERIFY` | bool | `--insecure-skip-verify` | `insecureSkipVerify` | `true` or `1` disables TLS verification. |
+| `OCTANE_INSECURE_SKIP_VERIFY` | bool | `--insecure-skip-verify` | `insecureSkipVerify` | `true` or `1` disables TLS verification, `false` or `0` enables it. |
 | `OCTANE_CONTROL_TOKEN` | string | — | — | Bearer token for the control adapter set with `--control-endpoint` (ADR 0021). Never written to reports or the cache. |
 | `OCTANE_STATION_PASSWORD` | string | — | — | Password of the stations for security profiles 1 and 2 (ADR 0027): 16 to 20 bytes in hexadecimal form, as in the configuration key `AuthorizationKey`. Never written to reports or the cache. |
 
@@ -111,8 +111,9 @@ OCTANE resolves the cache directory in this order:
 
 1. `--cache-dir` CLI flag (highest)
 2. `OCTANE_CACHE_DIR` environment variable
-3. `$XDG_CACHE_HOME/octane/cache`
-4. `$HOME/.cache/octane/cache` (lowest)
+3. `cacheDir` in `octane.yml`
+4. `$XDG_CACHE_HOME/octane/cache`
+5. `$HOME/.cache/octane/cache` (lowest)
 
 On Linux the XDG default resolves to `~/.cache/octane/cache/` unless
 `XDG_CACHE_HOME` is set. On macOS, `$HOME/Library/Caches` is the

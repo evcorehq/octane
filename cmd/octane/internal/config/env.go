@@ -22,9 +22,9 @@ import (
 //     (parsed as duration)
 //   - OCTANE_FAIL_ON               → [Config.FailOn]
 //   - OCTANE_INSECURE_SKIP_VERIFY  → [Config.InsecureSkipVerify]
-//     (accepts "true" or "1")
+//     (parsed as bool, such as "true" or "0")
 //
-// If a numeric or duration variable is present but cannot be parsed,
+// If a numeric, duration or bool variable is present but cannot be parsed,
 // ApplyEnv leaves that field unchanged and silently drops the
 // invalid value. Strict validation of the final [Config] is the
 // caller's responsibility after all layers have been applied.
@@ -42,8 +42,8 @@ func ApplyEnv(cfg Config) Config {
 	}
 
 	// The CLI prints a warning when this is on.
-	if v := os.Getenv("OCTANE_INSECURE_SKIP_VERIFY"); v == "true" || v == "1" {
-		cfg.InsecureSkipVerify = true
+	if skip, err := strconv.ParseBool(os.Getenv("OCTANE_INSECURE_SKIP_VERIFY")); err == nil {
+		cfg.InsecureSkipVerify = skip
 	}
 
 	return cfg
