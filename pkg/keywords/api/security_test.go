@@ -8,6 +8,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/hex"
 	"errors"
 	"testing"
 
@@ -100,6 +101,13 @@ func TestSecurityCertificate(t *testing.T) {
 
 // The derived password is a valid AuthorizationKey (16 to 20 bytes), is
 // always the same, and differs from the first one.
+// isHex reports whether text holds hexadecimal digits only.
+func isHex(text []byte) bool {
+	_, err := hex.DecodeString(string(text))
+
+	return err == nil
+}
+
 func TestSecurityNextPassword(t *testing.T) {
 	t.Parallel()
 
@@ -112,6 +120,11 @@ func TestSecurityNextPassword(t *testing.T) {
 
 	if err := (api.Security{StationPassword: next}).Validate(); err != nil {
 		t.Errorf("NextPassword is not valid: %v", err)
+	}
+
+	// A CSMS may store a password as text, so its bytes are hexadecimal digits.
+	if text, err := hex.DecodeString(next); err != nil || !isHex(text) {
+		t.Errorf("NextPassword = %q, want the hexadecimal form of printable characters", next)
 	}
 
 	if got, err := security.Password(); got != testPassword || err != nil {
