@@ -42,14 +42,16 @@ var (
 // connectionProfile holds the addresses of one CSMS (ADR 0035). Its keys are
 // the names of the flags that it stands for. It never holds a secret.
 type connectionProfile struct {
-	CSMSEndpoint                  string `yaml:"csmsEndpoint"`
-	CSMSBasicAuthEndpoint         string `yaml:"csmsBasicAuthEndpoint"`
-	CSMSTLSEndpoint               string `yaml:"csmsTlsEndpoint"`
-	CSMSClientCertificateEndpoint string `yaml:"csmsClientCertificateEndpoint"`
-	CSMSCAFile                    string `yaml:"csmsCaFile"`
-	ControlEndpoint               string `yaml:"controlEndpoint"`
-	ControlTokenEnv               string `yaml:"controlTokenEnv"`
-	StationPasswordEnv            string `yaml:"stationPasswordEnv"`
+	CSMSEndpoint                       string `yaml:"csmsEndpoint"`
+	CSMSBasicAuthEndpoint              string `yaml:"csmsBasicAuthEndpoint"`
+	CSMSTLSEndpoint                    string `yaml:"csmsTlsEndpoint"`
+	CSMSClientCertificateEndpoint      string `yaml:"csmsClientCertificateEndpoint"`
+	CSMSTLSECDSAEndpoint               string `yaml:"csmsTlsEcdsaEndpoint"`
+	CSMSClientCertificateECDSAEndpoint string `yaml:"csmsClientCertificateEcdsaEndpoint"`
+	CSMSCAFile                         string `yaml:"csmsCaFile"`
+	ControlEndpoint                    string `yaml:"controlEndpoint"`
+	ControlTokenEnv                    string `yaml:"controlTokenEnv"`
+	StationPasswordEnv                 string `yaml:"stationPasswordEnv"`
 }
 
 // registerRunConnectionFlag registers the flag of "octane run" for a connection
@@ -96,6 +98,11 @@ func applyConnection(cmd *cobra.Command, flags *runFlagsT) error {
 		{&flags.csmsBasicAuthEndpoint, flagBasicAuthEndpoint, profile.CSMSBasicAuthEndpoint},
 		{&flags.csmsTLSEndpoint, flagTLSEndpoint, profile.CSMSTLSEndpoint},
 		{&flags.csmsClientCertificateEndpoint, flagClientCertificateEndpoint, profile.CSMSClientCertificateEndpoint},
+		{&flags.csmsTLSECDSAEndpoint, flagTLSECDSAEndpoint, profile.CSMSTLSECDSAEndpoint},
+		{
+			&flags.csmsClientCertificateECDSAEndpoint, flagClientCertificateECDSAEndpoint,
+			profile.CSMSClientCertificateECDSAEndpoint,
+		},
 		{&flags.csmsCAFile, flagCAFile, profile.CSMSCAFile},
 		{&flags.controlEndpoint, flagControlEndpoint, profile.ControlEndpoint},
 	} {

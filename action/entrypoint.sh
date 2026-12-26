@@ -88,6 +88,14 @@ if [[ -n "${INPUT_CSMS_CLIENT_CERTIFICATE_ENDPOINT:-}" ]]; then
     RUN_ARGS+=(--csms-client-certificate-endpoint "${INPUT_CSMS_CLIENT_CERTIFICATE_ENDPOINT}")
 fi
 
+if [[ -n "${INPUT_CSMS_TLS_ECDSA_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--csms-tls-ecdsa-endpoint "${INPUT_CSMS_TLS_ECDSA_ENDPOINT}")
+fi
+
+if [[ -n "${INPUT_CSMS_CLIENT_CERTIFICATE_ECDSA_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--csms-client-certificate-ecdsa-endpoint "${INPUT_CSMS_CLIENT_CERTIFICATE_ECDSA_ENDPOINT}")
+fi
+
 if [[ -n "${INPUT_STATION_CERT_FILE:-}" ]]; then
     RUN_ARGS+=(--station-cert-file "${INPUT_STATION_CERT_FILE}")
 fi

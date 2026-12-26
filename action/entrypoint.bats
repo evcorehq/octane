@@ -1,8 +1,9 @@
 #!/usr/bin/env bats
 # SPDX-License-Identifier: MIT
 #
-# Tests of the score in entrypoint.sh. A small script stands for octane: its
-# run ends with RUN_EXIT, and its score with SCORE_EXIT.
+# Tests of entrypoint.sh. A small script stands for octane: it writes the
+# arguments of a run to the file args, its run ends with RUN_EXIT, and its score
+# with SCORE_EXIT.
 
 setup() {
   cd "${BATS_TEST_TMPDIR}"
@@ -11,7 +12,7 @@ setup() {
   cat > octane <<'EOF'
 #!/usr/bin/env bash
 case "$*" in
-  *" run "* | "run "*) exit "${RUN_EXIT:-0}" ;;
+  *" run "* | "run "*) echo "$*" > args; exit "${RUN_EXIT:-0}" ;;
   "score --format json reports/") echo '{"formulaVersion":1}' ;;
   "score reports/") echo "OCPP 1.6   677"; exit "${SCORE_EXIT:-0}" ;;
   *) echo "unexpected: $*" >&2; exit 99 ;;
@@ -58,4 +59,16 @@ EOF
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"this run has no score"* ]]
   grep -qx "score-path=" output
+}
+
+@test "the ECDSA addresses go to the run, and only when they are set" {
+  run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  ! grep -q "ecdsa" args
+
+  INPUT_CSMS_TLS_ECDSA_ENDPOINT="wss://csms:1" INPUT_CSMS_CLIENT_CERTIFICATE_ECDSA_ENDPOINT="wss://csms:2" \
+    run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  grep -q -- "--csms-tls-ecdsa-endpoint wss://csms:1" args
+  grep -q -- "--csms-client-certificate-ecdsa-endpoint wss://csms:2" args
 }

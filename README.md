@@ -178,6 +178,8 @@ Useful `run` flags:
 | `--csms-tls-endpoint` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
 | `--csms-ca-file` | PEM file with the CAs that stations trust for security profiles 2 and 3. Default: the CAs of the system. |
 | `--csms-client-certificate-endpoint` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
+| `--csms-tls-ecdsa-endpoint` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-tls-endpoint`. |
+| `--csms-client-certificate-ecdsa-endpoint` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
 | `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
 | `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. |
 | `--story` | Only the story with this id; `*` stands for any text. Repeat it for more stories. |

@@ -42,6 +42,8 @@ The stories and `octane.yml` come from your repository's workspace.
 | `csms-tls-endpoint`    | no       | `""`         | Base `wss` URL for security profile 2. Empty skips the stories that need it. |
 | `csms-ca-file`         | no       | `""`         | PEM file with the CAs that stations trust for security profiles 2 and 3. Empty means the CAs of the system. |
 | `csms-client-certificate-endpoint` | no | `""` | Base `wss` URL for security profile 3 (ADR 0028). Empty means `csms-tls-endpoint`. |
+| `csms-tls-ecdsa-endpoint` | no | `""` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Empty means `csms-tls-endpoint`. |
+| `csms-client-certificate-ecdsa-endpoint` | no | `""` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Empty means `csms-client-certificate-endpoint`, or `csms-tls-ecdsa-endpoint` without it. |
 | `station-cert-file`    | no       | `""`         | PEM file with the client certificate of the station for security profile 3. Empty skips the stories that need it. |
 | `station-key-file`     | no       | `""`         | PEM file with the private key of `station-cert-file`. |
 | `values-file`          | no       | `""`         | JSON file with the values of this run (ADR 0031). Empty skips the stories that need one. |

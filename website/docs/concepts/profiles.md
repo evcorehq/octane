@@ -58,6 +58,8 @@ stationPasswordEnv: MY_CSMS_STATION_PASSWORD
 | `csmsBasicAuthEndpoint` | `--csms-basic-auth-endpoint` |
 | `csmsTlsEndpoint` | `--csms-tls-endpoint` |
 | `csmsClientCertificateEndpoint` | `--csms-client-certificate-endpoint` |
+| `csmsTlsEcdsaEndpoint` | `--csms-tls-ecdsa-endpoint` |
+| `csmsClientCertificateEcdsaEndpoint` | `--csms-client-certificate-ecdsa-endpoint` |
 | `csmsCaFile` | `--csms-ca-file`. A relative path starts at the directory of the profile. |
 | `controlEndpoint` | `--control-endpoint`: the address of the [control adapter](./wire-conformance.md#operator-steps-and-the-control-contract) |
 | `controlTokenEnv` | The name of the environment variable to read in place of `OCTANE_CONTROL_TOKEN` |

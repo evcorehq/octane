@@ -60,6 +60,10 @@ func Test_runner_CacheMissWhenSettingsChange(t *testing.T) {
 	}{
 		{"CSMS endpoint", func(cfg *runner.Config) { cfg.CSMSEndpoint = "ws://other:9000" }},
 		{"TLS endpoint", func(cfg *runner.Config) { cfg.Security.TLSURL = "wss://other:9443" }},
+		{"TLS endpoint with ECDSA", func(cfg *runner.Config) { cfg.Security.TLSECDSAURL = "wss://other:9445" }},
+		{"client certificate endpoint with ECDSA", func(cfg *runner.Config) {
+			cfg.Security.ClientCertificateECDSAURL = "wss://other:9446"
+		}},
 		{"station certificate", func(cfg *runner.Config) {
 			cfg.Security = api.Security{
 				StationCertificate: &tls.Certificate{Certificate: [][]byte{[]byte("other")}},

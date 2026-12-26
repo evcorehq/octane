@@ -46,12 +46,20 @@ Sharding splits the story set across CI workers:
 	PEM file with the CAs that stations trust for security profiles 2 and 3 (default: the CAs of the system)
 
 .PP
+\fB--csms-client-certificate-ecdsa-endpoint\fP=""
+	base WebSocket URL for security profile 3 where the CSMS presents its ECDSA certificate (default: --csms-client-certificate-endpoint, or --csms-tls-ecdsa-endpoint without it)
+
+.PP
 \fB--csms-client-certificate-endpoint\fP=""
 	base WebSocket URL for security profile 3 (default: --csms-tls-endpoint)
 
 .PP
 \fB--csms-endpoint\fP=""
 	base WebSocket URL of the CSMS under test (e.g. "ws://localhost:9210")
+
+.PP
+\fB--csms-tls-ecdsa-endpoint\fP=""
+	base WebSocket URL for security profile 2 where the CSMS presents its ECDSA certificate (default: --csms-tls-endpoint)
 
 .PP
 \fB--csms-tls-endpoint\fP=""

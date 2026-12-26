@@ -58,6 +58,14 @@ inputs:
     description: "Base wss URL for OCPP 1.6 security profile 3. Empty means csms-tls-endpoint."
     required: false
     default: ""
+  csms-tls-ecdsa-endpoint:
+    description: "Base wss URL for security profile 2 where the CSMS presents its ECDSA certificate. Empty means csms-tls-endpoint."
+    required: false
+    default: ""
+  csms-client-certificate-ecdsa-endpoint:
+    description: "Base wss URL for security profile 3 where the CSMS presents its ECDSA certificate. Empty means csms-client-certificate-endpoint, or csms-tls-ecdsa-endpoint without it."
+    required: false
+    default: ""
   station-cert-file:
     description: "Path to a PEM file with the client certificate of the station for security profile 3. Empty skips the stories that need it."
     required: false
