@@ -16,6 +16,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `octane run scenarios/v21` runs alone. Its stories depended on a story of
+  `scenarios/v201`.
 - `Timeout` in the Meta section of a story works. It is the longest time for the story and
   its prerequisites, without the Teardown. A story that takes longer stops, and fails with
   the class `setup`. The Timeouts of the stories of Octane leave time for each step.

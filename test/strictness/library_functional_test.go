@@ -5,6 +5,7 @@
 package strictness_test
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -24,19 +25,8 @@ import (
 func TestStoryTimeoutLeavesTimeForEachStep(t *testing.T) {
 	t.Parallel()
 
-	stories := map[string]*ast.Story{}
-
-	for _, pattern := range []string{"scenarios/*/*.story", "examples/stories/*.story"} {
-		paths, err := filepath.Glob(filepath.Join(repositoryRoot, pattern))
-		if err != nil || len(paths) == 0 {
-			t.Fatalf("%s: %d stories, %v", pattern, len(paths), err)
-		}
-
-		for _, path := range paths {
-			one := parseStory(t, path)
-			stories[one.Meta.ID] = one
-		}
-	}
+	stories := parseStories(t, filepath.Join(repositoryRoot, "scenarios", "*", "*.story"))
+	maps.Copy(stories, parseStories(t, filepath.Join(repositoryRoot, "examples", "stories", "*.story")))
 
 	parameters := defaultParameters(t)
 
@@ -46,6 +36,48 @@ func TestStoryTimeoutLeavesTimeForEachStep(t *testing.T) {
 			t.Errorf("%s: Timeout %s, but its steps may take %s", id, limit, needed)
 		}
 	}
+}
+
+// TestEachFolderOfStoriesRunsAlone checks that a run of one folder has every
+// prerequisite. Otherwise the run stops.
+func TestEachFolderOfStoriesRunsAlone(t *testing.T) {
+	t.Parallel()
+
+	folders, err := filepath.Glob(filepath.Join(repositoryRoot, "scenarios", "*"))
+	if err != nil || len(folders) == 0 {
+		t.Fatalf("%d folders, %v", len(folders), err)
+	}
+
+	for _, folder := range folders {
+		stories := parseStories(t, filepath.Join(folder, "*.story"))
+
+		for id, one := range stories {
+			for _, dependency := range one.Meta.Depends {
+				if stories[dependency.ID] == nil {
+					t.Errorf("%s: %s depends on %s of another folder", folder, id, dependency.ID)
+				}
+			}
+		}
+	}
+}
+
+// parseStories returns the stories of the files that match pattern, by id.
+func parseStories(t *testing.T, pattern string) map[string]*ast.Story {
+	t.Helper()
+
+	paths, err := filepath.Glob(pattern)
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("%s: %d stories, %v", pattern, len(paths), err)
+	}
+
+	stories := map[string]*ast.Story{}
+
+	for _, path := range paths {
+		one := parseStory(t, path)
+		stories[one.Meta.ID] = one
+	}
+
+	return stories
 }
 
 func parseStory(t *testing.T, path string) *ast.Story {

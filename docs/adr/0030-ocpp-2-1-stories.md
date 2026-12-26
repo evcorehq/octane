@@ -48,6 +48,11 @@ the story once for each version:
 between the versions is two stories. The one for OCPP 2.1 is in `scenarios/v21`
 and has an id that ends in `_ocpp21`.
 
+The stories of `scenarios/v21` depend only on stories of that folder, so
+`octane run scenarios/v21` needs no other one. They start with the helper story
+`chargingstation_boot_accepted_ocpp21`, which connects and boots the station. It
+has no `Spec-Ref`, so no score counts the boot twice.
+
 ### 4. A message without a response is a SEND
 
 `station "CP01" sends <Action> [<payload>]` sends a SEND when the message has no

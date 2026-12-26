@@ -15,7 +15,7 @@
     "parameters": null,
     "depends": [
       {
-        "id": "chargingstation_boot_accepted",
+        "id": "chargingstation_boot_accepted_ocpp21",
         "scope": 1,
         "position": {
           "line": 14,
