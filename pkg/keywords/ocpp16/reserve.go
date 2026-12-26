@@ -21,7 +21,7 @@ import (
 //
 // It waits for a ReserveNow CALL, reads it as ReserveNow.req (OCPP 1.6
 // section 6.37), checks connectorId, idTag and, when the step names one,
-// parentIdTag. It stashes the uniqueID for the subsequent response keyword,
+// parentIdTag, and that expiryDate is not past. It stashes the uniqueID for the subsequent response keyword,
 // and the request for the keywords for "the reservation". The idTags are
 // compared without regard to case: IdToken is a CiString20Type (sections
 // 2.2 and 7.28).
@@ -56,6 +56,12 @@ func csmsSendsReserveNow(
 
 	if err := checkParentIDTag(station, req, args); err != nil {
 		return err
+	}
+
+	if expiry := req.ExpiryDate(); !expiry.Value().After(state.Now()) {
+		return fmt.Errorf(
+			"ocpp16: station %q: ReserveNow expiryDate: want a time in the future, got %s", station, expiry,
+		)
 	}
 
 	state.Stash(reservationKey(station), req)

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -77,6 +78,32 @@ func Test_stationUploads(t *testing.T) {
 		if strings.Contains(line, "secret") {
 			t.Errorf("the log shows the password: %s", line)
 		}
+	}
+}
+
+// The station uploads to the location that the CSMS gave, and to no other one.
+func Test_stationUploads_redirect(t *testing.T) {
+	t.Parallel()
+
+	var uploaded atomic.Bool
+
+	other := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, request *http.Request) {
+		uploaded.Store(request.Method != http.MethodGet)
+	}))
+	t.Cleanup(other.Close)
+
+	server := httptest.NewServer(http.RedirectHandler(other.URL, http.StatusTemporaryRedirect))
+	t.Cleanup(server.Close)
+
+	s := newScript21()
+	withLocation(t, s, server.URL)
+	s.pass(t,
+		uploads+` and gets HTTP status "307"`,
+		`a driver of station "CP01" opens "<location>" and gets HTTP status "200"`,
+	)
+
+	if uploaded.Load() {
+		t.Error("the station uploaded the file to another address")
 	}
 }
 

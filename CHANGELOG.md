@@ -126,6 +126,18 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   passed.
 - "The CSMS refuses the connection" does not take a TLS alert as the answer to a wrong
   password.
+- A command that the CSMS sent before a station connected again is not taken for one on the
+  new connection.
+- OCPP 1.6: "the RemoteStartTransaction has a charging profile" names the requirement when
+  the CSMS sends none, a ReserveNow that already expired fails, and a station is not in the
+  registered state between a new BootNotification and its answer.
+- OCPP 2.x: a station that is ready to answer a command fails the step when that command is
+  not valid.
+- OCPP 2.x: a mistake in the payload of a step counts as a wrong setup. It counted as a
+  requirement that the CSMS broke.
+- OCPP 2.x: a number that a story keeps is equal to one with the same value: 1.50 is 1.5.
+- OCPP 2.1: a station uploads a file only to the location that it got, and uses the proxy of
+  the environment.
 
 ## [0.2.0] - 2026-12-26
 

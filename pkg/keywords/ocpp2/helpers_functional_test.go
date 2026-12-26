@@ -90,7 +90,12 @@ func (s script) csms(t *testing.T, message string) {
 	t.Helper()
 
 	var frame []any
-	if err := json.Unmarshal([]byte(message), &frame); err != nil {
+
+	// A number keeps its text, as on the wire.
+	decoder := json.NewDecoder(strings.NewReader(message))
+	decoder.UseNumber()
+
+	if err := decoder.Decode(&frame); err != nil {
 		t.Fatalf("message %s: %v", message, err)
 	}
 

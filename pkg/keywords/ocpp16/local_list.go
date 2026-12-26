@@ -276,10 +276,10 @@ func localListVersionIsHigher(_ context.Context, state api.State, args api.Args)
 
 	updates := localListUpdates(state, station)
 	if len(updates) < comparedUpdates {
-		return fmt.Errorf(
+		return api.MissingStepError(fmt.Sprintf(
 			"ocpp16: station %q: listVersion: want %d local list updates to compare, got %d",
 			station, comparedUpdates, len(updates),
-		)
+		))
 	}
 
 	last := updates[len(updates)-1].ListVersion().Value()

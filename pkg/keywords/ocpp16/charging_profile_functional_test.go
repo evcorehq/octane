@@ -5,6 +5,7 @@
 package ocpp16_test
 
 import (
+	"errors"
 	"maps"
 	"testing"
 	"time"
@@ -417,6 +418,36 @@ func Test_operatorAsksRemoteStartWithProfile(t *testing.T) {
 			`"chargingSchedule":{"duration":3600,"startSchedule":"2024-01-01T12:00:00Z",`+
 			`"chargingRateUnit":"A",`+
 			`"chargingSchedulePeriod":[{"startPeriod":0,"limit":6,"numberPhases":3}]}}}`)
+}
+
+// A remote start without a profile breaks the rule. Without a remote start the
+// step has nothing to check.
+func Test_remoteStartHasProfile_missing(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	station.QueueFrame([]any{msgTypeCall, csmsUniqueID, actionRemoteStartWithCP, map[string]any{
+		"connectorId": float64(connectorIDOne), "idTag": idTagValue,
+	}})
+
+	state := newState(t, station)
+	args := map[string]any{
+		"connectorId": connectorIDOne, "idTag": idTagValue, "station": stationHandle, "timeout": defaultTimeout,
+	}
+
+	err := runKeyword(t, state, patternRemoteStartHasProfile, args)
+	if _, isMissing := errors.AsType[api.MissingStepError](err); !isMissing {
+		t.Errorf("without a remote start: error %v, want a missing step", err)
+	}
+
+	if err := runKeyword(t, state, patternRemoteStart, args); err != nil {
+		t.Fatal(err)
+	}
+
+	err = runKeyword(t, state, patternRemoteStartHasProfile, args)
+	if _, isMissing := errors.AsType[api.MissingStepError](err); err == nil || isMissing {
+		t.Errorf("without a profile: error %v, want a failure of the CSMS", err)
+	}
 }
 
 // Test_remoteStartHasProfile verifies that the profile of a remote start is

@@ -548,8 +548,14 @@ func remoteStartHasProfile(_ context.Context, state api.State, args api.Args) er
 	val, _ := state.Pop(remoteStartKey(station))
 
 	req, ok := val.(remotestarttransaction.Req)
-	if !ok || req.ChargingProfile() == nil {
-		return errNoChargingProfile
+	if !ok {
+		return api.MissingStepError(fmt.Sprintf(
+			"ocpp16: station %q received no RemoteStartTransaction to check", station,
+		))
+	}
+
+	if req.ChargingProfile() == nil {
+		return fmt.Errorf("ocpp16: station %q: RemoteStartTransaction: want a chargingProfile, got none", station)
 	}
 
 	profile := *req.ChargingProfile()

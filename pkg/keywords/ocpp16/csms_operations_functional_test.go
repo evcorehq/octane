@@ -6,6 +6,7 @@ package ocpp16_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -308,12 +309,31 @@ func Test_csmsSendsReserveNow(t *testing.T) {
 	}
 }
 
+// A reservation that ended before the station gets it reserves nothing (OCPP 1.6
+// section 5.13).
+func Test_csmsSendsReserveNow_expired(t *testing.T) {
+	t.Parallel()
+
+	payload := reserveNowPayload(connectorIDOne, idTagValue)
+	payload["expiryDate"] = currentTimeValid
+
+	station := mock.NewMockStation()
+	station.QueueFrame([]any{msgTypeCall, csmsUniqueID, actionReserveNowTest, payload})
+
+	err := runKeyword(t, newState(t, station), patternCSMSSendReserveNow, map[string]any{
+		"connectorId": connectorIDOne, "idTag": idTagValue, "station": stationHandle, "timeout": defaultTimeout,
+	})
+	if err == nil || !strings.Contains(err.Error(), "expiryDate") {
+		t.Errorf("error %v, want one about expiryDate", err)
+	}
+}
+
 // reserveNowPayload returns a ReserveNow.req payload with every required
 // field (OCPP 1.6 section 6.37).
 func reserveNowPayload(connectorID int, idTag string) map[string]any {
 	return map[string]any{
 		"connectorId":   float64(connectorID),
-		"expiryDate":    currentTimeValid,
+		"expiryDate":    reservationEnd,
 		"idTag":         idTag,
 		"reservationId": float64(transactionIDPositive),
 	}
