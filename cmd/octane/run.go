@@ -36,6 +36,9 @@ var (
 // runFlagsT holds the parsed values of the flags specific to the
 // "octane run" subcommand.
 type runFlagsT struct {
+	// filter holds the flags that select stories (ADR 0033).
+	filter filterFlagsT
+
 	maxParallel        int
 	shard              string
 	ocppVersion        string
@@ -72,6 +75,10 @@ const (
 
 	// shardMinValue is the minimum valid value for shard index or total.
 	shardMinValue = 1
+
+	// allVersions is the OCPP version that stands for every version. It
+	// overrides the one of octane.yml.
+	allVersions = "all"
 
 	// defaultReportDir is the default value for the --report-dir flag.
 	defaultReportDir = "reports/"
@@ -111,9 +118,17 @@ Story paths may be files or directories. When no paths are given,
 octane searches the stories_dir configured in octane.yml (default:
 "scenarios").
 
+The filter flags --story, --tag, --spec, --match and --failed-from select
+stories. A story must match all of them. The prerequisites of a selected
+story run too. Use "octane list" with the same flags to see the selection.
+A filter that selects no story ends with exit code 64.
+
 Sharding splits the story set across CI workers:
   --shard 1/4   run the first quarter of stories
   --shard 2/4   run the second quarter, etc.`,
+		Example: `  octane run scenarios/v16 --csms-endpoint ws://localhost:9210
+  octane run --tag reservation --csms-endpoint ws://localhost:9210
+  octane run --failed-from reports/ --csms-endpoint ws://localhost:9210`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runStories(cmd, args, globalFlags, flags)
 		},
@@ -127,6 +142,7 @@ Sharding splits the story set across CI workers:
 // registerRunFlags adds all "octane run" subcommand flags to cmd and
 // binds their values into flags.
 func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
+	registerFilterFlags(cmd, &flags.filter)
 	registerRunExecutionFlags(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
@@ -159,7 +175,7 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 		&flags.ocppVersion,
 		"ocpp-version",
 		emptyFlagValue,
-		`restrict run to stories declaring this OCPP version ("1.6", "2.0.1" or "2.1")`,
+		`restrict run to stories declaring this OCPP version: "1.6", "2.0.1", "2.1", or "all"`,
 	)
 
 	cmdFlags.DurationVar(
@@ -275,6 +291,7 @@ func runStories(
 		MaxParallel:        cfg.MaxParallel,
 		LockTimeout:        cfg.LockTimeout,
 		NoWait:             flags.noWait,
+		Filter:             mustFilter(&flags.filter),
 		ShardIndex:         shard.index,
 		ShardTotal:         shard.total,
 		CacheDir:           cfg.CacheDir,
@@ -292,6 +309,10 @@ func runStories(
 	}
 
 	result, runErr := runner.Run(context.Background(), runnerCfg)
+	if errors.Is(runErr, runner.ErrNoStorySelected) {
+		dieErrf(exitcode.ConfigError, "octane: %s\n", noStoryMessage(storyPaths, cfg.OCPPVersion))
+	}
+
 	if runErr != nil {
 		dieErrf(exitcode.ToolError, "octane: run error: %v\n", runErr)
 
@@ -447,7 +468,23 @@ func applyRunFlagOverrides(
 
 	overrides.Parameters = params
 
-	return config.Resolve(cfg, overrides)
+	cfg = config.Resolve(cfg, overrides)
+	if cfg.OCPPVersion == allVersions {
+		cfg.OCPPVersion = emptyFlagValue
+	}
+
+	return cfg
+}
+
+// noStoryMessage says where a filter found no story. The paths and the version
+// often come from octane.yml, so a person may not expect them.
+func noStoryMessage(storyPaths []string, ocppVersion string) string {
+	where := "in " + strings.Join(storyPaths, " ")
+	if ocppVersion != emptyFlagValue {
+		where += " for OCPP " + ocppVersion + ` (use "--ocpp-version all" for every version)`
+	}
+
+	return runner.ErrNoStorySelected.Error() + " " + where
 }
 
 func parseParameterOverrides(values []string) (map[string]string, error) {

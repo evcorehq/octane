@@ -16,6 +16,7 @@ octane [global-flags] <command> [command-flags] [args]
 | Command | Purpose |
 |---|---|
 | `run` | Run `.story` conformance suites against a CSMS. |
+| `list` | List the stories that a filter selects. |
 | `validate` | Parse and validate story files without executing them. |
 | `keywords` | Inspect the registered keyword vocabulary. |
 | `cache` | Manage the content-addressed result cache. |
@@ -57,9 +58,14 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--station-cert-file` | string | `` | PEM file with the client certificate of the station for security profile 3. Its commonName is the serial number of the station. Without it, stories that need it are skipped. |
 | `--station-key-file` | string | `` | PEM file with the private key of `--station-cert-file`. |
 | `--values-file` | string | `` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. |
+| `--story` | stringArray | `` | Only the story with this id. `*` stands for any text. Repeat it for more stories. |
+| `--tag` | stringArray | `` | Only stories with this tag. Repeat it: a story must have all of them. |
+| `--spec` | stringArray | `` | Only stories whose `Spec-Ref` names this section, use case or block, such as `5.13`, `K01` or `K`, or has this text. Repeat it for more sections. |
+| `--match` | stringArray | `` | Only stories with all these words in the name, id, tags, `Spec-Ref` or path. |
+| `--failed-from` | string | `` | Only the stories that failed in this report, and those skipped because of them. Takes an `octane.json` or a report directory, which gives its last run. Not together with `--story`. |
 | `--max-parallel` | int | `1` | Maximum stories to run concurrently. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`); selects a subset by `sha256(test_id) % M`. |
-| `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`). |
+| `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`), or `all`, which overrides `octane.yml`. |
 | `--lock-timeout` | duration | `60s` | Max wait to acquire a per-cache-key lock. |
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy. |
 | `--insecure-skip-verify` | bool | `false` | Disable TLS verification. Emits a warning; never use in production. |
@@ -85,6 +91,45 @@ octane run scenarios/v16/station_boot_accepted.story --csms-endpoint ws://localh
 octane run scenarios/v16/transaction_pluginfirst_accepted.story --param valid_idTag=AABBCC
 octane run scenarios/v16 --csms-endpoint ws://localhost:9210 --shard 1/4 --max-parallel 4
 ```
+
+### Select stories
+
+A story must match every filter flag (ADR 0033). The prerequisites of a
+selected story run too. See the selection first with `octane list`, which takes
+the same flags:
+
+```bash
+octane list --tags                                   # which tags exist
+octane list --tag reservation --tag transaction      # both tags
+octane run  --tag reservation --csms-endpoint ws://localhost:9210
+octane run  --failed-from reports/ --csms-endpoint ws://localhost:9210
+```
+
+A filter that selects no story ends `octane run` with exit code `64`, so a
+typing error does not give a green job. When no story failed in the report of
+`--failed-from`, the command says so and exits with `0`.
+
+## `octane list`
+
+Print the stories that a filter selects. It runs nothing and needs no CSMS.
+
+```bash
+octane list [story-paths...] [flags]
+```
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--story`, `--tag`, `--spec`, `--match`, `--failed-from` | | | The filters of `octane run`. |
+| `--ocpp-version` | string | `` | Only stories for this version, or `all`. |
+| `--format` | string | `text` | `text` for a table, `json` for programs. |
+| `--tags` | bool | `false` | Print the tags of the stories, and how many stories have each one. |
+
+The JSON output is an array. Each story has `id`, `name`, `ocppVersion`,
+`tags`, `stations` and `path`, and when it has them `specRef`, `parameters` and
+`depends`.
+
+**Exit codes.** `0`, also when no story matches · `64` config/flag error · `2`
+a story cannot be read.
 
 ## `octane validate stories`
 

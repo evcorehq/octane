@@ -34,9 +34,14 @@ are searched recursively. When no paths are given, OCTANE searches the
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
+| `--story` | stringArray | `` | Only the story with this id. `*` stands for any text. Repeat it for more stories. |
+| `--tag` | stringArray | `` | Only stories with this tag. Repeat it: a story must have all of them. |
+| `--spec` | stringArray | `` | Only stories whose `Spec-Ref` names this section, use case or block, such as `5.13`, `K01` or `K`, or has this text. Repeat it for more sections. |
+| `--match` | stringArray | `` | Only stories with all these words in the name, id, tags, `Spec-Ref` or path. |
+| `--failed-from` | string | `` | Only the stories that failed in this report, and those skipped because of them. Takes an `octane.json` or a report directory, which gives its last run. Not together with `--story`. |
 | `--max-parallel` | int | `1` | Maximum number of stories to run concurrently. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`). Distributes stories across parallel CI workers by `sha256(test_id) % M`. |
-| `--ocpp-version` | string | `` | Restrict the run to stories declaring this OCPP version (`1.6`, `2.0.1` or `2.1`). When empty all versions are included. |
+| `--ocpp-version` | string | `` | Restrict the run to stories declaring this OCPP version (`1.6`, `2.0.1` or `2.1`). Empty or `all` includes all versions; `all` also overrides `octane.yml`. |
 | `--lock-timeout` | duration | `60s` | Maximum time to wait when acquiring a per-cache-key lock. |
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy instead of waiting. |
 | `--insecure-skip-verify` | bool | `false` | Disable TLS certificate verification. Emits a warning banner. Do not use in production. |
@@ -59,6 +64,30 @@ passed=N failed=M skipped=K cache-hits=J
 | `1` | One or more stories failed. |
 | `64` | Configuration or flag error. |
 | `2` | I/O error (cache, file read, report write) or internal error (bug in OCTANE). |
+
+---
+
+## octane list
+
+Print the stories that a filter selects. It runs nothing and needs no CSMS.
+
+```bash
+octane list [story-paths...] [flags]
+```
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--story`, `--tag`, `--spec`, `--match`, `--failed-from` | | | The filters of `octane run`. |
+| `--ocpp-version` | string | `` | Only stories for this version, or `all`. |
+| `--format` | string | `text` | `text` for a table, `json` for programs. |
+| `--tags` | bool | `false` | Print the tags of the stories, and how many stories have each one. |
+
+The JSON output is an array. Each story has `id`, `name`, `ocppVersion`,
+`tags`, `stations` and `path`, and when it has them `specRef`, `parameters` and
+`depends`.
+
+**Exit codes.** `0`, also when no story matches · `64` config/flag error · `2`
+a story cannot be read.
 
 ---
 

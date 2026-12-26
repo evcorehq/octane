@@ -1377,12 +1377,60 @@ func accumulateSummary(summary *Summary, result StoryResult) {
 }
 
 // discoverStories reads cfg.StoryPaths, recursively discovers .story
-// files, parses them, applies OCPPVersion and shard filters, and
-// collects prerequisites.
+// files, parses them, applies the OCPP version, the filter and the shard,
+// and collects prerequisites.
 func discoverStories(cfg Config) ([]*ast.Story, error) {
+	selected, all, err := selectStories(cfg)
+	if err != nil {
+		return nil, err
+	}
+
+	// Collect prerequisites from the full index so that stories
+	// outside the filter or the shard that are prerequisites of selected
+	// stories are included (ADR 0019 -"Prerequisite inclusion").
+	return collectPrerequisites(selected, all), nil
+}
+
+// SelectedStory is a story that [Select] found.
+type SelectedStory struct {
+	*ast.Story
+
+	// OCPPVersion is the version that the story runs in.
+	OCPPVersion string
+}
+
+// Select returns the stories that [Run] runs for cfg, in the order of their
+// files, and runs none of them. It leaves out the prerequisites that only
+// come along. When the filter selects no story it returns no error.
+func Select(cfg Config) ([]SelectedStory, error) {
+	stories, _, err := selectStories(cfg)
+	if err != nil && !errors.Is(err, ErrNoStorySelected) {
+		return nil, fmt.Errorf("runner: select stories: %w", err)
+	}
+
+	selected := make([]SelectedStory, len(stories))
+	for index, storyAST := range stories {
+		selected[index] = SelectedStory{
+			Story:       storyAST,
+			OCPPVersion: resolveOCPPVersion(storyAST.Meta.Tags, cfg.OCPPVersion),
+		}
+	}
+
+	return selected, nil
+}
+
+// selectStories returns the stories that match the OCPP version, the filter
+// and the shard of cfg, and an index of all stories by id. It returns
+// [ErrNoStorySelected] when the filter matches none.
+func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
+	err := cfg.Filter.validate()
+	if err != nil {
+		return nil, nil, err
+	}
+
 	if cfg.OCPPVersion != ocppVersionEmpty {
 		if _, ok := api.ParseOCPPVersion(cfg.OCPPVersion); !ok {
-			return nil, fmt.Errorf("%w: %q", errUnknownVersion, cfg.OCPPVersion)
+			return nil, nil, fmt.Errorf("%w: %q", errUnknownVersion, cfg.OCPPVersion)
 		}
 	}
 
@@ -1391,7 +1439,7 @@ func discoverStories(cfg Config) ([]*ast.Story, error) {
 	for _, root := range cfg.StoryPaths {
 		found, err := walkStoryFiles(root)
 		if err != nil {
-			return nil, fmt.Errorf("walk %q: %w", root, err)
+			return nil, nil, fmt.Errorf("walk %q: %w", root, err)
 		}
 
 		allParsed = append(allParsed, found...)
@@ -1400,7 +1448,7 @@ func discoverStories(cfg Config) ([]*ast.Story, error) {
 	allParsed = expandVersions(allParsed)
 
 	// Build a lookup index of all parsed stories.
-	allIndex := make(map[string]*ast.Story, len(allParsed))
+	allIndex := make(storyIndex, len(allParsed))
 
 	for _, storyAST := range allParsed {
 		allIndex[storyAST.Meta.ID] = storyAST
@@ -1413,13 +1461,17 @@ func discoverStories(cfg Config) ([]*ast.Story, error) {
 		filtered = filterByOCPPVersion(filtered, cfg.OCPPVersion)
 	}
 
-	// Apply shard filter.
-	sharded := applyShardFilter(filtered, cfg.ShardIndex, cfg.ShardTotal)
+	if !cfg.Filter.IsZero() {
+		filtered = slices.DeleteFunc(slices.Clone(filtered), func(storyAST *ast.Story) bool {
+			return !cfg.Filter.Match(storyAST)
+		})
 
-	// Collect prerequisites from the full index so that stories
-	// outside the shard that are prerequisites of sharded stories
-	// are included (ADR 0019 -"Prerequisite inclusion").
-	return collectPrerequisites(sharded, allIndex), nil
+		if len(filtered) == emptyLen {
+			return nil, nil, ErrNoStorySelected
+		}
+	}
+
+	return applyShardFilter(filtered, cfg.ShardIndex, cfg.ShardTotal), allIndex, nil
 }
 
 // walkStoryFiles recursively finds and parses all .story files

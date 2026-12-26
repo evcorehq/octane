@@ -85,7 +85,30 @@ inputs:
     required: false
     default: "reports/"
   ocpp-version:
-    description: "Restrict run to stories declaring this OCPP version (e.g. '1.6')."
+    description: "Restrict run to stories declaring this OCPP version: '1.6', '2.0.1', '2.1', or 'all'."
+    required: false
+    default: ""
+  story:
+    description: "Ids of the stories to run, separated by spaces. '*' stands for any text (ADR 0033)."
+    required: false
+    default: ""
+  tag:
+    description: "Tags, separated by spaces. Only stories that have all of them run."
+    required: false
+    default: ""
+  spec:
+    description: "Sections or use cases, separated by spaces, such as '5.13' or 'K01'. Only stories whose Spec-Ref names one of them run."
+    required: false
+    default: ""
+  match:
+    description: "Words. Only stories with all of them in the name, id, tags, Spec-Ref or path run."
+    required: false
+    default: ""
+  failed-from:
+    description: >
+      An octane.json, or a report directory, of an earlier run. Only the
+      stories that failed in it run, and those skipped because of them. Not
+      together with story.
     required: false
     default: ""
   shard:
