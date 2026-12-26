@@ -94,6 +94,38 @@ func TestDescribeEvent_Message(t *testing.T) {
 	}
 }
 
+// A step that failed because of the CSMS names the requirement.
+func TestDescribeEvent_Requirements(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+
+	broken := []string{"M01.FR.07"}
+	story := runner.PlannedStory{TestID: "ids", OCPPVersion: "2.1"}
+
+	writeProgressEvent(&out, describeEvent(runner.Event{
+		Kind:  runner.EventStepFinished,
+		Story: story,
+		Step: &runner.StepEvent{
+			Text:         "the CSMS answers",
+			Status:       runner.StatusFailed,
+			Error:        "no",
+			Requirements: broken,
+		},
+	}))
+	writeProgressEvent(&out, describeEvent(runner.Event{
+		Kind: runner.EventStoryFinished, Story: story,
+		Result: &runner.StoryResult{
+			Status:   runner.StatusFailed,
+			Findings: []runner.Finding{{Message: "no", Severity: "error", Requirements: broken}},
+		},
+	}))
+
+	if got := strings.Count(out.String(), `"requirements":["M01.FR.07"]`); got != 2 {
+		t.Errorf("%d lists of requirements, want 2:\n%s", got, out.String())
+	}
+}
+
 // A cached story took no time, so its line does not give one.
 func TestTextProgress_Cached(t *testing.T) {
 	t.Parallel()

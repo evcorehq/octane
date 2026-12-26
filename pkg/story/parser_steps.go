@@ -254,6 +254,10 @@ func (p *parser) parseSteps() ([]ast.Step, error) {
 		}
 
 		if done {
+			for index := range steps {
+				steps[index].Text, steps[index].Requirements = splitRequirements(steps[index].Text)
+			}
+
 			return steps, nil
 		}
 

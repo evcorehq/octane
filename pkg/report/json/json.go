@@ -88,8 +88,9 @@ type jsonSkip struct {
 
 // jsonFinding is the JSON serialization struct for a diagnostic finding.
 type jsonFinding struct {
-	Message  string `json:"message"`
-	Severity string `json:"severity"`
+	Message      string   `json:"message"`
+	Severity     string   `json:"severity"`
+	Requirements []string `json:"requirements,omitempty"`
 }
 
 // rfc3339 is the time layout used throughout the JSON report.
@@ -225,8 +226,9 @@ func buildJSONFindings(src []model.Finding) []jsonFinding {
 
 	for idx, f := range src {
 		out[idx] = jsonFinding{
-			Message:  f.Message,
-			Severity: f.Severity,
+			Message:      f.Message,
+			Severity:     f.Severity,
+			Requirements: f.Requirements,
 		}
 	}
 

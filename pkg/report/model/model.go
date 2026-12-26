@@ -128,6 +128,9 @@ type Finding struct {
 
 	// Severity classifies the finding (e.g. "error", "warning", "info").
 	Severity string
+
+	// Requirements names the requirements that the CSMS broke (ADR 0042).
+	Requirements []string
 }
 
 // Trace holds the raw wire-level I/O captured during a story's execution.

@@ -15,7 +15,6 @@ import (
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // Arguments of the certificate keywords.
@@ -70,7 +69,7 @@ func registerCertificateKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 

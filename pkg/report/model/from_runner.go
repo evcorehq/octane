@@ -146,8 +146,9 @@ func projectFindings(src []runner.Finding) []Finding {
 
 	for idx, f := range src {
 		out[idx] = Finding{
-			Message:  redact.FindingMessage(f.Message),
-			Severity: f.Severity,
+			Message:      redact.FindingMessage(f.Message),
+			Severity:     f.Severity,
+			Requirements: f.Requirements,
 		}
 	}
 

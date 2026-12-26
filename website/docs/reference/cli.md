@@ -121,7 +121,7 @@ Every event has `event`, `time` and `runId`. An event of a story also has
 |---|---|---|
 | `run-started` | The run starts. | `stories`: the stories, in order |
 | `story-started` | A story starts. A cached story, or one skipped because of another, never starts. | |
-| `step-started`, `step-finished` | A step starts or ended. | `step`: `kind`, `text`, `section`, `prerequisite`, `status`, `error` |
+| `step-started`, `step-finished` | A step starts or ended. | `step`: `kind`, `text`, `section`, `prerequisite`, `status`, `error`, `requirements` |
 | `message` | A station sent or received an OCPP message. | `message`: `station`, `direction` (`sent` or `received`), `text` |
 | `story-finished` | A story has a result. | `result`: `status`, `failure`, `cacheStatus`, `durationMs`, `cause`, `findings` |
 | `run-finished` | The run ended. | `summary`: `total`, `passed`, `failed`, `skipped`, `cacheHits` |

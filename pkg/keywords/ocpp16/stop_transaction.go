@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -122,7 +121,7 @@ func csmsAcceptsStopTransaction(
 
 	info, ok := popPending(state)
 	if !ok {
-		return errors.New(
+		return api.MissingStepError(
 			"ocpp16: no pending StopTransaction; call sendStopTransaction first",
 		)
 	}

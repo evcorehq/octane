@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -13,7 +12,6 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // Arguments of the log and firmware keywords.
@@ -29,7 +27,9 @@ const operatorRequestID = 1
 
 // errNoRequestID is returned by the status notification keywords when the
 // CSMS sent no request to report on.
-var errNoRequestID = errors.New("the CSMS sent no request in this story whose requestId the station can repeat")
+var errNoRequestID = api.MissingStepError(
+	"the CSMS sent no request in this story whose requestId the station can repeat",
+)
 
 func registerSecurityLogKeywords() {
 	for _, keyword := range []api.Keyword{
@@ -59,7 +59,7 @@ func registerSecurityLogKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 

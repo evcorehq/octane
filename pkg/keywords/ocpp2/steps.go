@@ -120,7 +120,7 @@ func checkPayload(state api.State, args api.Args, station string, valid Check, p
 	}
 
 	if _, err := valid(payload); err != nil {
-		return err
+		return breaks(sectionValidity, err)
 	}
 
 	got, err := readObject(payload)
@@ -319,7 +319,7 @@ func (k keywords) unexpectedAnswer(
 	}
 
 	if _, err := known.Request(call.Payload); err != nil {
-		return nil, fmt.Errorf("the CSMS sent a message that is not valid: %w", err)
+		return nil, breaks(sectionValidity, fmt.Errorf("the CSMS sent a message that is not valid: %w", err))
 	}
 
 	return harmlessAnswer(call.Action, call.Payload)

@@ -57,7 +57,7 @@ const (
 	credentialOther
 )
 
-var errNoConnectionAttempt = errors.New(
+var errNoConnectionAttempt = api.MissingStepError(
 	"no connection attempt; call 'station {station} tries to connect to the CSMS with security profile {profile}' first",
 )
 

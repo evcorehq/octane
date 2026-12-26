@@ -14,7 +14,6 @@ import (
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 func registerCertificateRenewalKeywords() {
@@ -47,7 +46,7 @@ func registerCertificateRenewalKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 
@@ -143,7 +142,7 @@ func csmsRespondsToSignCertificate(ctx context.Context, state api.State, args ap
 
 	info, ok := popPending(state)
 	if !ok || info.action != string(action) {
-		return fmt.Errorf("ocpp16: no pending %s; send one first", action)
+		return api.MissingStepError(fmt.Sprintf("ocpp16: no pending %s; send one first", action))
 	}
 
 	conf, err := expectConfirmation[signcertificate.Conf](

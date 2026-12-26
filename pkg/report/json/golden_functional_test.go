@@ -141,8 +141,9 @@ func goldenFailedStory() runner.StoryResult {
 		FinishedAt:  fixedTime(startAt20),
 		Findings: []runner.Finding{
 			{
-				Message:  "heartbeat interval mismatch: got 600, want 300",
-				Severity: "error",
+				Message:      "heartbeat interval mismatch: got 600, want 300",
+				Severity:     "error",
+				Requirements: []string{"OCPP 1.6 section 4.2"},
 			},
 			{
 				Message:  "response took 250ms",

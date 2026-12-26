@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -12,7 +11,6 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 const (
@@ -25,14 +23,14 @@ const (
 )
 
 func registerDataTransferKeywords() {
-	registry.Register(api.Keyword{
+	register(api.Keyword{
 		Pattern:     patternSendDataTransfer,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        sendDataTransfer,
 	})
 
-	registry.Register(api.Keyword{
+	register(api.Keyword{
 		Pattern:     patternCSMSRespondsToDataTransfer,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -98,7 +96,7 @@ func csmsRespondsToDataTransfer(
 
 	info, ok := popPending(state)
 	if !ok {
-		return errors.New(
+		return api.MissingStepError(
 			"ocpp16: no pending DataTransfer; call sendDataTransfer first",
 		)
 	}

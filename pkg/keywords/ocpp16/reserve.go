@@ -146,7 +146,7 @@ func csmsAcceptsReserveResponse(
 
 	val, ok := state.Pop(reserveWaitingKey)
 	if !ok {
-		return errors.New(
+		return api.MissingStepError(
 			"ocpp16: no pending ReserveNow.conf; call stationRespondsWithReserveNow first",
 		)
 	}

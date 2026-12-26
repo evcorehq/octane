@@ -4,7 +4,6 @@ package ocpp16
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
@@ -13,12 +12,11 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
 // errNoCompositeRequest is returned when the station has no
 // GetCompositeSchedule.req to answer.
-var errNoCompositeRequest = errors.New("ocpp16: the station received no GetCompositeSchedule.req")
+var errNoCompositeRequest = api.MissingStepError("ocpp16: the station received no GetCompositeSchedule.req")
 
 func registerCompositeScheduleKeywords() {
 	for _, keyword := range []api.Keyword{
@@ -34,7 +32,7 @@ func registerCompositeScheduleKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		registry.Register(keyword)
+		register(keyword)
 	}
 }
 

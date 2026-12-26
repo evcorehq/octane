@@ -20,6 +20,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -411,8 +412,13 @@ func Test_lifecycle_security_ecdsaAddressBroken(t *testing.T) {
 	t.Parallel()
 
 	unnamed := twoAddressState(t, pkix.Name{CommonName: serverHost}, &tls.Config{MinVersion: tls.VersionTLS12})
-	if err := run(t, unnamed, patternCertificate, nil); err == nil {
-		t.Error("a certificate without an organization: no error")
+	if broken := api.BrokenRequirements(
+		run(t, unnamed, patternCertificate, nil),
+	); !slices.Contains(
+		broken,
+		"A00.FR.509",
+	) {
+		t.Errorf("a certificate without an organization breaks %q, want A00.FR.509", broken)
 	}
 
 	oldTLS := twoAddressState(t, validSubject(), &tls.Config{ //nolint:gosec // the server under test must be broken

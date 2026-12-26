@@ -24,6 +24,12 @@ type Finding struct {
 	// not enumerated here because the report emitter owns
 	// presentation; the runner treats it as an opaque label.
 	Severity string
+
+	// Requirements names the requirements of the OCPP
+	// specification that the CSMS broke, such as "M01.FR.07"
+	// (ADR 0042). It is empty for a finding that is not about
+	// the CSMS.
+	Requirements []string
 }
 
 // ---------------------------------------------------------------------------
