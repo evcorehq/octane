@@ -13,6 +13,8 @@ import (
 	"testing"
 
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/cmd/octane/internal/skips"
+	"github.com/evcorehq/octane/pkg/runner"
 )
 
 // needingStory needs the story that passes.
@@ -127,5 +129,29 @@ func TestSkipCommand_Connection(t *testing.T) {
 
 	if got := run("skip", "list", "--connection", "none"); got.code != exitcode.ConfigError {
 		t.Errorf("unknown connection: %+v", got)
+	}
+}
+
+// The TUI keeps what "octane skip" wrote to the file meanwhile.
+func TestChangeSkips(t *testing.T) {
+	t.Parallel()
+
+	path := writeFile(t, t.TempDir(), "skips.yaml", "skips:\n  - story: first\n")
+	flags := &runFlagsT{skipsFile: path}
+
+	got, err := changeSkips(flags, func(set skips.Set) { set["second"] = runner.Skip{Reason: "late"} })
+	if err != nil || len(got) != 2 {
+		t.Fatalf("changeSkips = %v, %v", got, err)
+	}
+
+	read, err := skips.Load(path)
+	if err != nil || read["second"].Reason != "late" {
+		t.Errorf("the file has %v, %v", read, err)
+	}
+
+	writeFile(t, filepath.Dir(path), "skips.yaml", "[")
+
+	if _, err := changeSkips(flags, func(skips.Set) {}); err == nil {
+		t.Error("changeSkips of a broken file: no error")
 	}
 }

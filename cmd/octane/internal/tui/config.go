@@ -24,6 +24,10 @@ type Request struct {
 
 	// NoCache runs every story, also one with a stored result.
 	NoCache bool
+
+	// Skips holds the recorded skips. These stories do not run, and fail. The
+	// interface never changes this map.
+	Skips map[string]runner.Skip
 }
 
 // Report is the report of an earlier run.
@@ -45,6 +49,14 @@ type Config struct {
 
 	// Start holds the filter, the version and the cache setting at the start.
 	Start Request
+
+	// Skips holds the recorded skips at the start, by story id.
+	Skips map[string]runner.Skip
+
+	// Skip records that stories are not to run, and Execute that they are. Both
+	// return all recorded skips, in a new map.
+	Skip    func(ids []string, reason string) (map[string]runner.Skip, error)
+	Execute func(ids []string) (map[string]runner.Skip, error)
 
 	// Endpoint is the address of the CSMS. Without one nothing can run.
 	Endpoint string

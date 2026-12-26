@@ -69,6 +69,9 @@ report copies the decision, so a report is complete without the file.
 refuse to work without a filter, so that a short command never takes every
 story.
 
+The key `x` of `octane tui` does the same for the selected or the marked
+stories: it skips them after a field for the reason, or executes them again.
+
 `octane run --ignore-skips` runs every story, to check whether a skip is still
 right. The action has the inputs `skips` and `ignore-skips`.
 

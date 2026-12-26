@@ -26,6 +26,7 @@ type keyMap struct {
 	// move and panel stand for those keys in the help.
 	move, panel                  key.Binding
 	mark, markAll, words, filter key.Binding
+	skip                         key.Binding
 	run, runAll, runFailed, stop key.Binding
 	cache, copy, report, score   key.Binding
 	zoom, clear                  key.Binding
@@ -55,6 +56,7 @@ func newKeyMap() keyMap {
 		back:      bind(escape, "back", escape),
 		mark:      bind("space", "mark the story", "space"),
 		markAll:   bind("a", "mark all stories of the list, or none", "a"),
+		skip:      bind("x", "skip the story, or the marked ones, or execute them again", "x"),
 		words:     bind("/", "search", "/"),
 		filter:    bind("f", "filter by tag, section and version", "f"),
 		clear:     bind("c", "clear the filter", "c"),
@@ -67,7 +69,7 @@ func newKeyMap() keyMap {
 		report:    bind("o", "open an earlier report", "o"),
 		score:     bind("S", "show the score of the CSMS", "S"),
 		zoom:      bind("z", "zoom the pane", "z"),
-		menu:      bind("?", "all keys", "?", "x"),
+		menu:      bind("?", "all keys", "?"),
 		quit:      bind("q", "quit", "q", interrupt),
 		yes:       bind("y", "yes", "y"),
 		no:        bind("n", "no", "n"),

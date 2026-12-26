@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/evcorehq/octane/cmd/octane/internal/config"
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/cmd/octane/internal/skips"
 	"github.com/evcorehq/octane/cmd/octane/internal/tui"
 	"github.com/evcorehq/octane/pkg/runner"
 )
@@ -34,6 +36,9 @@ func newTUICmd(globalFlags *globalFlagsT) *cobra.Command {
 		Long: `tui opens a full screen that lists the stories. It filters them by words,
 tags, section and OCPP version, runs them, and shows their steps and OCPP
 messages while they run. It also opens the report of an earlier run.
+
+The key x records the skip of a story, or of the marked ones, as "octane skip"
+does: the story does not run, and counts as failed. x again takes it away.
 
 It runs the stories as "octane run" does, and writes the same reports. The
 key y copies the "octane run" command that does the same. Scripts, CI jobs and
@@ -53,7 +58,7 @@ Press ? for all keys. The keys of vim, the arrows and the mouse work.`,
 
 	registerFilterFlags(cmd, &flags.filter)
 	registerRunExecutionFlags(cmd, flags)
-	registerRunSkipFlags(cmd, flags)
+	registerSkipsFlag(cmd, flags)
 	registerRunConnectionFlag(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
@@ -105,8 +110,25 @@ func openTUI(
 
 	//nolint:wrapcheck // the error says that it is of the terminal interface
 	return tui.Run(cmd.Context(), tui.Config{
-		Stories:  stories,
-		Start:    start,
+		Stories: stories,
+		Start:   start,
+		Skips:   base.Skips,
+		Skip: func(ids []string, reason string) (map[string]runner.Skip, error) {
+			skip := runner.Skip{Reason: reason, By: auditor(emptyFlagValue), At: time.Now()}
+
+			return changeSkips(flags, func(set skips.Set) {
+				for _, id := range ids {
+					set[id] = skip
+				}
+			})
+		},
+		Execute: func(ids []string) (map[string]runner.Skip, error) {
+			return changeSkips(flags, func(set skips.Set) {
+				for _, id := range ids {
+					delete(set, id)
+				}
+			})
+		},
 		Endpoint: withoutPassword(base.CSMSEndpoint),
 		Run:      tuiRunner(base, flags),
 		Command: func(request tui.Request) string {
@@ -117,6 +139,24 @@ func openTUI(
 		Score:   scoreText,
 		Report:  report,
 	}, os.Stdin, os.Stdout)
+}
+
+// changeSkips changes the recorded skips in their file. It reads the file first,
+// since "octane skip" may have changed it.
+func changeSkips(flags *runFlagsT, change func(skips.Set)) (skips.Set, error) {
+	path, err := skipsPath(flags.skipsFile, flags.connection)
+	if err != nil {
+		return nil, err
+	}
+
+	set, err := skips.LoadOrEmpty(path)
+	if err != nil {
+		return nil, err //nolint:wrapcheck // it names the file
+	}
+
+	change(set)
+
+	return set, set.Save(path) //nolint:wrapcheck // it names the file
 }
 
 // tuiRunner returns the function that runs the stories of a request with the
@@ -130,6 +170,7 @@ func tuiRunner(
 		cfg.Filter = request.Filter
 		cfg.OCPPVersion = request.OCPPVersion
 		cfg.NoCache = request.NoCache
+		cfg.Skips = request.Skips
 		cfg.Observe = observe
 
 		result, err := runner.Run(ctx, cfg)

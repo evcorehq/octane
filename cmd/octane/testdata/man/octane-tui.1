@@ -15,6 +15,10 @@ tags, section and OCPP version, runs them, and shows their steps and OCPP
 messages while they run. It also opens the report of an earlier run.
 
 .PP
+The key x records the skip of a story, or of the marked ones, as "octane skip"
+does: the story does not run, and counts as failed. x again takes it away.
+
+.PP
 It runs the stories as "octane run" does, and writes the same reports. The
 key y copies the "octane run" command that does the same. Scripts, CI jobs and
 agents use that command: tui needs a terminal.
@@ -78,10 +82,6 @@ Press ? for all keys. The keys of vim, the arrows and the mouse work.
 .PP
 \fB-h\fP, \fB--help\fP[=false]
 	help for tui
-
-.PP
-\fB--ignore-skips\fP[=false]
-	run the stories with a recorded skip too
 
 .PP
 \fB--insecure-skip-verify\fP[=false]
