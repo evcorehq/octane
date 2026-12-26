@@ -2,8 +2,6 @@
 
 //go:build !unit && !integration
 
-// Package integration_test — runner integration tests for Spec 005 Phase 6.
-//
 // Stress test: 100 leaf stories all depending on a single shared prereq.
 // Validates correctness under load with MaxParallel:4.
 
@@ -53,7 +51,7 @@ Scenario: Stress leaf passes
 func Test_runner_RunStress(t *testing.T) {
 	// Skip under -short to keep CI fast.
 	if testing.Short() {
-		t.Skip("flake: stress test skipped under -short; see T-005-57")
+		t.Skip("flake: stress test skipped under -short")
 	}
 
 	t.Parallel()

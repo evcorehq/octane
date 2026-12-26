@@ -4,8 +4,6 @@
 // Every report format is written from a [Report] and nothing else, so the formats
 // always agree (ADR 0043). [FromRunner] makes it from a [runner.RunResult], and
 // hides the credentials. It is read-only after that.
-//
-// Task: T-007-01.
 package model
 
 import (

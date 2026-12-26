@@ -17,8 +17,6 @@ const (
 	idTagOther = "ZZYYXX"
 )
 
-// ── csmsEnqueuesRemoteStart tests ─────────────────────────────────────────────
-
 // Test_csmsEnqueuesRemoteStart_stashesCallID verifies that the keyword parses
 // the inbound RemoteStartTransaction CALL and stashes the uniqueID.
 func Test_csmsEnqueuesRemoteStart_stashesCallID(t *testing.T) {
@@ -92,8 +90,6 @@ func Test_csmsEnqueuesRemoteStart_errorOnWrongIdTag(t *testing.T) {
 		t.Error("csmsEnqueuesRemoteStart: want error for wrong idTag, got nil")
 	}
 }
-
-// ── stationRespondsToRemoteStart tests ────────────────────────────────────────
 
 // Test_stationRespondsToRemoteStart_sendsAccepted verifies that the respond
 // keyword sends a CALLRESULT with status="Accepted".

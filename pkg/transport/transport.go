@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 // Package transport provides the WebSocket client used by OCTANE to simulate
-// OCPP charging stations. It wraps nhooyr.io/websocket (ADR 0003) and exposes
-// a single [Station] interface that keyword authors (spec 003) call without
+// OCPP charging stations. It wraps github.com/coder/websocket (ADR 0003) and exposes
+// a single [Station] interface that keyword authors call without
 // coupling to a specific WebSocket implementation.
 //
 // TLS verification is on by default. Disabling it via
@@ -22,7 +22,7 @@ import (
 )
 
 // Station is a live WebSocket connection to a simulated OCPP charging station.
-// It is the primary interface consumed by keyword authors (spec 003).
+// It is the primary interface consumed by keyword authors.
 //
 // Implementations must be safe for concurrent use across goroutines: a writer
 // goroutine may call Send while a reader goroutine blocks in Expect.

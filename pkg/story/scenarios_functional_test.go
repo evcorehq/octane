@@ -2,10 +2,9 @@
 
 //go:build !unit && !integration
 
-// Package story_test — black-box validation suite for the story parser
-// (T-001-40, T-001-41).
+// Package story_test — black-box validation suite for the story parser.
 //
-// TestScenariosParseClean covers AC8: every story under scenarios/ must parse
+// TestScenariosParseClean checks that every story under scenarios/ parses
 // without error. TestScenariosGolden compares serialized ASTs against golden
 // JSON fixtures, catching unintended AST structure changes.
 
@@ -46,7 +45,7 @@ func TestMain(m *testing.M) {
 }
 
 // TestScenariosParseClean asserts that every .story file under scenarios/
-// parses without error (AC8). Failures here are blockers: they indicate
+// parses without error. Failures here are blockers: they indicate
 // either a broken story file or a parser regression.
 func TestScenariosParseClean(t *testing.T) {
 	t.Parallel()

@@ -2,7 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package registry — white-box test for sort determinism (T-003-22, AC1).
+// Package registry — white-box test for sort determinism.
 //
 // This file uses package registry (not registry_test) so that
 // resetGlobalRegistry is accessible to isolate this test from the global
@@ -17,8 +17,6 @@ import (
 	"github.com/evcorehq/octane/pkg/engine/rand"
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
-
-// ── constants ────────────────────────────────────────────────────────────────
 
 const (
 	// sortTestSeed is the fixed RNG seed that makes the registration
@@ -44,8 +42,6 @@ func layerValues() []api.Layer {
 func versionValues() []api.OCPPVersion {
 	return []api.OCPPVersion{api.OCPP16}
 }
-
-// ── helpers ──────────────────────────────────────────────────────────────────
 
 // buildShuffledKeywords returns a slice of keywordCount unique api.Keyword
 // values in a pseudo-random order determined by rng. Every keyword has a
@@ -90,7 +86,7 @@ func isPairOutOfOrder(prev, curr api.Keyword) bool {
 
 // isSortedByLayerVersionPattern reports whether slice is ordered by
 // (Layer asc, OCPPVersion asc, Pattern lex asc), the canonical order
-// required by constitution principle IV and AC1.
+// required by constitution principle IV.
 func isSortedByLayerVersionPattern(keywords []api.Keyword) bool {
 	for idx := 1; idx < len(keywords); idx++ {
 		if isPairOutOfOrder(keywords[idx-1], keywords[idx]) {
@@ -100,8 +96,6 @@ func isSortedByLayerVersionPattern(keywords []api.Keyword) bool {
 
 	return true
 }
-
-// ── tests ────────────────────────────────────────────────────────────────────
 
 // assertIdempotentSort verifies that two slices from successive All() calls
 // contain identical entries in the same order.
@@ -155,7 +149,7 @@ func assertSortOrder(t *testing.T, keywords []api.Keyword) {
 // All() returns keywords in (Layer asc, OCPPVersion asc, Pattern lex asc)
 // order regardless of the registration order. Fifty keywords are registered
 // in a pseudo-random sequence; All() is called twice and both results must
-// be identical and correctly sorted (AC1).
+// be identical and correctly sorted.
 func Test_registry_All_stableSortAfterRandomRegistrations(t *testing.T) {
 	// Isolate this test from any keywords registered by other files.
 	resetGlobalRegistry(t)

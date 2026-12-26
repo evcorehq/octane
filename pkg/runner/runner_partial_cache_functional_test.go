@@ -2,10 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package integration_test — runner integration tests for Spec 005 Phase 6.
-//
-// Task: T-005-55
-// AC8: Partial cache: when 8 of 10 cache entries are deleted after a full
+// Partial cache: when 8 of 10 cache entries are deleted after a full
 // first run, the third run reports CacheHits >= 8 and re-executes the 2 misses.
 
 package runner_test

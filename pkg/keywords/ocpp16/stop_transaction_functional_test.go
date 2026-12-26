@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── sendStopTransaction tests ─────────────────────────────────────────────────
-
 // Test_sendStopTransaction_sendsCALLFrameWithAllFields verifies that the keyword
 // sends a CALL frame with action="StopTransaction" and all required payload fields.
 func Test_sendStopTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
@@ -73,8 +71,6 @@ func Test_sendStopTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 		t.Error("payload missing timestamp field")
 	}
 }
-
-// ── csmsAcceptsStopTransaction tests ──────────────────────────────────────────
 
 // Test_csmsAcceptsStopTransaction_passesOnEmptyConf verifies that the keyword
 // passes when the CSMS returns an empty CALLRESULT (OCPP 1.6 §6.50).

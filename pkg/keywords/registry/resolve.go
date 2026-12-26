@@ -27,7 +27,7 @@ const (
 // {name:type} placeholders.
 //
 // The caller passes Match.Keyword.Func and Match.Args directly to the
-// keyword execution layer (spec 005).
+// keyword execution layer.
 type Match struct {
 	// Keyword is the registered keyword whose pattern matched the
 	// step text.

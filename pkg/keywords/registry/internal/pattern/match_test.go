@@ -4,10 +4,8 @@
 
 // Package pattern_test exercises the Parse, Match, and Coerce
 // functions from the pattern package in a black-box manner.
-//
-// Task: T-003-13
-// AC3: resolver returns correct Func and bound Args for a matching step.
-// AC5: resolver returns TypeMismatchError when a placeholder type is violated.
+// resolver returns correct Func and bound Args for a matching step.
+// resolver returns TypeMismatchError when a placeholder type is violated.
 package pattern_test
 
 import (
@@ -17,8 +15,6 @@ import (
 
 	"github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 )
-
-// ── Named test-value constants ───────────────────────────────────────────
 
 const (
 	// Parse happy-path inputs.
@@ -97,8 +93,6 @@ const (
 	// fmtExpectedOneToken is logged when Parse returns a token count != 1.
 	fmtExpectedOneToken = "expected 1 token, got %d"
 )
-
-// ── Parse tests ────────────────────────────────────────────────────────
 
 // Test_pattern_Parse_literalOnly verifies that a pattern with no
 // placeholders parses into a single KindLiteral token.
@@ -354,8 +348,6 @@ func Test_pattern_Parse_emptyString(t *testing.T) {
 	}
 }
 
-// ── Match tests ────────────────────────────────────────────────────────
-
 // Test_pattern_Match_exactLiteral verifies that a literal-only pattern
 // matches a step string word-for-word.
 func Test_pattern_Match_exactLiteral(t *testing.T) {
@@ -555,8 +547,6 @@ func Test_pattern_Match_extraInternalWhitespaceNormalized(t *testing.T) {
 		)
 	}
 }
-
-// ── Coerce tests ───────────────────────────────────────────────────────
 
 // Test_pattern_Coerce_stringType verifies that TypeString captures are
 // stored as Go strings without modification.
@@ -947,8 +937,7 @@ func Test_pattern_Coerce_durationTypeFailure(t *testing.T) {
 // Test_pattern_Coerce_missingCaptureKeyIgnored verifies that a
 // KindPlaceholder token whose name is absent from the captures map is
 // silently skipped rather than panicking or returning an error.
-// Per AC5 and the implementation comment in coerce.go, this path
-// guards an internal invariant; the registry must never trigger it.
+// This path guards an internal invariant; the registry must never trigger it.
 func Test_pattern_Coerce_missingCaptureKeyIgnored(t *testing.T) {
 	t.Parallel()
 
@@ -1076,25 +1065,25 @@ func assertCoercedDuration(
 
 // Test_pattern_Coerce_multipleTokensRoundTrip verifies the full
 // pipeline: Parse -> Match -> Coerce against a multi-placeholder
-// pattern drawn from AC3 of the spec.
+// pattern.
 func Test_pattern_Coerce_multipleTokensRoundTrip(t *testing.T) {
 	t.Parallel()
 
-	const ac3Pattern = "the CSMS sends ReserveNow with connectorId" +
+	const stepPattern = "the CSMS sends ReserveNow with connectorId" +
 		" {connectorId:int} and idTag {idTag:string}" +
 		" to station {station:station} within {timeout:duration}"
 
 	const ac3Step = "the CSMS sends ReserveNow with connectorId 1" +
 		" and idTag X to station CP01 within 30s"
 
-	tokens, err := pattern.Parse(ac3Pattern)
+	tokens, err := pattern.Parse(stepPattern)
 	if err != nil {
 		t.Fatalf(fmtParseErr, err)
 	}
 
 	captures, matched := pattern.Match(tokens, ac3Step)
 	if !matched {
-		t.Fatal("Match: expected true for AC3 step, got false")
+		t.Fatal("Match: expected true for the step, got false")
 	}
 
 	result, err := pattern.Coerce(captures, tokens)
@@ -1115,8 +1104,6 @@ func Test_pattern_Coerce_multipleTokensRoundTrip(t *testing.T) {
 
 	assertCoercedDuration(t, result, captureKeyTimeo, wantTimeout)
 }
-
-// ── helpers ────────────────────────────────────────────────────────────
 
 // containsSubstring reports whether s contains sub. Kept as an
 // inline helper to avoid importing "strings" solely for test assertions.

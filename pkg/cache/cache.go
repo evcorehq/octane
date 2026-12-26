@@ -29,12 +29,12 @@
 //
 // An [Entry] holds the serialised result, the optional wire
 // trace, and timing/TTL metadata. The [Entry.IsExpired] method
-// implements the TTL invalidation described in spec 005 AC10.
+// implements the TTL invalidation.
 //
 // # Interface
 //
 // [Cache] is the minimal surface consumed by the runner. A file
-// tree implementation satisfies it (see T-005-22); tests can
+// tree implementation satisfies it; tests can
 // supply an in-memory double.
 package cache
 
@@ -144,8 +144,7 @@ type Entry struct {
 	// considered stale. A zero value means the entry never
 	// expires by TTL (it can still be pruned by max-age).
 	//
-	// When a story declares a Cache-TTL Meta key (spec 005
-	// AC10), the runner sets this field to the parsed duration.
+	// When a story declares a Cache-TTL Meta key, the runner sets this field to the parsed duration.
 	TTL time.Duration
 }
 
@@ -153,8 +152,7 @@ type Entry struct {
 // the given wall-clock time. An entry with a zero TTL never
 // expires by this check.
 //
-// This implements the TTL invalidation described in spec 005
-// AC10: a Cache-TTL Meta key on a helper story causes the runner
+// A Cache-TTL Meta key on a helper story causes the runner
 // to treat expired entries as cache misses and re-execute the
 // story.
 func (e *Entry) IsExpired(now time.Time) bool {
@@ -167,7 +165,7 @@ func (e *Entry) IsExpired(now time.Time) bool {
 
 // Cache is the interface consumed by the runner to look up,
 // store, and prune cached test results. The file tree
-// implementation (T-005-22) satisfies this interface; tests may
+// implementation satisfies this interface; tests may
 // supply an in-memory double.
 //
 // All methods accept a [context.Context] for cancellation and

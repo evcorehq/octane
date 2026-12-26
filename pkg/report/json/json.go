@@ -2,8 +2,6 @@
 
 // Package reportjson writes octane.json, the native report of OCTANE. [Write]
 // turns a [model.Report] into byte-deterministic JSON.
-//
-// Task: T-007-20.
 package reportjson
 
 import (
@@ -257,8 +255,8 @@ func buildJSONFindings(src []model.Finding) []jsonFinding {
 	}
 
 	slices.SortFunc(out, func(a, b jsonFinding) int {
-		// Higher severity (lexicographically larger) sorts first, then
-		// sort by message for determinism within the same severity.
+		// Severities in reverse alphabetical order (warning, info,
+		// error), then messages, so the order is always the same.
 		return cmp.Or(
 			cmp.Compare(b.Severity, a.Severity),
 			cmp.Compare(a.Message, b.Message),

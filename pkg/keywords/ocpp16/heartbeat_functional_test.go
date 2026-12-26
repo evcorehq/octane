@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── sendHeartbeat tests ───────────────────────────────────────────────────────
-
 // Test_sendHeartbeat_sendsCALLFrame verifies that the keyword sends a CALL
 // frame with action="Heartbeat" and an empty payload map.
 func Test_sendHeartbeat_sendsCALLFrame(t *testing.T) {
@@ -45,8 +43,6 @@ func Test_sendHeartbeat_sendsCALLFrame(t *testing.T) {
 	}
 }
 
-// ── csmsRespondsToHeartbeat tests ────────────────────────────────────────────
-
 // Test_csmsRespondsToHeartbeat_passesOnValidResponse verifies that the keyword
 // passes when the CSMS returns a valid Heartbeat.conf with currentTime.
 func Test_csmsRespondsToHeartbeat_passesOnValidResponse(t *testing.T) {
@@ -75,8 +71,6 @@ func Test_csmsRespondsToHeartbeat_passesOnValidResponse(t *testing.T) {
 		t.Errorf("csmsRespondsToHeartbeat: want nil, got %v", err)
 	}
 }
-
-// ── heartbeatResponseIncludesCurrentTime tests ───────────────────────────────
 
 // Test_heartbeatResponseIncludesCurrentTime_passesValid verifies that the
 // keyword passes after a Heartbeat.conf with a valid currentTime.

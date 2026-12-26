@@ -31,7 +31,7 @@ const (
 //     words, and an {name:any} placeholder whose word starts with "[" or
 //     "{" takes every word up to the closing bracket, so it holds a JSON
 //     array or object with spaces. No type coercion is performed; that responsibility
-//     belongs to the coercer (see coerce.go, task T-003-12).
+//     belongs to the coercer (see coerce.go).
 //   - The match succeeds only when every token has been consumed and
 //     no step words remain unconsumed.
 //

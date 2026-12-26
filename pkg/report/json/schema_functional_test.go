@@ -2,8 +2,6 @@
 
 //go:build !unit && !integration
 
-// Task: T-007-24.
-
 package reportjson_test
 
 import (

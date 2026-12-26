@@ -13,13 +13,10 @@ import (
 // Every typed accessor (String, Int, Float, Bool, Duration,
 // Station, Any) panics if the requested key is absent or if the
 // stored value is not the expected Go type. This is intentional:
-// the registry validates that every {name:type} placeholder in a
-// keyword pattern has a corresponding accessor call in the
-// keyword body. The check runs at init() time, so reaching a
-// runtime panic indicates a registry bug, not an authoring bug.
-//
-// Keyword authors should never guard accessor calls with
-// recover(); instead, fix the pattern or the registration.
+// the resolver binds every placeholder of the pattern with its
+// declared type, so a panic means that the keyword body and its
+// pattern do not agree. Fix the keyword; do not guard the call with
+// recover().
 type Args struct {
 	values map[string]any
 }
@@ -133,9 +130,9 @@ func (a Args) Any(name string) any {
 	return rawValue
 }
 
-// Has reports whether name exists in the argument set. This is
-// a non-panicking probe intended for debugging and test
-// assertions, not for conditional logic in keyword bodies.
+// Has reports whether name exists in the argument set. A
+// keyword that has more than one pattern uses it to ask whether the
+// step has an optional part.
 func (a Args) Has(name string) bool {
 	_, ok := a.values[name]
 

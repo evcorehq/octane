@@ -5,9 +5,7 @@
 // Package registry exercises collision detection in the global keyword
 // registry. Tests run in the same package (white-box) so that
 // resetGlobalRegistry can be called to isolate each scenario.
-//
-// Task: T-003-23
-// AC2: Given two keyword registrations with the same (Layer, OCPPVersion,
+// Given two keyword registrations with the same (Layer, OCPPVersion,
 // Pattern) tuple, when the second Register call executes, then the program
 // panics with a message naming both registration sites.
 
@@ -21,8 +19,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// ── Named test-value constants ───────────────────────────────────────────────
-
 const (
 	// patternCollision is the shared pattern used in collision scenarios.
 	patternCollision = "station {s:station} sends BootNotification"
@@ -30,8 +26,6 @@ const (
 	// patternAlt is a distinct pattern that must not collide.
 	patternAlt = "station {s:station} sends Heartbeat"
 )
-
-// ── helpers ──────────────────────────────────────────────────────────────────
 
 // noopFunc is a minimal keyword Func that satisfies the api.Func signature
 // without performing any action. It is used wherever a real implementation
@@ -77,8 +71,6 @@ func mustPanic(t *testing.T, callFunc func()) string {
 
 	return msg
 }
-
-// ── Collision tests ──────────────────────────────────────────────────────────
 
 // Test_registry_Register_collisionPanics verifies that registering two
 // keywords with identical (Layer, OCPPVersion, Pattern) causes a panic.
@@ -176,8 +168,7 @@ func Test_registry_Register_collisionPanicNamesNewSite(t *testing.T) {
 
 // Test_registry_Register_collisionPanicMessageContainsBothSites verifies
 // that the panic message produced by a duplicate registration names BOTH
-// the original registrant's location and the new registrant's location,
-// satisfying AC2's "naming both registration sites" requirement.
+// the original registrant's location and the new registrant's location.
 func Test_registry_Register_collisionPanicMessageContainsBothSites(
 	t *testing.T,
 ) {

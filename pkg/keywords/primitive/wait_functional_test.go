@@ -3,10 +3,8 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the wait primitive keyword
-// (spec 004 -10, item 8) against a [clock.DeterministicClock].
-//
-// Task: T-004-21
-// AC5: Given a primitive keyword "wait {duration:duration}", when the
+// against a [clock.DeterministicClock].
+// Given a primitive keyword "wait {duration:duration}", when the
 // keyword executes, then it sleeps the deterministic clock by exactly
 // that duration; in deterministic mode, no real wall-clock time elapses.
 
@@ -24,8 +22,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── Named constants ──────────────────────────────────────────────────────────
-
 const (
 	// patternWait is the step text for the wait keyword.
 	patternWait = "wait {duration:duration}"
@@ -37,10 +33,8 @@ const (
 	testYear = 2026
 )
 
-// ── tests ────────────────────────────────────────────────────────────────────
-
 // Test_primitive_wait_ReturnsNil verifies that the wait keyword returns nil
-// when the deterministic clock is advanced to satisfy the sleep (AC5).
+// when the deterministic clock is advanced to satisfy the sleep.
 func Test_primitive_wait_ReturnsNil(t *testing.T) {
 	t.Parallel()
 
@@ -78,7 +72,7 @@ func Test_primitive_wait_ReturnsNil(t *testing.T) {
 
 // Test_primitive_wait_NoDeterministicClockRealTimeElapsed verifies that the
 // wait keyword with a deterministic clock completes without any meaningful
-// real wall-clock time elapsing (AC5 determinism invariant).
+// real wall-clock time elapsing.
 //
 // The structural proof: [clock.DeterministicClock.Sleep] blocks on a channel
 // that fires only when [clock.DeterministicClock.Advance] is called.  Because
@@ -141,7 +135,7 @@ func Test_primitive_wait_NoDeterministicClockRealTimeElapsed(t *testing.T) {
 
 // Test_primitive_wait_ContextCancelled verifies that the wait keyword
 // returns an error when the context is cancelled before the duration
-// elapses (AC5 cancellation path).
+// elapses.
 func Test_primitive_wait_ContextCancelled(t *testing.T) {
 	t.Parallel()
 

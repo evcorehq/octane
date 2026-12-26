@@ -16,7 +16,7 @@ import (
 // It sleeps the runtime's clock by exactly the requested duration via
 // [api.State.Sleep]. In deterministic-clock mode the injected clock
 // advances only when the test calls Advance, so no real wall-clock time
-// elapses (constitution principle IV, spec 004 AC5).
+// elapses (constitution principle IV).
 //
 // If the context is cancelled before the duration elapses, the error
 // returned by [api.State.Sleep] is wrapped and returned to the caller.

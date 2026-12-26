@@ -2,7 +2,7 @@
 
 //go:build !functional && !integration
 
-// Package rand_test contains black-box tests for the rand package (T-002-24).
+// Package rand_test contains black-box tests for the rand package.
 package rand_test
 
 import (
@@ -119,7 +119,7 @@ const (
 
 // goldenInt63Seq returns the expected sequence of Int63 values from
 // Deterministic seeded with goldenSeed. If this sequence ever changes,
-// the determinism guarantee (AC6) has been broken.
+// the determinism guarantee has been broken.
 func goldenInt63Seq() []int64 {
 	return []int64{
 		goldenInt63Val0, goldenInt63SeqA0, goldenInt63SeqB0,
@@ -209,7 +209,7 @@ func checkIntnSeq(
 
 // TestGoldenSequence verifies that Deterministic(goldenSeed) produces the
 // exact pre-computed golden sequence. A change to this sequence means the
-// determinism guarantee (AC6) is broken and must be investigated before
+// determinism guarantee is broken and must be investigated before
 // updating the golden values.
 func TestGoldenSequence(t *testing.T) {
 	t.Parallel()

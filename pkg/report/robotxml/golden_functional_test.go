@@ -3,8 +3,6 @@
 //go:build !unit && !integration
 
 // Package robotxml_test contains tests for the Robot XML emitter.
-//
-// Task: T-007-32.
 package robotxml_test
 
 import (

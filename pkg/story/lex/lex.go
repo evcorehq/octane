@@ -3,9 +3,6 @@
 // Package lex defines the token types and lexer interface for the .story
 // DSL. This package is a leaf in the dependency graph: it imports nothing
 // from the octane module and relies only on the standard library.
-//
-// The lexer contract is defined here (T-001-04); the byte-stream
-// implementation is provided by T-001-10.
 package lex
 
 import (
@@ -174,7 +171,7 @@ type Lexer interface {
 	Peek() Token
 }
 
-// normaliseCRLF replaces every \r\n pair with a single \n (T-001-11). Lone
+// normaliseCRLF replaces every \r\n pair with a single \n. Lone
 // \r bytes that are not followed by \n are left as-is so that illegal-byte
 // detection downstream can handle them.
 func normaliseCRLF(src []byte) []byte {
@@ -217,7 +214,7 @@ type Tokenizer struct {
 
 // NewLexer returns a *Tokenizer that tokenises src. The file parameter is
 // used only for error messages. CRLF sequences in src are normalised to LF
-// before any tokenisation occurs (T-001-11).
+// before any tokenisation occurs.
 func NewLexer(_ string, src []byte) *Tokenizer {
 	return &Tokenizer{
 		src:     normaliseCRLF(src),

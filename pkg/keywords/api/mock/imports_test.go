@@ -11,9 +11,7 @@
 // imports only the mock package and the standard library. If mock.go ever
 // acquired a pkg/runner or pkg/transport import, the build would fail
 // before this test could run.
-//
-// Task: T-003-41
-// AC8: Given a mock State and Station from pkg/keywords/api/mock, when a
+// Given a mock State and Station from pkg/keywords/api/mock, when a
 // third-party keyword is unit-tested against them, then the test does not
 // require importing pkg/runner/, pkg/transport/, or any network library.
 package mock_test
@@ -27,8 +25,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
-
-// ── named constants ──────────────────────────────────────────────────────────
 
 const (
 	// stationHandle is the station handle used in registration tests.
@@ -50,16 +46,12 @@ const (
 	hourNoon = 12
 )
 
-// ── package-level sentinel errors ────────────────────────────────────────────
-
 var (
 	errSendFailed   = errors.New("send failed")
 	errExpectFailed = errors.New("expect failed")
 	errTemporary    = errors.New("temporary error")
 	errTransient    = errors.New("transient error")
 )
-
-// ── interface-satisfaction compile-time checks ───────────────────────────────
 
 // Verify at compile time that *mock.State implements api.State and that
 // *mock.Station implements api.Station. These assignments produce a compile
@@ -68,8 +60,6 @@ var (
 	_ api.State   = (*mock.State)(nil)
 	_ api.Station = (*mock.Station)(nil)
 )
-
-// ── mock.State tests ─────────────────────────────────────────────────────────
 
 // Test_MockState_NowReturnsZeroByDefault verifies that a freshly created
 // mock.State returns the zero time.Time from Now().
@@ -201,8 +191,6 @@ func Test_MockState_RegisterStation(t *testing.T) {
 		)
 	}
 }
-
-// ── mock.Station tests ───────────────────────────────────────────────────────
 
 // Test_MockStation_SendRecordsFrame verifies that Send appends the frame
 // to the internal buffer and SentFrames returns it.

@@ -28,7 +28,7 @@ const lockFileMode = 0o600
 // as-is. The caller MUST call [unlockFile] on the returned *os.File
 // to release the lock and close the descriptor.
 //
-// This function is called by [Acquire] in acquire.go (T-005-32).
+// This function is called by [Acquire] in acquire.go.
 func lockFile(path string) (*os.File, error) {
 	fileHandle, err := os.OpenFile(
 		path,
@@ -64,7 +64,7 @@ func lockFile(path string) (*os.File, error) {
 // waiting process can acquire the lock before the fd is recycled.
 // If both Flock and Close fail, the Flock error takes precedence.
 //
-// This function is called by [lockCloser.Close] in acquire.go (T-005-32).
+// This function is called by [lockCloser.Close] in acquire.go.
 func unlockFile(fileHandle *os.File) error {
 	flockErr := syscall.Flock(int(fileHandle.Fd()), syscall.LOCK_UN)
 	closeErr := fileHandle.Close()

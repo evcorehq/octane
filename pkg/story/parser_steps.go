@@ -34,7 +34,7 @@ const indentedColumn = 1
 // indentSize is the minimum number of leading spaces for an indented step.
 const indentSize = 4
 
-// parseBackground implements T-001-24: expects TokenBackground followed by
+// parseBackground expects TokenBackground followed by
 // one or more indented step lines. Returns the collected steps.
 func (p *parser) parseBackground() ([]ast.Step, error) {
 	tok := p.lex.Next()
@@ -49,7 +49,7 @@ func (p *parser) parseBackground() ([]ast.Step, error) {
 	return p.parseSteps()
 }
 
-// parseSetup implements T-001-24: expects TokenSetup followed by one or
+// parseSetup expects TokenSetup followed by one or
 // more indented step lines. Returns the collected steps.
 func (p *parser) parseSetup() ([]ast.Step, error) {
 	tok := p.lex.Next()
@@ -64,7 +64,7 @@ func (p *parser) parseSetup() ([]ast.Step, error) {
 	return p.parseSteps()
 }
 
-// parseTeardown implements T-001-24: expects TokenTeardown followed by one
+// parseTeardown expects TokenTeardown followed by one
 // or more indented step lines. Returns the collected steps.
 func (p *parser) parseTeardown() ([]ast.Step, error) {
 	tok := p.lex.Next()
@@ -79,7 +79,7 @@ func (p *parser) parseTeardown() ([]ast.Step, error) {
 	return p.parseSteps()
 }
 
-// parseScenario implements T-001-24: parses a single Scenario section of the
+// parseScenario parses a single Scenario section of the
 // form "Scenario: <title>\n<steps>". Parallel blocks embedded within the
 // scenario body are flattened: their steps are collected into the scenario's
 // step list and the Parallel/End-Parallel markers are discarded.

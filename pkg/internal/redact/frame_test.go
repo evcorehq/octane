@@ -2,8 +2,6 @@
 
 //go:build !functional && !integration
 
-// Task: T-007-10 (security review fix).
-
 package redact_test
 
 import (

@@ -22,8 +22,7 @@ const (
 )
 
 // TestExitCodesUnique asserts that each exit code constant is a
-// distinct value, exists with its expected numeric value, and that
-// the full set matches spec 006 -10.
+// distinct value with its expected numeric value.
 func TestExitCodesUnique(t *testing.T) {
 	t.Parallel()
 

@@ -2,18 +2,18 @@
 
 //go:build !unit && !integration
 
-// Package registry — white-box resolver unit tests (T-003-33).
+// Package registry — white-box resolver unit tests.
 //
-// Covers AC3, AC4, AC6, AC7 and the related resolution paths:
+// Covers these resolution paths:
 //   - Happy path: primitive keyword resolved by step text.
 //   - Happy path: domain keyword resolved for matching OCPPVersion.
-//   - Domain wins over primitive for same pattern (AC6).
+//   - Domain wins over primitive for same pattern.
 //   - Domain keyword with OCPPVersion=0 (version-agnostic) matches all
 //     versions.
 //   - No match → *NoMatchError returned; Closest populated when near
-//     pattern exists (AC4).
-//   - Type coercion failure → *TypeMismatchError returned (AC5).
-//   - Multiple placeholders resolved correctly into api.Args (AC3).
+//     pattern exists.
+//   - Type coercion failure → *TypeMismatchError returned.
+//   - Multiple placeholders resolved correctly into api.Args.
 //
 // Tests use package registry (white-box) to access the unexported reset().
 // Tests that mutate the global registry call resetGlobalRegistry, which
@@ -31,29 +31,27 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// ── Named test-value constants ──────────────────────────────────────────
-
 const (
 	// patternPrimitive is the step pattern for the primitive-layer keyword
 	// used across resolution tests.
 	patternPrimitive = "wait {d:duration}"
 
 	// patternDomain16 is the step pattern shared by domain (OCPP 1.6) and
-	// primitive keywords to exercise layer precedence (AC6, AC7).
+	// primitive keywords to exercise layer precedence.
 	patternDomain16 = "station {s:station} sends BootNotification"
 
 	// patternMultiPlaceholder is the step pattern for the multi-placeholder
-	// happy-path test (AC3).
+	// happy-path test.
 	patternMultiPlaceholder = "the CSMS sends ReserveNow with connectorId" +
 		" {connectorId:int} and idTag {idTag:string}" +
 		" to station {station:station} within {timeout:duration}"
 
 	// patternIntType is a pattern with a single {n:int} placeholder used
-	// to trigger coercion failure (AC5).
+	// to trigger coercion failure.
 	patternIntType = "count is {n:int}"
 
 	// patternNearMiss is a literal-only pattern whose Levenshtein distance
-	// from stepNearMissInput is within the suggestion threshold (AC4).
+	// from stepNearMissInput is within the suggestion threshold.
 	// Using a literal-only pattern avoids accidental structural matches due
 	// to valid placeholder token values.
 	patternNearMiss = "open connection"
@@ -65,7 +63,7 @@ const (
 	stepDomain16 = "station CP01 sends BootNotification"
 
 	// stepMultiPlaceholderUnquoted is the step text for the multi-placeholder
-	// test (AC3). Values are unquoted so the whitespace-delimited matcher
+	// test. Values are unquoted so the whitespace-delimited matcher
 	// captures each token without embedded quote characters.
 	stepMultiPlaceholderUnquoted = "the CSMS sends ReserveNow" +
 		" with connectorId 1 and idTag X to station CP01 within 30s"
@@ -114,8 +112,6 @@ const (
 	fmtResolveErrType = "Resolve error type: want *NoMatchError, got %T: %v"
 )
 
-// ── helpers ─────────────────────────────────────────────────────────────
-
 // resolveNoopFunc is a minimal keyword Func used wherever the function body
 // is irrelevant to the invariant under test.
 //
@@ -156,11 +152,9 @@ func registerDomain16(version api.OCPPVersion) api.Keyword {
 	return registered
 }
 
-// ── Happy path: primitive keyword ────────────────────────────────────────────
-
 // Test_registry_Resolve_primitiveKeywordResolvesByStepText verifies that a
 // primitive-layer keyword is matched when the step text satisfies its pattern
-// and a Duration argument is correctly bound (AC3 primitive path).
+// and a Duration argument is correctly bound.
 func Test_registry_Resolve_primitiveKeywordResolvesByStepText(t *testing.T) {
 	// Invariant: Resolve returns the primitive keyword and correct Args for a
 	// step text that matches its pattern.
@@ -199,8 +193,6 @@ func Test_registry_Resolve_primitiveKeywordResolvesByStepText(t *testing.T) {
 		)
 	}
 }
-
-// ── Happy path: domain keyword for matching OCPPVersion ──────────────────────
 
 // Test_registry_Resolve_domainKeywordResolvesForMatchingVersion verifies that
 // a domain-layer keyword registered for OCPP 1.6 is matched when the resolver
@@ -241,14 +233,12 @@ func Test_registry_Resolve_domainKeywordResolvesForMatchingVersion(
 	}
 }
 
-// ── AC6: domain wins over primitive for same step text ───────────────────────
-
 // Test_registry_Resolve_domainWinsOverPrimitiveForSamePattern verifies that
 // when both a domain-layer and a primitive-layer keyword share the same
-// pattern, the domain keyword wins for the matching OCPP version (AC6).
+// pattern, the domain keyword wins for the matching OCPP version.
 func Test_registry_Resolve_domainWinsOverPrimitiveForSamePattern(t *testing.T) {
 	// Invariant: domain layer keyword takes precedence over primitive layer
-	// keyword for the same pattern when OCPP version matches (AC6).
+	// keyword for the same pattern when OCPP version matches.
 	resetGlobalRegistry(t)
 
 	registerPrimitive(patternDomain16)
@@ -274,8 +264,6 @@ func Test_registry_Resolve_domainWinsOverPrimitiveForSamePattern(t *testing.T) {
 		)
 	}
 }
-
-// ── Domain keyword with OCPPVersion=0 matches all versions ───────────────────
 
 // Test_registry_Resolve_domainVersionAgnosticMatchesOCPP16 verifies that a
 // domain-layer keyword registered with OCPPVersion=0 (version-agnostic) is
@@ -316,12 +304,10 @@ func Test_registry_Resolve_domainVersionAgnosticMatchesOCPP16(t *testing.T) {
 	}
 }
 
-// ── AC4: no match → NoMatchError; Closest populated when near pattern ────────
-
 // Test_registry_Resolve_noMatchReturnsNoMatchError verifies that Resolve
-// returns *NoMatchError when the step text matches no registered pattern (AC4).
+// returns *NoMatchError when the step text matches no registered pattern.
 func Test_registry_Resolve_noMatchReturnsNoMatchError(t *testing.T) {
-	// Invariant: Resolve wraps the unmatched step in *NoMatchError (AC4).
+	// Invariant: Resolve wraps the unmatched step in *NoMatchError.
 	resetGlobalRegistry(t)
 
 	registerPrimitive(patternPrimitive)
@@ -338,7 +324,7 @@ func Test_registry_Resolve_noMatchReturnsNoMatchError(t *testing.T) {
 }
 
 // Test_registry_Resolve_noMatchStepTextPreserved verifies that NoMatchError
-// carries the original unmatched step text verbatim (AC4).
+// carries the original unmatched step text verbatim.
 func Test_registry_Resolve_noMatchStepTextPreserved(t *testing.T) {
 	// Invariant: NoMatchError.StepText equals the input step string.
 	resetGlobalRegistry(t)
@@ -363,12 +349,12 @@ func Test_registry_Resolve_noMatchStepTextPreserved(t *testing.T) {
 
 // Test_registry_Resolve_noMatchClosestPopulatedWhenNearPatternExists verifies
 // that NoMatchError.Closest is non-empty when a registered pattern is within
-// Levenshtein distance 5 of the failed step text (AC4).
+// Levenshtein distance 5 of the failed step text.
 func Test_registry_Resolve_noMatchClosestPopulatedWhenNearPatternExists(
 	t *testing.T,
 ) {
 	// Invariant: NoMatchError.Closest carries the near pattern when within
-	// edit distance 5 (AC4).
+	// edit distance 5.
 	resetGlobalRegistry(t)
 
 	// Register the near-miss pattern. "open connexion" vs "open connection"
@@ -396,10 +382,10 @@ func Test_registry_Resolve_noMatchClosestPopulatedWhenNearPatternExists(
 
 // Test_registry_Resolve_noMatchClosestEmptyWhenNoNearPattern verifies that
 // NoMatchError.Closest is empty when no registered pattern is within
-// Levenshtein distance 5 of the failed step text (AC4).
+// Levenshtein distance 5 of the failed step text.
 func Test_registry_Resolve_noMatchClosestEmptyWhenNoNearPattern(t *testing.T) {
 	// Invariant: NoMatchError.Closest is empty when no pattern is within
-	// edit distance 5 (AC4).
+	// edit distance 5.
 	resetGlobalRegistry(t)
 
 	// Register a pattern that is very far from stepUnregistered.
@@ -420,14 +406,12 @@ func Test_registry_Resolve_noMatchClosestEmptyWhenNoNearPattern(t *testing.T) {
 	}
 }
 
-// ── AC5: type coercion failure → TypeMismatchError ───────────────────────────
-
 // Test_registry_Resolve_typeMismatchReturnedForBadIntToken verifies that
 // Resolve returns *TypeMismatchError when the step text supplies a non-integer
-// token for an {n:int} placeholder (AC5).
+// token for an {n:int} placeholder.
 func Test_registry_Resolve_typeMismatchReturnedForBadIntToken(t *testing.T) {
 	// Invariant: a non-integer token for an int placeholder causes
-	// *TypeMismatchError with the correct ArgName, Expected, and Got (AC5).
+	// *TypeMismatchError with the correct ArgName, Expected, and Got.
 	resetGlobalRegistry(t)
 
 	registerPrimitive(patternIntType)
@@ -487,14 +471,12 @@ func Test_registry_Resolve_goodIntTokenResolves(t *testing.T) {
 	}
 }
 
-// ── AC3: multi-placeholder step resolves into correctly-bound Args ───────────
-
 // Test_registry_Resolve_multiPlaceholderStepBindsAllArgs verifies that a
 // step with four placeholders (int, string, station, duration) is correctly
-// resolved and each placeholder value is accessible by name from Args (AC3).
+// resolved and each placeholder value is accessible by name from Args.
 func Test_registry_Resolve_multiPlaceholderStepBindsAllArgs(t *testing.T) {
 	// Invariant: Resolve correctly binds all four named placeholders from the
-	// step text into the returned Args (AC3).
+	// step text into the returned Args.
 	resetGlobalRegistry(t)
 
 	multiKeyword := api.Keyword{
@@ -557,8 +539,6 @@ func Test_registry_Resolve_multiPlaceholderStepBindsAllArgs(t *testing.T) {
 	}
 }
 
-// ── Eligibility: empty registry ──────────────────────────────────────────────
-
 // Test_registry_Resolve_emptyRegistryReturnsNoMatchError verifies that Resolve
 // against an empty registry always returns NoMatchError.
 func Test_registry_Resolve_emptyRegistryReturnsNoMatchError(t *testing.T) {
@@ -575,8 +555,6 @@ func Test_registry_Resolve_emptyRegistryReturnsNoMatchError(t *testing.T) {
 		t.Fatalf(fmtResolveErrType, err, err)
 	}
 }
-
-// ── Resolution: longer domain pattern beats shorter one ──────────────────────
 
 // Test_registry_Resolve_longerPatternPreferredWithinSameLayer verifies that
 // within the same layer, a longer (more specific) pattern is tried before a
@@ -612,8 +590,6 @@ func Test_registry_Resolve_longerPatternPreferredWithinSameLayer(t *testing.T) {
 		)
 	}
 }
-
-// ── NoMatchError.Error() format ──────────────────────────────────────────────
 
 // Test_registry_NoMatchError_errorStringWithoutClosest verifies the error
 // message format when no Closest suggestion is available.
@@ -670,8 +646,6 @@ func Test_registry_NoMatchError_errorStringWithClosest(t *testing.T) {
 		)
 	}
 }
-
-// ── TypeMismatchError.Error() format ─────────────────────────────────────────
 
 // Test_registry_TypeMismatchError_errorStringFormat verifies the error message
 // format of TypeMismatchError.

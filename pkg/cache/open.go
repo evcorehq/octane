@@ -42,7 +42,7 @@ type versionStamp struct {
 // Open creates the following sub-directories if they do not exist:
 //
 //	<dir>/results/   — two-character fanout directories live here
-//	<dir>/locks/     — flock target files (Phase 4, T-005-30)
+//	<dir>/locks/     — flock target files
 //
 // A version stamp file (<dir>/version.json) is written on the
 // first call; subsequent calls leave the existing stamp intact.
