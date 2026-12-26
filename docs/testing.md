@@ -277,3 +277,19 @@ CI runs the same commands. Run `make check` before pushing.
   `pkg/report/internal/testutil` holds only the sample run of the tests.
 - Exceptions: no package is skipped. `COVER_SKIP` in the `Makefile` matches
   no package today.
+
+### Mutation tests
+
+A mutation test puts a small mistake in the code and runs the tests. A mistake
+that no test notices shows a check that is missing. Run it by hand after a
+change to the code that decides a verdict. It is not a CI gate, because it
+takes minutes for each package:
+
+```sh
+go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.10.2 unleash \
+  --timeout-coefficient 5 ./pkg/keywords/lifecycle
+```
+
+Read each line with `LIVED` or `NOT COVERED`. Add a test when the mistake can
+change a verdict, a score or a report. Leave the ones that change only a log
+line or a value that the code never compares.
