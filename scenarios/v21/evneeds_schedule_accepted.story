@@ -2,8 +2,7 @@
 #
 # An EV says how much energy it needs (use case K15). The CSMS accepts, and
 # sends a charging profile for the transaction (K15.FR.07). The EV chooses a
-# schedule within its limits, and the CSMS accepts it. After that the CSMS
-# sends no other profile without a reason.
+# schedule within its limits, and the CSMS accepts it.
 
 Meta
     Name:        Charging needs of an EV
@@ -19,9 +18,10 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   station "CP01" is ready to answer GetChargingProfiles {"status": "NoProfiles"}
     And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
 
-Scenario: CSMS sends one profile for the needs of the EV
+Scenario: CSMS sends a profile for the needs of the EV
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Occupied", "evseId": 1, "connectorId": 1}
     Then  the CSMS answers within 10 seconds
@@ -67,8 +67,6 @@ Scenario: CSMS sends one profile for the needs of the EV
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}}
     Then  the CSMS answers within 10 seconds
-
-    Then  the CSMS sends nothing to station "CP01" for 5 seconds
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,

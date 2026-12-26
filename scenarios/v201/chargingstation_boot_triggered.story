@@ -5,6 +5,9 @@
 # asks for the BootNotification with TriggerMessage (B02.FR.01, use case
 # F06). The station sends it with the reason Triggered, and the CSMS
 # accepts it.
+#
+# The CSMS may ask a pending station for a report too (B02.FR.01). This station
+# answers that it cannot give one now.
 
 Meta
     Name:        Charging station boot triggered
@@ -18,6 +21,7 @@ Background
     Given the CSMS is reachable
     And   the operator has registered station "CP01"
     And   the operator has set the BootNotification answer for station "CP01" to status "Pending" with interval 300
+    And   station "CP01" is ready to answer GetBaseReport {"status": "Rejected"}
 
 Scenario: CSMS asks for a BootNotification before the interval ends
     When  station "CP01" connects to the CSMS

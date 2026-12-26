@@ -4,6 +4,7 @@ package ocpp2
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -214,23 +215,80 @@ func shown(state api.State, payload []byte) string {
 //	the CSMS sends {action:string} {payload:any} to station {station:string} within {timeout:duration}
 //
 // It passes when the next CALL of the CSMS is action, with a valid request that
-// matches payload. The station has to answer it with a later step.
+// matches payload. The station has to answer it with a later step. The station
+// first answers each other CALL that it is ready to answer.
 func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 
-	call, err := k.receiveCall(ctx, state, station, args.Duration("timeout"))
-	if err == nil {
-		err = k.checkCall(state, args, action, call)
-	}
+	ctx, cancel := context.WithTimeout(ctx, args.Duration("timeout"))
+	defer cancel()
 
+	for {
+		call, err := k.receiveCall(ctx, state, station)
+		if err != nil {
+			return fmt.Errorf("station %q: %s: %w", station, action, err)
+		}
+
+		wrong := k.checkCall(state, args, action, call)
+		if wrong == nil {
+			state.Stash(csmsCallKey(station, action), call)
+			state.Logf("station %q received %s (message id %s)", station, action, call.ID)
+
+			return nil
+		}
+
+		answered, err := k.answerReady(ctx, state, station, call)
+		if err != nil {
+			return fmt.Errorf("station %q: answer to %s: %w", station, call.Action, err)
+		}
+
+		if !answered {
+			return fmt.Errorf("station %q: %s: %w", station, action, wrong)
+		}
+	}
+}
+
+// stationReadyToAnswer implements:
+//
+//	station {station:string} is ready to answer {action:string} {payload:any}
+//
+// From now on the station answers each CALL of action that no step expects. A
+// CSMS may ask a station for information at any moment, and a step that waits
+// for another CALL must not fail because of it.
+func (k keywords) stationReadyToAnswer(_ context.Context, state api.State, args api.Args) error {
+	station, action := args.String("station"), args.String("action")
+
+	payload, err := k.answerPayload(state, args, action)
 	if err != nil {
-		return fmt.Errorf("station %q: %s: %w", station, action, err)
+		return fmt.Errorf("station %q: answer to %s: %w", station, action, err)
 	}
 
-	state.Stash(csmsCallKey(station, action), call)
-	state.Logf("station %q received %s (message id %s)", station, action, call.ID)
+	state.Stash(readyKey(station, action), payload)
 
 	return nil
+}
+
+// answerReady answers call when the station is ready to answer its action. It
+// reports false when it is not.
+func (k keywords) answerReady(ctx context.Context, state api.State, station string, call Frame) (bool, error) {
+	key := readyKey(station, call.Action)
+	value, _ := state.Pop(key)
+
+	payload, ok := value.(json.RawMessage)
+	if !ok {
+		return false, nil
+	}
+
+	state.Stash(key, payload)
+
+	err := k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: call.Action, Payload: payload})
+	if err != nil {
+		return false, err
+	}
+
+	state.Logf("station %q answered %s, which no step expected", station, call.Action)
+
+	return true, nil
 }
 
 func (k keywords) checkCall(state api.State, args api.Args, action string, call Frame) error {
@@ -251,27 +309,33 @@ func (k keywords) checkCall(state api.State, args api.Args, action string, call 
 //	the CSMS sends nothing to station {station:string} for {duration:duration}
 //
 // It passes when no message of the CSMS arrives in that time: for example no
-// answer to a SEND, or no CALL that a use case forbids.
+// answer to a SEND, or no CALL that a use case forbids. A CALL that the station is
+// ready to answer does not count.
 func (k keywords) csmsSendsNothing(ctx context.Context, state api.State, args api.Args) error {
 	station := args.String("station")
-
-	if held := popHeld(state, station); len(held) > 0 {
-		return fmt.Errorf("station %q: %w: %s", station, errNotSilent, held[0].Action)
-	}
 
 	quiet, cancel := context.WithTimeout(ctx, args.Duration("duration"))
 	defer cancel()
 
-	message, err := k.receive(quiet, state, station)
-	if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {
-		return nil
-	}
+	for {
+		message, err := k.nextMessage(quiet, state, station)
+		if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {
+			return nil
+		}
 
-	if err != nil {
-		return fmt.Errorf("station %q: %w", station, err)
-	}
+		answered := false
+		if err == nil && message.Type == Call {
+			answered, err = k.answerReady(quiet, state, station, message)
+		}
 
-	return fmt.Errorf("station %q: %w: %s %s", station, errNotSilent, message.Type, message.Action)
+		if err != nil {
+			return fmt.Errorf("station %q: %w", station, err)
+		}
+
+		if !answered {
+			return fmt.Errorf("station %q: %w: %s %s", station, errNotSilent, message.Type, message.Action)
+		}
+	}
 }
 
 // stationAnswers implements:
@@ -298,22 +362,27 @@ func (k keywords) sendAnswer(ctx context.Context, state api.State, args api.Args
 		return err
 	}
 
-	known, err := k.message(action)
-	if err != nil {
-		return err
-	}
-
-	payload, err := buildPayload(state, args)
-	if err != nil {
-		return err
-	}
-
-	payload, err = known.Response(payload)
+	payload, err := k.answerPayload(state, args, action)
 	if err != nil {
 		return err
 	}
 
 	return k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: action, Payload: payload})
+}
+
+// answerPayload returns the payload of the step as a valid response to action.
+func (k keywords) answerPayload(state api.State, args api.Args, action string) (json.RawMessage, error) {
+	known, err := k.message(action)
+	if err != nil {
+		return nil, err
+	}
+
+	payload, err := buildPayload(state, args)
+	if err != nil {
+		return nil, err
+	}
+
+	return known.Response(payload)
 }
 
 // stationAnswersWithError implements:

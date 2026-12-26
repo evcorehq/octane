@@ -18,6 +18,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   station "CP01" is ready to answer GetChargingProfiles {"status": "NoProfiles"}
     And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
 
 Scenario: CSMS takes the charging station out of service during a transaction
