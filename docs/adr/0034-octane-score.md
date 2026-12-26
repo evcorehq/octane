@@ -80,6 +80,10 @@ only its class, not the status of the story.
 The status stays `failed` in both cases, and the exit code of `octane run` does
 not change.
 
+A skipped story gets the field too, when a failure is the reason: the class of
+the prerequisite that failed, or `setup` when the run was stopped. A skipped
+story without it could not run against this CSMS (ADR 0026).
+
 Each story also gets the field `specRef`, so that a report is enough to
 calculate a score. Both fields are new and optional, and `schemaVersion` stays
 1.
@@ -103,7 +107,7 @@ These rules keep the scope honest:
 - An area with an essential use case never leaves.
 - `--out-of-scope` is refused for an area in which a story passed, because the
   CSMS then has it.
-- A story that was skipped because its prerequisite failed does not count as
+- A story that was skipped because of a failure (section 2) does not count as
   absent: the failure would hide the area.
 - The scope is printed beside the score, as "7 of 10 areas", with the names of
   the areas that are left out.
