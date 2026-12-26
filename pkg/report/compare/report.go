@@ -15,6 +15,9 @@ const schemaVersion = 1
 // Compare does not read.
 var ErrSchemaVersion = errors.New("unsupported report schema version")
 
+// ErrDuplicateStory is returned when a report has two results of one story.
+var ErrDuplicateStory = errors.New("two results of one story")
+
 // report holds the parts of an octane.json report that Compare uses.
 type report struct {
 	SchemaVersion int     `json:"schemaVersion"`
@@ -61,6 +64,17 @@ func parseReport(name string, data []byte) (report, error) {
 			ErrSchemaVersion,
 			rep.SchemaVersion,
 		)
+	}
+
+	// Two results of one story would hide one of them in the comparison.
+	seen := make(map[string]bool, len(rep.Stories))
+
+	for _, one := range rep.Stories {
+		if seen[one.key()] {
+			return report{}, fmt.Errorf("%s: %w: %s", name, ErrDuplicateStory, one.key())
+		}
+
+		seen[one.key()] = true
 	}
 
 	return rep, nil
