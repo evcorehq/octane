@@ -2,7 +2,7 @@
 #
 # Usage:
 #   (cd test/reference && docker compose up -d --wait)
-#   octane run --csms-endpoint ws://localhost:9210 scenarios/v16/
+#   octane run --connection citrineos scenarios/v16/
 #
 # The base WebSocket URL is the CSMS endpoint without a station path.
 # OCTANE appends /<stationHandle> for each station (e.g. /CP01).
@@ -13,4 +13,3 @@
 #          not used by OCTANE)
 
 csmsEndpoint: ws://localhost:9210
-ocppVersion: "1.6"

@@ -22,6 +22,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - GitHub Action input `score` and output `score-path` (ADR 0034): rate the CSMS
   after the run, print the score in the log and the job summary, and write it
   to `score.json` in the report directory.
+- `octane run --connection <name>` and `octane tui --connection <name>` read the
+  addresses of a CSMS and of its control adapter from a YAML file, in place of
+  up to seven flags (ADR 0035). The file names the environment variables of the
+  secrets, and never holds one. The action has the input `connection`.
 - [docs/control-contract/openapi.yaml](docs/control-contract/openapi.yaml)
   describes the control contract in OpenAPI 3.1, for the author of a control
   adapter in any language (ADR 0035).

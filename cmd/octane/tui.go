@@ -53,6 +53,7 @@ Press ? for all keys. The keys of vim, the arrows and the mouse work.`,
 
 	registerFilterFlags(cmd, &flags.filter)
 	registerRunExecutionFlags(cmd, flags)
+	registerRunConnectionFlag(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
 	registerRunCertificateFlags(cmd, flags)
@@ -75,6 +76,8 @@ func openTUI(
 	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
 		dieErrf(exitcode.ConfigError, "octane: tui needs a terminal; use \"octane run\" in a script\n")
 	}
+
+	mustConnection(cmd, flags)
 
 	cfg, shard := loadRunConfig(globalFlags, flags)
 	if len(storyPaths) == zeroIntDefault {

@@ -30,6 +30,10 @@ Sharding splits the story set across CI workers:
 
 
 .SH OPTIONS
+\fB--connection\fP=""
+	connection profile: a YAML file with the addresses of the CSMS and its control adapter (ADR 0035), by path or by name in "connections/"; other flags win over it
+
+.PP
 \fB--control-endpoint\fP=""
 	base URL of the control adapter for operator steps (ADR 0021); bearer token from OCTANE_CONTROL_TOKEN
 
@@ -163,6 +167,7 @@ Sharding splits the story set across CI workers:
 .EX
   octane run scenarios/v16 --csms-endpoint ws://localhost:9210
   octane run --tag reservation --csms-endpoint ws://localhost:9210
+  octane run --connection citrineos --tag reservation
   octane run --failed-from reports/ --csms-endpoint ws://localhost:9210
 .EE
 

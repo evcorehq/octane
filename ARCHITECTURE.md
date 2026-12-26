@@ -911,7 +911,7 @@ Decisions that are implemented but not yet recorded as ADRs:
 | Releases (`.goreleaser.yaml`, `packaging/nfpm.yaml`)                   | Published from `v0.1.1`; no Homebrew tap yet   |
 | GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |
 | Docusaurus website                                                     | Deployed to GitHub Pages                       |
-| Connection profiles (ADR 0010)                                         | Sample profile only; the CLI does not load it |
+| Connection profiles (ADR 0010, 0035)                                   | Done (`octane run --connection`, ADR 0035)    |
 | Shared OCPP 1.6 modules (ADR 0020)                                     | Not adopted                                    |
 
 ## 17. Reading order for new contributors
