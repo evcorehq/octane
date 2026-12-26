@@ -26,6 +26,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- "Did you mean" also finds the keyword for a step with values. The values counted as
+  mistakes, so a step such as `station "CP01" send Heartbeat` got no suggestion.
 - The GitHub Action read no input with a hyphen in its name, such as `csms-endpoint`,
   and stopped. An input of several lines lost all but the first, and a pattern such as
   `scenarios/boot*.story` found no file.

@@ -144,8 +144,8 @@ Returned when no registered keyword pattern matches the step text. The error
 carries:
 
 - `StepText` — the full step string that failed to match.
-- `Closest` — the nearest registered pattern by Levenshtein distance, or an
-  empty string when no pattern is within edit distance 5.
+- `Closest` — the nearest registered pattern, or an empty string when no
+  pattern is near.
 
 ```go
 var noMatch *registry.NoMatchError
@@ -157,8 +157,9 @@ if errors.As(err, &noMatch) {
 }
 ```
 
-The `Closest` field is populated only when the nearest pattern's Levenshtein
-distance is 5 or less. Patterns farther than this are not surfaced.
+A pattern is near when 5 letters of its words or fewer are different (Levenshtein
+distance), and not more than half of them. The values that the placeholders take do
+not count. A value that is missing, or too many, counts as 2.
 
 ### `*registry.TypeMismatchError`
 

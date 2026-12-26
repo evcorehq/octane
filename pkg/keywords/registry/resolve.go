@@ -9,15 +9,8 @@ import (
 	"slices"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry/internal/levenshtein"
 	"github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 )
-
-// maxLevenshteinSuggestion is the inclusive upper bound on the
-// Levenshtein edit distance for a pattern to be included as a
-// "did you mean?" suggestion in [NoMatchError.Closest]. Patterns
-// farther than this distance are not surfaced.
-const maxLevenshteinSuggestion = 5
 
 // Match is the successful result of a [Resolve] call. It pairs the
 // matched [api.Keyword] with the bound [api.Args] whose values have
@@ -163,19 +156,25 @@ func tryMatch(step string, keyword api.Keyword) (Match, bool, error) {
 	return Match{Keyword: keyword, Args: api.NewArgs(coerced)}, true, nil
 }
 
-// closestPattern returns the pattern of candidates whose
-// Levenshtein distance to step is smallest and within
-// [maxLevenshteinSuggestion]. An empty string is returned when no
-// candidate is close enough.
+// closestPattern returns the pattern of candidates that is nearest to step, or
+// an empty string when none is near (see [pattern.Near]). Of two that are as near,
+// it returns the first in the alphabet, so the suggestion is always the same.
 func closestPattern(step string, candidates []api.Keyword) string {
-	patterns := make([]string, len(candidates))
-	for idx, keyword := range candidates {
-		patterns[idx] = keyword.Pattern
-	}
+	closest, closestDistance := "", 0
 
-	closest := levenshtein.Closest(step, patterns)
-	if levenshtein.Distance(step, closest) > maxLevenshteinSuggestion {
-		return ""
+	for _, keyword := range candidates {
+		tokens, err := pattern.Parse(keyword.Pattern)
+		if err != nil {
+			continue
+		}
+
+		distance, isNear := pattern.Near(tokens, step)
+		if isNear && (closest == "" || cmp.Or(
+			cmp.Compare(distance, closestDistance),
+			cmp.Compare(keyword.Pattern, closest),
+		) < 0) {
+			closest, closestDistance = keyword.Pattern, distance
+		}
 	}
 
 	return closest
