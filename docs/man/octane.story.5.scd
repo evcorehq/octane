@@ -149,8 +149,8 @@ Teardown
 # DIAGNOSTICS
 
 Parser errors include the file path, line number and column. When a step
-matches no keyword, the finding names the closest pattern (Levenshtein
-distance <= 5).
+matches no keyword, the finding names the closest pattern, if one
+differs in 5 letters or fewer. The values of the step do not count.
 
 # SEE ALSO
 

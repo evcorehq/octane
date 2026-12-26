@@ -7,8 +7,7 @@ import "fmt"
 // NoMatchError is returned by the resolver when no registered
 // keyword pattern matches the given step text. It carries the
 // unmatched step text and, when available, a suggested closest
-// pattern (determined by Levenshtein distance, capped at edit
-// distance 5).
+// pattern (5 letters that differ, or fewer, without the values).
 //
 // Callers should use [errors.As] to extract the typed error:
 //
@@ -24,10 +23,9 @@ type NoMatchError struct {
 	// registered keyword pattern.
 	StepText string
 
-	// Closest is the nearest registered pattern by Levenshtein
-	// distance, provided only when the edit distance is within 5.
-	// An empty string means no sufficiently close pattern was
-	// found.
+	// Closest is the nearest registered pattern. The values of the
+	// step do not count. An empty string means that no pattern
+	// differs in 5 letters or fewer.
 	Closest string
 }
 

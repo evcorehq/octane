@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-// Package levenshtein provides edit-distance helpers used by the
+// Package levenshtein provides the edit distance used by the
 // keyword registry to produce "did you mean?" suggestions when a
 // step text does not match any registered pattern.
 //
-// Both exported functions are case-insensitive: inputs are
-// lower-cased before comparison so that "BootNotification" and
-// "bootnotification" have a distance of zero.
+// It is case-insensitive: inputs are lower-cased before comparison so that
+// "BootNotification" and "bootnotification" have a distance of zero.
 package levenshtein
 
 import "strings"
@@ -50,29 +49,4 @@ func Distance(src, tgt string) int {
 	}
 
 	return matrix[len(src)][len(tgt)]
-}
-
-// Closest returns the element of candidates whose Levenshtein
-// distance to needle is smallest. When two or more candidates share
-// the minimum distance the one that is lexicographically first
-// (after lower-casing) is returned, giving a deterministic result
-// independent of slice order.
-//
-// An empty string is returned when candidates is empty.
-func Closest(needle string, candidates []string) string {
-	var (
-		best     string
-		bestDist int
-	)
-
-	for idx, candidate := range candidates {
-		dist := Distance(needle, candidate)
-
-		if idx == 0 || dist < bestDist ||
-			dist == bestDist && strings.ToLower(candidate) < strings.ToLower(best) {
-			best, bestDist = candidate, dist
-		}
-	}
-
-	return best
 }

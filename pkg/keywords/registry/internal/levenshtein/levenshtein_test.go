@@ -34,25 +34,3 @@ func TestDistance(t *testing.T) {
 		}
 	}
 }
-
-// Closest takes the first one in the alphabet of two that are as near, so the
-// suggestion of an error message is always the same.
-func TestClosest(t *testing.T) {
-	t.Parallel()
-
-	for _, tc := range []struct {
-		needle     string
-		candidates []string
-		want       string
-	}{
-		{"wait", nil, ""},
-		{"wiat 5s", []string{"send", "wait 5s", "close"}, "wait 5s"},
-		{"cat", []string{"hat", "bat"}, "bat"},
-		{"cat", []string{"bat", "hat"}, "bat"},
-		{"far", []string{"nothing near"}, "nothing near"},
-	} {
-		if got := levenshtein.Closest(tc.needle, tc.candidates); got != tc.want {
-			t.Errorf("Closest(%q, %q) = %q, want %q", tc.needle, tc.candidates, got, tc.want)
-		}
-	}
-}

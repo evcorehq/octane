@@ -210,7 +210,7 @@ Resolution order at runtime:
 
 A step that does not match either layer fails its story when it runs, as a
 mistake in the setup (`"failure": "setup"`). The message has the closest pattern
-when its Levenshtein distance is 5 or less. `octane validate stories` checks the
+when 5 letters of its words or fewer are different; the values do not count. `octane validate stories` checks the
 syntax only, not the keywords.
 
 There is no third "profile" layer. Per constitution principle XII,
