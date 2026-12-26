@@ -407,12 +407,17 @@ Other things that look like a fault of the adapter:
 
 ## Run it in CI
 
-Start your CSMS and the adapter in the workflow of your CSMS, then run the stories:
+Start your CSMS and the adapter in the workflow of your CSMS, then run the stories. The
+action runs in its own container, where `localhost` is that container. `172.17.0.1` is
+the address of the runner on the network of Docker, so the adapter listens there, with a
+token:
 
 ```yaml
 jobs:
   ocpp:
     runs-on: ubuntu-latest
+    env:
+      CONTROL_TOKEN: ${{ secrets.TEST_CONTROL_TOKEN }}
     steps:
       - uses: actions/checkout@v7
 
@@ -429,13 +434,16 @@ jobs:
         env:
           CSMS_API_URL: http://localhost:8080
           CSMS_API_KEY: ${{ secrets.TEST_CSMS_KEY }}
+          CONTROL_LISTEN_ADDRESS: 172.17.0.1:8100
 
       - uses: evcorehq/octane/action@v0
         with:
-          csms-endpoint: ws://localhost:9000
-          control-endpoint: http://127.0.0.1:8100
+          csms-endpoint: ws://172.17.0.1:9000
+          control-endpoint: http://172.17.0.1:8100
           stories: octane/scenarios/v16
           config: octane/octane.yml
+        env:
+          OCTANE_CONTROL_TOKEN: ${{ env.CONTROL_TOKEN }}
 ```
 
 The job fails when a story fails. While you work on the faults, you can
