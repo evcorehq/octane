@@ -117,6 +117,15 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   names `--ocpp-version all`.
 - GitHub Action: `max-parallel: 1` wins over `octane.yml`, and `compare-to` compares nothing
   when the run did not end.
+- A station follows no HTTP redirect. It sent its password to the new address, also when
+  that had no TLS.
+- Reports hide the credentials that a string of an OCPP message quotes, and the value that
+  NotifyReport gives for a variable such as `BasicAuthPassword`.
+- "The CSMS refuses TLS versions older than 1.2" offers every old cipher suite, and fails
+  when the CSMS does not answer. A CSMS that accepted TLS 1.1 with an RSA key exchange
+  passed.
+- "The CSMS refuses the connection" does not take a TLS alert as the answer to a wrong
+  password.
 
 ## [0.2.0] - 2026-12-26
 

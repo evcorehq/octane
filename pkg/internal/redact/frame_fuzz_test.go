@@ -95,7 +95,7 @@ func checkRedacted(t *testing.T, name string, before, after any) {
 			checkRedacted(t, "", value, list[index])
 		}
 	case string:
-		if before != after && !strings.Contains(before, "eyJ") {
+		if after != redact.Text(before) {
 			t.Fatalf("%s = %v, want %q", name, after, before)
 		}
 	default:

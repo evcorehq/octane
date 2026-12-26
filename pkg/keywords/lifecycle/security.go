@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"strings"
 	"syscall"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -146,11 +147,10 @@ func tryToConnect(version api.OCPPVersion, password credential) api.Func {
 // It passes when the CSMS answered the last "tries to connect" step with an
 // HTTP status from 400 to 499 in place of the upgrade: the CSMS validates the
 // identity and the password of each connection request (OCPP 1.6 Security
-// Whitepaper, A00.FR.207 and A00.FR.324; OCPP 2.0.1 Part 2, A00.FR.204). It also passes when the CSMS ended
-// the TLS handshake with an alert: a CSMS may refuse a certificate there
-// (A00.FR.407). The same requirement lets it close the connection of a station
-// without a valid certificate, so that passes too. Another network error or a
-// 5xx answer fails the step, because the CSMS decided nothing.
+// Whitepaper, A00.FR.207 and A00.FR.324; OCPP 2.0.1 Part 2, A00.FR.204). For a
+// station without a valid certificate it also passes when the CSMS ended the TLS
+// handshake with an alert, or closed the connection (A00.FR.407). Another network
+// error or a 5xx answer fails the step, because the CSMS decided nothing.
 func csmsRefusesConnection(_ context.Context, state api.State, _ api.Args) error {
 	value, _ := state.Pop(connectionAttemptKey)
 
@@ -163,7 +163,7 @@ func csmsRefusesConnection(_ context.Context, state api.State, _ api.Args) error
 		return fmt.Errorf("lifecycle: station %q: the CSMS accepted the connection, want it refused", attempt.station)
 	}
 
-	if isTLSAlert(attempt.err) || attempt.badCertificate && isClosed(attempt.err) {
+	if attempt.badCertificate && (isTLSAlert(attempt.err) || isClosed(attempt.err)) {
 		return nil
 	}
 
@@ -190,7 +190,8 @@ func isTLSAlert(err error) bool {
 // isClosed reports whether the CSMS closed the connection without a complete
 // answer. A CSMS can close it while it still sends the answer.
 func isClosed(err error) bool {
-	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, syscall.ECONNRESET)
+	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, syscall.ECONNRESET) ||
+		strings.Contains(err.Error(), "http: server closed idle connection") // net/http does not export it
 }
 
 // profileDial returns the address and the options with which the station

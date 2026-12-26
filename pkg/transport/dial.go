@@ -212,10 +212,15 @@ func buildTLSConfig(safeURL string, opts DialOptions) *tls.Config {
 // [http.DefaultTransport]: other code can close its idle connections while
 // this dial takes one of them, and the dial then fails.
 func buildHTTPClient(tlsCfg *tls.Config) *http.Client {
-	return &http.Client{Transport: &http.Transport{
-		Proxy:           http.ProxyFromEnvironment,
-		TLSClientConfig: tlsCfg,
-	}}
+	return &http.Client{
+		Transport: &http.Transport{
+			Proxy:           http.ProxyFromEnvironment,
+			TLSClientConfig: tlsCfg,
+		},
+		// A redirect is an answer other than 101. A station that followed it
+		// could send its password to another host, or without TLS.
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
 }
 
 // buildHeader returns the extra headers of the upgrade request: the

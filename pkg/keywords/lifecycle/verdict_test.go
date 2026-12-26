@@ -17,6 +17,7 @@ import (
 	"errors"
 	"io"
 	"math/big"
+	"net"
 	"testing"
 	"time"
 
@@ -27,8 +28,16 @@ import (
 
 const verdictStation = "CS001"
 
-// errClosed is the error of a connection that the CSMS closed.
-var errClosed = io.EOF
+var (
+	// errClosed is the error of a connection that the CSMS closed.
+	errClosed = io.EOF
+
+	// errClosedIdle is that of net/http when the close comes before the request.
+	errClosedIdle = errors.New("transport: dial: http: server closed idle connection")
+
+	// errAlert is that of a TLS handshake which the CSMS ended with an alert.
+	errAlert = &net.OpError{Op: "remote error", Err: tls.AlertError(42)}
+)
 
 func newKey(t *testing.T) *ecdsa.PrivateKey {
 	t.Helper()
@@ -299,7 +308,8 @@ func TestCheckCertificate(t *testing.T) {
 }
 
 // Only an answer from 400 to 499 refuses a station. A closed connection
-// refuses only a station without a valid certificate.
+// or a TLS alert refuses only a station without a valid certificate: the CSMS
+// sees the password after the TLS handshake.
 func TestCSMSRefusesConnection(t *testing.T) {
 	t.Parallel()
 
@@ -320,6 +330,10 @@ func TestCSMSRefusesConnection(t *testing.T) {
 		{"status 500 for a bad certificate", status(500), true, false},
 		{"closed", errClosed, false, false},
 		{"closed for a bad certificate", errClosed, true, true},
+		{"closed when idle", errClosedIdle, false, false},
+		{"closed when idle for a bad certificate", errClosedIdle, true, true},
+		{"TLS alert", errAlert, false, false},
+		{"TLS alert for a bad certificate", errAlert, true, true},
 		{"other error", context.DeadlineExceeded, false, false},
 		{"other error for a bad certificate", context.DeadlineExceeded, true, false},
 	}

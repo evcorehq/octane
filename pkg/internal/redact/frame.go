@@ -37,8 +37,8 @@ var jwtRE = regexp.MustCompile(
 )
 
 // Frame scrubs a raw OCPP-J wire frame (a JSON byte slice) by replacing
-// the values of credential-bearing fields with [Placeholder] and masking
-// JWT patterns in string values. The frame is parsed as JSON, scrubbed
+// the values of credential-bearing fields with [Placeholder] and scrubbing the
+// string values as [Text] does. The frame is parsed as JSON, scrubbed
 // recursively, and re-serialized. If parsing fails the original bytes are
 // returned unchanged (the frame is treated as opaque data).
 func Frame(raw []byte) []byte {
@@ -76,8 +76,8 @@ func Frame(raw []byte) []byte {
 }
 
 // scrubValue recursively scrubs JSON values. Objects have credential keys
-// replaced; arrays have each element scrubbed; strings have JWT patterns
-// masked; other primitives are returned as-is.
+// replaced; arrays have each element scrubbed; strings are scrubbed
+// as free text; other primitives are returned as-is.
 func scrubValue(value any) any {
 	switch typed := value.(type) {
 	case map[string]any:
@@ -85,7 +85,7 @@ func scrubValue(value any) any {
 	case []any:
 		return scrubArray(typed)
 	case string:
-		return scrubString(typed)
+		return Text(typed)
 	default:
 		return value
 	}
@@ -110,6 +110,8 @@ func scrubObject(obj map[string]any) map[string]any {
 				out[key] = Placeholder
 			}
 		}
+
+		hideAttributes(out["variableAttribute"])
 	}
 
 	// The shared key of a VPN has the name "key", which most objects use for
@@ -119,6 +121,20 @@ func scrubObject(obj map[string]any) map[string]any {
 	}
 
 	return out
+}
+
+// hideAttributes hides the value of each attribute of a reported variable.
+func hideAttributes(attributes any) {
+	list, isList := attributes.([]any)
+	if !isList {
+		return
+	}
+
+	for _, attribute := range list {
+		if object, isObject := attribute.(map[string]any); isObject && object["value"] != nil {
+			object["value"] = Placeholder
+		}
+	}
 }
 
 // namesCredential reports whether obj is a configuration key of OCPP 1.6 or a
@@ -144,12 +160,6 @@ func scrubArray(arr []any) []any {
 	}
 
 	return out
-}
-
-// scrubString masks tokens, and the user and the password of a URL, such as the
-// address for a log. Other strings are returned unchanged.
-func scrubString(s string) string {
-	return userInfoRE.ReplaceAllString(jwtRE.ReplaceAllString(s, Placeholder), "${1}"+Placeholder+"@")
 }
 
 // Patterns of the credentials that free text can hold.
@@ -178,7 +188,8 @@ var (
 // the credential fields of JSON that the text quotes. It keeps errors of the
 // runner from leaking a credential into a report.
 func Text(text string) string {
-	text = scrubString(text)
+	text = jwtRE.ReplaceAllString(text, Placeholder)
+	text = userInfoRE.ReplaceAllString(text, "${1}"+Placeholder+"@")
 	text = authSchemeRE.ReplaceAllString(text, "${1} "+Placeholder)
 
 	for _, field := range []*regexp.Regexp{fieldRE, quotedFieldRE, deepFieldRE} {

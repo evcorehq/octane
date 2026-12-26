@@ -16,10 +16,12 @@ import (
 	"crypto/x509/pkix"
 	"encoding/hex"
 	"errors"
+	"io"
 	"math/big"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -637,6 +639,90 @@ func Test_lifecycle_security_tlsBroken(t *testing.T) {
 			}
 		})
 	}
+}
+
+// An old client offers old cipher suites too, so a CSMS that accepts TLS 1.1
+// with one of those breaks the rule.
+func Test_lifecycle_security_oldTLSWithOldSuite(t *testing.T) {
+	t.Parallel()
+
+	for name, suite := range map[string]uint16{
+		"RSA key exchange": tls.TLS_RSA_WITH_AES_128_CBC_SHA,
+		"3DES":             tls.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			state := tlsState(t, validSubject(), &tls.Config{ //nolint:gosec // the server under test must be broken
+				MinVersion: tls.VersionTLS10, CipherSuites: append(requiredSuites(), suite),
+			})
+
+			if err := run(t, state, patternOldTLS, nil); err == nil {
+				t.Error("no error for a CSMS that accepts TLS 1.1")
+			}
+		})
+	}
+}
+
+// A CSMS that no longer answers refused nothing.
+func Test_lifecycle_security_oldTLSNoAnswer(t *testing.T) {
+	t.Parallel()
+
+	state := tlsState(t, validSubject(), &tls.Config{MinVersion: tls.VersionTLS12})
+	security := state.Security()
+
+	address, err := url.Parse(security.TLSURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	security.TLSURL = "wss://" + net.JoinHostPort(serverHost, answerOnce(t, address.Port()))
+	state.SetSecurity(security)
+
+	if err := run(t, state, patternOldTLS, nil); err == nil || !strings.Contains(err.Error(), "no answer") {
+		t.Errorf("error %v, want no answer", err)
+	}
+}
+
+// answerOnce returns the port of a server that passes its first connection on to
+// port, and then stops listening.
+func answerOnce(t *testing.T, port string) string {
+	t.Helper()
+
+	listener, err := new(net.ListenConfig).Listen(t.Context(), "tcp", net.JoinHostPort(serverHost, "0"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() { _ = listener.Close() })
+
+	go func() {
+		client, err := listener.Accept()
+		if err != nil {
+			return
+		}
+
+		_ = listener.Close()
+
+		server, err := new(net.Dialer).DialContext(t.Context(), "tcp", net.JoinHostPort(serverHost, port))
+		if err != nil {
+			_ = client.Close()
+
+			return
+		}
+
+		go func() { _, _ = io.Copy(server, client) }()
+
+		_, _ = io.Copy(client, server)
+		_ = client.Close()
+	}()
+
+	_, own, err := net.SplitHostPort(listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return own
 }
 
 // Without a server the version check proves nothing, so it fails.
