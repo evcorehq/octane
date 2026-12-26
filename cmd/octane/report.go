@@ -13,6 +13,7 @@ import (
 
 // reportT is an octane.json, as the commands read it.
 type reportT struct {
+	RunID      string          `json:"runId"`
 	StartedAt  time.Time       `json:"startedAt"`
 	FinishedAt time.Time       `json:"finishedAt"`
 	Stories    []reportedStory `json:"stories"`
@@ -22,7 +23,9 @@ type reportT struct {
 type reportedStory struct {
 	TestID      string            `json:"testId"`
 	OCPPVersion string            `json:"ocppVersion"`
+	SpecRef     string            `json:"specRef"`
 	Status      string            `json:"status"`
+	Failure     string            `json:"failure"`
 	CacheStatus string            `json:"cacheStatus"`
 	StartedAt   time.Time         `json:"startedAt"`
 	DurationMS  int64             `json:"durationMs"`
@@ -79,7 +82,9 @@ func (s reportedStory) result() runner.StoryResult {
 	result := runner.StoryResult{
 		TestID:      s.TestID,
 		OCPPVersion: s.OCPPVersion,
+		SpecRef:     s.SpecRef,
 		Status:      labelled(s.Status, runner.StatusPassed, runner.StatusFailed, runner.StatusSkipped),
+		Failure:     runner.Failure(s.Failure),
 		CacheStatus: labelled(s.CacheStatus,
 			runner.CacheHitPass, runner.CacheHitSkip, runner.CacheMiss, runner.CacheBypassed),
 		StartedAt:  s.StartedAt,

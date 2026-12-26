@@ -258,6 +258,65 @@ so a later message must carry the same `transactionId`. One line is printed per 
 **Exit codes.** `0` when the reports match; `1` when they differ; `64`
 when a report cannot be read or is not a report.
 
+## `octane score`
+
+Rate a CSMS from its run reports: one score from 0 to 1000 for each OCPP
+version, and a grade from A to E (ADR 0034). It runs no story and contacts no
+CSMS.
+
+```text
+octane score <report>... [flags]
+```
+
+Each argument is an `octane.json` file, or a report directory. A directory with
+the reports of more runs gives its last run. Give every run of the CSMS: a story
+then counts with the share of the runs that it passed.
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--out-of-scope` | stringArray | `` | Area that the CSMS leaves out on purpose, as `<version>:<area>`, for example `1.6:Reservation`. Refused for an area with essential use cases, or in which a story passed. May be repeated. |
+| `--certificates` | string | `` | JSON file with the cases of each certificate and the stories that prove them. ADR 0034 section 6 has the format. |
+| `--against` | stringArray | `` | Report of another CSMS to compare with. May be repeated, once for each run. |
+| `--format` | string | `text` | `text` or `json`. |
+
+```text
+$ octane score reports/run-1 reports/run-2 reports/run-3
+OCPP 1.6   677   grade C   could reach 724   scope 7 of 10 areas
+
+  AREA              SCORE  COULD REACH  STORIES
+  Core              947    947          41
+  Firmware          1000   1000         2
+  Local list        1000   1000         6
+  Remote trigger    1000   1000         2
+  Signed firmware   0      0            2
+  Smart charging    1000   1000         3
+  Station security  167    333          7
+
+  Out of scope: Certificates, Reservation, Security log
+  Essential stories that did not pass: datatransfer_vendor_unknown
+  Not proven: certificate_renew_accepted, certificate_renew_rejected
+  From 550 to 785 when the weights change
+  Runs: 3. Stories: 78, set 48a54a86
+
+Formula version 1. The score is no certification.
+```
+
+| In the output | Means |
+|---|---|
+| Grade | A from 900 when every essential story passed, B from 750, C from 600, D from 400, E below. |
+| Could reach | The score when every story that is not proven passes. |
+| Not proven | Stories that were skipped, or that failed because the test setup is wrong. They add 0. |
+| Out of scope | Areas that do not count, because every story of them was skipped or `--out-of-scope` names them. |
+| From ... to ... | 95% of the scores that other weights give, up to 50% higher or lower. |
+| Set | A short hash of the story ids. Compare two scores only when it is the same. |
+
+With `--against`, one CSMS ranks higher only when it wins at least 95% of the
+calculations with other weights. Otherwise the two tie. Only the stories and
+areas that both have count.
+
+**Exit codes.** `0` when there is a score, whatever it is; `64` for a wrong
+report, file or flag.
+
 ## `octane keywords`
 
 Inspect the keyword registry.

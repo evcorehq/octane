@@ -157,6 +157,7 @@ Main commands:
 | `octane tui [story-paths...]` | Choose, run and watch stories on a full screen. |
 | `octane validate stories [paths...]` | Parse and validate stories without executing them. |
 | `octane compare <base-report> <other-report>` | Compare two run reports on the wire, ignoring free values. |
+| `octane score <report>...` | Rate a CSMS from 0 to 1000 for each OCPP version. |
 | `octane keywords list` | Print the registered primitive and domain keywords. |
 | `octane keywords resolve <step-text>` | Resolve a story step to a keyword pattern. |
 | `octane cache info` | Print the effective cache location. |

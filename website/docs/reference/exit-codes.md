@@ -33,6 +33,8 @@ internal bug. The canonical values are defined in
 - **`octane compare`** exits `0` when the two reports match, `1` when
   they differ, and `64` when a report cannot be read or is not an
   `octane.json` report.
+- **`octane score`** exits `0` when there is a score, whatever it is, and
+  `64` for a wrong report, file or flag.
 - **`octane keywords list` / `resolve`** exit `0`. A "no match" from
   `resolve` is reported in the output, not via a non-zero code.
 - **`octane cache …`** exits `0` on success and `2` on I/O error.
