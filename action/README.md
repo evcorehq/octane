@@ -33,7 +33,8 @@ The stories and `octane.yml` come from your repository's workspace.
 
 | Input                  | Required | Default      | Description                                                    |
 |------------------------|----------|--------------|----------------------------------------------------------------|
-| `csms-endpoint`        | yes      | —            | Base WebSocket URL of the CSMS under test.                     |
+| `csms-endpoint`        | without `connection` | `""` | Base WebSocket URL of the CSMS under test.                     |
+| `connection`           | no       | `""`         | Connection profile: a YAML file with the addresses of the CSMS and its control adapter, by path or by name in `connections/` (ADR 0035). Other inputs win over it. |
 | `fleet-endpoint`       | no       | `""`         | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Empty skips the stories that need a fleet. Turns the cache off. |
 | `fleet-csms-endpoint`  | no       | `""`         | Base WebSocket URL of the CSMS as the stations of a fleet see it. Default: `csms-endpoint`. |
 | `control-endpoint`     | no       | `""`         | Base URL of the control adapter for operator steps (ADR 0021). Set the token in `OCTANE_CONTROL_TOKEN`. |

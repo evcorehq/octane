@@ -45,6 +45,7 @@ are searched recursively. When no paths are given, OCTANE searches the
 | `--lock-timeout` | duration | `60s` | Maximum time to wait when acquiring a per-cache-key lock. |
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy instead of waiting. |
 | `--insecure-skip-verify` | bool | `false` | Disable TLS certificate verification. Emits a warning banner. Do not use in production. |
+| `--connection` | string | `` | Connection profile: a YAML file with the addresses of the CSMS and its control adapter, by path or by name in `connections/` (ADR 0035). Other flags win over it. See [Connection profiles](../website/docs/concepts/profiles.md). |
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
 | `--fail-on` | string | `any` | Exit with code 1 when this threshold is reached. `any` (default) fails on the first failed story. `major` is reserved. |

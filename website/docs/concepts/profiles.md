@@ -25,21 +25,49 @@ A connection profile **never** contains:
 It is network metadata, full stop. Conformance logic lives in
 [stories](./stories.md) and the keyword library; profiles stay out of it.
 
-## The bundled sample
+## Use a profile
 
-OCTANE ships a sample profile for the reference CSMS, CitrineOS, at
-`connections/citrineos.yaml`. It is intentionally minimal:
-
-```yaml
-# Connection profile for a locally running CitrineOS instance.
-csmsEndpoint: ws://localhost:9210
-ocppVersion: "1.6"
+```bash
+octane run --connection citrineos scenarios/v16
+octane tui --connection ./my-csms.yaml
 ```
 
-| Field | Meaning |
+A value with a `/` or the ending `.yaml` is a path. For a name, OCTANE looks for
+`<name>.yaml` in these directories, and takes the first one:
+
+1. `./connections`
+2. `$XDG_CONFIG_HOME/octane/connections`, by default
+   `~/.config/octane/connections`
+3. `/etc/octane/connections`
+
+A flag on the command line wins over the profile.
+
+## Fields
+
+```yaml
+csmsEndpoint: ws://localhost:7103
+csmsTlsEndpoint: wss://localhost:7143
+csmsCaFile: tls/ca.pem
+controlEndpoint: http://localhost:8100
+stationPasswordEnv: MY_CSMS_STATION_PASSWORD
+```
+
+| Field | Stands for |
 |---|---|
-| `csmsEndpoint` | Base WebSocket URL of the CSMS, **without** a station path. |
-| `ocppVersion` | The OCPP version stories should run under (`1.6`, `2.0.1` or `2.1`). |
+| `csmsEndpoint` | `--csms-endpoint`: the base WebSocket URL of the CSMS, **without** a station path. Required. |
+| `csmsBasicAuthEndpoint` | `--csms-basic-auth-endpoint` |
+| `csmsTlsEndpoint` | `--csms-tls-endpoint` |
+| `csmsClientCertificateEndpoint` | `--csms-client-certificate-endpoint` |
+| `csmsCaFile` | `--csms-ca-file`. A relative path starts at the directory of the profile. |
+| `controlEndpoint` | `--control-endpoint`: the address of the [control adapter](./wire-conformance.md#operator-steps-and-the-control-contract) |
+| `controlTokenEnv` | The name of the environment variable to read in place of `OCTANE_CONTROL_TOKEN` |
+| `stationPasswordEnv` | The name of the environment variable to read in place of `OCTANE_STATION_PASSWORD` |
+
+A profile never holds a secret, so you can share it. An unknown field, or a
+variable that is named here and empty, ends the command with exit code 64.
+
+OCTANE brings a sample for the reference CSMS, CitrineOS, in its repository:
+`connections/citrineos.yaml`.
 
 ## Endpoints and station paths
 
@@ -47,27 +75,12 @@ The endpoint is the base WebSocket URL. OCTANE appends a path segment per
 simulated station, so `ws://localhost:9210` becomes `ws://localhost:9210/CP01`,
 `ws://localhost:9210/CP02`, and so on for each handle the story allocates.
 
-In day-to-day use you supply the endpoint with the `--csms-endpoint` flag,
-because it usually differs between environments and should not be baked
-into version-controlled config:
-
-```bash
-octane run scenarios/v16 --csms-endpoint ws://localhost:9210
-```
-
 ## CitrineOS reference ports
 
 | Port | Purpose | Used by OCTANE |
 |---|---|---|
 | `9210` | OCPP-J WebSocket (container port 8081) | yes — this is the endpoint |
 | `8080` | REST / admin API, inside the container only (not published) | no |
-
-:::info Richer connection metadata
-Connection profiles are designed to grow into a fuller description of
-network reach (host/port templates, subprotocol selection, auth mode) as
-the project matures. Today the operative inputs are the `--csms-endpoint`
-flag and `ocppVersion`; the sample above reflects the current shape.
-:::
 
 ## Next
 

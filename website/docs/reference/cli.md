@@ -47,6 +47,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
+| `--connection` | string | `` | Connection profile: a YAML file with the addresses of the CSMS and its control adapter, by path or by name in `connections/` (ADR 0035). Other flags win over it. See [Connection profiles](../concepts/profiles.md). |
 | `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS under test, e.g. `ws://localhost:9210`. |
 | `--control-endpoint` | string | `` | Base URL of the control adapter for operator steps (ADR 0021), e.g. `http://localhost:9300`. The bearer token comes from `OCTANE_CONTROL_TOKEN`. Empty: operator steps are logged for a person. |
 | `--fleet-endpoint` | string | `` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |

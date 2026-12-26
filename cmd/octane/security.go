@@ -101,7 +101,7 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		BasicAuthURL:    flags.csmsBasicAuthEndpoint,
 		TLSURL:          flags.csmsTLSEndpoint,
 		RootCAs:         nil,
-		StationPassword: os.Getenv(stationPasswordEnv),
+		StationPassword: secret(flags.stationPasswordEnv, stationPasswordEnv),
 
 		ClientCertificateURL: flags.csmsClientCertificateEndpoint,
 		StationCertificate:   nil,
