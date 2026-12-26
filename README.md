@@ -31,7 +31,7 @@ Your CSMS needs no change and no test code.
 > OCTANE is in development, before v1.0.0: commands and report fields can still
 > change. The latest release, v0.1.1, has OCPP 1.6 only, and lacks `octane tui`,
 > `octane score` and `octane adapter`. For everything on this page,
-> [build from source](#install).
+> [install the current version with Go](#install).
 
 ## Contents
 
@@ -51,14 +51,15 @@ Your CSMS needs no change and no test code.
 
 ## Quick start
 
-You need Git, Make, Go 1.26 or later, and a CSMS that accepts OCPP-J connections.
+You need Go 1.26 or later, Git, and a CSMS that accepts OCPP-J connections. Install
+OCTANE, and clone the repository for the stories:
 
 ```bash
+go install github.com/evcorehq/octane/cmd/octane@master
 git clone https://github.com/evcorehq/octane
 cd octane
-make build
 
-./bin/octane run scenarios/v16 --story boot_sequence_accepted \
+octane run scenarios/v16 --story boot_sequence_accepted \
   --csms-endpoint ws://localhost:9210 --progress text
 ```
 
@@ -124,7 +125,7 @@ no line says `breaks the contract`.
 ### 4. Run the stories
 
 ```bash
-./bin/octane run scenarios/v16 --connection my-csms --progress text
+octane run scenarios/v16 --connection my-csms --progress text
 ```
 
 Without an adapter, OCTANE writes each operator step in the log for a person, and
@@ -168,8 +169,8 @@ The filters work in `run`, `list` and `tui`. A story must match all of them:
 folders and `--ocpp-version`:
 
 ```bash
-./bin/octane run scenarios/v201 --ocpp-version 2.0.1 --connection my-csms
-./bin/octane run scenarios/v201 scenarios/v21 --ocpp-version 2.1 --connection my-csms
+octane run scenarios/v201 --ocpp-version 2.0.1 --connection my-csms
+octane run scenarios/v201 scenarios/v21 --ocpp-version 2.1 --connection my-csms
 ```
 
 OCTANE stores the results of stories that passed, and does not run them again until
@@ -183,7 +184,7 @@ of `octane.yml` and the environment variables are in
 ## Terminal interface
 
 ```bash
-./bin/octane tui scenarios --connection my-csms
+octane tui scenarios --connection my-csms
 ```
 
 The screen shows the stories, their steps and the OCPP messages while they run. The
@@ -238,8 +239,8 @@ from A to E. `octane trend` draws one bar for each run, so you see whether your 
 gets better.
 
 ```bash
-./bin/octane score reports/<run-1> reports/<run-2> reports/<run-3>
-./bin/octane trend reports
+octane score reports/<run-1> reports/<run-2> reports/<run-3>
+octane trend reports
 ```
 
 The score is OCTANE's own measure, not a certificate.
@@ -300,19 +301,73 @@ the stories that need it. See [Story syntax](./docs/concepts/story-syntax.md) an
 
 ## Install
 
-**From source.** This gives you the current version and the stories:
+### Packages
+
+[GitHub Releases](https://github.com/evcorehq/octane/releases/latest) has a package for
+each system. The packages for Linux also install the man pages and the shell completion.
+
+| System | File |
+| --- | --- |
+| Debian, Ubuntu | `octane_<version>_amd64.deb`, `octane_<version>_arm64.deb` |
+| Fedora, RHEL, openSUSE | `octane-<version>-1.x86_64.rpm`, `octane-<version>-1.aarch64.rpm` |
+| macOS | `octane_<version>_darwin_arm64.tar.gz` (Apple silicon), `octane_<version>_darwin_amd64.tar.gz` (Intel) |
+| Windows | `octane_<version>_windows_amd64.zip` |
+| Other Linux | `octane_<version>_linux_amd64.tar.gz`, `octane_<version>_linux_arm64.tar.gz` |
+
+Debian and Ubuntu:
 
 ```bash
-git clone https://github.com/evcorehq/octane
-cd octane
-make build          # writes ./bin/octane
+curl -fLO https://github.com/evcorehq/octane/releases/download/v0.1.1/octane_0.1.1_amd64.deb
+sudo apt install ./octane_0.1.1_amd64.deb
 ```
 
-**A release.** [GitHub Releases](https://github.com/evcorehq/octane/releases) has
-binaries for Linux, macOS and Windows, and `.deb` and `.rpm` packages. The image is
-`ghcr.io/evcorehq/octane`, for amd64 and arm64. No release contains the stories: take
-the folder `scenarios` from the Git tag of the same version.
-[Distribution](./docs/distribution.md) has the tags of the image.
+Fedora and RHEL:
+
+```bash
+sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.1.1/octane-0.1.1-1.x86_64.rpm
+```
+
+macOS:
+
+```bash
+curl -fL https://github.com/evcorehq/octane/releases/download/v0.1.1/octane_0.1.1_darwin_arm64.tar.gz | tar xz octane
+sudo mkdir -p /usr/local/bin && sudo mv octane /usr/local/bin/
+```
+
+Windows, in PowerShell:
+
+```powershell
+Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.1.1/octane_0.1.1_windows_amd64.zip -OutFile octane.zip
+Expand-Archive octane.zip -DestinationPath octane
+.\octane\octane.exe --version
+```
+
+### Go
+
+With Go 1.26 or later, this installs the current version into `$(go env GOPATH)/bin`:
+
+```bash
+go install github.com/evcorehq/octane/cmd/octane@master
+```
+
+### Container
+
+The image `ghcr.io/evcorehq/octane` is for amd64 and arm64.
+[Distribution](./docs/distribution.md) has its tags.
+
+### Stories
+
+The stories are not in the packages or in the image. Clone the repository, and use the
+Git tag of your version:
+
+```bash
+git clone --branch v0.1.1 https://github.com/evcorehq/octane
+```
+
+### Source
+
+To change OCTANE itself, build it with `make build`, which writes `bin/octane`. See
+[CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## What OCTANE is not
 
