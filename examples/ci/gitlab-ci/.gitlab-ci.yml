@@ -7,7 +7,7 @@
 #
 # This pipeline demonstrates:
 #   - OCTANE cache restoration across runs (per ADR 0016)
-#   - Partial cache hits via key prefixing
+#   - Partial cache hits: only a changed story runs again
 #   - Report artifact upload for both passing and failing runs
 #   - Test results in the merge request, from junit.xml (ADR 0043)
 
@@ -21,20 +21,13 @@ variables:
   # silently.
   OCTANE_IMAGE: "ghcr.io/evcorehq/octane:v0.2.0"
 
-# Reusable cache fragment. The key includes:
-#   - the GitLab runner tags (so caches don't collide across
-#     differently-shaped runners)
-#   - the SHA of every scenario, connection profile, and
-#     octane.yml file (so any edit invalidates the whole cache;
-#     individual entries are then validated by their own SHA)
+# Reusable cache fragment. The key includes the GitLab runner tags, so
+# that caches don't collide across differently-shaped runners. It needs no
+# hash of the stories: each entry has the hash of its own story, connection
+# and values, so one changed story runs again and the others do not.
 .octane-cache: &octane-cache
   cache:
-    key:
-      files:
-        - scenarios/**/*
-        - connections/**/*
-        - octane.yml
-      prefix: "octane-${CI_RUNNER_TAGS}"
+    key: "octane-${CI_RUNNER_TAGS}"
     paths:
       - .octane-cache/
     policy: pull-push

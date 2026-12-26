@@ -193,7 +193,8 @@ type Cache interface {
 
 	// Prune removes cache entries whose WrittenAt time is
 	// older than maxAge, and entries whose TTL has expired.
-	// Empty fanout directories are removed after pruning.
+	// Empty fanout directories stay, because another run can be
+	// writing an entry there.
 	//
 	// Prune is safe to call concurrently with Get and Put;
 	// the atomic-rename protocol ensures that readers never

@@ -26,7 +26,7 @@ see [Authoring your first story](../authoring/first-story.md).
 story        = [ comment-block ] meta-section
                [ background-section ]
                [ setup-section ]
-               scenario-section
+               scenario-section { scenario-section }
                [ teardown-section ]
 ```
 
@@ -35,8 +35,10 @@ story        = [ comment-block ] meta-section
 | `Meta` | yes | Key/value declarations (see below). |
 | `Background` | no | `Given` steps shared by the scenario. |
 | `Setup` | no | Steps run before the scenario. |
-| `Scenario:` | yes | A title line plus `When`/`Then`/`And` steps. |
+| `Scenario:` | yes, one or more | A title line plus steps. The scenarios run in order, on the same connections. |
 | `Teardown` | no | Cleanup steps, run regardless of outcome. |
+
+Each section needs one step at least.
 
 ## `Meta` keys
 
@@ -89,12 +91,13 @@ Recognized classification tags include `wire-only`, `multi-station`,
 ## Steps
 
 ```text
-step = ( "Given" | "When" | "Then" | "And" ) WS step-text
+step = ( "Given" | "When" | "Then" | "And" | "But" ) WS step-text
 ```
 
 - `Given` introduces a precondition (typically in `Background`).
 - `When` performs an action.
-- `Then` / `And` assert an outcome.
+- `Then` asserts an outcome.
+- `And` / `But` continue the step above.
 
 Each step's text is matched against the [keyword](../authoring/keywords-reference.md)
 registry. A step that matches no keyword fails the story.

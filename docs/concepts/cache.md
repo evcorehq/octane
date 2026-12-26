@@ -14,18 +14,22 @@ Each story execution produces a cache entry keyed by the SHA-256 of:
 |---------------------|------------------------------------------------------------|
 | `test_id`           | Story `Id` Meta key                                        |
 | `scope_key`         | Station handle, run ID, or empty string (per scope type)   |
-| `csms_endpoint_sha` | SHA-256 of the CSMS URL, subprotocol, and auth mode        |
+| `csms_endpoint_sha` | SHA-256 of what the run connects with: see below           |
 | `octane_version`    | Build version of the `octane` binary                       |
 | `ocpp_version`      | OCPP version from story Meta or run config                 |
 | `story_content_sha` | SHA-256 of the story file and all transitive prerequisites |
 | `parameter_sha`     | SHA-256 of bound parameter values                          |
 
+`csms_endpoint_sha` covers the CSMS addresses, the client certificate, the TLS check, and
+whether there is a control endpoint.
+
 Any change to any field produces a different key, so a modified story, a new
 CSMS endpoint, or an OCTANE upgrade automatically invalidates relevant entries.
 Old unreachable entries are removed by `Prune`.
 
-The entry stores the pass/fail/skip status as `result.json` and, optionally,
-the OCPP-J wire trace as `trace.json`.
+OCTANE stores only a story that passed. A story that failed or was skipped runs
+again. The entry has the result as `result.json` and, optionally, the OCPP-J wire
+trace as `trace.json`.
 
 ## Cache location
 
@@ -65,8 +69,9 @@ Meta
     Cache-TTL: 24h
 ```
 
-A `Cache-TTL` of `0` (or the key being absent) means the entry never expires
-by TTL and is only removed by explicit `Prune` with a max-age argument.
+Without the key, the entry never expires by TTL and is only removed by explicit
+`Prune` with a max-age argument. A `Cache-TTL` of zero or less is an error in the
+story.
 
 ## Atomic write protocol
 

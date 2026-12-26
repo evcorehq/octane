@@ -26,12 +26,6 @@ const fmtOpen = "Open: %v"
 // fmtPut is the Fatalf format for Put failures in tests.
 const fmtPut = "Put: %v"
 
-// testDirMode is the permission bits for test entry directories (rwxr-x---).
-const testDirMode = 0o750
-
-// testFileMode is the permission bits for test data files (rw-------).
-const testFileMode = 0o600
-
 // shaEndpoint is a 64-char hex placeholder for CSMSEndpointSHA in tests.
 const shaEndpoint = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
 	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -104,7 +98,7 @@ func Test_cache_RoundTrip(t *testing.T) {
 	}
 }
 
-// Test_cache_TornWriteRejected verifies that a stray result.json.tmp
+// Test_cache_TornWriteRejected verifies that a stray temporary
 // file (simulating an interrupted Put whose rename never completed) is
 // never surfaced by Get as a valid entry.
 //
@@ -129,17 +123,18 @@ func Test_cache_TornWriteRejected(t *testing.T) {
 	// Build the path that FileCache uses: <dir>/results/<hash[:2]>/<hash>/
 	entryDir := filepath.Join(tmpDir, "results", hash[:2], hash)
 
-	err = os.MkdirAll(entryDir, testDirMode)
+	err = cch.Put(ctx, key, cache.Entry{Result: []byte(`{}`)})
 	if err != nil {
-		t.Fatalf("create entry dir: %v", err)
+		t.Fatalf("Put: %v", err)
 	}
 
-	// Drop the intermediate temp file; the atomic rename never happens.
-	tmpPath := filepath.Join(entryDir, "result.json.tmp")
+	// Go back to the moment before the rename: the whole entry is only in the
+	// temporary file.
+	resultPath := filepath.Join(entryDir, "result.json")
 
-	err = os.WriteFile(tmpPath, []byte(`{"schema_version":1}`), testFileMode)
+	err = os.Rename(resultPath, resultPath+".123.tmp")
 	if err != nil {
-		t.Fatalf("write .tmp artefact: %v", err)
+		t.Fatalf("rename the result: %v", err)
 	}
 
 	// Get must not treat the .tmp file as a valid cache entry.

@@ -85,7 +85,7 @@ reason, name and date.
 
 Exit codes: 0 when the skips are recorded; 64 when no story matches, or for a
 wrong flag or file.`,
-		Example: `  octane skip add --story reserve_now_accepted --reason "not built yet"
+		Example: `  octane skip add --story connector_reservation_occupied --reason "not built yet"
   octane skip add --tag reservation --connection citrineos --reason "no reservations"`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			err := addSkips(cmd.OutOrStdout(), args, globalFlags, flags)
@@ -116,7 +116,7 @@ func newSkipRemoveCmd(globalFlags *globalFlagsT) *cobra.Command {
 run again. --story also finds a skip whose story no longer exists.
 
 Exit codes: 0, also when no skip matches; 64 for a wrong flag or file.`,
-		Example: `  octane skip remove --story reserve_now_accepted
+		Example: `  octane skip remove --story connector_reservation_occupied
   octane skip remove --story '*' --connection citrineos`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			err := removeSkips(cmd.OutOrStdout(), args, globalFlags, flags)

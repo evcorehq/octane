@@ -348,3 +348,33 @@ func Test_csmsRespondsWithStatus_setsRegisteredFlag(t *testing.T) {
 		t.Error("stationIsInRegisteredState: want an error before the CSMS answers the next boot")
 	}
 }
+
+// A CSMS that answers with another status did not accept the station, also when
+// the story expects that status.
+func Test_csmsRespondsWithStatus_registersOnlyWhenAccepted(t *testing.T) {
+	t.Parallel()
+
+	for _, status := range []string{"Pending", "Rejected"} {
+		station := mock.NewMockStation()
+		state := newState(t, station)
+
+		err := runKeyword(t, state, patternSendBoot, map[string]any{"station": stationHandle, "reason": reasonNormal})
+		if err != nil {
+			t.Fatalf(sendBootNotificationFailure, err)
+		}
+
+		payload := bootConfPayload(float64(heartbeatIntervalInRange))
+		payload["status"] = status
+		station.QueueFrame([]any{msgTypeCallResult, "octane-bootnotification-1", payload})
+
+		err = runKeyword(t, state, patternCSMSResponds, map[string]any{"status": status, "timeout": defaultTimeout})
+		if err != nil {
+			t.Fatalf("csmsRespondsWithStatus(%s): %v", status, err)
+		}
+
+		err = runKeyword(t, state, patternStationRegistered, map[string]any{"station": stationHandle})
+		if err == nil {
+			t.Errorf("a station whose boot is %s is in the registered state", status)
+		}
+	}
+}

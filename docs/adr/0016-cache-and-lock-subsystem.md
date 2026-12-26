@@ -253,7 +253,7 @@ for CI scripts that don't expect concurrent local runs).
 ### Operator surface
 
 ```text
-octane cache info     # cache directory, total size, entry count
+octane cache info     # cache directory
 octane cache prune    # remove entries older than --max-age (default 30d)
                       # or with TTL exceeded
 octane cache clear    # remove all cache content
@@ -266,7 +266,7 @@ octane cache trace <key>                     # print trace.json
 `octane cache prune` is implemented as a filesystem walk: any
 result file whose `finished_at + ttl_seconds < now` or whose
 mtime is older than `--max-age` is deleted along with its trace.
-Empty fanout directories are removed.
+Empty fanout directories stay, because another run can be writing there.
 
 ## CI integration
 
@@ -382,12 +382,12 @@ The cache is local-only. It is never committed.
 
 ## Pruning and size management
 
-The cache grows monotonically until pruned. Two pruning paths:
+The cache grows monotonically until pruned. Pruning paths:
 
 | Trigger                     | Mechanism                                                                                                           |
 |-----------------------------|---------------------------------------------------------------------------------------------------------------------|
 | Manual                      | `octane cache prune --max-age 7d`                                                                                   |
-| Automatic (per-run, opt-in) | `octane.yml` carries `cache.auto_prune_max_age: 30d`; the runner prunes at startup                                  |
+| Automatic (per-run, opt-in) | Not built: `octane.yml` would carry `cache.auto_prune_max_age: 30d`                                                 |
 | CI                          | The CI cache layer evicts old keys per its own LRU policy (GitHub: 10GB per repo; GitLab: configurable per project) |
 
 A cache directory with several thousand entries is fine; SQLite

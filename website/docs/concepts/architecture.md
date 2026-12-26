@@ -89,7 +89,8 @@ results:
 - **Determinism** — a single injected `Clock` and seeded `Rand` mean the
   same inputs produce the same outputs. Engine code never calls
   `time.Now()` or unseeded randomness directly.
-- **Reports** — builds one in-memory report tree and serializes it twice.
+- **Reports** — builds one in-memory report tree and writes it in each format that you
+  choose.
 
 ## One engine, three ways in
 

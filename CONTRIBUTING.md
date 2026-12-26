@@ -110,7 +110,7 @@ Meta
     Tags:        <comma list, must include one of:
                   wire-only | multi-station | operator-assisted>
     Stations:    <integer >= 1>
-    Timeout:     <duration; optional, default from config>
+    Timeout:     <duration; optional, not used by the runner yet>
     Parameters:  <comma list of names referenced in steps; optional>
     Depends:     <YAML list of prereq IDs; optional>
 ```
@@ -259,14 +259,15 @@ raw     := args.Any("payload")       // {payload:any}     → any
 Every accessor **panics** when the requested key is absent or has the
 wrong type. This is intentional. The registry validates that every
 `{name:type}` placeholder declared in a pattern has a corresponding
-accessor call in the keyword body at `init()` time (static analysis,
+accessor call in the keyword body when the keyword registers (static analysis,
 not reflection). A runtime panic means a registry bug, not an authoring
 bug. Do not wrap accessor calls in `recover()` — fix the pattern or the
 registration instead.
 
 ### Registering a keyword with `registry.Register`
 
-Register the keyword from your package's `init()` function:
+Register the keyword from the `Register` function of your package. `cmd/octane` calls
+it once at startup:
 
 ```go
 package boot
@@ -278,7 +279,8 @@ import (
     "github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
-func init() {
+// Register adds the keywords of this package to the global registry.
+func Register() {
     registry.Register(api.Keyword{
         Pattern:     "station {station:station} sends BootNotification with reason {reason:string}",
         Layer:       api.LayerDomain,

@@ -87,8 +87,8 @@ func TestTally(t *testing.T) {
 func TestAreaName(t *testing.T) {
 	t.Parallel()
 
-	if got := AreaName("2.0.1", "OCPP 2.0.1 Part 2 -B01 Cold Boot Charging Station"); got == "" {
-		t.Error("no area for a known use case")
+	if got := AreaName("2.0.1", "OCPP 2.0.1 Part 2 -B01 Cold Boot Charging Station"); got != "Provisioning" {
+		t.Errorf("area %q for the use case B01, want Provisioning", got)
 	}
 
 	if got := AreaName("2.0.1", "nothing"); got != "" {
