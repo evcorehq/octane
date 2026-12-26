@@ -33,6 +33,7 @@ type report struct {
 type story struct {
 	TestID       string `json:"testId"`
 	ScopeKey     string `json:"scopeKey"`
+	OCPPVersion  string `json:"ocppVersion"`
 	Status       string `json:"status"`
 	TracePresent bool   `json:"tracePresent"`
 	Trace        *trace `json:"trace"`

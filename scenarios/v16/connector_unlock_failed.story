@@ -31,6 +31,7 @@ Scenario: CSMS tries to unlock a connector; station reports UnlockFailed
     When  the CSMS sends UnlockConnector with connectorId {connectorId}
           to station "CP01" within 30 seconds
     Then  station "CP01" responds to UnlockConnector with status "UnlockFailed"
+    And   the CSMS accepts the response without error within 5 seconds
 
 Teardown
     Disconnect station "CP01"

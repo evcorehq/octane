@@ -41,7 +41,7 @@
       "startedAt": "2024-01-15T10:00:00Z",
       "finishedAt": "2024-01-15T10:00:10Z",
       "durationMs": 10000,
-      "findings": null,
+      "findings": [],
       "tracePresent": true,
       "trace": {
         "frames": [
@@ -103,7 +103,7 @@
       "startedAt": "2024-01-15T10:00:20Z",
       "finishedAt": "2024-01-15T10:00:20Z",
       "durationMs": 0,
-      "findings": null,
+      "findings": [],
       "tracePresent": false,
       "cause": "tc_heartbeat/CP01",
       "causeChain": [

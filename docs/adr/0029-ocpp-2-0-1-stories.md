@@ -62,7 +62,7 @@ the story expects names only what matters:
 | `"<now>"`, `"<now+60s>"`, `"<now-60s>"` | the time of the run's clock, or a time before or after it |
 | `"<any>"` | the field is there (expected payload only) |
 | `"<none>"` | the field is not there (expected payload only) |
-| `"<a\|b>"` | one of the strings (expected payload only) |
+| `"<a\|b>"` | one of the strings; `"<none\|a>"` is `a` or no field (expected payload only) |
 | `"<new-password>"` | the second password of the run (ADR 0027), or in an expected payload the password that the CSMS sent |
 | `"<certificate>"` | the test root certificate that OCTANE holds, in PEM form |
 | `"<certificate-signing-request>"` | a Certificate Signing Request for a new key pair of the station, in PEM form (ADR 0028, section 4; payload of the station only) |

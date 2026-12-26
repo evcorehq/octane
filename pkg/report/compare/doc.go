@@ -10,8 +10,8 @@
 //   - the story has the same status;
 //   - the wire traces hold the same message sequence: the same message
 //     type and action at each position;
-//   - each CALLRESULT answers the same CALL, and each CALLERROR carries the
-//     same error code;
+//   - each CALLRESULT answers the same CALL, and each CALLERROR and
+//     CALLRESULTERROR carries the same error code;
 //   - the payloads are equal once free values are removed.
 //
 // Free values are the values a CSMS may choose freely, so they differ from
@@ -31,8 +31,9 @@
 //   - the error description and error details of a CALLERROR, which
 //     OCPP-J 1.6, section 4.2.3, leaves to the implementation.
 //
-// Compare reads every frame with ocpp16j.Parse (ADR 0020). A frame that is
-// not a valid OCPP-J message is compared byte for byte.
+// Compare reads every frame with the OCPP-J module of the OCPP version of the
+// story (ADR 0020). A frame that is not a valid OCPP-J message is compared byte
+// for byte.
 //
 // A report written with --no-trace-on-pass has no trace for passed stories.
 // Compare then checks the status only, and reports a difference when one

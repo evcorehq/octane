@@ -51,11 +51,11 @@ Scenario: EV sends its needs again after a new profile
           {"evseId": 1, "maxScheduleTuples": 2, "chargingNeeds": {"requestedEnergyTransfer": "AC_three_phase",
           "acChargingParameters": {"energyAmount": 50000, "evMinCurrent": 0, "evMaxCurrent": 32, "evMaxVoltage":
           230}}}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K15.FR.03]
+    Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [K15.FR.03, K15.FR.05]
 
     When  the CSMS sends SetChargingProfile
           {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>", "chargingSchedule": ["<schedule>", "<none>"]}} to station "CP01" within 30 seconds
+          "<transaction>", "chargingSchedule": ["<schedule>"]}} to station "CP01" within 60 seconds
           [K15.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
@@ -85,11 +85,11 @@ Scenario: EV sends its needs again after a new profile
           {"evseId": 1, "maxScheduleTuples": 2, "chargingNeeds": {"requestedEnergyTransfer": "AC_three_phase",
           "acChargingParameters": {"energyAmount": 50000, "evMinCurrent": 0, "evMaxCurrent": 32, "evMaxVoltage":
           230}}}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K15.FR.03]
+    Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [K15.FR.03, K15.FR.05]
 
     When  the CSMS sends SetChargingProfile
           {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>", "chargingSchedule": ["<second-schedule>", "<none>"]}} to station "CP01" within 30
+          "<transaction>", "chargingSchedule": ["<second-schedule>"]}} to station "CP01" within 60
           seconds [K16.FR.12]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 

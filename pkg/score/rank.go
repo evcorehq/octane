@@ -29,6 +29,10 @@ const (
 	// certain is the share of the calculations that a CSMS must win to rank
 	// higher.
 	certain = 0.95
+
+	// tolerance is the largest difference between two equal scores: the order
+	// of a sum changes its last digits.
+	tolerance = 1e-6
 )
 
 // Winner says which CSMS ranks higher.
@@ -120,9 +124,9 @@ func compareStories(version string, first, second []tally) Ranking {
 	others := secondModel.sample()
 	for index, one := range firstModel.sample() {
 		switch {
-		case one > others[index]:
+		case one-others[index] > tolerance:
 			firstWins++
-		case one < others[index]:
+		case others[index]-one > tolerance:
 			secondWins++
 		default:
 		}

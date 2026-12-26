@@ -304,6 +304,65 @@ func TestCompare_frames(t *testing.T) {
 	}
 }
 
+// The version of a story says how its messages are read.
+func TestCompare_versions(t *testing.T) {
+	t.Parallel()
+
+	of := func(version string, frames ...string) []byte {
+		return []byte(strings.Replace(string(report(frames...)),
+			`"testId": "s"`, `"testId": "s", "ocppVersion": "`+version+`"`, 1))
+	}
+
+	const (
+		call   = `[2, "1", "NotifyPeriodicEventStream", {}]`
+		send   = `[6, "2", "NotifyPeriodicEventStream", {"id": 1}]`
+		other  = `[6, "2", "NotifyPeriodicEventStream", {"id": 2}]`
+		broken = `[5, "1", "FormatViolation", "a", {}]`
+		wrong  = `[5, "2", "InternalError", "b", {}]`
+	)
+
+	for name, test := range map[string]struct {
+		version, base, other string
+		want                 []string
+	}{
+		"SEND": {
+			"2.1", send, other,
+			[]string{"s/CP01: frame 2: SEND NotifyPeriodicEventStream: payload.id is 1 in base, 2 in other"},
+		},
+		"CALLRESULTERROR": {
+			"2.1", broken, wrong,
+			[]string{
+				"s/CP01: frame 2: CALLRESULTERROR NotifyPeriodicEventStream in base, CALLRESULTERROR in other",
+			},
+		},
+		"error code that only 2.0.1 has": {
+			"2.0.1", `[4, "1", "FormatViolation", "a", {}]`, `[4, "1", "FormatViolation", "b", {}]`, nil,
+		},
+		"message type that 2.0.1 does not have": {
+			"2.0.1", send, other,
+			[]string{
+				`s/CP01: frame 2: invalid frame: [6,"2","NotifyPeriodicEventStream",{"id":1}] in base, ` +
+					`[6,"2","NotifyPeriodicEventStream",{"id":2}] in other`,
+			},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			diffs, err := compare.Compare(
+				of(test.version, call, test.base), of(test.version, call, test.other), compare.Options{},
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if got := lines(diffs); !slices.Equal(got, test.want) {
+				t.Errorf("got %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 // TestCompare_invalidReports checks the errors for reports Compare cannot
 // read.
 func TestCompare_invalidReports(t *testing.T) {

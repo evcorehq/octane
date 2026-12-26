@@ -43,6 +43,7 @@ Scenario: CSMS asks to unlock a fixed-cable connector; station answers NotSuppor
     When  the CSMS sends UnlockConnector with connectorId {connectorId}
           to station "CP01" within 30 seconds
     Then  station "CP01" responds to UnlockConnector with status "NotSupported"
+    And   the CSMS accepts the response without error within 5 seconds
 
 Teardown
     Disconnect station "CP01"
