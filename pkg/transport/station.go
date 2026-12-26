@@ -199,7 +199,8 @@ func (sta *Handle) Close() error {
 
 // IsOpen reports whether the connection is currently open. It returns
 // false once [Close] has been called, and once the server has closed the
-// connection. IsOpen is safe for concurrent use.
+// connection. A close that follows more messages than the station buffers shows
+// only after a caller took some of them. IsOpen is safe for concurrent use.
 func (sta *Handle) IsOpen() bool {
 	select {
 	case <-sta.closed:
