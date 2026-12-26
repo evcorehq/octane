@@ -29,8 +29,7 @@ type Frame struct {
 	ID string
 	// Action is the one of a Call or a Send.
 	Action string
-	// Payload is the one of a Call, a CallResult, a CallError
-	// or a Send.
+	// Payload is the one of a Call, a CallResult or a Send.
 	Payload json.RawMessage
 	// ErrorCode and ErrorDescription are the ones of a CallError or a
 	// CallResultError.
@@ -55,7 +54,7 @@ type Protocol struct {
 	Version api.OCPPVersion
 	// Parse reads the JSON text of a message.
 	Parse func(data []byte) (Frame, error)
-	// Write returns the JSON text of a Call, a CallResult or a Send.
+	// Write returns the JSON text of each message that a station sends.
 	Write func(frame Frame) ([]byte, error)
 	// Messages holds every Action of the version.
 	Messages map[string]Message

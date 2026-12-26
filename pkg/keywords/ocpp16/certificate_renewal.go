@@ -44,8 +44,6 @@ func registerCertificateRenewalKeywords() {
 			Func:    stationRespondsToCertificateSigned,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -140,14 +138,7 @@ func sendSignCertificate(ctx context.Context, state api.State, args api.Args) er
 func csmsRespondsToSignCertificate(ctx context.Context, state api.State, args api.Args) error {
 	action := ocpp16json.ActionSignCertificate
 
-	info, ok := popPending(state)
-	if !ok || info.action != string(action) {
-		return api.MissingStepError(fmt.Sprintf("ocpp16: no pending %s; send one first", action))
-	}
-
-	conf, err := expectConfirmation[signcertificate.Conf](
-		ctx, state, info.station, info.msgID, action, args.Duration("timeout"),
-	)
+	info, conf, err := expectAnswer[signcertificate.Conf](ctx, state, action, args.Duration("timeout"))
 	if err != nil {
 		return err
 	}

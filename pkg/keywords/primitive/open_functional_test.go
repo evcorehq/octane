@@ -3,10 +3,8 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the connection-open primitive keywords
-// (spec 004 -10, items 1–2) against a local WebSocket server created with
+// against a local WebSocket server created with
 // net/http/httptest. These tests do not reach the public internet.
-//
-// Task: T-004-05
 // AC1: A registered Station handle appears in mock.State after the open
 // keyword's Func executes successfully.
 

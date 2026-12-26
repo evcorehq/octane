@@ -67,8 +67,6 @@ func registerCertificateKeywords() {
 			Func:    stationRespondsToDeleteCertificate,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -118,13 +116,13 @@ func csmsSendsInstallCertificate(ctx context.Context, state api.State, args api.
 		return fmt.Errorf("ocpp16: station %q: InstallCertificate certificateType: want %q, got %q", station, want, got)
 	}
 
-	certificate, err := parseCertificate(req.Certificate())
+	certificate, err := lifecycle.ParseCertificate(req.Certificate())
 	if err != nil {
 		return fmt.Errorf("ocpp16: station %q: InstallCertificate certificate: %w", station, err)
 	}
 
 	if state.Control() != nil {
-		asked, err := parseCertificate(lifecycle.TestCertificate())
+		asked, err := lifecycle.ParseCertificate(lifecycle.TestCertificate())
 		if err != nil || !certificate.Equal(asked) {
 			return fmt.Errorf("ocpp16: station %q: InstallCertificate certificate: %w", station, errOtherCertificate)
 		}

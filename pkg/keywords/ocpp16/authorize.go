@@ -31,19 +31,12 @@ func sendAuthorize(
 		return fmt.Errorf("ocpp16: station %q: Authorize.req: %w", station, err)
 	}
 
-	msgID := nextMsgID(state, station, string(ocpp16json.ActionAuthorize))
-
 	req := authorize.NewReq(authorize.ReqFields{IdTag: token})
 
-	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionAuthorize, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionAuthorize, req)
+	if err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station: station,
-		msgID:   msgID,
-		action:  string(ocpp16json.ActionAuthorize),
-	})
 
 	state.Logf(
 		"station %q sent Authorize (idTag=%q, msgID=%s)",
@@ -71,16 +64,7 @@ func csmsRespondsToAuthorize(
 	expectedStatus := args.String("status")
 	timeout := args.Duration("timeout")
 
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending Authorize; call sendAuthorize first",
-		)
-	}
-
-	conf, err := expectConfirmation[authorize.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionAuthorize, timeout,
-	)
+	info, conf, err := expectPending[authorize.Conf](ctx, state, ocpp16json.ActionAuthorize, timeout)
 	if err != nil {
 		return err
 	}

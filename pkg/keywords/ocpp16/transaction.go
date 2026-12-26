@@ -46,17 +46,10 @@ func startTransaction(
 		return fmt.Errorf("ocpp16: station %q: StartTransaction.req: %w", station, err)
 	}
 
-	msgID := nextMsgID(state, station, actionStartTransaction)
-
-	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionStartTransaction, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionStartTransaction, req)
+	if err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station: station,
-		msgID:   msgID,
-		action:  actionStartTransaction,
-	})
 
 	state.Logf(
 		"station %q sent StartTransaction (connector=%d, idTag=%q, meterStart=%d, msgID=%s)",
@@ -129,16 +122,7 @@ func csmsRespondsToStartTransaction(
 	expectedStatus := args.String("status")
 	timeout := args.Duration("timeout")
 
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending StartTransaction; call sendStartTransaction first",
-		)
-	}
-
-	conf, err := expectConfirmation[starttransaction.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionStartTransaction, timeout,
-	)
+	info, conf, err := expectPending[starttransaction.Conf](ctx, state, ocpp16json.ActionStartTransaction, timeout)
 	if err != nil {
 		return err
 	}
@@ -155,7 +139,7 @@ func csmsRespondsToStartTransaction(
 		)
 	}
 
-	if txID := int(conf.TransactionId().Value()); txID > positiveTransactionIDBoundary {
+	if txID := int(conf.TransactionId().Value()); txID > 0 {
 		state.Stash(transactionIDKey, txID)
 	}
 
@@ -185,7 +169,7 @@ func startTransactionAssignsPositiveTransactionID(
 		)
 	}
 
-	if txID := conf.TransactionId().Value(); txID <= positiveTransactionIDBoundary {
+	if txID := conf.TransactionId().Value(); txID <= 0 {
 		return fmt.Errorf(
 			"ocpp16: StartTransaction.conf transactionId must be positive, got %d",
 			txID,

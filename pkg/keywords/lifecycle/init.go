@@ -17,8 +17,7 @@ func Register() {
 	registerIDTokenKeywords(api.OCPP21)
 
 	for _, version := range []api.OCPPVersion{api.OCPP16, api.OCPP201, api.OCPP21} {
-		registerConnectKeywords(version)
-		registerSubprotocolKeywords(version)
+		registerConnectionKeywords(version)
 		registerSecurityKeywords(version)
 		registerRenewalKeywords(version)
 		registerOperatorKeywords(version)
@@ -54,60 +53,25 @@ func handshakeRequirement(version api.OCPPVersion) string {
 	}
 }
 
-// registerConnectKeywords adds the keywords that connect a station of version
-// and check its connection.
-func registerConnectKeywords(version api.OCPPVersion) {
-	registry.Register(api.Keyword{
-		Pattern:     "station {station:string} connects to the CSMS",
-		Layer:       api.LayerDomain,
-		OCPPVersion: version,
-		Func:        connectToCSMS(version),
-		Requirement: handshakeRequirement(version),
-	})
-
-	registry.Register(api.Keyword{
-		Pattern: "the OCPP-J handshake completes within" +
-			" {timeout:duration}",
-		Layer:       api.LayerDomain,
-		OCPPVersion: version,
-		Func:        handshakeCompletes,
-		Requirement: handshakeRequirement(version),
-	})
-
-	registry.Register(api.Keyword{
-		Pattern:     "station {station:string} is in the connected state",
-		Layer:       api.LayerDomain,
-		OCPPVersion: version,
-		Func:        assertConnectedState,
-		Requirement: handshakeRequirement(version),
-	})
-}
-
-func registerSubprotocolKeywords(version api.OCPPVersion) {
-	registry.Register(api.Keyword{
-		Pattern: "station {station:string} offers subprotocols" +
-			" {subprotocols:string} to the CSMS",
-		Layer:       api.LayerDomain,
-		OCPPVersion: version,
-		Func:        offerSubprotocols,
-		Requirement: handshakeRequirement(version),
-	})
-
-	registry.Register(api.Keyword{
-		Pattern:     "the CSMS accepts none of the offered subprotocols",
-		Layer:       api.LayerDomain,
-		OCPPVersion: version,
-		Func:        csmsAcceptsNoSubprotocol,
-		Requirement: handshakeRequirement(version),
-	})
-
-	registry.Register(api.Keyword{
-		Pattern:     "the CSMS selects subprotocol {subprotocol:string}",
-		Layer:       api.LayerDomain,
-		OCPPVersion: version,
-		Func:        csmsSelectsSubprotocol,
-		Requirement: handshakeRequirement(version),
-	})
+// registerConnectionKeywords adds the keywords that connect a station of
+// version, check its connection and negotiate the subprotocol.
+func registerConnectionKeywords(version api.OCPPVersion) {
+	for pattern, keyword := range map[string]api.Func{
+		"station {station:string} connects to the CSMS":                                  connectToCSMS(version),
+		"the OCPP-J handshake completes within {timeout:duration}":                       handshakeCompletes,
+		"station {station:string} is in the connected state":                             assertConnectedState,
+		"station {station:string} offers subprotocols {subprotocols:string} to the CSMS": offerSubprotocols,
+		"the CSMS accepts none of the offered subprotocols":                              csmsAcceptsNoSubprotocol,
+		"the CSMS selects subprotocol {subprotocol:string}":                              csmsSelectsSubprotocol,
+	} {
+		registry.Register(api.Keyword{
+			Pattern:     pattern,
+			Layer:       api.LayerDomain,
+			OCPPVersion: version,
+			Func:        keyword,
+			Requirement: handshakeRequirement(version),
+		})
+	}
 }
 
 // securityRequirements returns the requirement of each step about security, for

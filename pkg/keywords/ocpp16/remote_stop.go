@@ -94,7 +94,7 @@ func operatorAsksRemoteStopForRunningTransaction(
 	state api.State,
 	args api.Args,
 ) error {
-	station := unquote(args.String("station"))
+	station := args.String("station")
 
 	transactionID, ok := runningTransactionID(state)
 	if !ok {
@@ -116,16 +116,7 @@ func operatorAsksRemoteStopForRunningTransaction(
 // StartTransaction response keyword, without removing it, so the
 // StopTransaction keyword still finds it.
 func runningTransactionID(state api.State) (int, bool) {
-	val, ok := state.Pop(transactionIDKey)
-	if !ok {
-		return noNumericPayloadValue, false
-	}
-
-	state.Stash(transactionIDKey, val)
-
-	transactionID, ok := val.(int)
-
-	return transactionID, ok
+	return peek[int](state, transactionIDKey)
 }
 
 // stationRespondsToRemoteStop implements:

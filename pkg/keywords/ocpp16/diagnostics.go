@@ -42,8 +42,6 @@ func registerDiagnosticsKeywords() {
 			Func:    csmsAcknowledgesFirmwareStatus,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }

@@ -3,9 +3,7 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the send primitive keywords
-// (spec 004 -10, items 4–5) against mock.MockState and mock.MockStation.
-//
-// Task: T-004-14
+// against mock.MockState and mock.MockStation.
 // AC2: "send raw frame {frame:any} on station {station:string}" encodes the
 // frame and emits it on the station's wire.
 // AC2: "send raw bytes {bytes:string} on station {station:string}" decodes a

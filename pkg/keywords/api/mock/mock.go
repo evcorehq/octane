@@ -20,7 +20,6 @@
 //	err := myKeyword(context.Background(), state, args)
 //	// assert err, station.SentFrames(), state.Logs(), …
 //
-// Task: T-003-40
 // AC8: Given a mock State and Station from pkg/keywords/api/mock, when a
 // third-party keyword is unit-tested against them, then the test does not
 // require importing pkg/runner/, pkg/transport/, or any network library.

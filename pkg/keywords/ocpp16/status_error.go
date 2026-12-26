@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 
-	ocpp16json "github.com/evcorehq/ocpp16j"
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -18,10 +17,8 @@ const patternStatusWithErrorCode = "station {station:string} sends StatusNotific
 
 func registerStatusErrorKeywords() {
 	registerKeyword(api.Keyword{
-		Pattern:     patternStatusWithErrorCode,
-		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
-		Func:        sendStatusNotificationWithError,
+		Pattern: patternStatusWithErrorCode,
+		Func:    sendStatusNotificationWithError,
 	})
 }
 
@@ -50,26 +47,9 @@ func sendStatusNotificationWithError(
 		return fmt.Errorf("ocpp16: station %q: StatusNotification.req errorCode: %w", station, err)
 	}
 
-	req, err := newStatusNotificationReq(state, connectorID, status, pointError)
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: StatusNotification.req: %w", station, err)
-	}
-
-	action := ocpp16json.ActionStatusNotification
-	msgID := nextMsgID(state, station, string(action))
-
-	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
+	if err := sendStatus(ctx, state, station, connectorID, status, pointError); err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station:         station,
-		msgID:           msgID,
-		action:          string(action),
-		connectorID:     connectorID,
-		connectorStatus: status,
-	})
-	state.Stash(connectorKey(station, connectorID), status)
 
 	state.Logf(
 		"station %q sent StatusNotification connector=%d status=%q errorCode=%q",

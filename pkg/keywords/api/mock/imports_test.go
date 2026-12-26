@@ -11,8 +11,6 @@
 // imports only the mock package and the standard library. If mock.go ever
 // acquired a pkg/runner or pkg/transport import, the build would fail
 // before this test could run.
-//
-// Task: T-003-41
 // AC8: Given a mock State and Station from pkg/keywords/api/mock, when a
 // third-party keyword is unit-tested against them, then the test does not
 // require importing pkg/runner/, pkg/transport/, or any network library.

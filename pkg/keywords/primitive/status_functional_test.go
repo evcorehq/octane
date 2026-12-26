@@ -3,9 +3,7 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the connection-status assertion keywords
-// (spec 004 -10, items 9–10) against mock.MockState and mock.MockStation.
-//
-// Task: T-004-05
+// against mock.MockState and mock.MockStation.
 // AC1: "the connection on station {station} is open" passes when
 // MockStation.IsOpen() returns true and fails when it returns false.
 // "the connection on station {station} is closed" behaves inversely.

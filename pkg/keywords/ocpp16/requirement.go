@@ -36,6 +36,9 @@ const csmsPrefix = "the CSMS "
 // of the CSMS gets the requirement of the operation in its pattern, unless it
 // names one itself.
 func registerKeyword(keyword api.Keyword) {
+	keyword.Layer = api.LayerDomain
+	keyword.OCPPVersion = api.OCPP16
+
 	if what, ok := strings.CutPrefix(keyword.Pattern, csmsPrefix); ok && keyword.Requirement == "" {
 		keyword.Requirement = operationRequirement(strings.Fields(what))
 	}

@@ -13,7 +13,7 @@ import (
 )
 
 // FuzzParseCertificate checks the certificate that a CSMS installs: one X.509
-// certificate, whose hash data can be made, or an errNoCertificate.
+// certificate, whose hash data can be made, or an lifecycle.ErrNoCertificate.
 func FuzzParseCertificate(f *testing.F) {
 	root := lifecycle.TestCertificate()
 
@@ -26,17 +26,17 @@ func FuzzParseCertificate(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, text string) {
-		certificate, err := parseCertificate(text)
+		certificate, err := lifecycle.ParseCertificate(text)
 		if err != nil {
-			if certificate != nil || !errors.Is(err, errNoCertificate) {
-				t.Fatalf("parseCertificate(%q) = %v, %v", text, certificate, err)
+			if certificate != nil || !errors.Is(err, lifecycle.ErrNoCertificate) {
+				t.Fatalf("ParseCertificate(%q) = %v, %v", text, certificate, err)
 			}
 
 			return
 		}
 
 		if strings.Count(text, "-----BEGIN ") != 1 {
-			t.Fatalf("parseCertificate(%q) accepts more than one block", text)
+			t.Fatalf("ParseCertificate(%q) accepts more than one block", text)
 		}
 
 		first, err := hashCertificate(certificate, "SHA256")

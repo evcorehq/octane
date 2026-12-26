@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // FuzzReadObject checks that a payload in a story is one JSON object and nothing
@@ -131,8 +132,9 @@ func FuzzEvidence(f *testing.F) {
 	f.Add("-----BEGIN CERTIFICATE-----\nMAA=\n-----END CERTIFICATE-----\n")
 
 	f.Fuzz(func(t *testing.T, text string) {
-		if certificate, err := parseCertificate(text); (certificate == nil) != errors.Is(err, errNoCertificate) {
-			t.Fatalf("parseCertificate(%q) = %v, %v", text, certificate, err)
+		certificate, err := lifecycle.ParseCertificate(text)
+		if (certificate == nil) != errors.Is(err, lifecycle.ErrNoCertificate) {
+			t.Fatalf("ParseCertificate(%q) = %v, %v", text, certificate, err)
 		}
 
 		if err := checkEXI(text); err != nil && !errors.Is(err, errNotEXI) {

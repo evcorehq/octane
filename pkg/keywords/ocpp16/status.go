@@ -31,35 +31,49 @@ func sendStatusNotification(
 	connectorID := args.Int(fieldConnectorID)
 	status := args.String("status")
 
-	req, err := newStatusNotificationReq(
-		state, connectorID, status, ocpp16types.ChargePointErrorCodeNoError,
-	)
+	err := sendStatus(ctx, state, station, connectorID, status, ocpp16types.ChargePointErrorCodeNoError)
 	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: StatusNotification.req: %w", station, err)
-	}
-
-	msgID := nextMsgID(state, station, string(ocpp16json.ActionStatusNotification))
-
-	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionStatusNotification, req); err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station:         station,
-		msgID:           msgID,
-		action:          string(ocpp16json.ActionStatusNotification),
-		connectorID:     connectorID,
-		connectorStatus: status,
-	})
-
-	// Record the connector state immediately; the CSMS only acknowledges,
-	// it does not specify the resulting state.
-	state.Stash(connectorKey(station, connectorID), status)
 
 	state.Logf(
 		"station %q sent StatusNotification connector=%d status=%q",
 		station, connectorID, status,
 	)
+
+	return nil
+}
+
+// sendStatus sends a StatusNotification.req and records the status of the
+// connector at once: the CSMS only acknowledges, it does not specify the
+// resulting state.
+func sendStatus(
+	ctx context.Context,
+	state api.State,
+	station string,
+	connectorID int,
+	status string,
+	errorCode ocpp16types.ChargePointErrorCode,
+) error {
+	req, err := newStatusNotificationReq(state, connectorID, status, errorCode)
+	if err != nil {
+		return fmt.Errorf("ocpp16: station %q: StatusNotification.req: %w", station, err)
+	}
+
+	action := ocpp16json.ActionStatusNotification
+
+	msgID, err := sendCall(ctx, state, station, action, req)
+	if err != nil {
+		return err
+	}
+
+	state.Stash(pendingKey, &pendingInfo{
+		station:     station,
+		msgID:       msgID,
+		action:      string(action),
+		connectorID: connectorID,
+	})
+	state.Stash(connectorKey(station, connectorID), status)
 
 	return nil
 }
@@ -113,16 +127,7 @@ func csmsAcknowledgesStatus(
 ) error {
 	timeout := args.Duration("timeout")
 
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending StatusNotification; call sendStatusNotification first",
-		)
-	}
-
-	conf, err := expectConfirmation[statusnotification.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionStatusNotification, timeout,
-	)
+	info, conf, err := expectPending[statusnotification.Conf](ctx, state, ocpp16json.ActionStatusNotification, timeout)
 	if err != nil {
 		return err
 	}

@@ -146,6 +146,25 @@ func sameStation(got, want pkix.Name) bool {
 		len(got.Organization) > 0 && got.Organization[0] == want.Organization[0]
 }
 
+// ErrNoCertificate is returned for a value that is not one X.509 certificate
+// in PEM form (requirement A00.FR.507).
+var ErrNoCertificate = errors.New("want one X.509 certificate in PEM form")
+
+// ParseCertificate reads one X.509 certificate in PEM form. Its errors wrap
+// [ErrNoCertificate].
+func ParseCertificate(text string) (*x509.Certificate, error) {
+	certificates, err := ParseCertificates(text)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrNoCertificate, err)
+	}
+
+	if len(certificates) != 1 {
+		return nil, fmt.Errorf("%w, got %d", ErrNoCertificate, len(certificates))
+	}
+
+	return certificates[0], nil
+}
+
 // ParseCertificates reads one or more X.509 certificates in PEM form. A damaged
 // block is an error, also when a good one follows it.
 func ParseCertificates(chain string) ([]*x509.Certificate, error) {
