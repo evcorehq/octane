@@ -258,7 +258,13 @@ CI runs the same commands. Run `make check` before pushing.
   - reports: `octane.json` when `octane` reads it, the text that `pkg/runner` and
     `pkg/internal/redact` hide credentials in, and each format of `pkg/report`
     with any text of a CSMS.
-- Benchmarks: none. No section 7.3 hot path is in OCTANE.
+- Benchmarks (`*_bench_test.go`). The hot paths of OCTANE are:
+  - the parse of the story library, and the search for the keyword of a step
+    (`test/strictness`);
+  - the comparison of a payload with the one of a story (`pkg/keywords/ocpp2`);
+  - the removal of credentials from a frame (`pkg/internal/redact`);
+  - the order of the stories of a run (`pkg/runner/internal/dag`);
+  - each report format for a run of 500 stories (`pkg/report`).
 - Race tests: `pkg/cache` (atomic writes and the file lock),
   `pkg/cache/internal/lock`, `pkg/report` (concurrent writers),
   `pkg/keywords/api/mock` and `pkg/keywords/primitive` (wait) run their
@@ -266,11 +272,8 @@ CI runs the same commands. Run `make check` before pushing.
 - Shell scripts: each script in `scripts/` has a bats test beside it
   (`script.sh`, `script.bats`). `make test-scripts` runs them; CI does too.
 - `website/` (Docusaurus) has no tests. The Docs workflow builds the site.
-- Coverage: every package with tests is at or above its floor. These
-  packages have no test file of their own, so their number is 0% (other
-  packages' tests run them, which does not count): `pkg/keywords/api`,
-  `pkg/keywords/registry/internal/levenshtein`, `pkg/report/model`,
-  `pkg/story/ast`, `pkg/story/diag`, `pkg/story/internal/serialize`.
-  `cmd/octane/internal/exitcode` and `pkg/report` hold no statements.
+- Coverage: every package with statements has tests of its own and is at or above
+  its floor. `cmd/octane/internal/exitcode` holds no statements, and
+  `pkg/report/internal/testutil` holds only the sample run of the tests.
 - Exceptions: no package is skipped. `COVER_SKIP` in the `Makefile` matches
   no package today.
