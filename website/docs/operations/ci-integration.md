@@ -87,7 +87,6 @@ The published action wraps the binary in a container:
         with:
           csms-endpoint: wss://csms.example.org/ocpp
           stories: scenarios/v16/
-          fail-on: major
           report-dir: reports/
 ```
 
@@ -97,7 +96,7 @@ The published action wraps the binary in a container:
 |---|---|---|
 | `csms-endpoint` | `` | Base WebSocket URL of the CSMS under test. Required without `connection`. |
 | `stories` | `scenarios/` | Paths of `.story` files or directories, separated by spaces. |
-| `fail-on` | `major` | Threshold that fails the action: `any` or `major`. |
+| `fail-on` | `major` | No effect yet: any failed story fails the action. |
 | `config` | `octane.yml` | Path to the config file. |
 | `cache-dir` | `` | Cache directory override. |
 | `report-dir` | `reports/` | Output directory for reports. |
@@ -110,7 +109,7 @@ The published action wraps the binary in a container:
 | `ignore-skips` | `false` | Run the stories with a recorded skip too. Not together with `skips`. |
 | `shard` | `` | Shard index in `N/M` format. |
 | `progress` | `` | Watch the run in the log: `text` or `json`. |
-| `max-parallel` | `1` | Max stories run concurrently. |
+| `max-parallel` | `1` | Max stories run concurrently. Keep `1` for one CSMS. |
 | `no-cache` | `false` | Bypass the result cache. |
 | `insecure-skip-verify` | `false` | Disable TLS verification (never in production). |
 | `score` | `false` | Rate the CSMS after the run with [`octane score`](../reference/cli.md). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
@@ -238,7 +237,8 @@ stage('OCPP conformance') {
 ## Sharding for fan-out
 
 Large suites split cleanly across parallel workers. Each shard runs a
-disjoint subset selected by `sha256(test_id) % M`:
+disjoint subset selected by `sha256(test_id) % M`. Give each shard its own CSMS,
+because the stories share the station `CP01`:
 
 ```bash
 octane run scenarios/v16 --csms-endpoint ws://localhost:9210 --shard 1/4

@@ -77,10 +77,10 @@ run time. See [connection profiles](../concepts/profiles.md).
 | Variable                      | Type     | Maps to                                         | Description                           |
 |-------------------------------|----------|-------------------------------------------------|---------------------------------------|
 | `OCTANE_CACHE_DIR`            | string   | `cacheDir` / `--cache-dir`                      | Cache directory override.             |
-| `OCTANE_MAX_PARALLEL`         | int      | `maxParallel` / `--max-parallel`                | Max concurrent stories.               |
+| `OCTANE_MAX_PARALLEL`         | int      | `maxParallel` / `--max-parallel`                | Max concurrent stories. Keep `1` for one CSMS. |
 | `OCTANE_OCPP_VERSION`         | string   | `ocppVersion` / `--ocpp-version`                | Restrict to this OCPP version.        |
 | `OCTANE_LOCK_TIMEOUT`         | duration | `lockTimeout` / `--lock-timeout`                | Cache-lock acquisition timeout.       |
-| `OCTANE_FAIL_ON`              | string   | `failOn` / `--fail-on`                          | Failure threshold (`any` or `major`). |
+| `OCTANE_FAIL_ON`              | string   | `failOn` / `--fail-on`                          | No effect yet: any failed story fails the run. |
 | `OCTANE_INSECURE_SKIP_VERIFY` | bool     | `insecureSkipVerify` / `--insecure-skip-verify` | Accepts `true` or `1`.                |
 | `OCTANE_CONTROL_TOKEN`        | string   | —                                               | Bearer token for the control adapter. |
 | `OCTANE_STATION_PASSWORD`     | string   | —                                               | Station password for security profiles 1 and 2, 16 to 20 bytes in hexadecimal form. Never written to a report. |
