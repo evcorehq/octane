@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/spf13/cobra"
+
 	"github.com/evcorehq/octane/cmd/octane/internal/config"
 )
 
@@ -75,6 +77,7 @@ func Test_applyRunFlagOverrides_everyFlagWins(t *testing.T) {
 		failOn:             "major",
 		insecureSkipVerify: true,
 		params:             []string{"meterStart=2"},
+		changed:            func(string) bool { return true },
 	})
 
 	want := config.Config{
@@ -89,6 +92,27 @@ func Test_applyRunFlagOverrides_everyFlagWins(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("applyRunFlagOverrides = %+v, want %+v", got, want)
+	}
+}
+
+func Test_applyRunFlagOverrides_zeroValueWins(t *testing.T) {
+	t.Parallel()
+
+	cfg := config.Default()
+	cfg.InsecureSkipVerify = true
+
+	flags := &runFlagsT{}
+	cmd := &cobra.Command{}
+	registerRunExecutionFlags(cmd, flags)
+
+	err := cmd.ParseFlags([]string{"--max-parallel", "0", "--lock-timeout", "0", "--insecure-skip-verify=false"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := applyRunFlagOverrides(cfg, &globalFlagsT{}, flags)
+	if got.MaxParallel != 0 || got.LockTimeout != 0 || got.InsecureSkipVerify {
+		t.Errorf("applyRunFlagOverrides = %+v, want the zero values of the flags", got)
 	}
 }
 

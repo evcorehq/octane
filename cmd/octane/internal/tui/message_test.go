@@ -34,7 +34,7 @@ func TestNewMessage(t *testing.T) {
 		t.Run(test.version+" "+test.raw, func(t *testing.T) {
 			t.Parallel()
 
-			got := newMessage([]byte(test.raw), test.version, "CP01", names{"CP01 1": "Reset"})
+			got := newMessage([]byte(test.raw), test.version, source{}, names{{id: "1"}: {action: "Reset"}})
 			if got.kind != test.kind || got.action != test.action || got.content != test.content {
 				t.Errorf("got %+v", got.envelope)
 			}
@@ -43,6 +43,46 @@ func TestNewMessage(t *testing.T) {
 				t.Errorf("pretty %q", got.pretty())
 			}
 		})
+	}
+}
+
+// Both sides can use the same id at the same time.
+func TestRecord_NamesOfSameID(t *testing.T) {
+	t.Parallel()
+
+	frames := []struct {
+		isReceived bool
+		text, want string
+	}{
+		{false, `[2,"1","Heartbeat",{}]`, "Heartbeat"},
+		{true, `[2,"1","Reset",{}]`, "Reset"},
+		{true, `[3,"1",{}]`, "Heartbeat"},
+		{false, `[3,"1",{}]`, "Reset"},
+		{true, `[5,"1","FormatViolation","bad",{}]`, "Reset"},
+	}
+	live, trace := newRecord(), &runner.Trace{}
+
+	for _, frame := range frames {
+		live.take(runner.Event{
+			Kind: runner.EventMessage, Story: runner.PlannedStory{OCPPVersion: "2.1"},
+			Message: &runner.MessageEvent{Station: "CP01", IsReceived: frame.isReceived, Text: []byte(frame.text)},
+		})
+
+		trace.Frames = append(trace.Frames, []byte(frame.text))
+	}
+
+	for index, frame := range frames {
+		if got := live.messages[index].action; got != frame.want {
+			t.Errorf("message %d: got %q, want %q", index, got, frame.want)
+		}
+	}
+
+	// A report has no direction, so the answers have no sure name.
+	stored := fromResult(&runner.StoryResult{OCPPVersion: "2.1", Trace: trace})
+	for _, one := range stored.messages[2:] {
+		if one.action != "" {
+			t.Errorf("%s of a report: got %q, want no name", one.kind, one.action)
+		}
 	}
 }
 

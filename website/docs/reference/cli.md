@@ -482,8 +482,8 @@ octane keywords resolve <step-text>
   [domain]    [1.6]     station {station:string} sends Heartbeat
   ```
 
-- **`resolve`** matches a step against the registry and prints the matched
-  pattern, layer, and version — or a `no match` message with the closest
+- **`resolve`** matches a step against the keywords of each OCPP version and prints
+  the pattern, layer, and version of each match — or a `no match` message with the closest
   suggestion (by edit distance).
 
 Both commands exit `0`.

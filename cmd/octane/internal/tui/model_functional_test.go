@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image/color"
 	"maps"
 	"slices"
 	"strings"
@@ -351,6 +352,45 @@ func TestModel_Search(t *testing.T) {
 	h.shows("✗ no story matches the filter")
 	h.press("c")
 	h.shows("reserve_now")
+}
+
+// The highlighted story is the one that a key acts on, also after the list
+// became longer.
+func TestModel_ClearFilterKeepsStory(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.press("/", "r", "e", "s", "e", "r", "v", "e", "enter", "c")
+	h.shows("▸  · reserve_now")
+	h.press("r")
+
+	if got := h.requests[0].Filter.IDs; !slices.Equal(got, []string{"reserve_now"}) {
+		t.Errorf("ran %q", got)
+	}
+}
+
+// New colors do not move the cursor.
+func TestModel_ColorsKeepStory(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.press("2", "G")
+	h.send(tea.BackgroundColorMsg{Color: color.White})
+	h.shows("▸  · reserve_now", "Purpose of reserve_now")
+}
+
+// A key does not act on a story that the filter hides.
+func TestModel_HiddenStoryIsNotSelected(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.press("/", "z", "z", "enter", "r")
+
+	if len(h.requests) != 0 {
+		t.Errorf("ran %q", h.requests[0].Filter.IDs)
+	}
+
+	h.shows("✗ no story is selected", "No story is selected.")
 }
 
 func TestModel_FilterForm(t *testing.T) {

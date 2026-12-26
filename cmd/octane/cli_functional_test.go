@@ -9,11 +9,14 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/pkg/runner"
 )
 
 // The tests in this file run the octane command tree in process. The
@@ -183,6 +186,118 @@ func TestKeywordsCommands(t *testing.T) {
 	}
 }
 
+// A step of one OCPP version resolves without the version.
+//
+//nolint:paralleltest // swaps os.Stdout and os.Stderr
+func TestKeywordsResolve_versions(t *testing.T) {
+	got := runOctane(t, "keywords", "resolve", `station "CP01" sends Heartbeat`)
+	for _, want := range []string{"version: 1.6\n", "version: 2.0.1\n", "version: 2.1\n"} {
+		if strings.Count(got.stdout, want) != 1 {
+			t.Errorf("stdout %q, want %q once", got.stdout, want)
+		}
+	}
+
+	got = runOctane(t, "keywords", "resolve", "the CSMS refused the connection")
+	if want := "closest: \"the CSMS refuses the connection\"\n"; strings.Count(got.stdout, want) != 1 {
+		t.Errorf("stdout %q, want a suggestion", got.stdout)
+	}
+
+	got = runOctane(t, "keywords", "resolve", "open a WebSocket to ws://csms as station CP01")
+	if strings.Count(got.stdout, "pattern: ") != 1 {
+		t.Errorf("stdout %q, want one keyword of every version", got.stdout)
+	}
+}
+
+// The cache commands use the cache directory of the configuration, as
+// "octane run" does.
+//
+//nolint:paralleltest // sets environment variables and swaps os.Stdout
+func TestCacheInfo_configFile(t *testing.T) {
+	dir := t.TempDir()
+	file := writeFile(t, dir, "octane.yml", "cacheDir: /file/cache\n")
+
+	t.Setenv("OCTANE_CACHE_DIR", "")
+
+	if got := runOctane(t, "--config", file, "cache", "info"); got.stdout != "cache dir: /file/cache\n" {
+		t.Errorf("from octane.yml: stdout %q", got.stdout)
+	}
+
+	t.Setenv("OCTANE_CACHE_DIR", "/env/cache")
+
+	if got := runOctane(t, "--config", file, "cache", "info"); got.stdout != "cache dir: /env/cache\n" {
+		t.Errorf("from the environment: stdout %q", got.stdout)
+	}
+
+	bad := writeFile(t, dir, "bad.yml", "cacheDir: [\n")
+	if got := runOctane(t, "--config", bad, "cache", "clear"); got.code != exitcode.ConfigError {
+		t.Errorf("wrong octane.yml: code %d, stdout %q", got.code, got.stdout)
+	}
+}
+
+// The help of --max-age gives examples that the flag takes.
+func TestCachePrune_examplesOfHelp(t *testing.T) {
+	t.Parallel()
+
+	usage := newCachePruneCmd(&globalFlagsT{}).Flags().Lookup("max-age").Usage
+	_, examples, _ := strings.Cut(strings.TrimSuffix(usage, ")"), "e.g. ")
+
+	for example := range strings.SplitSeq(examples, ", ") {
+		if _, err := time.ParseDuration(example); err != nil {
+			t.Errorf("--max-age %s: %v", example, err)
+		}
+	}
+}
+
+// A flag also turns off what octane.yml turns on.
+//
+//nolint:paralleltest // swaps os.Stdout and os.Stderr
+func TestRunCommand_flagTurnsOff(t *testing.T) {
+	config := writeFile(t, t.TempDir(), "octane.yml", "insecureSkipVerify: true\n")
+
+	got := runOctane(t, "--config", config, "run", "--insecure-skip-verify=false", "--story", "none",
+		"--csms-endpoint", "ws://127.0.0.1:9", validStoryPath)
+	if got.code != exitcode.ConfigError || strings.Contains(got.stderr, "TLS") {
+		t.Errorf("code %d, stderr %q, want no warning about TLS", got.code, got.stderr)
+	}
+}
+
+// A name with glob characters is not a pattern.
+func TestReportFile_globCharacters(t *testing.T) {
+	t.Parallel()
+
+	dir := filepath.Join(t.TempDir(), "reports [1]")
+	run := filepath.Join(dir, "run-1")
+
+	if err := os.MkdirAll(run, 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	want := writeFile(t, run, reportFileName, "{}")
+
+	if got, err := reportFile(dir); err != nil || got != want {
+		t.Errorf("reportFile = %q, %v, want %q", got, err, want)
+	}
+
+	if got, err := runDirs(dir); err != nil || !slices.Equal(got, []string{run}) {
+		t.Errorf("runDirs = %q, %v, want %q", got, err, run)
+	}
+}
+
+// A report that could not be written has no directory to show.
+func TestWriteReports_failure(t *testing.T) {
+	t.Parallel()
+
+	file := writeFile(t, t.TempDir(), "file", "")
+
+	got, err := writeReports(
+		&runner.RunResult{RunID: "r1"},
+		&runFlagsT{reportDir: file, reportFormats: []string{"json"}},
+	)
+	if err == nil || got != "" {
+		t.Errorf("writeReports = %q, %v, want an error alone", got, err)
+	}
+}
+
 //nolint:paralleltest // swaps os.Stdout and os.Stderr
 func TestCacheCommands(t *testing.T) {
 	cacheDir := filepath.Join(t.TempDir(), "cache")
@@ -216,9 +331,11 @@ func TestCacheCommands(t *testing.T) {
 
 //nolint:paralleltest // sets environment variables and swaps os.Stdout
 func TestResolveCacheDirForCLI(t *testing.T) {
+	globalFlags := &globalFlagsT{configPath: filepath.Join(t.TempDir(), "octane.yml")}
+
 	t.Setenv("OCTANE_CACHE_DIR", "/tmp/octane-env")
 
-	got, err := resolveCacheDirForCLI(&globalFlagsT{})
+	got, err := resolveCacheDirForCLI(globalFlags)
 	if err != nil || got != "/tmp/octane-env" {
 		t.Errorf("from OCTANE_CACHE_DIR: got %q, %v", got, err)
 	}
@@ -226,7 +343,7 @@ func TestResolveCacheDirForCLI(t *testing.T) {
 	t.Setenv("OCTANE_CACHE_DIR", "")
 	t.Setenv("XDG_CACHE_HOME", "/tmp/xdg")
 
-	got, err = resolveCacheDirForCLI(&globalFlagsT{})
+	got, err = resolveCacheDirForCLI(globalFlags)
 	if err != nil || got != filepath.Join("/tmp/xdg", "octane", cacheDirName) {
 		t.Errorf("from XDG_CACHE_HOME: got %q, %v", got, err)
 	}
@@ -234,7 +351,7 @@ func TestResolveCacheDirForCLI(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", "")
 	t.Setenv("HOME", "/tmp/home")
 
-	got, err = resolveCacheDirForCLI(&globalFlagsT{})
+	got, err = resolveCacheDirForCLI(globalFlags)
 	if err != nil || got != filepath.Join("/tmp/home", ".cache", "octane", cacheDirName) {
 		t.Errorf("from HOME: got %q, %v", got, err)
 	}

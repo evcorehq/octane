@@ -5,6 +5,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -139,9 +140,9 @@ func reportFile(path string) (string, error) {
 
 	// A run id starts with the time of the run, so the last name is the last
 	// run.
-	runs, err := filepath.Glob(filepath.Join(path, "*", reportFileName))
+	runs, err := reportsBelow(path)
 	if err != nil {
-		return "", fmt.Errorf("read report: %w", err)
+		return "", err
 	}
 
 	if len(runs) == 0 {
@@ -149,4 +150,19 @@ func reportFile(path string) (string, error) {
 	}
 
 	return slices.Max(runs), nil
+}
+
+// reportsBelow returns the octane.json of each run in the directory dir.
+func reportsBelow(dir string) ([]string, error) {
+	// The pattern is below dir, since a name can have the characters of one.
+	files, err := fs.Glob(os.DirFS(dir), "*/"+reportFileName)
+	if err != nil {
+		return nil, fmt.Errorf("find reports: %w", err)
+	}
+
+	for index, file := range files {
+		files[index] = filepath.Join(dir, filepath.FromSlash(file))
+	}
+
+	return files, nil
 }

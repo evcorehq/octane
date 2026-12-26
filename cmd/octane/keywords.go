@@ -6,17 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
-
-// ocppVersionAny is the zero value for api.OCPPVersion, which finds
-// only the keywords that are not for one particular OCPP version, such as
-// the primitives.
-const ocppVersionAny api.OCPPVersion = 0
 
 // newKeywordsCmd constructs and returns the "octane keywords" subcommand
 // group, including "list" and "resolve" subcommands.
@@ -55,8 +52,8 @@ func newKeywordsResolveCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "resolve <step-text>",
 		Short: "Resolve a step text to a keyword pattern",
-		Long: `resolve matches <step-text> against registered keywords
-and prints the matched pattern and extracted arguments.
+		Long: `resolve matches <step-text> against the registered keywords of each OCPP
+version, and prints the pattern, layer and version of each match.
 
 If no keyword matches, the command prints a "no match" message with
 the closest suggestion (if any) and exits 0.`,
@@ -66,34 +63,44 @@ the closest suggestion (if any) and exits 0.`,
 }
 
 // keywordsResolve is the RunE function for "octane keywords resolve".
-// It resolves the given step text against registered keywords and
-// prints the matched pattern, layer, and OCPP version, or a "no
-// match" message with the closest suggestion when resolution fails.
+// It resolves the given step text for each OCPP version and prints the
+// pattern, layer, and OCPP version of every keyword that matches, or a "no
+// match" message with the closest suggestions when none does.
 func keywordsResolve(_ *cobra.Command, args []string) error {
 	stepText := args[0]
 
-	match, err := registry.Resolve(stepText, ocppVersionAny)
-	if noMatch, ok := errors.AsType[*registry.NoMatchError](err); ok {
-		_, _ = fmt.Fprintf(os.Stdout, "no match for: %q\n", stepText)
+	var matches, closest []string
 
-		if noMatch.Closest != "" {
-			_, _ = fmt.Fprintf(os.Stdout, "closest: %q\n", noMatch.Closest)
+	for _, ocppVersion := range []api.OCPPVersion{api.OCPP16, api.OCPP201, api.OCPP21} {
+		match, err := registry.Resolve(stepText, ocppVersion)
+		if noMatch, ok := errors.AsType[*registry.NoMatchError](err); ok {
+			if noMatch.Closest != "" {
+				closest = append(closest, fmt.Sprintf("closest: %q\n", noMatch.Closest))
+			}
+
+			continue
 		}
+
+		if err != nil {
+			return fmt.Errorf("resolve: %w", err)
+		}
+
+		// A keyword of every version matches three times.
+		matches = append(matches, fmt.Sprintf(
+			"pattern: %q\nlayer:   %s\nversion: %s\n",
+			match.Keyword.Pattern,
+			match.Keyword.Layer,
+			match.Keyword.OCPPVersion,
+		))
+	}
+
+	if len(matches) == 0 {
+		_, _ = fmt.Fprintf(os.Stdout, "no match for: %q\n%s", stepText, strings.Join(slices.Compact(closest), ""))
 
 		return nil
 	}
 
-	if err != nil {
-		return fmt.Errorf("resolve: %w", err)
-	}
-
-	_, _ = fmt.Fprintf(
-		os.Stdout,
-		"pattern: %q\nlayer:   %s\nversion: %s\n",
-		match.Keyword.Pattern,
-		match.Keyword.Layer,
-		match.Keyword.OCPPVersion,
-	)
+	_, _ = fmt.Fprint(os.Stdout, strings.Join(slices.Compact(matches), "\n"))
 
 	return nil
 }

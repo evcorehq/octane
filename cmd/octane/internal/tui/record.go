@@ -64,11 +64,10 @@ func (r *record) take(event runner.Event) {
 	case runner.EventStepFinished:
 		r.endStep(*event.Step)
 	case runner.EventMessage:
-		one := newMessage(event.Message.Text, event.Story.OCPPVersion, event.Message.Station, r.names)
-		one.at = event.Time
-		one.isReceived = event.Message.IsReceived
-		one.isLive = true
-		r.messages = append(r.messages, one)
+		from := source{
+			at: event.Time, station: event.Message.Station, isReceived: event.Message.IsReceived, isLive: true,
+		}
+		r.messages = append(r.messages, newMessage(event.Message.Text, event.Story.OCPPVersion, from, r.names))
 	case runner.EventStoryFinished:
 		r.end(event.Result)
 	default:
@@ -110,7 +109,7 @@ func fromResult(result *runner.StoryResult) *record {
 	}
 
 	for _, frame := range result.Trace.Frames {
-		made.messages = append(made.messages, newMessage(frame, result.OCPPVersion, "", made.names))
+		made.messages = append(made.messages, newMessage(frame, result.OCPPVersion, source{}, made.names))
 	}
 
 	return made
