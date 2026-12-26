@@ -475,6 +475,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- `the CSMS refuses the connection` passes when the CSMS closes the connection of
+  an invalid certificate in the middle of its HTTP answer. A00.FR.407 only wants
+  the connection to end.
 - The OCPP 2.1 stories in which the CSMS limits a transaction first read
   `TxCtrlr.SupportedLimits` of the station. A CSMS must not send a limit that
   the station did not report there (E16.FR.12), so before, these stories failed a
