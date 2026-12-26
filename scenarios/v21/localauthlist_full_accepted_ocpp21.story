@@ -27,7 +27,7 @@ Background
 
 Scenario: CSMS sends a new list
     When  the operator asks the CSMS to send GetLocalListVersion to station "CP01"
-    Then  the CSMS sends GetLocalListVersion to station "CP01" within 30 seconds
+    Then  the CSMS sends GetLocalListVersion to station "CP01" within 30 seconds [D02]
 
     When  station "CP01" answers GetLocalListVersion {"versionNumber": 109}
 
@@ -38,7 +38,7 @@ Scenario: CSMS sends a new list
     Then  the CSMS sends SendLocalList {"versionNumber": 110, "updateType": "Full",
           "localAuthorizationList": [{"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}, "idTokenInfo":
           {"status": "Accepted"}}, {"idToken": {"idToken": "04D4E5F6", "type": "ISO14443"}, "idTokenInfo":
-          {"status": "Accepted"}}]} to station "CP01" within 30 seconds
+          {"status": "Accepted"}}]} to station "CP01" within 30 seconds [D01]
 
     When  station "CP01" answers SendLocalList {"status": "Accepted"}
 

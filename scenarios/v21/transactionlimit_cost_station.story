@@ -27,7 +27,7 @@ Scenario: Station calculates the cost and ends the transaction at a cost limit
           [{"priceMinute": 1.0}]}}} to station "CP01"
     Then  the CSMS sends SetDefaultTariff
           {"evseId": 0, "tariff": {"tariffId": "time-1", "currency": "EUR", "chargingTime": {"prices":
-          [{"priceMinute": 1.0}]}}} to station "CP01" within 30 seconds
+          [{"priceMinute": 1.0}]}}} to station "CP01" within 30 seconds [I07]
 
     When  station "CP01" answers SetDefaultTariff {"status": "Accepted"}
 
@@ -49,13 +49,13 @@ Scenario: Station calculates the cost and ends the transaction at a cost limit
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -68,7 +68,7 @@ Scenario: Station calculates the cost and ends the transaction at a cost limit
           {"maxCost": 2.0}}, "costDetails": {"totalCost": {"currency": "EUR", "typeOfCost": "NormalCost",
           "chargingTime": {"exclTax": 1.0, "inclTax": 1.0}, "total": {"exclTax": 1.0, "inclTax": 1.0}},
           "totalUsage": {"energy": 0, "chargingTime": 60, "idleTime": 0}}}
-    Then  the CSMS answers {"totalCost": "<none>", "transactionLimit": "<none>"} within 10 seconds
+    Then  the CSMS answers {"totalCost": "<none>", "transactionLimit": "<none>"} within 10 seconds [E16.FR.08]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "RunningCost", "seqNo": 4,
@@ -76,7 +76,7 @@ Scenario: Station calculates the cost and ends the transaction at a cost limit
           {"totalCost": {"currency": "EUR", "typeOfCost": "NormalCost", "chargingTime": {"exclTax": 1.5,
           "inclTax": 1.5}, "total": {"exclTax": 1.5, "inclTax": 1.5}}, "totalUsage": {"energy": 0,
           "chargingTime": 90, "idleTime": 0}}}
-    Then  the CSMS answers {"totalCost": "<none>", "transactionLimit": "<none>"} within 10 seconds
+    Then  the CSMS answers {"totalCost": "<none>", "transactionLimit": "<none>"} within 10 seconds [E16.FR.08]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "CostLimitReached", "seqNo": 5,
@@ -84,7 +84,7 @@ Scenario: Station calculates the cost and ends the transaction at a cost limit
           "LocalOutOfCredit"}, "costDetails": {"totalCost": {"currency": "EUR", "typeOfCost": "NormalCost",
           "chargingTime": {"exclTax": 2.0, "inclTax": 2.0}, "total": {"exclTax": 2.0, "inclTax": 2.0}},
           "totalUsage": {"energy": 0, "chargingTime": 120, "idleTime": 0}}}
-    Then  the CSMS answers {"totalCost": "<none>", "transactionLimit": "<none>"} within 10 seconds
+    Then  the CSMS answers {"totalCost": "<none>", "transactionLimit": "<none>"} within 10 seconds [E16.FR.08]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
@@ -98,7 +98,7 @@ Scenario: Station calculates the cost and ends the transaction at a cost limit
     Then  the CSMS answers within 10 seconds
 
     When  the operator asks the CSMS to send ClearTariffs to station "CP01"
-    Then  the CSMS sends ClearTariffs to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearTariffs to station "CP01" within 30 seconds [I10]
 
     When  station "CP01" answers ClearTariffs
           {"clearTariffsResult": [{"tariffId": "time-1", "status": "Accepted"}]}

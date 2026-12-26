@@ -54,7 +54,12 @@ WebSocket handshake. The brackets of the step win over the default.
 
 A keyword can also find that the CSMS broke another rule than the one of the
 step, such as an answer that is not a valid frame. It returns an
-`api.RequirementError`, and that requirement wins over both.
+`api.RequirementError`, and that requirement wins over both. `the CSMS answers
+within {timeout}` of OCPP 2.x uses it too: the message that the station sent
+decides the rule, such as J02.FR.19 for TransactionEvent.
+
+A test checks that every step of a shipped story that checks the CSMS names a
+requirement.
 
 ### 4. When a failure names no requirement
 

@@ -135,6 +135,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\", \"groupIdToken\": {\"idToken\": \"GROUP01\"}}} within 10 seconds",
+          "requirements": [
+            "C09.FR.09"
+          ],
           "position": {
             "line": 45,
             "column": 5
@@ -151,6 +154,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\", \"groupIdToken\": {\"idToken\": \"GROUP01\"}}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12",
+            "C09.FR.12"
+          ],
           "position": {
             "line": 52,
             "column": 5
@@ -183,6 +190,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\", \"groupIdToken\": {\"idToken\": \"GROUP01\"}}} within 10 seconds",
+          "requirements": [
+            "C09.FR.09"
+          ],
           "position": {
             "line": 61,
             "column": 5
@@ -199,6 +209,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\", \"groupIdToken\": {\"idToken\": \"GROUP01\"}}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12",
+            "C09.FR.12"
+          ],
           "position": {
             "line": 68,
             "column": 5

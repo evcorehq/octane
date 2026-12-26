@@ -21,12 +21,12 @@ Background
 Scenario: CSMS asks for a Heartbeat
     When  the operator asks the CSMS to send TriggerMessage {"requestedMessage": "Heartbeat"} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "Heartbeat", "evse": "<none>"} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [F06.FR.01]
 
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
 
     When  station "CP01" sends Heartbeat
-    Then  the CSMS answers {"currentTime": "<any>"} within 10 seconds
+    Then  the CSMS answers {"currentTime": "<any>"} within 10 seconds [G02.FR.03]
 
 Teardown
     Disconnect station "CP01"

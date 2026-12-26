@@ -22,7 +22,7 @@ Scenario: Station does not have the message that the CSMS asks for
     When  the operator asks the CSMS to send TriggerMessage
           {"requestedMessage": "SignChargingStationCertificate"} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "SignChargingStationCertificate", "evse":
-          "<none>"} to station "CP01" within 30 seconds
+          "<none>"} to station "CP01" within 30 seconds [F06.FR.01]
 
     When  station "CP01" answers TriggerMessage {"status": "NotImplemented"}
 

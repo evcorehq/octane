@@ -31,12 +31,13 @@ Scenario: Station accepts a limit that starts at a state of charge
           "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 16.0}],
           "startSchedule": "<any>", "duration": 300, "limitAtSoC": {"soc": 80, "limit": 6.0}}]}} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [K01.FR.105]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5108} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5108} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

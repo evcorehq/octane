@@ -20,7 +20,7 @@ Background
 
 Scenario: Station answers Accepted to ClearCache
     When  the operator asks the CSMS to send ClearCache to station "CP01"
-    Then  the CSMS sends ClearCache to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearCache to station "CP01" within 30 seconds [C11]
 
     When  station "CP01" answers ClearCache {"status": "Accepted"}
 

@@ -2,7 +2,7 @@
 #
 # A driver presents a prepaid card with nothing on it (use case C17). The
 # CSMS answers NoCredit, with a cacheExpiryDateTime of now, so that the
-# station asks again the next time (C17.FR.01).
+# station asks again the next time (C17.FR.02).
 
 Meta
     Name:        Prepaid card without credit
@@ -24,7 +24,7 @@ Background
 Scenario: CSMS refuses a prepaid card without a balance
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04C0C0C1", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "NoCredit", "cacheExpiryDateTime": "<any>"}}
-          within 10 seconds
+          within 10 seconds [C17.FR.02]
 
 Teardown
     Disconnect station "CP01"

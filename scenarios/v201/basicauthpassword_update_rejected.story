@@ -22,13 +22,14 @@ Scenario: Station keeps its password
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  the operator asks the CSMS to send SetVariables
           {"setVariableData": [{"component": {"name": "SecurityCtrlr"}, "variable": {"name":
           "BasicAuthPassword"}, "attributeValue": "<new-password>"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "SecurityCtrlr"},
           "variable": {"name": "BasicAuthPassword"}, "attributeValue": "<new-password>"}]} to station "CP01"
-          within 30 seconds
+          within 30 seconds [A01.FR.02]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "SecurityCtrlr"}, "variable": {"name":
@@ -42,6 +43,7 @@ Scenario: Station keeps its password
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}

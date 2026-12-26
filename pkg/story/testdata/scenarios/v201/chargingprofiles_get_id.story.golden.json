@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetChargingProfiles {\"requestId\": \"\u003cprofiles\u003e\", \"evseId\": \"\u003cnone\u003e\", \"chargingProfile\": {\"chargingProfilePurpose\": \"\u003cnone\u003e\", \"stackLevel\": \"\u003cnone\u003e\", \"chargingProfileId\": [5120], \"chargingLimitSource\": \"\u003cnone\u003e\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K09.FR.03"
+          ],
           "position": {
             "line": 24,
             "column": 5

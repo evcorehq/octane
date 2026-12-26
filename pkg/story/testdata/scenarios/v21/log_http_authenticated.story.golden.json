@@ -72,6 +72,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetLog {\"logType\": \"DiagnosticsLog\", \"requestId\": 2102, \"log\": {\"remoteLocation\": \"\u003chttp-log-location\u003e\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "N01"
+          ],
           "position": {
             "line": 27,
             "column": 5
@@ -88,6 +91,9 @@
         {
           "kind": 2,
           "text": "station \"CP01\" uploads a file to \"\u003chttp-log-location\u003e\" without credentials and gets HTTP status \"401\"",
+          "requirements": [
+            "N01"
+          ],
           "position": {
             "line": 32,
             "column": 5
@@ -96,6 +102,9 @@
         {
           "kind": 3,
           "text": "station \"CP01\" uploads a file to \"\u003chttp-log-location\u003e\" and gets HTTP status \"2xx\"",
+          "requirements": [
+            "N01"
+          ],
           "position": {
             "line": 33,
             "column": 5

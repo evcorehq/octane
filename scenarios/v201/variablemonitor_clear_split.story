@@ -26,7 +26,7 @@ Scenario: CSMS clears more monitors than one request may have
           "ItemsPerMessage", "instance": "ClearVariableMonitoring"}}]} to station "CP01"
     Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "MonitoringCtrlr"},
           "variable": {"name": "ItemsPerMessage", "instance": "ClearVariableMonitoring"}}]} to station "CP01"
-          within 30 seconds
+          within 30 seconds [B06]
 
     When  station "CP01" answers GetVariables
           {"getVariableResult": [{"component": {"name": "MonitoringCtrlr"}, "variable": {"name":
@@ -34,12 +34,12 @@ Scenario: CSMS clears more monitors than one request may have
           "attributeValue": "1"}]}
 
     When  the operator asks the CSMS to send ClearVariableMonitoring {"id": [71, 72]} to station "CP01"
-    Then  the CSMS sends ClearVariableMonitoring {"id": [71]} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearVariableMonitoring {"id": [71]} to station "CP01" within 30 seconds [N06.FR.04]
 
     When  station "CP01" answers ClearVariableMonitoring
           {"clearMonitoringResult": [{"id": 71, "status": "Accepted"}]}
 
-    Then  the CSMS sends ClearVariableMonitoring {"id": [72]} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearVariableMonitoring {"id": [72]} to station "CP01" within 30 seconds [N06.FR.04]
 
     When  station "CP01" answers ClearVariableMonitoring
           {"clearMonitoringResult": [{"id": 72, "status": "Accepted"}]}

@@ -26,7 +26,7 @@ Scenario: Driver does not plug in after a remote start
           station "CP01"
     Then  the CSMS sends RequestStartTransaction
           {"remoteStartId": "<remote-start>", "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}, "evseId":
-          1} to station "CP01" within 30 seconds
+          1} to station "CP01" within 30 seconds [F02.FR.12]
 
     When  station "CP01" answers RequestStartTransaction {"status": "Accepted"}
 
@@ -34,7 +34,7 @@ Scenario: Driver does not plug in after a remote start
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "RemoteStart", "seqNo": 0,
           "transactionInfo": {"transactionId": "<transaction>", "remoteStartId": "<remote-start>"}, "evse":
           {"id": 1, "connectorId": 1}, "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "EVConnectTimeout", "seqNo": 1,

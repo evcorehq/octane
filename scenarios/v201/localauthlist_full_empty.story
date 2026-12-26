@@ -22,7 +22,7 @@ Scenario: CSMS clears the list
     When  the operator asks the CSMS to send SendLocalList
           {"versionNumber": 11, "updateType": "Full"} to station "CP01"
     Then  the CSMS sends SendLocalList {"versionNumber": 11, "updateType": "Full",
-          "localAuthorizationList": "<none>"} to station "CP01" within 30 seconds
+          "localAuthorizationList": "<none>"} to station "CP01" within 30 seconds [D01]
 
     When  station "CP01" answers SendLocalList {"status": "Accepted"}
 

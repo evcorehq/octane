@@ -64,6 +64,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 5331, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"chargingProfileKind\": \"Absolute\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"LocalFrequency\", \"v2xBaseline\": 0, \"v2xFreqWattCurve\": [{\"frequency\": 49.5, \"power\": -1000}, {\"frequency\": 50.0, \"power\": 0}, {\"frequency\": 50.5, \"power\": 1000}], \"v2xSignalWattCurve\": [{\"signal\": -1, \"power\": -5000}, {\"signal\": 0, \"power\": 0}, {\"signal\": 1, \"power\": 5000}], \"limit\": \"\u003cnone\u003e\", \"limit_L2\": \"\u003cnone\u003e\", \"limit_L3\": \"\u003cnone\u003e\", \"dischargeLimit\": \"\u003cnone\u003e\", \"dischargeLimit_L2\": \"\u003cnone\u003e\", \"dischargeLimit_L3\": \"\u003cnone\u003e\", \"setpoint\": \"\u003cnone\u003e\", \"setpoint_L2\": \"\u003cnone\u003e\", \"setpoint_L3\": \"\u003cnone\u003e\", \"setpointReactive\": \"\u003cnone\u003e\", \"setpointReactive_L2\": \"\u003cnone\u003e\", \"setpointReactive_L3\": \"\u003cnone\u003e\"}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "Q08"
+          ],
           "position": {
             "line": 32,
             "column": 5
@@ -88,6 +91,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends AFRRSignal {\"timestamp\": \"\u003cany\u003e\", \"signal\": 1} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "Q08.FR.12"
+          ],
           "position": {
             "line": 47,
             "column": 5
@@ -112,6 +118,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ClearChargingProfile {\"chargingProfileId\": 5331} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K10.FR.02"
+          ],
           "position": {
             "line": 52,
             "column": 5
@@ -121,7 +130,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers ClearChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 54,
+            "line": 55,
             "column": 5
           }
         }
@@ -137,7 +146,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 57,
+        "line": 58,
         "column": 5
       }
     }

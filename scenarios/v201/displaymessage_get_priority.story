@@ -26,7 +26,7 @@ Scenario: CSMS asks for the messages of one priority
     Then  the CSMS sends SetDisplayMessage
           {"message": {"id": "<message>", "priority": "NormalCycle", "state": "Idle", "message": {"format":
           "UTF8", "language": "en", "content": "Charging costs 0.25 per kWh"}, "transactionId": "<none>"}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [O01.FR.04]
 
     When  station "CP01" answers SetDisplayMessage {"status": "Accepted"}
 
@@ -34,7 +34,7 @@ Scenario: CSMS asks for the messages of one priority
           {"requestId": 960, "priority": "NormalCycle"} to station "CP01"
     Then  the CSMS sends GetDisplayMessages
           {"requestId": "<message-request>", "id": "<none>", "priority": "NormalCycle", "state": "<none>"} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [O04]
 
     When  station "CP01" answers GetDisplayMessages {"status": "Accepted"}
 

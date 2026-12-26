@@ -27,7 +27,7 @@ Scenario: CSMS removes an id token from the list
           "04A1B2C3", "type": "ISO14443"}}]} to station "CP01"
     Then  the CSMS sends SendLocalList {"versionNumber": 108, "updateType": "Differential",
           "localAuthorizationList": [{"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}]} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [D01]
 
     When  station "CP01" answers SendLocalList {"status": "Accepted"}
 

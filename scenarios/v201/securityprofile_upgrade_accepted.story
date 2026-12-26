@@ -24,6 +24,7 @@ Scenario: CSMS moves the station from security profile 1 to 2
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  the operator asks the CSMS to send SetNetworkProfile
           {"configurationSlot": 2, "connectionData": {"ocppVersion": "OCPP20", "ocppTransport": "JSON",
@@ -32,7 +33,7 @@ Scenario: CSMS moves the station from security profile 1 to 2
     Then  the CSMS sends SetNetworkProfile
           {"configurationSlot": 2, "connectionData": {"ocppVersion": "OCPP20", "ocppTransport": "JSON",
           "ocppCsmsUrl": "wss://csms.example.com/ocpp", "messageTimeout": 30, "securityProfile": 2,
-          "ocppInterface": "Wired0"}} to station "CP01" within 30 seconds
+          "ocppInterface": "Wired0"}} to station "CP01" within 30 seconds [B09]
 
     When  station "CP01" answers SetNetworkProfile {"status": "Accepted"}
 
@@ -41,14 +42,14 @@ Scenario: CSMS moves the station from security profile 1 to 2
           "NetworkConfigurationPriority"}, "attributeValue": "2,1"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "OCPPCommCtrlr"},
           "variable": {"name": "NetworkConfigurationPriority"}, "attributeValue": "2,1"}]} to station "CP01"
-          within 30 seconds
+          within 30 seconds [B10]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "OCPPCommCtrlr"}, "variable": {"name":
           "NetworkConfigurationPriority"}, "attributeStatus": "Accepted"}]}
 
     When  the operator asks the CSMS to send Reset {"type": "OnIdle"} to station "CP01"
-    Then  the CSMS sends Reset {"type": "<OnIdle|Immediate>"} to station "CP01" within 30 seconds
+    Then  the CSMS sends Reset {"type": "<OnIdle|Immediate>"} to station "CP01" within 30 seconds [B11]
 
     When  station "CP01" answers Reset {"status": "Accepted"}
 
@@ -60,6 +61,7 @@ Scenario: CSMS moves the station from security profile 1 to 2
     When  station "CP01" sends BootNotification
           {"reason": "RemoteReset", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
@@ -75,7 +77,7 @@ Scenario: CSMS moves the station from security profile 1 to 2
     When  Disconnect station "CP01"
     And   wait 3 seconds
     And   station "CP01" tries to connect to the CSMS with security profile 1
-    Then  the CSMS refuses the connection
+    Then  the CSMS refuses the connection [A05.FR.07]
 
     When  station "CP01" connects to the CSMS with security profile 2
     Then  the OCPP-J handshake completes within 5 seconds

@@ -62,6 +62,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"SmartChargingCtrlr\"}, \"variable\": {\"name\": \"MaxExternalConstraintsId\"}, \"attributeValue\": \"10\"}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K23"
+          ],
           "position": {
             "line": 27,
             "column": 5
@@ -86,6 +89,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 5113, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"chargingProfileKind\": \"Absolute\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 6.0, \"numberPhases\": 3}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 300}]}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K01.FR.80"
+          ],
           "position": {
             "line": 40,
             "column": 5
@@ -110,6 +116,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ClearChargingProfile {\"chargingProfileId\": 5113} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K10.FR.02"
+          ],
           "position": {
             "line": 49,
             "column": 5
@@ -119,7 +128,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers ClearChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 51,
+            "line": 52,
             "column": 5
           }
         },
@@ -127,15 +136,18 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"SmartChargingCtrlr\"}, \"variable\": {\"name\": \"MaxExternalConstraintsId\"}, \"attributeValue\": \"2147400000\"}]} to station \"CP01\"",
           "position": {
-            "line": 53,
+            "line": 54,
             "column": 5
           }
         },
         {
           "kind": 3,
           "text": "the CSMS sends SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"SmartChargingCtrlr\"}, \"variable\": {\"name\": \"MaxExternalConstraintsId\"}, \"attributeValue\": \"2147400000\"}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K23"
+          ],
           "position": {
-            "line": 56,
+            "line": 57,
             "column": 5
           }
         },
@@ -143,7 +155,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers SetVariables {\"setVariableResult\": [{\"component\": {\"name\": \"SmartChargingCtrlr\"}, \"variable\": {\"name\": \"MaxExternalConstraintsId\"}, \"attributeStatus\": \"Accepted\"}]}",
           "position": {
-            "line": 60,
+            "line": 61,
             "column": 5
           }
         },
@@ -151,15 +163,18 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 2147400001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"chargingProfileKind\": \"Absolute\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 6.0, \"numberPhases\": 3}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 300}]}} to station \"CP01\"",
           "position": {
-            "line": 64,
+            "line": 65,
             "column": 5
           }
         },
         {
           "kind": 3,
           "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 2147400001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"chargingProfileKind\": \"Absolute\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 6.0, \"numberPhases\": 3}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 300}]}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K01.FR.80"
+          ],
           "position": {
-            "line": 69,
+            "line": 70,
             "column": 5
           }
         },
@@ -167,7 +182,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers SetChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 75,
+            "line": 76,
             "column": 5
           }
         },
@@ -175,15 +190,18 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send ClearChargingProfile {\"chargingProfileId\": 2147400001} to station \"CP01\"",
           "position": {
-            "line": 77,
+            "line": 78,
             "column": 5
           }
         },
         {
           "kind": 3,
           "text": "the CSMS sends ClearChargingProfile {\"chargingProfileId\": 2147400001} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K10.FR.02"
+          ],
           "position": {
-            "line": 79,
+            "line": 80,
             "column": 5
           }
         },
@@ -191,7 +209,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers ClearChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 82,
+            "line": 83,
             "column": 5
           }
         }
@@ -207,7 +225,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 85,
+        "line": 86,
         "column": 5
       }
     }

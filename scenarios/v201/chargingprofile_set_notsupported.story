@@ -29,7 +29,7 @@ Scenario: Station without smart charging answers with an error
           {"evseId": 1, "chargingProfile": {"id": 5112, "stackLevel": 0, "chargingProfilePurpose":
           "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6.0, "numberPhases":
-          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds
+          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds [K01]
 
     When  station "CP01" answers SetChargingProfile with error "NotSupported"
 

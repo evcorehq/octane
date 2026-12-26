@@ -22,7 +22,7 @@ Scenario: CSMS takes the charging station out of service
     When  the operator asks the CSMS to send ChangeAvailability
           {"operationalStatus": "Inoperative"} to station "CP01"
     Then  the CSMS sends ChangeAvailability
-          {"operationalStatus": "Inoperative", "evse": "<none>"} to station "CP01" within 30 seconds
+          {"operationalStatus": "Inoperative", "evse": "<none>"} to station "CP01" within 30 seconds [G04]
 
     When  station "CP01" answers ChangeAvailability {"status": "Accepted"}
 
@@ -51,7 +51,7 @@ Scenario: CSMS takes the charging station out of service
     When  the operator asks the CSMS to send ChangeAvailability
           {"operationalStatus": "Operative"} to station "CP01"
     Then  the CSMS sends ChangeAvailability
-          {"operationalStatus": "Operative", "evse": "<none>"} to station "CP01" within 30 seconds
+          {"operationalStatus": "Operative", "evse": "<none>"} to station "CP01" within 30 seconds [G04]
 
     When  station "CP01" answers ChangeAvailability {"status": "Accepted"}
 

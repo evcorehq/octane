@@ -21,7 +21,7 @@ Background
 
 Scenario: CSMS does not accept an id token that it does not know
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04FFFFFF", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "<Invalid|Unknown>"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "<Invalid|Unknown>"}} within 10 seconds [C01.FR.07]
 
 Teardown
     Disconnect station "CP01"

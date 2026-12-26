@@ -33,6 +33,7 @@ Scenario: CSMS declines an unknown subprotocol and selects ocpp2.1
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
 Teardown
     Disconnect station "CP01"

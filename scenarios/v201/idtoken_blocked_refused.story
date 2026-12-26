@@ -21,7 +21,7 @@ Background
 
 Scenario: CSMS does not accept an id token with the status Blocked
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04B10CED", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "<Blocked|Invalid>"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "<Blocked|Invalid>"}} within 10 seconds [C01.FR.07]
 
 Teardown
     Disconnect station "CP01"

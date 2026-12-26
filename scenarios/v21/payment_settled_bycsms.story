@@ -25,7 +25,7 @@ Scenario: CSMS settles the payment of a transaction
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging", "transactionLimit":
           {"maxCost": 50.0}}, "evse": {"id": 1, "connectorId": 1}, "idToken": {"idToken": "PSP-2002", "type":
           "DirectPayment", "additionalInfo": [{"additionalIdToken": "1234", "type": "CardLast4Digits"}]}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,
@@ -35,7 +35,7 @@ Scenario: CSMS settles the payment of a transaction
           "EUR", "typeOfCost": "NormalCost", "fixed": {"exclTax": 15.0, "inclTax": 18.15, "taxRates": [{"type":
           "MyTax", "tax": 21}]}, "total": {"exclTax": 15.0, "inclTax": 18.15}}, "totalUsage": {"energy": 123,
           "chargingTime": 5, "idleTime": 0}}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
 Teardown
     Disconnect station "CP01"

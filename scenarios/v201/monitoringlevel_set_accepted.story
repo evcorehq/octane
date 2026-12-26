@@ -20,7 +20,7 @@ Background
 
 Scenario: CSMS sets the severity that the station reports
     When  the operator asks the CSMS to send SetMonitoringLevel {"severity": 4} to station "CP01"
-    Then  the CSMS sends SetMonitoringLevel {"severity": 4} to station "CP01" within 30 seconds
+    Then  the CSMS sends SetMonitoringLevel {"severity": 4} to station "CP01" within 30 seconds [N05]
 
     When  station "CP01" answers SetMonitoringLevel {"status": "Accepted"}
 

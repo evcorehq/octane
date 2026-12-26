@@ -24,14 +24,14 @@ Scenario: CSMS deletes a certificate for each hash algorithm
           {"certificateType": "CSMSRootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "CSMSRootCertificate", "certificate": "<certificate>"} to station "CP01" within 30
-          seconds
+          seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Accepted"}
 
     When  the operator asks the CSMS to send GetInstalledCertificateIds
           {"certificateType": ["CSMSRootCertificate"]} to station "CP01"
     Then  the CSMS sends GetInstalledCertificateIds
-          {"certificateType": ["CSMSRootCertificate"]} to station "CP01" within 30 seconds
+          {"certificateType": ["CSMSRootCertificate"]} to station "CP01" within 30 seconds [M03]
 
     When  station "CP01" answers GetInstalledCertificateIds
           {"status": "Accepted", "certificateHashDataChain": [{"certificateType": "CSMSRootCertificate",
@@ -48,7 +48,7 @@ Scenario: CSMS deletes a certificate for each hash algorithm
           {"certificateHashData": {"hashAlgorithm": "SHA256", "issuerNameHash":
           "1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b", "issuerKeyHash":
           "4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074", "serialNumber": "1f3a"}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [M04.FR.07]
 
     When  station "CP01" answers DeleteCertificate {"status": "Accepted"}
 
@@ -56,14 +56,14 @@ Scenario: CSMS deletes a certificate for each hash algorithm
           {"certificateType": "CSMSRootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "CSMSRootCertificate", "certificate": "<certificate>"} to station "CP01" within 30
-          seconds
+          seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Accepted"}
 
     When  the operator asks the CSMS to send GetInstalledCertificateIds
           {"certificateType": ["CSMSRootCertificate"]} to station "CP01"
     Then  the CSMS sends GetInstalledCertificateIds
-          {"certificateType": ["CSMSRootCertificate"]} to station "CP01" within 30 seconds
+          {"certificateType": ["CSMSRootCertificate"]} to station "CP01" within 30 seconds [M03]
 
     When  station "CP01" answers GetInstalledCertificateIds
           {"status": "Accepted", "certificateHashDataChain": [{"certificateType": "CSMSRootCertificate",
@@ -84,7 +84,7 @@ Scenario: CSMS deletes a certificate for each hash algorithm
           "be33a67d2188ee7e736d902b1d5412c1d54aa155b9aec38558629aee2c48fb79c608f4c4b2e867f1da493c050205a438",
           "issuerKeyHash":
           "37d03abd9c55547c92607253b883ce636b96b929b864ce0e9642eb5b133169470115d021cc7d71e63e701a4da3046bd3",
-          "serialNumber": "1f3a"}} to station "CP01" within 30 seconds
+          "serialNumber": "1f3a"}} to station "CP01" within 30 seconds [M04.FR.07]
 
     When  station "CP01" answers DeleteCertificate {"status": "Accepted"}
 
@@ -92,14 +92,14 @@ Scenario: CSMS deletes a certificate for each hash algorithm
           {"certificateType": "CSMSRootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "CSMSRootCertificate", "certificate": "<certificate>"} to station "CP01" within 30
-          seconds
+          seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Accepted"}
 
     When  the operator asks the CSMS to send GetInstalledCertificateIds
           {"certificateType": ["CSMSRootCertificate"]} to station "CP01"
     Then  the CSMS sends GetInstalledCertificateIds
-          {"certificateType": ["CSMSRootCertificate"]} to station "CP01" within 30 seconds
+          {"certificateType": ["CSMSRootCertificate"]} to station "CP01" within 30 seconds [M03]
 
     When  station "CP01" answers GetInstalledCertificateIds
           {"status": "Accepted", "certificateHashDataChain": [{"certificateType": "CSMSRootCertificate",
@@ -120,7 +120,7 @@ Scenario: CSMS deletes a certificate for each hash algorithm
           "445c714613d37947d05f03b4a9064e5f02e95aabb0b263e55ab1a314e8ef8c23118a6dc1a345a35e3675314bdf656e157ac4a7f6583de01066052febeb70c190",
           "issuerKeyHash":
           "94b5fa04329acf60dd17b9de13cd8f65474be981c6c04fd7d252f94a645a356b282256a4e5e5985f3e736e671e79ed55a44ddc2633d883fc44340a4b5d0df338",
-          "serialNumber": "1f3a"}} to station "CP01" within 30 seconds
+          "serialNumber": "1f3a"}} to station "CP01" within 30 seconds [M04.FR.07]
 
     When  station "CP01" answers DeleteCertificate {"status": "Accepted"}
 

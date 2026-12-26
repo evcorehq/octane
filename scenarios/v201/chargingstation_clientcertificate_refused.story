@@ -20,10 +20,10 @@ Background
 
 Scenario: CSMS refuses the station without a valid certificate
     When  station "CP01" tries to connect to the CSMS with security profile 3 and no certificate
-    Then  the CSMS refuses the connection
+    Then  the CSMS refuses the connection [A00.FR.407]
 
     When  station "CP01" tries to connect to the CSMS with security profile 3 and an unknown certificate
-    Then  the CSMS refuses the connection
+    Then  the CSMS refuses the connection [A00.FR.407]
 
     When  station "CP01" connects to the CSMS with security profile 3
     Then  the OCPP-J handshake completes within 5 seconds
@@ -32,6 +32,7 @@ Scenario: CSMS refuses the station without a valid certificate
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}

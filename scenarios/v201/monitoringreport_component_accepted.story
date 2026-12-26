@@ -26,7 +26,7 @@ Scenario: CSMS asks for the monitors of one variable
           {"name": "Power"}}]} to station "CP01"
     Then  the CSMS sends GetMonitoringReport
           {"requestId": "<first-report>", "componentVariable": [{"component": {"name": "ChargingStation"},
-          "variable": {"name": "Power"}}], "monitoringCriteria": "<none>"} to station "CP01" within 30 seconds
+          "variable": {"name": "Power"}}], "monitoringCriteria": "<none>"} to station "CP01" within 30 seconds [N02]
 
     When  station "CP01" answers GetMonitoringReport {"status": "EmptyResultSet"}
 
@@ -36,7 +36,7 @@ Scenario: CSMS asks for the monitors of one variable
     Then  the CSMS sends GetMonitoringReport
           {"requestId": "<second-report>", "componentVariable": [{"component": {"name": "EVSE", "evse": {"id":
           1}}, "variable": {"name": "AvailabilityState"}}], "monitoringCriteria": "<none>"} to station "CP01"
-          within 30 seconds
+          within 30 seconds [N02]
 
     When  station "CP01" answers GetMonitoringReport {"status": "Accepted"}
 

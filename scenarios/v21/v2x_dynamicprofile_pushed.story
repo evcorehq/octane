@@ -32,27 +32,28 @@ Scenario: CSMS sends new values for a dynamic profile
           "limit_L2": "<none>", "limit_L3": "<none>", "dischargeLimit": "<none>", "dischargeLimit_L2": "<none>",
           "dischargeLimit_L3": "<none>", "setpoint": "<none>", "setpoint_L2": "<none>", "setpoint_L3": "<none>",
           "setpointReactive": "<none>", "setpointReactive_L2": "<none>", "setpointReactive_L3": "<none>"}]}]}}
-          to station "CP01" within 30 seconds
+          to station "CP01" within 30 seconds [K28]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send UpdateDynamicSchedule
           {"chargingProfileId": 5310, "scheduleUpdate": {"limit": 7000.0}} to station "CP01"
     Then  the CSMS sends UpdateDynamicSchedule
-          {"chargingProfileId": 5310, "scheduleUpdate": {"limit": 7000.0}} to station "CP01" within 30 seconds
+          {"chargingProfileId": 5310, "scheduleUpdate": {"limit": 7000.0}} to station "CP01" within 30 seconds [K28]
 
     When  station "CP01" answers UpdateDynamicSchedule {"status": "Accepted"}
 
     When  the operator asks the CSMS to send UpdateDynamicSchedule
           {"chargingProfileId": 5310, "scheduleUpdate": {"limit": 5000.0}} to station "CP01"
     Then  the CSMS sends UpdateDynamicSchedule
-          {"chargingProfileId": 5310, "scheduleUpdate": {"limit": 5000.0}} to station "CP01" within 30 seconds
+          {"chargingProfileId": 5310, "scheduleUpdate": {"limit": 5000.0}} to station "CP01" within 30 seconds [K28]
 
     When  station "CP01" answers UpdateDynamicSchedule {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5310} to station "CP01"
     Then  the CSMS sends ClearChargingProfile
           {"chargingProfileId": 5310, "chargingProfileCriteria": "<none>"} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

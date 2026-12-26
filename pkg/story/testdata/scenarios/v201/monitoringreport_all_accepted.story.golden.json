@@ -62,6 +62,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetMonitoringReport {\"requestId\": \"\u003cmonitoring-report\u003e\", \"monitoringCriteria\": \"\u003cnone\u003e\", \"componentVariable\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "N02"
+          ],
           "position": {
             "line": 24,
             "column": 5

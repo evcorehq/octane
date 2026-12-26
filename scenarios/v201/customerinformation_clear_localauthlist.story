@@ -27,7 +27,7 @@ Scenario: CSMS clears a customer and updates the list
           "04A1B2C3", "type": "ISO14443"}, "idTokenInfo": {"status": "Accepted"}}]} to station "CP01"
     Then  the CSMS sends SendLocalList {"versionNumber": 4, "updateType": "Full",
           "localAuthorizationList": [{"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}, "idTokenInfo":
-          {"status": "Accepted"}}]} to station "CP01" within 30 seconds
+          {"status": "Accepted"}}]} to station "CP01" within 30 seconds [D01]
 
     When  station "CP01" answers SendLocalList {"status": "Accepted"}
 
@@ -36,7 +36,7 @@ Scenario: CSMS clears a customer and updates the list
           "ISO14443"}} to station "CP01"
     Then  the CSMS sends CustomerInformation
           {"requestId": "<customer-request>", "report": true, "clear": true, "idToken": {"idToken": "04A1B2C3",
-          "type": "ISO14443"}} to station "CP01" within 30 seconds
+          "type": "ISO14443"}} to station "CP01" within 30 seconds [N10.FR.08]
 
     When  station "CP01" answers CustomerInformation {"status": "Accepted"}
 
@@ -50,7 +50,7 @@ Scenario: CSMS clears a customer and updates the list
           "04A1B2C3", "type": "ISO14443"}}]} to station "CP01"
     Then  the CSMS sends SendLocalList {"versionNumber": 5, "updateType": "Differential",
           "localAuthorizationList": [{"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}]} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [N10.FR.02]
 
     When  station "CP01" answers SendLocalList {"status": "Accepted"}
 

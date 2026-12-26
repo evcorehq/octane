@@ -24,7 +24,7 @@ Scenario: A second request takes the place of the first
           {"requestId": 601, "logType": "DiagnosticsLog", "log": {"remoteLocation":
           "https://logs.example.com/upload"}} to station "CP01"
     Then  the CSMS sends GetLog {"requestId": "<log-request>", "logType": "DiagnosticsLog", "log":
-          {"remoteLocation": "https://logs.example.com/upload"}} to station "CP01" within 30 seconds
+          {"remoteLocation": "https://logs.example.com/upload"}} to station "CP01" within 30 seconds [N01]
 
     When  station "CP01" answers GetLog {"status": "Accepted", "filename": "octane.log"}
 
@@ -35,7 +35,7 @@ Scenario: A second request takes the place of the first
           {"requestId": 602, "logType": "DiagnosticsLog", "log": {"remoteLocation":
           "https://logs.example.com/upload"}} to station "CP01"
     Then  the CSMS sends GetLog {"requestId": "<second-request>", "logType": "DiagnosticsLog", "log":
-          {"remoteLocation": "https://logs.example.com/upload"}} to station "CP01" within 30 seconds
+          {"remoteLocation": "https://logs.example.com/upload"}} to station "CP01" within 30 seconds [N01]
 
     When  station "CP01" answers GetLog {"status": "AcceptedCanceled", "filename": "octane.log"}
 

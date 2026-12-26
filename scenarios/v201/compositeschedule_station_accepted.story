@@ -23,7 +23,7 @@ Scenario: Station calculates its composite schedule
     When  the operator asks the CSMS to send GetCompositeSchedule
           {"evseId": 0, "duration": 300, "chargingRateUnit": "A"} to station "CP01"
     Then  the CSMS sends GetCompositeSchedule
-          {"evseId": 0, "duration": 300, "chargingRateUnit": "A"} to station "CP01" within 30 seconds
+          {"evseId": 0, "duration": 300, "chargingRateUnit": "A"} to station "CP01" within 30 seconds [K08]
 
     When  station "CP01" answers GetCompositeSchedule
           {"status": "Accepted", "schedule": {"evseId": 0, "duration": 300, "scheduleStart": "<now>",

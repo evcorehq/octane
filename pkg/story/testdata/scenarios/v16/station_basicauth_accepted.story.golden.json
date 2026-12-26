@@ -55,6 +55,9 @@
         {
           "kind": 3,
           "text": "the CSMS refuses the connection",
+          "requirements": [
+            "A00.FR.207"
+          ],
           "position": {
             "line": 29,
             "column": 5
@@ -71,6 +74,9 @@
         {
           "kind": 3,
           "text": "the CSMS refuses the connection",
+          "requirements": [
+            "A00.FR.207"
+          ],
           "position": {
             "line": 32,
             "column": 5

@@ -25,7 +25,7 @@ Scenario: Station refuses a message in a language that it does not support
           "content": "Welkom"}}} to station "CP01"
     Then  the CSMS sends SetDisplayMessage
           {"message": {"id": 2104, "priority": "NormalCycle", "message": {"format": "UTF8", "language": "nl",
-          "content": "Welkom"}}} to station "CP01" within 30 seconds
+          "content": "Welkom"}}} to station "CP01" within 30 seconds [O01]
 
     When  station "CP01" answers SetDisplayMessage {"status": "LanguageNotSupported"}
 

@@ -26,7 +26,7 @@ Scenario: CSMS asks for a component in one state
           "EVSE", "evse": {"id": 1}}, "variable": {"name": "AvailabilityState"}}]} to station "CP01"
     Then  the CSMS sends GetReport {"requestId": "<first-report>", "componentCriteria": ["Problem"],
           "componentVariable": [{"component": {"name": "EVSE", "evse": {"id": 1}}, "variable": {"name":
-          "AvailabilityState"}}]} to station "CP01" within 30 seconds
+          "AvailabilityState"}}]} to station "CP01" within 30 seconds [B08]
 
     When  station "CP01" answers GetReport {"status": "EmptyResultSet"}
 
@@ -35,7 +35,7 @@ Scenario: CSMS asks for a component in one state
           "EVSE", "evse": {"id": 1}}, "variable": {"name": "AvailabilityState"}}]} to station "CP01"
     Then  the CSMS sends GetReport {"requestId": "<second-report>", "componentCriteria":
           ["Available"], "componentVariable": [{"component": {"name": "EVSE", "evse": {"id": 1}}, "variable":
-          {"name": "AvailabilityState"}}]} to station "CP01" within 30 seconds
+          {"name": "AvailabilityState"}}]} to station "CP01" within 30 seconds [B08]
 
     When  station "CP01" answers GetReport {"status": "Accepted"}
 

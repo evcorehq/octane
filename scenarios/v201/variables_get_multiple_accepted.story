@@ -25,7 +25,7 @@ Scenario: CSMS reads two variables of the station
           "AuthorizeRemoteStart"}}]} to station "CP01"
     Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "OCPPCommCtrlr"},
           "variable": {"name": "OfflineThreshold"}}, {"component": {"name": "AuthCtrlr"}, "variable": {"name":
-          "AuthorizeRemoteStart"}}]} to station "CP01" within 30 seconds
+          "AuthorizeRemoteStart"}}]} to station "CP01" within 30 seconds [B06]
 
     When  station "CP01" answers GetVariables
           {"getVariableResult": [{"component": {"name": "OCPPCommCtrlr"}, "variable": {"name":

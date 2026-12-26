@@ -70,6 +70,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends SetDisplayMessage {\"message\": {\"id\": 2105, \"priority\": \"NormalCycle\", \"message\": {\"format\": \"UTF8\", \"language\": \"en\", \"content\": \"Welcome\"}, \"messageExtra\": [{\"format\": \"UTF8\", \"language\": \"nl\", \"content\": \"Welkom\"}]}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "O01"
+          ],
           "position": {
             "line": 27,
             "column": 5

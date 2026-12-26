@@ -26,7 +26,7 @@ Scenario: Station answers Accepted to a new network profile
     Then  the CSMS sends SetNetworkProfile
           {"configurationSlot": 1, "connectionData": {"ocppVersion": "OCPP20", "ocppTransport": "JSON",
           "ocppCsmsUrl": "wss://csms.example.com/ocpp", "messageTimeout": 30, "securityProfile": 1,
-          "ocppInterface": "Wired0"}} to station "CP01" within 30 seconds
+          "ocppInterface": "Wired0"}} to station "CP01" within 30 seconds [B09]
 
     When  station "CP01" answers SetNetworkProfile {"status": "Accepted"}
 

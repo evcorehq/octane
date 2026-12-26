@@ -29,7 +29,7 @@ Scenario: CSMS limits the time of a transaction
           {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
           "SupportedLimits"}}]} to station "CP01"
     Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
-          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds [B06]
 
     When  station "CP01" answers GetVariables
           {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
@@ -47,7 +47,7 @@ Scenario: CSMS limits the time of a transaction
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  the operator limits the transaction of station "CP01" to {"maxTime": 120}
 
@@ -56,19 +56,19 @@ Scenario: CSMS limits the time of a transaction
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}, "evse": {"id": 1,
           "connectorId": 1}, "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxTime":
-          120}} within 10 seconds
+          120}} within 10 seconds [E01.FR.12, E16.FR.02]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "LimitSet", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging", "transactionLimit":
           {"maxTime": 120}}}
-    Then  the CSMS answers {"transactionLimit": "<none>"} within 10 seconds
+    Then  the CSMS answers {"transactionLimit": "<none>"} within 10 seconds [E16.FR.02]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 2,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 3,

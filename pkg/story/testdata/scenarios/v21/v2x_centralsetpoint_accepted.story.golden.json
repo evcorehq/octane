@@ -113,6 +113,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}, \"certificateStatus\": \"Accepted\", \"allowedEnergyTransfer\": [\"AC_three_phase\", \"AC_BPT\"]} within 30 seconds",
+          "requirements": [
+            "C07.FR.14",
+            "Q01.FR.01"
+          ],
           "position": {
             "line": 39,
             "column": 5
@@ -129,6 +133,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 47,
             "column": 5
@@ -145,6 +152,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
+          "requirements": [
+            "Q01.FR.07"
+          ],
           "position": {
             "line": 54,
             "column": 5
@@ -153,6 +163,11 @@
         {
           "kind": 2,
           "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": \"\u003cany\u003e\", \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"CentralSetpoint\", \"setpoint\": 1234}]}]}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K18.FR.07",
+            "Q03.FR.01",
+            "Q03.FR.02"
+          ],
           "position": {
             "line": 56,
             "column": 5
@@ -177,6 +192,11 @@
         {
           "kind": 3,
           "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"CentralSetpoint\", \"setpoint\": 10000.0, \"limit\": \"\u003cnone\u003e\", \"limit_L2\": \"\u003cnone\u003e\", \"limit_L3\": \"\u003cnone\u003e\", \"dischargeLimit\": \"\u003cnone\u003e\", \"dischargeLimit_L2\": \"\u003cnone\u003e\", \"dischargeLimit_L3\": \"\u003cnone\u003e\", \"setpoint_L2\": \"\u003cnone\u003e\", \"setpoint_L3\": \"\u003cnone\u003e\", \"setpointReactive\": \"\u003cnone\u003e\", \"setpointReactive_L2\": \"\u003cnone\u003e\", \"setpointReactive_L3\": \"\u003cnone\u003e\"}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "Q03.FR.01",
+            "Q03.FR.02",
+            "K01.FR.03"
+          ],
           "position": {
             "line": 69,
             "column": 5
@@ -201,6 +221,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 85,
             "column": 5

@@ -21,7 +21,7 @@ Background
 Scenario: CSMS asks for every certificate
     When  the operator asks the CSMS to send GetInstalledCertificateIds to station "CP01"
     Then  the CSMS sends GetInstalledCertificateIds
-          {"certificateType": "<none>"} to station "CP01" within 30 seconds
+          {"certificateType": "<none>"} to station "CP01" within 30 seconds [M03]
 
     When  station "CP01" answers GetInstalledCertificateIds
           {"status": "Accepted", "certificateHashDataChain": [{"certificateType": "CSMSRootCertificate",

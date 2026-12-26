@@ -23,14 +23,14 @@ Scenario: CSMS asks for the certificates of one type
           {"certificateType": "V2GRootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "V2GRootCertificate", "certificate": "<certificate>"} to station "CP01" within 30
-          seconds
+          seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Accepted"}
 
     When  the operator asks the CSMS to send GetInstalledCertificateIds
           {"certificateType": ["V2GRootCertificate"]} to station "CP01"
     Then  the CSMS sends GetInstalledCertificateIds
-          {"certificateType": ["V2GRootCertificate"]} to station "CP01" within 30 seconds
+          {"certificateType": ["V2GRootCertificate"]} to station "CP01" within 30 seconds [M03]
 
     When  station "CP01" answers GetInstalledCertificateIds
           {"status": "Accepted", "certificateHashDataChain": [{"certificateType": "V2GRootCertificate",

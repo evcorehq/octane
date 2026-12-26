@@ -29,7 +29,7 @@ Scenario: Station answers TooManyElements
           {"evseId": 0, "tariff": {"tariffId": "peak-1", "currency": "EUR", "validFrom": "<any>", "energy":
           {"prices": [{"priceKwh": 0.4, "conditions": {"startTimeOfDay": "08:00", "endTimeOfDay": "20:00"}},
           {"priceKwh": 0.2, "conditions": {"startTimeOfDay": "20:00", "endTimeOfDay": "08:00"}}]}}} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [I07]
 
     When  station "CP01" answers SetDefaultTariff {"status": "TooManyElements"}
 

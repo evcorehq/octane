@@ -23,7 +23,7 @@ Scenario: CSMS asks for a FirmwareStatusNotification
     When  the operator asks the CSMS to send TriggerMessage
           {"requestedMessage": "FirmwareStatusNotification"} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "FirmwareStatusNotification", "evse":
-          "<none>"} to station "CP01" within 30 seconds
+          "<none>"} to station "CP01" within 30 seconds [F06.FR.01]
 
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
 

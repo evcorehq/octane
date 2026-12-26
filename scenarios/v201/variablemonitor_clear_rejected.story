@@ -20,7 +20,7 @@ Background
 
 Scenario: Station keeps a monitor that cannot be cleared
     When  the operator asks the CSMS to send ClearVariableMonitoring {"id": [71]} to station "CP01"
-    Then  the CSMS sends ClearVariableMonitoring {"id": [71]} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearVariableMonitoring {"id": [71]} to station "CP01" within 30 seconds [N06]
 
     When  station "CP01" answers ClearVariableMonitoring
           {"clearMonitoringResult": [{"id": 71, "status": "Rejected"}]}

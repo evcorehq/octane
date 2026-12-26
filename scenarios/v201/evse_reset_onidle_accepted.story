@@ -20,7 +20,7 @@ Background
 
 Scenario: EVSE without a transaction restarts at once
     When  the operator asks the CSMS to send Reset {"type": "OnIdle", "evseId": 1} to station "CP01"
-    Then  the CSMS sends Reset {"type": "OnIdle", "evseId": 1} to station "CP01" within 30 seconds
+    Then  the CSMS sends Reset {"type": "OnIdle", "evseId": 1} to station "CP01" within 30 seconds [B11]
 
     When  station "CP01" answers Reset {"status": "Accepted"}
 

@@ -25,36 +25,36 @@ Scenario: CSMS refuses the messages of a station that it did not accept
 
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
-    Then  the CSMS answers {"status": "Pending"} within 30 seconds
+    Then  the CSMS answers {"status": "Pending"} within 30 seconds [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
-    Then  the CSMS answers with error "SecurityError" within 10 seconds
+    Then  the CSMS answers with error "SecurityError" within 10 seconds [B02.FR.09]
 
     When  station "CP01" sends NotifyEvent
           {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 1, "timestamp": "<now>",
           "trigger": "Delta", "actualValue": "Available", "eventNotificationType": "HardWiredNotification",
           "component": {"name": "Connector", "evse": {"id": 1, "connectorId": 1}},
           "variable": {"name": "AvailabilityState"}}]}
-    Then  the CSMS answers with error "SecurityError" within 10 seconds
+    Then  the CSMS answers with error "SecurityError" within 10 seconds [B02.FR.09]
 
     Given the operator has set the BootNotification answer for station "CP01" to status "Rejected" with interval 5
     And   wait 5 seconds
 
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
-    Then  the CSMS answers {"status": "Rejected"} within 30 seconds
+    Then  the CSMS answers {"status": "Rejected"} within 30 seconds [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
-    Then  the CSMS answers with error "SecurityError" within 10 seconds
+    Then  the CSMS answers with error "SecurityError" within 10 seconds [B03.FR.07]
 
     When  station "CP01" sends NotifyEvent
           {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 1, "timestamp": "<now>",
           "trigger": "Delta", "actualValue": "Available", "eventNotificationType": "HardWiredNotification",
           "component": {"name": "Connector", "evse": {"id": 1, "connectorId": 1}},
           "variable": {"name": "AvailabilityState"}}]}
-    Then  the CSMS answers with error "SecurityError" within 10 seconds
+    Then  the CSMS answers with error "SecurityError" within 10 seconds [B03.FR.07]
 
 Teardown
     Given the operator has set the BootNotification answer for station "CP01" to status "Accepted" with interval 60

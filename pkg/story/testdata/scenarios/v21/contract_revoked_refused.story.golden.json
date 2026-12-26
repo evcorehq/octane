@@ -127,6 +127,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Invalid\"}, \"certificateStatus\": \"CertificateRevoked\"} within 30 seconds",
+          "requirements": [
+            "C07.FR.16"
+          ],
           "position": {
             "line": 45,
             "column": 5

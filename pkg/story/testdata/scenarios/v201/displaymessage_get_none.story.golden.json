@@ -71,6 +71,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetDisplayMessages {\"requestId\": \"\u003cmessage-request\u003e\", \"id\": \"\u003cnone\u003e\", \"priority\": \"\u003cnone\u003e\", \"state\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "O03"
+          ],
           "position": {
             "line": 24,
             "column": 5

@@ -24,14 +24,14 @@ Scenario: CSMS asks for the certificates of one type
           {"certificateType": "ManufacturerRootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "ManufacturerRootCertificate", "certificate": "<certificate>"} to station "CP01"
-          within 30 seconds
+          within 30 seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Accepted"}
 
     When  the operator asks the CSMS to send GetInstalledCertificateIds
           {"certificateType": ["ManufacturerRootCertificate"]} to station "CP01"
     Then  the CSMS sends GetInstalledCertificateIds
-          {"certificateType": ["ManufacturerRootCertificate"]} to station "CP01" within 30 seconds
+          {"certificateType": ["ManufacturerRootCertificate"]} to station "CP01" within 30 seconds [M03]
 
     When  station "CP01" answers GetInstalledCertificateIds
           {"status": "Accepted", "certificateHashDataChain": [{"certificateType": "ManufacturerRootCertificate",

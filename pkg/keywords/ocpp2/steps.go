@@ -82,6 +82,10 @@ func (k keywords) csmsAnswers(ctx context.Context, state api.State, args api.Arg
 	}
 
 	if err := k.checkAnswer(ctx, state, args, call); err != nil {
+		if !args.Has("payload") {
+			err = breaksAnswerRule(call.action, err)
+		}
+
 		return fmt.Errorf("station %q: answer to %s: %w", call.station, call.action, err)
 	}
 

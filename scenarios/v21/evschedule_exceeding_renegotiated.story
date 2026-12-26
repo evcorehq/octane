@@ -40,29 +40,30 @@ Scenario: CSMS refuses a schedule above the limits and sends a profile again
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEVChargingNeeds
           {"evseId": 1, "maxScheduleTuples": 2, "chargingNeeds": {"requestedEnergyTransfer": "AC_three_phase",
           "acChargingParameters": {"energyAmount": 50000, "evMinCurrent": 0, "evMaxCurrent": 32, "evMaxVoltage":
           230}}}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K15.FR.03]
 
     When  the CSMS sends SetChargingProfile
           {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
           "<transaction>", "chargingSchedule": ["<schedule>", "<none>"]}} to station "CP01" within 30 seconds
+          [K15.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends NotifyEVChargingSchedule
           {"timeBase": "<now>", "evseId": 1, "chargingSchedule": {"id": 1, "chargingRateUnit": "A",
           "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 100.0}], "duration": 3600}}
-    Then  the CSMS answers {"status": "Rejected"} within 10 seconds
+    Then  the CSMS answers {"status": "Rejected"} within 10 seconds [K15.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -72,18 +73,18 @@ Scenario: CSMS refuses a schedule above the limits and sends a profile again
     When  the CSMS sends SetChargingProfile
           {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
           "<transaction>", "chargingSchedule": ["<second-schedule>", "<none>"]}} to station "CP01" within 30
-          seconds
+          seconds [K15.FR.13]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends NotifyEVChargingSchedule
           {"timeBase": "<now>", "evseId": 1, "chargingSchedule": "<second-schedule>"}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K16.FR.06]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,

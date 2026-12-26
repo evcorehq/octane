@@ -25,7 +25,7 @@ Scenario: CSMS sets a monitor on a variable
           "evse": {"id": 1}}, "variable": {"name": "AvailabilityState"}}]} to station "CP01"
     Then  the CSMS sends SetVariableMonitoring
           {"setMonitoringData": [{"value": 1, "type": "Delta", "severity": 8, "component": {"name": "EVSE",
-          "evse": {"id": 1}}, "variable": {"name": "AvailabilityState"}}]} to station "CP01" within 30 seconds
+          "evse": {"id": 1}}, "variable": {"name": "AvailabilityState"}}]} to station "CP01" within 30 seconds [N04]
 
     When  station "CP01" answers SetVariableMonitoring
           {"setMonitoringResult": [{"id": 71, "status": "Accepted", "type": "Delta", "severity": 8, "component":

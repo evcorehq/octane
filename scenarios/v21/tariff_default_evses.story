@@ -38,7 +38,7 @@ Scenario: Station has a default tariff for all EVSEs and another one for an EVSE
           [{"priceFixed": 0.5}], "taxRates": [{"type": "VAT", "tax": 20}]}, "minCost": {"exclTax": 1.0,
           "inclTax": 1.2, "taxRates": [{"type": "VAT", "tax": 20}]}, "maxCost": {"exclTax": 50.0, "inclTax":
           60.0, "taxRates": [{"type": "VAT", "tax": 20}]}, "reservationTime": {"prices": [{"priceMinute":
-          0.02}], "taxRates": [{"type": "VAT", "tax": 20}]}}} to station "CP01" within 30 seconds
+          0.02}], "taxRates": [{"type": "VAT", "tax": 20}]}}} to station "CP01" within 30 seconds [I07]
 
     When  station "CP01" answers SetDefaultTariff {"status": "Accepted"}
 
@@ -59,12 +59,12 @@ Scenario: Station has a default tariff for all EVSEs and another one for an EVSE
           [{"priceFixed": 0.5}], "taxRates": [{"type": "VAT", "tax": 20}]}, "minCost": {"exclTax": 1.0,
           "inclTax": 1.2, "taxRates": [{"type": "VAT", "tax": 20}]}, "maxCost": {"exclTax": 50.0, "inclTax":
           60.0, "taxRates": [{"type": "VAT", "tax": 20}]}, "reservationFixed": {"prices": [{"priceFixed": 1.5}],
-          "taxRates": [{"type": "VAT", "tax": 20}]}}} to station "CP01" within 30 seconds
+          "taxRates": [{"type": "VAT", "tax": 20}]}}} to station "CP01" within 30 seconds [I07]
 
     When  station "CP01" answers SetDefaultTariff {"status": "Accepted"}
 
     When  the operator asks the CSMS to send GetTariffs {"evseId": 0} to station "CP01"
-    Then  the CSMS sends GetTariffs {"evseId": 0} to station "CP01" within 30 seconds
+    Then  the CSMS sends GetTariffs {"evseId": 0} to station "CP01" within 30 seconds [I09]
 
     When  station "CP01" answers GetTariffs
           {"status": "Accepted", "tariffAssignments": [{"tariffId": "all-1", "tariffKind": "DefaultTariff",
@@ -72,7 +72,7 @@ Scenario: Station has a default tariff for all EVSEs and another one for an EVSE
           "evseIds": [1], "validFrom": "<now>"}]}
 
     When  the operator asks the CSMS to send ClearTariffs {"tariffIds": ["all-1", "evse-1"]} to station "CP01"
-    Then  the CSMS sends ClearTariffs {"tariffIds": ["all-1", "evse-1"]} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearTariffs {"tariffIds": ["all-1", "evse-1"]} to station "CP01" within 30 seconds [I10]
 
     When  station "CP01" answers ClearTariffs
           {"clearTariffsResult": [{"tariffId": "all-1", "status": "Accepted"}, {"tariffId": "evse-1", "status":

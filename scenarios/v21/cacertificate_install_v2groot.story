@@ -23,7 +23,7 @@ Scenario: CSMS installs a V2GRootCertificate
           {"certificateType": "V2GRootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "V2GRootCertificate", "certificate": "<certificate>"} to station "CP01" within 30
-          seconds
+          seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Accepted"}
 

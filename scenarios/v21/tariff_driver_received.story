@@ -27,7 +27,7 @@ Scenario: CSMS gives the tariff of the driver with the authorization
           "currency": "EUR", "energy": {"prices": [{"priceKwh": 0.25}], "taxRates": [{"type": "VAT", "tax":
           20}]}, "idleTime": {"prices": [{"priceMinute": 0.1}], "taxRates": [{"type": "VAT", "tax": 20}]},
           "fixedFee": {"prices": [{"priceFixed": 0.5}], "taxRates": [{"type": "VAT", "tax": 20}]}}} within 10
-          seconds
+          seconds [I08.FR.01]
 
 Teardown
     Disconnect station "CP01"

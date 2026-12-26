@@ -23,7 +23,7 @@ Scenario: CSMS asks for every monitor
     When  the operator asks the CSMS to send GetMonitoringReport {"requestId": 913} to station "CP01"
     Then  the CSMS sends GetMonitoringReport
           {"requestId": "<monitoring-report>", "monitoringCriteria": "<none>", "componentVariable": "<none>"} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [N02]
 
     When  station "CP01" answers GetMonitoringReport {"status": "Accepted"}
 

@@ -34,18 +34,19 @@ Scenario: Station asks for new values of a dynamic profile
           "limit_L3": "<none>", "dischargeLimit": "<none>", "dischargeLimit_L2": "<none>", "dischargeLimit_L3":
           "<none>", "setpoint_L2": "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>",
           "setpointReactive_L2": "<none>", "setpointReactive_L3": "<none>"}]}]}} to station "CP01" within 30
-          seconds
+          seconds [Q03.FR.01, Q03.FR.02, K28]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends PullDynamicScheduleUpdate {"chargingProfileId": 999998}
-    Then  the CSMS answers {"status": "Rejected"} within 10 seconds
+    Then  the CSMS answers {"status": "Rejected"} within 10 seconds [K28.FR.12]
 
     When  station "CP01" sends PullDynamicScheduleUpdate {"chargingProfileId": 5311}
-    Then  the CSMS answers {"status": "Accepted", "scheduleUpdate": {"setpoint": 4000}} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted", "scheduleUpdate": {"setpoint": 4000}} within 10 seconds [K28.FR.07]
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5311} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5311} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

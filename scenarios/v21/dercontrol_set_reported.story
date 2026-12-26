@@ -26,12 +26,12 @@ Background
 
 Scenario: CSMS sets, reads and clears the DER controls
     When  the operator asks the CSMS to send ClearDERControl {"isDefault": true} to station "CP01"
-    Then  the CSMS sends ClearDERControl {"isDefault": true} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearDERControl {"isDefault": true} to station "CP01" within 30 seconds [R04]
 
     When  station "CP01" answers ClearDERControl {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearDERControl {"isDefault": false} to station "CP01"
-    Then  the CSMS sends ClearDERControl {"isDefault": false} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearDERControl {"isDefault": false} to station "CP01" within 30 seconds [R04]
 
     When  station "CP01" answers ClearDERControl {"status": "Accepted"}
 
@@ -41,7 +41,7 @@ Scenario: CSMS sets, reads and clears the DER controls
           station "CP01"
     Then  the CSMS sends SetDERControl {"isDefault": true, "controlId": "freqdroop_1", "controlType":
           "FreqDroop", "freqDroop": {"priority": 6, "overFreq": 50.5, "underFreq": 49.5, "overDroop": 0.05,
-          "underDroop": 0.05, "responseTime": 10}} to station "CP01" within 30 seconds
+          "underDroop": 0.05, "responseTime": 10}} to station "CP01" within 30 seconds [R04.FR.12, R04.FR.16]
 
     When  station "CP01" answers SetDERControl {"status": "Accepted"}
 
@@ -52,7 +52,7 @@ Scenario: CSMS sets, reads and clears the DER controls
     Then  the CSMS sends SetDERControl {"isDefault": false, "controlId": "freqwatt_1", "controlType":
           "FreqWatt", "curve": {"curveData": [{"x": 49, "y": 75}, {"x": 49.5, "y": 90}, {"x": 50.5, "y": 100},
           {"x": 51, "y": 100}], "priority": 4, "yUnit": "PctMaxW", "startTime": "<any>", "duration": 900}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [R04.FR.14, R04.FR.16]
 
     When  station "CP01" answers SetDERControl {"status": "Accepted"}
 
@@ -62,14 +62,14 @@ Scenario: CSMS sets, reads and clears the DER controls
           "CP01"
     Then  the CSMS sends SetDERControl {"isDefault": true, "controlId": "enterservice_1",
           "controlType": "EnterService", "enterService": {"priority": 1, "highVoltage": 250, "lowVoltage": 210,
-          "highFreq": 50.5, "lowFreq": 49.5}} to station "CP01" within 30 seconds
+          "highFreq": 50.5, "lowFreq": 49.5}} to station "CP01" within 30 seconds [R04.FR.12, R04.FR.16]
 
     When  station "CP01" answers SetDERControl {"status": "Accepted"}
 
     When  the operator asks the CSMS to send GetDERControl
           {"requestId": 5400, "isDefault": true} to station "CP01"
     Then  the CSMS sends GetDERControl {"requestId": "<default-controls>", "isDefault": true} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [R04]
 
     When  station "CP01" answers GetDERControl {"status": "Accepted"}
 
@@ -84,7 +84,7 @@ Scenario: CSMS sets, reads and clears the DER controls
     When  the operator asks the CSMS to send GetDERControl
           {"requestId": 5400, "isDefault": false} to station "CP01"
     Then  the CSMS sends GetDERControl {"requestId": "<other-controls>", "isDefault": false} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [R04]
 
     When  station "CP01" answers GetDERControl {"status": "Accepted"}
 
@@ -98,14 +98,14 @@ Scenario: CSMS sets, reads and clears the DER controls
     When  the operator asks the CSMS to send GetDERControl
           {"requestId": 5400, "controlType": "VoltVar"} to station "CP01"
     Then  the CSMS sends GetDERControl {"requestId": "<no-controls>", "controlType": "VoltVar"} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [R04]
 
     When  station "CP01" answers GetDERControl {"status": "NotFound"}
 
     When  the operator asks the CSMS to send GetDERControl
           {"requestId": 5400, "controlId": "freqwatt_1"} to station "CP01"
     Then  the CSMS sends GetDERControl {"requestId": "<one-control>", "controlId": "freqwatt_1"} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [R04]
 
     When  station "CP01" answers GetDERControl {"status": "Accepted"}
 

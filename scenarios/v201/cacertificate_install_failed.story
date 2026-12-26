@@ -23,7 +23,7 @@ Scenario: Station cannot store a certificate
           {"certificateType": "CSMSRootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "CSMSRootCertificate", "certificate": "<certificate>"} to station "CP01" within 30
-          seconds
+          seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Failed"}
 

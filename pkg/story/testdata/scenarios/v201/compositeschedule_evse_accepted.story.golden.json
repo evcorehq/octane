@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetCompositeSchedule {\"evseId\": 1, \"duration\": 300, \"chargingRateUnit\": \"A\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K08"
+          ],
           "position": {
             "line": 25,
             "column": 5

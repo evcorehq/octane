@@ -24,7 +24,7 @@ Scenario: CSMS puts the EVSE back in service
           {"operationalStatus": "Inoperative", "evse": {"id": 1}} to station "CP01"
     Then  the CSMS sends ChangeAvailability
           {"operationalStatus": "Inoperative", "evse": {"id": 1, "connectorId": "<none>"}} to station "CP01"
-          within 30 seconds
+          within 30 seconds [G03]
 
     When  station "CP01" answers ChangeAvailability {"status": "Accepted"}
 
@@ -43,7 +43,7 @@ Scenario: CSMS puts the EVSE back in service
           {"operationalStatus": "Operative", "evse": {"id": 1}} to station "CP01"
     Then  the CSMS sends ChangeAvailability
           {"operationalStatus": "Operative", "evse": {"id": 1, "connectorId": "<none>"}} to station "CP01"
-          within 30 seconds
+          within 30 seconds [G03]
 
     When  station "CP01" answers ChangeAvailability {"status": "Accepted"}
 

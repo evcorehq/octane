@@ -29,7 +29,7 @@ Scenario: Station accepts a default profile and a maximum for the station
           {"evseId": 1, "chargingProfile": {"id": 5150, "stackLevel": 0, "chargingProfilePurpose":
           "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6.0, "numberPhases":
-          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds
+          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds [K01]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
@@ -42,17 +42,19 @@ Scenario: Station accepts a default profile and a maximum for the station
           {"evseId": 0, "chargingProfile": {"id": 5151, "stackLevel": 0, "chargingProfilePurpose":
           "ChargingStationMaxProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 8.0}],
-          "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds
+          "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds [K01]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5150} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5150} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5151} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5151} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

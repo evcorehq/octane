@@ -29,7 +29,7 @@ Scenario: Station answers Accepted to a network profile with credentials
           {"configurationSlot": 1, "connectionData": {"ocppVersion": "OCPP21", "ocppTransport": "JSON",
           "ocppCsmsUrl": "ws://csms.example.com/ocpp", "messageTimeout": 30, "securityProfile": 1,
           "ocppInterface": "Wired0", "identity": "CP01", "basicAuthPassword": "<new-password>"}} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [B09.FR.14]
 
     When  station "CP01" answers SetNetworkProfile {"status": "Accepted"}
 

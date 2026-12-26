@@ -24,17 +24,17 @@ Scenario: Station gets a new V2G certificate
     When  the operator asks the CSMS to send TriggerMessage
           {"requestedMessage": "SignV2GCertificate"} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "SignV2GCertificate"} to station "CP01"
-          within 30 seconds
+          within 30 seconds [F06.FR.01]
 
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
 
     When  station "CP01" sends SignCertificate
           {"csr": "<certificate-signing-request>", "certificateType": "V2GCertificate", "requestId": 4712}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [A02.FR.11]
 
     When  the CSMS sends CertificateSigned
           {"certificateChain": "<signed-certificate>", "certificateType": "V2GCertificate", "requestId": 4712}
-          to station "CP01" within 60 seconds
+          to station "CP01" within 60 seconds [A02.FR.25, A02.FR.14]
     Then  station "CP01" answers CertificateSigned {"status": "Accepted"}
 
 Teardown

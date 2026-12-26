@@ -62,6 +62,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"\u003cUnknownVendorId|UnknownMessageId|Rejected\u003e\"} within 10 seconds",
+          "requirements": [
+            "P02.FR.06",
+            "P02.FR.07"
+          ],
           "position": {
             "line": 25,
             "column": 5
@@ -79,7 +83,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 28,
+        "line": 29,
         "column": 5
       }
     }

@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends InstallCertificate {\"certificateType\": \"V2GRootCertificate\", \"certificate\": \"\u003ccertificate\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "M05"
+          ],
           "position": {
             "line": 24,
             "column": 5
@@ -87,6 +90,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetInstalledCertificateIds {\"certificateType\": [\"V2GRootCertificate\"]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "M03"
+          ],
           "position": {
             "line": 32,
             "column": 5

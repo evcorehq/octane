@@ -24,7 +24,7 @@ Scenario: Station sends the ConfigurationInventory report in two messages
     When  the operator asks the CSMS to send GetBaseReport
           {"requestId": 71, "reportBase": "ConfigurationInventory"} to station "CP01"
     Then  the CSMS sends GetBaseReport {"requestId": "<report>", "reportBase":
-          "ConfigurationInventory"} to station "CP01" within 30 seconds
+          "ConfigurationInventory"} to station "CP01" within 30 seconds [B07]
 
     When  station "CP01" answers GetBaseReport {"status": "Accepted"}
 

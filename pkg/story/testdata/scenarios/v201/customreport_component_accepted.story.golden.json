@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetReport {\"requestId\": \"\u003cfirst-report\u003e\", \"componentCriteria\": [\"Problem\"], \"componentVariable\": [{\"component\": {\"name\": \"EVSE\", \"evse\": {\"id\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "B08"
+          ],
           "position": {
             "line": 27,
             "column": 5
@@ -87,6 +90,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetReport {\"requestId\": \"\u003csecond-report\u003e\", \"componentCriteria\": [\"Available\"], \"componentVariable\": [{\"component\": {\"name\": \"EVSE\", \"evse\": {\"id\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "B08"
+          ],
           "position": {
             "line": 36,
             "column": 5

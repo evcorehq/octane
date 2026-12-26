@@ -28,7 +28,7 @@ Scenario: CSMS asks for the monitors of one kind and one variable
     Then  the CSMS sends GetMonitoringReport
           {"requestId": "<first-report>", "monitoringCriteria": ["DeltaMonitoring"], "componentVariable":
           [{"component": {"name": "EVSE", "evse": {"id": 1}}, "variable": {"name": "AvailabilityState"}}]} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [N02]
 
     When  station "CP01" answers GetMonitoringReport {"status": "EmptyResultSet"}
 
@@ -38,7 +38,7 @@ Scenario: CSMS asks for the monitors of one kind and one variable
     Then  the CSMS sends GetMonitoringReport
           {"requestId": "<second-report>", "monitoringCriteria": ["ThresholdMonitoring"], "componentVariable":
           [{"component": {"name": "ChargingStation"}, "variable": {"name": "Power"}}]} to station "CP01" within
-          30 seconds
+          30 seconds [N02]
 
     When  station "CP01" answers GetMonitoringReport {"status": "Accepted"}
 

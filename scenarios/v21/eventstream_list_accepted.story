@@ -20,7 +20,7 @@ Background
 
 Scenario: Station lists its open streams
     When  the operator asks the CSMS to send GetPeriodicEventStream to station "CP01"
-    Then  the CSMS sends GetPeriodicEventStream to station "CP01" within 30 seconds
+    Then  the CSMS sends GetPeriodicEventStream to station "CP01" within 30 seconds [N12]
 
     When  station "CP01" answers GetPeriodicEventStream
           {"constantStreamData": [{"id": 2, "variableMonitoringId": 3, "params": {"interval": 10, "values":

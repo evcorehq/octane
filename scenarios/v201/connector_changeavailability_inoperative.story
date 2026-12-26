@@ -23,7 +23,7 @@ Scenario: CSMS takes the connector out of service
           {"operationalStatus": "Inoperative", "evse": {"id": 1, "connectorId": 1}} to station "CP01"
     Then  the CSMS sends ChangeAvailability
           {"operationalStatus": "Inoperative", "evse": {"id": 1, "connectorId": 1}} to station "CP01" within 30
-          seconds
+          seconds [G03]
 
     When  station "CP01" answers ChangeAvailability {"status": "Accepted"}
 
@@ -42,7 +42,7 @@ Scenario: CSMS takes the connector out of service
           {"operationalStatus": "Operative", "evse": {"id": 1, "connectorId": 1}} to station "CP01"
     Then  the CSMS sends ChangeAvailability
           {"operationalStatus": "Operative", "evse": {"id": 1, "connectorId": 1}} to station "CP01" within 30
-          seconds
+          seconds [G03]
 
     When  station "CP01" answers ChangeAvailability {"status": "Accepted"}
 

@@ -70,6 +70,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"NoCredit\", \"cacheExpiryDateTime\": \"\u003cany\u003e\"}} within 10 seconds",
+          "requirements": [
+            "C17.FR.02"
+          ],
           "position": {
             "line": 26,
             "column": 5

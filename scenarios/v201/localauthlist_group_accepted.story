@@ -45,7 +45,7 @@ Scenario: Station authorizes two id tokens of a group from its list
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04AAAA01", "type":
           "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "groupIdToken": {"idToken":
-          "GROUP01"}}} within 10 seconds
+          "GROUP01"}}} within 10 seconds [E01.FR.12, C09.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -57,7 +57,7 @@ Scenario: Station authorizes two id tokens of a group from its list
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04AAAA02", "type":
           "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "groupIdToken": {"idToken":
-          "GROUP01"}}} within 10 seconds
+          "GROUP01"}}} within 10 seconds [E01.FR.12, C09.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,

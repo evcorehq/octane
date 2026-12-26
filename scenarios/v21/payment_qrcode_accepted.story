@@ -28,7 +28,7 @@ Scenario: Driver pays on the page of a QR code, and the CSMS starts the transact
           {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
           "SupportedLimits"}}]} to station "CP01"
     Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
-          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds [B06]
 
     When  station "CP01" answers GetVariables
           {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
@@ -39,7 +39,7 @@ Scenario: Driver pays on the page of a QR code, and the CSMS starts the transact
 
     When  the CSMS sends RequestStartTransaction
           {"evseId": 1, "remoteStartId": "<remote-start>", "idToken": {"idToken": "<payment>", "type":
-          "DirectPayment"}} to station "CP01" within 30 seconds
+          "DirectPayment"}} to station "CP01" within 30 seconds [C25.FR.23]
     Then  station "CP01" answers RequestStartTransaction {"status": "Accepted"}
 
     When  station "CP01" sends TransactionEvent
@@ -50,7 +50,7 @@ Scenario: Driver pays on the page of a QR code, and the CSMS starts the transact
           "Transaction.Begin", "measurand": "Energy.Active.Import.Register", "unitOfMeasure": {"unit":
           "Wh"}}]}]}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxEnergy":
-          20000}} within 10 seconds
+          20000}} within 10 seconds [E01.FR.12, C25.FR.24]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,
@@ -58,7 +58,7 @@ Scenario: Driver pays on the page of a QR code, and the CSMS starts the transact
           "Local"}, "idToken": {"idToken": "<payment>", "type": "DirectPayment"}, "meterValue": [{"timestamp":
           "<now>", "sampledValue": [{"value": 15000, "context": "Transaction.End", "measurand":
           "Energy.Active.Import.Register", "unitOfMeasure": {"unit": "Wh"}}]}]}
-    Then  the CSMS answers {"totalCost": "<any>"} within 10 seconds
+    Then  the CSMS answers {"totalCost": "<any>"} within 10 seconds [I03.FR.02]
 
 Teardown
     Disconnect station "CP01"

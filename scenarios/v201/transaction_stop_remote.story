@@ -39,13 +39,13 @@ Scenario: CSMS stops the transaction
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -55,7 +55,7 @@ Scenario: CSMS stops the transaction
     When  the operator asks the CSMS to send RequestStopTransaction
           {"transactionId": "<transaction>"} to station "CP01"
     Then  the CSMS sends RequestStopTransaction
-          {"transactionId": "<transaction>"} to station "CP01" within 30 seconds
+          {"transactionId": "<transaction>"} to station "CP01" within 30 seconds [F03.FR.01]
 
     When  station "CP01" answers RequestStopTransaction {"status": "Accepted"}
 

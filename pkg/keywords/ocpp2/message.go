@@ -43,6 +43,40 @@ func breaks(requirement string, err error) error {
 	return &api.RequirementError{Requirement: requirement, Err: err}
 }
 
+// answerRule returns the requirement of Part 2 that the CSMS answers action, or
+// "" when only Part 4 says so.
+func answerRule(action string) string {
+	switch action {
+	case "ClosePeriodicEventStream":
+		return "N13.FR.02"
+	case "MeterValues":
+		return "J01.FR.18"
+	case "NotifyEvent":
+		return "N07.FR.03"
+	case "NotifyPriorityCharging":
+		return "K21.FR.09"
+	case "SecurityEventNotification":
+		return "A04.FR.03"
+	case "TransactionEvent":
+		return "J02.FR.19"
+	default:
+		return ""
+	}
+}
+
+// breaksAnswerRule returns err with the requirement that the CSMS answers
+// action, unless err already names a requirement.
+func breaksAnswerRule(action string, err error) error {
+	rule := answerRule(action)
+
+	var broken *api.RequirementError
+	if rule == "" || errors.As(err, &broken) {
+		return err
+	}
+
+	return breaks(rule, err)
+}
+
 // pending is the CALL of a station that waits for its answer.
 type pending struct {
 	station   string

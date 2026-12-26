@@ -25,7 +25,7 @@ Scenario: Driver stops before the EV charges, and the station cancels the paymen
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging", "transactionLimit":
           {"maxCost": 50.0}}, "evse": {"id": 1, "connectorId": 1}, "idToken": {"idToken": "PSP-2001", "type":
           "DirectPayment", "additionalInfo": [{"additionalIdToken": "1234", "type": "Last4Digits"}]}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,
@@ -34,7 +34,7 @@ Scenario: Driver stops before the EV charges, and the station cancels the paymen
           [{"additionalIdToken": "1234", "type": "Last4Digits"}]}, "costDetails": {"totalCost": {"currency":
           "EUR", "typeOfCost": "NormalCost", "total": {"exclTax": 0, "inclTax": 0}}, "totalUsage": {"energy": 0,
           "chargingTime": 0, "idleTime": 0}}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifySettlement
           {"transactionId": "<transaction>", "pspRef": "PSP-2001", "status": "Canceled", "settlementAmount": 0,

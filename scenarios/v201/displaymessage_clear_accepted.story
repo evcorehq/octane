@@ -26,12 +26,12 @@ Scenario: CSMS clears a message
     Then  the CSMS sends SetDisplayMessage
           {"message": {"id": "<message>", "priority": "NormalCycle", "state": "Idle", "message": {"format":
           "UTF8", "language": "en", "content": "Charging costs 0.25 per kWh"}, "transactionId": "<none>"}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [O01.FR.04]
 
     When  station "CP01" answers SetDisplayMessage {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearDisplayMessage {"id": 950} to station "CP01"
-    Then  the CSMS sends ClearDisplayMessage {"id": "<message>"} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearDisplayMessage {"id": "<message>"} to station "CP01" within 30 seconds [O05]
 
     When  station "CP01" answers ClearDisplayMessage {"status": "Accepted"}
 

@@ -37,7 +37,7 @@ Scenario: CSMS sets the thresholds and the operation mode
           {"component": {"name": "V2XChargingCtrlr", "evse": {"id": 1}}, "variable": {"name":
           "V2XLocalLoadBalancing", "instance": "UpperOffset"}, "attributeValue": "200"}, {"component": {"name":
           "V2XChargingCtrlr", "evse": {"id": 1}}, "variable": {"name": "V2XLocalLoadBalancing", "instance":
-          "LowerOffset"}, "attributeValue": "0"}]} to station "CP01" within 30 seconds
+          "LowerOffset"}, "attributeValue": "0"}]} to station "CP01" within 30 seconds [Q09]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "V2XChargingCtrlr", "evse": {"id": 1}}, "variable":
@@ -62,12 +62,13 @@ Scenario: CSMS sets the thresholds and the operation mode
           "<none>", "dischargeLimit_L2": "<none>", "dischargeLimit_L3": "<none>", "setpoint": "<none>",
           "setpoint_L2": "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>", "setpointReactive_L2":
           "<none>", "setpointReactive_L3": "<none>"}], "startSchedule": "<any>", "duration": 3600}]}} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [Q09]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5340} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5340} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

@@ -24,7 +24,7 @@ Scenario: CSMS refuses the id token, and the transaction ends
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 0,
           "transactionInfo": {"transactionId": "<transaction>"}, "evse": {"id": 1, "connectorId": 1}, "idToken":
           {"idToken": "04FFFFFF", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "<Invalid|Unknown>"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "<Invalid|Unknown>"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "Deauthorized", "seqNo": 1,

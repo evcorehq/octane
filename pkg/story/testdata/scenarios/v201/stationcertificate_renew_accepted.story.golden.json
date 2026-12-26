@@ -79,6 +79,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "requirements": [
+            "B01.FR.02"
+          ],
           "position": {
             "line": 27,
             "column": 5
@@ -88,7 +91,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 29,
+            "line": 30,
             "column": 5
           }
         },
@@ -96,7 +99,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         },
@@ -104,7 +107,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 33,
+            "line": 34,
             "column": 5
           }
         },
@@ -112,7 +115,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 38,
+            "line": 39,
             "column": 5
           }
         },
@@ -120,15 +123,18 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send TriggerMessage {\"requestedMessage\": \"SignChargingStationCertificate\"} to station \"CP01\"",
           "position": {
-            "line": 40,
+            "line": 41,
             "column": 5
           }
         },
         {
           "kind": 3,
           "text": "the CSMS sends TriggerMessage {\"requestedMessage\": \"SignChargingStationCertificate\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "F06.FR.01"
+          ],
           "position": {
-            "line": 42,
+            "line": 43,
             "column": 5
           }
         },
@@ -136,7 +142,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers TriggerMessage {\"status\": \"Accepted\"}",
           "position": {
-            "line": 45,
+            "line": 46,
             "column": 5
           }
         },
@@ -144,23 +150,29 @@
           "kind": 2,
           "text": "station \"CP01\" sends SignCertificate {\"csr\": \"\u003ccertificate-signing-request\u003e\", \"certificateType\": \"ChargingStationCertificate\"}",
           "position": {
-            "line": 47,
+            "line": 48,
             "column": 5
           }
         },
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
+          "requirements": [
+            "A02.FR.11"
+          ],
           "position": {
-            "line": 49,
+            "line": 50,
             "column": 5
           }
         },
         {
           "kind": 2,
           "text": "the CSMS sends CertificateSigned {\"certificateChain\": \"\u003csigned-certificate\u003e\"} to station \"CP01\" within 60 seconds",
+          "requirements": [
+            "A02"
+          ],
           "position": {
-            "line": 51,
+            "line": 52,
             "column": 5
           }
         },
@@ -168,7 +180,7 @@
           "kind": 3,
           "text": "station \"CP01\" answers CertificateSigned {\"status\": \"Accepted\"}",
           "position": {
-            "line": 53,
+            "line": 54,
             "column": 5
           }
         },
@@ -176,7 +188,7 @@
           "kind": 2,
           "text": "station \"CP01\" switches to the signed certificate",
           "position": {
-            "line": 55,
+            "line": 56,
             "column": 5
           }
         },
@@ -184,7 +196,7 @@
           "kind": 4,
           "text": "Disconnect station \"CP01\"",
           "position": {
-            "line": 56,
+            "line": 57,
             "column": 5
           }
         },
@@ -192,7 +204,7 @@
           "kind": 4,
           "text": "wait 3 seconds",
           "position": {
-            "line": 57,
+            "line": 58,
             "column": 5
           }
         },
@@ -200,7 +212,7 @@
           "kind": 4,
           "text": "station \"CP01\" connects to the CSMS with security profile 3",
           "position": {
-            "line": 58,
+            "line": 59,
             "column": 5
           }
         },
@@ -208,7 +220,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 59,
+            "line": 60,
             "column": 5
           }
         },
@@ -216,7 +228,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the connected state",
           "position": {
-            "line": 60,
+            "line": 61,
             "column": 5
           }
         }
@@ -232,7 +244,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 63,
+        "line": 64,
         "column": 5
       }
     }

@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 5114, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"chargingProfileKind\": \"Dynamic\", \"dynUpdateInterval\": 30, \"dynUpdateTime\": \"\u003cany\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 10.0}]}]}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K28"
+          ],
           "position": {
             "line": 29,
             "column": 5
@@ -87,6 +90,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Rejected\"} within 10 seconds",
+          "requirements": [
+            "K28.FR.12"
+          ],
           "position": {
             "line": 38,
             "column": 5
@@ -103,6 +109,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"scheduleUpdate\": {\"limit\": 10}} within 10 seconds",
+          "requirements": [
+            "K28.FR.07"
+          ],
           "position": {
             "line": 41,
             "column": 5
@@ -119,6 +128,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ClearChargingProfile {\"chargingProfileId\": 5114} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K10.FR.02"
+          ],
           "position": {
             "line": 44,
             "column": 5
@@ -128,7 +140,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers ClearChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 46,
+            "line": 47,
             "column": 5
           }
         }
@@ -144,7 +156,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 49,
+        "line": 50,
         "column": 5
       }
     }

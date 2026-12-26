@@ -23,7 +23,7 @@ Scenario: CSMS reads one variable of the station
           {"getVariableData": [{"component": {"name": "OCPPCommCtrlr"}, "variable": {"name":
           "OfflineThreshold"}}]} to station "CP01"
     Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "OCPPCommCtrlr"},
-          "variable": {"name": "OfflineThreshold"}}]} to station "CP01" within 30 seconds
+          "variable": {"name": "OfflineThreshold"}}]} to station "CP01" within 30 seconds [B06]
 
     When  station "CP01" answers GetVariables
           {"getVariableResult": [{"component": {"name": "OCPPCommCtrlr"}, "variable": {"name":

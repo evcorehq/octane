@@ -23,7 +23,7 @@ Scenario: Station accepts a custom trigger
     When  the operator asks the CSMS to send TriggerMessage
           {"requestedMessage": "CustomTrigger", "customTrigger": "Custom2", "evse": {"id": 1}} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "CustomTrigger", "customTrigger":
-          "Custom2", "evse": {"id": 1}} to station "CP01" within 30 seconds
+          "Custom2", "evse": {"id": 1}} to station "CP01" within 30 seconds [F06.FR.20]
 
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
 

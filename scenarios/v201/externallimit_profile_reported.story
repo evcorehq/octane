@@ -25,7 +25,7 @@ Scenario: Station reports the profile of an external system
           "ChargingStationExternalConstraints"}} to station "CP01"
     Then  the CSMS sends GetChargingProfiles
           {"requestId": "<profiles>", "evseId": 0, "chargingProfile": {"chargingProfilePurpose":
-          "ChargingStationExternalConstraints"}} to station "CP01" within 30 seconds
+          "ChargingStationExternalConstraints"}} to station "CP01" within 30 seconds [K09.FR.03]
 
     When  station "CP01" answers GetChargingProfiles {"status": "Accepted"}
 

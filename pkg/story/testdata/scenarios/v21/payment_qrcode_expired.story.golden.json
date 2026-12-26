@@ -62,6 +62,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends nothing to station \"CP01\" for 5 seconds",
+          "requirements": [
+            "C25.FR.08"
+          ],
           "position": {
             "line": 26,
             "column": 5

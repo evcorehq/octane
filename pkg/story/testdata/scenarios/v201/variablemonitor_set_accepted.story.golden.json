@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends SetVariableMonitoring {\"setMonitoringData\": [{\"value\": 1, \"type\": \"Delta\", \"severity\": 8, \"component\": {\"name\": \"EVSE\", \"evse\": {\"id\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "N04"
+          ],
           "position": {
             "line": 26,
             "column": 5

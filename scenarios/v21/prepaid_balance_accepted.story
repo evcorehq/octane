@@ -3,7 +3,7 @@
 # A driver presents a prepaid card with a balance (use case C17). The CSMS
 # accepts it, with a cacheExpiryDateTime of now, so that the station does
 # not keep the answer in its cache. It gives the balance as the maximum cost
-# of the transaction (C17.FR.02).
+# of the transaction (C17.FR.03).
 #
 # The operator first reads which limits the station supports, because the
 # CSMS sends no other limit (E16.FR.12).
@@ -30,7 +30,7 @@ Scenario: CSMS accepts a prepaid card and limits the cost to its balance
           {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
           "SupportedLimits"}}]} to station "CP01"
     Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
-          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds [B06]
 
     When  station "CP01" answers GetVariables
           {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
@@ -49,20 +49,20 @@ Scenario: CSMS accepts a prepaid card and limits the cost to its balance
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04C0C0C0", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "cacheExpiryDateTime": "<any>"}}
-          within 10 seconds
+          within 10 seconds [C17.FR.01]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 0,
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}, "evse": {"id": 1,
           "connectorId": 1}, "idToken": {"idToken": "04C0C0C0", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "cacheExpiryDateTime": "<any>"},
-          "transactionLimit": {"maxCost": 25}} within 10 seconds
+          "transactionLimit": {"maxCost": 25}} within 10 seconds [E01.FR.12, C17.FR.03]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04C0C0C0", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,

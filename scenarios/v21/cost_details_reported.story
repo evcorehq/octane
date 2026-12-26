@@ -36,7 +36,7 @@ Scenario: Station reports the running cost with its charging periods
           [{"priceMinute": 0.1}], "taxRates": [{"type": "VAT", "tax": 20}]}, "fixedFee": {"prices":
           [{"priceFixed": 0.5}], "taxRates": [{"type": "VAT", "tax": 20}]}, "minCost": {"exclTax": 1.0,
           "inclTax": 1.2, "taxRates": [{"type": "VAT", "tax": 20}]}, "maxCost": {"exclTax": 50.0, "inclTax":
-          60.0, "taxRates": [{"type": "VAT", "tax": 20}]}}} to station "CP01" within 30 seconds
+          60.0, "taxRates": [{"type": "VAT", "tax": 20}]}}} to station "CP01" within 30 seconds [I07]
 
     When  station "CP01" answers SetDefaultTariff {"status": "Accepted"}
 
@@ -58,13 +58,13 @@ Scenario: Station reports the running cost with its charging periods
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -85,7 +85,7 @@ Scenario: Station reports the running cost with its charging periods
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 4,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 5,
@@ -110,7 +110,7 @@ Scenario: Station reports the running cost with its charging periods
     Then  the CSMS answers within 10 seconds
 
     When  the operator asks the CSMS to send ClearTariffs {"tariffIds": ["all-2"]} to station "CP01"
-    Then  the CSMS sends ClearTariffs {"tariffIds": ["all-2"]} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearTariffs {"tariffIds": ["all-2"]} to station "CP01" within 30 seconds [I10]
 
     When  station "CP01" answers ClearTariffs
           {"clearTariffsResult": [{"tariffId": "all-2", "status": "Accepted"}]}

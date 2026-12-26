@@ -23,7 +23,7 @@ Scenario: EV installs its contract certificate
     When  station "CP01" sends Get15118EVCertificate
           {"iso15118SchemaVersion": "urn:iso:15118:2:2013:MsgDef", "action": "Install", "exiRequest":
           "<iso15118-2-installation-request>"}
-    Then  the CSMS answers {"status": "Accepted", "exiResponse": "<exi-message>"} within 30 seconds
+    Then  the CSMS answers {"status": "Accepted", "exiResponse": "<exi-message>"} within 30 seconds [M01]
 
 Teardown
     Disconnect station "CP01"

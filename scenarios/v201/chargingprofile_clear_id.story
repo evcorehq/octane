@@ -25,7 +25,7 @@ Scenario: CSMS clears a profile that the station reported
           station "CP01"
     Then  the CSMS sends GetChargingProfiles
           {"requestId": "<profiles>", "evseId": 1, "chargingProfile": {"chargingProfilePurpose":
-          "TxDefaultProfile"}} to station "CP01" within 30 seconds
+          "TxDefaultProfile"}} to station "CP01" within 30 seconds [K09.FR.03]
 
     When  station "CP01" answers GetChargingProfiles {"status": "Accepted"}
 
@@ -39,6 +39,7 @@ Scenario: CSMS clears a profile that the station reported
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5105} to station "CP01"
     Then  the CSMS sends ClearChargingProfile
           {"chargingProfileId": 5105, "chargingProfileCriteria": "<none>"} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

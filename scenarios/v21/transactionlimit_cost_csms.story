@@ -30,7 +30,7 @@ Scenario: CSMS calculates the cost and limits it
           {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
           "SupportedLimits"}}]} to station "CP01"
     Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
-          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds [B06]
 
     When  station "CP01" answers GetVariables
           {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
@@ -48,7 +48,7 @@ Scenario: CSMS calculates the cost and limits it
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  the operator limits the transaction of station "CP01" to {"maxCost": 10}
 
@@ -60,18 +60,19 @@ Scenario: CSMS calculates the cost and limits it
           "Energy.Active.Import.Register", "unitOfMeasure": {"unit": "Wh"}}]}]}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "totalCost": "<any>",
           "transactionLimit": {"maxCost": 10, "maxEnergy": "<none>", "maxTime": "<none>"}} within 10 seconds
+          [E01.FR.12, E16.FR.02, E16.FR.12, E16.FR.11]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "LimitSet", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging", "transactionLimit":
           {"maxCost": 10}}, "meterValue": [{"timestamp": "<now>", "sampledValue": [{"value": 3000, "context":
           "Sample.Periodic", "measurand": "Energy.Active.Import.Register", "unitOfMeasure": {"unit": "Wh"}}]}]}
-    Then  the CSMS answers {"totalCost": "<any>", "transactionLimit": "<none>"} within 10 seconds
+    Then  the CSMS answers {"totalCost": "<any>", "transactionLimit": "<none>"} within 10 seconds [E16.FR.02, E16.FR.11]
 
     When  the operator asks the CSMS to send CostUpdated
           {"totalCost": 0.5, "transactionId": "<transaction>"} to station "CP01"
     Then  the CSMS sends CostUpdated {"totalCost": 0.5, "transactionId": "<transaction>"} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [I02.FR.01]
 
     When  station "CP01" answers CostUpdated {}
 
@@ -79,7 +80,7 @@ Scenario: CSMS calculates the cost and limits it
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 2,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 3,

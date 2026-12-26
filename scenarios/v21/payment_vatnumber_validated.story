@@ -24,17 +24,19 @@ Background
 Scenario: CSMS validates VAT numbers
     When  station "CP01" sends VatNumberValidation {"vatNumber": "<vat-number>", "evseId": 1}
     Then  the CSMS answers {"vatNumber": "<vat-number>", "evseId": 1, "status": "Accepted"} within 10 seconds
+          [C18.FR.09, C18.FR.10]
 
     When  station "CP01" sends VatNumberValidation {"vatNumber": "123456789", "evseId": 1}
     Then  the CSMS answers {"vatNumber": "123456789", "evseId": 1, "status": "Rejected"} within 10 seconds
+          [C18.FR.09, C18.FR.10]
 
     When  station "CP01" sends VatNumberValidation {"vatNumber": "<vat-number>"}
     Then  the CSMS answers {"vatNumber": "<vat-number>", "evseId": "<none>", "status": "Accepted"}
-          within 10 seconds
+          within 10 seconds [C18.FR.09]
 
     When  station "CP01" sends VatNumberValidation {"vatNumber": "123456789"}
     Then  the CSMS answers {"vatNumber": "123456789", "evseId": "<none>", "status": "Rejected"} within
-          10 seconds
+          10 seconds [C18.FR.09]
 
 Teardown
     Disconnect station "CP01"
