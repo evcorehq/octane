@@ -127,7 +127,7 @@ const ADAPTER_STEPS = [
   },
   {
     title: 'Write the adapter',
-    text: 'A small HTTP server that makes those calls. The guide has a complete example in Python and in Go, and a prompt for a coding agent.',
+    text: 'A small HTTP server that makes those calls. The guide has a complete example in Python, Go, TypeScript, Java, C# and Rust, and a prompt for a coding agent.',
   },
   {
     title: 'Let OCTANE check it',
