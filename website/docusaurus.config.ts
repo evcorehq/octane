@@ -75,6 +75,8 @@ const config: Config = {
   ],
 
   themeConfig: {
+    // The picture of a shared link.
+    image: 'img/preview.png',
     metadata: [
       {
         name: 'keywords',
