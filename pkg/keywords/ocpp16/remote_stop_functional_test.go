@@ -17,9 +17,9 @@ const (
 	transactionIDOther = 99
 )
 
-// Test_csmsEnqueuesRemoteStop_stashesCallID verifies that the keyword parses
+// Test_csmsSendsRemoteStop_stashesCallID verifies that the keyword parses
 // the inbound RemoteStopTransaction CALL and stashes the uniqueID.
-func Test_csmsEnqueuesRemoteStop_stashesCallID(t *testing.T) {
+func Test_csmsSendsRemoteStop_stashesCallID(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -38,14 +38,14 @@ func Test_csmsEnqueuesRemoteStop_stashesCallID(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err != nil {
-		t.Errorf("csmsEnqueuesRemoteStop: want nil, got %v", err)
+		t.Errorf("csmsSendsRemoteStop: want nil, got %v", err)
 	}
 
 	val, ok := state.Pop(
 		"ocpp16:csms_call:" + stationHandle + ":RemoteStopTransaction",
 	)
 	if !ok {
-		t.Fatal("csmsEnqueuesRemoteStop: want stashed uniqueID, got nothing")
+		t.Fatal("csmsSendsRemoteStop: want stashed uniqueID, got nothing")
 	}
 
 	uid, ok := val.(string)
@@ -58,9 +58,9 @@ func Test_csmsEnqueuesRemoteStop_stashesCallID(t *testing.T) {
 	}
 }
 
-// Test_csmsEnqueuesRemoteStop_errorOnWrongTransactionId verifies that the
+// Test_csmsSendsRemoteStop_errorOnWrongTransactionId verifies that the
 // keyword returns an error when the transactionId field does not match.
-func Test_csmsEnqueuesRemoteStop_errorOnWrongTransactionId(t *testing.T) {
+func Test_csmsSendsRemoteStop_errorOnWrongTransactionId(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -80,7 +80,7 @@ func Test_csmsEnqueuesRemoteStop_errorOnWrongTransactionId(t *testing.T) {
 	err := fn(context.Background(), state, args)
 	if err == nil {
 		t.Error(
-			"csmsEnqueuesRemoteStop: want error for wrong transactionId, got nil",
+			"csmsSendsRemoteStop: want error for wrong transactionId, got nil",
 		)
 	}
 }

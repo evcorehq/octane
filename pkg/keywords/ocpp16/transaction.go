@@ -46,17 +46,10 @@ func startTransaction(
 		return fmt.Errorf("ocpp16: station %q: StartTransaction.req: %w", station, err)
 	}
 
-	msgID := nextMsgID(state, station, actionStartTransaction)
-
-	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionStartTransaction, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionStartTransaction, req)
+	if err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station: station,
-		msgID:   msgID,
-		action:  actionStartTransaction,
-	})
 
 	state.Logf(
 		"station %q sent StartTransaction (connector=%d, idTag=%q, meterStart=%d, msgID=%s)",
@@ -127,17 +120,9 @@ func csmsRespondsToStartTransaction(
 	args api.Args,
 ) error {
 	expectedStatus := args.String("status")
-	timeout := args.Duration("timeout")
 
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending StartTransaction; call sendStartTransaction first",
-		)
-	}
-
-	conf, err := expectConfirmation[starttransaction.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionStartTransaction, timeout,
+	info, conf, err := expectPending[starttransaction.Conf](
+		ctx, state, ocpp16json.ActionStartTransaction, args.Duration("timeout"),
 	)
 	if err != nil {
 		return err
@@ -178,7 +163,7 @@ func startTransactionAssignsPositiveTransactionID(
 	state api.State,
 	_ api.Args,
 ) error {
-	conf, ok := peekConfirmation[starttransaction.Conf](state)
+	conf, ok := peek[starttransaction.Conf](state, lastPayloadKey)
 	if !ok {
 		return api.MissingStepError(
 			"ocpp16: no StartTransaction.conf stashed; call csmsRespondsToStartTransaction first",

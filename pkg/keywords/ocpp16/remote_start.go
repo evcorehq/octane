@@ -13,7 +13,7 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// csmsEnqueuesRemoteStart implements:
+// csmsSendsRemoteStart implements:
 //
 //	the CSMS sends RemoteStartTransaction with connectorId {connectorId:int} and idTag {idTag:string} to station {station:string} within {timeout:duration}
 //
@@ -24,7 +24,7 @@ import (
 // request; a request without it fails the step, because the story names a
 // connector. idTag is compared without regard to case: IdToken is a
 // CiString20Type (sections 2.2 and 7.28).
-func csmsEnqueuesRemoteStart(
+func csmsSendsRemoteStart(
 	ctx context.Context,
 	state api.State,
 	args api.Args,
@@ -81,15 +81,12 @@ func stationRespondsToRemoteStart(
 	state api.State,
 	args api.Args,
 ) error {
-	station := args.String("station")
-	status := args.String("status")
-
-	conf, err := remotestarttransaction.NewConf(remotestarttransaction.ConfFields{
-		Status: ocpp16types.RemoteStartStopStatus(status),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: RemoteStartTransaction.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionRemoteStartTransaction, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionRemoteStartTransaction,
+		func(status string) (remotestarttransaction.Conf, error) {
+			return remotestarttransaction.NewConf(
+				remotestarttransaction.ConfFields{Status: ocpp16types.RemoteStartStopStatus(status)},
+			)
+		},
+	)
 }

@@ -46,8 +46,6 @@ func registerSignedFirmwareKeywords() {
 			Func:    csmsAcknowledgesSignedFirmwareStatus,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -144,16 +142,14 @@ func csmsSendsSignedUpdateFirmware(ctx context.Context, state api.State, args ap
 // status that is not an UpdateFirmwareStatusEnumType (section 6.18) fails
 // the step before anything is sent.
 func stationRespondsToSignedUpdateFirmware(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
-
-	conf, err := signedupdatefirmware.NewConf(signedupdatefirmware.ConfFields{
-		Status: ocpp16types.UpdateFirmwareStatusEnumType(args.String(fieldStatus)),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: SignedUpdateFirmware.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionSignedUpdateFirmware, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionSignedUpdateFirmware,
+		func(status string) (signedupdatefirmware.Conf, error) {
+			return signedupdatefirmware.NewConf(
+				signedupdatefirmware.ConfFields{Status: ocpp16types.UpdateFirmwareStatusEnumType(status)},
+			)
+		},
+	)
 }
 
 // sendSignedFirmwareStatus implements:

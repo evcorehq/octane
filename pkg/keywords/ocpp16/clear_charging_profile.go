@@ -39,8 +39,6 @@ func registerClearChargingProfileKeywords() {
 			Func:    stationRespondsToClearChargingProfile,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -189,14 +187,12 @@ func clearedFields(req clearchargingprofile.Req) string {
 // ClearChargingProfileStatus (section 7.21) fails the step before anything
 // is sent.
 func stationRespondsToClearChargingProfile(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
-
-	conf, err := clearchargingprofile.NewConf(clearchargingprofile.ConfFields{
-		Status: ocpp16types.ClearChargingProfileStatus(args.String(fieldStatus)),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: ClearChargingProfile.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionClearChargingProfile, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionClearChargingProfile,
+		func(status string) (clearchargingprofile.Conf, error) {
+			return clearchargingprofile.NewConf(
+				clearchargingprofile.ConfFields{Status: ocpp16types.ClearChargingProfileStatus(status)},
+			)
+		},
+	)
 }

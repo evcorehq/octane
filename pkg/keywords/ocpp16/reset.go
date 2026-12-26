@@ -13,14 +13,14 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// csmsEnqueuesReset implements:
+// csmsSendsReset implements:
 //
 //	the CSMS sends Reset with type {resetType:string} to station {station:string} within {timeout:duration}
 //
 // It waits for a Reset CALL, reads it as Reset.req (OCPP 1.6 section
 // 6.39), checks the type, and stashes the uniqueID for the subsequent
 // response keyword.
-func csmsEnqueuesReset(
+func csmsSendsReset(
 	ctx context.Context,
 	state api.State,
 	args api.Args,
@@ -56,13 +56,7 @@ func stationRespondsToReset(
 	state api.State,
 	args api.Args,
 ) error {
-	station := args.String("station")
-	status := args.String("status")
-
-	conf, err := reset.NewConf(reset.ConfFields{Status: ocpp16types.ResetStatus(status)})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: Reset.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionReset, conf)
+	return answerWithStatus(ctx, state, args, ocpp16json.ActionReset, func(status string) (reset.Conf, error) {
+		return reset.NewConf(reset.ConfFields{Status: ocpp16types.ResetStatus(status)})
+	})
 }

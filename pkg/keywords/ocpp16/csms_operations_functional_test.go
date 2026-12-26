@@ -74,7 +74,7 @@ func requireStashedCall(t *testing.T, state *mock.State, key string) {
 	}
 }
 
-func Test_csmsEnqueuesCancelReservation(t *testing.T) {
+func Test_csmsSendsCancelReservation(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range []struct {
@@ -101,7 +101,7 @@ func Test_csmsEnqueuesCancelReservation(t *testing.T) {
 				"timeout":       defaultTimeout,
 			})
 			if (err != nil) != tc.wantErr {
-				t.Fatalf("csmsEnqueuesCancelReservation: err = %v, wantErr %v", err, tc.wantErr)
+				t.Fatalf("csmsSendsCancelReservation: err = %v, wantErr %v", err, tc.wantErr)
 			}
 
 			if !tc.wantErr {
@@ -135,7 +135,7 @@ func Test_stationRespondsToCancelReservation(t *testing.T) {
 	}
 }
 
-func Test_csmsEnqueuesChangeConfiguration(t *testing.T) {
+func Test_csmsSendsChangeConfiguration(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range []struct {
@@ -165,7 +165,7 @@ func Test_csmsEnqueuesChangeConfiguration(t *testing.T) {
 				"timeout": defaultTimeout,
 			})
 			if (err != nil) != tc.wantErr {
-				t.Fatalf("csmsEnqueuesChangeConfiguration: err = %v, wantErr %v", err, tc.wantErr)
+				t.Fatalf("csmsSendsChangeConfiguration: err = %v, wantErr %v", err, tc.wantErr)
 			}
 
 			if !tc.wantErr {
@@ -175,7 +175,7 @@ func Test_csmsEnqueuesChangeConfiguration(t *testing.T) {
 	}
 }
 
-func Test_csmsEnqueuesChangeConfiguration_errorWithoutValue(t *testing.T) {
+func Test_csmsSendsChangeConfiguration_errorWithoutValue(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -192,7 +192,7 @@ func Test_csmsEnqueuesChangeConfiguration_errorWithoutValue(t *testing.T) {
 		"timeout": defaultTimeout,
 	})
 	if err == nil {
-		t.Error("csmsEnqueuesChangeConfiguration: want error for a missing value, got nil")
+		t.Error("csmsSendsChangeConfiguration: want error for a missing value, got nil")
 	}
 }
 
@@ -234,7 +234,7 @@ func Test_getConfiguration_roundTrip(t *testing.T) {
 		"timeout": defaultTimeout,
 	})
 	if err != nil {
-		t.Fatalf("csmsEnqueuesGetConfiguration: %v", err)
+		t.Fatalf("csmsSendsGetConfiguration: %v", err)
 	}
 
 	err = runKeyword(t, state, patternStationRespondsGetConfiguration, map[string]any{
@@ -272,7 +272,7 @@ func Test_stationRespondsWithGetConfiguration_errorWithNoStash(t *testing.T) {
 	}
 }
 
-func Test_csmsEnqueuesReserveNow(t *testing.T) {
+func Test_csmsSendsReserveNow(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range []struct {
@@ -302,7 +302,7 @@ func Test_csmsEnqueuesReserveNow(t *testing.T) {
 				"timeout":     defaultTimeout,
 			})
 			if (err != nil) != tc.wantErr {
-				t.Fatalf("csmsEnqueuesReserveNow: err = %v, wantErr %v", err, tc.wantErr)
+				t.Fatalf("csmsSendsReserveNow: err = %v, wantErr %v", err, tc.wantErr)
 			}
 		})
 	}
@@ -337,7 +337,7 @@ func reserveNowResponded(t *testing.T, station *mock.Station) *mock.State {
 		"timeout":     defaultTimeout,
 	})
 	if err != nil {
-		t.Fatalf("csmsEnqueuesReserveNow: %v", err)
+		t.Fatalf("csmsSendsReserveNow: %v", err)
 	}
 
 	err = runKeyword(t, state, patternStationRespondsReserveNow, map[string]any{

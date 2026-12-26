@@ -13,6 +13,7 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // The helpers in this file move OCPP 1.6 messages between a keyword and the
@@ -50,8 +51,28 @@ func sendRequest[P ocpp16json.Payload](
 	return sendMessage(ctx, state, station, call, string(action))
 }
 
-// sendPending sends req on the station's connection with a new message id,
-// and stashes the pending correlation info for expectAcknowledgment.
+// sendCall sends req on the station's connection with a new message id, and
+// stashes the pending correlation info for the step that reads the answer. It
+// returns the message id.
+func sendCall[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	station string,
+	action ocpp16json.Action,
+	req P,
+) (string, error) {
+	msgID := nextMsgID(state, station, string(action))
+
+	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
+		return "", err
+	}
+
+	state.Stash(pendingKey, &pendingInfo{station: station, msgID: msgID, action: string(action)})
+
+	return msgID, nil
+}
+
+// sendPending is [sendCall] with a log line that names only the message.
 func sendPending[P ocpp16json.Payload](
 	ctx context.Context,
 	state api.State,
@@ -59,21 +80,36 @@ func sendPending[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	req P,
 ) error {
-	msgID := nextMsgID(state, station, string(action))
-
-	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, action, req)
+	if err != nil {
 		return err
 	}
 
-	state.Stash(pendingKey, &pendingInfo{
-		station:         station,
-		msgID:           msgID,
-		action:          string(action),
-		connectorStatus: "",
-	})
 	state.Logf("station %q sent %s (msgID=%s)", station, action, msgID)
 
 	return nil
+}
+
+// expectPending waits for the confirmation P that answers the pending Call. It
+// returns the correlation info of the Call too.
+func expectPending[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	action ocpp16json.Action,
+	timeout time.Duration,
+) (*pendingInfo, P, error) {
+	info, ok := popPending(state)
+	if !ok {
+		var none P
+
+		return nil, none, api.MissingStepError(
+			fmt.Sprintf("ocpp16: no pending %s; call send%s first", action, action),
+		)
+	}
+
+	conf, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout)
+
+	return info, conf, err
 }
 
 // expectAcknowledgment waits for the confirmation P, a message with no
@@ -189,7 +225,7 @@ func readMessage(ctx context.Context, sv api.StationValue, station string) (ocpp
 // The CSMS may send its own Call before it answers: OCPP-J 1.6 section
 // 4.1.1 allows one Call in flight in each direction. Such a Call is kept
 // for the next keyword that expects a CSMS Call on this station (see
-// expectRequest), and the wait goes on.
+// receiveCSMSRequest), and the wait goes on.
 func expectConfirmation[P ocpp16json.Payload](
 	ctx context.Context,
 	state api.State,
@@ -265,40 +301,6 @@ func readConfirmation[P ocpp16json.Payload](
 	}
 }
 
-// expectRequest waits for a Call with the given Action from the CSMS and
-// reads its Payload as the request P. A Call that expectConfirmation kept
-// comes first. It returns the UniqueId of the Call, which the answer must
-// repeat (OCPP-J 1.6 section 4.1.4).
-//
-// A CSMS may send any command at any moment, so the station answers each other
-// Call by itself, and the wait goes on (ADR 0036).
-func expectRequest[P ocpp16json.Payload](
-	ctx context.Context,
-	state api.State,
-	station string,
-	action ocpp16json.Action,
-	timeout time.Duration,
-) (string, P, error) {
-	var none P
-
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-
-	call, err := expectCall(ctx, state, station, action)
-	if err != nil {
-		return "", none, err
-	}
-
-	req, err := ocpp16json.DecodePayload[P](call.Payload())
-	if err != nil {
-		err = fmt.Errorf("ocpp16: station %q: %s.req: %w", station, action, err)
-
-		return "", none, brokenRequest(action, err)
-	}
-
-	return call.UniqueId().String(), req, nil
-}
-
 // expectCall returns the next Call of action, and answers each other one before
 // it.
 func expectCall(
@@ -360,15 +362,14 @@ func nextCSMSMessage(ctx context.Context, state api.State, station string) (ocpp
 
 // holdCall appends call to the CSMS Calls kept for the station.
 func holdCall(state api.State, station string, call ocpp16json.Call) {
-	held, _ := popHeldCalls(state, station)
-	state.Stash(heldCallsKey(station), append(held, call))
+	state.Stash(heldCallsKey(station), append(popHeldCalls(state, station), call))
 }
 
 // takeHeldCall removes and returns the oldest CSMS Call kept for the
 // station.
 func takeHeldCall(state api.State, station string) (ocpp16json.Call, bool) {
-	held, ok := popHeldCalls(state, station)
-	if !ok || len(held) == 0 {
+	held := popHeldCalls(state, station)
+	if len(held) == 0 {
 		return ocpp16json.Call{}, false
 	}
 
@@ -380,20 +381,19 @@ func takeHeldCall(state api.State, station string) (ocpp16json.Call, bool) {
 }
 
 // popHeldCalls removes and returns the CSMS Calls kept for the station.
-func popHeldCalls(state api.State, station string) ([]ocpp16json.Call, bool) {
-	val, ok := state.Pop(heldCallsKey(station))
-	if !ok {
-		return nil, false
-	}
+func popHeldCalls(state api.State, station string) []ocpp16json.Call {
+	held, _ := pop[[]ocpp16json.Call](state, heldCallsKey(station))
 
-	held, ok := val.([]ocpp16json.Call)
-
-	return held, ok
+	return held
 }
 
-// receiveCSMSRequest waits for the CSMS Call of action on the station,
-// reads it as the request P, and stashes its UniqueId for the keyword that
-// answers it.
+// receiveCSMSRequest waits for a Call with the given Action from the CSMS and
+// reads its Payload as the request P. A Call that expectConfirmation kept
+// comes first. It stashes the UniqueId of the Call, which the answer must
+// repeat (OCPP-J 1.6 section 4.1.4).
+//
+// A CSMS may send any command at any moment, so the station answers each other
+// Call by itself, and the wait goes on (ADR 0036).
 func receiveCSMSRequest[P ocpp16json.Payload](
 	ctx context.Context,
 	state api.State,
@@ -401,10 +401,24 @@ func receiveCSMSRequest[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	timeout time.Duration,
 ) (P, error) {
-	uniqueID, req, err := expectRequest[P](ctx, state, station, action, timeout)
+	var none P
+
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	call, err := expectCall(ctx, state, station, action)
 	if err != nil {
-		return req, err
+		return none, err
 	}
+
+	req, err := ocpp16json.DecodePayload[P](call.Payload())
+	if err != nil {
+		err = fmt.Errorf("ocpp16: station %q: %s.req: %w", station, action, err)
+
+		return none, brokenRequest(action, err)
+	}
+
+	uniqueID := call.UniqueId().String()
 
 	state.Stash(csmsCallIDKey(station, string(action)), uniqueID)
 	state.Logf("station %q received %s CALL (uniqueID=%s)", station, action, uniqueID)
@@ -435,22 +449,56 @@ func answerCSMSRequest[P ocpp16json.Payload](
 	return nil
 }
 
-// peekConfirmation returns the confirmation of type P that a response
-// keyword stashed under lastPayloadKey, and leaves it there, so several
-// assertion keywords can read the same response.
-func peekConfirmation[P ocpp16json.Payload](state api.State) (P, bool) {
-	var none P
+// answerWithStatus answers the pending CSMS Call of action with the
+// confirmation that newConf builds from the status of the step. A status that
+// newConf refuses fails the step before anything is sent.
+func answerWithStatus[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	args api.Args,
+	action ocpp16json.Action,
+	newConf func(status string) (P, error),
+) error {
+	station := args.String("station")
 
-	val, ok := state.Pop(lastPayloadKey)
-	if !ok {
-		return none, false
+	conf, err := newConf(args.String(fieldStatus))
+	if err != nil {
+		return fmt.Errorf("ocpp16: station %q: %s.conf: %w", station, action, err)
 	}
 
-	state.Stash(lastPayloadKey, val)
+	return answerCSMSRequest(ctx, state, station, action, conf)
+}
 
-	conf, ok := val.(P)
+// operatorAsksRequest asks the CSMS to send req to the station through the
+// control contract (ADR 0021), or logs the operator action for a person.
+func operatorAsksRequest[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	station string,
+	action ocpp16json.Action,
+	req P,
+) error {
+	payload, err := ocpp16json.EncodePayload(req)
+	if err != nil {
+		return fmt.Errorf("ocpp16: operator step: encode %s.req: %w", action, err)
+	}
 
-	return conf, ok
+	return operatorAsksPayload(ctx, state, station, string(action), payload)
+}
+
+// operatorAsksPayload is [operatorAsksRequest] for a payload that is JSON
+// already.
+func operatorAsksPayload(
+	ctx context.Context,
+	state api.State,
+	station, action string,
+	payload json.RawMessage,
+) error {
+	return lifecycle.OperatorStep(
+		state,
+		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, payload),
+		func(control api.Controller) error { return control.SendCommand(ctx, station, action, payload) },
+	)
 }
 
 // newIDToken builds the IdToken (OCPP 1.6 section 7.28) of an idTag given
@@ -482,6 +530,17 @@ func now(state api.State) (ocpp16types.DateTime, error) {
 	dateTime, err := newDateTime(state.Now())
 	if err != nil {
 		return ocpp16types.DateTime{}, fmt.Errorf("timestamp: %w", err)
+	}
+
+	return dateTime, nil
+}
+
+// newDateTime returns instant as an OCPP 1.6 dateTime in UTC (sections 3.14
+// and 3.15).
+func newDateTime(instant time.Time) (ocpp16types.DateTime, error) {
+	dateTime, err := ocpp16types.NewDateTime(instant.UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		return ocpp16types.DateTime{}, fmt.Errorf("dateTime: %w", err)
 	}
 
 	return dateTime, nil

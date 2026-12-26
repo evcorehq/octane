@@ -24,17 +24,13 @@ const (
 
 func registerDataTransferKeywords() {
 	registerKeyword(api.Keyword{
-		Pattern:     patternSendDataTransfer,
-		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
-		Func:        sendDataTransfer,
+		Pattern: patternSendDataTransfer,
+		Func:    sendDataTransfer,
 	})
 
 	registerKeyword(api.Keyword{
-		Pattern:     patternCSMSRespondsToDataTransfer,
-		Layer:       api.LayerDomain,
-		OCPPVersion: api.OCPP16,
-		Func:        csmsRespondsToDataTransfer,
+		Pattern: patternCSMSRespondsToDataTransfer,
+		Func:    csmsRespondsToDataTransfer,
 	})
 }
 
@@ -57,20 +53,12 @@ func sendDataTransfer(
 		return fmt.Errorf("ocpp16: station %q: DataTransfer.req vendorId: %w", station, err)
 	}
 
-	action := ocpp16json.ActionDataTransfer
-	msgID := nextMsgID(state, station, string(action))
-
 	req := datatransfer.NewReq(datatransfer.ReqFields{VendorId: vendor})
 
-	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionDataTransfer, req)
+	if err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station: station,
-		msgID:   msgID,
-		action:  string(action),
-	})
 
 	state.Logf(
 		"station %q sent DataTransfer (vendorId=%q, msgID=%s)",
@@ -92,17 +80,9 @@ func csmsRespondsToDataTransfer(
 	args api.Args,
 ) error {
 	expectedStatus := args.String("status")
-	timeout := args.Duration("timeout")
 
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending DataTransfer; call sendDataTransfer first",
-		)
-	}
-
-	conf, err := expectConfirmation[datatransfer.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionDataTransfer, timeout,
+	info, conf, err := expectPending[datatransfer.Conf](
+		ctx, state, ocpp16json.ActionDataTransfer, args.Duration("timeout"),
 	)
 	if err != nil {
 		return err

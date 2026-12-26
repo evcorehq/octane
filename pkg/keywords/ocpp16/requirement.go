@@ -32,10 +32,14 @@ const (
 // CSMS.
 const csmsPrefix = "the CSMS "
 
-// registerKeyword adds keyword to the global registry. A keyword that checks a message
+// registerKeyword adds keyword to the global registry as an OCPP 1.6 domain
+// keyword. A keyword that checks a message
 // of the CSMS gets the requirement of the operation in its pattern, unless it
 // names one itself.
 func registerKeyword(keyword api.Keyword) {
+	keyword.Layer = api.LayerDomain
+	keyword.OCPPVersion = api.OCPP16
+
 	if what, ok := strings.CutPrefix(keyword.Pattern, csmsPrefix); ok && keyword.Requirement == "" {
 		keyword.Requirement = operationRequirement(strings.Fields(what))
 	}

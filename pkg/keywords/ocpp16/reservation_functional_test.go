@@ -59,7 +59,7 @@ func reservedStation(t *testing.T, station *mock.Station) *mock.State {
 		"timeout":     defaultTimeout,
 	})
 	if err != nil {
-		t.Fatalf("csmsEnqueuesReserveNow: %v", err)
+		t.Fatalf("csmsSendsReserveNow: %v", err)
 	}
 
 	return state

@@ -52,8 +52,6 @@ func registerPasswordKeywords() {
 			Func:    stationStoresNewPassword,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }

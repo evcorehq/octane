@@ -12,9 +12,9 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// Test_csmsEnqueuesReset_stashesCallID verifies that the keyword parses the
+// Test_csmsSendsReset_stashesCallID verifies that the keyword parses the
 // inbound Reset CALL and stashes the uniqueID for the response keyword.
-func Test_csmsEnqueuesReset_stashesCallID(t *testing.T) {
+func Test_csmsSendsReset_stashesCallID(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -33,13 +33,13 @@ func Test_csmsEnqueuesReset_stashesCallID(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err != nil {
-		t.Errorf("csmsEnqueuesReset: want nil, got %v", err)
+		t.Errorf("csmsSendsReset: want nil, got %v", err)
 	}
 
 	// csmsCallIDKey = "ocpp16:csms_call:{station}:Reset"
 	val, ok := state.Pop("ocpp16:csms_call:" + stationHandle + ":Reset")
 	if !ok {
-		t.Fatal("csmsEnqueuesReset: want stashed uniqueID, got nothing")
+		t.Fatal("csmsSendsReset: want stashed uniqueID, got nothing")
 	}
 
 	uid, ok := val.(string)
@@ -52,9 +52,9 @@ func Test_csmsEnqueuesReset_stashesCallID(t *testing.T) {
 	}
 }
 
-// Test_csmsEnqueuesReset_errorOnWrongAction verifies that the keyword returns
+// Test_csmsSendsReset_errorOnWrongAction verifies that the keyword returns
 // an error when the inbound CALL action is not "Reset".
-func Test_csmsEnqueuesReset_errorOnWrongAction(t *testing.T) {
+func Test_csmsSendsReset_errorOnWrongAction(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -73,13 +73,13 @@ func Test_csmsEnqueuesReset_errorOnWrongAction(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err == nil {
-		t.Error("csmsEnqueuesReset: want error for wrong action, got nil")
+		t.Error("csmsSendsReset: want error for wrong action, got nil")
 	}
 }
 
-// Test_csmsEnqueuesReset_errorOnWrongType verifies that the keyword returns an
+// Test_csmsSendsReset_errorOnWrongType verifies that the keyword returns an
 // error when the Reset type field does not match the expected value.
-func Test_csmsEnqueuesReset_errorOnWrongType(t *testing.T) {
+func Test_csmsSendsReset_errorOnWrongType(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -98,7 +98,7 @@ func Test_csmsEnqueuesReset_errorOnWrongType(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err == nil {
-		t.Error("csmsEnqueuesReset: want error for wrong reset type, got nil")
+		t.Error("csmsSendsReset: want error for wrong reset type, got nil")
 	}
 }
 
@@ -123,7 +123,7 @@ func Test_stationRespondsToReset_sendsCALLRESULT(t *testing.T) {
 	})
 
 	if err := enqueueFn(context.Background(), state, enqueueArgs); err != nil {
-		t.Fatalf("csmsEnqueuesReset: %v", err)
+		t.Fatalf("csmsSendsReset: %v", err)
 	}
 
 	// Re-stash so respond keyword can pop it.

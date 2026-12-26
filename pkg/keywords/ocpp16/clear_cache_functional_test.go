@@ -12,9 +12,9 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// Test_csmsEnqueuesClearCache_stashesCallID verifies that the keyword parses
+// Test_csmsSendsClearCache_stashesCallID verifies that the keyword parses
 // the inbound ClearCache CALL and stashes the uniqueID.
-func Test_csmsEnqueuesClearCache_stashesCallID(t *testing.T) {
+func Test_csmsSendsClearCache_stashesCallID(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -32,12 +32,12 @@ func Test_csmsEnqueuesClearCache_stashesCallID(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err != nil {
-		t.Errorf("csmsEnqueuesClearCache: want nil, got %v", err)
+		t.Errorf("csmsSendsClearCache: want nil, got %v", err)
 	}
 
 	val, ok := state.Pop("ocpp16:csms_call:" + stationHandle + ":ClearCache")
 	if !ok {
-		t.Fatal("csmsEnqueuesClearCache: want stashed uniqueID, got nothing")
+		t.Fatal("csmsSendsClearCache: want stashed uniqueID, got nothing")
 	}
 
 	uid, ok := val.(string)
@@ -84,10 +84,10 @@ func Test_stationRespondsToClearCache_sendsCALLRESULT(t *testing.T) {
 	}
 }
 
-// Test_csmsEnqueuesClearCache_failsOnExtraField verifies that a
+// Test_csmsSendsClearCache_failsOnExtraField verifies that a
 // ClearCache.req with a field fails: the message has no fields (OCPP 1.6
 // section 6.11, OCPP-J 1.6 errata v1.0 item 3.1).
-func Test_csmsEnqueuesClearCache_failsOnExtraField(t *testing.T) {
+func Test_csmsSendsClearCache_failsOnExtraField(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -104,13 +104,13 @@ func Test_csmsEnqueuesClearCache_failsOnExtraField(t *testing.T) {
 		"timeout": defaultTimeout,
 	}))
 	if err == nil {
-		t.Error("csmsEnqueuesClearCache: want error for a field in ClearCache.req, got nil")
+		t.Error("csmsSendsClearCache: want error for a field in ClearCache.req, got nil")
 	}
 }
 
-// Test_csmsEnqueuesClearCache_failsOnOtherAction verifies that a CALL for
+// Test_csmsSendsClearCache_failsOnOtherAction verifies that a CALL for
 // another action fails the step.
-func Test_csmsEnqueuesClearCache_failsOnOtherAction(t *testing.T) {
+func Test_csmsSendsClearCache_failsOnOtherAction(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -124,7 +124,7 @@ func Test_csmsEnqueuesClearCache_failsOnOtherAction(t *testing.T) {
 		"timeout": defaultTimeout,
 	}))
 	if err == nil {
-		t.Error("csmsEnqueuesClearCache: want error for a Reset CALL, got nil")
+		t.Error("csmsSendsClearCache: want error for a Reset CALL, got nil")
 	}
 }
 

@@ -34,17 +34,10 @@ func sendMeterValues(
 		return fmt.Errorf("ocpp16: station %q: MeterValues.req: %w", station, err)
 	}
 
-	msgID := nextMsgID(state, station, string(ocpp16json.ActionMeterValues))
-
-	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionMeterValues, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionMeterValues, req)
+	if err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station: station,
-		msgID:   msgID,
-		action:  string(ocpp16json.ActionMeterValues),
-	})
 
 	state.Logf(
 		"station %q sent MeterValues (connector=%d, value=%q, msgID=%s)",
@@ -113,17 +106,8 @@ func csmsAcknowledgesMeterValues(
 	state api.State,
 	args api.Args,
 ) error {
-	timeout := args.Duration("timeout")
-
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending MeterValues; call sendMeterValues first",
-		)
-	}
-
-	conf, err := expectConfirmation[metervalues.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionMeterValues, timeout,
+	info, conf, err := expectPending[metervalues.Conf](
+		ctx, state, ocpp16json.ActionMeterValues, args.Duration("timeout"),
 	)
 	if err != nil {
 		return err

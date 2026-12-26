@@ -12,9 +12,9 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// Test_csmsEnqueuesChangeAvailability_stashesCallID verifies that the keyword
+// Test_csmsSendsChangeAvailability_stashesCallID verifies that the keyword
 // parses the inbound ChangeAvailability CALL and stashes the uniqueID.
-func Test_csmsEnqueuesChangeAvailability_stashesCallID(t *testing.T) {
+func Test_csmsSendsChangeAvailability_stashesCallID(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -37,7 +37,7 @@ func Test_csmsEnqueuesChangeAvailability_stashesCallID(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err != nil {
-		t.Errorf("csmsEnqueuesChangeAvailability: want nil, got %v", err)
+		t.Errorf("csmsSendsChangeAvailability: want nil, got %v", err)
 	}
 
 	val, ok := state.Pop(
@@ -45,7 +45,7 @@ func Test_csmsEnqueuesChangeAvailability_stashesCallID(t *testing.T) {
 	)
 	if !ok {
 		t.Fatal(
-			"csmsEnqueuesChangeAvailability: want stashed uniqueID, got nothing",
+			"csmsSendsChangeAvailability: want stashed uniqueID, got nothing",
 		)
 	}
 
@@ -59,9 +59,9 @@ func Test_csmsEnqueuesChangeAvailability_stashesCallID(t *testing.T) {
 	}
 }
 
-// Test_csmsEnqueuesChangeAvailability_errorOnWrongConnector verifies that the
+// Test_csmsSendsChangeAvailability_errorOnWrongConnector verifies that the
 // keyword returns an error when the connectorId in the payload does not match.
-func Test_csmsEnqueuesChangeAvailability_errorOnWrongConnector(t *testing.T) {
+func Test_csmsSendsChangeAvailability_errorOnWrongConnector(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -85,7 +85,7 @@ func Test_csmsEnqueuesChangeAvailability_errorOnWrongConnector(t *testing.T) {
 	err := fn(context.Background(), state, args)
 	if err == nil {
 		t.Error(
-			"csmsEnqueuesChangeAvailability: want error for wrong connectorId, got nil",
+			"csmsSendsChangeAvailability: want error for wrong connectorId, got nil",
 		)
 	}
 }

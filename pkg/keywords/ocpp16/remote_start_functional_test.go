@@ -17,9 +17,9 @@ const (
 	idTagOther = "ZZYYXX"
 )
 
-// Test_csmsEnqueuesRemoteStart_stashesCallID verifies that the keyword parses
+// Test_csmsSendsRemoteStart_stashesCallID verifies that the keyword parses
 // the inbound RemoteStartTransaction CALL and stashes the uniqueID.
-func Test_csmsEnqueuesRemoteStart_stashesCallID(t *testing.T) {
+func Test_csmsSendsRemoteStart_stashesCallID(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -42,14 +42,14 @@ func Test_csmsEnqueuesRemoteStart_stashesCallID(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err != nil {
-		t.Errorf("csmsEnqueuesRemoteStart: want nil, got %v", err)
+		t.Errorf("csmsSendsRemoteStart: want nil, got %v", err)
 	}
 
 	val, ok := state.Pop(
 		"ocpp16:csms_call:" + stationHandle + ":RemoteStartTransaction",
 	)
 	if !ok {
-		t.Fatal("csmsEnqueuesRemoteStart: want stashed uniqueID, got nothing")
+		t.Fatal("csmsSendsRemoteStart: want stashed uniqueID, got nothing")
 	}
 
 	uid, ok := val.(string)
@@ -62,9 +62,9 @@ func Test_csmsEnqueuesRemoteStart_stashesCallID(t *testing.T) {
 	}
 }
 
-// Test_csmsEnqueuesRemoteStart_errorOnWrongIdTag verifies that the keyword
+// Test_csmsSendsRemoteStart_errorOnWrongIdTag verifies that the keyword
 // returns an error when the idTag field does not match the expected value.
-func Test_csmsEnqueuesRemoteStart_errorOnWrongIdTag(t *testing.T) {
+func Test_csmsSendsRemoteStart_errorOnWrongIdTag(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
@@ -87,7 +87,7 @@ func Test_csmsEnqueuesRemoteStart_errorOnWrongIdTag(t *testing.T) {
 
 	err := fn(context.Background(), state, args)
 	if err == nil {
-		t.Error("csmsEnqueuesRemoteStart: want error for wrong idTag, got nil")
+		t.Error("csmsSendsRemoteStart: want error for wrong idTag, got nil")
 	}
 }
 

@@ -12,14 +12,13 @@ import (
 // so that the subsequent "response" keyword can correlate the CALLRESULT
 // without needing the station handle or message ID in the step text.
 //
-// The connector fields are only set by StatusNotification send keywords
-// so that the acknowledgment keyword can record the connector's new state.
+// Only the StatusNotification send keywords set connectorID, for the log line
+// of the acknowledgment keyword.
 type pendingInfo struct {
-	station         string
-	msgID           string
-	action          string
-	connectorID     int
-	connectorStatus string
+	station     string
+	msgID       string
+	action      string
+	connectorID int
 }
 
 // reserveWaiting holds the station handle and ReserveNow CALL unique ID
@@ -73,14 +72,14 @@ func msgCounterKey(station string) string {
 }
 
 // csmsCallIDKey returns the per-station, per-action stash key holding the
-// uniqueID of any CSMS-initiated CALL. Set by expectCSMSCall helpers;
+// uniqueID of any CSMS-initiated CALL. Set by receiveCSMSRequest;
 // consumed by the corresponding response keyword.
 func csmsCallIDKey(station, action string) string {
 	return fmt.Sprintf("ocpp16:csms_call:%s:%s", station, action)
 }
 
 // reservationKey returns the per-station stash key holding the last
-// reservenow.Req that the station received. Set by csmsEnqueuesReserveNow;
+// reservenow.Req that the station received. Set by csmsSendsReserveNow;
 // read (peek) by the keywords for "the reservation".
 func reservationKey(station string) string {
 	return "ocpp16:reservation:" + station
@@ -96,7 +95,7 @@ func localListKey(station string) string {
 
 // remoteStartKey returns the per-station stash key holding the last
 // remotestarttransaction.Req that the station received. Set by
-// csmsEnqueuesRemoteStart; consumed by remoteStartHasProfile.
+// csmsSendsRemoteStart; consumed by remoteStartHasProfile.
 func remoteStartKey(station string) string {
 	return "ocpp16:remote_start:" + station
 }
@@ -116,13 +115,13 @@ func compositeRequestKey(station string) string {
 
 // heldCallsKey returns the per-station stash key holding the
 // []ocpp16json.Call that the CSMS sent while a station keyword waited for
-// an answer. Set by expectConfirmation; consumed by expectRequest.
+// an answer. Set by expectConfirmation; consumed by receiveCSMSRequest.
 func heldCallsKey(station string) string {
 	return "ocpp16:held_calls:" + station
 }
 
 // popCSMSCallID retrieves and removes the uniqueID stashed by a
-// CSMS-initiated CALL keyword (expectCSMSCall). Returns the uniqueID
+// CSMS-initiated CALL keyword (receiveCSMSRequest). Returns the uniqueID
 // and nil, or an empty string and an error if the key is absent.
 func popCSMSCallID(state api.State, station, action string) (string, error) {
 	val, ok := state.Pop(csmsCallIDKey(station, action))
@@ -148,15 +147,27 @@ func popCSMSCallID(state api.State, station, action string) (string, error) {
 // popPending retrieves and removes the *pendingInfo stashed by the
 // preceding "send" keyword.
 func popPending(state api.State) (*pendingInfo, bool) {
-	val, ok := state.Pop(pendingKey)
-	if !ok {
-		return nil, false
+	return pop[*pendingInfo](state, pendingKey)
+}
+
+// pop removes and returns the value of type T under key. It returns false when
+// there is none.
+func pop[T any](state api.State, key string) (T, bool) {
+	val, _ := state.Pop(key)
+	typed, ok := val.(T)
+
+	return typed, ok
+}
+
+// peek is [pop], but leaves the value there for the next step, whatever its
+// type is.
+func peek[T any](state api.State, key string) (T, bool) {
+	val, ok := state.Pop(key)
+	if ok {
+		state.Stash(key, val)
 	}
 
-	info, ok := val.(*pendingInfo)
-	if !ok {
-		return nil, false
-	}
+	typed, ok := val.(T)
 
-	return info, true
+	return typed, ok
 }
