@@ -63,9 +63,9 @@ type Match struct {
 // [*TypeMismatchError] when a pattern matches but a placeholder value
 // cannot be coerced to its declared type.
 func Resolve(step string, ocppVersion api.OCPPVersion) (Match, error) {
-	all := All()
+	candidates := eligibleCandidates(All(), ocppVersion)
 
-	for _, keyword := range eligibleCandidates(all, ocppVersion) {
+	for _, keyword := range candidates {
 		matched, ok, err := tryMatch(step, keyword)
 		if err != nil {
 			return Match{}, err
@@ -78,7 +78,7 @@ func Resolve(step string, ocppVersion api.OCPPVersion) (Match, error) {
 
 	return Match{}, &NoMatchError{
 		StepText: step,
-		Closest:  closestPattern(step, all),
+		Closest:  closestPattern(step, candidates),
 	}
 }
 
@@ -138,8 +138,7 @@ func isEligible(keyword api.Keyword, ocppVersion api.OCPPVersion) bool {
 func tryMatch(step string, keyword api.Keyword) (Match, bool, error) {
 	tokens, err := pattern.Parse(keyword.Pattern)
 	if err != nil {
-		// No step can match a malformed pattern.
-		return Match{}, false, nil //nolint:nilerr // see above
+		return Match{}, false, fmt.Errorf("registry: %w", err)
 	}
 
 	captures, matched := pattern.Match(tokens, step)
@@ -164,13 +163,13 @@ func tryMatch(step string, keyword api.Keyword) (Match, bool, error) {
 	return Match{Keyword: keyword, Args: api.NewArgs(coerced)}, true, nil
 }
 
-// closestPattern returns the registered pattern string whose
+// closestPattern returns the pattern of candidates whose
 // Levenshtein distance to step is smallest and within
 // [maxLevenshteinSuggestion]. An empty string is returned when no
 // candidate is close enough.
-func closestPattern(step string, all []api.Keyword) string {
-	patterns := make([]string, len(all))
-	for idx, keyword := range all {
+func closestPattern(step string, candidates []api.Keyword) string {
+	patterns := make([]string, len(candidates))
+	for idx, keyword := range candidates {
 		patterns[idx] = keyword.Pattern
 	}
 

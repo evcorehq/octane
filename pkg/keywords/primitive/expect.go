@@ -11,9 +11,7 @@ import (
 )
 
 // TimeoutError is returned by the expect keywords when no matching frame
-// arrives within the specified timeout. It carries the station handle, the
-// configured timeout, and the time at which the deadline was computed (per
-// the deterministic clock injected via [api.State.Now]).
+// arrives within the specified timeout.
 //
 // Use errors.As to inspect the fields:
 //
@@ -29,10 +27,8 @@ type TimeoutError struct {
 	// Timeout is the duration that was configured for the expect step.
 	Timeout time.Duration
 
-	// Deadline is the time.Time at which the context deadline was set,
-	// derived from state.Now().Add(Timeout). In deterministic-clock mode
-	// this reflects the simulated wall-clock value, not real wall-clock time
-	// (constitution principle IV).
+	// Deadline is the end of the wait on the clock of the run: the time of
+	// [api.State.Now] at the start of the step, plus Timeout.
 	Deadline time.Time
 }
 
@@ -94,7 +90,7 @@ func expectFrameOfType(
 
 			code, ok := frame[0].(float64)
 
-			return ok && int(code) == messageType
+			return ok && code == float64(messageType)
 		})
 	if err != nil {
 		return err
@@ -114,8 +110,7 @@ func expectFrameOfType(
 // within the timeout of args. It discards the frames before it. The parameter
 // what names the frame in error messages.
 //
-// The deadline comes from [api.State.Now], never from [time.Now], and all the
-// frames share it.
+// The step waits for a frame in real time. All the frames share the timeout.
 func expectFrame(
 	ctx context.Context,
 	state api.State,
@@ -133,7 +128,7 @@ func expectFrame(
 
 	deadline := state.Now().Add(timeout)
 
-	dctx, cancel := context.WithDeadline(ctx, deadline)
+	dctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	for {
@@ -144,7 +139,7 @@ func expectFrame(
 			return frame, nil
 		case err == nil:
 			// Discard the frame.
-		case dctx.Err() != nil:
+		case ctx.Err() == nil && dctx.Err() != nil:
 			return nil, &TimeoutError{Station: handle, Timeout: timeout, Deadline: deadline}
 		default:
 			return nil, fmt.Errorf("primitive: expect %s on station %q: %w", what, handle, err)

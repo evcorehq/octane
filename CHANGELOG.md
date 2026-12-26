@@ -43,6 +43,23 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   station answers GetCompositeSchedule in the unit of the request.
 - OCPP 1.6: each station has its own running transaction, and a refused StartTransaction
   leaves none.
+- "The OCPP-J handshake completes within" checks how long the opening handshake took. The
+  time started after it, so the step passed for a slow CSMS.
+- "Station is in the connected state" and "the connection is open" see that the CSMS closed
+  the connection.
+- The identity of a station is percent-encoded in the connection URL.
+- A "tries to connect" step fails when the run cannot send the request, for example without
+  an endpoint.
+- A cipher suite of TLS 1.3 is a mistake in the story, not a missing suite of the CSMS.
+- OCPP 2.x: the elements of an expected list match in any order. A list such as
+  `["<any>", "DC"]` failed for `["DC", "AC"]`.
+- OCPP 2.x: `"<now>"` in an expected payload, and `"<none>"` before the end of a list, are
+  mistakes in the story. They matched every value.
+- "Send raw bytes" sends the bytes unchanged, so a story can send a message that is no JSON.
+- "Expect a frame" steps no longer report a stopped run as a timeout, and type 2.9 is not
+  type 2.
+- A keyword with a malformed pattern stops the program at startup, and "did you mean"
+  suggests only steps of the OCPP version of the story.
 - The examples of the Action use `172.17.0.1`. `localhost` is the container of the action.
 
 ## [0.2.0] - 2026-12-26

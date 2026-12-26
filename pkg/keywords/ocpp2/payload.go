@@ -43,6 +43,8 @@ var (
 	errInvalidPayload  = errors.New("the payload of the step must be a JSON object")
 	errTrailingText    = errors.New("more text comes after the JSON value")
 	errExpectationOnly = errors.New("only an expected payload can hold this value")
+	errSentOnly        = errors.New("only a payload that a step sends can hold this value")
+	errNoneInList      = errors.New(`a list can hold "<none>" only at the end`)
 	errMismatch        = errors.New("the payload does not match")
 )
 
@@ -207,23 +209,24 @@ func bracketed(text string) (string, bool) {
 // timeOf returns the time that a name such as "now" or "now+60s" stands for,
 // as a dateTime in UTC (Part 2, section 2.1.1).
 func timeOf(state api.State, name string) (string, bool) {
-	offset, ok := strings.CutPrefix(name, nameNow)
+	shift, ok := shiftOf(name)
 	if !ok {
 		return "", false
 	}
 
-	shift := time.Duration(0)
+	return state.Now().UTC().Add(shift).Format("2006-01-02T15:04:05.000Z07:00"), true
+}
 
-	if offset != "" {
-		parsed, err := time.ParseDuration(offset)
-		if err != nil {
-			return "", false
-		}
-
-		shift = parsed
+// shiftOf returns the time from now to the time that name stands for.
+func shiftOf(name string) (time.Duration, bool) {
+	offset, ok := strings.CutPrefix(name, nameNow)
+	if !ok || offset == "" {
+		return 0, ok
 	}
 
-	return state.Now().UTC().Add(shift).Format("2006-01-02T15:04:05.000Z07:00"), true
+	shift, err := time.ParseDuration(offset)
+
+	return shift, err == nil
 }
 
 // matcher compares a Payload on the wire with the one that a story wants. fresh
@@ -241,6 +244,10 @@ type matcher struct {
 // match checks that got, a Payload on the wire, is what the story wants. The
 // story keeps the values of the names in angle brackets only when it is.
 func match(state api.State, station string, want, got map[string]any) error {
+	if err := checkWanted(want); err != nil {
+		return err
+	}
+
 	compare := matcher{state: state, station: station, fresh: map[string]any{}, secret: holdsPassword(want)}
 
 	if err := compare.value("", want, got); err != nil {
@@ -249,6 +256,43 @@ func match(state api.State, station string, want, got map[string]any) error {
 
 	for name, value := range compare.fresh {
 		keepValue(state, name, value)
+	}
+
+	return nil
+}
+
+// checkWanted returns an error when value, which a story expects, holds a name in
+// angle brackets that no message can match.
+func checkWanted(value any) error {
+	switch value := value.(type) {
+	case map[string]any:
+		for _, name := range slices.Sorted(maps.Keys(value)) {
+			if err := checkWanted(value[name]); err != nil {
+				return fmt.Errorf("%s: %w", name, err)
+			}
+		}
+	case []any:
+		return checkWantedList(value)
+	case string:
+		name, _ := bracketed(value)
+		if _, isTime := shiftOf(name); isTime {
+			return fmt.Errorf("%w: %q", errSentOnly, value)
+		}
+	default:
+	}
+
+	return nil
+}
+
+func checkWantedList(list []any) error {
+	if last := slices.Index(list, any(endOfList)); last >= 0 && last < len(list)-1 {
+		return errNoneInList
+	}
+
+	for _, item := range list {
+		if err := checkWanted(item); err != nil {
+			return err
+		}
 	}
 
 	return nil
@@ -335,43 +379,19 @@ func (m *matcher) list(path string, want []any, got any) error {
 		}
 	}
 
-	left := slices.Clone(list)
-
-	for index, item := range want {
-		position := slices.IndexFunc(left, func(candidate any) bool { return m.try(path, item, candidate) })
-		if position < 0 && m.secret {
-			return fmt.Errorf("%w: %s has no element %v (number %d of the story)", errMismatch, path, item, index+1)
-		}
-
-		if position < 0 {
-			return fmt.Errorf(
-				"%w: %s has no element %v (number %d of the story): %v",
-				errMismatch,
-				path,
-				item,
-				index+1,
-				got,
-			)
-		}
-
-		left = slices.Delete(left, position, position+1)
+	missing := m.unmatched(path, want, list)
+	if missing < 0 {
+		return nil
 	}
 
-	return nil
-}
-
-// try reports whether got matches. When it does not, no value of got stays in
-// fresh.
-func (m *matcher) try(path string, want, got any) bool {
-	before := maps.Clone(m.fresh)
-
-	if m.value(path, want, got) == nil {
-		return true
+	shown := ""
+	if !m.secret {
+		shown = fmt.Sprintf(": %v", got)
 	}
 
-	m.fresh = before
-
-	return false
+	return fmt.Errorf(
+		"%w: %s has no element %v (number %d of the story)%s", errMismatch, path, want[missing], missing+1, shown,
+	)
 }
 
 func (m *matcher) text(path, want string, got any) error {
