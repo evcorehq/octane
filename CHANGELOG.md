@@ -394,6 +394,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 - The new password in the stories about a password change has only printable
   characters, so a CSMS that stores passwords as text can take it (ADR 0027).
+- A connection of a station has its own HTTP transport. Before, `ws://`
+  connections shared one with the rest of the program, and a dial failed now and
+  then with "CloseIdleConnections called".
 - `octane run` and `octane list` fail when two story files declare the same id,
   and name both files. Before, a run held only one of the two and said nothing.
 - The OCPP 2.0.1 story for a transaction profile is now
