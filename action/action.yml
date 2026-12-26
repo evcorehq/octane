@@ -108,6 +108,12 @@ inputs:
     description: "Output directory for generated reports."
     required: false
     default: "reports/"
+  report-formats:
+    description: >
+      Reports to write, separated by commas: json, junit, robot, or all. Empty
+      writes json, junit and robot. octane.json is always written (ADR 0043).
+    required: false
+    default: ""
   ocpp-version:
     description: "Restrict run to stories declaring this OCPP version: '1.6', '2.0.1', '2.1', or 'all'."
     required: false

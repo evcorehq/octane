@@ -9,6 +9,7 @@
 #   - OCTANE cache restoration across runs (per ADR 0016)
 #   - Partial cache hits via key prefixing
 #   - Report artifact upload for both passing and failing runs
+#   - Test results in the merge request, from junit.xml (ADR 0043)
 
 stages:
   - conformance
@@ -62,5 +63,8 @@ conformance:1.6:
     name: "octane-reports-1.6-${CI_COMMIT_SHORT_SHA}"
     paths:
       - reports/
+    # GitLab shows each story as a test in the merge request.
+    reports:
+      junit: reports/*/junit.xml
     expire_in: 14 days
 

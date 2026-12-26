@@ -54,6 +54,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | `config`               | no       | `octane.yml` | Path to the configuration file in the workspace.               |
 | `cache-dir`            | no       | `""`         | Cache directory override.                                      |
 | `report-dir`           | no       | `reports/`   | Directory for the generated reports.                           |
+| `report-formats`       | no       | `""`         | Reports to write, separated by commas: `json`, `junit`, `robot`, or `all`. Empty writes all three. `octane.json` is always written (ADR 0043). |
 | `ocpp-version`         | no       | `""`         | Restrict the run to stories declaring this OCPP version, or `all`. |
 | `story`                | no       | `""`         | Ids of the stories to run, separated by spaces. `*` stands for any text (ADR 0033). |
 | `tag`                  | no       | `""`         | Tags, separated by spaces. A story must have all of them.      |

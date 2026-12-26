@@ -8,13 +8,10 @@ package reportjson_test
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
 	"testing"
 	"time"
 
-	"github.com/evcorehq/octane/pkg/report"
-	reportjson "github.com/evcorehq/octane/pkg/report/json"
+	"github.com/evcorehq/octane/pkg/report/model"
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
@@ -57,6 +54,9 @@ func requiredTopLevelKeys() []string {
 		"runId",
 		"startedAt",
 		"finishedAt",
+		"durationMs",
+		"suite",
+		"ocppVersions",
 		"summary",
 		"stories",
 	}
@@ -110,23 +110,7 @@ func Test_json_Schema(t *testing.T) {
 	t.Parallel()
 
 	result := buildMinimalResult()
-	opts := report.JSONOptions{
-		OctaneVersion: "0.1.0-test",
-		NoTraceOnPass: false,
-	}
-	dir := t.TempDir()
-
-	writeErr := reportjson.WriteJSON(result, dir, opts)
-	if writeErr != nil {
-		t.Fatalf("WriteJSON: %v", writeErr)
-	}
-
-	outPath := filepath.Join(dir, "octane.json")
-
-	data, err := os.ReadFile(outPath)
-	if err != nil {
-		t.Fatalf("reading output: %v", err)
-	}
+	data := render(t, result, model.Options{OctaneVersion: "0.1.0-test"})
 
 	var top map[string]any
 
@@ -194,7 +178,7 @@ func assertSummaryShape(t *testing.T, top map[string]any) {
 		return
 	}
 
-	summaryKeys := []string{"total", "passed", "failed", "skipped", "cacheHits"}
+	summaryKeys := []string{"total", "passed", "failed", "skipped", "cacheHits", "cacheMisses", "errors", "passRate"}
 	for _, key := range summaryKeys {
 		if _, exists := summaryMap[key]; !exists {
 			t.Errorf("summary: missing required key %q", key)

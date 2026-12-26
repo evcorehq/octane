@@ -1,12 +1,19 @@
 # Reports
 
-OCTANE writes two report files at the end of every `octane run` invocation.
-Both files are placed under a run-specific subdirectory:
+Every `octane run` writes its reports to a directory of its own:
 
 ```txt
 <report-dir>/<run-id>/
-  octane.json   — OCTANE-native JSON report
-  output.xml    — Robot Framework 7.x output.xml
+  octane.json   the record of the run
+  junit.xml     JUnit XML, for CI systems
+  output.xml    Robot Framework 7.x output
+```
+
+All files are written from the same data, so they agree (ADR 0043). A run with
+failed stories has them too. `--report-format` selects the files:
+
+```sh
+octane run --report-format junit    # junit.xml, and octane.json, which every run has
 ```
 
 The `run-id` is a [ULID](https://github.com/ulid/spec) generated at the start
@@ -22,45 +29,66 @@ written with 2-space indentation and uses `schemaVersion: 1`.
 
 ### Top-level fields
 
-| Field            | Type    | Description                                                     |
-|------------------|---------|-----------------------------------------------------------------|
-| `schemaVersion` | integer | Always `1` for this generation of the report format.            |
-| `octaneVersion` | string  | Version string of the `octane` binary; `"dev"` in local builds. |
-| `runId`         | string  | ULID for this run.                                              |
-| `startedAt`     | string  | RFC 3339 timestamp when the run began.                          |
-| `finishedAt`    | string  | RFC 3339 timestamp when the run completed.                      |
-| `summary`        | object  | Aggregate counts (see below).                                   |
-| `stories`        | array   | Per-story results sorted by `(testId, scopeKey)`.             |
+| Field           | Type    | Description                                                                     |
+|-----------------|---------|---------------------------------------------------------------------------------|
+| `schemaVersion` | integer | Always `1`. New fields do not change it.                                        |
+| `octaneVersion` | string  | Version of the `octane` binary; `"dev"` in local builds.                        |
+| `runId`         | string  | ULID of this run.                                                               |
+| `suite`         | string  | Name of the test suite.                                                         |
+| `connection`    | string  | Name of the connection profile; omitted without one.                            |
+| `target`        | string  | The CSMS: the connection profile, or the scheme and host of its address.        |
+| `shard`         | string  | The shard, such as `"1/4"`; omitted when the run had all stories.               |
+| `ocppVersions`  | array   | The OCPP versions of the stories, sorted.                                       |
+| `startedAt`     | string  | RFC 3339 time when the run began.                                               |
+| `finishedAt`    | string  | RFC 3339 time when the run ended.                                               |
+| `durationMs`    | integer | Duration of the run in milliseconds.                                            |
+| `summary`       | object  | The counts, see below.                                                          |
+| `scores`        | array   | The score of this run for each OCPP version (ADR 0034), from its stories alone. |
+| `stories`       | array   | One entry for each story, sorted by `(testId, scopeKey)`.                       |
 
 ### `summary` object
 
-| Field        | Type    | Description                                     |
-|--------------|---------|-------------------------------------------------|
-| `total`      | integer | Total stories in the resolved dependency graph. |
-| `passed`     | integer | Stories that passed.                            |
-| `failed`     | integer | Stories that failed.                            |
-| `skipped`    | integer | Stories skipped: a prerequisite failed or was skipped, or a step cannot run against this CSMS (ADR 0026). |
-| `cacheHits` | integer | Stories served from the result cache.           |
+| Field         | Type    | Description                                                                                      |
+|---------------|---------|--------------------------------------------------------------------------------------------------|
+| `total`       | integer | Stories in the resolved dependency graph.                                                        |
+| `passed`      | integer | Stories that passed.                                                                             |
+| `failed`      | integer | Stories that failed, `errors` included.                                                          |
+| `errors`      | integer | Failed stories whose test setup is wrong. They say nothing about the CSMS.                       |
+| `skipped`     | integer | Stories skipped: a prerequisite failed or was skipped, or a step cannot run against this CSMS (ADR 0026). |
+| `cacheHits`   | integer | Stories served from the result cache.                                                            |
+| `cacheMisses` | integer | Stories that the result cache did not hold.                                                      |
+| `passRate`    | number  | Percentage of all stories that passed, rounded down to one decimal. Only a run in which every story passed has `100`. |
+
+### `scores` array entries
+
+`ocppVersion`, `formulaVersion`, `score` (0 to 1000), `grade`, `couldReach`,
+`stories` and `storySet`, as `octane score --format json` gives them. A run of a few
+stories rates those stories only. Compare two scores only when their `storySet` is
+the same.
 
 ### `stories` array entries
 
-| Field           | Type    | Description                                                        |
-|-----------------|---------|--------------------------------------------------------------------|
-| `testId`       | string  | Stable snake_case identifier of the story.                         |
-| `scopeKey`     | string  | Execution scope instance (station handle or run-ID).               |
-| `ocppVersion`  | string  | OCPP version declared by the story.                                |
-| `specRef`       | string  | `Spec-Ref` of the story; omitted for a helper story.               |
-| `status`        | string  | `"passed"`, `"failed"`, or `"skipped"`.                            |
-| `failure`       | string  | `"wire"` or `"setup"`: why the story failed (ADR 0034). See below. |
-| `cacheStatus`  | string  | `"hit-pass"`, `"hit-skip"`, `"miss"`, or `"bypassed"`.             |
-| `startedAt`    | string  | RFC 3339 story start time.                                         |
-| `finishedAt`   | string  | RFC 3339 story end time.                                           |
-| `durationMs`   | integer | Execution duration in milliseconds.                                |
-| `findings`      | array   | Diagnostic messages; sorted by `(severity desc, message asc)`.     |
-| `tracePresent` | boolean | `true` when wire trace data was captured for this story.           |
-| `trace`         | object  | Wire-level OCPP-J frames; omitted when `tracePresent` is `false`. |
-| `cause`         | string  | Prerequisite whose failure triggered a skip (empty otherwise).     |
-| `causeChain`   | array   | Transitive chain of prerequisite failures (empty otherwise).       |
+| Field          | Type    | Description                                                                        |
+|----------------|---------|------------------------------------------------------------------------------------|
+| `testId`       | string  | Stable snake_case id of the story.                                                 |
+| `name`         | string  | Name of the story for people.                                                      |
+| `scopeKey`     | string  | Execution scope: the handle of the station, or the run id.                         |
+| `ocppVersion`  | string  | OCPP version that the story declares.                                              |
+| `specRef`      | string  | `Spec-Ref` of the story; omitted for a helper story.                               |
+| `category`     | string  | Area of the specification, such as `"Smart charging"`; `"Helper"` without a `Spec-Ref`. |
+| `tags`         | array   | Tags of the story.                                                                 |
+| `status`       | string  | `"passed"`, `"failed"`, or `"skipped"`.                                            |
+| `failure`      | string  | `"wire"`, `"setup"` or `"skip"`: why the story failed. See below.                  |
+| `skip`         | object  | The recorded skip (ADR 0038): `reason`, `by` and `at`. Omitted without one.        |
+| `cacheStatus`  | string  | `"hit-pass"`, `"hit-skip"`, `"miss"`, or `"bypassed"`.                             |
+| `startedAt`    | string  | RFC 3339 start time.                                                               |
+| `finishedAt`   | string  | RFC 3339 end time.                                                                 |
+| `durationMs`   | integer | Duration in milliseconds.                                                          |
+| `findings`     | array   | Diagnostic messages, sorted by `(severity desc, message asc)`.                     |
+| `tracePresent` | boolean | `true` when the report has the wire trace of the story.                            |
+| `trace`        | object  | The OCPP-J frames; omitted when `tracePresent` is `false`.                         |
+| `cause`        | string  | Prerequisite that kept the story from running; omitted otherwise.                  |
+| `causeChain`   | array   | All prerequisites that failed or were skipped, up to the first one.                |
 
 A finding has a `message`, a `severity`, and `requirements`: the list of
 requirements that the CSMS broke, such as `["M01.FR.07"]` or
@@ -68,53 +96,66 @@ requirements that the CSMS broke, such as `["M01.FR.07"]` or
 was wrong, or an earlier step failed and this step had nothing to check
 (ADR 0042).
 
-### Realistic example
+### Example
 
-The following shows a run with two stories: one that passed and one that
-failed with a finding.
+A run of two stories. One passed, and one failed.
 
 ```json
 {
-  "schema_version": 1,
-  "octane_version": "0.3.1",
-  "run_id": "01HZQVG7KXABCDEF1234567890",
-  "started_at": "2026-04-27T08:00:00Z",
-  "finished_at": "2026-04-27T08:00:04Z",
+  "schemaVersion": 1,
+  "octaneVersion": "0.3.1",
+  "runId": "01HZQVG7KXABCDEF1234567890",
+  "suite": "OCTANE Conformance",
+  "target": "wss://csms.example.com",
+  "ocppVersions": ["1.6"],
+  "startedAt": "2026-04-27T08:00:00Z",
+  "finishedAt": "2026-04-27T08:00:04Z",
+  "durationMs": 4011,
   "summary": {
     "total": 2,
     "passed": 1,
     "failed": 1,
+    "errors": 0,
     "skipped": 0,
-    "cache_hits": 0
+    "cacheHits": 0,
+    "cacheMisses": 2,
+    "passRate": 50
   },
   "stories": [
     {
-      "test_id": "station_boot_accepted",
-      "scope_key": "ws://cs001.example.com:8080/ocpp",
-      "ocpp_version": "1.6",
+      "testId": "station_boot_accepted",
+      "name": "Station boot is accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "specRef": "OCPP 1.6 §4.2 Boot Notification",
+      "category": "Core",
       "status": "passed",
-      "cache_status": "miss",
-      "started_at": "2026-04-27T08:00:00Z",
-      "finished_at": "2026-04-27T08:00:01Z",
-      "duration_ms": 1024,
+      "cacheStatus": "miss",
+      "startedAt": "2026-04-27T08:00:00Z",
+      "finishedAt": "2026-04-27T08:00:01Z",
+      "durationMs": 1024,
       "findings": [],
-      "trace_present": true,
+      "tracePresent": true,
       "trace": {
         "frames": [
           [2, "abc123", "BootNotification", {"chargePointModel": "ModelX", "chargePointVendor": "VendorY"}],
-          [3, "abc123", "BootNotification", {"currentTime": "2026-04-27T08:00:00Z", "interval": 300, "status": "Accepted"}]
+          [3, "abc123", {"currentTime": "2026-04-27T08:00:00Z", "interval": 300, "status": "Accepted"}]
         ]
       }
     },
     {
-      "test_id": "connector_reservation_faulted",
-      "scope_key": "ws://cs001.example.com:8080/ocpp",
-      "ocpp_version": "1.6",
+      "testId": "connector_reservation_accepted",
+      "name": "Connector reservation is accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "specRef": "OCPP 1.6 §5.13 Reserve Now",
+      "category": "Reservation",
       "status": "failed",
-      "cache_status": "miss",
-      "started_at": "2026-04-27T08:00:01Z",
-      "finished_at": "2026-04-27T08:00:04Z",
-      "duration_ms": 2987,
+      "failure": "wire",
+      "cacheStatus": "miss",
+      "startedAt": "2026-04-27T08:00:01Z",
+      "finishedAt": "2026-04-27T08:00:04Z",
+      "durationMs": 2987,
       "findings": [
         {
           "message": "step \"the CSMS sends ReserveNow ...\": OCPP 1.6 section 5.13: no ReserveNow within 30s",
@@ -122,13 +163,7 @@ failed with a finding.
           "requirements": ["OCPP 1.6 section 5.13"]
         }
       ],
-      "trace_present": true,
-      "trace": {
-        "frames": [
-          [2, "def456", "ReserveNow", {"connectorId": 1, "expiryDate": "2026-04-27T09:00:00Z", "idTag": "TAG001", "reservationId": 1}],
-          [3, "def456", "ReserveNow", {"status": "Faulted"}]
-        ]
-      }
+      "tracePresent": false
     }
   ]
 }
@@ -140,10 +175,37 @@ failed with a finding.
   missed something that it requires.
 - `"setup"`: the test setup is wrong, for example a control adapter that cannot
   be reached. It says nothing about the CSMS.
+- `"skip"`: a person decided not to run the story (ADR 0038).
 
 A skipped story has it when a failure is the reason: the class of the
 prerequisite that failed, or `"setup"` when the run was stopped. Without it, the
 story could not run against this CSMS.
+
+## JUnit XML (`junit.xml`)
+
+GitLab, Jenkins and Azure DevOps show this file as test results, and GitHub
+Actions does with an action.
+[docs/integrations/junit.md](../integrations/junit.md) has the configuration.
+
+| JUnit                                    | OCTANE                                                      |
+|------------------------------------------|-------------------------------------------------------------|
+| `testsuites@name`                        | Name of the test suite                                      |
+| `testsuite@name`                         | `OCPP 1.6`, with the shard when there is one                |
+| `testsuite/properties`                   | The facts about the run, `octane.*` and `ocpp.version`      |
+| `testcase@classname`                     | OCPP version and category: `OCPP 1.6.Core`                  |
+| `testcase@name`                          | Id and scope of the story: `boot_accepted (CP01)`           |
+| `testcase@time`                          | Duration in seconds                                         |
+| `failure`, `type="wire"`                 | The CSMS failed the story                                   |
+| `failure`, `type="skip"`                 | A person decided to skip the story (ADR 0038)               |
+| `error`, `type="setup"` and `system-err` | The test setup is wrong                                     |
+| `skipped`                                | A prerequisite failed, or the story cannot run              |
+| `system-out`                             | Name, `Spec-Ref`, requirements that the CSMS broke (ADR 0042), tags, times, cache status, cause, findings |
+
+The class and the name of a story are the same in every run and in every shard, so
+a CI system can show the history of a story. The scope of a story that runs once
+in each run is `run`.
+
+The file has no wire traces. They are in `octane.json`.
 
 ## Robot Framework XML (`output.xml`)
 
@@ -178,7 +240,7 @@ For end-to-end usage with `rebot`, see
 The `--no-trace-on-pass` flag instructs OCTANE to omit wire trace data for
 stories that pass. When this flag is set:
 
-- `trace_present` is `false` for every passing story.
+- `tracePresent` is `false` for every passing story.
 - The `trace` field is absent from passing story objects.
 - Failing and skipped stories are unaffected; their traces are always included
   when trace capture is active.
@@ -192,8 +254,20 @@ octane run --stories scenarios/v16 --no-trace-on-pass
 
 ## Redaction
 
-OCTANE applies deny-by-default redaction to all connection profile data that
-appears in wire traces and report metadata.
+OCTANE removes credentials before it writes any format, so all files have the same
+text. A removed value is `<redacted>`.
+
+- **Payloads:** the fields that hold a credential, such as `idToken` and `password`,
+  and the value of a setting that is one: `AuthorizationKey` of OCPP 1.6 and
+  `BasicAuthPassword` of OCPP 2.x.
+- **Findings and reasons:** the user and the password of an address, the
+  credentials after `Basic` and `Bearer`, JSON Web Tokens, and the same payload
+  fields when a message quotes them.
+- **Address of the CSMS:** `target` has the scheme and the host, never the path, the
+  query or the user.
+
+The values of `--values-file` are not credentials for OCTANE, and are in the
+reports: use test values only.
 
 ### Auth block redaction
 

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-// Package reportjson implements the JSON emitter for OCTANE run reports.
-// The public entry point is [WriteJSON], which projects a
-// [runner.RunResult] into a byte-deterministic octane.json file.
+// Package reportjson writes octane.json, the native report of OCTANE. [Write]
+// turns a [model.Report] into byte-deterministic JSON.
 //
 // Task: T-007-20.
 package reportjson
@@ -11,31 +10,12 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
+	"io"
 	"slices"
 	"time"
 
-	"github.com/evcorehq/octane/pkg/report"
 	"github.com/evcorehq/octane/pkg/report/model"
-	"github.com/evcorehq/octane/pkg/runner"
-)
-
-const (
-	// outputFileName is the name of the JSON report file written into the
-	// output directory.
-	outputFileName = "octane.json"
-
-	// dirPerm is the permission bits for the output directory created by
-	// WriteJSON.
-	dirPerm = 0o700
-
-	// filePerm is the permission bits for the JSON report file written by
-	// WriteJSON.
-	filePerm = 0o600
-
-	// emptyLen is the sentinel zero used in len() == 0 guards.
-	emptyLen = 0
+	"github.com/evcorehq/octane/pkg/score"
 )
 
 // jsonReport is the top-level JSON serialization struct for the report.
@@ -43,28 +23,51 @@ type jsonReport struct {
 	SchemaVersion int         `json:"schemaVersion"`
 	OctaneVersion string      `json:"octaneVersion"`
 	RunID         string      `json:"runId"`
+	Suite         string      `json:"suite"`
 	Connection    string      `json:"connection,omitempty"`
+	Target        string      `json:"target,omitempty"`
+	Shard         string      `json:"shard,omitempty"`
+	OCPPVersions  []string    `json:"ocppVersions"`
 	StartedAt     string      `json:"startedAt"`
 	FinishedAt    string      `json:"finishedAt"`
+	DurationMS    int64       `json:"durationMs"`
 	Summary       jsonSummary `json:"summary"`
+	Scores        []jsonScore `json:"scores,omitempty"`
 	Stories       []jsonStory `json:"stories"`
 }
 
 // jsonSummary is the JSON serialization struct for the run summary.
 type jsonSummary struct {
-	Total     int `json:"total"`
-	Passed    int `json:"passed"`
-	Failed    int `json:"failed"`
-	Skipped   int `json:"skipped"`
-	CacheHits int `json:"cacheHits"`
+	Total       int     `json:"total"`
+	Passed      int     `json:"passed"`
+	Failed      int     `json:"failed"`
+	Errors      int     `json:"errors"`
+	Skipped     int     `json:"skipped"`
+	CacheHits   int     `json:"cacheHits"`
+	CacheMisses int     `json:"cacheMisses"`
+	PassRate    float64 `json:"passRate"`
+}
+
+// jsonScore is the JSON serialization struct for the score of one OCPP version.
+type jsonScore struct {
+	OCPPVersion    string `json:"ocppVersion"`
+	FormulaVersion int    `json:"formulaVersion"`
+	Score          int    `json:"score"`
+	Grade          string `json:"grade"`
+	CouldReach     int    `json:"couldReach"`
+	Stories        int    `json:"stories"`
+	StorySet       string `json:"storySet"`
 }
 
 // jsonStory is the JSON serialization struct for a single story result.
 type jsonStory struct {
 	TestID       string        `json:"testId"`
+	Name         string        `json:"name,omitempty"`
 	ScopeKey     string        `json:"scopeKey"`
 	OCPPVersion  string        `json:"ocppVersion"`
 	SpecRef      string        `json:"specRef,omitempty"`
+	Category     string        `json:"category"`
+	Tags         []string      `json:"tags,omitempty"`
 	Status       string        `json:"status"`
 	Failure      string        `json:"failure,omitempty"`
 	Skip         *jsonSkip     `json:"skip,omitempty"`
@@ -86,6 +89,11 @@ type jsonSkip struct {
 	At     string `json:"at,omitempty"`
 }
 
+// jsonTrace is the JSON serialization struct for a story's wire trace.
+type jsonTrace struct {
+	Frames []json.RawMessage `json:"frames"`
+}
+
 // jsonFinding is the JSON serialization struct for a diagnostic finding.
 type jsonFinding struct {
 	Message      string   `json:"message"`
@@ -96,34 +104,16 @@ type jsonFinding struct {
 // rfc3339 is the time layout used throughout the JSON report.
 const rfc3339 = time.RFC3339
 
-// WriteJSON projects result into a model.Report, serializes it to
-// JSON with 2-space indentation, and writes the result to
-// dir/octane.json. The directory is created with os.MkdirAll when it
-// does not already exist.
-func WriteJSON(
-	result *runner.RunResult,
-	dir string,
-	opts report.JSONOptions,
-) error {
-	rep := model.FromRunner(result, opts.OctaneVersion)
-
-	jrep := buildJSONReport(rep, opts)
-
-	data, err := json.MarshalIndent(jrep, "", "  ")
+// Write writes rep to out as JSON with 2-space indentation.
+func Write(out io.Writer, rep *model.Report) error {
+	data, err := json.MarshalIndent(buildJSONReport(rep), "", "  ")
 	if err != nil {
 		return fmt.Errorf("report: marshal JSON: %w", err)
 	}
 
-	err = os.MkdirAll(dir, dirPerm)
+	_, err = out.Write(data)
 	if err != nil {
-		return fmt.Errorf("report: create output dir: %w", err)
-	}
-
-	outPath := filepath.Join(dir, outputFileName)
-
-	err = os.WriteFile(outPath, data, filePerm)
-	if err != nil {
-		return fmt.Errorf("report: write output file: %w", err)
+		return fmt.Errorf("report: write JSON: %w", err)
 	}
 
 	return nil
@@ -131,61 +121,66 @@ func WriteJSON(
 
 // buildJSONReport converts a model.Report to the jsonReport
 // serialization struct.
-func buildJSONReport(rep *model.Report, opts report.JSONOptions) jsonReport {
-	stories := buildJSONStories(rep.Stories, opts)
-
+func buildJSONReport(rep *model.Report) jsonReport {
 	return jsonReport{
 		SchemaVersion: rep.SchemaVersion,
 		OctaneVersion: rep.OctaneVersion,
 		RunID:         rep.RunID,
-		Connection:    opts.Connection,
+		Suite:         rep.Suite,
+		Connection:    rep.Connection,
+		Target:        rep.Target,
+		Shard:         rep.Shard,
+		OCPPVersions:  rep.OCPPVersions,
 		StartedAt:     rep.StartedAt.Format(rfc3339),
 		FinishedAt:    rep.FinishedAt.Format(rfc3339),
-		Summary:       buildJSONSummary(rep.Summary),
-		Stories:       stories,
+		DurationMS:    rep.Duration().Milliseconds(),
+		Summary:       jsonSummary(rep.Summary),
+		Scores:        buildJSONScores(rep.Scores),
+		Stories:       buildJSONStories(rep.Stories),
 	}
 }
 
-// buildJSONSummary converts a model.Summary to a jsonSummary.
-func buildJSONSummary(src model.Summary) jsonSummary {
-	return jsonSummary{
-		Total:     src.Total,
-		Passed:    src.Passed,
-		Failed:    src.Failed,
-		Skipped:   src.Skipped,
-		CacheHits: src.CacheHits,
+// buildJSONScores converts the scores of a run to a slice of jsonScore.
+func buildJSONScores(src []score.VersionScore) []jsonScore {
+	out := make([]jsonScore, len(src))
+
+	for index, one := range src {
+		out[index] = jsonScore{
+			OCPPVersion:    one.OCPPVersion,
+			FormulaVersion: score.FormulaVersion,
+			Score:          one.Score,
+			Grade:          one.Grade,
+			CouldReach:     one.CouldReach,
+			Stories:        one.Stories,
+			StorySet:       one.StorySet,
+		}
 	}
+
+	return out
 }
 
 // buildJSONStories converts a slice of model.StoryReport to a slice of
-// jsonStory, applying trace suppression and sorting findings.
-func buildJSONStories(
-	stories []model.StoryReport,
-	opts report.JSONOptions,
-) []jsonStory {
+// jsonStory.
+func buildJSONStories(stories []model.StoryReport) []jsonStory {
 	out := make([]jsonStory, len(stories))
 
 	for idx, sr := range stories {
-		out[idx] = buildJSONStory(sr, opts)
+		out[idx] = buildJSONStory(sr)
 	}
 
 	return out
 }
 
 // buildJSONStory converts a single model.StoryReport to a jsonStory.
-func buildJSONStory(
-	src model.StoryReport,
-	opts report.JSONOptions,
-) jsonStory {
-	tracePresent, trace := buildTrace(src.Trace, src.Status, opts)
-	findings := buildJSONFindings(src.Findings)
-	causeChain := walkCauseChain(src)
-
+func buildJSONStory(src model.StoryReport) jsonStory {
 	return jsonStory{
 		TestID:       src.TestID,
+		Name:         src.Name,
 		ScopeKey:     src.ScopeKey,
 		OCPPVersion:  src.OCPPVersion,
 		SpecRef:      src.SpecRef,
+		Category:     src.Category,
+		Tags:         src.Tags,
 		Status:       src.Status,
 		Failure:      src.Failure,
 		Skip:         buildJSONSkip(src.Skip),
@@ -193,11 +188,11 @@ func buildJSONStory(
 		StartedAt:    src.StartedAt.Format(rfc3339),
 		FinishedAt:   src.FinishedAt.Format(rfc3339),
 		DurationMS:   src.DurationMS,
-		Findings:     findings,
-		TracePresent: tracePresent,
-		Trace:        trace,
+		Findings:     buildJSONFindings(src.Findings),
+		TracePresent: src.TracePresent,
+		Trace:        buildJSONTrace(src.Trace),
 		Cause:        src.Cause,
-		CauseChain:   causeChain,
+		CauseChain:   src.CauseChain,
 	}
 }
 
@@ -215,10 +210,24 @@ func buildJSONSkip(src *model.Skip) *jsonSkip {
 	return skip
 }
 
+// buildJSONTrace converts a model.Trace to a jsonTrace, or nil to nil.
+func buildJSONTrace(src *model.Trace) *jsonTrace {
+	if src == nil {
+		return nil
+	}
+
+	frames := make([]json.RawMessage, len(src.Frames))
+	for index, frame := range src.Frames {
+		frames[index] = json.RawMessage(frame.Raw)
+	}
+
+	return &jsonTrace{Frames: frames}
+}
+
 // buildJSONFindings converts a slice of model.Finding to a slice of
 // jsonFinding, sorted by (severity desc, message asc).
 func buildJSONFindings(src []model.Finding) []jsonFinding {
-	if len(src) == emptyLen {
+	if len(src) == 0 {
 		return nil
 	}
 

@@ -1,17 +1,55 @@
 // SPDX-License-Identifier: MIT
 
-// Package model defines the in-memory representation of an OCTANE run
-// result. Both the JSON and Robot XML emitters operate on [Report] and
-// its nested types. The struct is populated by [FromRunner] from a
-// [runner.RunResult] and is otherwise read-only.
+// Package model defines the in-memory representation of an OCTANE run result.
+// Every report format is written from a [Report] and nothing else, so the formats
+// always agree (ADR 0043). [FromRunner] makes it from a [runner.RunResult], and
+// hides the credentials. It is read-only after that.
 //
 // Task: T-007-01.
 package model
 
-import "time"
+import (
+	"slices"
+	"time"
+
+	"github.com/evcorehq/octane/pkg/score"
+)
+
+// The statuses of a story.
+const (
+	StatusPassed  = "passed"
+	StatusFailed  = "failed"
+	StatusSkipped = "skipped"
+)
+
+// OutcomeError is the outcome of a story that failed because of the test setup.
+// See [StoryReport.Outcome].
+const OutcomeError = "error"
+
+// The severities of a finding.
+const (
+	SeverityError   = "error"
+	SeverityWarning = "warning"
+	SeverityInfo    = "info"
+)
+
+// The categories of a story whose Spec-Ref names no area of the specification.
+const (
+	// CategoryHelper is that of a story without a Spec-Ref.
+	CategoryHelper = "Helper"
+
+	// CategoryOther is that of a Spec-Ref that OCTANE does not know.
+	CategoryOther = "Other"
+)
+
+// ScopeRun is the scope of a story that runs once in each run.
+const ScopeRun = "run"
+
+// failureSetup is the failure of a story whose test setup is wrong (ADR 0034).
+const failureSetup = "setup"
 
 // Report is the top-level in-memory representation of an OCTANE run
-// result. Both the JSON and Robot XML emitters operate on this struct.
+// result. Every emitter operates on this struct.
 type Report struct {
 	// SchemaVersion is the integer version of the report schema. The
 	// current version is 1.
@@ -24,18 +62,45 @@ type Report struct {
 	// RunID is the unique ULID identifier for this run.
 	RunID string
 
+	// Suite is the name of the test suite.
+	Suite string
+
+	// Connection is the name of the connection profile of the run. Empty
+	// without one.
+	Connection string
+
+	// Target names the CSMS: the connection profile or, without one, the
+	// scheme and the host of its address. It may be empty.
+	Target string
+
+	// Shard is the part of the stories that the run had, such as "1/4". Empty
+	// for all stories.
+	Shard string
+
+	// OCPPVersions holds the OCPP versions of the stories, sorted.
+	OCPPVersions []string
+
 	// StartedAt is the wall-clock time when the run began.
 	StartedAt time.Time
 
 	// FinishedAt is the wall-clock time when the run completed.
 	FinishedAt time.Time
 
-	// Summary holds the aggregate pass/fail/skip/cache-hit counts.
+	// Summary holds the counts of the run.
 	Summary Summary
+
+	// Scores holds the score of this run alone for each OCPP version (ADR
+	// 0034). It is empty when no story counts for a score.
+	Scores []score.VersionScore
 
 	// Stories holds the per-story reports sorted by (TestID, ScopeKey)
 	// for byte-deterministic output.
 	Stories []StoryReport
+}
+
+// Duration returns how long the run took.
+func (r *Report) Duration() time.Duration {
+	return max(r.FinishedAt.Sub(r.StartedAt), 0)
 }
 
 // Summary holds the aggregate counts for a completed run.
@@ -46,14 +111,25 @@ type Summary struct {
 	// Passed is the number of stories that passed.
 	Passed int
 
-	// Failed is the number of stories that failed.
+	// Failed is the number of stories that failed, Errors included.
 	Failed int
+
+	// Errors is the number of failed stories whose test setup is wrong. They
+	// say nothing about the CSMS.
+	Errors int
 
 	// Skipped is the number of stories that were skipped.
 	Skipped int
 
 	// CacheHits is the number of stories served from the cache.
 	CacheHits int
+
+	// CacheMisses is the number of stories that the cache did not hold.
+	CacheMisses int
+
+	// PassRate is the percentage of all stories that passed, rounded down to
+	// one decimal. Only a run in which every story passed has 100.
+	PassRate float64
 }
 
 // StoryReport captures the report data for a single story execution.
@@ -61,14 +137,28 @@ type StoryReport struct {
 	// TestID is the stable snake_case identifier of the story.
 	TestID string
 
+	// Name is the name of the story for people.
+	Name string
+
 	// ScopeKey identifies the execution scope instance.
 	ScopeKey string
+
+	// Scope is ScopeKey in a form that is the same in every run: the handle of
+	// the station, [ScopeRun], or nothing for the global scope.
+	Scope string
 
 	// OCPPVersion is the OCPP version declared by the story.
 	OCPPVersion string
 
 	// SpecRef is the Spec-Ref of the story. Empty for a helper.
 	SpecRef string
+
+	// Category is the area of the specification that the story belongs to,
+	// such as "Smart charging". It is never empty.
+	Category string
+
+	// Tags holds the tags of the story.
+	Tags []string
 
 	// Status is the execution outcome: "passed", "failed", or "skipped".
 	Status string
@@ -110,6 +200,61 @@ type StoryReport struct {
 	// CauseChain is the transitive chain of prerequisite failures. Empty
 	// when Status is not "skipped".
 	CauseChain []string
+}
+
+// Label returns the id of the story with its scope, such as "boot (CP01)". It
+// names the story in one OCPP version, and is the same in every run and in every
+// shard.
+func (s StoryReport) Label() string {
+	if s.Scope == "" {
+		return s.TestID
+	}
+
+	return s.TestID + " (" + s.Scope + ")"
+}
+
+// Outcome returns the status of the story, or [OutcomeError] when it failed
+// because the test setup is wrong.
+func (s StoryReport) Outcome() string {
+	if s.Status == StatusFailed && s.Failure == failureSetup {
+		return OutcomeError
+	}
+
+	return s.Status
+}
+
+// Reason returns the message of the first finding that says why the story did not
+// pass. It is empty for a story that passed.
+func (s StoryReport) Reason() string {
+	if s.Status == StatusPassed {
+		return ""
+	}
+
+	for _, severity := range []string{SeverityError, SeverityWarning, SeverityInfo} {
+		for _, finding := range s.Findings {
+			if finding.Severity == severity {
+				return finding.Message
+			}
+		}
+	}
+
+	return ""
+}
+
+// Requirements returns the requirements that the CSMS broke in this story (ADR
+// 0042), each one once.
+func (s StoryReport) Requirements() []string {
+	var names []string
+
+	for _, finding := range s.Findings {
+		for _, name := range finding.Requirements {
+			if !slices.Contains(names, name) {
+				names = append(names, name)
+			}
+		}
+	}
+
+	return names
 }
 
 // Skip is the decision of a person not to run a story.

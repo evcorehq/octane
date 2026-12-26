@@ -89,13 +89,14 @@ Outside parallel blocks, steps run sequentially in declared order.
 # REPORTS
 
 Every run produces *octane.json* in OCTANE's native, byte-deterministic
-format and (when configured) *output.xml* in Robot Framework's output
-schema. The native JSON is the source of truth for certification
-submissions; the XML is for ecosystem reporting tools (Allure,
-ReportPortal, Jenkins, GitLab, GitHub Actions).
+format. The flag *--report-format* selects the other files: *output.xml*
+in Robot Framework's output schema, for reporting tools such as Allure and
+ReportPortal, and *junit.xml*, which CI systems show as test results. A run
+writes all of them by default. The native JSON is the source of truth for
+certification submissions.
 
-Both files are produced from the same in-memory report tree, so they
-agree by construction. Identical inputs produce identical reports
+All files are written from the same in-memory report, so they agree by
+construction. Identical inputs produce identical reports
 modulo timestamps.
 
 # EXIT CODES
