@@ -110,8 +110,10 @@ inputs:
     default: "reports/"
   report-formats:
     description: >
-      Reports to write, separated by commas: json, junit, robot, or all. Empty
-      writes json, junit and robot. octane.json is always written (ADR 0043).
+      Reports to write, separated by commas: json, junit, robot, html, markdown,
+      csv, or all. Empty writes json, junit and robot. octane.json is always
+      written (ADR 0043). With markdown, the report is also in the summary of
+      the job.
     required: false
     default: ""
   ocpp-version:

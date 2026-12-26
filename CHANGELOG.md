@@ -44,6 +44,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   0043). Every run writes it. A setup error is an `error`, not a `failure`.
 - `octane run --report-format` selects the reports to write. The action has the
   input `report-formats`.
+- The report formats `html`, `markdown` and `csv` (ADR 0043). `report.html` is one page
+  with a filter and the OCPP messages of each story. `report.md` lists the stories
+  that did not pass, and the action adds it to the summary of the job. `report.csv`
+  has one row for each story.
 - A failed step names the requirement that it enforces, such as `M01.FR.07` or
   `OCPP 1.6 section 4.2` (ADR 0042). A story writes it in square brackets at the
   end of the step, and a keyword can have a default. OCTANE refuses a requirement

@@ -77,31 +77,29 @@ func FromRunner(result *runner.RunResult, options Options) *Report {
 		OCPPVersions:  versionsOf(stories),
 		StartedAt:     result.StartedAt,
 		FinishedAt:    result.FinishedAt,
-		Summary:       projectSummary(result.Summary, stories),
+		Summary:       summarize(stories),
 		Scores:        scoresOf(stories),
 		Stories:       stories,
 	}
 }
 
-// projectSummary converts a runner.Summary to a model.Summary, and adds the counts
-// that only the stories give.
-func projectSummary(src runner.Summary, stories []StoryReport) Summary {
-	summary := Summary{
-		Total:     src.Total,
-		Passed:    src.Passed,
-		Failed:    src.Failed,
-		Skipped:   src.Skipped,
-		CacheHits: src.CacheHits,
-	}
+// summarize returns the counts of the stories.
+func summarize(stories []StoryReport) Summary {
+	outcomes, cached := make(map[string]int), make(map[string]int)
 
 	for _, story := range stories {
-		if story.Outcome() == OutcomeError {
-			summary.Errors++
-		}
+		outcomes[story.Outcome()]++
+		cached[story.CacheStatus]++
+	}
 
-		if story.CacheStatus == runner.CacheMiss.String() {
-			summary.CacheMisses++
-		}
+	summary := Summary{
+		Total:       len(stories),
+		Passed:      outcomes[StatusPassed],
+		Failed:      outcomes[StatusFailed] + outcomes[OutcomeError],
+		Errors:      outcomes[OutcomeError],
+		Skipped:     outcomes[StatusSkipped],
+		CacheHits:   cached[runner.CacheHitPass.String()] + cached[runner.CacheHitSkip.String()],
+		CacheMisses: cached[runner.CacheMiss.String()],
 	}
 
 	if summary.Total > 0 {

@@ -20,7 +20,8 @@ Current implementation status:
   too, next to the 108 OCPP 2.1 stories under `scenarios/v21`.
 - Stories are parsed into an AST, resolved through dependency ordering, run with
   optional parallelism, and cached by content-addressed keys.
-- Reports are written as JSON, Robot Framework XML and JUnit XML.
+- Reports are written as JSON, Robot Framework XML and JUnit XML, and on request
+  as HTML, Markdown and CSV.
 - Releases are published on GitHub Releases from `v0.1.1`: binaries, `.deb`
   and `.rpm` packages, and the `ghcr.io/evcorehq/octane` image. You can
   also run `go install github.com/evcorehq/octane/cmd/octane@latest` or
@@ -198,7 +199,7 @@ Useful `run` flags:
 | `--insecure-skip-verify` | Disable TLS certificate verification. |
 | `--param name=value` | Override a story parameter; may be repeated. |
 | `--report-dir` | Directory where per-run report subdirectories are written. |
-| `--report-format` | Reports to write: `json`, `junit`, `robot`, or `all`. Default: all three. |
+| `--report-format` | Reports to write: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. Default: the first three. |
 | `--progress` | Watch the run: `text` prints a line when a story ends, `json` every event for programs. |
 | `--no-trace-on-pass` | Omit wire traces from reports for passing stories. |
 

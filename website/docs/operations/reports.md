@@ -12,8 +12,11 @@ fail. All files are built from the **same in-memory report**, so they always agr
 | `octane.json` | always written | The record of the run, byte-deterministic. |
 | `junit.xml` | `junit` | Test results in GitLab, Jenkins, Azure DevOps and GitHub Actions. |
 | `output.xml` | `robot` | Robot Framework 7.x output, for `rebot`, Allure and ReportPortal. |
+| `report.html` | `html` | One page for people, with a filter and the OCPP messages of each story. |
+| `report.md` | `markdown` | Summary of a CI job, or a comment on a pull request. |
+| `report.csv` | `csv` | One row for each story, for a spreadsheet. |
 
-A run writes all of them by default.
+A run writes the first three by default. `--report-format all` writes every one.
 
 The run also prints the location to stdout:
 
@@ -33,7 +36,7 @@ story:
 {
   "schemaVersion": 1,
   "octaneVersion": "0.3.1",
-  "runId": "01HZQVG7KXABCDEF1234567890",
+  "runId": "18aa2b5f1c0d4e00",
   "target": "wss://csms.example.com",
   "summary": { "total": 21, "passed": 21, "failed": 0, "errors": 0, "skipped": 0,
                "cacheHits": 6, "cacheMisses": 15, "passRate": 100 },

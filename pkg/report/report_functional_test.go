@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -58,7 +59,7 @@ func TestFormats(t *testing.T) {
 				}
 			}
 
-			for _, want := range []string{"boot_accepted", "csms_reachable", "meter_values", "profile_set", "2.0.1"} {
+			for _, want := range []string{"boot_accepted", "meter_values", "profile_set", "reservation_accepted", "2.0.1"} {
 				if !strings.Contains(got, want) {
 					t.Errorf("the report lacks %q", want)
 				}
@@ -169,5 +170,36 @@ func TestWriteFiles_OneFormatFails(t *testing.T) {
 
 	if len(files) != len(report.Formats()) {
 		t.Errorf("got %d files, want one for each format that works", len(files))
+	}
+}
+
+// Every format has the same number of stories for each outcome.
+func TestFormats_Agree(t *testing.T) {
+	t.Parallel()
+
+	patterns := map[string]map[string]int{
+		"json": {
+			`"status": "passed"`: 3, `"failure": "(wire|skip)"`: 2, `"status": "failed",\s+"failure": "setup"`: 1,
+			`"status": "skipped"`: 1,
+		},
+		"junit":    {`<testcase `: 7, `<failure `: 2, `<error `: 1, `<skipped `: 1},
+		"robot":    {`<test `: 7, `<stat pass="3" fail="3" skip="1"[^>]*>All Tests<`: 1},
+		"html":     {`"story passed"`: 3, `"story failed"`: 2, `"story error"`: 1, `"story skipped"`: 1},
+		"markdown": {`\*\*3 of 7 stories passed .*Failed: 2\. Setup errors: 1\. Skipped: 1\.`: 1},
+		"csv":      {`,passed,,`: 3, `,failed,(wire|skip),`: 2, `,failed,setup,`: 1, `,skipped,setup,`: 1},
+	}
+
+	for _, format := range report.Formats() {
+		text := render(t, format, testutil.Report())
+
+		if len(patterns[format.Name]) == 0 {
+			t.Errorf("%s: the test does not know this format", format.Name)
+		}
+
+		for pattern, want := range patterns[format.Name] {
+			if got := len(regexp.MustCompile(pattern).FindAllString(text, -1)); got != want {
+				t.Errorf("%s: %s is %d times in the report, want %d", format.Name, pattern, got, want)
+			}
+		}
 	}
 }

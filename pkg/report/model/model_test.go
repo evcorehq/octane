@@ -51,9 +51,15 @@ func TestFromRunner_PassRate(t *testing.T) {
 		passed, total int
 		want          float64
 	}{{0, 3, 0}, {1, 3, 33.3}, {9999, 10000, 99.9}, {3, 3, 100}} {
-		rep := model.FromRunner(&runner.RunResult{
-			Summary: runner.Summary{Total: tc.total, Passed: tc.passed},
-		}, model.Options{})
+		stories := make([]runner.StoryResult, tc.total)
+		for index := range stories {
+			stories[index].Status = runner.StatusFailed
+			if index < tc.passed {
+				stories[index].Status = runner.StatusPassed
+			}
+		}
+
+		rep := model.FromRunner(&runner.RunResult{Stories: stories}, model.Options{})
 
 		if rep.Summary.PassRate != tc.want {
 			t.Errorf("%d of %d = %v, want %v", tc.passed, tc.total, rep.Summary.PassRate, tc.want)

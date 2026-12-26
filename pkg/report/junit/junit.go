@@ -97,7 +97,7 @@ func build(rep *model.Report) testSuites {
 	root := testSuites{
 		Name:     rep.Suite,
 		Tests:    len(rep.Stories),
-		Failures: rep.Summary.Failed - rep.Summary.Errors,
+		Failures: rep.Summary.Failures(),
 		Errors:   rep.Summary.Errors,
 		Time:     seconds(rep.Duration()),
 	}
@@ -126,7 +126,7 @@ func buildSuite(rep *model.Report, version string) testSuite {
 
 		suite.Tests++
 		suite.Cases = append(suite.Cases, buildCase(story))
-		total += duration(story)
+		total += story.Duration()
 
 		switch story.Outcome() {
 		case model.StatusFailed:
@@ -195,7 +195,7 @@ func buildCase(story model.StoryReport) testCase {
 	one := testCase{
 		Name:      story.Label(),
 		Class:     "OCPP " + story.OCPPVersion + "." + story.Category,
-		Time:      seconds(duration(story)),
+		Time:      seconds(story.Duration()),
 		SystemOut: details(story),
 	}
 
@@ -252,11 +252,6 @@ func details(story model.StoryReport) string {
 	}
 
 	return strings.Join(lines, "\n")
-}
-
-// duration returns how long a story took.
-func duration(story model.StoryReport) time.Duration {
-	return max(story.FinishedAt.Sub(story.StartedAt), 0)
 }
 
 // seconds writes a duration in seconds with three decimals.

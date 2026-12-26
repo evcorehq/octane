@@ -3,6 +3,7 @@
 package redact
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/url"
 	"regexp"
@@ -50,12 +51,19 @@ func Frame(raw []byte) []byte {
 
 	scrubbed := scrubValue(value)
 
-	out, err := json.Marshal(scrubbed)
+	// Without the escapes for HTML, which nobody can read. Each report format has
+	// its own escapes.
+	var out bytes.Buffer
+
+	encoder := json.NewEncoder(&out)
+	encoder.SetEscapeHTML(false)
+
+	err = encoder.Encode(scrubbed)
 	if err != nil {
 		return raw
 	}
 
-	return out
+	return bytes.TrimSuffix(out.Bytes(), []byte("\n"))
 }
 
 // scrubValue recursively scrubs JSON values. Objects have credential keys
