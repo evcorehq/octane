@@ -13,7 +13,7 @@
 #   - ./bin/octane built (run `make build` first)
 #   - scdoc on PATH (apt install scdoc / brew install scdoc)
 #
-# Used by: make man, packaging pipeline, CI docs check.
+# Used by: make man, packaging pipeline.
 
 set -euo pipefail
 

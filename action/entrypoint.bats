@@ -126,3 +126,11 @@ EOF
   [ "${status}" -eq 0 ]
   grep -q -- "--ignore-skips" calls
 }
+
+@test "a text input becomes its flag, and an empty one adds none" {
+  INPUT_CONNECTION=c.yaml INPUT_FLEET_ENDPOINT=fleet:1 INPUT_FLEET_CSMS_ENDPOINT="" \
+    INPUT_VALUES_FILE="my values.yaml" INPUT_FAIL_ON=error INPUT_SHARD=1/2 \
+    run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  [ "$(cat args)" = "run --csms-endpoint ws://csms.example --connection c.yaml --report-dir reports/ --fleet-endpoint fleet:1 --values-file my values.yaml --fail-on error --shard 1/2 scenarios/" ]
+}

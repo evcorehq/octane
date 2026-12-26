@@ -7,7 +7,6 @@ GO            ?= go
 GOLANGCI_LINT ?= golangci-lint
 # Keep in step with the versions pinned in .github/workflows/ci.yml.
 GOLANGCI_LINT_VERSION ?= v2.15.0
-STATICCHECK_VERSION   ?= 2026.2.2
 DOCS_HOST     ?= 127.0.0.1
 DOCS_PORT     ?= 3000
 FUZZ_TIME     ?= 5s
@@ -28,15 +27,14 @@ TESTLEVELS      ?= $(GO) run github.com/evcorehq/testkit/cmd/testlevels@$(TESTKI
 SHELL       := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-PKG    := ./...
-BIN    := ./bin/octane
-MODULE := github.com/evcorehq/octane
+PKG := ./...
+BIN := ./bin/octane
 
 .DEFAULT_GOAL := help
 
 .PHONY: help
 help: ## Display this help message, listing all available targets and their descriptions.
-	@awk 'BEGIN {FS = ":.*##"; printf "\n\033[1;34m${DOCKER_NAMESPACE}\033[0m\tCopyright (c) ${DATE} Alexis Sanchez\n \n\033[1;32mUsage:\033[0m\n  make \033[1;34m<target>\033[0m\n"} /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[1;34m%-18s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1;33m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*##"; printf "\n\033[1;34mOCTANE\033[0m\tCopyright (c) Alexis Sánchez\n \n\033[1;32mUsage:\033[0m\n  make \033[1;34m<target>\033[0m\n"} /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[1;34m%-18s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1;33m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
 
 # ----------------------------------------------------------------------
 # Format / lint
@@ -97,10 +95,6 @@ test-coverage: ## Every level once, under -race, each package held to COVER_FLOO
 test-coverage-html: test-coverage ## Write the coverage report to reports/coverage.html.
 	$(GO) tool cover -html=reports/coverage.out -o reports/coverage.html
 
-.PHONY: test-example
-test-example: ## Run the runnable examples (Example functions) only.
-	$(GO) test -mod=readonly -count=1 -run '^Example' $(PKG)
-
 .PHONY: test-fuzz
 test-fuzz: ## Run each fuzz target for FUZZ_TIME (default 5s), one at a time.
 	@for pkg in $$($(GO) list $(PKG)); do \
@@ -136,34 +130,24 @@ build: ## Build the octane CLI.
 	mkdir -p bin
 	$(GO) build -o $(BIN) ./cmd/octane
 
-.PHONY: build-static
-build-static: ## Build a static linux/amd64 binary for the Action image.
-	mkdir -p bin
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-		$(GO) build -trimpath -ldflags='-s -w' -o $(BIN) ./cmd/octane
-
 # ----------------------------------------------------------------------
 # Action image
 # ----------------------------------------------------------------------
 
 ##@ Action image
 .PHONY: action-image
-action-image: ## Build the published octane-action Docker image locally.
+action-image: ## Build an octane-action Docker image from the source tree.
 	docker build -t octane-action:dev -f action/Dockerfile .
 
 # ----------------------------------------------------------------------
-# Spec helpers
+# Tools
 # ----------------------------------------------------------------------
 
-##@ Spec helpers
+##@ Tools
 .PHONY: install-tools
 install-tools: ## Install development tooling.
 	$(GO) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
-	$(GO) install honnef.co/go/tools/cmd/staticcheck@$(STATICCHECK_VERSION)
 	$(GO) install github.com/goreleaser/goreleaser/v2@latest
-
-.PHONY: dev-setup
-dev-setup: install-tools ## One-time dev environment setup (runs install-tools).
 
 # ----------------------------------------------------------------------
 # Documentation: man pages, shell completions, web site
@@ -200,16 +184,8 @@ recordings: build ## Record docs/assets/*.gif with vhs (docs/recordings/README.m
 	gifsicle --batch -O3 --lossy=40 docs/assets/*.gif
 
 .PHONY: package
-package: build man completions ## Snapshot release: binaries + .deb + .rpm + Homebrew formula.
+package: build ## Snapshot release: binaries + .deb + .rpm + Homebrew formula.
 	goreleaser release --snapshot --clean
-
-.PHONY: package-deb
-package-deb: build man completions ## Build .deb only via nfpm.
-	nfpm package --packager deb --config packaging/nfpm.yaml --target dist/
-
-.PHONY: package-rpm
-package-rpm: build man completions ## Build .rpm only via nfpm.
-	nfpm package --packager rpm --config packaging/nfpm.yaml --target dist/
 
 .PHONY: clean
 clean: ## Remove build artefacts.

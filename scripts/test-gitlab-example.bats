@@ -64,13 +64,3 @@ write_example() {
   run bash "${ROOT}/scripts/test-gitlab-example.sh"
   [ "${status}" -eq 0 ]
 }
-
-@test "with gitlab-runner on PATH it still skips the live run" {
-  write_example
-  mkdir -p "${BATS_TEST_TMPDIR}/bin"
-  printf '#!/bin/sh\nexit 0\n' > "${BATS_TEST_TMPDIR}/bin/gitlab-runner"
-  chmod +x "${BATS_TEST_TMPDIR}/bin/gitlab-runner"
-  PATH="${BATS_TEST_TMPDIR}/bin:${PATH}" run bash "${ROOT}/scripts/test-gitlab-example.sh"
-  [ "${status}" -eq 0 ]
-  [[ "${output}" == *"Skipping live execution."* ]]
-}

@@ -9,10 +9,6 @@
 *.out
 *.prof
 
-# Generated man pages and completions (built fresh by CI/packaging)
-/build/man/
-/build/completions/
-
 # Docusaurus
 /website/.docusaurus/
 /website/build/
@@ -20,7 +16,6 @@
 /website/src/data/
 
 # Coverage
-coverage.out
 coverage.html
 profile.cov
 
@@ -41,14 +36,5 @@ profile.cov
 *.swo
 *~
 
-# Docker / docker-compose state
-.docker-state/
-**/docker-compose.override.yaml
-
-# Spec scripts intermediate state
-*.bak
-
-# Action local test artifacts
-/action/_work/
 .claude/
 specs.pdf

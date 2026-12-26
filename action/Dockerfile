@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 #
-# Multi-stage build for the published octane-action image.
+# Multi-stage build of an octane-action image from the source tree.
+# The published image comes from the Dockerfile at the repository root.
 #
 # Stage 1 builds a static linux binary for the target platform.
 # Stage 2 ships a minimal alpine runtime image carrying only the binary,
@@ -32,8 +33,6 @@ RUN apk add --no-cache git \
 # ----- runtime ---------------------------------------------------------
 
 # Alpine provides a minimal shell environment needed by entrypoint.sh.
-# SHA pinned for reproducible builds. Refresh with:
-#   docker pull alpine:3.21 && docker inspect alpine:3.21 --format '{{index .RepoDigests 0}}'
 FROM alpine:3.23
 
 RUN apk add --no-cache bash ca-certificates

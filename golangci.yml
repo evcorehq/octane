@@ -226,7 +226,6 @@ linters:
             - github.com/charmbracelet/x/ansi
             - github.com/charmbracelet/x/term
             - github.com/spf13/cobra
-            - github.com/spf13/cobra/doc
             - github.com/spf13/pflag
             - go.yaml.in/yaml/v3
 
@@ -234,8 +233,6 @@ linters:
     generated: strict
     warn-unused: true
     presets:
-      - comments
-      - std-error-handling
       - common-false-positives
     rules:
       - path: '(.+)_test\.go'
@@ -244,7 +241,6 @@ linters:
           - funlen
           - gocognit
           - goconst
-          - maintidx
 
 issues:
   # Report every finding. The defaults (50 per linter, 3 per message)

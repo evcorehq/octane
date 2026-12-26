@@ -35,12 +35,8 @@
   --octane-term-bg: #0b0f14;
   --octane-term-panel: #0d1117;
   --octane-term-border: rgba(255, 255, 255, 0.1);
-  --octane-grid-line: rgba(15, 23, 42, 0.05);
   --octane-green: #10b981;
   --octane-green-bright: #34d399;
-  --octane-term-comment: #6e7b8b;
-  --octane-term-string: #79c0ff;
-  --octane-term-amber: #d8a23a;
   --octane-term-text: #c9d4e0;
   --octane-mono: var(--ifm-font-family-monospace);
 }
@@ -58,7 +54,6 @@
   --ifm-background-surface-color: #0e141b;
   --docusaurus-highlighted-code-line-bg: rgba(46, 230, 160, 0.12);
 
-  --octane-grid-line: rgba(148, 163, 184, 0.06);
 }
 
 html {
