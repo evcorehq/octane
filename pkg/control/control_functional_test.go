@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httptrace"
 	"sync"
 	"testing"
 
@@ -450,6 +451,40 @@ func TestErrorMeaning(t *testing.T) {
 			if got := errors.Is(err, meaning); got != errors.Is(want, meaning) {
 				t.Errorf("HTTP %d: errors.Is(err, %q) = %v", status, meaning, got)
 			}
+		}
+	}
+}
+
+// TestNew_SharesNoConnection asserts that a client takes no connection that
+// another client left in [http.DefaultTransport]. Other code closes the idle
+// connections of that transport at any moment, as [httptest.Server.Close]
+// does, and a request that uses one of them can then fail.
+func TestNew_SharesNoConnection(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewServer(&fakeAdapter{status: http.StatusNoContent})
+	defer server.Close()
+
+	// The first request leaves an idle connection.
+	for range 2 {
+		client, err := control.New(server.URL, "", nil)
+		if err != nil {
+			t.Fatalf("New: %v", err)
+		}
+
+		var got httptrace.GotConnInfo
+
+		trace := new(httptrace.ClientTrace)
+		trace.GotConn = func(info httptrace.GotConnInfo) { got = info }
+
+		ctx := httptrace.WithClientTrace(t.Context(), trace)
+
+		if err := client.ProvisionIDToken(ctx, "ABC", api.IDToken{Status: "Accepted"}); err != nil {
+			t.Fatalf("ProvisionIDToken: %v", err)
+		}
+
+		if got.Conn == nil || got.Reused {
+			t.Errorf("connection = %+v, want a new one", got)
 		}
 	}
 }
