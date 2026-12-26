@@ -9,7 +9,9 @@ GOLANGCI_LINT ?= golangci-lint
 GOLANGCI_LINT_VERSION ?= v2.15.0
 DOCS_HOST     ?= 127.0.0.1
 DOCS_PORT     ?= 3000
-FUZZ_TIME     ?= 5s
+# A count of inputs, not a time: Go can end a target at a time limit with
+# "context deadline exceeded", with no input that fails.
+FUZZ_TIME     ?= 20000x
 FUZZPROCS     ?= 4
 BENCH_TIME    ?= 1s
 # Coverage floors of docs/testing.md section 8, per package, all levels.
@@ -100,7 +102,7 @@ test-example: ## Run the runnable examples (Example functions) only.
 	$(GO) test -mod=readonly -count=1 -run '^Example' $(PKG)
 
 .PHONY: test-fuzz
-test-fuzz: ## Run each fuzz target for FUZZ_TIME (default 5s), one at a time.
+test-fuzz: ## Run each fuzz target for FUZZ_TIME (default 20000x, inputs), one at a time.
 	@for pkg in $$($(GO) list $(PKG)); do \
 		for target in $$($(GO) test -list '^Fuzz' "$$pkg" | grep '^Fuzz'); do \
 			echo ">>> $$pkg $$target"; \
@@ -202,10 +204,12 @@ package: build man completions ## Snapshot release: binaries + .deb + .rpm + Hom
 
 .PHONY: package-deb
 package-deb: build man completions ## Build .deb only via nfpm.
+	mkdir -p dist
 	nfpm package --packager deb --config packaging/nfpm.yaml --target dist/
 
 .PHONY: package-rpm
 package-rpm: build man completions ## Build .rpm only via nfpm.
+	mkdir -p dist
 	nfpm package --packager rpm --config packaging/nfpm.yaml --target dist/
 
 .PHONY: clean
