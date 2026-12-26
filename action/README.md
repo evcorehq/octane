@@ -58,6 +58,8 @@ The stories and `octane.yml` come from your repository's workspace.
 | `spec`                 | no       | `""`         | Sections or use cases, separated by spaces, such as `5.13` or `K01`. |
 | `match`                | no       | `""`         | Words that a story must have in its name, id, tags, `Spec-Ref` or path. |
 | `failed-from`          | no       | `""`         | Report of an earlier run. Only the stories that failed in it run. Not together with `story`. |
+| `skips`                | no       | `""`         | File with the recorded skips of `octane skip` (ADR 0038). Empty takes the file beside the connection profile, or `octane-skips.yaml`. A skipped story does not run and counts as failed. |
+| `ignore-skips`         | no       | `false`      | Set to `true` to run the stories with a recorded skip too. Not together with `skips`. |
 | `shard`                | no       | `""`         | Shard in `N/M` format, to split stories across parallel jobs.  |
 | `progress`             | no       | `""`         | Watch the run in the log: `text` or `json` (ADR 0033).         |
 | `max-parallel`         | no       | `1`          | Maximum number of stories run concurrently.                    |

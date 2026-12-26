@@ -26,12 +26,20 @@ type reportedStory struct {
 	SpecRef     string            `json:"specRef"`
 	Status      string            `json:"status"`
 	Failure     string            `json:"failure"`
+	Skip        *reportedSkip     `json:"skip"`
 	CacheStatus string            `json:"cacheStatus"`
 	StartedAt   time.Time         `json:"startedAt"`
 	DurationMS  int64             `json:"durationMs"`
 	Findings    []progressFinding `json:"findings"`
 	Trace       reportedTrace     `json:"trace"`
 	Cause       string            `json:"cause"`
+}
+
+// reportedSkip is the decision not to run a story.
+type reportedSkip struct {
+	Reason string    `json:"reason"`
+	By     string    `json:"by"`
+	At     time.Time `json:"at"`
 }
 
 // reportedTrace holds the OCPP messages of a story.
@@ -85,6 +93,7 @@ func (s reportedStory) result() runner.StoryResult {
 		SpecRef:     s.SpecRef,
 		Status:      labelled(s.Status, runner.StatusPassed, runner.StatusFailed, runner.StatusSkipped),
 		Failure:     runner.Failure(s.Failure),
+		Skip:        (*runner.Skip)(s.Skip),
 		CacheStatus: labelled(s.CacheStatus,
 			runner.CacheHitPass, runner.CacheHitSkip, runner.CacheMiss, runner.CacheBypassed),
 		StartedAt:  s.StartedAt,

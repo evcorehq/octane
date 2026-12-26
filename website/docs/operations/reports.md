@@ -69,7 +69,7 @@ the actual file emitted by your build as authoritative.
 | Status | Meaning |
 |---|---|
 | `passed` | Ran; every assertion held. |
-| `failed` | Ran; at least one assertion failed. |
+| `failed` | Ran; at least one assertion failed. Or a person decided to skip it with [`octane skip`](../reference/cli.md): the entry then has `"failure": "skip"`, and `skip` holds the reason, the name and the date. |
 | `skipped` | Did not run because a prerequisite failed. The entry points to the failing prerequisite. |
 
 A `skipped` story is not a passing story — it means OCTANE could not reach

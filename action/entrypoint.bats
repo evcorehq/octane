@@ -11,6 +11,7 @@ setup() {
 
   cat > octane <<'EOF'
 #!/usr/bin/env bash
+echo "$*" >> calls
 case "$*" in
   *" run "* | "run "*) echo "$*" > args; exit "${RUN_EXIT:-0}" ;;
   "score --format json reports/") echo '{"formulaVersion":1}' ;;
@@ -71,4 +72,14 @@ EOF
   [ "${status}" -eq 0 ]
   grep -q -- "--csms-tls-ecdsa-endpoint wss://csms:1" args
   grep -q -- "--csms-client-certificate-ecdsa-endpoint wss://csms:2" args
+}
+
+@test "the recorded skips go to the run" {
+  INPUT_SKIPS=csms.skips.yaml run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  grep -q -- "--skips csms.skips.yaml" calls
+
+  INPUT_IGNORE_SKIPS=true run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  grep -q -- "--ignore-skips" calls
 }

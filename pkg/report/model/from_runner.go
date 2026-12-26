@@ -90,6 +90,7 @@ func projectStory(src runner.StoryResult) StoryReport {
 		SpecRef:      src.SpecRef,
 		Status:       projectStatus(src.Status),
 		Failure:      string(src.Failure),
+		Skip:         (*Skip)(src.Skip),
 		CacheStatus:  projectCacheStatus(src.CacheStatus),
 		StartedAt:    src.StartedAt,
 		FinishedAt:   src.FinishedAt,

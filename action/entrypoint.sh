@@ -134,6 +134,14 @@ if [[ -n "${INPUT_FAILED_FROM:-}" ]]; then
     RUN_ARGS+=(--failed-from "${INPUT_FAILED_FROM}")
 fi
 
+if [[ -n "${INPUT_SKIPS:-}" ]]; then
+    RUN_ARGS+=(--skips "${INPUT_SKIPS}")
+fi
+
+if [[ "${INPUT_IGNORE_SKIPS:-false}" == "true" ]]; then
+    RUN_ARGS+=(--ignore-skips)
+fi
+
 if [[ -n "${INPUT_PROGRESS:-}" ]]; then
     RUN_ARGS+=(--progress "${INPUT_PROGRESS}")
 fi

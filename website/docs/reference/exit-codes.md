@@ -33,6 +33,9 @@ internal bug. The canonical values are defined in
 - **`octane compare`** exits `0` when the two reports match, `1` when
   they differ, and `64` when a report cannot be read or is not an
   `octane.json` report.
+- **`octane skip`** exits `0` when the file is written or read, and `64`
+  when `add` finds no story, or for a wrong flag or file. A story with a
+  recorded skip counts as failed, so `octane run` exits `1`.
 - **`octane score`** exits `0` when there is a score, whatever it is, and
   `64` for a wrong report, file or flag.
 - **`octane adapter check`** exits `0` when the adapter keeps the control

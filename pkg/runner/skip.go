@@ -2,7 +2,10 @@
 
 package runner
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // cancelNodes marks every node that has no result yet as skipped, because
 // the run was canceled, and returns their ids in the order of the run. It
@@ -38,4 +41,33 @@ func cancelNodes(ctx context.Context, state *schedulerState) []string {
 	}
 
 	return canceled
+}
+
+// recordedSkipResult returns the result of a story that a person decided not
+// to run (ADR 0038): a failure without a run.
+func recordedSkipResult(params execParams, skip Skip, startedAt time.Time) StoryResult {
+	message := "skipped on purpose"
+	if skip.By != emptyString {
+		message += " by " + skip.By
+	}
+
+	if !skip.At.IsZero() {
+		message += " on " + skip.At.UTC().Format(time.DateOnly)
+	}
+
+	if skip.Reason != emptyString {
+		message += ": " + skip.Reason
+	}
+
+	return StoryResult{
+		TestID:      params.storyNode.story.Meta.ID,
+		ScopeKey:    params.storyNode.scopeKey,
+		Status:      StatusFailed,
+		Failure:     FailureSkip,
+		Skip:        &skip,
+		CacheStatus: CacheBypassed,
+		StartedAt:   startedAt,
+		FinishedAt:  params.clk.Now(),
+		Findings:    []Finding{{Message: message, Severity: severityError}},
+	}
 }
