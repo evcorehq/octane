@@ -7,9 +7,6 @@ import (
 	"fmt"
 )
 
-// emptyStr is the named empty-string constant required by add-constant.
-const emptyStr = ""
-
 // msgTypeIDElem is the index of the messageTypeId element in OCPP-J frames.
 const msgTypeIDElem = 0
 
@@ -85,7 +82,7 @@ func stringAt(
 ) (string, *FrameShapeError) {
 	val, ok := frame[idx].(string)
 	if !ok {
-		return emptyStr, frameShape(
+		return "", frameShape(
 			frame,
 			fmt.Sprintf(
 				"element %d (%s) must be a non-empty string",
@@ -95,8 +92,8 @@ func stringAt(
 		)
 	}
 
-	if val == emptyStr {
-		return emptyStr, frameShape(
+	if val == "" {
+		return "", frameShape(
 			frame,
 			fmt.Sprintf(
 				"element %d (%s) must be a non-empty string",

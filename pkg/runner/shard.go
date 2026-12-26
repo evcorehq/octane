@@ -4,10 +4,6 @@ package runner
 
 import "github.com/evcorehq/octane/pkg/story/ast"
 
-// minShardTotal is the minimum valid shard total; values at or below this
-// indicate sharding is disabled.
-const minShardTotal = 0
-
 // shardKeyLen is the number of leading SHA-256 digest bytes used as the
 // shard key.
 const shardKeyLen = 8
@@ -30,11 +26,11 @@ func applyShardFilter(
 	shardIndex,
 	shardTotal int,
 ) []*ast.Story {
-	if shardTotal <= minShardTotal {
+	if shardTotal <= 0 {
 		return stories
 	}
 
-	filtered := make([]*ast.Story, emptySliceLen, len(stories))
+	filtered := make([]*ast.Story, 0, len(stories))
 
 	for _, storyAST := range stories {
 		if inShardFilter(storyAST.Meta.ID, shardIndex, shardTotal) {
@@ -59,7 +55,7 @@ func collectPrerequisites(
 ) []*ast.Story {
 	walker := &prereqWalker{
 		seen:       make(map[string]bool, len(roots)),
-		out:        make([]*ast.Story, emptySliceLen, len(roots)),
+		out:        make([]*ast.Story, 0, len(roots)),
 		allStories: allStories,
 	}
 

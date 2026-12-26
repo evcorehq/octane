@@ -139,7 +139,7 @@ func resolveOCPPVersion(tags []string, cfgVersion string) string {
 	switch {
 	case ok:
 		return declared.String()
-	case cfgVersion != ocppVersionEmpty:
+	case cfgVersion != "":
 		return cfgVersion
 	default:
 		return api.OCPP16.String()

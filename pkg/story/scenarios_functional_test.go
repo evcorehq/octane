@@ -22,9 +22,9 @@ import (
 )
 
 const (
-	scenariosDir  = "scenarios"
-	parentDir     = ".."
-	noFiles       = 0
+	scenariosDir = "scenarios"
+	parentDir    = ".."
+
 	goldenDirPerm = 0o750
 	storyFileMode = 0o600
 )
@@ -210,7 +210,7 @@ func collectStoryPaths(t *testing.T, root string) []string {
 		t.Fatalf("walk %s: %v", root, err)
 	}
 
-	if len(paths) == noFiles {
+	if len(paths) == 0 {
 		t.Fatalf("no .story files found under %s", root)
 	}
 

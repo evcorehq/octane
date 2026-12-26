@@ -149,7 +149,7 @@ func Test_sendStopTransaction_failsOnUnknownReason(t *testing.T) {
 		t.Error("sendStopTransaction: want error for reason Tired, got nil")
 	}
 
-	if sent := station.SentFrames(); len(sent) != emptyCollectionCount {
+	if sent := station.SentFrames(); len(sent) != 0 {
 		t.Errorf("sendStopTransaction: sent %d frames, want none", len(sent))
 	}
 }

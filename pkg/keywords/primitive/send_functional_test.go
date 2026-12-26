@@ -52,12 +52,6 @@ const (
 
 	// ocppCallType is the OCPP-J message type for Call frames.
 	ocppCallType = float64(2)
-
-	// wantOneSent is the expected SentFrames count after one successful send.
-	wantOneSent = 1
-
-	// noSentFrames is the expected SentFrames count when no frame was sent.
-	noSentFrames = 0
 )
 
 // ── sendRawFrame tests ───────────────────────────────────────────────────────
@@ -93,7 +87,7 @@ func Test_primitive_sendRawFrame_HappyPath(t *testing.T) {
 
 	sent := station.SentFrames()
 
-	if len(sent) != wantOneSent {
+	if len(sent) != 1 {
 		t.Fatalf("SentFrames(): want 1 frame, got %d", len(sent))
 	}
 
@@ -194,7 +188,7 @@ func Test_primitive_sendRawBytes_HappyPath(t *testing.T) {
 	// Invariant: exactly one frame must have been sent after decoding.
 	sent := station.SentFrames()
 
-	if len(sent) != wantOneSent {
+	if len(sent) != 1 {
 		t.Fatalf("SentFrames(): want 1 frame, got %d", len(sent))
 	}
 }
@@ -224,10 +218,10 @@ func Test_primitive_sendRawBytes_MalformedHex(t *testing.T) {
 	// Invariant: no frame should have been sent on decode failure.
 	sent := station.SentFrames()
 
-	if len(sent) != noSentFrames {
+	if len(sent) != 0 {
 		t.Errorf(
 			"sendRawBytes with malformed hex: SentFrames() want %d, got %d",
-			noSentFrames,
+			0,
 			len(sent),
 		)
 	}
@@ -264,7 +258,7 @@ func Test_primitive_sendRawFrame_JSONText(t *testing.T) {
 				t.Fatalf("sendRawFrame(%s): err = %v, want error %v", tc.frame, err, tc.wantErr)
 			}
 
-			wantSent := wantOneSent
+			wantSent := 1
 			if tc.wantErr {
 				wantSent = 0
 			}

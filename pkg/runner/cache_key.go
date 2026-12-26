@@ -56,7 +56,7 @@ func cacheScope(node storyNode, runID string) string {
 		}
 
 		if dep.Scope == ast.ScopeGlobal {
-			return emptyString
+			return ""
 		}
 	}
 
@@ -99,7 +99,7 @@ func storySHA(storyAST *ast.Story, storyIdx storyIndex) (string, error) {
 
 	for index, one := range stories {
 		withoutPath := *one
-		withoutPath.Path = emptyString
+		withoutPath.Path = ""
 		stories[index] = &withoutPath
 	}
 
@@ -110,7 +110,7 @@ func storySHA(storyAST *ast.Story, storyIdx storyIndex) (string, error) {
 func hashJSON(value any) (string, error) {
 	text, err := json.Marshal(value)
 	if err != nil {
-		return emptyString, fmt.Errorf("runner: hash cache key: %w", err)
+		return "", fmt.Errorf("runner: hash cache key: %w", err)
 	}
 
 	sum := sha256Of(text)

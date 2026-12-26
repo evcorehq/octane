@@ -129,7 +129,7 @@ func Test_uploadStatusNotifications(t *testing.T) {
 			}
 
 			station.QueueFrame([]any{
-				msgTypeCallResult, station.SentFrames()[firstFrameIndex][uniqueIDIndex], map[string]any{},
+				msgTypeCallResult, station.SentFrames()[0][uniqueIDIndex], map[string]any{},
 			})
 
 			if err := runKeyword(t, state, tc.acks, timeout); err != nil {

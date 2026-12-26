@@ -54,7 +54,7 @@ func newGenManPagesCmd(root *cobra.Command) *cobra.Command {
 	flags.StringVar(
 		&outDir,
 		"out",
-		emptyFlagValue,
+		"",
 		"output directory; created if it does not exist (required)",
 	)
 

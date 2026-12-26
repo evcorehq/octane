@@ -39,9 +39,9 @@ wait 10s
 	speed         = 10
 	ramp          = 5 * time.Second // for each station, shortened by speed
 	meterInterval = 10 * time.Second
-	oneEVSE       = 1
-	currentA      = 32
-	phases        = 3
+
+	currentA = 32
+	phases   = 3
 )
 
 // The API of the server names what it counts.
@@ -112,7 +112,7 @@ func (c *Client) StartFleet(ctx context.Context, count int) error {
 	_, err := c.service.StartFleet(ctx, &vevseapi.StartFleetRequest{
 		Profile: &vevseapi.Profile{
 			OcppVersion: api.OCPP16.String(), StationId: stationPrefix, CsmsUrl: c.csmsURL,
-			Evses: oneEVSE, ConnectorType: "cType2", MaxCurrentA: currentA,
+			Evses: 1, ConnectorType: "cType2", MaxCurrentA: currentA,
 			Vendor: "evcore", Model: "virtual-evse", FirmwareVersion: "1.0",
 			MeterInterval: durationpb.New(meterInterval),
 		},

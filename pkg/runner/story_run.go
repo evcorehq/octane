@@ -89,7 +89,7 @@ func executeStory(ctx context.Context, params execParams) StoryResult {
 	// can connect with the same station identity. The CSMS may free the
 	// identity a little after the close handshake, so wait before the
 	// next story connects.
-	if state.closeStations() > emptyLen {
+	if state.closeStations() > 0 {
 		_ = params.clk.Sleep(ctx, stationReleaseDelay)
 	}
 
@@ -173,7 +173,7 @@ func (o outcome) status() Status {
 // storySections returns the Background, Setup, and Scenario steps of
 // storyAST, one element per section, in run order.
 func storySections(storyAST *ast.Story) []section {
-	sections := make([]section, emptyLen, len(storyAST.Scenarios)+fixedSections)
+	sections := make([]section, 0, len(storyAST.Scenarios)+fixedSections)
 	sections = append(sections,
 		section{name: sectionBackground, steps: storyAST.Background},
 		section{name: sectionSetup, steps: storyAST.Setup},
@@ -403,7 +403,7 @@ func bindStepParameters(
 
 		value, ok := parameters[name]
 		if !ok {
-			return emptyString, fmt.Errorf("missing story parameter %q", name)
+			return "", fmt.Errorf("missing story parameter %q", name)
 		}
 
 		bound = strings.ReplaceAll(bound, placeholder, value)

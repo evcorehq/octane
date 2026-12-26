@@ -14,9 +14,6 @@ import (
 	"github.com/evcorehq/octane/pkg/story"
 )
 
-// noStoryPaths is the default search root when no paths are given.
-const noStoryPaths = 0
-
 // newValidateCmd constructs and returns the "octane validate" subcommand
 // group, including the "octane validate stories" subcommand.
 func newValidateCmd() *cobra.Command {
@@ -54,7 +51,7 @@ when any file fails to parse.`,
 
 // validateStories is the RunE function for "octane validate stories".
 func validateStories(_ *cobra.Command, storyPaths []string) error {
-	if len(storyPaths) == noStoryPaths {
+	if len(storyPaths) == 0 {
 		storyPaths = []string{"."}
 	}
 
@@ -66,7 +63,7 @@ func validateStories(_ *cobra.Command, storyPaths []string) error {
 	}
 
 	if anyFailed := parseAndReportFiles(storyFiles); anyFailed {
-		dieErrf(exitcode.ConfigError, emptyFlagValue)
+		dieErrf(exitcode.ConfigError, "")
 	}
 
 	return nil

@@ -188,7 +188,7 @@ func Test_sendAuthorize_errorOnIdTagTooLong(t *testing.T) {
 		t.Error("sendAuthorize: want error for a 21-character idTag, got nil")
 	}
 
-	if sent := station.SentFrames(); len(sent) != emptyCollectionCount {
+	if sent := station.SentFrames(); len(sent) != 0 {
 		t.Errorf("sendAuthorize: sent %d frames, want none", len(sent))
 	}
 }

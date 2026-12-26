@@ -26,7 +26,7 @@ func registerRunValuesFlag(cmd *cobra.Command, flags *runFlagsT) {
 	cmd.Flags().StringVar(
 		&flags.valuesFile,
 		flagValuesFile,
-		emptyFlagValue,
+		"",
 		"JSON file with the values of this run, one object with a value for each name; "+
 			"a story that needs a missing value is skipped",
 	)
@@ -34,7 +34,7 @@ func registerRunValuesFlag(cmd *cobra.Command, flags *runFlagsT) {
 
 // loadValues reads the values of the run. It returns nil when path is empty.
 func loadValues(path string) (map[string]json.RawMessage, error) {
-	if path == emptyFlagValue {
+	if path == "" {
 		return nil, nil //nolint:nilnil // nil means no values, as in runner.Config
 	}
 

@@ -38,7 +38,7 @@ func validateParameters(
 	for _, group := range allGroups {
 		for _, step := range group {
 			unbound := findUnbound(step.Text, paramSet)
-			if len(unbound) == noUnbound {
+			if len(unbound) == 0 {
 				continue
 			}
 
@@ -71,7 +71,7 @@ func buildStepGroups(
 	teardown []ast.Step,
 ) [][]ast.Step {
 	groupCap := fixedStepGroupCount + len(scenarios)
-	groups := make([][]ast.Step, emptyGroupCapacity, groupCap)
+	groups := make([][]ast.Step, 0, groupCap)
 	groups = append(groups, background, setup)
 
 	for _, sc := range scenarios {
@@ -90,11 +90,11 @@ func findUnbound(text string, declared map[string]struct{}) []string {
 
 	var unbound []string
 
-	pos := textScanStart
+	pos := 0
 
 	for pos < len(text) {
 		name, advance := extractPlaceholderAt(text, pos)
-		if name == emptyPlaceholder {
+		if name == "" {
 			pos += advance
 
 			continue
@@ -110,73 +110,46 @@ func findUnbound(text string, declared map[string]struct{}) []string {
 	return unbound
 }
 
-// emptyPlaceholder is the empty string sentinel for placeholder names.
-const emptyPlaceholder = ""
-
-// noUnbound is the zero-length sentinel used to detect an empty unbound list.
-// Required by the add-constant linter rule.
-const noUnbound = 0
-
-// noPlaceholderAdvance is the advance returned when no placeholder starts at
-// the current position.
-const noPlaceholderAdvance = 1
-
-// placeholderOffset is the offset past the opening '{' when extracting the
-// inner text of a placeholder. Also used for the closed-brace end-advance.
-const placeholderOffset = 1
-
-// emptyGroupCapacity is the zero capacity used when pre-allocating the
-// initial step groups slice.
-const emptyGroupCapacity = 0
-
-// textScanStart is the initial byte position for the placeholder scanner
-// in findUnbound. Required by add-constant.
-const textScanStart = 0
-
-// sortLowerBound is the inclusive lower bound for the inner loop index in
-// insertionSortStrings. Required by add-constant.
-const sortLowerBound = 0
-
 // extractPlaceholderAt attempts to read a '{...}' placeholder starting at
 // pos in text. It returns (name, advance) where advance is the number of
 // bytes to move forward. When no placeholder is found advance is 1 and name
 // is empty.
 func extractPlaceholderAt(text string, pos int) (string, int) {
 	if text[pos] != '{' {
-		return emptyPlaceholder, noPlaceholderAdvance
+		return "", 1
 	}
 
-	end := pos + placeholderOffset
+	end := pos + 1
 
 	for end < len(text) && text[end] != '}' && text[end] != '\n' {
 		end++
 	}
 
 	if end >= len(text) || text[end] != '}' {
-		return emptyPlaceholder, noPlaceholderAdvance
+		return "", 1
 	}
 
-	inner := text[pos+placeholderOffset : end]
+	inner := text[pos+1 : end]
 
 	n := stripTypeSuffix(inner)
 	if !isIdentifier(n) {
 		// Not a placeholder, for example the start of a JSON object.
-		return emptyPlaceholder, noPlaceholderAdvance
+		return "", 1
 	}
 
-	return n, end - pos + placeholderOffset
+	return n, end - pos + 1
 }
 
 // isIdentifier reports whether name is a placeholder name: a letter or
 // underscore, then letters, digits or underscores. A JSON object such as
 // {"key": 1} in a step is not a placeholder.
 func isIdentifier(name string) bool {
-	if name == emptyPlaceholder {
+	if name == "" {
 		return false
 	}
 
 	for idx, r := range name {
-		if !isIdentLetter(r) && (idx == textScanStart || !isASCIIDigit(r)) {
+		if !isIdentLetter(r) && (idx == 0 || !isASCIIDigit(r)) {
 			return false
 		}
 	}
@@ -202,7 +175,7 @@ func recordUnbound(
 	seen map[string]struct{},
 	unbound *[]string,
 ) {
-	if name == emptyPlaceholder {
+	if name == "" {
 		return
 	}
 
@@ -231,26 +204,18 @@ func stripTypeSuffix(inner string) string {
 	return inner
 }
 
-// sortStartIdx is the starting index for insertionSortStrings: the second
-// element (index 1), since the first element is trivially sorted.
-const sortStartIdx = 1
-
-// sortPredecessorOffset is the offset from the current insertion-sort index
-// to its immediate predecessor. Required by add-constant.
-const sortPredecessorOffset = 1
-
 // insertionSortStrings sorts slice in place using insertion sort. This is
 // used instead of importing "sort" for the typically short unbound slice.
 func insertionSortStrings(slice []string) {
-	for idx := sortStartIdx; idx < len(slice); idx++ {
+	for idx := 1; idx < len(slice); idx++ {
 		key := slice[idx]
-		jdx := idx - sortPredecessorOffset
+		jdx := idx - 1
 
-		for jdx >= sortLowerBound && slice[jdx] > key {
-			slice[jdx+sortPredecessorOffset] = slice[jdx]
+		for jdx >= 0 && slice[jdx] > key {
+			slice[jdx+1] = slice[jdx]
 			jdx--
 		}
 
-		slice[jdx+sortPredecessorOffset] = key
+		slice[jdx+1] = key
 	}
 }

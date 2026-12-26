@@ -96,7 +96,7 @@ for subcommand-specific documentation.`,
 	persistentFlags.StringVar(
 		&flags.cacheDir,
 		"cache-dir",
-		emptyFlagValue,
+		"",
 		"override the cache directory (default: $XDG_CACHE_HOME/octane/cache)",
 	)
 
@@ -136,7 +136,7 @@ func Execute() {
 		fang.WithErrorHandler(printError),
 	)
 	if err != nil {
-		dieErrf(exitcode.ToolError, emptyFlagValue)
+		dieErrf(exitcode.ToolError, "")
 	}
 }
 

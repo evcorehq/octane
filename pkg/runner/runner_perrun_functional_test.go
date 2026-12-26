@@ -101,7 +101,6 @@ func Test_runner_RunPerRunPrereqRunsOnce(t *testing.T) {
 	// Invariant: per-run prereq must appear exactly once.
 	const (
 		expectedPrereqCount = 1
-		firstEntry          = 0
 	)
 
 	if len(prereqEntries) != expectedPrereqCount {
@@ -113,19 +112,19 @@ func Test_runner_RunPerRunPrereqRunsOnce(t *testing.T) {
 	}
 
 	// Invariant: the single prereq instance ScopeKey must equal the RunID.
-	if prereqEntries[firstEntry].ScopeKey != result.RunID {
+	if prereqEntries[0].ScopeKey != result.RunID {
 		t.Errorf(
 			"pr_prereq ScopeKey: want RunID %q, got %q",
 			result.RunID,
-			prereqEntries[firstEntry].ScopeKey,
+			prereqEntries[0].ScopeKey,
 		)
 	}
 
 	// Invariant: prereq must have passed.
-	if prereqEntries[firstEntry].Status != runner.StatusPassed {
+	if prereqEntries[0].Status != runner.StatusPassed {
 		t.Errorf(
 			"pr_prereq: want StatusPassed, got %s",
-			prereqEntries[firstEntry].Status,
+			prereqEntries[0].Status,
 		)
 	}
 

@@ -60,7 +60,7 @@ func registerRunConnectionFlag(cmd *cobra.Command, flags *runFlagsT) {
 	cmd.Flags().StringVar(
 		&flags.connection,
 		flagConnection,
-		emptyFlagValue,
+		"",
 		"connection profile: a YAML file with the addresses of the CSMS and its control adapter (ADR 0035), "+
 			`by path or by name in "connections/"; other flags win over it`,
 	)
@@ -76,7 +76,7 @@ func mustConnection(cmd *cobra.Command, flags *runFlagsT) {
 
 // applyConnection is mustConnection, but it returns the error.
 func applyConnection(cmd *cobra.Command, flags *runFlagsT) error {
-	if flags.connection == emptyFlagValue {
+	if flags.connection == "" {
 		return nil
 	}
 
@@ -124,9 +124,9 @@ func findConnection(name string) (string, error) {
 		return name, nil
 	}
 
-	dirs := []string{emptyFlagValue}
+	dirs := []string{""}
 
-	if dir := userConfigDir(); dir != emptyFlagValue {
+	if dir := userConfigDir(); dir != "" {
 		dirs = append(dirs, dir)
 	}
 
@@ -144,19 +144,19 @@ func findConnection(name string) (string, error) {
 		tried = append(tried, path)
 	}
 
-	return emptyFlagValue, fmt.Errorf("%w: %q; looked for %s", errNoConnection, name, strings.Join(tried, ", "))
+	return "", fmt.Errorf("%w: %q; looked for %s", errNoConnection, name, strings.Join(tried, ", "))
 }
 
 // userConfigDir returns the directory of OCTANE under $XDG_CONFIG_HOME, which
 // is ~/.config by default. It is empty when the user has no home directory.
 func userConfigDir() string {
-	if dir := os.Getenv("XDG_CONFIG_HOME"); dir != emptyFlagValue {
+	if dir := os.Getenv("XDG_CONFIG_HOME"); dir != "" {
 		return filepath.Join(dir, "octane")
 	}
 
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return emptyFlagValue
+		return ""
 	}
 
 	return filepath.Join(home, ".config", "octane")
@@ -178,17 +178,17 @@ func loadConnection(path string) (connectionProfile, error) {
 		return connectionProfile{}, fmt.Errorf("decode: %w", err)
 	}
 
-	if profile.CSMSEndpoint == emptyFlagValue {
+	if profile.CSMSEndpoint == "" {
 		return connectionProfile{}, errNoEndpoint
 	}
 
 	for _, name := range []string{profile.ControlTokenEnv, profile.StationPasswordEnv} {
-		if name != emptyFlagValue && os.Getenv(name) == emptyFlagValue {
+		if name != "" && os.Getenv(name) == "" {
 			return connectionProfile{}, fmt.Errorf("%s: %w", name, errEmptySecret)
 		}
 	}
 
-	if file := profile.CSMSCAFile; file != emptyFlagValue && !filepath.IsAbs(file) {
+	if file := profile.CSMSCAFile; file != "" && !filepath.IsAbs(file) {
 		profile.CSMSCAFile = filepath.Join(filepath.Dir(path), file)
 	}
 

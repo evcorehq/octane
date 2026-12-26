@@ -84,7 +84,7 @@ Exit codes: 0 when there is a chart; 64 for a wrong report or flag.`,
   octane trend reports --last 0
   octane trend reports --connection csms-a --format json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) == zeroIntDefault {
+			if len(args) == 0 {
 				args = []string{defaultReportDir}
 			}
 
@@ -97,7 +97,7 @@ Exit codes: 0 when there is a chart; 64 for a wrong report or flag.`,
 		},
 	}
 
-	cmd.Flags().StringVar(&flags.connection, flagConnection, emptyFlagValue,
+	cmd.Flags().StringVar(&flags.connection, flagConnection, "",
 		"only the runs with this connection profile, by path or by name")
 	cmd.Flags().IntVar(&flags.last, "last", defaultTrendRuns,
 		"how many runs to show for each OCPP version, the last ones; 0 shows all")
@@ -113,7 +113,7 @@ func runTrend(out io.Writer, paths []string, flags *trendFlagsT) error {
 		return fmt.Errorf("--format: got %q, want %q or %q", flags.format, formatText, formatJSON)
 	}
 
-	if flags.last < zeroIntDefault {
+	if flags.last < 0 {
 		return errNegativeLast
 	}
 
@@ -167,7 +167,7 @@ func trendRuns(paths []string, connection string) ([]trend.Run, []string, error)
 			return nil, nil, err
 		}
 
-		if seen[report.RunID] || (want != emptyFlagValue && report.Connection != want) {
+		if seen[report.RunID] || (want != "" && report.Connection != want) {
 			continue
 		}
 
@@ -179,7 +179,7 @@ func trendRuns(paths []string, connection string) ([]trend.Run, []string, error)
 			continue
 		}
 
-		if report.Connection != emptyFlagValue && !slices.Contains(names, report.Connection) {
+		if report.Connection != "" && !slices.Contains(names, report.Connection) {
 			names = append(names, report.Connection)
 		}
 
@@ -249,8 +249,8 @@ func trendFiles(paths []string) ([]string, error) {
 // connectionName returns the name of a connection profile, which the command
 // line names by path or by name.
 func connectionName(connection string) string {
-	if connection == emptyFlagValue {
-		return emptyFlagValue
+	if connection == "" {
+		return ""
 	}
 
 	return strings.TrimSuffix(filepath.Base(connection), connectionExt)
@@ -270,7 +270,7 @@ func printTrend(out io.Writer, versions []trend.Version, leftOut []string, width
 		}
 	}
 
-	if len(leftOut) > zeroIntDefault {
+	if len(leftOut) > 0 {
 		_, _ = fmt.Fprintf(out, "Reports without a Spec-Ref, left out: %d\n", len(leftOut))
 	}
 
@@ -287,7 +287,7 @@ func printVersionTrend(out io.Writer, version trend.Version, width int) error {
 		maxBar  = 40
 	)
 
-	first, last := version.Points[zeroIntDefault], version.Points[len(version.Points)-1]
+	first, last := version.Points[0], version.Points[len(version.Points)-1]
 	bar := min(max(width-numbers-columnGap, minBar), maxBar)
 
 	rows := make([][]string, len(version.Points))
@@ -304,7 +304,7 @@ func printVersionTrend(out io.Writer, version trend.Version, width int) error {
 	_, _ = fmt.Fprintf(out, "OCPP %s   stories %d   runs %d of %d   %s to %s\n\n", version.OCPPVersion,
 		version.Stories, len(version.Points), version.Runs, first.StartedAt.Format(day), last.StartedAt.Format(day))
 
-	err := printTable(out, []string{"RUN", emptyFlagValue, "PASS", "FAIL", "SKIP", "BLOCK", "TODO", scoreColumn}, rows)
+	err := printTable(out, []string{"RUN", "", "PASS", "FAIL", "SKIP", "BLOCK", "TODO", scoreColumn}, rows)
 	if err != nil {
 		return err
 	}

@@ -32,19 +32,6 @@ const (
 	// the reader goroutine from blocking on a single slow Expect call while
 	// still giving callers a window to drain.
 	inboundBufSize = 64
-
-	// noMaxBytes indicates that MaxFrameBytes is unset (use default).
-	noMaxBytes = 0
-
-	// noTimeout indicates that HandshakeTimeout is unset (use default).
-	noTimeout = 0
-
-	// noSubprotocols indicates that the subprotocols list is empty.
-	noSubprotocols = 0
-
-	// zeroMaxBytes is the zero int64 returned for maxBytes on error paths.
-	// Required by the add-constant linter rule.
-	zeroMaxBytes = int64(0)
 )
 
 // errUnsupportedScheme is returned when the URL scheme is not ws or wss.
@@ -119,12 +106,12 @@ func dialWebSocket(
 	tlsCfg := buildTLSConfig(safeURL, opts)
 
 	maxBytes := opts.MaxFrameBytes
-	if maxBytes <= noMaxBytes {
+	if maxBytes <= 0 {
 		maxBytes = defaultMaxFrameBytes
 	}
 
 	timeout := opts.HandshakeTimeout
-	if timeout == noTimeout {
+	if timeout == 0 {
 		timeout = defaultHandshakeTimeout
 	}
 
@@ -147,7 +134,7 @@ func dialWebSocket(
 	}
 
 	if err != nil {
-		return nil, zeroMaxBytes, wrapDialError(safeURL, resp, err)
+		return nil, 0, wrapDialError(safeURL, resp, err)
 	}
 
 	conn.SetReadLimit(maxBytes)
@@ -156,7 +143,7 @@ func dialWebSocket(
 	if err != nil {
 		_ = conn.Close(websocket.StatusNormalClosure, "subprotocol mismatch")
 
-		return nil, zeroMaxBytes, err
+		return nil, 0, err
 	}
 
 	return conn, maxBytes, nil
@@ -179,7 +166,7 @@ func validateSubprotocol(
 	conn *websocket.Conn,
 	subprotocols []string,
 ) error {
-	if len(subprotocols) == noSubprotocols {
+	if len(subprotocols) == 0 {
 		return nil
 	}
 
