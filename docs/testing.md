@@ -258,6 +258,10 @@ CI runs the same commands. Run `make check` before pushing.
   - reports: `octane.json` when `octane` reads it, the text that `pkg/runner` and
     `pkg/internal/redact` hide credentials in, and each format of `pkg/report`
     with any text of a CSMS.
+
+  `make test-fuzz` gives each target a count of inputs (`FUZZ_TIME`, default
+  `20000x`), not a time. Go can end a target at a time limit with "context deadline
+  exceeded", with no input that fails.
 - Benchmarks (`*_bench_test.go`). The hot paths of OCTANE are:
   - the parse of the story library, and the search for the keyword of a step
     (`test/strictness`);
