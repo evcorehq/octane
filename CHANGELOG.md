@@ -31,6 +31,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   run and did not run yet, and the score. The key `t` of `octane tui` shows the
   same chart. `octane.json` has the new optional field `connection`, the name of
   the connection profile.
+- The story `chargingstation_clientcertificate_invalid`: with security profile 3
+  the CSMS refuses an expired certificate, and one with the commonName of another
+  station (TC_A_08, ADR 0041). `octane run` and `octane tui` take these
+  certificates with `--station-expired-cert-file` and
+  `--station-other-cert-file`. The action has the inputs with the same names.
 - The step `the CSMS has asked the OCSP responder of ... about ...` and the
   payload values `"<exi-message>"`, `"<ocsp-response:name>"`,
   `"<iso15118-2-installation-request>"`, `"<iso15118-2-update-request>"` and

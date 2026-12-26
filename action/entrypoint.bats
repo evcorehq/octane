@@ -62,6 +62,14 @@ EOF
   grep -qx "score-path=" output
 }
 
+@test "the invalid station certificates go to the run" {
+  INPUT_STATION_EXPIRED_CERT_FILE="expired.pem" INPUT_STATION_OTHER_CERT_FILE="other.pem" \
+    run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  grep -q -- "--station-expired-cert-file expired.pem" args
+  grep -q -- "--station-other-cert-file other.pem" args
+}
+
 @test "the ECDSA addresses go to the run, and only when they are set" {
   run bash "${ENTRYPOINT}"
   [ "${status}" -eq 0 ]

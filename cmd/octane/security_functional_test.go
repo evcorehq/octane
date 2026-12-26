@@ -42,6 +42,7 @@ func TestNewSecurity(t *testing.T) {
 		csmsClientCertificateEndpoint: "wss://csms:8444",
 		stationCertFile:               files.certificate,
 		stationKeyFile:                files.key,
+		stationExpiredCertFile:        files.certificate,
 
 		csmsTLSECDSAEndpoint:               "wss://csms:8445",
 		csmsClientCertificateECDSAEndpoint: "wss://csms:8446",
@@ -57,6 +58,10 @@ func TestNewSecurity(t *testing.T) {
 
 	if got.TLSECDSAURL != "wss://csms:8445" || got.ClientCertificateECDSAURL != "wss://csms:8446" {
 		t.Errorf("ECDSA endpoints = %q, %q", got.TLSECDSAURL, got.ClientCertificateECDSAURL)
+	}
+
+	if got.ExpiredCertificate == nil || got.OtherCertificate != nil {
+		t.Errorf("invalid certificates = %v, %v", got.ExpiredCertificate, got.OtherCertificate)
 	}
 
 	certificate, err := got.Certificate()
@@ -118,7 +123,7 @@ func TestRunCommand_SecurityErrors(t *testing.T) {
 	dir := t.TempDir()
 	config := writeFile(t, dir, "octane.yml", "ocppVersion: \"1.6\"\n")
 	notPEM := writeFile(t, dir, "ca.pem", "not a certificate")
-	unnamed := stationFiles(t, "")
+	unnamed, named := stationFiles(t, ""), stationFiles(t, "SN-0001")
 
 	for name, args := range map[string][]string{
 		"TLS endpoint without TLS": {"--csms-tls-endpoint", "ws://csms:8443"},
@@ -130,7 +135,14 @@ func TestRunCommand_SecurityErrors(t *testing.T) {
 		"client certificate endpoint": {"--csms-client-certificate-endpoint", "ws://csms:8444"},
 		"client certificate ECDSA":    {"--csms-client-certificate-ecdsa-endpoint", "ws://csms:8446"},
 		"certificate without key":     {"--station-cert-file", unnamed.certificate},
-		"certificate without a name":  {"--station-cert-file", unnamed.certificate, "--station-key-file", unnamed.key},
+		"key without certificate":     {"--station-key-file", unnamed.key},
+		"expired without key":         {"--station-expired-cert-file", unnamed.certificate},
+		"other without key":           {"--station-other-cert-file", unnamed.certificate},
+		"other of the same station": {
+			"--station-cert-file", named.certificate, "--station-key-file", named.key,
+			"--station-other-cert-file", named.certificate,
+		},
+		"certificate without a name": {"--station-cert-file", unnamed.certificate, "--station-key-file", unnamed.key},
 	} {
 		got := runOctane(t, append([]string{"--config", config, "run"}, args...)...)
 		if got.code != exitcode.ConfigError {

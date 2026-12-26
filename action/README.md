@@ -46,6 +46,8 @@ The stories and `octane.yml` come from your repository's workspace.
 | `csms-client-certificate-ecdsa-endpoint` | no | `""` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Empty means `csms-client-certificate-endpoint`, or `csms-tls-ecdsa-endpoint` without it. |
 | `station-cert-file`    | no       | `""`         | PEM file with the client certificate of the station for security profile 3. Empty skips the stories that need it. |
 | `station-key-file`     | no       | `""`         | PEM file with the private key of `station-cert-file`. |
+| `station-expired-cert-file` | no | `""` | PEM file with an expired certificate of the station (ADR 0041), from the same CA and for the same key. Empty skips the stories that need it. |
+| `station-other-cert-file` | no | `""` | PEM file with a certificate that has the commonName of another station (ADR 0041), from the same CA and for the same key. Empty skips the stories that need it. |
 | `values-file`          | no       | `""`         | JSON file with the values of this run (ADR 0031). Empty skips the stories that need one. |
 | `stories`              | yes      | `scenarios/` | Paths of `.story` files or directories, separated by spaces.   |
 | `fail-on`              | no       | `major`      | Threshold that fails the step: `any` or `major`.               |

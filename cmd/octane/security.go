@@ -23,7 +23,7 @@ import (
 const stationPasswordEnv = "OCTANE_STATION_PASSWORD"
 
 // Names of the flags for security profiles (ADR 0027, ADR 0028,
-// ADR 0037).
+// ADR 0037, ADR 0041).
 const (
 	flagBasicAuthEndpoint = "csms-basic-auth-endpoint"
 	flagTLSEndpoint       = "csms-tls-endpoint"
@@ -32,6 +32,8 @@ const (
 	flagClientCertificateEndpoint = "csms-client-certificate-endpoint"
 	flagStationCertFile           = "station-cert-file"
 	flagStationKeyFile            = "station-key-file"
+	flagStationExpiredCertFile    = "station-expired-cert-file"
+	flagStationOtherCertFile      = "station-other-cert-file"
 
 	flagTLSECDSAEndpoint               = "csms-tls-ecdsa-endpoint"
 	flagClientCertificateECDSAEndpoint = "csms-client-certificate-ecdsa-endpoint"
@@ -40,6 +42,8 @@ const (
 var (
 	errEndpointScheme = errors.New("wrong URL scheme or no host")
 	errNoCertificate  = errors.New("the file holds no PEM certificate")
+
+	errNoStationCertFile = errors.New("needs --" + flagStationCertFile)
 )
 
 // registerRunSecurityFlags registers the flags of "octane run" for
@@ -95,6 +99,21 @@ func registerRunCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
 		flagStationKeyFile,
 		emptyFlagValue,
 		"PEM file with the private key of --station-cert-file",
+	)
+
+	cmdFlags.StringVar(
+		&flags.stationExpiredCertFile,
+		flagStationExpiredCertFile,
+		emptyFlagValue,
+		"PEM file with an expired certificate of the station, from the same CA and for the key in --station-key-file",
+	)
+
+	cmdFlags.StringVar(
+		&flags.stationOtherCertFile,
+		flagStationOtherCertFile,
+		emptyFlagValue,
+		"PEM file with a certificate that has the commonName of another station, from the same CA and for the key in "+
+			"--station-key-file",
 	)
 }
 
@@ -162,12 +181,39 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 
 	security.RootCAs = roots
 
-	security.StationCertificate, err = loadStationCertificate(flags)
-	if err != nil {
-		return api.Security{}, fmt.Errorf("--%s and --%s: %w", flagStationCertFile, flagStationKeyFile, err)
+	if err := loadStationCertificates(&security, flags); err != nil {
+		return api.Security{}, err
 	}
 
 	return security, nil
+}
+
+// loadStationCertificates reads the client certificates of the station.
+func loadStationCertificates(security *api.Security, flags *runFlagsT) error {
+	if flags.stationCertFile == emptyFlagValue && flags.stationKeyFile != emptyFlagValue {
+		return fmt.Errorf("--%s: %w", flagStationKeyFile, errNoStationCertFile)
+	}
+
+	for _, one := range []struct {
+		flag, file string
+		target     **tls.Certificate
+	}{
+		{flagStationCertFile, flags.stationCertFile, &security.StationCertificate},
+		{flagStationExpiredCertFile, flags.stationExpiredCertFile, &security.ExpiredCertificate},
+		{flagStationOtherCertFile, flags.stationOtherCertFile, &security.OtherCertificate},
+	} {
+		certificate, err := loadCertificate(one.file, flags.stationKeyFile)
+		if err == nil {
+			*one.target = certificate
+			err = security.Validate()
+		}
+
+		if err != nil {
+			return fmt.Errorf("--%s and --%s: %w", one.flag, flagStationKeyFile, err)
+		}
+	}
+
+	return nil
 }
 
 // mustSecurity is newSecurity, but it exits with a configuration error.
@@ -180,22 +226,16 @@ func mustSecurity(flags *runFlagsT) api.Security {
 	return security
 }
 
-// loadStationCertificate reads the client certificate of the station. It
-// returns nil when the flags name no file.
-func loadStationCertificate(flags *runFlagsT) (*tls.Certificate, error) {
-	if flags.stationCertFile == emptyFlagValue && flags.stationKeyFile == emptyFlagValue {
+// loadCertificate reads a client certificate of the station and its private key.
+// It returns nil when certFile is empty.
+func loadCertificate(certFile, keyFile string) (*tls.Certificate, error) {
+	if certFile == emptyFlagValue {
 		return nil, nil //nolint:nilnil // nil means no certificate, as in api.Security
 	}
 
-	certificate, err := tls.LoadX509KeyPair(flags.stationCertFile, flags.stationKeyFile)
+	certificate, err := tls.LoadX509KeyPair(certFile, keyFile)
 	if err != nil {
 		return nil, fmt.Errorf("read: %w", err)
-	}
-
-	security := api.Security{StationCertificate: &certificate}
-
-	if err := security.Validate(); err != nil {
-		return nil, err //nolint:wrapcheck // the caller names the flags
 	}
 
 	return &certificate, nil

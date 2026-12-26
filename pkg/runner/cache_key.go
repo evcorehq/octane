@@ -3,6 +3,7 @@
 package runner
 
 import (
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -63,11 +64,19 @@ func cacheScope(node storyNode, runID string) string {
 }
 
 // endpointSHA returns the hash of how the stations reach the CSMS: its
-// addresses, the client certificate, and whether operator steps run.
+// addresses, the client certificates, and whether operator steps run.
 func endpointSHA(cfg Config) (string, error) {
-	var certificate [][]byte
-	if cfg.Security.StationCertificate != nil {
-		certificate = cfg.Security.StationCertificate.Certificate
+	var certificates [][]byte
+
+	for _, certificate := range []*tls.Certificate{
+		cfg.Security.StationCertificate, cfg.Security.ExpiredCertificate, cfg.Security.OtherCertificate,
+	} {
+		if certificate != nil {
+			certificates = slices.Concat(certificates, certificate.Certificate)
+		}
+
+		// Two chains must not look like one.
+		certificates = append(certificates, nil)
 	}
 
 	return hashJSON([]any{
@@ -77,7 +86,7 @@ func endpointSHA(cfg Config) (string, error) {
 		cfg.Security.ClientCertificateURL,
 		cfg.Security.TLSECDSAURL,
 		cfg.Security.ClientCertificateECDSAURL,
-		certificate,
+		certificates,
 		cfg.InsecureSkipVerify,
 		cfg.Control != nil,
 	})

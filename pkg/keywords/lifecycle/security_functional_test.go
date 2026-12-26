@@ -38,6 +38,8 @@ const (
 	patternTryWrong       = patternTry + " and a wrong password"
 	patternNoCertificate  = patternTry + " and no certificate"
 	patternUnknownCert    = patternTry + " and an unknown certificate"
+	patternExpiredCert    = patternTry + " and an expired certificate"
+	patternOtherCert      = patternTry + " and the certificate of another station"
 	patternRefused        = "the CSMS refuses the connection"
 	patternCertificate    = "the CSMS presents a valid server certificate"
 	patternCipherSuite    = "the CSMS supports cipher suite {suite:string}"
@@ -497,6 +499,44 @@ func Test_lifecycle_security_clientCertificate(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The station sends the certificates that the operator gave. The CSMS of the
+// test accepts only one certificate, so it refuses them.
+func Test_lifecycle_security_invalidCertificates(t *testing.T) {
+	t.Parallel()
+
+	state := certificateState(t, tls.RequireAndVerifyClientCert)
+	security := state.Security()
+
+	for _, pattern := range []string{patternExpiredCert, patternOtherCert} {
+		if err := run(t, state, pattern, profileArgs(3)); !errors.Is(err, api.ErrNotSupported) {
+			t.Errorf("%s without the certificate: error %v, want ErrNotSupported", pattern, err)
+		}
+	}
+
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	owner := []string{"EVCore"}
+	expired, leaf := newCertificate(t, pkix.Name{CommonName: "SN-0001", Organization: owner}, key)
+	other, _ := newCertificate(t, pkix.Name{CommonName: "SN-0002", Organization: owner}, key)
+	security.ExpiredCertificate, security.OtherCertificate = &expired, &other
+	state.SetSecurity(security)
+
+	if err := run(t, state, patternExpiredCert, profileArgs(3)); !errors.Is(err, api.ErrNotExpired) {
+		t.Errorf("a valid certificate as the expired one: error %v, want ErrNotExpired", err)
+	}
+
+	state.SetNow(leaf.NotAfter.Add(time.Second))
+
+	for _, pattern := range []string{patternExpiredCert, patternRefused, patternOtherCert, patternRefused} {
+		if err := run(t, state, pattern, profileArgs(3)); err != nil {
+			t.Errorf("%s: %v", pattern, err)
+		}
 	}
 }
 

@@ -896,6 +896,7 @@ are Accepted.
 | 0038 | A Person Can Decide to Skip a Story, and That Is a Failure                     |
 | 0039 | A Chart Shows How the Results Change                                           |
 | 0040 | Evidence for the Certificate Stories                                           |
+| 0041 | Invalid Station Certificates From the Operator                                 |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

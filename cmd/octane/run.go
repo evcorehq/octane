@@ -67,6 +67,8 @@ type runFlagsT struct {
 	csmsClientCertificateECDSAEndpoint string
 	stationCertFile                    string
 	stationKeyFile                     string
+	stationExpiredCertFile             string
+	stationOtherCertFile               string
 
 	// connection names the connection profile (ADR 0035). The profile can name
 	// the environment variables of the two secrets.
