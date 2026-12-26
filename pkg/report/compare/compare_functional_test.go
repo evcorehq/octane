@@ -290,16 +290,20 @@ func TestCompare_invalidReports(t *testing.T) {
 
 	valid := report()
 
+	twice := []byte(`{"schemaVersion": 1, "stories": [{"testId": "a"}, {"testId": "a"}]}`)
+
 	tests := []struct {
 		name       string
 		base       []byte
 		other      []byte
 		wantSchema bool
+		wantTwice  bool
 	}{
 		{name: "base not JSON", base: []byte("{"), other: valid},
 		{name: "other not JSON", base: valid, other: []byte("{")},
 		{name: "base schema 2", base: []byte(`{"schemaVersion": 2}`), other: valid, wantSchema: true},
 		{name: "other schema 0", base: valid, other: []byte(`{}`), wantSchema: true},
+		{name: "a story twice", base: twice, other: valid, wantTwice: true},
 	}
 
 	for _, tc := range tests {
@@ -313,6 +317,10 @@ func TestCompare_invalidReports(t *testing.T) {
 
 			if got := errors.Is(err, compare.ErrSchemaVersion); got != tc.wantSchema {
 				t.Errorf("errors.Is(err, ErrSchemaVersion) = %v, want %v (%v)", got, tc.wantSchema, err)
+			}
+
+			if got := errors.Is(err, compare.ErrDuplicateStory); got != tc.wantTwice {
+				t.Errorf("errors.Is(err, ErrDuplicateStory) = %v, want %v (%v)", got, tc.wantTwice, err)
 			}
 		})
 	}
