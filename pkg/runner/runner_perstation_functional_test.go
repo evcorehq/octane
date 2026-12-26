@@ -88,19 +88,12 @@ func assertPerStationScopeKeys(
 ) {
 	t.Helper()
 
-	const (
-		// firstKey is the index of the first scope key.
-		firstKey = 0
-		// secondKey is the index of the second scope key.
-		secondKey = 1
-	)
-
 	scopeKeys := prereqScopeKeys(prereqResults)
 
-	if scopeKeys[firstKey] == scopeKeys[secondKey] {
+	if scopeKeys[0] == scopeKeys[1] {
 		t.Errorf(
 			"ps_prereq instances share the same ScopeKey %q",
-			scopeKeys[firstKey],
+			scopeKeys[0],
 		)
 	}
 

@@ -88,7 +88,7 @@ type progressSummary struct {
 // it is empty. It exits with a configuration error for another value.
 func newProgress(out io.Writer, format string) func(runner.Event) {
 	switch format {
-	case emptyFlagValue:
+	case "":
 		return nil
 	case formatText:
 		return (&textProgress{out: out}).observe

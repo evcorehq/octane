@@ -47,7 +47,7 @@ func registerFilterFlags(cmd *cobra.Command, flags *filterFlagsT) {
 			`may be repeated, for more sections`)
 	cmdFlags.StringArrayVar(&flags.match, "match", nil,
 		"only stories with these words in the name, id, tags, Spec-Ref or path")
-	cmdFlags.StringVar(&flags.failedFrom, failedFromFlag, emptyFlagValue,
+	cmdFlags.StringVar(&flags.failedFrom, failedFromFlag, "",
 		"only the stories that failed in this report, and those skipped because of them; "+
 			"an octane.json, or a report directory, which gives its last run")
 	cmd.MarkFlagsMutuallyExclusive(failedFromFlag, storyFlag)
@@ -63,7 +63,7 @@ func (f *filterFlagsT) filter() (runner.Filter, error) {
 		Words: strings.Fields(strings.Join(f.match, " ")),
 	}
 
-	if f.failedFrom == emptyFlagValue {
+	if f.failedFrom == "" {
 		return filter, nil
 	}
 
@@ -104,12 +104,12 @@ func failedStories(path string) ([]string, error) {
 	var failed []string
 
 	for _, story := range report.Stories {
-		if story.Status == runner.StatusFailed.String() || story.Cause != emptyFlagValue {
+		if story.Status == runner.StatusFailed.String() || story.Cause != "" {
 			failed = append(failed, story.TestID)
 		}
 	}
 
-	if len(failed) == zeroIntDefault {
+	if len(failed) == 0 {
 		return nil, fmt.Errorf("%w %s", errNothingFailed, path)
 	}
 
@@ -123,7 +123,7 @@ func failedStories(path string) ([]string, error) {
 func reportFile(path string) (string, error) {
 	info, err := os.Stat(path)
 	if err != nil {
-		return emptyFlagValue, fmt.Errorf("read report: %w", err)
+		return "", fmt.Errorf("read report: %w", err)
 	}
 
 	if !info.IsDir() {
@@ -141,10 +141,10 @@ func reportFile(path string) (string, error) {
 	// run.
 	runs, err := filepath.Glob(filepath.Join(path, "*", reportFileName))
 	if err != nil {
-		return emptyFlagValue, fmt.Errorf("read report: %w", err)
+		return "", fmt.Errorf("read report: %w", err)
 	}
 
-	if len(runs) == zeroIntDefault {
+	if len(runs) == 0 {
 		return direct, nil
 	}
 

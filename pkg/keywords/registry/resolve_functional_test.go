@@ -101,9 +101,6 @@ const (
 	// typeNameInt is the expected type string for int placeholders.
 	typeNameInt = "int"
 
-	// emptyClosest is the empty string used for NoMatchError.Closest.
-	emptyClosest = ""
-
 	// ocppVersionAny is the zero OCPPVersion value meaning "version-agnostic":
 	// a keyword with this version matches all OCPP versions.
 	ocppVersionAny api.OCPPVersion = 0
@@ -625,7 +622,7 @@ func Test_registry_NoMatchError_errorStringWithoutClosest(t *testing.T) {
 
 	// Invariant: NoMatchError.Error() omits the "did you mean" clause when
 	// Closest is empty.
-	noMatchErr := &NoMatchError{StepText: "some step", Closest: emptyClosest}
+	noMatchErr := &NoMatchError{StepText: "some step"}
 
 	const wantMsg = `no keyword matches step "some step"`
 
@@ -651,17 +648,13 @@ func Test_registry_NoMatchError_errorStringWithClosest(t *testing.T) {
 
 	const wantFragment = "did you mean"
 
-	const emptyMsgLen = 0
-
-	if len(gotMsg) == emptyMsgLen {
+	if len(gotMsg) == 0 {
 		t.Fatal("NoMatchError.Error(): got empty string")
 	}
 
 	found := false
 
-	const searchWindowOffset = 1
-
-	for idx := range len(gotMsg) - len(wantFragment) + searchWindowOffset {
+	for idx := range len(gotMsg) - len(wantFragment) + 1 {
 		if gotMsg[idx:idx+len(wantFragment)] == wantFragment {
 			found = true
 

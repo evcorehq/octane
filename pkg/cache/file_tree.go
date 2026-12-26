@@ -20,18 +20,6 @@ const cacheDirMode = 0o750
 // cacheFileMode is the permission bits for cache data files (rw-------).
 const cacheFileMode = 0o600
 
-// zeroTTLSeconds is the TTL value written into result.json when no
-// TTL is set (meaning the entry never expires on its own).
-const zeroTTLSeconds = int64(0)
-
-// emptyTraceLen is the zero-length sentinel used to test whether a trace
-// byte slice is non-empty before writing trace.json.
-const emptyTraceLen = 0
-
-// zeroTTLDuration is the zero time.Duration sentinel used to check whether
-// a cache entry has a TTL configured.
-const zeroTTLDuration = 0
-
 // resultEnvelope is the JSON structure persisted as result.json.
 // It wraps [Entry] fields with metadata required by ADR 0016
 // -"Result file schema".
@@ -205,7 +193,7 @@ func (fc *FileCache) Put(
 		return fmt.Errorf("cache: create entry dir: %w", err)
 	}
 
-	tracePresent := len(entry.Trace) > emptyTraceLen
+	tracePresent := len(entry.Trace) > 0
 
 	if tracePresent {
 		err := atomicWriteFile(
@@ -241,8 +229,8 @@ func buildEnvelope(
 	writtenAt time.Time,
 	tracePresent bool,
 ) resultEnvelope {
-	ttlSecs := zeroTTLSeconds
-	if entry.TTL > zeroTTLDuration {
+	var ttlSecs int64
+	if entry.TTL > 0 {
 		ttlSecs = int64(entry.TTL.Seconds())
 	}
 

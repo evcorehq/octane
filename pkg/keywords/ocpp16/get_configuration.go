@@ -112,7 +112,7 @@ func stationRespondsWithGetConfiguration(
 
 	keys := make([]ocpp16types.KeyValue, 0, max(count, 0))
 
-	for index := configKeyStartIndex; index < count; index++ {
+	for index := range count {
 		keyValue, err := newKeyValue(fmt.Sprintf("ConfigKey%d", index+1), "true")
 		if err != nil {
 			return fmt.Errorf("ocpp16: station %q: GetConfiguration.conf: %w", station, err)

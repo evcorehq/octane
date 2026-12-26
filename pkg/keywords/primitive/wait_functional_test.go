@@ -35,25 +35,6 @@ const (
 
 	// testYear is the year used in deterministic clock seeds for wait tests.
 	testYear = 2026
-
-	// chanBufOne is the buffer size for single-result goroutine channels.
-	chanBufOne = 1
-
-	// realTimeLimitSec is the real-time ceiling (seconds) for
-	// determinism tests.
-	realTimeLimitSec = 2
-
-	// clockMonthJanuary is the month component (January) for
-	// deterministic clock seed values in wait tests.
-	clockMonthJanuary = 1
-
-	// clockDayFirst is the day component (1st) for deterministic clock
-	// seed values in wait tests.
-	clockDayFirst = 1
-
-	// zeroHMSN is the zero value for hour/minute/second/nanosecond in
-	// deterministic clock seeds.
-	zeroHMSN = 0
 )
 
 // ── tests ────────────────────────────────────────────────────────────────────
@@ -65,8 +46,8 @@ func Test_primitive_wait_ReturnsNil(t *testing.T) {
 
 	synctest.Test(t, func(t *testing.T) {
 		clk := clock.Deterministic(time.Date(
-			testYear, clockMonthJanuary, clockDayFirst,
-			zeroHMSN, zeroHMSN, zeroHMSN, zeroHMSN, time.UTC,
+			testYear, 1, 1,
+			0, 0, 0, 0, time.UTC,
 		))
 
 		state := mock.NewMockState()
@@ -78,7 +59,7 @@ func Test_primitive_wait_ReturnsNil(t *testing.T) {
 			"duration": waitDuration,
 		})
 
-		done := make(chan error, chanBufOne)
+		done := make(chan error, 1)
 
 		go func() {
 			done <- keywordFunc(context.Background(), state, args)
@@ -110,8 +91,8 @@ func Test_primitive_wait_NoDeterministicClockRealTimeElapsed(t *testing.T) {
 
 	synctest.Test(t, func(t *testing.T) {
 		clk := clock.Deterministic(time.Date(
-			testYear, clockMonthJanuary, clockDayFirst,
-			zeroHMSN, zeroHMSN, zeroHMSN, zeroHMSN, time.UTC,
+			testYear, 1, 1,
+			0, 0, 0, 0, time.UTC,
 		))
 
 		state := mock.NewMockState()
@@ -123,7 +104,7 @@ func Test_primitive_wait_NoDeterministicClockRealTimeElapsed(t *testing.T) {
 			"duration": waitDuration,
 		})
 
-		done := make(chan error, chanBufOne)
+		done := make(chan error, 1)
 
 		go func() {
 			done <- keywordFunc(context.Background(), state, args)
@@ -135,7 +116,7 @@ func Test_primitive_wait_NoDeterministicClockRealTimeElapsed(t *testing.T) {
 
 		// Use a real-time timeout well below the logical wait duration to
 		// prove that no real wall-clock delay occurred.
-		realTimeLimit := realTimeLimitSec * time.Second
+		realTimeLimit := 2 * time.Second
 		limitCtx, cancel := context.WithTimeout(context.Background(), realTimeLimit)
 
 		defer cancel()
@@ -168,8 +149,8 @@ func Test_primitive_wait_ContextCancelled(t *testing.T) {
 		// Use a deterministic clock that we deliberately never advance.
 		// The keyword should unblock via context cancellation instead.
 		clk := clock.Deterministic(time.Date(
-			testYear, clockMonthJanuary, clockDayFirst,
-			zeroHMSN, zeroHMSN, zeroHMSN, zeroHMSN, time.UTC,
+			testYear, 1, 1,
+			0, 0, 0, 0, time.UTC,
 		))
 
 		state := mock.NewMockState()
@@ -183,7 +164,7 @@ func Test_primitive_wait_ContextCancelled(t *testing.T) {
 
 		ctx, cancel := context.WithCancel(context.Background())
 
-		done := make(chan error, chanBufOne)
+		done := make(chan error, 1)
 
 		go func() {
 			done <- keywordFunc(ctx, state, args)

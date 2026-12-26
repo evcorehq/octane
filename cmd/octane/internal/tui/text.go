@@ -13,10 +13,10 @@ import (
 )
 
 const (
-	none    = 0
-	unknown = -1
-	space   = " "
-	gap     = "  "
+	none = 0
+
+	space = " "
+	gap   = "  "
 )
 
 // clean returns text without the characters that change the terminal and do

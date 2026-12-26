@@ -91,16 +91,8 @@ const (
 		"got %T: %v"
 	fmtCoerceErrExpected = "CoercionError.Expected: want %q, got %q"
 
-	// Empty string used as a step argument.
-	emptyStepStr = ""
-
-	// Magic-number sentinels.
-	wantOneToken = 1
-	wantZeroLen  = 0
-	tokenIdx0    = 0
-	tokenIdx1    = 1
-	tokenIdx3    = 3
-	tokenIdx5    = 5
+	tokenIdx3 = 3
+	tokenIdx5 = 5
 
 	// fmtExpectedOneToken is logged when Parse returns a token count != 1.
 	fmtExpectedOneToken = "expected 1 token, got %d"
@@ -118,11 +110,11 @@ func Test_pattern_Parse_literalOnly(t *testing.T) {
 		t.Fatalf(fmtParseUnexpectedErr, patternLiteralOnly, err)
 	}
 
-	if len(tokens) != wantOneToken {
+	if len(tokens) != 1 {
 		t.Fatalf(fmtExpectedOneToken, len(tokens))
 	}
 
-	tok := tokens[tokenIdx0]
+	tok := tokens[0]
 	if tok.Kind != pattern.KindLiteral {
 		t.Errorf("token Kind: want KindLiteral, got %v", tok.Kind)
 	}
@@ -131,7 +123,7 @@ func Test_pattern_Parse_literalOnly(t *testing.T) {
 		t.Errorf("token Text: want %q, got %q", patternLiteralOnly, tok.Text)
 	}
 
-	if tok.Name != emptyStepStr {
+	if tok.Name != "" {
 		t.Errorf("token Name: want empty, got %q", tok.Name)
 	}
 }
@@ -147,11 +139,11 @@ func Test_pattern_Parse_placeholderOnly(t *testing.T) {
 		t.Fatalf(fmtParseUnexpectedErr, patternPlaceholderOnly, err)
 	}
 
-	if len(tokens) != wantOneToken {
+	if len(tokens) != 1 {
 		t.Fatalf(fmtExpectedOneToken, len(tokens))
 	}
 
-	tok := tokens[tokenIdx0]
+	tok := tokens[0]
 	if tok.Kind != pattern.KindPlaceholder {
 		t.Errorf("token Kind: want KindPlaceholder, got %v", tok.Kind)
 	}
@@ -240,7 +232,7 @@ func Test_pattern_Parse_mixed(t *testing.T) {
 	}
 
 	assertPlaceholderToken(
-		t, tokens, tokenIdx1, captureKeyCount, pattern.TypeInt,
+		t, tokens, 1, captureKeyCount, pattern.TypeInt,
 	)
 	assertPlaceholderToken(
 		t, tokens, tokenIdx3, captureKeyTarget, pattern.TypeStation,
@@ -264,12 +256,12 @@ func assertSinglePlaceholderType(
 		t.Fatalf(fmtParseUnexpectedErr, placeholder, err)
 	}
 
-	if len(tokens) != wantOneToken {
+	if len(tokens) != 1 {
 		t.Fatalf(fmtExpectedOneToken, len(tokens))
 	}
 
-	if tokens[tokenIdx0].Type != wantType {
-		t.Errorf("Type: want %q, got %q", wantType, tokens[tokenIdx0].Type)
+	if tokens[0].Type != wantType {
+		t.Errorf("Type: want %q, got %q", wantType, tokens[0].Type)
 	}
 }
 
@@ -356,7 +348,7 @@ func Test_pattern_Parse_malformedPlaceholders(t *testing.T) {
 func Test_pattern_Parse_emptyString(t *testing.T) {
 	t.Parallel()
 
-	_, err := pattern.Parse(emptyStepStr)
+	_, err := pattern.Parse("")
 	if err == nil {
 		t.Fatal("Parse(\"\"): expected error, got nil")
 	}
@@ -379,7 +371,7 @@ func Test_pattern_Match_exactLiteral(t *testing.T) {
 		t.Fatal("Match: expected true, got false")
 	}
 
-	if len(captures) != wantZeroLen {
+	if len(captures) != 0 {
 		t.Errorf("captures: want empty map, got %v", captures)
 	}
 }
@@ -451,7 +443,7 @@ func Test_pattern_Match_emptyStepNoMatch(t *testing.T) {
 		t.Fatalf(fmtParseErr, err)
 	}
 
-	captures, matched := pattern.Match(tokens, emptyStepStr)
+	captures, matched := pattern.Match(tokens, "")
 	if matched {
 		t.Fatal("Match(\"\"): expected false for empty step, got true")
 	}
@@ -1133,11 +1125,11 @@ func containsSubstring(str, sub string) bool {
 		return false
 	}
 
-	if len(sub) == wantZeroLen {
+	if len(sub) == 0 {
 		return true
 	}
 
-	for idx := tokenIdx0; idx <= len(str)-len(sub); idx++ {
+	for idx := 0; idx <= len(str)-len(sub); idx++ {
 		if str[idx:idx+len(sub)] == sub {
 			return true
 		}

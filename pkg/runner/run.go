@@ -29,9 +29,6 @@ import (
 // and fast-fail").
 const defaultLockTimeout = 60 * time.Second
 
-// emptyCause is the zero value for the Cause field in StoryResult.
-const emptyCause = ""
-
 // errStationNotRegistered is returned when a station handle is not registered.
 var errStationNotRegistered = api.MissingStepError("runner: station not registered")
 
@@ -46,45 +43,6 @@ var errUnknownVersion = errors.New("unknown OCPP version, want 1.6, 2.0.1 or 2.1
 // connection for that identity until then (HTTP 401). One second covers
 // that with a wide margin and stays short next to a story's run time.
 const stationReleaseDelay = time.Second
-
-// defaultMaxParallel is the fallback parallelism when Config.MaxParallel
-// is zero or negative (sequential execution mode).
-const defaultMaxParallel = 1
-
-// emptyTestID is the sentinel used when a TestID is not yet populated
-// (for example, a lock-failure StoryResult before executeStory runs).
-const emptyTestID = ""
-
-// ocppVersionEmpty is used when the story does not declare an OCPP version.
-const ocppVersionEmpty = ""
-
-// emptyString is the zero-value sentinel for string-typed guards and
-// return values where a named domain constant does not apply.
-const emptyString = ""
-
-// emptyLen is the zero-length sentinel used in collection size checks
-// (e.g., len(x) == emptyLen) to satisfy the add-constant linter rule.
-const emptyLen = 0
-
-// noOverride is passed to buildDAG when no station-count override is
-// needed; the function then uses the value declared in the story AST.
-const noOverride = 0
-
-// noLockTimeout is the zero Duration sentinel for the lock-timeout
-// guard in resolveLockTimeout.
-const noLockTimeout = 0
-
-// noCapacity is the capacity sentinel used in dispatcher guards
-// (capacity <= noCapacity) meaning the pool has no remaining slots.
-const noCapacity = 0
-
-// noPendingCount is the lower bound checked in the completion loop;
-// a value of 0 means all nodes have been dispatched or completed.
-const noPendingCount = 0
-
-// noParallel is the sentinel for an unset or non-positive MaxParallel
-// config value, meaning sequential execution.
-const noParallel = 0
 
 // severityError is the report finding severity for execution errors.
 const severityError = "error"
@@ -332,7 +290,7 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 
 	events := &emitter{observe: cfg.Observe, clk: clk, runID: runID}
 
-	if len(stories) == emptyLen {
+	if len(stories) == 0 {
 		events.emit(Event{Kind: EventRunStarted})
 
 		result := emptyRunResult(runID, startedAt, clk.Now())
@@ -414,7 +372,7 @@ func plannedStories(dagResult *buildDAGResult, topoOrder []string, cfg Config) [
 func openRunCache(cfg Config) (string, *cache.FileCache, error) {
 	cacheDir, err := resolveCacheDir(cfg.CacheDir)
 	if err != nil {
-		return emptyString, nil, fmt.Errorf(
+		return "", nil, fmt.Errorf(
 			"runner: resolve cache dir: %w", err,
 		)
 	}
@@ -425,7 +383,7 @@ func openRunCache(cfg Config) (string, *cache.FileCache, error) {
 
 	storyCache, err := cache.Open(cacheDir)
 	if err != nil {
-		return emptyString, nil, fmt.Errorf(
+		return "", nil, fmt.Errorf(
 			"runner: open cache: %w", err,
 		)
 	}
@@ -444,13 +402,7 @@ func emptyRunResult(
 		StartedAt:  startedAt,
 		FinishedAt: finishedAt,
 		Stories:    nil,
-		Summary: Summary{
-			Total:     emptyLen,
-			Passed:    emptyLen,
-			Failed:    emptyLen,
-			Skipped:   emptyLen,
-			CacheHits: emptyLen,
-		},
+		Summary:    Summary{},
 	}
 }
 
@@ -460,7 +412,7 @@ func buildDAGAndSort(
 	stories []*ast.Story,
 	runID string,
 ) (*buildDAGResult, []string, error) {
-	dagResult, err := buildDAG(stories, runID, noOverride)
+	dagResult, err := buildDAG(stories, runID, 0)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -487,7 +439,7 @@ func buildDAGAndSort(
 // resolveLockTimeout returns the effective lock timeout from cfg. When
 // LockTimeout is zero and NoWait is false it defaults to defaultLockTimeout.
 func resolveLockTimeout(cfg Config) time.Duration {
-	if cfg.LockTimeout != noLockTimeout || cfg.NoWait {
+	if cfg.LockTimeout != 0 || cfg.NoWait {
 		return cfg.LockTimeout
 	}
 
@@ -535,8 +487,8 @@ func runScheduler(
 	args runSchedulerArgs,
 ) map[string]StoryResult {
 	maxParallel := args.cfg.MaxParallel
-	if maxParallel <= noParallel {
-		maxParallel = defaultMaxParallel
+	if maxParallel <= 0 {
+		maxParallel = 1
 	}
 
 	sched := &schedRunner{
@@ -586,7 +538,7 @@ func (sr *schedRunner) dispatchBatch(ctx context.Context) {
 	capacity := sr.maxParallel - sr.schedState.running
 
 	for _, nodeID := range eligible {
-		if capacity <= noCapacity {
+		if capacity <= 0 {
 			break
 		}
 
@@ -643,7 +595,7 @@ func (sr *schedRunner) submitNode(
 func (sr *schedRunner) completionLoop(ctx context.Context) {
 	sr.dispatchBatch(ctx)
 
-	for sr.schedState.pendingCount() > noPendingCount {
+	for sr.schedState.pendingCount() > 0 {
 		if done := sr.drainOneCompletion(ctx); done {
 			break
 		}
@@ -808,7 +760,7 @@ func execWithDedup(
 		lockedResult = executeWithLock(ctx, params, cacheKey, startedAt)
 	})
 
-	if lockedResult.TestID != emptyTestID {
+	if lockedResult.TestID != "" {
 		return lockedResult
 	}
 
@@ -860,10 +812,8 @@ func lockFailureResult(
 	lockErr error,
 ) StoryResult {
 	return StoryResult{
-		Order:       emptyLen,
 		TestID:      params.storyNode.story.Meta.ID,
 		ScopeKey:    params.storyNode.scopeKey,
-		OCPPVersion: ocppVersionEmpty,
 		Status:      StatusFailed,
 		Failure:     FailureSetup,
 		CacheStatus: CacheMiss,
@@ -876,7 +826,6 @@ func lockFailureResult(
 			},
 		},
 		Trace:      nil,
-		Cause:      emptyCause,
 		CauseChain: nil,
 	}
 }
@@ -972,17 +921,14 @@ func cacheHitResult(
 	startedAt time.Time,
 ) StoryResult {
 	return StoryResult{
-		Order:       emptyLen,
 		TestID:      params.storyNode.story.Meta.ID,
 		ScopeKey:    params.storyNode.scopeKey,
-		OCPPVersion: ocppVersionEmpty,
 		Status:      status,
 		CacheStatus: cacheStatus,
 		StartedAt:   startedAt,
 		FinishedAt:  params.clk.Now(),
 		Findings:    nil,
 		Trace:       nil,
-		Cause:       emptyCause,
 		CauseChain:  nil,
 	}
 }
@@ -1036,14 +982,10 @@ func buildRunResult(
 	topoOrder []string,
 	results map[string]StoryResult,
 ) *RunResult {
-	stories := make([]StoryResult, emptyLen, len(topoOrder))
+	stories := make([]StoryResult, 0, len(topoOrder))
 
 	summary := Summary{
-		Total:     len(topoOrder),
-		Passed:    emptyLen,
-		Failed:    emptyLen,
-		Skipped:   emptyLen,
-		CacheHits: emptyLen,
+		Total: len(topoOrder),
 	}
 
 	for orderIdx, nodeID := range topoOrder {
@@ -1079,7 +1021,6 @@ func resolveNodeResult(
 			Order:       orderIdx,
 			TestID:      parts.storyID,
 			ScopeKey:    parts.scopeKey,
-			OCPPVersion: ocppVersionEmpty,
 			Status:      StatusSkipped,
 			CacheStatus: CacheMiss,
 			StartedAt:   time.Time{},
@@ -1088,7 +1029,6 @@ func resolveNodeResult(
 				{Message: "not executed", Severity: severityInfo},
 			},
 			Trace:      nil,
-			Cause:      emptyCause,
 			CauseChain: nil,
 		}
 	}
@@ -1171,7 +1111,7 @@ func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 		return nil, nil, err
 	}
 
-	if cfg.OCPPVersion != ocppVersionEmpty {
+	if cfg.OCPPVersion != "" {
 		if _, ok := api.ParseOCPPVersion(cfg.OCPPVersion); !ok {
 			return nil, nil, fmt.Errorf("%w: %q", errUnknownVersion, cfg.OCPPVersion)
 		}
@@ -1198,7 +1138,7 @@ func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 	filtered := allParsed
 
 	// Apply OCPP version filter.
-	if cfg.OCPPVersion != ocppVersionEmpty {
+	if cfg.OCPPVersion != "" {
 		filtered = filterByOCPPVersion(filtered, cfg.OCPPVersion)
 	}
 
@@ -1207,7 +1147,7 @@ func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 			return !cfg.Filter.Match(storyAST)
 		})
 
-		if len(filtered) == emptyLen {
+		if len(filtered) == 0 {
 			return nil, nil, ErrNoStorySelected
 		}
 	}
@@ -1290,21 +1230,21 @@ func visitStoryFile(
 // resolveCacheDir returns the effective cache directory, applying
 // the XDG_CACHE_HOME / HOME fallback when dir is empty.
 func resolveCacheDir(dir string) (string, error) {
-	if dir != emptyString {
+	if dir != "" {
 		return dir, nil
 	}
 
-	if envDir := os.Getenv("OCTANE_CACHE_DIR"); envDir != emptyString {
+	if envDir := os.Getenv("OCTANE_CACHE_DIR"); envDir != "" {
 		return envDir, nil
 	}
 
-	if xdgHome := os.Getenv("XDG_CACHE_HOME"); xdgHome != emptyString {
+	if xdgHome := os.Getenv("XDG_CACHE_HOME"); xdgHome != "" {
 		return filepath.Join(xdgHome, "octane", "cache"), nil
 	}
 
 	homeDir, err := os.UserHomeDir()
 	if err != nil {
-		return emptyString, fmt.Errorf("resolve home dir: %w", err)
+		return "", fmt.Errorf("resolve home dir: %w", err)
 	}
 
 	return filepath.Join(homeDir, ".cache", "octane", "cache"), nil
@@ -1330,5 +1270,5 @@ func splitNodeID(nodeID string) nodeIDParts {
 		return nodeIDParts{storyID: before, scopeKey: after}
 	}
 
-	return nodeIDParts{storyID: nodeID, scopeKey: emptyCause}
+	return nodeIDParts{storyID: nodeID}
 }

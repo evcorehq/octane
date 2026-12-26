@@ -17,10 +17,6 @@ import (
 	"github.com/evcorehq/octane/pkg/story/lex"
 )
 
-// noScenarios is the zero-length sentinel used to detect a missing Scenario
-// section. Required by the add-constant linter rule.
-const noScenarios = 0
-
 // parser holds the per-file lexer and the source path used in diagnostics.
 type parser struct {
 	file string
@@ -200,7 +196,7 @@ func (p *parser) parseAllScenarios() ([]ast.Scenario, error) {
 		scenarios = append(scenarios, sc)
 	}
 
-	if len(scenarios) == noScenarios {
+	if len(scenarios) == 0 {
 		tok := p.lex.Peek()
 
 		return nil, &diag.MissingSectionError{

@@ -13,28 +13,8 @@ import (
 	"strings"
 )
 
-// emptyLiteral is the named empty-string sentinel for token Literal fields,
-// required by the add-constant linter rule.
-const emptyLiteral = ""
-
-// initialPos is the starting byte offset in the source.
-const initialPos = 0
-
-// initialLine is the starting line number (1-based).
-const initialLine = 1
-
-// initialCol is the starting column number (1-based).
-const initialCol = 1
-
-// nextByte is the lookahead offset for checking the following byte.
-const nextByte = 1
-
 // noColon flags that no ':' separator has been found yet.
 const noColon = -1
-
-// zeroCount is the initial value for leading-space counters, required by
-// the add-constant linter rule.
-const zeroCount = 0
 
 // TokenKind identifies the type of a lexical token produced by the lexer.
 type TokenKind int
@@ -198,11 +178,11 @@ type Lexer interface {
 // \r bytes that are not followed by \n are left as-is so that illegal-byte
 // detection downstream can handle them.
 func normaliseCRLF(src []byte) []byte {
-	out := make([]byte, initialPos, len(src))
+	out := make([]byte, 0, len(src))
 
-	for idx := initialPos; idx < len(src); idx++ {
+	for idx := 0; idx < len(src); idx++ {
 		isCRLF := src[idx] == '\r' &&
-			idx+nextByte < len(src) && src[idx+nextByte] == '\n'
+			idx+1 < len(src) && src[idx+1] == '\n'
 		if isCRLF {
 			out = append(out, '\n')
 			idx++ // skip the paired \n; loop increment advances past it
@@ -241,9 +221,8 @@ type Tokenizer struct {
 func NewLexer(_ string, src []byte) *Tokenizer {
 	return &Tokenizer{
 		src:     normaliseCRLF(src),
-		pos:     initialPos,
-		line:    initialLine,
-		col:     initialCol,
+		line:    1,
+		col:     1,
 		queue:   nil,
 		inSteps: false,
 	}
@@ -265,9 +244,9 @@ func (l *Tokenizer) Peek() Token {
 // TokenEOF is first returned, every subsequent call also returns
 // TokenEOF.
 func (l *Tokenizer) Next() Token {
-	if len(l.queue) > initialPos {
-		tok := l.queue[initialPos]
-		l.queue = l.queue[nextByte:]
+	if len(l.queue) > 0 {
+		tok := l.queue[0]
+		l.queue = l.queue[1:]
 
 		return tok
 	}
@@ -477,10 +456,7 @@ func (l *Tokenizer) tryStepKeyword() stepMatchResult {
 	}
 
 	illegal := Token{
-		Kind:    TokenIllegal,
-		Literal: emptyLiteral,
-		Line:    initialPos,
-		Column:  initialPos,
+		Kind: TokenIllegal,
 	}
 
 	return stepMatchResult{
@@ -497,10 +473,7 @@ func (l *Tokenizer) matchStepKeyword(
 	kind TokenKind,
 ) stepMatchResult {
 	noMatch := Token{
-		Kind:    TokenIllegal,
-		Literal: emptyLiteral,
-		Line:    initialPos,
-		Column:  initialPos,
+		Kind: TokenIllegal,
 	}
 
 	if !l.hasPrefix(text) {
@@ -806,7 +779,7 @@ func (l *Tokenizer) advance() {
 
 	if l.src[l.pos] == '\n' {
 		l.line++
-		l.col = initialCol
+		l.col = 1
 	} else {
 		l.col++
 	}
@@ -842,7 +815,7 @@ func (l *Tokenizer) consumeBytes(n int) {
 // countLeadingSpaces returns the number of consecutive space bytes at the
 // current position without advancing the cursor.
 func (l *Tokenizer) countLeadingSpaces() int {
-	count := zeroCount
+	count := 0
 
 	for l.pos+count < len(l.src) && l.src[l.pos+count] == ' ' {
 		count++

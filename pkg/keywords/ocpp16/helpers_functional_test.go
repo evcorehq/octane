@@ -16,20 +16,14 @@ import (
 // ── named constants ──────────────────────────────────────────────────────────
 
 const (
-	sentFrameCount       = 1
-	firstFrameIndex      = 0
-	frameTypeIndex       = 0
-	uniqueIDIndex        = 1
-	actionIndex          = 2
-	payloadIndex         = 3
-	emptyCollectionCount = 0
-	testNowYear          = 2024
-	testNowMonth         = 1
-	testNowDay           = 1
-	testNowHour          = 12
-	testNowMinute        = 0
-	testNowSecond        = 0
-	testNowNanosecond    = 0
+	frameTypeIndex = 0
+	uniqueIDIndex  = 1
+	actionIndex    = 2
+	payloadIndex   = 3
+
+	testNowYear = 2024
+
+	testNowHour = 12
 
 	// stationHandle is the station handle used across ocpp16 tests.
 	stationHandle = "CP01"
@@ -238,12 +232,12 @@ func newState(t *testing.T, station *mock.Station) *mock.State {
 	state.RegisterStation(stationHandle, station)
 	state.SetNow(time.Date(
 		testNowYear,
-		testNowMonth,
-		testNowDay,
+		1,
+		1,
 		testNowHour,
-		testNowMinute,
-		testNowSecond,
-		testNowNanosecond,
+		0,
+		0,
+		0,
 		time.UTC,
 	))
 
@@ -259,11 +253,11 @@ func requireSentCallPayload(
 	t.Helper()
 
 	frames := station.SentFrames()
-	if len(frames) != sentFrameCount {
+	if len(frames) != 1 {
 		t.Fatalf("%s: want 1 sent frame, got %d", operation, len(frames))
 	}
 
-	frame := frames[firstFrameIndex]
+	frame := frames[0]
 	if frame[frameTypeIndex] != msgTypeCall {
 		t.Errorf(
 			"frame[0]: want %v (CALL), got %v",
@@ -292,11 +286,11 @@ func requireSentCallResultPayload(
 	t.Helper()
 
 	frames := station.SentFrames()
-	if len(frames) != sentFrameCount {
+	if len(frames) != 1 {
 		t.Fatalf("%s: want 1 sent frame, got %d", operation, len(frames))
 	}
 
-	frame := frames[firstFrameIndex]
+	frame := frames[0]
 	if frame[frameTypeIndex] != msgTypeCallResult {
 		t.Errorf(
 			"frame[0]: want %v (CALLRESULT), got %v",

@@ -54,7 +54,7 @@ func registerRunSecurityFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.csmsBasicAuthEndpoint,
 		flagBasicAuthEndpoint,
-		emptyFlagValue,
+		"",
 		`base WebSocket URL for security profile 1 (default: --csms-endpoint); `+
 			`station password from `+stationPasswordEnv,
 	)
@@ -62,14 +62,14 @@ func registerRunSecurityFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.csmsTLSEndpoint,
 		flagTLSEndpoint,
-		emptyFlagValue,
+		"",
 		`base WebSocket URL for security profile 2 (e.g. "wss://localhost:9443")`,
 	)
 
 	cmdFlags.StringVar(
 		&flags.csmsCAFile,
 		flagCAFile,
-		emptyFlagValue,
+		"",
 		"PEM file with the CAs that stations trust for security profiles 2 and 3 (default: the CAs of the system)",
 	)
 }
@@ -82,14 +82,14 @@ func registerRunCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.csmsClientCertificateEndpoint,
 		flagClientCertificateEndpoint,
-		emptyFlagValue,
+		"",
 		"base WebSocket URL for security profile 3 (default: --csms-tls-endpoint)",
 	)
 
 	cmdFlags.StringVar(
 		&flags.stationCertFile,
 		flagStationCertFile,
-		emptyFlagValue,
+		"",
 		"PEM file with the client certificate of the station for security profile 3; "+
 			"its commonName is the serial number of the station",
 	)
@@ -97,21 +97,21 @@ func registerRunCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.stationKeyFile,
 		flagStationKeyFile,
-		emptyFlagValue,
+		"",
 		"PEM file with the private key of --station-cert-file",
 	)
 
 	cmdFlags.StringVar(
 		&flags.stationExpiredCertFile,
 		flagStationExpiredCertFile,
-		emptyFlagValue,
+		"",
 		"PEM file with an expired certificate of the station, from the same CA and for the key in --station-key-file",
 	)
 
 	cmdFlags.StringVar(
 		&flags.stationOtherCertFile,
 		flagStationOtherCertFile,
-		emptyFlagValue,
+		"",
 		"PEM file with a certificate that has the commonName of another station, from the same CA and for the key in "+
 			"--station-key-file",
 	)
@@ -125,7 +125,7 @@ func registerRunECDSAFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.csmsTLSECDSAEndpoint,
 		flagTLSECDSAEndpoint,
-		emptyFlagValue,
+		"",
 		"base WebSocket URL for security profile 2 where the CSMS presents its ECDSA certificate "+
 			"(default: --csms-tls-endpoint)",
 	)
@@ -133,7 +133,7 @@ func registerRunECDSAFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.csmsClientCertificateECDSAEndpoint,
 		flagClientCertificateECDSAEndpoint,
-		emptyFlagValue,
+		"",
 		"base WebSocket URL for security profile 3 where the CSMS presents its ECDSA certificate "+
 			"(default: --csms-client-certificate-endpoint, or --csms-tls-ecdsa-endpoint without it)",
 	)
@@ -190,7 +190,7 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 
 // loadStationCertificates reads the client certificates of the station.
 func loadStationCertificates(security *api.Security, flags *runFlagsT) error {
-	if flags.stationCertFile == emptyFlagValue && flags.stationKeyFile != emptyFlagValue {
+	if flags.stationCertFile == "" && flags.stationKeyFile != "" {
 		return fmt.Errorf("--%s: %w", flagStationKeyFile, errNoStationCertFile)
 	}
 
@@ -229,7 +229,7 @@ func mustSecurity(flags *runFlagsT) api.Security {
 // loadCertificate reads a client certificate of the station and its private key.
 // It returns nil when certFile is empty.
 func loadCertificate(certFile, keyFile string) (*tls.Certificate, error) {
-	if certFile == emptyFlagValue {
+	if certFile == "" {
 		return nil, nil //nolint:nilnil // nil means no certificate, as in api.Security
 	}
 
@@ -244,7 +244,7 @@ func loadCertificate(certFile, keyFile string) (*tls.Certificate, error) {
 // checkEndpoint checks that endpoint is empty or a URL with one of schemes
 // and a host.
 func checkEndpoint(endpoint string, schemes ...string) error {
-	if endpoint == emptyFlagValue {
+	if endpoint == "" {
 		return nil
 	}
 
@@ -254,7 +254,7 @@ func checkEndpoint(endpoint string, schemes ...string) error {
 	}
 
 	for _, scheme := range schemes {
-		if parsed.Scheme == scheme && parsed.Host != emptyFlagValue {
+		if parsed.Scheme == scheme && parsed.Host != "" {
 			return nil
 		}
 	}
@@ -265,7 +265,7 @@ func checkEndpoint(endpoint string, schemes ...string) error {
 // loadRoots reads the CAs of a PEM file. It returns nil, which means the CAs
 // of the system, when path is empty.
 func loadRoots(path string) (*x509.CertPool, error) {
-	if path == emptyFlagValue {
+	if path == "" {
 		return nil, nil //nolint:nilnil // nil means the CAs of the system, as in crypto/tls
 	}
 

@@ -18,9 +18,6 @@ const (
 	fieldListVersion = "listVersion"
 	fieldUpdateType  = "updateType"
 
-	// onlyEntryCount is the number of entries of an update for one idTag.
-	onlyEntryCount = 1
-
 	// comparedUpdates is the number of updates that a version comparison
 	// needs.
 	comparedUpdates = 2
@@ -224,7 +221,7 @@ func localListHasOnly(_ context.Context, state api.State, args api.Args) error {
 		return err
 	}
 
-	if len(entries) != onlyEntryCount {
+	if len(entries) != 1 {
 		return fmt.Errorf(
 			"ocpp16: station %q: SendLocalList localAuthorizationList: want only idTag %q, got %d entries",
 			args.String("station"), args.String(fieldIDTag), len(entries),

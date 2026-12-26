@@ -88,11 +88,6 @@ type runFlagsT struct {
 }
 
 const (
-	// shardParts is the expected number of parts in a "N/M" shard value.
-	shardParts = 2
-
-	// shardMinValue is the minimum valid value for shard index or total.
-	shardMinValue = 1
 
 	// allVersions is the OCPP version that stands for every version. It
 	// overrides the one of octane.yml.
@@ -104,21 +99,6 @@ const (
 	// controlTokenEnv names the environment variable that holds the
 	// bearer token for the control adapter (ADR 0021).
 	controlTokenEnv = "OCTANE_CONTROL_TOKEN"
-
-	// emptyFlagValue is the zero string used to detect unset string flags.
-	emptyFlagValue = ""
-
-	// zeroIntDefault is the zero default for integer flags (meaning
-	// "inherit from config" for max-parallel and lock-timeout).
-	zeroIntDefault = 0
-
-	// exactlyOneArg is the expected positional argument count for
-	// subcommands that require exactly one argument.
-	exactlyOneArg = 1
-
-	// firstArgIndex is the index of the first positional argument in
-	// the args slice passed to RunE.
-	firstArgIndex = 0
 )
 
 // newRunCmd constructs and returns the "octane run" subcommand.
@@ -186,28 +166,28 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.IntVar(
 		&flags.maxParallel,
 		"max-parallel",
-		zeroIntDefault,
+		0,
 		"maximum number of stories to run concurrently",
 	)
 
 	cmdFlags.StringVar(
 		&flags.shard,
 		"shard",
-		emptyFlagValue,
+		"",
 		`shard index in "N/M" format (e.g. "1/4" for the first of four shards)`,
 	)
 
 	cmdFlags.StringVar(
 		&flags.ocppVersion,
 		"ocpp-version",
-		emptyFlagValue,
+		"",
 		`restrict run to stories declaring this OCPP version: "1.6", "2.0.1", "2.1", or "all"`,
 	)
 
 	cmdFlags.DurationVar(
 		&flags.lockTimeout,
 		"lock-timeout",
-		zeroIntDefault,
+		0,
 		"maximum wait time to acquire a cache lock (default: 60s)",
 	)
 
@@ -228,14 +208,14 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.csmsEndpoint,
 		flagCSMSEndpoint,
-		emptyFlagValue,
+		"",
 		`base WebSocket URL of the CSMS under test (e.g. "ws://localhost:9210")`,
 	)
 
 	cmdFlags.StringVar(
 		&flags.controlEndpoint,
 		flagControlEndpoint,
-		emptyFlagValue,
+		"",
 		`base URL of the control adapter for operator steps (ADR 0021); `+
 			`bearer token from `+controlTokenEnv,
 	)
@@ -256,7 +236,7 @@ func registerRunFleetFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.fleetEndpoint,
 		"fleet-endpoint",
-		emptyFlagValue,
+		"",
 		`host and port of a "vevse serve --backend docker" that runs fleets of stations (ADR 0032); `+
 			`turns the cache off`,
 	)
@@ -264,7 +244,7 @@ func registerRunFleetFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.fleetCSMSEndpoint,
 		"fleet-csms-endpoint",
-		emptyFlagValue,
+		"",
 		`base WebSocket URL of the CSMS as the stations of a fleet see it, `+
 			`e.g. "ws://host.docker.internal:9210/" (default: --csms-endpoint)`,
 	)
@@ -278,14 +258,14 @@ func registerRunOutputFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags.StringVar(
 		&flags.failOn,
 		"fail-on",
-		emptyFlagValue,
+		"",
 		`exit with failure when reached: "any" (default) or "major"`,
 	)
 
 	cmdFlags.StringVar(
 		&flags.progress,
 		"progress",
-		emptyFlagValue,
+		"",
 		`watch the run on stdout: "text" for a line when a story ends, `+
 			`"json" for one JSON object for each event, step and OCPP message`,
 	)
@@ -332,7 +312,7 @@ func runStories(
 
 	cfg, shard := loadRunConfig(globalFlags, flags)
 
-	if len(storyPaths) == zeroIntDefault {
+	if len(storyPaths) == 0 {
 		storyPaths = []string{cfg.StoriesDir}
 	}
 
@@ -368,8 +348,8 @@ func runStories(
 		dieErrf(exitcode.ToolError, "octane: the run was stopped before all stories ran\n")
 	}
 
-	if result.Summary.Failed > zeroIntDefault {
-		dieErrf(exitcode.TestFailed, emptyFlagValue)
+	if result.Summary.Failed > 0 {
+		dieErrf(exitcode.TestFailed, "")
 	}
 
 	return nil
@@ -467,14 +447,14 @@ func printRunEnd(result *runner.RunResult, reportDir, progress string) {
 	if progress != formatJSON {
 		printRunSummary(result.Summary)
 
-		if reportDir != emptyFlagValue {
+		if reportDir != "" {
 			_, _ = fmt.Fprintf(os.Stdout, "report-dir=%s\n", reportDir)
 		}
 
 		return
 	}
 
-	if reportDir != emptyFlagValue {
+	if reportDir != "" {
 		writeProgressEvent(os.Stdout, progressEvent{
 			Event:     "report-written",
 			Time:      result.FinishedAt,
@@ -488,13 +468,13 @@ func printRunEnd(result *runner.RunResult, reportDir, progress string) {
 // returns the directory of this run. A report that cannot be written does not
 // change the result of the run.
 func writeReports(result *runner.RunResult, flags *runFlagsT) (string, error) {
-	if flags.reportDir == emptyFlagValue {
-		return emptyFlagValue, nil
+	if flags.reportDir == "" {
+		return "", nil
 	}
 
 	formats, err := report.Select(flags.reportFormats)
 	if err != nil {
-		return emptyFlagValue, fmt.Errorf("--report-format: %w", err)
+		return "", fmt.Errorf("--report-format: %w", err)
 	}
 
 	rep := model.FromRunner(result, model.Options{
@@ -546,22 +526,22 @@ func applyRunFlagOverrides(
 ) config.Config {
 	var overrides config.FlagOverrides
 
-	if flags.maxParallel != zeroIntDefault {
+	if flags.maxParallel != 0 {
 		maxParallel := flags.maxParallel
 		overrides.MaxParallel = &maxParallel
 	}
 
-	if flags.ocppVersion != emptyFlagValue {
+	if flags.ocppVersion != "" {
 		ocppVersion := flags.ocppVersion
 		overrides.OCPPVersion = &ocppVersion
 	}
 
-	if flags.lockTimeout != zeroIntDefault {
+	if flags.lockTimeout != 0 {
 		lockTimeout := flags.lockTimeout
 		overrides.LockTimeout = &lockTimeout
 	}
 
-	if flags.failOn != emptyFlagValue {
+	if flags.failOn != "" {
 		failOn := flags.failOn
 		overrides.FailOn = &failOn
 	}
@@ -571,7 +551,7 @@ func applyRunFlagOverrides(
 		overrides.InsecureSkipVerify = &skip
 	}
 
-	if globalFlags.cacheDir != emptyFlagValue {
+	if globalFlags.cacheDir != "" {
 		cacheDir := globalFlags.cacheDir
 		overrides.CacheDir = &cacheDir
 	}
@@ -585,7 +565,7 @@ func applyRunFlagOverrides(
 
 	cfg = config.Resolve(cfg, overrides)
 	if cfg.OCPPVersion == allVersions {
-		cfg.OCPPVersion = emptyFlagValue
+		cfg.OCPPVersion = ""
 	}
 
 	return cfg
@@ -595,7 +575,7 @@ func applyRunFlagOverrides(
 // often come from octane.yml, so a person may not expect them.
 func noStoryMessage(storyPaths []string, ocppVersion string) string {
 	where := "in " + strings.Join(storyPaths, " ")
-	if ocppVersion != emptyFlagValue {
+	if ocppVersion != "" {
 		where += " for OCPP " + ocppVersion + ` (use "--ocpp-version all" for every version)`
 	}
 
@@ -603,7 +583,7 @@ func noStoryMessage(storyPaths []string, ocppVersion string) string {
 }
 
 func parseParameterOverrides(values []string) (map[string]string, error) {
-	if len(values) == zeroIntDefault {
+	if len(values) == 0 {
 		return nil, nil
 	}
 
@@ -611,7 +591,7 @@ func parseParameterOverrides(values []string) (map[string]string, error) {
 
 	for _, raw := range values {
 		name, value, ok := strings.Cut(raw, "=")
-		if !ok || name == emptyFlagValue {
+		if !ok || name == "" {
 			return nil, fmt.Errorf("got %q, expected name=value", raw)
 		}
 
@@ -635,14 +615,14 @@ type shardSpec struct {
 // an error when the format is invalid or values are out of range
 // (N < 1, N > M, M < 1).
 func parseShard(value string) (shardSpec, error) {
-	zeroShard := shardSpec{index: zeroIntDefault, total: zeroIntDefault}
+	zeroShard := shardSpec{}
 
-	if value == emptyFlagValue {
+	if value == "" {
 		return zeroShard, nil
 	}
 
-	parts := strings.SplitN(value, "/", shardParts)
-	if len(parts) != shardParts {
+	parts := strings.SplitN(value, "/", 2)
+	if len(parts) != 2 {
 		return zeroShard, errShardFormat(value)
 	}
 
@@ -656,16 +636,16 @@ func parseShard(value string) (shardSpec, error) {
 		return zeroShard, fmt.Errorf("shard total %q: %w", parts[1], parseErr)
 	}
 
-	if denominator < shardMinValue {
+	if denominator < 1 {
 		return zeroShard, errShardTotal(denominator)
 	}
 
-	if numerator < shardMinValue || numerator > denominator {
+	if numerator < 1 || numerator > denominator {
 		return zeroShard, errShardIndex(numerator, denominator)
 	}
 
 	// runner.Config uses zero-based ShardIndex.
-	return shardSpec{index: numerator - shardMinValue, total: denominator}, nil
+	return shardSpec{index: numerator - 1, total: denominator}, nil
 }
 
 // errShardFormat wraps errShardBadFormat with the offending value.
@@ -692,12 +672,12 @@ func errShardIndex(numerator, denominator int) error {
 // --fleet-endpoint (ADR 0032). It exits with a configuration error when an
 // endpoint is not valid.
 func newFleetClient(flags *runFlagsT) api.FleetServer {
-	if flags.fleetEndpoint == emptyFlagValue {
+	if flags.fleetEndpoint == "" {
 		return nil
 	}
 
 	csmsURL := flags.fleetCSMSEndpoint
-	if csmsURL == emptyFlagValue {
+	if csmsURL == "" {
 		csmsURL = flags.csmsEndpoint
 	}
 
@@ -715,7 +695,7 @@ func newFleetClient(flags *runFlagsT) api.FleetServer {
 // endpoint, or nil when there is none (ADR 0021). It exits with a
 // configuration error when the endpoint is not a valid URL.
 func newControlClient(flags *runFlagsT) api.Controller {
-	if flags.controlEndpoint == emptyFlagValue {
+	if flags.controlEndpoint == "" {
 		return nil
 	}
 

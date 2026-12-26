@@ -15,18 +15,11 @@ import (
 // Package-level sentinel constants shared across all test functions.
 // Using consts (not vars) avoids the gochecknoglobals linter rule.
 const (
-	// emptyLiteral is the sentinel value meaning "do not check Literal".
-	emptyLiteral = ""
+
 	// unknownKind is the string that TokenKind.String() must never return.
 	unknownKind = "Unknown"
 	// fourSpaces is the four-space indent string used by the story DSL.
 	fourSpaces = "    "
-	// twoTokens is the numeric constant 2 used to avoid magic numbers.
-	twoTokens = 2
-	// zeroLineCol is the zero value for both Line and Column in Token literals.
-	zeroLineCol = 0
-	// firstLineCol is the value 1 used for the first Line/Column position.
-	firstLineCol = 1
 )
 
 // runLexerTable is the shared table-runner used by all TestLexer_* functions.
@@ -71,8 +64,8 @@ func TestLexer_SectionKeywordsMetaToScenario(t *testing.T) {
 				{
 					Kind:    lex.TokenMeta,
 					Literal: "Meta",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
@@ -84,8 +77,8 @@ func TestLexer_SectionKeywordsMetaToScenario(t *testing.T) {
 				{
 					Kind:    lex.TokenBackground,
 					Literal: "Background",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
@@ -97,8 +90,8 @@ func TestLexer_SectionKeywordsMetaToScenario(t *testing.T) {
 				{
 					Kind:    lex.TokenSetup,
 					Literal: "Setup",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
@@ -110,8 +103,8 @@ func TestLexer_SectionKeywordsMetaToScenario(t *testing.T) {
 				{
 					Kind:    lex.TokenScenario,
 					Literal: "Scenario",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
@@ -138,8 +131,8 @@ func TestLexer_SectionKeywordsTeardownToEndParallel(t *testing.T) {
 				{
 					Kind:    lex.TokenTeardown,
 					Literal: "Teardown",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
@@ -151,8 +144,8 @@ func TestLexer_SectionKeywordsTeardownToEndParallel(t *testing.T) {
 				{
 					Kind:    lex.TokenParallel,
 					Literal: "Parallel",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
@@ -165,8 +158,8 @@ func TestLexer_SectionKeywordsTeardownToEndParallel(t *testing.T) {
 				{
 					Kind:    lex.TokenEndParallel,
 					Literal: "End-Parallel",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
@@ -194,20 +187,14 @@ func TestLexer_StepKeywordGiven(t *testing.T) {
 				{
 					Kind:    lex.TokenIndent,
 					Literal: fourSpaces,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenGiven,
 					Literal: "Given",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenText,
 					Literal: "the station is ready",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -234,20 +221,14 @@ func TestLexer_StepKeywordWhen(t *testing.T) {
 				{
 					Kind:    lex.TokenIndent,
 					Literal: fourSpaces,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenWhen,
 					Literal: "When",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenText,
 					Literal: "the cable is plugged in",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -274,20 +255,14 @@ func TestLexer_StepKeywordThen(t *testing.T) {
 				{
 					Kind:    lex.TokenIndent,
 					Literal: fourSpaces,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenThen,
 					Literal: "Then",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenText,
 					Literal: "charging begins",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -314,20 +289,14 @@ func TestLexer_StepKeywordsAndBut(t *testing.T) {
 				{
 					Kind:    lex.TokenIndent,
 					Literal: fourSpaces,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenAnd,
 					Literal: "And",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenText,
 					Literal: "the LED is green",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -339,20 +308,14 @@ func TestLexer_StepKeywordsAndBut(t *testing.T) {
 				{
 					Kind:    lex.TokenIndent,
 					Literal: fourSpaces,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenBut,
 					Literal: "But",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenText,
 					Literal: "the session does not end",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -379,26 +342,18 @@ func TestLexer_MetaEntry(t *testing.T) {
 				{
 					Kind:    lex.TokenIndent,
 					Literal: fourSpaces,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenMetaKey,
 					Literal: "Name",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenColon,
 					Literal: ":",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenValue,
 					Literal: "Boot test",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -425,20 +380,14 @@ func TestLexer_ScenarioHeader(t *testing.T) {
 				{
 					Kind:    lex.TokenScenario,
 					Literal: "Scenario",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenColon,
 					Literal: ":",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
 					Kind:    lex.TokenText,
 					Literal: "My Title",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -465,21 +414,17 @@ func TestLexer_CommentAndEOF(t *testing.T) {
 				{
 					Kind:    lex.TokenComment,
 					Literal: "# this is a comment",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
 		{
 			// Invariant: empty input returns TokenEOF immediately.
-			name:  "eof_empty_input",
-			input: emptyLiteral,
+			name: "eof_empty_input",
 			want: []lex.Token{
 				{
-					Kind:    lex.TokenEOF,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenEOF,
 				},
 			},
 		},
@@ -491,8 +436,8 @@ func TestLexer_CommentAndEOF(t *testing.T) {
 				{
 					Kind:    lex.TokenMeta,
 					Literal: "Meta",
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Line:    1,
+					Column:  1,
 				},
 			},
 		},
@@ -519,8 +464,6 @@ func TestLexer_ErrorPathsIndent(t *testing.T) {
 				{
 					Kind:    lex.TokenIllegal,
 					Literal: "\t",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -530,10 +473,7 @@ func TestLexer_ErrorPathsIndent(t *testing.T) {
 			input: "  Given something\n",
 			want: []lex.Token{
 				{
-					Kind:    lex.TokenIllegal,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenIllegal,
 				},
 			},
 		},
@@ -546,8 +486,6 @@ func TestLexer_ErrorPathsIndent(t *testing.T) {
 				{
 					Kind:    lex.TokenIllegal,
 					Literal: fourSpaces,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -576,8 +514,6 @@ func TestLexer_ErrorPathsContent(t *testing.T) {
 				{
 					Kind:    lex.TokenIllegal,
 					Literal: "Andromeda galaxy",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -590,8 +526,6 @@ func TestLexer_ErrorPathsContent(t *testing.T) {
 				{
 					Kind:    lex.TokenIllegal,
 					Literal: "NoColonHere",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -603,8 +537,6 @@ func TestLexer_ErrorPathsContent(t *testing.T) {
 				{
 					Kind:    lex.TokenIllegal,
 					Literal: "NotAKeyword",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -630,34 +562,21 @@ func TestLexer_QueueOrdering(t *testing.T) {
 			input: "    Spec-Ref: TC-001\n",
 			want: []lex.Token{
 				{
-					Kind:    lex.TokenIndent,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenIndent,
 				},
 				{
 					Kind:    lex.TokenMetaKey,
 					Literal: "Spec-Ref",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
-					Kind:    lex.TokenColon,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenColon,
 				},
 				{
 					Kind:    lex.TokenValue,
 					Literal: "TC-001",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
-					Kind:    lex.TokenEOF,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenEOF,
 				},
 			},
 		},
@@ -682,16 +601,14 @@ func TestLexer_LineTracking(t *testing.T) {
 			input: "Meta\nBackground\n",
 			want: []lex.Token{
 				{
-					Kind:    lex.TokenMeta,
-					Literal: emptyLiteral,
-					Line:    firstLineCol,
-					Column:  firstLineCol,
+					Kind:   lex.TokenMeta,
+					Line:   1,
+					Column: 1,
 				},
 				{
-					Kind:    lex.TokenBackground,
-					Literal: emptyLiteral,
-					Line:    twoTokens,
-					Column:  firstLineCol,
+					Kind:   lex.TokenBackground,
+					Line:   2,
+					Column: 1,
 				},
 			},
 		},
@@ -717,16 +634,10 @@ func TestLexer_BlankLinesAndStepNoText(t *testing.T) {
 			input: "Meta\n\nBackground\n",
 			want: []lex.Token{
 				{
-					Kind:    lex.TokenMeta,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenMeta,
 				},
 				{
-					Kind:    lex.TokenBackground,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenBackground,
 				},
 			},
 		},
@@ -737,22 +648,13 @@ func TestLexer_BlankLinesAndStepNoText(t *testing.T) {
 			input: "    Given\n",
 			want: []lex.Token{
 				{
-					Kind:    lex.TokenIndent,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenIndent,
 				},
 				{
-					Kind:    lex.TokenGiven,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenGiven,
 				},
 				{
-					Kind:    lex.TokenText,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenText,
 				},
 			},
 		},
@@ -778,28 +680,18 @@ func TestLexer_MetaValueTrimming(t *testing.T) {
 			input: "    Tags:   boot  \n",
 			want: []lex.Token{
 				{
-					Kind:    lex.TokenIndent,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenIndent,
 				},
 				{
 					Kind:    lex.TokenMetaKey,
 					Literal: "Tags",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 				{
-					Kind:    lex.TokenColon,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenColon,
 				},
 				{
 					Kind:    lex.TokenValue,
 					Literal: "boot",
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
 				},
 			},
 		},
@@ -821,26 +713,16 @@ func TestLexer_EOFRepeated(t *testing.T) {
 		{
 			// Invariant: after TokenEOF, every subsequent Next() also
 			// returns TokenEOF.
-			name:  "eof_repeated",
-			input: emptyLiteral,
+			name: "eof_repeated",
 			want: []lex.Token{
 				{
-					Kind:    lex.TokenEOF,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenEOF,
 				},
 				{
-					Kind:    lex.TokenEOF,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenEOF,
 				},
 				{
-					Kind:    lex.TokenEOF,
-					Literal: emptyLiteral,
-					Line:    zeroLineCol,
-					Column:  zeroLineCol,
+					Kind: lex.TokenEOF,
 				},
 			},
 		},
@@ -866,7 +748,7 @@ func assertTokenAt(t *testing.T, idx int, got, want lex.Token) {
 		)
 	}
 
-	if want.Literal != emptyLiteral && got.Literal != want.Literal {
+	if want.Literal != "" && got.Literal != want.Literal {
 		t.Errorf(
 			"token[%d]: literal = %q, want %q",
 			idx,
@@ -875,7 +757,7 @@ func assertTokenAt(t *testing.T, idx int, got, want lex.Token) {
 		)
 	}
 
-	if want.Line != zeroLineCol && got.Line != want.Line {
+	if want.Line != 0 && got.Line != want.Line {
 		t.Errorf(
 			"token[%d]: line = %d, want %d",
 			idx,
@@ -884,7 +766,7 @@ func assertTokenAt(t *testing.T, idx int, got, want lex.Token) {
 		)
 	}
 
-	if want.Column != zeroLineCol && got.Column != want.Column {
+	if want.Column != 0 && got.Column != want.Column {
 		t.Errorf(
 			"token[%d]: column = %d, want %d",
 			idx,
@@ -956,7 +838,7 @@ func TestLexerPeek(t *testing.T) {
 func TestLexerPeek_AfterEOF(t *testing.T) {
 	t.Parallel()
 
-	lexer := lex.NewLexer("test.story", []byte(emptyLiteral))
+	lexer := lex.NewLexer("test.story", []byte(""))
 
 	// Invariant: Peek on empty input returns TokenEOF.
 	p := lexer.Peek()
@@ -982,7 +864,7 @@ func assertKindStringValid(t *testing.T, kind lex.TokenKind) {
 
 	str := kind.String()
 
-	if str == emptyLiteral {
+	if str == "" {
 		t.Errorf("TokenKind(%d).String() = empty string", int(kind))
 	}
 
@@ -1041,13 +923,13 @@ func TestLexer_SectionKeywordIsWholeWord(t *testing.T) {
 	for _, line := range []string{
 		"Metaphor: x", "Setups", "Scenarios: x", "Scenario without a colon", "End-Parallels", "Setup # comment",
 	} {
-		want := lex.Token{Kind: lex.TokenIllegal, Literal: line, Line: firstLineCol, Column: firstLineCol}
+		want := lex.Token{Kind: lex.TokenIllegal, Literal: line, Line: 1, Column: 1}
 		if got := lex.NewLexer("test.story", []byte(line+"\n")).Next(); got != want {
 			t.Errorf("%q: %+v, want %+v", line, got, want)
 		}
 	}
 
-	want := lex.Token{Kind: lex.TokenSetup, Literal: "Setup", Line: firstLineCol, Column: firstLineCol}
+	want := lex.Token{Kind: lex.TokenSetup, Literal: "Setup", Line: 1, Column: 1}
 	if got := lex.NewLexer("test.story", []byte("Setup  \n")).Next(); got != want {
 		t.Errorf("spaces at the end: %+v, want %+v", got, want)
 	}

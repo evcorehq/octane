@@ -19,9 +19,6 @@ import (
 // parser_meta and parser_steps.
 const fmtPosExpected = "%s:%d:%d: %w, got %s"
 
-// emptySliceLen is the zero-length sentinel for make([]T, 0, n) calls.
-const emptySliceLen = 0
-
 // Sentinel errors for parser_meta parse failures.
 var (
 	errExpectedMetaSection = errors.New(
@@ -55,16 +52,12 @@ type metaEntry struct {
 // zeroMeta is the zero-value ast.Meta returned on parse failure.
 func zeroMeta() ast.Meta {
 	return ast.Meta{
-		Name:       emptyStr,
-		ID:         emptyStr,
 		SpecRef:    nil,
 		Tags:       nil,
-		Stations:   tokenZeroPos,
-		Timeout:    tokenZeroPos,
 		Parameters: nil,
 		CacheTTL:   nil,
 		Depends:    nil,
-		Position:   ast.Position{Line: tokenZeroPos, Column: tokenZeroPos},
+		Position:   ast.Position{},
 	}
 }
 
@@ -78,12 +71,8 @@ func (p *parser) parseMeta() (ast.Meta, error) {
 	}
 
 	meta := ast.Meta{
-		Name:       emptyStr,
-		ID:         emptyStr,
 		SpecRef:    nil,
 		Tags:       nil,
-		Stations:   tokenZeroPos,
-		Timeout:    tokenZeroPos,
 		Parameters: nil,
 		CacheTTL:   nil,
 		Depends:    nil,
@@ -91,12 +80,10 @@ func (p *parser) parseMeta() (ast.Meta, error) {
 	}
 
 	tracker := &metaTracker{
-		hasName:       false,
-		hasID:         false,
-		hasStations:   false,
-		hasTags:       false,
-		specRefLine:   tokenZeroPos,
-		specRefColumn: tokenZeroPos,
+		hasName:     false,
+		hasID:       false,
+		hasStations: false,
+		hasTags:     false,
 	}
 
 	err := p.collectMetaEntries(&meta, tracker)
@@ -220,7 +207,7 @@ func applyMetaTags(
 	value string,
 ) {
 	for _, tag := range splitTrimmed(value, ",") {
-		if tag != emptyStr {
+		if tag != "" {
 			meta.Tags = append(meta.Tags, tag)
 			tracker.hasTags = true
 		}
@@ -277,7 +264,7 @@ func (p *parser) applyMetaTimeout(meta *ast.Meta, entry metaEntry) error {
 // meta.Parameters.
 func applyMetaParameters(meta *ast.Meta, value string) {
 	for _, param := range splitTrimmed(value, ",") {
-		if param != emptyStr {
+		if param != "" {
 			meta.Parameters = append(meta.Parameters, param)
 		}
 	}
@@ -439,8 +426,6 @@ func (p *parser) parseMetaEntry() (metaEntry, error) {
 // error at tok.
 func failedMetaEntry(tok lex.Token) metaEntry {
 	return metaEntry{
-		key:    emptyStr,
-		value:  emptyStr,
 		line:   tok.Line,
 		column: tok.Column,
 	}
@@ -450,7 +435,7 @@ func failedMetaEntry(tok lex.Token) metaEntry {
 func splitTrimmed(s, sep string) []string {
 	parts := strings.Split(s, sep)
 
-	result := make([]string, emptySliceLen, len(parts))
+	result := make([]string, 0, len(parts))
 
 	for _, part := range parts {
 		result = append(result, strings.TrimSpace(part))

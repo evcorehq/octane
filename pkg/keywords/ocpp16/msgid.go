@@ -25,14 +25,14 @@ const maxMsgIDAction = 24
 func nextMsgID(state api.State, station, action string) string {
 	key := msgCounterKey(station)
 	anyVal, exists := state.Pop(key)
-	n := noMessageCounter
+	n := 0
 
 	if exists {
 		var ok bool
 
 		n, ok = anyVal.(int)
 		if !ok {
-			n = noMessageCounter
+			n = 0
 		}
 	}
 

@@ -47,7 +47,7 @@ func cancelNodes(ctx context.Context, state *schedulerState) []string {
 // to run (ADR 0038): a failure without a run.
 func recordedSkipResult(params execParams, skip Skip, startedAt time.Time) StoryResult {
 	message := "skipped on purpose"
-	if skip.By != emptyString {
+	if skip.By != "" {
 		message += " by " + skip.By
 	}
 
@@ -55,7 +55,7 @@ func recordedSkipResult(params execParams, skip Skip, startedAt time.Time) Story
 		message += " on " + skip.At.UTC().Format(time.DateOnly)
 	}
 
-	if skip.Reason != emptyString {
+	if skip.Reason != "" {
 		message += ": " + skip.Reason
 	}
 

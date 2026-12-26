@@ -98,9 +98,9 @@ wrong flag or file.`,
 	}
 
 	registerSkipFilterFlags(cmd, flags)
-	cmd.Flags().StringVar(&flags.reason, "reason", emptyFlagValue, "why the stories do not run")
+	cmd.Flags().StringVar(&flags.reason, "reason", "", "why the stories do not run")
 	cmd.Flags().
-		StringVar(&flags.by, "by", emptyFlagValue, "who decided (default: the name of the user of this computer)")
+		StringVar(&flags.by, "by", "", "who decided (default: the name of the user of this computer)")
 
 	return cmd
 }
@@ -159,9 +159,9 @@ func newSkipListCmd() *cobra.Command {
 
 // registerSkipFileFlags registers the flags that name the file.
 func registerSkipFileFlags(cmd *cobra.Command, flags *skipFlagsT) {
-	cmd.Flags().StringVar(&flags.connection, flagConnection, emptyFlagValue,
+	cmd.Flags().StringVar(&flags.connection, flagConnection, "",
 		`connection profile of the CSMS, by path or by name in "connections/"; the skips stand beside it`)
-	cmd.Flags().StringVar(&flags.file, flagSkips, emptyFlagValue,
+	cmd.Flags().StringVar(&flags.file, flagSkips, "",
 		"file with the skips, in place of the one that --connection gives")
 }
 
@@ -170,7 +170,7 @@ func registerSkipFileFlags(cmd *cobra.Command, flags *skipFlagsT) {
 func registerSkipFilterFlags(cmd *cobra.Command, flags *skipFlagsT) {
 	registerFilterFlags(cmd, &flags.filter)
 	registerSkipFileFlags(cmd, flags)
-	cmd.Flags().StringVar(&flags.ocppVersion, "ocpp-version", emptyFlagValue,
+	cmd.Flags().StringVar(&flags.ocppVersion, "ocpp-version", "",
 		`only stories for this OCPP version: "1.6", "2.0.1", "2.1", or "all"`)
 }
 
@@ -184,7 +184,7 @@ func registerRunSkipFlags(cmd *cobra.Command, flags *runFlagsT) {
 
 // registerSkipsFlag registers the flag for the file with the recorded skips.
 func registerSkipsFlag(cmd *cobra.Command, flags *runFlagsT) {
-	cmd.Flags().StringVar(&flags.skipsFile, flagSkips, emptyFlagValue,
+	cmd.Flags().StringVar(&flags.skipsFile, flagSkips, "",
 		`file with the recorded skips of "octane skip" (default: beside the connection profile, or `+
 			skips.DefaultFile+`)`)
 }
@@ -192,13 +192,13 @@ func registerSkipsFlag(cmd *cobra.Command, flags *runFlagsT) {
 // skipsPath returns the path of the file with the skips: file when it is set,
 // or else the one for the connection profile.
 func skipsPath(file, connection string) (string, error) {
-	if file != emptyFlagValue || connection == emptyFlagValue {
+	if file != "" || connection == "" {
 		return orDefault(file), nil
 	}
 
 	profile, err := findConnection(connection)
 	if err != nil {
-		return emptyFlagValue, fmt.Errorf("--%s: %w", flagConnection, err)
+		return "", fmt.Errorf("--%s: %w", flagConnection, err)
 	}
 
 	return skips.PathFor(profile), nil
@@ -206,7 +206,7 @@ func skipsPath(file, connection string) (string, error) {
 
 // orDefault returns file, or the default one when it is empty.
 func orDefault(file string) string {
-	if file == emptyFlagValue {
+	if file == "" {
 		return skips.DefaultFile
 	}
 
@@ -227,7 +227,7 @@ func mustSkips(flags *runFlagsT) skips.Set {
 	}
 
 	load := skips.LoadOrEmpty
-	if flags.skipsFile != emptyFlagValue {
+	if flags.skipsFile != "" {
 		load = skips.Load
 	}
 
@@ -236,7 +236,7 @@ func mustSkips(flags *runFlagsT) skips.Set {
 		dieErrf(exitcode.ConfigError, "octane: %v\n", err)
 	}
 
-	if len(set) > zeroIntDefault {
+	if len(set) > 0 {
 		_, _ = fmt.Fprintf(os.Stderr, "octane: %s holds %s; a skip counts as failed\n",
 			path, countStories(len(set), "skipped story", "skipped stories"))
 	}
@@ -246,7 +246,7 @@ func mustSkips(flags *runFlagsT) skips.Set {
 
 // countStories returns a number with its noun.
 func countStories(number int, one, more string) string {
-	if number == exactlyOneArg {
+	if number == 1 {
 		return "1 " + one
 	}
 
@@ -271,7 +271,7 @@ func addSkips(out io.Writer, storyPaths []string, globalFlags *globalFlagsT, fla
 	}
 
 	skip := runner.Skip{Reason: flags.reason, By: auditor(flags.by), At: time.Now()}
-	added := zeroIntDefault
+	added := 0
 
 	for _, story := range stories {
 		if filter.Match(story.Story) {
@@ -280,7 +280,7 @@ func addSkips(out io.Writer, storyPaths []string, globalFlags *globalFlagsT, fla
 		}
 	}
 
-	if added == zeroIntDefault {
+	if added == 0 {
 		return errors.New(noStoryMessage(storyPaths, version)) //nolint:err113 // the text of the run command
 	}
 
@@ -291,7 +291,7 @@ func addSkips(out io.Writer, storyPaths []string, globalFlags *globalFlagsT, fla
 
 	_, _ = fmt.Fprintf(out, "%s in %s\n", countStories(added, "story skipped", "stories skipped"), path)
 
-	if more := countBlocked(stories, set); more > zeroIntDefault {
+	if more := countBlocked(stories, set); more > 0 {
 		_, _ = fmt.Fprintf(out, "%s on a skipped story, and will not run\n",
 			countStories(more, "more story depends", "more stories depend"))
 	}
@@ -323,7 +323,7 @@ func removeSkips(out io.Writer, storyPaths []string, globalFlags *globalFlagsT, 
 	})
 
 	removed := before - len(set)
-	if removed > zeroIntDefault {
+	if removed > 0 {
 		err = set.Save(path)
 		if err != nil {
 			return err //nolint:wrapcheck // it names the file
@@ -349,7 +349,7 @@ func storiesToRemove(
 	found := map[string]*ast.Story{}
 	hasOnlyIDs := reflect.DeepEqual(filter, runner.Filter{IDs: filter.IDs})
 
-	if hasOnlyIDs && len(storyPaths) == zeroIntDefault && flags.ocppVersion == emptyFlagValue {
+	if hasOnlyIDs && len(storyPaths) == 0 && flags.ocppVersion == "" {
 		for id := range set {
 			found[id] = &ast.Story{Meta: ast.Meta{ID: id}}
 		}
@@ -380,13 +380,13 @@ func listSkips(out io.Writer, flags *skipFlagsT) error {
 		return err
 	}
 
-	listed := make([]listedSkip, zeroIntDefault, len(set))
-	rows := make([][]string, zeroIntDefault, len(set))
+	listed := make([]listedSkip, 0, len(set))
+	rows := make([][]string, 0, len(set))
 
 	for _, id := range slices.Sorted(maps.Keys(set)) {
 		skip := set[id]
 		one := listedSkip{Story: id, Reason: skip.Reason, By: skip.By}
-		date := emptyFlagValue
+		date := ""
 
 		if !skip.At.IsZero() {
 			one.At = &skip.At
@@ -401,7 +401,7 @@ func listSkips(out io.Writer, flags *skipFlagsT) error {
 		return printJSON(out, listed)
 	}
 
-	if len(set) == zeroIntDefault {
+	if len(set) == 0 {
 		_, _ = fmt.Fprintf(os.Stderr, "octane: no skip in %s\n", path)
 	}
 
@@ -431,13 +431,13 @@ func skipStories(
 	flags *skipFlagsT,
 ) (stories []runner.SelectedStory, version string, paths []string, err error) {
 	cfg, _ := loadRunConfig(globalFlags, &runFlagsT{ocppVersion: flags.ocppVersion})
-	if len(storyPaths) == zeroIntDefault {
+	if len(storyPaths) == 0 {
 		storyPaths = []string{cfg.StoriesDir}
 	}
 
 	stories, err = runner.Select(runner.Config{StoryPaths: storyPaths, OCPPVersion: cfg.OCPPVersion})
 	if err != nil {
-		return nil, emptyFlagValue, nil, fmt.Errorf("read the stories: %w", err)
+		return nil, "", nil, fmt.Errorf("read the stories: %w", err)
 	}
 
 	return stories, cfg.OCPPVersion, storyPaths, nil
@@ -447,7 +447,7 @@ func skipStories(
 func openSkips(flags *skipFlagsT) (string, skips.Set, error) {
 	path, err := skipsPath(flags.file, flags.connection)
 	if err != nil {
-		return emptyFlagValue, nil, err
+		return "", nil, err
 	}
 
 	set, err := skips.LoadOrEmpty(path)
@@ -457,16 +457,16 @@ func openSkips(flags *skipFlagsT) (string, skips.Set, error) {
 
 // auditor returns name, or the name of the user of this computer.
 func auditor(name string) string {
-	if name != emptyFlagValue {
+	if name != "" {
 		return name
 	}
 
 	current, err := user.Current()
 	if err != nil {
-		return emptyFlagValue
+		return ""
 	}
 
-	if current.Name != emptyFlagValue {
+	if current.Name != "" {
 		return current.Name
 	}
 
@@ -496,7 +496,7 @@ func countBlocked(stories []runner.SelectedStory, set skips.Set) int {
 		})
 	}
 
-	blocked := zeroIntDefault
+	blocked := 0
 
 	for id := range depends {
 		if _, skipped := set[id]; !skipped && needsSkipped(id, map[string]bool{}) {

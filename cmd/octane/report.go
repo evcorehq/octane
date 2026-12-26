@@ -106,7 +106,7 @@ func (s reportedStory) result() runner.StoryResult {
 		result.Findings = append(result.Findings, runner.Finding(finding))
 	}
 
-	if len(s.Trace.Frames) > zeroIntDefault {
+	if len(s.Trace.Frames) > 0 {
 		result.Trace = &runner.Trace{Frames: make([][]byte, len(s.Trace.Frames))}
 		for index, frame := range s.Trace.Frames {
 			result.Trace.Frames[index] = frame

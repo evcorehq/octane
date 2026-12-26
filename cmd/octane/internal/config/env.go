@@ -8,9 +8,6 @@ import (
 	"time"
 )
 
-// emptyEnv is the named empty-string constant for environment variable checks.
-const emptyEnv = ""
-
 // skipVerifyTrue is the string "true" accepted by OCTANE_INSECURE_SKIP_VERIFY.
 const skipVerifyTrue = "true"
 
@@ -46,15 +43,15 @@ func ApplyEnv(cfg Config) Config {
 
 // applyEnvStrings applies string-typed environment variables to cfg.
 func applyEnvStrings(cfg Config) Config {
-	if v := os.Getenv("OCTANE_CACHE_DIR"); v != emptyEnv {
+	if v := os.Getenv("OCTANE_CACHE_DIR"); v != "" {
 		cfg.CacheDir = v
 	}
 
-	if v := os.Getenv("OCTANE_OCPP_VERSION"); v != emptyEnv {
+	if v := os.Getenv("OCTANE_OCPP_VERSION"); v != "" {
 		cfg.OCPPVersion = v
 	}
 
-	if v := os.Getenv("OCTANE_FAIL_ON"); v != emptyEnv {
+	if v := os.Getenv("OCTANE_FAIL_ON"); v != "" {
 		cfg.FailOn = v
 	}
 
@@ -73,7 +70,7 @@ func applyEnvNumerics(cfg Config) Config {
 // is set and contains a valid integer.
 func applyEnvMaxParallel(cfg Config) Config {
 	v := os.Getenv("OCTANE_MAX_PARALLEL")
-	if v == emptyEnv {
+	if v == "" {
 		return cfg
 	}
 
@@ -91,7 +88,7 @@ func applyEnvMaxParallel(cfg Config) Config {
 // is set and contains a valid duration string.
 func applyEnvLockTimeout(cfg Config) Config {
 	v := os.Getenv("OCTANE_LOCK_TIMEOUT")
-	if v == emptyEnv {
+	if v == "" {
 		return cfg
 	}
 

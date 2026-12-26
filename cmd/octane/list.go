@@ -83,7 +83,7 @@ Exit codes: 0, also when no story matches; 2 when a story cannot be read;
 	}
 
 	registerFilterFlags(cmd, &flags.filter)
-	cmd.Flags().StringVar(&flags.ocppVersion, "ocpp-version", emptyFlagValue,
+	cmd.Flags().StringVar(&flags.ocppVersion, "ocpp-version", "",
 		`only stories for this OCPP version: "1.6", "2.0.1", "2.1", or "all"`)
 	cmd.Flags().StringVar(&flags.format, "format", formatText,
 		`output format: "text" or "json"`)
@@ -106,7 +106,7 @@ func listStories(
 	}
 
 	cfg, _ := loadRunConfig(globalFlags, &runFlagsT{ocppVersion: flags.ocppVersion})
-	if len(storyPaths) == zeroIntDefault {
+	if len(storyPaths) == 0 {
 		storyPaths = []string{cfg.StoriesDir}
 	}
 
@@ -119,7 +119,7 @@ func listStories(
 		return fmt.Errorf("list: %w", err)
 	}
 
-	if len(stories) == zeroIntDefault {
+	if len(stories) == 0 {
 		_, _ = fmt.Fprintf(os.Stderr, "octane: %s\n", noStoryMessage(storyPaths, cfg.OCPPVersion))
 	}
 
@@ -169,7 +169,7 @@ func describeStories(stories []runner.SelectedStory) []listedStory {
 // specRef returns the Spec-Ref of a story, or nothing for a helper.
 func specRef(story runner.SelectedStory) string {
 	if story.Meta.SpecRef == nil {
-		return emptyFlagValue
+		return ""
 	}
 
 	return *story.Meta.SpecRef
@@ -185,7 +185,7 @@ func countTags(stories []runner.SelectedStory) []listedTag {
 		}
 	}
 
-	tags := make([]listedTag, zeroIntDefault, len(counts))
+	tags := make([]listedTag, 0, len(counts))
 	for _, tag := range slices.Sorted(maps.Keys(counts)) {
 		tags = append(tags, listedTag{Tag: tag, Stories: counts[tag]})
 	}
@@ -200,7 +200,7 @@ func countTags(stories []runner.SelectedStory) []listedTag {
 // printJSON writes value to out as indented JSON.
 func printJSON(out io.Writer, value any) error {
 	encoder := json.NewEncoder(out)
-	encoder.SetIndent(emptyFlagValue, "  ")
+	encoder.SetIndent("", "  ")
 	encoder.SetEscapeHTML(false)
 
 	err := encoder.Encode(value)
@@ -241,12 +241,12 @@ func printTags(out io.Writer, tags []listedTag) error {
 func terminalWidth(out io.Writer) int {
 	file, ok := out.(term.File)
 	if !ok || !term.IsTerminal(file.Fd()) {
-		return zeroIntDefault
+		return 0
 	}
 
 	width, _, err := term.GetSize(file.Fd())
 	if err != nil {
-		return zeroIntDefault
+		return 0
 	}
 
 	return width
@@ -255,7 +255,7 @@ func terminalWidth(out io.Writer) int {
 // printTable writes a table without borders to out. On a terminal it has
 // colours, and cuts the lines at its width. Without rows it writes nothing.
 func printTable(out io.Writer, headers []string, rows [][]string) error {
-	if len(rows) == zeroIntDefault {
+	if len(rows) == 0 {
 		return nil
 	}
 
@@ -272,7 +272,7 @@ func printTable(out io.Writer, headers []string, rows [][]string) error {
 			switch {
 			case row == table.HeaderRow:
 				return header
-			case column == zeroIntDefault:
+			case column == 0:
 				return first
 			default:
 				return cell
@@ -288,7 +288,7 @@ func printTable(out io.Writer, headers []string, rows [][]string) error {
 	}
 
 	text = strings.Join(lines, "\n")
-	if width := terminalWidth(out); width > zeroIntDefault {
+	if width := terminalWidth(out); width > 0 {
 		text = lipgloss.NewStyle().MaxWidth(width).Render(text)
 	}
 

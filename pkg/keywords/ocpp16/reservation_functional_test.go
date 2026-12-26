@@ -233,7 +233,7 @@ func (c *recordingClock) After(time.Duration) <-chan time.Time {
 func Test_reservationExpires(t *testing.T) {
 	t.Parallel()
 
-	expiry := time.Date(testNowYear, testNowMonth, testNowDay, testNowHour, 0, 0, 0, time.UTC)
+	expiry := time.Date(testNowYear, 1, 1, testNowHour, 0, 0, 0, time.UTC)
 
 	for _, tc := range []struct {
 		name       string

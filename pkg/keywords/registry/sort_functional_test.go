@@ -30,22 +30,9 @@ const (
 	// multiple times and exercises the within-bucket lexicographic sort.
 	keywordCount = 50
 
-	// shuffleStart is the starting index for the Fisher-Yates shuffle
-	// upper bound: shuffle begins from keywordCount-1 and stops when
-	// idx > shuffleStop.
-	shuffleStop = 0
-
-	// shuffleIncrement is the step added to idx when selecting the
-	// random swap partner (idx+shuffleIncrement).
-	shuffleIncrement = 1
-
 	// shuffleLastIdx is the starting index for the Fisher-Yates loop:
 	// the last valid index in the keywords slice.
 	shuffleLastIdx = keywordCount - 1
-
-	// sortStartIdx is the first index checked by isSortedByLayerVersionPattern;
-	// pairs are checked starting at [1] vs [0].
-	sortStartIdx = 1
 )
 
 // layerValues returns the two legal Layer values in ascending order.
@@ -79,8 +66,8 @@ func buildShuffledKeywords(rng rand.Rand) []api.Keyword {
 
 	// Fisher-Yates shuffle using the injected RNG so the order is
 	// deterministic for a fixed seed yet differs from the sorted order.
-	for idx := shuffleLastIdx; idx > shuffleStop; idx-- {
-		jdx := rng.Intn(idx + shuffleIncrement)
+	for idx := shuffleLastIdx; idx > 0; idx-- {
+		jdx := rng.Intn(idx + 1)
 		keywords[idx], keywords[jdx] = keywords[jdx], keywords[idx]
 	}
 
@@ -105,8 +92,8 @@ func isPairOutOfOrder(prev, curr api.Keyword) bool {
 // (Layer asc, OCPPVersion asc, Pattern lex asc), the canonical order
 // required by constitution principle IV and AC1.
 func isSortedByLayerVersionPattern(keywords []api.Keyword) bool {
-	for idx := sortStartIdx; idx < len(keywords); idx++ {
-		if isPairOutOfOrder(keywords[idx-sortStartIdx], keywords[idx]) {
+	for idx := 1; idx < len(keywords); idx++ {
+		if isPairOutOfOrder(keywords[idx-1], keywords[idx]) {
 			return false
 		}
 	}

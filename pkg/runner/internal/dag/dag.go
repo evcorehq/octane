@@ -15,10 +15,6 @@ import (
 	"strings"
 )
 
-// firstEdgeIdx is the index of the first edge in the cycle edge list,
-// used when printing the closing node of a cycle path.
-const firstEdgeIdx = 0
-
 // Node is a vertex in the dependency graph. Each node corresponds to
 // a single story identified by its stable snake_case ID.
 type Node struct {
@@ -117,7 +113,7 @@ func (g *Graph) AddEdge(edge Edge) error {
 	if cyclePath := g.reachablePath(edge.To, edge.From); cyclePath != nil {
 		// Build the cycle edge list: the new edge first, then the
 		// existing path back, so the sequence closes the loop.
-		cycleEdges := make([]Edge, emptyInitialLen, len(cyclePath)+1)
+		cycleEdges := make([]Edge, 0, len(cyclePath)+1)
 		cycleEdges = append(cycleEdges, edge)
 		cycleEdges = append(cycleEdges, cyclePath...)
 
@@ -208,7 +204,7 @@ type CycleError struct {
 // Error returns a human-readable description of the cycle, listing
 // every participating edge.
 func (e *CycleError) Error() string {
-	if len(e.Edges) == zeroInDegree {
+	if len(e.Edges) == 0 {
 		return "dag: cycle detected (no edge details available)"
 	}
 
@@ -217,7 +213,7 @@ func (e *CycleError) Error() string {
 		froms[i] = edge.From
 	}
 
-	froms = append(froms, e.Edges[firstEdgeIdx].From)
+	froms = append(froms, e.Edges[0].From)
 
 	return "dag: cycle detected: " + strings.Join(froms, " -> ")
 }

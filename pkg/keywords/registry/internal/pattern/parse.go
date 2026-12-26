@@ -57,31 +57,13 @@ const (
 	KindPlaceholder
 )
 
-// emptyString is the named constant for an empty string, required
-// by the add-constant linter rule when "" appears three or more times.
-const emptyString = ""
-
-// minInitialCap is the minimum initial capacity for the token slice.
-const minInitialCap = 1
-
 // capacityDivisor is the divisor for the capacity heuristic.
 const capacityDivisor = 4
-
-// zeroIdx is the zero index / empty-length sentinel.
-const zeroIdx = 0
 
 // fmtPlaceholderError is the repeated format string used when a
 // placeholder is malformed; it is extracted to avoid the add-constant
 // lint violation for string literals that appear three or more times.
 const fmtPlaceholderError = "placeholder %q: %w in pattern %q"
-
-// notFound is the sentinel value returned by strings.IndexByte when
-// a byte is not found.
-const notFound = -1
-
-// bracketWidth is the character width of a single brace character
-// '{' or '}', used for inclusive/exclusive slice bounds.
-const bracketWidth = 1
 
 // String returns a human-readable label for the Kind value.
 func (k Kind) String() string {
@@ -215,13 +197,13 @@ type parseResult struct {
 // Parse returns.
 func Parse(pattern string) ([]Token, error) {
 	// Pre-allocate at least one slot; typical patterns are short.
-	initialCap := max(len(pattern)/capacityDivisor, minInitialCap)
+	initialCap := max(len(pattern)/capacityDivisor, 1)
 
-	tokens := make([]Token, zeroIdx, initialCap)
+	tokens := make([]Token, 0, initialCap)
 
 	remaining := pattern
 
-	for len(remaining) > zeroIdx {
+	for len(remaining) > 0 {
 		res, err := parseStep(tokens, remaining, pattern)
 		if err != nil {
 			return nil, err
@@ -235,7 +217,7 @@ func Parse(pattern string) ([]Token, error) {
 		}
 	}
 
-	if len(tokens) == zeroIdx {
+	if len(tokens) == 0 {
 		return nil, errEmptyPattern
 	}
 
@@ -254,9 +236,8 @@ func parseStep(
 	closeIdx := strings.IndexByte(remaining, '}')
 
 	emptyResult := parseResult{
-		tokens:    tokens,
-		remaining: emptyString,
-		done:      false,
+		tokens: tokens,
+		done:   false,
 	}
 
 	err := checkBareClose(closeIdx, openIdx, remaining, pattern)
@@ -264,15 +245,14 @@ func parseStep(
 		return emptyResult, err
 	}
 
-	if openIdx == notFound {
-		if lit := makeLiteral(remaining); lit.Text != emptyString {
+	if openIdx == -1 {
+		if lit := makeLiteral(remaining); lit.Text != "" {
 			tokens = append(tokens, lit)
 		}
 
 		return parseResult{
-			tokens:    tokens,
-			remaining: emptyString,
-			done:      true,
+			tokens: tokens,
+			done:   true,
 		}, nil
 	}
 
@@ -297,8 +277,8 @@ func checkBareClose(
 	closeIdx, openIdx int,
 	remaining, pattern string,
 ) error {
-	isBareClose := closeIdx != notFound &&
-		(openIdx == notFound || closeIdx < openIdx)
+	isBareClose := closeIdx != -1 &&
+		(openIdx == -1 || closeIdx < openIdx)
 
 	if !isBareClose {
 		return nil
@@ -319,12 +299,12 @@ func appendLeadingLiteral(
 	remaining string,
 	openIdx int,
 ) []Token {
-	if openIdx <= zeroIdx {
+	if openIdx <= 0 {
 		return tokens
 	}
 
 	lit := makeLiteral(remaining[:openIdx])
-	if lit.Text != emptyString {
+	if lit.Text != "" {
 		tokens = append(tokens, lit)
 	}
 
@@ -338,19 +318,19 @@ func parsePlaceholderFromRemaining(
 	remaining, pattern string,
 ) (Token, string, error) {
 	closeIdx := strings.IndexByte(remaining, '}')
-	if closeIdx == notFound {
-		return Token{}, emptyString,
+	if closeIdx == -1 {
+		return Token{}, "",
 			fmt.Errorf("%w in pattern %q", errUnclosedBrace, pattern)
 	}
 
-	raw := remaining[:closeIdx+bracketWidth]
+	raw := remaining[:closeIdx+1]
 
 	tok, err := parsePlaceholder(raw, pattern)
 	if err != nil {
-		return Token{}, emptyString, err
+		return Token{}, "", err
 	}
 
-	return tok, remaining[closeIdx+bracketWidth:], nil
+	return tok, remaining[closeIdx+1:], nil
 }
 
 // makeLiteral builds a [KindLiteral] token from a raw string
@@ -361,8 +341,6 @@ func makeLiteral(raw string) Token {
 	return Token{
 		Kind: KindLiteral,
 		Text: strings.TrimSpace(raw),
-		Name: emptyString,
-		Type: emptyString,
 	}
 }
 
@@ -371,9 +349,9 @@ func makeLiteral(raw string) Token {
 // used only to produce human-readable error messages.
 func parsePlaceholder(raw, fullPattern string) (Token, error) {
 	// raw is guaranteed to start with '{' and end with '}'.
-	inner := raw[bracketWidth : len(raw)-bracketWidth]
+	inner := raw[1 : len(raw)-1]
 
-	if inner == emptyString {
+	if inner == "" {
 		return Token{}, fmt.Errorf(
 			"%w %q in pattern %q",
 			errEmptyPlaceholder,
@@ -395,7 +373,7 @@ func parsePlaceholder(raw, fullPattern string) (Token, error) {
 	name := before
 	typePart := after
 
-	if name == emptyString {
+	if name == "" {
 		return Token{}, fmt.Errorf(
 			fmtPlaceholderError,
 			raw,
@@ -404,7 +382,7 @@ func parsePlaceholder(raw, fullPattern string) (Token, error) {
 		)
 	}
 
-	if typePart == emptyString {
+	if typePart == "" {
 		return Token{}, fmt.Errorf(
 			fmtPlaceholderError,
 			raw,

@@ -31,9 +31,6 @@ const (
 	// goldenBaseYear is the year used in fixedTime for golden test fixtures.
 	goldenBaseYear = 2024
 
-	// goldenBaseMonth is the month (January) used in fixedTime.
-	goldenBaseMonth = 1
-
 	// goldenBaseDay is the day-of-month used in fixedTime.
 	goldenBaseDay = 15
 
@@ -42,12 +39,6 @@ const (
 
 	// totalStories is the total number of stories in the golden result.
 	totalStories = 3
-
-	// orderFirst is the Order index for the first story (zero-based index 1).
-	orderFirst = 1
-
-	// orderSecond is the Order index for the second story.
-	orderSecond = 2
 
 	// scopeKeyCP01 is the station scope key used in golden test fixtures.
 	scopeKeyCP01 = "CP01"
@@ -69,27 +60,16 @@ const (
 
 	// filePerms is the file permission bits used when writing golden files.
 	filePerms = 0o600
-
-	// countOne is used for result counts that equal one (1 passed, 1 failed,
-	// 1 skipped, 1 cache hit) in the golden test fixture.
-	countOne = 1
-
-	// zeroTimeField is the zero value for minute, second, and nanosecond
-	// arguments in time.Date calls.
-	zeroTimeField = 0
-
-	// zeroOffset is the zero second offset used in fixedTime(zeroOffset) calls.
-	zeroOffset = 0
 )
 
 // fixedTime returns a deterministic time for test fixtures.
 func fixedTime(offsetSeconds int) time.Time {
 	base := time.Date(
 		goldenBaseYear,
-		goldenBaseMonth,
+		1,
 		goldenBaseDay,
 		goldenBaseHour,
-		zeroTimeField, zeroTimeField, zeroTimeField,
+		0, 0, 0,
 		time.UTC,
 	)
 
@@ -107,13 +87,12 @@ func goldenPassedStory() runner.StoryResult {
 	}
 
 	return runner.StoryResult{
-		Order:       orderZero,
 		TestID:      "tc_boot_notification",
 		ScopeKey:    scopeKeyCP01,
 		OCPPVersion: ocppVersion16,
 		Status:      runner.StatusPassed,
 		CacheStatus: runner.CacheHitPass,
-		StartedAt:   fixedTime(zeroOffset),
+		StartedAt:   fixedTime(0),
 		FinishedAt:  fixedTime(startAt10),
 		Findings:    nil,
 		Trace:       passedTrace,
@@ -125,7 +104,7 @@ func goldenPassedStory() runner.StoryResult {
 // goldenFailedStory returns the failed Heartbeat story fixture.
 func goldenFailedStory() runner.StoryResult {
 	return runner.StoryResult{
-		Order:       orderFirst,
+		Order:       1,
 		TestID:      "tc_heartbeat",
 		ScopeKey:    scopeKeyCP01,
 		OCPPVersion: ocppVersion16,
@@ -155,7 +134,7 @@ func goldenFailedStory() runner.StoryResult {
 // goldenSkippedStory returns the skipped StatusNotification story fixture.
 func goldenSkippedStory() runner.StoryResult {
 	return runner.StoryResult{
-		Order:       orderSecond,
+		Order:       2,
 		TestID:      "tc_status_notification",
 		ScopeKey:    scopeKeyCP01,
 		OCPPVersion: ocppVersion16,
@@ -177,14 +156,14 @@ func goldenSkippedStory() runner.StoryResult {
 func buildGoldenResult() *runner.RunResult {
 	return &runner.RunResult{
 		RunID:      "01ARZ3NDEKTSV4RRFFQ69G5FAV",
-		StartedAt:  fixedTime(zeroOffset),
+		StartedAt:  fixedTime(0),
 		FinishedAt: fixedTime(finishedAtSec),
 		Summary: runner.Summary{
 			Total:     totalStories,
-			Passed:    countOne,
-			Failed:    countOne,
-			Skipped:   countOne,
-			CacheHits: countOne,
+			Passed:    1,
+			Failed:    1,
+			Skipped:   1,
+			CacheHits: 1,
 		},
 		Stories: []runner.StoryResult{
 			goldenPassedStory(),

@@ -65,7 +65,7 @@ RUN                      PASS  FAIL  SKIP  BLOCK  TODO  SCORE
 		"01": "csms-a|" + bootFails, "02": "|" + helperOnly, "03": "csms-a|" + bootWorks + "," + listSkip,
 	})
 
-	got, err := trendText(dir, emptyFlagValue, 62)
+	got, err := trendText(dir, "", 62)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +90,7 @@ func TestRunTrend_Connection(t *testing.T) {
 		"01": "csms-a|" + bootFails, "02": "csms-b|" + bootWorks, "03": "|" + bootWorks,
 	})
 
-	_, err := trendText(dir, emptyFlagValue, defaultTrendWidth)
+	_, err := trendText(dir, "", defaultTrendWidth)
 	if !errors.Is(err, errManyConnections) || !strings.Contains(err.Error(), "csms-a, csms-b") {
 		t.Errorf("got %v, want %v with both names", err, errManyConnections)
 	}
@@ -122,7 +122,7 @@ func TestWriteReports_Connection(t *testing.T) {
 	t.Parallel()
 
 	for connection, want := range map[string]string{
-		"connections/csms-a.yaml": "csms-a", "csms-a": "csms-a", emptyFlagValue: emptyFlagValue,
+		"connections/csms-a.yaml": "csms-a", "csms-a": "csms-a", "": "",
 	} {
 		path, err := writeReports(&runner.RunResult{RunID: "01"},
 			&runFlagsT{reportDir: t.TempDir(), connection: connection})

@@ -155,7 +155,7 @@ func csmsRespondsToStartTransaction(
 		)
 	}
 
-	if txID := int(conf.TransactionId().Value()); txID > positiveTransactionIDBoundary {
+	if txID := int(conf.TransactionId().Value()); txID > 0 {
 		state.Stash(transactionIDKey, txID)
 	}
 
@@ -185,7 +185,7 @@ func startTransactionAssignsPositiveTransactionID(
 		)
 	}
 
-	if txID := conf.TransactionId().Value(); txID <= positiveTransactionIDBoundary {
+	if txID := conf.TransactionId().Value(); txID <= 0 {
 		return fmt.Errorf(
 			"ocpp16: StartTransaction.conf transactionId must be positive, got %d",
 			txID,

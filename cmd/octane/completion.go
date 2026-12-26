@@ -38,7 +38,7 @@ To load completions in the current shell session:
 
   PowerShell:
     octane completion powershell | Out-String | Invoke-Expression`,
-		Args:      cobra.ExactArgs(exactlyOneArg),
+		Args:      cobra.ExactArgs(1),
 		ValidArgs: []string{shellBash, shellZsh, "fish", "powershell"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return generateCompletion(cmd, args, root)
@@ -53,7 +53,7 @@ func generateCompletion(
 	args []string,
 	root *cobra.Command,
 ) error {
-	shell := args[firstArgIndex]
+	shell := args[0]
 
 	var err error
 

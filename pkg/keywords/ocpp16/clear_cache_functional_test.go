@@ -152,7 +152,7 @@ func Test_stationRespondsToClearCache_failsOnUnknownStatus(t *testing.T) {
 		t.Error("stationRespondsToClearCache: want error for status Unlocked, got nil")
 	}
 
-	if sent := station.SentFrames(); len(sent) != emptyCollectionCount {
+	if sent := station.SentFrames(); len(sent) != 0 {
 		t.Errorf("stationRespondsToClearCache: sent %d frames, want none", len(sent))
 	}
 }

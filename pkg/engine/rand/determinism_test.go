@@ -51,15 +51,6 @@ const (
 // 0 and 2 of the golden Intn sequence.
 const goldenIntnVal16 = 16
 
-// floatZero is the float64 lower bound for Float64 range checks.
-const floatZero = 0.0
-
-// intZero is the lower bound for Int63 non-negative assertions.
-const intZero = 0
-
-// maxFloat64Exclusive is the exclusive upper bound for Float64 range checks.
-const maxFloat64Exclusive = 1.0
-
 // goldenInt63SeqA0 through goldenInt63SeqA6 are the even-indexed interleaved
 // Int63 golden values in goldenInt63Seq (the values that follow the named
 // goldenInt63ValN anchors in each triplet).
@@ -330,7 +321,7 @@ func assertInt63NonNegative(
 	t.Helper()
 
 	for idx := range count {
-		if val := rng.Int63(); val < intZero {
+		if val := rng.Int63(); val < 0 {
 			t.Errorf("Int63[%d]=%d is negative", idx, val)
 		}
 	}
@@ -347,7 +338,7 @@ func assertFloat64InRange(
 
 	for idx := range count {
 		val := rng.Float64()
-		if val < floatZero || val >= maxFloat64Exclusive {
+		if val < 0.0 || val >= 1.0 {
 			t.Errorf("Float64[%d]=%g out of [0.0, 1.0)", idx, val)
 		}
 	}
@@ -364,7 +355,7 @@ func assertIntnInRange(
 
 	for idx := range count {
 		val := rng.Intn(bound)
-		if val < intZero || val >= bound {
+		if val < 0 || val >= bound {
 			t.Errorf("Intn(%d)[%d]=%d out of [0, %d)", bound, idx, val, bound)
 		}
 	}

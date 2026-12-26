@@ -29,18 +29,6 @@ const (
 	chainIDC = "chain_c"
 	// writeFilePerm is the file permission used by the writeFile helper.
 	writeFilePerm = 0o600
-	// emptyCacheDir is the zero-value cache directory (caching disabled).
-	emptyCacheDir = ""
-	// emptyOCPPVersion is the zero-value OCPP version string.
-	emptyOCPPVersion = ""
-	// zeroMaxParallel means unlimited parallelism (runner chooses).
-	zeroMaxParallel = 0
-	// zeroLockTimeout means no lock timeout.
-	zeroLockTimeout = 0
-	// zeroShardIndex is the default (no sharding).
-	zeroShardIndex = 0
-	// zeroShardTotal is the default (no sharding).
-	zeroShardTotal = 0
 )
 
 // storyChainA is the root of a 4-deep chain: no dependencies.
@@ -252,15 +240,9 @@ func writeFile(t *testing.T, path, content string) {
 func noopCfg(storyDir string) runner.Config {
 	return runner.Config{
 		StoryPaths:         []string{storyDir},
-		MaxParallel:        zeroMaxParallel,
-		LockTimeout:        zeroLockTimeout,
 		NoWait:             false,
-		ShardIndex:         zeroShardIndex,
-		ShardTotal:         zeroShardTotal,
-		CacheDir:           emptyCacheDir,
 		NoCache:            true,
 		NoTraceOnPass:      false,
-		OCPPVersion:        emptyOCPPVersion,
 		InsecureSkipVerify: false,
 	}
 }
@@ -270,15 +252,10 @@ func noopCfg(storyDir string) runner.Config {
 func cachedCfg(storyDir, cacheDir string) runner.Config {
 	return runner.Config{
 		StoryPaths:         []string{storyDir},
-		MaxParallel:        zeroMaxParallel,
-		LockTimeout:        zeroLockTimeout,
 		NoWait:             false,
-		ShardIndex:         zeroShardIndex,
-		ShardTotal:         zeroShardTotal,
 		CacheDir:           cacheDir,
 		NoCache:            false,
 		NoTraceOnPass:      false,
-		OCPPVersion:        emptyOCPPVersion,
 		InsecureSkipVerify: false,
 	}
 }

@@ -11,18 +11,6 @@ import (
 	"slices"
 )
 
-// emptyInitialLen is the initial length for pre-allocated slices.
-const emptyInitialLen = 0
-
-// firstElem is the index of the first element in a slice.
-const firstElem = 0
-
-// dropFirst is the start index used to remove the first element.
-const dropFirst = 1
-
-// zeroInDegree is the in-degree value that marks a ready node.
-const zeroInDegree = 0
-
 // TopologicalOrder returns the nodes of g in a stable topological
 // execution order. Ties — multiple nodes whose in-degree drops to
 // zero simultaneously — are broken by lexicographic [Node.ID],
@@ -47,9 +35,9 @@ func TopologicalOrder(grph *Graph) ([]Node, error) {
 	ready := collectZeroInDegree(grph.nodes, inDeg)
 	sortByID(ready)
 
-	result := make([]Node, emptyInitialLen, len(grph.nodes))
+	result := make([]Node, 0, len(grph.nodes))
 
-	for len(ready) > zeroInDegree {
+	for len(ready) > 0 {
 		var current Node
 
 		current, ready = popFirst(ready)
@@ -75,7 +63,7 @@ func sortByID(nodes []Node) {
 
 // popFirst removes and returns the first element of the slice.
 func popFirst(nodes []Node) (Node, []Node) {
-	return nodes[firstElem], nodes[dropFirst:]
+	return nodes[0], nodes[1:]
 }
 
 // processNeighbors decrements in-degree for every neighbor of current,
@@ -88,12 +76,12 @@ func processNeighbors(
 	ready []Node,
 ) []Node {
 	adjacentLen := len(grph.adjacency[current.ID])
-	newReady := make([]Node, emptyInitialLen, adjacentLen)
+	newReady := make([]Node, 0, adjacentLen)
 
 	for _, neighborID := range grph.adjacency[current.ID] {
 		inDeg[neighborID]--
 
-		if inDeg[neighborID] == zeroInDegree {
+		if inDeg[neighborID] == 0 {
 			idx := grph.nodeIndex[neighborID]
 			newReady = append(newReady, grph.nodes[idx])
 		}
@@ -139,10 +127,10 @@ func collectZeroInDegree(
 	nodes []Node,
 	inDeg map[string]int,
 ) []Node {
-	out := make([]Node, emptyInitialLen, len(nodes))
+	out := make([]Node, 0, len(nodes))
 
 	for _, node := range nodes {
-		if inDeg[node.ID] == zeroInDegree {
+		if inDeg[node.ID] == 0 {
 			out = append(out, node)
 		}
 	}

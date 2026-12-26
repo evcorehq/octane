@@ -9,19 +9,6 @@ import (
 	"time"
 )
 
-// waiterChanBuf is the buffer size for each waiter's time channel.
-// A buffer of 1 allows Advance to send without blocking even when the
-// waiter has not yet selected on the channel.
-const waiterChanBuf = 1
-
-// zeroDuration is the zero-duration sentinel compared in Sleep to short-
-// circuit immediately when d == 0. Required by add-constant.
-const zeroDuration time.Duration = 0
-
-// emptyWaiters is the initial-capacity zero used when allocating the
-// waiters slice.
-const emptyWaiters = 0
-
 // waiter represents a single goroutine blocked in Sleep or After, holding
 // the duration it is waiting for and the deadline (seed + accumulated wait).
 type waiter struct {
@@ -47,7 +34,7 @@ func Deterministic(seed time.Time) *DeterministicClock {
 	return &DeterministicClock{
 		mu:      sync.Mutex{},
 		now:     seed,
-		waiters: make([]*waiter, emptyWaiters),
+		waiters: make([]*waiter, 0),
 	}
 }
 
@@ -64,7 +51,7 @@ func (c *DeterministicClock) Now() time.Time {
 // Returns ctx.Err() if the context is cancelled before d elapses.
 // Returns nil immediately when d == 0.
 func (c *DeterministicClock) Sleep(ctx context.Context, d time.Duration) error {
-	if d == zeroDuration {
+	if d == 0 {
 		return nil
 	}
 
@@ -108,7 +95,7 @@ func (c *DeterministicClock) register(d time.Duration) *waiter {
 
 	wtr := &waiter{
 		deadline: c.now.Add(d),
-		ch:       make(chan time.Time, waiterChanBuf),
+		ch:       make(chan time.Time, 1),
 	}
 
 	if !c.now.Before(wtr.deadline) {
@@ -128,7 +115,7 @@ func (c *DeterministicClock) deregister(target *waiter) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	remaining := c.waiters[:emptyWaiters]
+	remaining := c.waiters[:0]
 
 	for _, wtr := range c.waiters {
 		if wtr != target {
@@ -147,7 +134,7 @@ func (c *DeterministicClock) deregister(target *waiter) {
 // because all sends to wtr.ch are non-blocking (buffered with waiterChanBuf)
 // and c.waiters is only accessed while c.mu is held.
 func (c *DeterministicClock) drainWaiters() {
-	remaining := c.waiters[:emptyWaiters]
+	remaining := c.waiters[:0]
 
 	for _, wtr := range c.waiters {
 		if !c.now.Before(wtr.deadline) {

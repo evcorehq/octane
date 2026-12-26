@@ -118,7 +118,7 @@ func operatorAsksRemoteStopForRunningTransaction(
 func runningTransactionID(state api.State) (int, bool) {
 	val, ok := state.Pop(transactionIDKey)
 	if !ok {
-		return noNumericPayloadValue, false
+		return 0, false
 	}
 
 	state.Stash(transactionIDKey, val)

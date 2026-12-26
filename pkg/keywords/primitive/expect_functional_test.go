@@ -55,12 +55,6 @@ const (
 
 	// messageTypeCALLRESULT is the OCPP-J message-type code for a CALLRESULT.
 	messageTypeCALLRESULT = 3
-
-	// frozenDayFirst is the first day of the month used in frozenNow.
-	frozenDayFirst = 1
-
-	// zeroTimeField is the zero value for hour/min/sec/nsec in time.Date.
-	zeroTimeField = 0
 )
 
 // frozenNow returns a fixed deterministic clock value to inject into MockState
@@ -68,8 +62,8 @@ const (
 // (constitution principle IV).
 func frozenNow() time.Time {
 	return time.Date(
-		frozenYear, time.January, frozenDayFirst,
-		zeroTimeField, zeroTimeField, zeroTimeField, zeroTimeField,
+		frozenYear, time.January, 1,
+		0, 0, 0, 0,
 		time.UTC,
 	)
 }

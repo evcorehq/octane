@@ -12,14 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/story/ast"
 )
 
-// minStationCount is the minimum number of stations enforced by
-// effectiveStationCount when both the story value and the override
-// are zero or negative.
-const minStationCount = 1
-
-// zeroOverride is the sentinel for a zero/unset station-count override.
-const zeroOverride = 0
-
 // storyNode is the internal representation of a single DAG node
 // before results are collected. It pairs the original AST with the
 // scope-specific execution key used for cache isolation.
@@ -125,7 +117,7 @@ func buildDAG(
 	}
 
 	grph := dag.New()
-	nodes := make([]storyNode, emptySliceLen, len(stories))
+	nodes := make([]storyNode, 0, len(stories))
 	nodeIdx := make(map[string]int, len(stories))
 
 	// Pre-scan: collect story IDs that appear as prerequisites in any
@@ -251,7 +243,7 @@ func addEdgesForScopeKey(
 ) error {
 	dependentNID := makeNodeID(storyAST.Meta.ID, depScopeKey)
 
-	if len(storyAST.Meta.Depends) > emptySliceLen {
+	if len(storyAST.Meta.Depends) > 0 {
 		ensureNodeExists(
 			dependentNID, storyAST, depScopeKey,
 			grph, nodes, nodeIdx,
@@ -309,12 +301,12 @@ func addStoryEdges(
 func effectiveStationCount(stationCount, override int) int {
 	count := stationCount
 
-	if override > zeroOverride {
+	if override > 0 {
 		count = override
 	}
 
-	if count < minStationCount {
-		count = minStationCount
+	if count < 1 {
+		count = 1
 	}
 
 	return count
@@ -433,7 +425,7 @@ func ensureNodeExists(
 //
 //	binary.BigEndian.Uint64(sha256(test_id)[:8]) % shardTotal == shardIndex
 func inShardFilter(testID string, shardIndex, shardTotal int) bool {
-	if shardTotal <= minShardTotal {
+	if shardTotal <= 0 {
 		return true
 	}
 

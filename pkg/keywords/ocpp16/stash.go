@@ -127,7 +127,7 @@ func heldCallsKey(station string) string {
 func popCSMSCallID(state api.State, station, action string) (string, error) {
 	val, ok := state.Pop(csmsCallIDKey(station, action))
 	if !ok {
-		return emptyUniqueID, api.MissingStepError(fmt.Sprintf(
+		return "", api.MissingStepError(fmt.Sprintf(
 			"ocpp16: station %q: no %s uniqueID stashed; call the CSMS-send keyword first",
 			station,
 			action,
@@ -136,7 +136,7 @@ func popCSMSCallID(state api.State, station, action string) (string, error) {
 
 	uid, ok := val.(string)
 	if !ok {
-		return emptyUniqueID, fmt.Errorf(
+		return "", fmt.Errorf(
 			"ocpp16: station %q: %s uniqueID stash has unexpected type %T",
 			station, action, val,
 		)

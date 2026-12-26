@@ -294,7 +294,7 @@ func Test_securityNotifications_acknowledged(t *testing.T) {
 			}
 
 			station.QueueFrame([]any{
-				msgTypeCallResult, station.SentFrames()[firstFrameIndex][uniqueIDIndex], map[string]any{},
+				msgTypeCallResult, station.SentFrames()[0][uniqueIDIndex], map[string]any{},
 			})
 
 			if err := runKeyword(t, state, tc.acks, map[string]any{"timeout": defaultTimeout}); err != nil {

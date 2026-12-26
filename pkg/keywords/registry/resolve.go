@@ -19,18 +19,6 @@ const (
 	// "did you mean?" suggestion in [NoMatchError.Closest]. Patterns
 	// farther than this distance are not surfaced.
 	maxLevenshteinSuggestion = 5
-
-	// noSuggestion is returned by closestPattern when no close match is found.
-	noSuggestion = ""
-
-	// emptySliceLen is the zero-capacity sentinel for make([]T, 0, n) calls.
-	emptySliceLen = 0
-
-	// zeroLayer is the zero-value sentinel for api.Layer fields.
-	zeroLayer api.Layer = 0
-
-	// zeroOCPPVersion is the zero-value sentinel for api.OCPPVersion fields.
-	zeroOCPPVersion api.OCPPVersion = 0
 )
 
 // Match is the successful result of a [Resolve] call. It pairs the
@@ -106,7 +94,7 @@ func eligibleCandidates(
 	all []api.Keyword,
 	ocppVersion api.OCPPVersion,
 ) []api.Keyword {
-	out := make([]api.Keyword, emptySliceLen, len(all))
+	out := make([]api.Keyword, 0, len(all))
 
 	for _, keyword := range all {
 		if !isEligible(keyword, ocppVersion) {
@@ -141,7 +129,7 @@ func isEligible(keyword api.Keyword, ocppVersion api.OCPPVersion) bool {
 	}
 
 	// Domain layer: zero OCPPVersion means version-agnostic.
-	return keyword.OCPPVersion == zeroOCPPVersion ||
+	return keyword.OCPPVersion == 0 ||
 		keyword.OCPPVersion == ocppVersion
 }
 
@@ -160,10 +148,8 @@ func tryMatch(step string, keyword api.Keyword) (Match, bool, error) {
 		// error to the caller.
 		return Match{ //nolint:nilerr // defensive skip; not caller-visible
 			Keyword: api.Keyword{
-				Pattern:     "",
-				Layer:       zeroLayer,
-				OCPPVersion: zeroOCPPVersion,
-				Func:        nil,
+				Pattern: "",
+				Func:    nil,
 			},
 			Args: api.Args{},
 		}, false, nil
@@ -173,10 +159,8 @@ func tryMatch(step string, keyword api.Keyword) (Match, bool, error) {
 	if !matched {
 		return Match{
 			Keyword: api.Keyword{
-				Pattern:     "",
-				Layer:       zeroLayer,
-				OCPPVersion: zeroOCPPVersion,
-				Func:        nil,
+				Pattern: "",
+				Func:    nil,
 			},
 			Args: api.Args{},
 		}, false, nil
@@ -218,12 +202,12 @@ func closestPattern(step string, all []api.Keyword) string {
 	}
 
 	closest := levenshtein.Closest(step, patterns)
-	if closest == noSuggestion {
-		return noSuggestion
+	if closest == "" {
+		return ""
 	}
 
 	if levenshtein.Distance(step, closest) > maxLevenshteinSuggestion {
-		return noSuggestion
+		return ""
 	}
 
 	return closest

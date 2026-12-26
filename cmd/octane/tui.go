@@ -28,7 +28,7 @@ import (
 // newTUICmd constructs and returns the "octane tui" subcommand.
 func newTUICmd(globalFlags *globalFlagsT) *cobra.Command {
 	flags := &runFlagsT{}
-	report := emptyFlagValue
+	report := ""
 
 	cmd := &cobra.Command{
 		Use:   "tui [story-paths...]",
@@ -66,7 +66,7 @@ Press ? for all keys. The keys of vim, the arrows and the mouse work.`,
 	registerRunECDSAFlags(cmd, flags)
 	registerRunFleetFlags(cmd, flags)
 	registerRunReportFlags(cmd, flags)
-	cmd.Flags().StringVar(&report, "report", emptyFlagValue,
+	cmd.Flags().StringVar(&report, "report", "",
 		"show this report at the start: an octane.json, or a report directory, which gives its last run")
 
 	return cmd
@@ -88,7 +88,7 @@ func openTUI(
 	mustReportFormats(flags)
 
 	cfg, shard := loadRunConfig(globalFlags, flags)
-	if len(storyPaths) == zeroIntDefault {
+	if len(storyPaths) == 0 {
 		storyPaths = []string{cfg.StoriesDir}
 	}
 
@@ -97,7 +97,7 @@ func openTUI(
 
 	// The first selection only checks the filter and the version.
 	_, err := runner.Select(base)
-	base.Filter, base.OCPPVersion = runner.Filter{}, emptyFlagValue
+	base.Filter, base.OCPPVersion = runner.Filter{}, ""
 
 	stories, allErr := runner.Select(base)
 
@@ -115,7 +115,7 @@ func openTUI(
 		Start:   start,
 		Skips:   base.Skips,
 		Skip: func(ids []string, reason string) (map[string]runner.Skip, error) {
-			skip := runner.Skip{Reason: reason, By: auditor(emptyFlagValue), At: time.Now()}
+			skip := runner.Skip{Reason: reason, By: auditor(""), At: time.Now()}
 
 			return changeSkips(flags, func(set skips.Set) {
 				for _, id := range ids {
@@ -179,7 +179,7 @@ func tuiRunner(
 
 		result, err := runner.Run(ctx, cfg)
 		if err != nil {
-			return emptyFlagValue, fmt.Errorf("run: %w", err)
+			return "", fmt.Errorf("run: %w", err)
 		}
 
 		return writeReports(result, flags)
@@ -210,13 +210,13 @@ func runCommand(cmd *cobra.Command, storyPaths []string, cfg config.Config, requ
 	words = append(words, repeated("tag", filter.Tags)...)
 	words = append(words, repeated("spec", filter.Specs)...)
 
-	if len(filter.Words) > zeroIntDefault {
+	if len(filter.Words) > 0 {
 		words = append(words, "--match", quote(strings.Join(filter.Words, " ")))
 	}
 
-	if request.OCPPVersion != emptyFlagValue {
+	if request.OCPPVersion != "" {
 		words = append(words, "--ocpp-version", request.OCPPVersion)
-	} else if cfg.OCPPVersion != emptyFlagValue {
+	} else if cfg.OCPPVersion != "" {
 		words = append(words, "--ocpp-version", allVersions)
 	}
 
@@ -244,7 +244,7 @@ func flagWords(flag *pflag.Flag) []string {
 func repeated(name string, values []string) []string {
 	const wordsOfFlag = 2
 
-	words := make([]string, zeroIntDefault, wordsOfFlag*len(values))
+	words := make([]string, 0, wordsOfFlag*len(values))
 	for _, value := range values {
 		words = append(words, "--"+name, quote(value))
 	}
@@ -256,7 +256,7 @@ func repeated(name string, values []string) []string {
 func quote(text string) string {
 	const plain = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./:=,@%+"
 
-	if text != emptyFlagValue && strings.Trim(text, plain) == emptyFlagValue {
+	if text != "" && strings.Trim(text, plain) == "" {
 		return text
 	}
 
@@ -266,7 +266,7 @@ func quote(text string) string {
 // reportFiles returns the octane.json files below a report directory, the
 // last run first.
 func reportFiles(dir string) ([]string, error) {
-	if dir == emptyFlagValue {
+	if dir == "" {
 		return nil, nil
 	}
 
