@@ -87,6 +87,9 @@ type StoryResult struct {
 	// failed, or FailureSetup when the run was stopped.
 	Failure Failure
 
+	// Skip is the decision not to run this story, or nil (ADR 0038).
+	Skip *Skip
+
 	// CacheStatus describes whether the cache was consulted
 	// and whether it held a valid entry. See the CacheStatus
 	// enum for the four possible values.

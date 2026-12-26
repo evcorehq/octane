@@ -77,6 +77,11 @@ type runFlagsT struct {
 	// valuesFile holds the values of the run (ADR 0031).
 	valuesFile string
 
+	// skipsFile holds the recorded skips (ADR 0038), and ignoreSkips runs
+	// those stories too.
+	skipsFile   string
+	ignoreSkips bool
+
 	params []string
 }
 
@@ -134,6 +139,9 @@ stories. A story must match all of them. The prerequisites of a selected
 story run too. Use "octane list" with the same flags to see the selection.
 A filter that selects no story ends with exit code 64.
 
+A story that "octane skip" marked does not run, and counts as failed. Give
+--ignore-skips to run it.
+
 Sharding splits the story set across CI workers:
   --shard 1/4   run the first quarter of stories
   --shard 2/4   run the second quarter, etc.`,
@@ -156,6 +164,7 @@ Sharding splits the story set across CI workers:
 func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerFilterFlags(cmd, &flags.filter)
 	registerRunExecutionFlags(cmd, flags)
+	registerRunSkipFlags(cmd, flags)
 	registerRunConnectionFlag(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
@@ -384,6 +393,7 @@ func newRunnerConfig(
 		Fleet:              newFleetClient(flags),
 		Security:           mustSecurity(flags),
 		Values:             mustValues(flags.valuesFile),
+		Skips:              mustSkips(flags),
 		Parameters:         cfg.Parameters,
 	}
 }

@@ -16,6 +16,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   CSMS presents its ECDSA certificate, when it has one address for each of its
   two certificates. The TLS steps then check both addresses. The action has the
   inputs, and a connection profile has the fields, with the same names.
+- `octane skip add`, `remove` and `list` record which stories not to run, with a
+  reason, a name and a date (ADR 0038). Each CSMS has its own file, beside its
+  connection profile. A skipped story counts as failed, in the exit code and in
+  the score. `octane.json` has `"failure": "skip"` and the decision in `skip`.
+  `octane run --ignore-skips` runs these stories too. The action has the inputs
+  `skips` and `ignore-skips`.
 - `octane adapter check <address>` tests whether a control adapter keeps the
   control contract (ADR 0035). With `--csms-endpoint` it also checks that a
   command arrives at a station.

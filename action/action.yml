@@ -127,6 +127,17 @@ inputs:
       together with story.
     required: false
     default: ""
+  skips:
+    description: >
+      File with the recorded skips of "octane skip" (ADR 0038). Empty takes the
+      file beside the connection profile, or octane-skips.yaml. A skipped story
+      does not run and counts as failed.
+    required: false
+    default: ""
+  ignore-skips:
+    description: "Set to 'true' to run the stories with a recorded skip too. Not together with skips."
+    required: false
+    default: "false"
   shard:
     description: "Shard index in 'N/M' format to split stories across parallel CI workers (e.g. '1/4')."
     required: false

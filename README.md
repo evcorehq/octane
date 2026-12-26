@@ -155,6 +155,7 @@ Main commands:
 |---|---|
 | `octane run [story-paths...]` | Run `.story` files or directories against a CSMS. |
 | `octane tui [story-paths...]` | Choose, run and watch stories on a full screen. |
+| `octane skip add`, `remove`, `list` | Record which stories not to run. They count as failed. |
 | `octane validate stories [paths...]` | Parse and validate stories without executing them. |
 | `octane compare <base-report> <other-report>` | Compare two run reports on the wire, ignoring free values. |
 | `octane score <report>...` | Rate a CSMS from 0 to 1000 for each OCPP version. |

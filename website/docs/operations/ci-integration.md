@@ -104,6 +104,8 @@ The published action wraps the binary in a container:
 | `ocpp-version` | `` | Restrict to stories declaring this version, or `all`. |
 | `story`, `tag`, `spec`, `match` | `` | Select stories, as the [flags of `octane run`](../reference/cli.md#select-stories). Each takes a list, separated by spaces. |
 | `failed-from` | `` | Run only the stories that failed in the report of an earlier run. |
+| `skips` | `` | File with the recorded skips of [`octane skip`](../reference/cli.md). Empty takes the file beside the connection profile, or `octane-skips.yaml`. A skipped story does not run and counts as failed. |
+| `ignore-skips` | `false` | Run the stories with a recorded skip too. Not together with `skips`. |
 | `shard` | `` | Shard index in `N/M` format. |
 | `progress` | `` | Watch the run in the log: `text` or `json`. |
 | `max-parallel` | `1` | Max stories run concurrently. |

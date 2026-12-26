@@ -67,6 +67,8 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--spec` | stringArray | `` | Only stories whose `Spec-Ref` names this section, use case or block, such as `5.13`, `K01` or `K`, or has this text. Repeat it for more sections. |
 | `--match` | stringArray | `` | Only stories with all these words in the name, id, tags, `Spec-Ref` or path. |
 | `--failed-from` | string | `` | Only the stories that failed in this report, and those skipped because of them. Takes an `octane.json` or a report directory, which gives its last run. Not together with `--story`. |
+| `--skips` | string | `` | File with the recorded skips of `octane skip`. Default: the one beside the connection profile, or `octane-skips.yaml`. |
+| `--ignore-skips` | bool | `false` | Run the stories with a recorded skip too. Not together with `--skips`. |
 | `--max-parallel` | int | `1` | Maximum stories to run concurrently. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`); selects a subset by `sha256(test_id) % M`. |
 | `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`), or `all`, which overrides `octane.yml`. |
@@ -167,6 +169,51 @@ The JSON output is an array. Each story has `id`, `name`, `ocppVersion`,
 
 **Exit codes.** `0`, also when no story matches · `64` config/flag error · `2`
 a story cannot be read.
+
+## `octane skip`
+
+Record the decision not to run a story, for example because the CSMS is known to
+fail it (ADR 0038). `octane run` and `octane tui` then do not run it, and it
+counts as **failed**: the exit code is `1`, it adds 0 to the score, and it does
+not raise "could reach". The stories that depend on it do not run either.
+
+```text
+octane skip add    [story-paths...] [flags]
+octane skip remove [story-paths...] [flags]
+octane skip list   [flags]
+```
+
+```sh
+octane skip add --story reserve_now_accepted --reason "not built yet"
+octane skip add --tag reservation --connection citrineos --reason "no reservations"
+octane skip list --connection citrineos
+octane skip remove --story '*' --connection citrineos
+octane run --connection citrineos --ignore-skips      # run them all the same
+```
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--story`, `--tag`, `--spec`, `--match`, `--failed-from`, `--ocpp-version` | | | `add` and `remove`: the filters of `octane list`. At least one filter besides the version is required. |
+| `--connection` | string | `` | Connection profile of the CSMS. The skips stand beside it. |
+| `--skips` | string | `` | File with the skips, in place of the one that `--connection` gives. |
+| `--reason` | string | `` | `add`: why the stories do not run. |
+| `--by` | string | user name | `add`: who decided. |
+| `--format` | string | `text` | `list`: `text` or `json`. |
+
+The decisions are in a YAML file: `connections/citrineos.skips.yaml` for the
+profile `connections/citrineos.yaml`, and `octane-skips.yaml` without a profile.
+Keep it in version control. The report of each run copies the decision.
+
+```yaml
+skips:
+  - story: reserve_now_accepted
+    reason: not built yet
+    by: Ana
+    at: 2026-12-26T09:00:00Z
+```
+
+**Exit codes.** `0` when the file is written or read; `64` when `add` finds no
+story, or for a wrong flag or file.
 
 ## `octane tui`
 
@@ -347,6 +394,7 @@ Formula version 1. The score is no certification.
 |---|---|
 | Grade | A from 900 when every essential story passed, B from 750, C from 600, D from 400, E below. |
 | Could reach | The score when every story that is not proven passes. |
+| Skipped on purpose | Stories with a recorded skip (`octane skip`). They count as failed. |
 | Not proven | Stories that were skipped, or that failed because the test setup is wrong. They add 0. |
 | Out of scope | Areas that do not count, because every story of them was skipped or `--out-of-scope` names them. |
 | From ... to ... | 95% of the scores that other weights give, up to 50% higher or lower. |

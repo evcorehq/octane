@@ -642,6 +642,10 @@ whose status, message sequence or payloads differ once free values
 compared by their order of first use. It checks a CSMS against the
 pinned CitrineOS run. Defined in **ADR 0022**.
 
+`octane skip` records the decision not to run a story, in a YAML file for
+each CSMS. The story then counts as failed, with the reason in the
+report. Defined in **ADR 0038**.
+
 `octane score` reads one or more `octane.json` reports and gives the CSMS a
 score from 0 to 1000 for each OCPP version. `pkg/score` holds the formula.
 Defined in **ADR 0034**.
@@ -843,7 +847,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0034. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0038. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -885,6 +889,7 @@ are Accepted.
 | 0034 | A Score for a CSMS                                                             |
 | 0036 | A Station Answers Commands That No Step Expects                                |
 | 0037 | A Separate Address for the ECDSA Certificate                                   |
+| 0038 | A Person Can Decide to Skip a Story, and That Is a Failure                     |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

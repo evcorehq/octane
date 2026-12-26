@@ -66,6 +66,7 @@ type jsonStory struct {
 	SpecRef      string        `json:"specRef,omitempty"`
 	Status       string        `json:"status"`
 	Failure      string        `json:"failure,omitempty"`
+	Skip         *jsonSkip     `json:"skip,omitempty"`
 	CacheStatus  string        `json:"cacheStatus"`
 	StartedAt    string        `json:"startedAt"`
 	FinishedAt   string        `json:"finishedAt"`
@@ -75,6 +76,13 @@ type jsonStory struct {
 	Trace        *jsonTrace    `json:"trace,omitempty"`
 	Cause        string        `json:"cause,omitempty"`
 	CauseChain   []string      `json:"causeChain,omitempty"`
+}
+
+// jsonSkip is the JSON serialization struct for a recorded skip.
+type jsonSkip struct {
+	Reason string `json:"reason,omitempty"`
+	By     string `json:"by,omitempty"`
+	At     string `json:"at,omitempty"`
 }
 
 // jsonFinding is the JSON serialization struct for a diagnostic finding.
@@ -177,6 +185,7 @@ func buildJSONStory(
 		SpecRef:      src.SpecRef,
 		Status:       src.Status,
 		Failure:      src.Failure,
+		Skip:         buildJSONSkip(src.Skip),
 		CacheStatus:  src.CacheStatus,
 		StartedAt:    src.StartedAt.Format(rfc3339),
 		FinishedAt:   src.FinishedAt.Format(rfc3339),
@@ -187,6 +196,20 @@ func buildJSONStory(
 		Cause:        src.Cause,
 		CauseChain:   causeChain,
 	}
+}
+
+// buildJSONSkip converts a model.Skip to a jsonSkip, or nil to nil.
+func buildJSONSkip(src *model.Skip) *jsonSkip {
+	if src == nil {
+		return nil
+	}
+
+	skip := &jsonSkip{Reason: src.Reason, By: src.By}
+	if !src.At.IsZero() {
+		skip.At = src.At.UTC().Format(rfc3339)
+	}
+
+	return skip
 }
 
 // buildJSONFindings converts a slice of model.Finding to a slice of

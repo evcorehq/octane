@@ -419,3 +419,23 @@ func TestRank_WrongInput(t *testing.T) {
 		t.Errorf("no shared version: got %+v, %v", got, err)
 	}
 }
+
+// A story that a person decided to skip counts as failed: it does not raise
+// "could reach", and its area stays in the score.
+func TestCalculate_Skipped(t *testing.T) {
+	t.Parallel()
+
+	skipped := story("reserve", "OCPP-J 1.6 §5.13 ReserveNow", score.Failed)
+	skipped.Skipped = true
+
+	report, err := score.Calculate([]score.Run{{story(bootStory, refBoot, score.Passed), skipped}}, score.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := report.Versions[0]
+	if got.Score != got.CouldReach || got.Score == 1000 || !slices.Equal(got.Skipped, []string{"reserve"}) ||
+		len(got.NotProven) != 0 {
+		t.Errorf("got %+v", got)
+	}
+}
