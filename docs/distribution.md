@@ -83,6 +83,11 @@ docker run --rm -v "$(pwd)":/work -w /work \
 
 ## Release cadence
 
+A release is done only when the README and the website (`website/`) describe it. The
+release pull request updates the versions, commands, counts and features in both. The
+website takes the version from the newest section of `CHANGELOG.md`, and deploys when
+the Release workflow succeeds.
+
 Every push of a `vMAJOR.MINOR.PATCH` tag triggers the `release.yml`
 workflow, which:
 
