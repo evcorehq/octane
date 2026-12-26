@@ -250,7 +250,7 @@ CI runs the same commands. Run `make check` before pushing.
 - Fuzz targets: every parser and decoder of outside input has one, in a
   `*_fuzz_test.go` file beside it (`*_fuzz_functional_test.go` when it reads a file
   or uses a mock). Outside input is:
-  - what a CSMS or its control adapter sends: `pkg/transport`, `pkg/wire`,
+  - what a CSMS or its control adapter sends: `pkg/transport`,
     `pkg/control`, and the payloads, certificates and other evidence that
     `pkg/keywords` checks;
   - what a person writes: stories and step patterns, `octane.yml`, connection

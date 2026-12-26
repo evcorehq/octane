@@ -44,7 +44,6 @@ lockTimeout: 60s
 insecureSkipVerify: false
 
 # Exit threshold for the run command: "any" (default) or "major".
-failOn: any
 
 # Runtime values for placeholders declared in story Meta Parameters.
 parameters:
@@ -63,7 +62,6 @@ parameters:
 | `ocppVersion`        | string   | ``               | `OCTANE_OCPP_VERSION`         |
 | `lockTimeout`        | duration | `60s`            | `OCTANE_LOCK_TIMEOUT`         |
 | `insecureSkipVerify` | bool     | `false`          | `OCTANE_INSECURE_SKIP_VERIFY` |
-| `failOn`             | string   | `any`            | `OCTANE_FAIL_ON`              |
 | `parameters`         | map      | `{}`             | `--param name=value`          |
 
 :::note The CSMS endpoint is not a config field
@@ -80,7 +78,6 @@ run time. See [connection profiles](../concepts/profiles.md).
 | `OCTANE_MAX_PARALLEL`         | int      | `maxParallel` / `--max-parallel`                | Max concurrent stories. Keep `1` for one CSMS. |
 | `OCTANE_OCPP_VERSION`         | string   | `ocppVersion` / `--ocpp-version`                | Restrict to this OCPP version.        |
 | `OCTANE_LOCK_TIMEOUT`         | duration | `lockTimeout` / `--lock-timeout`                | Cache-lock acquisition timeout.       |
-| `OCTANE_FAIL_ON`              | string   | `failOn` / `--fail-on`                          | No effect yet: any failed story fails the run. |
 | `OCTANE_INSECURE_SKIP_VERIFY` | bool     | `insecureSkipVerify` / `--insecure-skip-verify` | `true` or `1`; `false` or `0` turns it off. |
 | `OCTANE_CONTROL_TOKEN`        | string   | —                                               | Bearer token for the control adapter. |
 | `OCTANE_STATION_PASSWORD`     | string   | —                                               | Station password for security profiles 1 and 2, 16 to 20 bytes in hexadecimal form. Never written to a report. |

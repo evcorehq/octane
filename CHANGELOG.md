@@ -24,6 +24,19 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The default branch is `main`. It was `master`. Links and pins to `master` need the
   new name.
 
+### Removed
+
+- The flags and settings that did nothing: `--verbose`, `--fail-on`, `failOn` in
+  `octane.yml`, `OCTANE_FAIL_ON` and the input `fail-on` of the GitHub Action. A command
+  that still gives one of the two flags stops with exit code 64. Remove them from your
+  scripts.
+- The exit codes 9, 65, 66 and 70, and the cache status `hit-skip`. No command gave them.
+- The Go packages and names that nothing used: `pkg/wire`, `rand.Real`,
+  `lex.TokenNewline`, the interface `lex.Lexer`, `runner.CacheHitSkip`, and the fields
+  `DurationMS` and `TracePresent` of `model.StoryReport`. The reports are the same.
+- `packaging/nfpm.yaml`, `action/Dockerfile` and their `make` targets. GoReleaser builds
+  the packages and the image from its own settings.
+
 ### Fixed
 
 - "Did you mean" also finds the keyword for a step with values. The values counted as

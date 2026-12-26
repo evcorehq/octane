@@ -46,8 +46,7 @@ func (e *TimeoutError) Error() string {
 //
 //	expect any frame on station {station:string} within {timeout:duration}
 //
-// On success the received frame is logged, and stashed under
-// "last_frame:<handle>". On timeout [*TimeoutError] is returned.
+// On success the received frame is logged. On timeout [*TimeoutError] is returned.
 func expectAnyFrame(
 	ctx context.Context,
 	state api.State,
@@ -59,8 +58,6 @@ func expectAnyFrame(
 	if err != nil {
 		return err
 	}
-
-	state.Stash("last_frame:"+handle, frame)
 
 	state.Logf("station %q: received frame (%d elements)", handle, len(frame))
 

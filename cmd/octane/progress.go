@@ -156,7 +156,7 @@ func statusStyle(status runner.Status) lipgloss.Style {
 
 // howLong returns how long a story took, or that it came from the cache.
 func howLong(result *runner.StoryResult) string {
-	if result.CacheStatus == runner.CacheHitPass || result.CacheStatus == runner.CacheHitSkip {
+	if result.CacheStatus == runner.CacheHitPass {
 		return "cached"
 	}
 

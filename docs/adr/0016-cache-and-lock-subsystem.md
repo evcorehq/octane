@@ -10,6 +10,9 @@
 - **Amended:** 2026-12-26 — `octane cache prune` takes the lock of an entry
   before it deletes it, skips an entry in use, and keeps the fanout
   directories. A temporary file has a name of its own
+- **Amended:** 2026-12-27 — there is no lock in the process: the scheduler
+  (ADR 0019) starts each node once, and the lock file covers the rest. A lock
+  that is not free in time fails the story, and the exit code is 1
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** II (Two Distribution Surfaces,
   One Engine), IV (Determinism), V (Stdlib-Heavy), X (Security)
@@ -186,8 +189,8 @@ version or the full new version, never a torn write.
 
 #### In-process
 
-A `sync.Map[CacheKey]*sync.Once` ensures each (test_id, scope_key)
-runs at most once per `octane run` invocation.
+The scheduler of ADR 0019 starts each (test_id, scope_key) once per
+`octane run` invocation, so the process needs no lock of its own.
 
 #### Cross-process (same machine only)
 
@@ -245,7 +248,7 @@ completed the test while we waited for the lock.
 ### Wait or fail
 
 By default, a runner that finds a held lock waits up to
-`--lock-timeout` (default `60s`) before failing with exit 9.
+`--lock-timeout` (default `60s`) before the story fails.
 
 A `--no-wait` flag fails immediately on lock contention (intended
 for CI scripts that don't expect concurrent local runs).
@@ -307,7 +310,6 @@ jobs:
         with:
           csms-endpoint: ws://172.17.0.1:9210
           stories: scenarios/v16/
-          fail-on: major
 
       - name: Upload reports
         if: always()
@@ -353,7 +355,7 @@ conformance:
       - .octane-cache/
     policy: pull-push
   script:
-    - octane run scenarios/v16/ --fail-on major
+    - octane run scenarios/v16/
   artifacts:
     when: always
     paths:

@@ -85,7 +85,6 @@ add_flag --station-key-file "${INPUT_STATION_KEY_FILE:-}"
 add_flag --station-expired-cert-file "${INPUT_STATION_EXPIRED_CERT_FILE:-}"
 add_flag --station-other-cert-file "${INPUT_STATION_OTHER_CERT_FILE:-}"
 add_flag --values-file "${INPUT_VALUES_FILE:-}"
-add_flag --fail-on "${INPUT_FAIL_ON:-}"
 add_flag --ocpp-version "${INPUT_OCPP_VERSION:-}"
 
 # The filters take lists, separated by spaces or line ends.

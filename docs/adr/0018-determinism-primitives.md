@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-04-27
+- **Amended:** 2026-12-27 — `rand` has no `Real()`: OCTANE needs random numbers
+  only where a run must repeat them (the ranges of the score, ADR 0034)
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** IV (Determinism), V (Stdlib-Heavy),
   VI (Test Cases as Code)
@@ -64,8 +66,7 @@ type Rand interface {
 - `Int63()` returns a non-negative pseudo-random `int64`.
 - `Float64()` returns a pseudo-random `float64` in `[0.0, 1.0)`.
 
-In production, `Real()` wraps `math/rand/v2` with a time-seeded source.
-In tests, `Deterministic(seed uint64)` uses a fixed seed so that any
+`Deterministic(seed uint64)` uses a fixed seed so that any
 sequence of calls produces a known, frozen output verified by a golden
 test across platforms.
 

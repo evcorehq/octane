@@ -50,7 +50,6 @@ insecureSkipVerify: false
 
 # Exit threshold for the run command: "any" or "major".
 # It has no effect yet: the exit code is 1 when any story fails.
-failOn: "any"
 
 # Runtime values for placeholders declared in story Meta Parameters.
 parameters:
@@ -69,7 +68,6 @@ parameters:
 | `ocppVersion` | string | `` | `OCTANE_OCPP_VERSION` |
 | `lockTimeout` | duration | `60s` | `OCTANE_LOCK_TIMEOUT` |
 | `insecureSkipVerify` | bool | `false` | `OCTANE_INSECURE_SKIP_VERIFY` |
-| `failOn` | string | `any` | `OCTANE_FAIL_ON` |
 | `parameters` | map | `{}` | `--param name=value` |
 
 ## Environment Variables
@@ -80,7 +78,6 @@ parameters:
 | `OCTANE_MAX_PARALLEL` | int | `--max-parallel` | `maxParallel` | Maximum concurrent stories. |
 | `OCTANE_OCPP_VERSION` | string | `--ocpp-version` | `ocppVersion` | Restrict run to this OCPP version. |
 | `OCTANE_LOCK_TIMEOUT` | duration | `--lock-timeout` | `lockTimeout` | Cache-lock acquisition timeout. |
-| `OCTANE_FAIL_ON` | string | `--fail-on` | `failOn` | Failure threshold (`any` or `major`). It has no effect yet. |
 | `OCTANE_INSECURE_SKIP_VERIFY` | bool | `--insecure-skip-verify` | `insecureSkipVerify` | `true` or `1` disables TLS verification, `false` or `0` enables it. |
 | `OCTANE_CONTROL_TOKEN` | string | — | — | Bearer token for the control adapter set with `--control-endpoint` (ADR 0021). Never written to reports or the cache. |
 | `OCTANE_STATION_PASSWORD` | string | — | — | Password of the stations for security profiles 1 and 2 (ADR 0027): 16 to 20 bytes in hexadecimal form, as in the configuration key `AuthorizationKey`. Never written to reports or the cache. |
@@ -98,10 +95,6 @@ the lower-priority source takes effect.
 | `1` | `TestFailed` | One or more stories failed execution. |
 | `64` | `ConfigError` | Error on the command line or in the configuration file (unknown command or flag, malformed YAML, unparseable value, missing required input). |
 | `2` | `ToolError` | I/O failure (cache directory inaccessible, story file unreadable, report unwritable) or an internal failure that indicates a bug in OCTANE. |
-
-`cmd/octane/internal/exitcode` also defines `9` (`CacheLockTimeout`),
-`65` (`StoryParseError`), `66` (`KeywordError`) and `70`
-(`TransportError`). No command returns them yet.
 
 ## Cache Configuration
 

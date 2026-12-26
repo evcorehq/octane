@@ -33,7 +33,6 @@ var (
 // before any RunE function executes.
 type globalFlagsT struct {
 	configPath string
-	verbose    bool
 	noCache    bool
 	cacheDir   string
 }
@@ -76,14 +75,6 @@ for subcommand-specific documentation.`,
 		"config",
 		"octane.yml",
 		"path to octane.yml configuration file",
-	)
-
-	persistentFlags.BoolVarP(
-		&flags.verbose,
-		"verbose",
-		"v",
-		false,
-		"enable verbose output",
 	)
 
 	persistentFlags.BoolVar(

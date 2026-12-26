@@ -401,8 +401,6 @@ type runEnv struct {
 	lockTimeout time.Duration
 	clk         clock.Clock
 	runID       string
-	// inProcess maps node ID → *sync.Once (ADR 0016).
-	inProcess sync.Map
 	// storyIdx maps story ID → *ast.Story for inline prerequisite lookup.
 	storyIdx storyIndex
 }
@@ -581,41 +579,7 @@ func execStoryNode(ctx context.Context, params execParams) StoryResult {
 		return cached
 	}
 
-	return execWithDedup(ctx, params, cacheKey, startedAt)
-}
-
-// execWithDedup performs in-process deduplication via sync.Once and then
-// the double-checked flock acquire.
-func execWithDedup(
-	ctx context.Context,
-	params execParams,
-	cacheKey cache.Key,
-	startedAt time.Time,
-) StoryResult {
-	rawOnce, _ := params.inProcess.LoadOrStore(params.storyNode.nodeID, &sync.Once{})
-	once, ok := rawOnce.(*sync.Once)
-
-	if !ok {
-		panic("internal: inProcess value is not *sync.Once")
-	}
-
-	var lockedResult StoryResult
-
-	once.Do(func() {
-		lockedResult = executeWithLock(ctx, params, cacheKey, startedAt)
-	})
-
-	if lockedResult.TestID != "" {
-		return lockedResult
-	}
-
-	// Another goroutine ran the Once — re-read from cache.
-	if cached, ok := cachedResult(ctx, params, cacheKey, startedAt); ok {
-		return cached
-	}
-
-	// Cache miss even after the Once: execute fresh.
-	return params.runStory(ctx, startedAt)
+	return executeWithLock(ctx, params, cacheKey, startedAt)
 }
 
 // openLock acquires the cache lock for the given lockPath, choosing
@@ -717,8 +681,8 @@ func executeWithLock(
 }
 
 // cachedResult returns the result that the cache holds for key. It returns
-// false when there is none, and when the stored story neither passed nor was
-// skipped: only those two may stand in for a run.
+// false when there is none, and when the stored story did not pass: only a pass
+// may stand in for a run.
 func cachedResult(
 	ctx context.Context,
 	params execParams,
@@ -735,36 +699,18 @@ func cachedResult(
 	}
 
 	err = json.Unmarshal(entry.Result, &recorded)
-	if err != nil {
+	if err != nil || recorded.Status != StatusPassed.String() {
 		return StoryResult{}, false
 	}
 
-	switch recorded.Status {
-	case StatusPassed.String():
-		return cacheHitResult(params, StatusPassed, CacheHitPass, startedAt), true
-	case StatusSkipped.String():
-		return cacheHitResult(params, StatusSkipped, CacheHitSkip, startedAt), true
-	default:
-		return StoryResult{}, false
-	}
-}
-
-// cacheHitResult returns the result of a story that did not run because the
-// cache holds its status.
-func cacheHitResult(
-	params execParams,
-	status Status,
-	cacheStatus CacheStatus,
-	startedAt time.Time,
-) StoryResult {
 	return StoryResult{
 		TestID:      params.storyNode.story.Meta.ID,
 		ScopeKey:    params.storyNode.scopeKey,
-		Status:      status,
-		CacheStatus: cacheStatus,
+		Status:      StatusPassed,
+		CacheStatus: CacheHitPass,
 		StartedAt:   startedAt,
 		FinishedAt:  params.clk.Now(),
-	}
+	}, true
 }
 
 // writeToCache serialises the StoryResult and writes it to the
@@ -841,8 +787,7 @@ func accumulateSummary(summary *Summary, result StoryResult) {
 		// no-op: unrecognised status does not affect summary counts
 	}
 
-	if result.CacheStatus == CacheHitPass ||
-		result.CacheStatus == CacheHitSkip {
+	if result.CacheStatus == CacheHitPass {
 		summary.CacheHits++
 	}
 }

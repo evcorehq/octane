@@ -90,12 +90,6 @@ inputs:
     description: "Paths or patterns of .story files, or directories, separated by spaces or line ends (e.g. 'scenarios/' or 'scenarios/boot*.story')."
     required: true
     default: "scenarios/"
-  fail-on:
-    description: >
-      Severity threshold that causes the action to exit non-zero:
-      'any' or 'major'.
-    required: false
-    default: "major"
   config:
     description: "Path to octane.yml configuration file."
     required: false
@@ -203,8 +197,7 @@ outputs:
 runs:
   using: "docker"
   # Reference the pre-built GHCR image so GitHub's runner does not
-  # attempt to build the Dockerfile (which requires repo-root context
-  # that is unavailable when action.yml is the build context root).
+  # build an image.
   # release.yml publishes the image on every vX.Y.Z tag push; the v0 tag
   # follows the latest stable v0.x release.
   image: "docker://ghcr.io/evcorehq/octane:v0"

@@ -20,7 +20,6 @@ import (
 //   - OCTANE_OCPP_VERSION          → [Config.OCPPVersion]
 //   - OCTANE_LOCK_TIMEOUT          → [Config.LockTimeout]
 //     (parsed as duration)
-//   - OCTANE_FAIL_ON               → [Config.FailOn]
 //   - OCTANE_INSECURE_SKIP_VERIFY  → [Config.InsecureSkipVerify]
 //     (parsed as bool, such as "true" or "0")
 //
@@ -31,7 +30,6 @@ import (
 func ApplyEnv(cfg Config) Config {
 	cfg.CacheDir = cmp.Or(os.Getenv("OCTANE_CACHE_DIR"), cfg.CacheDir)
 	cfg.OCPPVersion = cmp.Or(os.Getenv("OCTANE_OCPP_VERSION"), cfg.OCPPVersion)
-	cfg.FailOn = cmp.Or(os.Getenv("OCTANE_FAIL_ON"), cfg.FailOn)
 
 	if workers, err := strconv.Atoi(os.Getenv("OCTANE_MAX_PARALLEL")); err == nil {
 		cfg.MaxParallel = workers

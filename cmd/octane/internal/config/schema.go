@@ -54,13 +54,6 @@ type Config struct {
 	// never be used in production environments.
 	InsecureSkipVerify bool `yaml:"insecureSkipVerify"`
 
-	// FailOn controls which story outcomes are counted as run-level
-	// failures for the purposes of the process exit code. Accepted
-	// values are "any" (default) and "major". "any" causes the
-	// binary to exit with [exitcode.TestFailed] when at least one
-	// story has status=failed. "major" is reserved for future use.
-	FailOn string `yaml:"failOn"`
-
 	// Parameters supplies runtime values for placeholders declared by
 	// story Meta Parameters. Values are strings at the config boundary;
 	// keyword pattern matching performs the final type coercion.
@@ -78,7 +71,6 @@ func Default() Config {
 		OCPPVersion:        "",
 		LockTimeout:        defaultLockTimeoutSeconds * time.Second,
 		InsecureSkipVerify: false,
-		FailOn:             "any",
 		Parameters:         map[string]string{},
 	}
 }

@@ -35,7 +35,6 @@ Persistent flags apply to every subcommand.
 | Flag | Type | Default | Description |
 |---|---|---|---|
 | `--config` | string | `octane.yml` | Path to the configuration file. |
-| `--verbose`, `-v` | bool | `false` | Enable verbose output. |
 | `--no-cache` | bool | `false` | Bypass the result cache entirely. |
 | `--cache-dir` | string | `$XDG_CACHE_HOME/octane/cache` | Override the cache directory. |
 
@@ -83,7 +82,6 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy. |
 | `--insecure-skip-verify` | bool | `false` | Disable TLS verification. Emits a warning; never use in production. |
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
-| `--fail-on` | string | `any` | No effect yet: any failed story gives exit code `1`. |
 | `--report-dir` | string | `reports/` | Directory for per-run report subdirectories. |
 | `--report-format` | strings | `json,junit,robot` | Reports to write, separated by commas: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. `octane.json` is always written (ADR 0043). |
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
@@ -238,7 +236,7 @@ octane tui --tag reservation --csms-endpoint ws://localhost:9210
 octane tui --report reports/        # the last report, without a CSMS
 ```
 
-It takes the flags of `octane run`, except `--progress`, `--fail-on` and
+It takes the flags of `octane run`, except `--progress` and
 `--ignore-skips`. The
 filter flags set the filter at the start. `--report` shows a report at the
 start. Without `--csms-endpoint` nothing can run.

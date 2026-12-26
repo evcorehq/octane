@@ -29,7 +29,7 @@ table.
 Common causes:
 
 - **Wrong YAML key case.** `octane.yml` keys are **camelCase**
-  (`storiesDir`, `maxParallel`, `ocppVersion`, `lockTimeout`, `failOn`).
+  (`storiesDir`, `maxParallel`, `ocppVersion`, `lockTimeout`).
   `snake_case` keys are silently ignored and defaults apply.
 - **Unparseable flag value**, e.g. a bad duration.
 - **Invalid `--shard`.** It must be `N/M` with `1 ≤ N ≤ M`.
@@ -138,7 +138,7 @@ while the next step waits, or use a [control adapter](../test-your-csms/index.md
 ```bash
 octane validate stories scenarios/v16      # syntax & structure
 octane keywords resolve "<your step>"      # does the step resolve?
-octane run <one-story> --csms-endpoint <url> --no-cache --verbose
+octane run <one-story> --csms-endpoint <url> --no-cache
 ```
 
 ## Next
