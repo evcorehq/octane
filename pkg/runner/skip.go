@@ -26,6 +26,7 @@ func cancelNodes(ctx context.Context, state *schedulerState) []string {
 			TestID:      parts.storyID,
 			ScopeKey:    parts.scopeKey,
 			Status:      StatusSkipped,
+			Failure:     FailureSetup,
 			CacheStatus: CacheMiss,
 			Findings: []Finding{{
 				Message:  "skipped: run cancelled: " + ctx.Err().Error(),

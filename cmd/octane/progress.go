@@ -60,6 +60,7 @@ type progressMessage struct {
 // progressResult is how a story ended.
 type progressResult struct {
 	Status      string            `json:"status"`
+	Failure     string            `json:"failure,omitempty"`
 	CacheStatus string            `json:"cacheStatus"`
 	DurationMS  int64             `json:"durationMs"`
 	Cause       string            `json:"cause,omitempty"`
@@ -234,6 +235,7 @@ func describeResult(result *runner.StoryResult) *progressResult {
 
 	described := &progressResult{
 		Status:      result.Status.String(),
+		Failure:     string(result.Failure),
 		CacheStatus: result.CacheStatus.String(),
 		DurationMS:  result.FinishedAt.Sub(result.StartedAt).Milliseconds(),
 		Cause:       result.Cause,

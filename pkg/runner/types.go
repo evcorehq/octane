@@ -61,6 +61,20 @@ func (s Status) String() string {
 // CacheStatus enum — cache interaction outcome per OQ2
 // ---------------------------------------------------------------------------
 
+// Failure says why a story failed, or why a failure kept it from running
+// (ADR 0034). It is empty when no failure is involved.
+type Failure string
+
+const (
+	// FailureWire means that the wire showed something that the
+	// specification does not allow, or missed something that it requires.
+	FailureWire Failure = "wire"
+
+	// FailureSetup means that the test setup is wrong, or that the run was
+	// stopped. It says nothing about the CSMS.
+	FailureSetup Failure = "setup"
+)
+
 // CacheStatus describes how the cache participated in a story's
 // execution. The four values were resolved in spec 005 OQ2 and
 // appear in the report's per-entry cache_status field.

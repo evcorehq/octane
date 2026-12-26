@@ -70,7 +70,8 @@ Each failed story in `octane.json` gets the field `failure`:
 
 The first failure decides, since the later ones often follow from it. These are
 setup failures: the control adapter cannot be reached, or answers with an error
-other than `501` and `502`.
+other than `501` and `502`; no keyword matches the step, or a parameter of it is
+missing.
 
 `502 csms_refused` is no setup failure. The adapter passed on a valid request
 and the CSMS refused it, so the message that the specification requires never

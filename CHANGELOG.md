@@ -11,6 +11,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- `octane.json` says why a story failed (ADR 0034): the new field `failure` is
+  `wire` when the CSMS broke the specification, and `setup` when the test setup
+  is wrong. The field `specRef` holds the `Spec-Ref` of the story. A skipped or
+  cached story now has its `ocppVersion` too. `--progress json` has `failure`.
 - Smart charging stories for OCPP 2.0.1: the 25 stories that OCPP 2.0.1 and
   OCPP 2.1 share are now in `scenarios/v201` and run in both versions. They set,
   replace, clear and report charging profiles, ask for a composite schedule, and

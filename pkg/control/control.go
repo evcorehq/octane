@@ -76,12 +76,22 @@ func (e *Error) Error() string {
 	return text
 }
 
-// Is reports whether the answer is "501 not_supported" when target is
-// [api.ErrNotSupported]: the adapter cannot do this operation, this value
-// or this OCPP version for the CSMS under test (ADR 0021 section 5,
-// ADR 0026). Then errors.Is(err, api.ErrNotSupported) holds.
+// Is gives the answer its meaning for a story (ADR 0021 section 5):
+//
+//   - "501 not_supported" is [api.ErrNotSupported]: the adapter cannot do this
+//     operation, this value or this OCPP version for the CSMS under test
+//     (ADR 0026).
+//   - "502 csms_refused" is neither: the CSMS refused a valid request.
+//   - Any other answer is [api.ErrSetup] (ADR 0034).
 func (e *Error) Is(target error) bool {
-	return target == api.ErrNotSupported && e.StatusCode == http.StatusNotImplemented
+	switch e.StatusCode {
+	case http.StatusNotImplemented:
+		return target == api.ErrNotSupported
+	case http.StatusBadGateway:
+		return false
+	default:
+		return target == api.ErrSetup
+	}
 }
 
 // Client calls a control adapter. It is safe for concurrent use.
@@ -281,7 +291,7 @@ func (c *Client) do(
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("control: %s: %w", operation, err)
+		return fmt.Errorf("control: %s: %w: %w", operation, api.ErrSetup, err)
 	}
 
 	defer func() { _ = resp.Body.Close() }()

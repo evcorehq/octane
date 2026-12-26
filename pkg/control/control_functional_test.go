@@ -361,6 +361,10 @@ func TestClientUnreachable(t *testing.T) {
 	if errors.As(err, &ctrlErr) {
 		t.Errorf("error = %v, want a transport error, not *control.Error", err)
 	}
+
+	if !errors.Is(err, api.ErrSetup) {
+		t.Errorf("error = %v, want one that wraps api.ErrSetup", err)
+	}
 }
 
 func TestClientCanceledContext(t *testing.T) {
@@ -426,20 +430,26 @@ func TestNewInvalidEndpoint(t *testing.T) {
 	}
 }
 
-// TestErrorIsNotSupported checks that only a 501 answer matches
-// api.ErrNotSupported (ADR 0026), also through a wrap.
-func TestErrorIsNotSupported(t *testing.T) {
+// TestErrorMeaning checks what an answer means for a story, also through a
+// wrap: 501 cannot run (ADR 0026), 502 is the CSMS, and any other one is the
+// test setup (ADR 0034).
+func TestErrorMeaning(t *testing.T) {
 	t.Parallel()
 
-	for status, want := range map[int]bool{
-		http.StatusNotImplemented:     true,
-		http.StatusBadRequest:         false,
-		http.StatusBadGateway:         false,
-		http.StatusServiceUnavailable: false,
+	for status, want := range map[int]error{
+		http.StatusNotImplemented:     api.ErrNotSupported,
+		http.StatusBadGateway:         nil,
+		http.StatusBadRequest:         api.ErrSetup,
+		http.StatusUnauthorized:       api.ErrSetup,
+		http.StatusNotFound:           api.ErrSetup,
+		http.StatusServiceUnavailable: api.ErrSetup,
 	} {
 		err := fmt.Errorf("operator step: %w", &control.Error{Operation: control.OpSendCommand, StatusCode: status})
-		if got := errors.Is(err, api.ErrNotSupported); got != want {
-			t.Errorf("HTTP %d: errors.Is(err, api.ErrNotSupported) = %v, want %v", status, got, want)
+
+		for _, meaning := range []error{api.ErrNotSupported, api.ErrSetup} {
+			if got := errors.Is(err, meaning); got != errors.Is(want, meaning) {
+				t.Errorf("HTTP %d: errors.Is(err, %q) = %v", status, meaning, got)
+			}
 		}
 	}
 }

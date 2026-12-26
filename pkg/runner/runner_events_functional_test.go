@@ -188,6 +188,12 @@ func Test_runner_CanceledRunEndsInOrder(t *testing.T) {
 		t.Errorf("summary %+v, want %+v", result.Summary, want)
 	}
 
+	for _, story := range result.Stories {
+		if story.Failure != runner.FailureSetup {
+			t.Errorf("%s: failure %q, want %q", story.TestID, story.Failure, runner.FailureSetup)
+		}
+	}
+
 	if want := []string{"step-finished story_0 Teardown: wait 0s passed"}; !slices.Equal(teardown, want) {
 		t.Errorf("teardown %q, want %q", teardown, want)
 	}

@@ -51,6 +51,12 @@ import (
 // is not a conformance verdict: the wire never showed the behaviour.
 var ErrNotSupported = errors.New("cannot run against this CSMS")
 
+// ErrSetup marks a step that could not do its work because the test setup
+// is wrong, for example a control adapter that nobody can reach. The story
+// still fails, but its report says that the setup is the reason and not the
+// CSMS (ADR 0034).
+var ErrSetup = errors.New("the test setup is wrong")
+
 // Layer identifies the keyword library layer. OCTANE has exactly
 // two layers per ADR 0007 and constitution principle XII (no
 // CSMS-specific adaptation surface): primitive and domain.

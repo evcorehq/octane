@@ -18,19 +18,19 @@ The parent directory is controlled by the `--report-dir` flag (default:
 ## JSON format (`octane.json`)
 
 The JSON report is the canonical machine-readable record of a run. It is
-written with 2-space indentation and uses `schema_version: 1`.
+written with 2-space indentation and uses `schemaVersion: 1`.
 
 ### Top-level fields
 
 | Field            | Type    | Description                                                     |
 |------------------|---------|-----------------------------------------------------------------|
-| `schema_version` | integer | Always `1` for this generation of the report format.            |
-| `octane_version` | string  | Version string of the `octane` binary; `"dev"` in local builds. |
-| `run_id`         | string  | ULID for this run.                                              |
-| `started_at`     | string  | RFC 3339 timestamp when the run began.                          |
-| `finished_at`    | string  | RFC 3339 timestamp when the run completed.                      |
+| `schemaVersion` | integer | Always `1` for this generation of the report format.            |
+| `octaneVersion` | string  | Version string of the `octane` binary; `"dev"` in local builds. |
+| `runId`         | string  | ULID for this run.                                              |
+| `startedAt`     | string  | RFC 3339 timestamp when the run began.                          |
+| `finishedAt`    | string  | RFC 3339 timestamp when the run completed.                      |
 | `summary`        | object  | Aggregate counts (see below).                                   |
-| `stories`        | array   | Per-story results sorted by `(test_id, scope_key)`.             |
+| `stories`        | array   | Per-story results sorted by `(testId, scopeKey)`.             |
 
 ### `summary` object
 
@@ -40,25 +40,27 @@ written with 2-space indentation and uses `schema_version: 1`.
 | `passed`     | integer | Stories that passed.                            |
 | `failed`     | integer | Stories that failed.                            |
 | `skipped`    | integer | Stories skipped: a prerequisite failed or was skipped, or a step cannot run against this CSMS (ADR 0026). |
-| `cache_hits` | integer | Stories served from the result cache.           |
+| `cacheHits` | integer | Stories served from the result cache.           |
 
 ### `stories` array entries
 
 | Field           | Type    | Description                                                        |
 |-----------------|---------|--------------------------------------------------------------------|
-| `test_id`       | string  | Stable snake_case identifier of the story.                         |
-| `scope_key`     | string  | Execution scope instance (station handle or run-ID).               |
-| `ocpp_version`  | string  | OCPP version declared by the story.                                |
+| `testId`       | string  | Stable snake_case identifier of the story.                         |
+| `scopeKey`     | string  | Execution scope instance (station handle or run-ID).               |
+| `ocppVersion`  | string  | OCPP version declared by the story.                                |
+| `specRef`       | string  | `Spec-Ref` of the story; omitted for a helper story.               |
 | `status`        | string  | `"passed"`, `"failed"`, or `"skipped"`.                            |
-| `cache_status`  | string  | `"hit-pass"`, `"hit-skip"`, `"miss"`, or `"bypassed"`.             |
-| `started_at`    | string  | RFC 3339 story start time.                                         |
-| `finished_at`   | string  | RFC 3339 story end time.                                           |
-| `duration_ms`   | integer | Execution duration in milliseconds.                                |
+| `failure`       | string  | `"wire"` or `"setup"`: why the story failed (ADR 0034). See below. |
+| `cacheStatus`  | string  | `"hit-pass"`, `"hit-skip"`, `"miss"`, or `"bypassed"`.             |
+| `startedAt`    | string  | RFC 3339 story start time.                                         |
+| `finishedAt`   | string  | RFC 3339 story end time.                                           |
+| `durationMs`   | integer | Execution duration in milliseconds.                                |
 | `findings`      | array   | Diagnostic messages; sorted by `(severity desc, message asc)`.     |
-| `trace_present` | boolean | `true` when wire trace data was captured for this story.           |
-| `trace`         | object  | Wire-level OCPP-J frames; omitted when `trace_present` is `false`. |
+| `tracePresent` | boolean | `true` when wire trace data was captured for this story.           |
+| `trace`         | object  | Wire-level OCPP-J frames; omitted when `tracePresent` is `false`. |
 | `cause`         | string  | Prerequisite whose failure triggered a skip (empty otherwise).     |
-| `cause_chain`   | array   | Transitive chain of prerequisite failures (empty otherwise).       |
+| `causeChain`   | array   | Transitive chain of prerequisite failures (empty otherwise).       |
 
 ### Realistic example
 
@@ -124,6 +126,17 @@ failed with a finding.
   ]
 }
 ```
+
+`failure` is the class of the first step that failed:
+
+- `"wire"`: the wire showed something that the specification does not allow, or
+  missed something that it requires.
+- `"setup"`: the test setup is wrong, for example a control adapter that cannot
+  be reached. It says nothing about the CSMS.
+
+A skipped story has it when a failure is the reason: the class of the
+prerequisite that failed, or `"setup"` when the run was stopped. Without it, the
+story could not run against this CSMS.
 
 ## Robot Framework XML (`output.xml`)
 
