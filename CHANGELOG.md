@@ -93,6 +93,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   and no duration below zero.
 - output.xml names the version of OCTANE that wrote it, and a run in which every story was
   skipped has the status SKIP. It was PASS.
+- A report hides the whole password when it has a quote, a backslash or an `@`. The part
+  after that character stayed in the text.
+- `octane tui`: a story that was skipped in one scope and passed in another shows as
+  skipped.
 
 ## [0.2.0] - 2026-12-26
 
