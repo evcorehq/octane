@@ -297,7 +297,7 @@ the stories that need it. See [Story syntax](./docs/concepts/story-syntax.md) an
 | --- | --- | --- | --- |
 | 1.6J | 82 | [scenarios/v16](./scenarios/v16) | Core, firmware, local list, remote trigger, reservation, smart charging, and the Security Whitepaper |
 | 2.0.1 | 209 | [scenarios/v201](./scenarios/v201) | Security, configuration, authorization, transactions, meter values, remote control, firmware, logs, local list, reservation, smart charging, monitoring, display messages, cost, data transfer |
-| 2.1 | 306 | [scenarios/v21](./scenarios/v21) and [scenarios/v201](./scenarios/v201) | 198 stories of 2.0.1 that also hold for 2.1, and 108 of its own: ISO 15118, payment, tariffs, bidirectional charging, distributed energy resources, battery swap, event streams |
+| 2.1 | 307 | [scenarios/v21](./scenarios/v21) and [scenarios/v201](./scenarios/v201) | 198 stories of 2.0.1 that also hold for 2.1, and 109 of its own: ISO 15118, payment, tariffs, bidirectional charging, distributed energy resources, battery swap, event streams |
 
 `octane list scenarios --ocpp-version all` prints them all.
 

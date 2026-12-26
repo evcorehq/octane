@@ -14,7 +14,7 @@ Meta
     Stations:    1
     Timeout:     330s
     Depends:
-      - id:    chargingstation_boot_accepted
+      - id:    chargingstation_boot_accepted_ocpp21
         scope: per-station
 
 Background
