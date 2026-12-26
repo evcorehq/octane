@@ -69,10 +69,8 @@ func newSchedulerState(
 	prereqs := make(map[string][]string, nodeCount)
 	dependents := make(map[string][]string, nodeCount)
 
-	for _, sn := range dagResult.nodes {
-		status[sn.nodeID] = nodePending
-		prereqs[sn.nodeID] = nil
-		dependents[sn.nodeID] = nil
+	for _, node := range dagResult.nodes {
+		status[node.nodeID] = nodePending
 	}
 
 	for _, edge := range dagResult.graph.Edges() {
@@ -94,14 +92,10 @@ func newSchedulerState(
 // The returned slice is sorted by nodeID for deterministic dispatch
 // (ADR 0019 -"Dispatch order and determinism").
 func (ss *schedulerState) eligibleNodes() []string {
-	eligible := make([]string, 0, len(ss.order))
+	var eligible []string
 
 	for _, nodeID := range ss.order {
-		if ss.status[nodeID] != nodePending {
-			continue
-		}
-
-		if ss.allPrereqsPassed(nodeID) {
+		if ss.status[nodeID] == nodePending && ss.allPrereqsPassed(nodeID) {
 			eligible = append(eligible, nodeID)
 		}
 	}
@@ -116,11 +110,7 @@ func (ss *schedulerState) eligibleNodes() []string {
 func (ss *schedulerState) allPrereqsPassed(nodeID string) bool {
 	for _, prereq := range ss.prereqs[nodeID] {
 		result, done := ss.result[prereq]
-		if !done {
-			return false
-		}
-
-		if !isPassingStatus(result.Status, result.CacheStatus) {
+		if !done || !isPassing(result) {
 			return false
 		}
 	}
@@ -128,21 +118,10 @@ func (ss *schedulerState) allPrereqsPassed(nodeID string) bool {
 	return true
 }
 
-// isPassingStatus returns true when the story result represents a
-// successful execution (passed or a cache hit). Skipped results from
-// failure propagation do NOT count as passing for prerequisite
-// satisfaction.
-func isPassingStatus(status Status, cacheStatus CacheStatus) bool {
-	switch cacheStatus {
-	case CacheHitPass, CacheHitSkip:
-		return true
-
-	case CacheMiss, CacheBypassed:
-		return status == StatusPassed
-	}
-
-	// Unreachable: all CacheStatus values handled above.
-	return false
+// isPassing reports whether result satisfies the dependents of its story: the
+// story passed, or the cache holds a skip.
+func isPassing(result StoryResult) bool {
+	return result.Status == StatusPassed || result.CacheStatus == CacheHitSkip
 }
 
 // propagateFailures marks every dependent of failedNodeID, a story that
@@ -175,16 +154,11 @@ func (ss *schedulerState) skipDependents(
 			continue
 		}
 
-		causeChain := buildCauseChain(originResult)
-
-		depParts := splitNodeID(depID)
-		depStoryID := depParts.storyID
-		depScopeKey := depParts.scopeKey
+		depStoryID, depScopeKey := splitNodeID(depID)
 
 		skipResult := StoryResult{
 			TestID:      depStoryID,
 			ScopeKey:    depScopeKey,
-			OCPPVersion: "",
 			Status:      StatusSkipped,
 			Failure:     originResult.Failure,
 			CacheStatus: CacheMiss,
@@ -197,9 +171,8 @@ func (ss *schedulerState) skipDependents(
 					Severity: severityError,
 				},
 			},
-			Trace:      nil,
 			Cause:      originResult.TestID,
-			CauseChain: causeChain,
+			CauseChain: buildCauseChain(originResult),
 		}
 
 		ss.status[depID] = nodeDone

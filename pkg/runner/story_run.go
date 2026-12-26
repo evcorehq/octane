@@ -81,7 +81,6 @@ func executeStory(ctx context.Context, params execParams) StoryResult {
 		version:    parseOCPPVersion(version),
 		parameters: cfg.Parameters,
 		events:     events,
-		findings:   nil,
 	}
 	status := run.allSections(ctx, node.story).status()
 
@@ -360,34 +359,41 @@ func outcomeOf(err error) outcome {
 
 // record adds a finding for a step that did not pass.
 func (r *storyRun) record(text string, result outcome, err error, broken []string) {
-	reason := fmt.Sprint(err)
-	if len(broken) > 0 {
-		reason = strings.Join(broken, ", ") + ": " + reason
-	}
-
-	finding := Finding{
-		Message:      fmt.Sprintf("step %q: %s", text, reason),
-		Severity:     severityError,
-		Requirements: broken,
+	if result == outcomePassed {
+		return
 	}
 
 	if result == outcomeNotSupported {
-		finding.Message = fmt.Sprintf("step %q: %v: %v", text, api.ErrNotSupported, err)
-		finding.Severity = severityWarning
+		r.findings = append(r.findings, Finding{
+			Message:      fmt.Sprintf("step %q: %v: %v", text, api.ErrNotSupported, err),
+			Severity:     severityWarning,
+			Requirements: broken,
+		})
+
+		return
 	}
 
-	if result == outcomeFailed && r.failure == "" {
+	if r.failure == "" {
 		r.failure = FailureWire
 		if errors.Is(err, api.ErrSetup) {
 			r.failure = FailureSetup
 		}
 	}
 
-	if result != outcomePassed {
-		r.findings = append(r.findings, finding)
+	reason := err.Error()
+	if len(broken) > 0 {
+		reason = strings.Join(broken, ", ") + ": " + reason
 	}
+
+	r.findings = append(r.findings, Finding{
+		Message:      fmt.Sprintf("step %q: %s", text, reason),
+		Severity:     severityError,
+		Requirements: broken,
+	})
 }
 
+// bindStepParameters returns stepText with the values of the declared
+// parameters in it.
 func bindStepParameters(
 	stepText string,
 	declaredParams []string,

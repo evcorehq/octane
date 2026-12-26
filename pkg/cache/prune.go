@@ -50,56 +50,23 @@ func (fc *FileCache) Prune(
 	}
 
 	for _, fanout := range fanouts {
-		err = pruneOneFanout(ctx, fanout, resultsDir, now, maxAge)
+		err = ctx.Err()
+		if err != nil {
+			return fmt.Errorf("cache: prune: %w", err)
+		}
+
+		if !fanout.IsDir() {
+			continue
+		}
+
+		fanoutPath := filepath.Join(resultsDir, fanout.Name())
+
+		err = pruneEntriesUnder(fanoutPath, now, maxAge)
 		if err != nil {
 			return err
 		}
-	}
 
-	return nil
-}
-
-// pruneOneFanout checks ctx cancellation and delegates to [pruneFanout]
-// for a single fanout directory entry. Extracted to keep [Prune]'s
-// cognitive complexity within the configured limit.
-func pruneOneFanout(
-	ctx context.Context,
-	fanout os.DirEntry,
-	resultsDir string,
-	now time.Time,
-	maxAge time.Duration,
-) error {
-	err := ctx.Err()
-	if err != nil {
-		return fmt.Errorf("cache: prune: %w", err)
-	}
-
-	return pruneFanout(fanout, resultsDir, now, maxAge)
-}
-
-// pruneFanout prunes a single fanout directory entry. Non-directory
-// entries are skipped. After pruning expired entries inside
-// fanoutEntry, the fanout directory itself is removed when empty.
-func pruneFanout(
-	fanoutEntry os.DirEntry,
-	resultsDir string,
-	now time.Time,
-	maxAge time.Duration,
-) error {
-	if !fanoutEntry.IsDir() {
-		return nil
-	}
-
-	fanoutPath := filepath.Join(resultsDir, fanoutEntry.Name())
-
-	err := pruneEntriesUnder(fanoutPath, now, maxAge)
-	if err != nil {
-		return err
-	}
-
-	// Remove the fanout directory if it is now empty.
-	if dirIsEmpty(fanoutPath) {
-		_ = os.Remove(fanoutPath)
+		_ = os.Remove(fanoutPath) // fails when an entry is left
 	}
 
 	return nil
@@ -128,34 +95,14 @@ func pruneEntriesUnder(
 		}
 
 		entryDir := filepath.Join(fanoutDir, ent.Name())
-
-		err = pruneEntryDir(entryDir, now, maxAge)
-		if err != nil {
-			return err
+		if !shouldPrune(entryDir, now, maxAge) {
+			continue
 		}
-	}
 
-	return nil
-}
-
-// pruneEntryDir removes entryDir when it should be pruned, ignoring
-// [os.ErrNotExist] (concurrent prune or already removed).
-func pruneEntryDir(
-	entryDir string,
-	now time.Time,
-	maxAge time.Duration,
-) error {
-	if !shouldPrune(entryDir, now, maxAge) {
-		return nil
-	}
-
-	err := os.RemoveAll(entryDir)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf(
-			"cache: prune: remove entry %q: %w",
-			entryDir,
-			err,
-		)
+		err = os.RemoveAll(entryDir)
+		if err != nil {
+			return fmt.Errorf("cache: prune: remove entry %q: %w", entryDir, err)
+		}
 	}
 
 	return nil
@@ -190,24 +137,5 @@ func shouldPrune(entryDir string, now time.Time, maxAge time.Duration) bool {
 		return true
 	}
 
-	// TTL-based pruning: re-use Entry.IsExpired for consistency
-	// with the Get path.
-	entry := &Entry{
-		Result:    []byte(env.Result),
-		Trace:     nil,
-		WrittenAt: env.WrittenAt,
-		TTL:       time.Duration(env.TTLSeconds) * time.Second,
-	}
-
-	return entry.IsExpired(now)
-}
-
-// dirIsEmpty reports whether dir contains no entries.
-func dirIsEmpty(dir string) bool {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return false
-	}
-
-	return len(entries) == 0
+	return env.entry().IsExpired(now)
 }

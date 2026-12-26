@@ -12,6 +12,7 @@ package dag
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -68,9 +69,7 @@ type Graph struct {
 // with [Graph.AddNode] and directed edges with [Graph.AddEdge].
 func New() *Graph {
 	return &Graph{
-		nodes:     nil,
 		nodeIndex: make(map[string]int),
-		edges:     nil,
 		adjacency: make(map[string][]string),
 		inDegree:  make(map[string]int),
 	}
@@ -111,13 +110,9 @@ func (g *Graph) AddEdge(edge Edge) error {
 	// Detect whether adding From→To would create a cycle by checking
 	// whether To can already reach From via existing edges (DFS).
 	if cyclePath := g.reachablePath(edge.To, edge.From); cyclePath != nil {
-		// Build the cycle edge list: the new edge first, then the
-		// existing path back, so the sequence closes the loop.
-		cycleEdges := make([]Edge, 0, len(cyclePath)+1)
-		cycleEdges = append(cycleEdges, edge)
-		cycleEdges = append(cycleEdges, cyclePath...)
-
-		return &CycleError{Edges: cycleEdges}
+		// The new edge first, then the existing path back, so the
+		// sequence closes the loop.
+		return &CycleError{Edges: append([]Edge{edge}, cyclePath...)}
 	}
 
 	g.edges = append(g.edges, edge)
@@ -129,18 +124,12 @@ func (g *Graph) AddEdge(edge Edge) error {
 
 // Nodes returns a copy of the graph's nodes in insertion order.
 func (g *Graph) Nodes() []Node {
-	out := make([]Node, len(g.nodes))
-	copy(out, g.nodes)
-
-	return out
+	return slices.Clone(g.nodes)
 }
 
 // Edges returns a copy of the graph's edges in insertion order.
 func (g *Graph) Edges() []Edge {
-	out := make([]Edge, len(g.edges))
-	copy(out, g.edges)
-
-	return out
+	return slices.Clone(g.edges)
 }
 
 // reachablePath returns the sequence of edges that form a path from

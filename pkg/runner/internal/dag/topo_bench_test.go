@@ -39,8 +39,8 @@ func BenchmarkTopologicalOrder(b *testing.B) {
 			}
 		}
 
-		if order, err := dag.TopologicalOrder(graph); err != nil || len(order) != stories {
-			b.Fatalf("order of %d stories, %v", len(order), err)
+		if order := dag.TopologicalOrder(graph); len(order) != stories {
+			b.Fatalf("order of %d stories", len(order))
 		}
 	}
 }

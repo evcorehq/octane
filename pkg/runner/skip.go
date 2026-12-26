@@ -22,12 +22,12 @@ func cancelNodes(ctx context.Context, state *schedulerState) []string {
 			continue
 		}
 
-		parts := splitNodeID(nodeID)
+		storyID, scopeKey := splitNodeID(nodeID)
 
 		state.status[nodeID] = nodeDone
 		state.result[nodeID] = StoryResult{
-			TestID:      parts.storyID,
-			ScopeKey:    parts.scopeKey,
+			TestID:      storyID,
+			ScopeKey:    scopeKey,
 			Status:      StatusSkipped,
 			Failure:     FailureSetup,
 			CacheStatus: CacheMiss,

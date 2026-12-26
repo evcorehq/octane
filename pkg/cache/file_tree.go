@@ -14,7 +14,7 @@ import (
 	"github.com/evcorehq/octane/pkg/engine/clock"
 )
 
-// cacheDirMode is the permission bits for cache entry directories (rwxr-x---).
+// cacheDirMode is the permission bits of the cache directories (rwxr-x---).
 const cacheDirMode = 0o750
 
 // cacheFileMode is the permission bits for cache data files (rw-------).
@@ -46,6 +46,15 @@ type resultEnvelope struct {
 	// TracePresent indicates whether a sibling trace.json file
 	// was written for this entry.
 	TracePresent bool `json:"tracePresent"`
+}
+
+// entry returns the cache entry of the envelope, without its trace.
+func (env *resultEnvelope) entry() *Entry {
+	return &Entry{
+		Result:    []byte(env.Result),
+		WrittenAt: env.WrittenAt,
+		TTL:       time.Duration(env.TTLSeconds) * time.Second,
+	}
 }
 
 // FileCache is the content-addressed file tree implementation of
@@ -96,12 +105,7 @@ func (fc *FileCache) Get(
 		return nil, err
 	}
 
-	entry := &Entry{
-		Result:    []byte(env.Result),
-		Trace:     nil,
-		WrittenAt: env.WrittenAt,
-		TTL:       time.Duration(env.TTLSeconds) * time.Second,
-	}
+	entry := env.entry()
 
 	if entry.IsExpired(fc.clk.Now()) {
 		return nil, ErrCacheMiss
@@ -203,42 +207,18 @@ func (fc *FileCache) Put(
 		}
 	}
 
-	writtenAt := resolveWrittenAt(entry.WrittenAt, fc.clk.Now)
-
-	env := buildEnvelope(entry, writtenAt, tracePresent)
-
-	return writeEnvelope(dir, env)
-}
-
-// resolveWrittenAt returns provided if non-zero, otherwise calls now() and
-// returns the result in UTC. This keeps Put's branch count low.
-func resolveWrittenAt(provided time.Time, now func() time.Time) time.Time {
-	if !provided.IsZero() {
-		return provided
+	writtenAt := entry.WrittenAt
+	if writtenAt.IsZero() {
+		writtenAt = fc.clk.Now().UTC()
 	}
 
-	return now().UTC()
-}
-
-// buildEnvelope constructs the [resultEnvelope] for the given entry,
-// resolved writtenAt timestamp, and tracePresent flag.
-func buildEnvelope(
-	entry Entry,
-	writtenAt time.Time,
-	tracePresent bool,
-) resultEnvelope {
-	var ttlSecs int64
-	if entry.TTL > 0 {
-		ttlSecs = int64(entry.TTL.Seconds())
-	}
-
-	return resultEnvelope{
+	return writeEnvelope(dir, resultEnvelope{
 		SchemaVersion: schemaVersion,
 		WrittenAt:     writtenAt,
-		TTLSeconds:    ttlSecs,
+		TTLSeconds:    int64(max(entry.TTL, 0).Seconds()),
 		Result:        json.RawMessage(entry.Result),
 		TracePresent:  tracePresent,
-	}
+	})
 }
 
 // writeEnvelope marshals env to JSON and atomically writes it as
@@ -310,36 +290,38 @@ func atomicWriteFile(path string, data []byte) error {
 		return fmt.Errorf("open temp file: %w", err)
 	}
 
+	err = writeAndClose(file, data)
+	if err == nil {
+		err = os.Rename(tmp, path)
+		if err != nil {
+			err = fmt.Errorf("rename temp file: %w", err)
+		}
+	}
+
+	if err != nil {
+		_ = os.Remove(tmp)
+	}
+
+	return err
+}
+
+// writeAndClose writes data to file, flushes it to the disk and closes it. It
+// returns the first error.
+func writeAndClose(file *os.File, data []byte) error {
 	_, writeErr := file.Write(data)
 	syncErr := file.Sync()
 	closeErr := file.Close()
 
-	if writeErr != nil {
-		_ = os.Remove(tmp)
-
+	switch {
+	case writeErr != nil:
 		return fmt.Errorf("write temp file: %w", writeErr)
-	}
-
-	if syncErr != nil {
-		_ = os.Remove(tmp)
-
+	case syncErr != nil:
 		return fmt.Errorf("fsync temp file: %w", syncErr)
-	}
-
-	if closeErr != nil {
-		_ = os.Remove(tmp)
-
+	case closeErr != nil:
 		return fmt.Errorf("close temp file: %w", closeErr)
+	default:
+		return nil
 	}
-
-	err = os.Rename(tmp, path)
-	if err != nil {
-		_ = os.Remove(tmp)
-
-		return fmt.Errorf("rename temp file: %w", err)
-	}
-
-	return nil
 }
 
 // fsyncDir opens dir and calls Sync() on it to flush the directory

@@ -49,29 +49,19 @@ type workerPool struct {
 // newWorkerPool creates and starts workerCount worker goroutines.
 // Workers read from workCh and write to completionCh until workCh
 // is closed.
-//
-// When workerCount is zero or negative, a single worker is started
-// (sequential execution mode, default per ADR 0019).
 func newWorkerPool(
 	ctx context.Context,
 	workerCount int,
 ) *workerPool {
-	if workerCount <= 0 {
-		workerCount = 1
-	}
-
 	// Buffer the completion channel so workers never block writing
 	// results even if the scheduler is briefly occupied.
 	pool := &workerPool{
 		workCh:       make(chan workItem, workerCount),
 		completionCh: make(chan completionItem, workerCount),
-		wg:           sync.WaitGroup{},
 	}
 
-	pool.wg.Add(workerCount)
-
 	for range workerCount {
-		go pool.runWorker(ctx)
+		pool.wg.Go(func() { pool.runWorker(ctx) })
 	}
 
 	return pool
@@ -81,8 +71,6 @@ func newWorkerPool(
 // work items from workCh, executes them, and writes the result to
 // completionCh. It exits when workCh is closed or ctx is cancelled.
 func (wp *workerPool) runWorker(ctx context.Context) {
-	defer wp.wg.Done()
-
 	for {
 		select {
 		case <-ctx.Done():
