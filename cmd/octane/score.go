@@ -117,6 +117,15 @@ func runScore(out io.Writer, paths []string, flags *scoreFlagsT) error {
 	return printScore(out, result)
 }
 
+// scoreText returns the score of the report at path as text.
+func scoreText(path string) (string, error) {
+	var text strings.Builder
+
+	err := runScore(&text, []string{path}, &scoreFlagsT{format: formatText})
+
+	return text.String(), err
+}
+
 // calculateScore returns the score of the reports at paths, and compares it
 // with the CSMS that the flags name.
 func calculateScore(paths []string, flags *scoreFlagsT) (scoreResult, error) {

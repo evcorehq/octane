@@ -1,0 +1,61 @@
+#!/usr/bin/env bats
+# SPDX-License-Identifier: MIT
+#
+# Tests of the score in entrypoint.sh. A small script stands for octane: its
+# run ends with RUN_EXIT, and its score with SCORE_EXIT.
+
+setup() {
+  cd "${BATS_TEST_TMPDIR}"
+  mkdir reports
+
+  cat > octane <<'EOF'
+#!/usr/bin/env bash
+case "$*" in
+  *" run "* | "run "*) exit "${RUN_EXIT:-0}" ;;
+  "score --format json reports/") echo '{"formulaVersion":1}' ;;
+  "score reports/") echo "OCPP 1.6   677"; exit "${SCORE_EXIT:-0}" ;;
+  *) echo "unexpected: $*" >&2; exit 99 ;;
+esac
+EOF
+  chmod +x octane
+
+  export OCTANE_BIN="${PWD}/octane" INPUT_CSMS_ENDPOINT="ws://csms.example"
+  export GITHUB_OUTPUT="${PWD}/output" GITHUB_STEP_SUMMARY="${PWD}/summary"
+  ENTRYPOINT="${BATS_TEST_DIRNAME}/entrypoint.sh"
+}
+
+@test "without the input there is no score" {
+  run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" != *"677"* ]]
+  grep -qx "score-path=" output
+  [ ! -e summary ]
+}
+
+@test "the score goes to the log, the summary and score.json" {
+  INPUT_SCORE=true run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"OCPP 1.6   677"* ]]
+  grep -q "OCPP 1.6   677" summary
+  grep -q "formulaVersion" reports/score.json
+  grep -qx "score-path=reports/score.json" output
+}
+
+@test "a run with failed stories has a score, and still fails the step" {
+  INPUT_SCORE=true RUN_EXIT=1 run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 1 ]
+  [ -e reports/score.json ]
+}
+
+@test "a run that did not end has no score" {
+  INPUT_SCORE=true RUN_EXIT=64 run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 64 ]
+  [ ! -e reports/score.json ]
+}
+
+@test "a run without a score does not fail the step" {
+  INPUT_SCORE=true SCORE_EXIT=64 run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"this run has no score"* ]]
+  grep -qx "score-path=" output
+}

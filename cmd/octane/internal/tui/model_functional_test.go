@@ -21,6 +21,9 @@ import (
 	"github.com/evcorehq/octane/pkg/story/ast"
 )
 
+// testScore is a score with a line that is much longer than the window.
+var testScore = "OCPP 1.6   677   grade C\n\n  AREA  SCORE\n\nNot proven: " + strings.Repeat("story_id, ", 200) + "\n"
+
 // harness drives a model as a terminal does.
 type harness struct {
 	t     *testing.T
@@ -78,6 +81,13 @@ func newHarness(t *testing.T, run func(context.Context, func(runner.Event)) erro
 		Command: func(request Request) string { return fmt.Sprint("octane run ", request.Filter) },
 		Reports: func() ([]string, error) { return []string{"reports/r2", "reports/r1"}, nil },
 		Open:    testReport,
+		Score: func(path string) (string, error) {
+			if path != "reports/r2" {
+				return "", errors.New("no score of " + path)
+			}
+
+			return testScore, nil
+		},
 	})
 
 	// A cursor that blinks would make every key of a field wait.
@@ -425,6 +435,26 @@ func TestModel_Reports(t *testing.T) {
 
 	h.press("o", "j", "enter")
 	h.shows("✗ no report at reports/r1")
+}
+
+func TestModel_Score(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.press("S")
+	h.shows("✗ no report yet")
+
+	h.press("o", "enter", "S")
+	h.shows("Score", "OCPP 1.6   677   grade C", "  AREA  SCORE", "Not proven: story_id", "y copies")
+	h.press("y")
+	h.shows("copied the score")
+
+	if !slices.Equal(h.copied, []string{testScore}) {
+		t.Errorf("copied %q, want %q", h.copied, testScore)
+	}
+
+	h.press("esc", "R", "S")
+	h.shows("✗ no score of reports/r1")
 }
 
 // waitForStop gives the events of a run whose story goes on until it is

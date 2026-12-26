@@ -261,6 +261,7 @@ func (m *Model) commands() []choice {
 		{m.keys.copy, m.copyCommand},
 		{m.keys.cache, m.toggleCache},
 		{m.keys.report, m.openReports},
+		{m.keys.score, m.openScore},
 		{m.keys.zoom, m.toggleZoom},
 		{m.keys.quit, m.quit},
 	}

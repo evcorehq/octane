@@ -139,6 +139,13 @@ inputs:
       (octane compare) and fails when they differ.
     required: false
     default: ""
+  score:
+    description: >
+      Set to 'true' to rate the CSMS after the run (octane score). The score
+      goes to the log, to the summary of the job, and to score.json in
+      report-dir. The score itself never fails the step.
+    required: false
+    default: "false"
 
 outputs:
   report-path:
@@ -147,6 +154,8 @@ outputs:
     description: "Numeric exit code returned by the octane run command."
   compare-exit-code:
     description: "Numeric exit code returned by octane compare; empty when compare-to is not set."
+  score-path:
+    description: "Path of score.json; empty when score is not set, or when there is no score."
 
 runs:
   using: "docker"

@@ -109,6 +109,7 @@ The published action wraps the binary in a container:
 | `max-parallel` | `1` | Max stories run concurrently. |
 | `no-cache` | `false` | Bypass the result cache. |
 | `insecure-skip-verify` | `false` | Disable TLS verification (never in production). |
+| `score` | `false` | Rate the CSMS after the run with [`octane score`](../reference/cli.md). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
 
 #### Action outputs
 
@@ -116,6 +117,7 @@ The published action wraps the binary in a container:
 |---|---|
 | `report-path` | Directory containing the generated reports. |
 | `exit-code` | Numeric exit code from `octane run`. |
+| `score-path` | Path of `score.json`; empty when `score` is not set, or when there is no score. |
 
 The action runs the image `ghcr.io/evcorehq/octane:v0`, which follows the
 latest stable v0.x release. The action runs in its own container, so
