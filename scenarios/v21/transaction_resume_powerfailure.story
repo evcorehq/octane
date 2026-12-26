@@ -10,7 +10,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -E17 Resuming transaction after forced reboot
     Tags:        ocpp2.1, transaction, offline, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     300s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

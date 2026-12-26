@@ -11,7 +11,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -K23 Smart Charging with EMS connected to Charging Stations, -K01 SetChargingProfile
     Tags:        ocpp2.1, smartcharging, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     300s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

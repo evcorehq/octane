@@ -18,7 +18,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -4.9 StatusNotification, -4.1 Authorize
     Tags:        transaction, charging, timeout, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     600s
     Parameters:  connectorId, valid_idTag, connectionTimeOut
 
 Background

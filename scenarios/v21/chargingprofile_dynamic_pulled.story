@@ -11,7 +11,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -K28 Dynamic charging profiles from CSMS
     Tags:        ocpp2.1, smartcharging, dynamic, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     180s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

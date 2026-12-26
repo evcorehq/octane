@@ -16,7 +16,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.12 RemoteStopTransaction, -4.7 MeterValues
     Tags:        transaction, csms-initiated, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     240s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop, meterValue, unknown_transactionId
     Depends:
       - id:    transaction_pluginfirst_accepted

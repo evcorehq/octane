@@ -14,7 +14,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -N10 Clear Customer Information, -D01 Send Local Authorization List
     Tags:        ocpp2.1, customerinformation, localauthlist, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     210s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

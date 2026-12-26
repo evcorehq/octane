@@ -19,7 +19,7 @@ Meta
     Spec-Ref:    OCPP 1.6 Security Whitepaper -3 A02 Update Charge Point Certificate, A02.FR.07
     Tags:        security, certificate, csms-initiated, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     240s
 
 Background
     Given the CSMS is reachable

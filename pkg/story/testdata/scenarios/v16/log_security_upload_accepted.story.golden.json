@@ -11,7 +11,7 @@
       "wire-only"
     ],
     "stations": 1,
-    "timeout": 90000000000,
+    "timeout": 150000000000,
     "parameters": [
       "log_location"
     ],

@@ -28,7 +28,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -3.5 Local Authorization & Offline Behavior, -3.7 Transaction-related messages, -4.8 StartTransaction
     Tags:        transaction, charging, offline, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     180s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
 
 Background

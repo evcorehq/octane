@@ -23,7 +23,7 @@ Meta
     Spec-Ref:    OCPP-J 1.6 -5.11 RemoteStartTransaction, -4.1 Authorize, -4.9 StatusNotification
     Tags:        transaction, csms-initiated, timeout, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     600s
     Parameters:  connectorId, valid_idTag, connectionTimeOut
 
 Background

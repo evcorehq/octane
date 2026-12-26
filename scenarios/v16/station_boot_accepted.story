@@ -17,7 +17,7 @@ Meta
     Id:        station_boot_accepted
     Tags:      helper, lifecycle, wire-only
     Stations:  1
-    Timeout:   30s
+    Timeout:   90s
     Depends:
       - id:    station_connection_established
         scope: per-station

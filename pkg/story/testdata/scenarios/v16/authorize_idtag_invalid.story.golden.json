@@ -9,7 +9,7 @@
       "wire-only"
     ],
     "stations": 1,
-    "timeout": 60000000000,
+    "timeout": 120000000000,
     "parameters": [
       "unknown_idTag"
     ],

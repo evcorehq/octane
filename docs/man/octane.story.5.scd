@@ -60,8 +60,9 @@ four spaces. Tabs are forbidden.
 	Integer >= 1. Pre-allocated station handles.
 
 *Timeout* (optional)
-	A duration above zero, such as *30s* or *2m*. The runner does not use
-	it yet: each step has its own time.
+	A duration above zero, such as *30s* or *2m*: the longest time for the
+	story and its prerequisites, without the Teardown. Then the story stops
+	and fails. It must leave time for each step.
 
 *Parameters* (optional)
 	Comma-separated names of the values that the story takes from

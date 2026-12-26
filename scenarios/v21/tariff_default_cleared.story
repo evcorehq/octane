@@ -10,7 +10,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -I10 Local Cost Calculation - Clear Tariffs
     Tags:        ocpp2.1, tariff, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     210s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

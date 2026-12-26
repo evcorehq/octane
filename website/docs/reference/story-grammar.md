@@ -64,7 +64,7 @@ Meta
 | `Spec-Ref` | conditional | **Required** for conformance stories; **forbidden** for `helper` stories. |
 | `Tags` | yes | Comma-separated; see [tags](#tags). |
 | `Stations` | yes | Number of stations, from 1 to 10000. Their names are `CP01`, `CP02`, …. |
-| `Timeout` | no | A Go duration above zero. The parser checks it, but the runner does not use it yet: each step has its own time. |
+| `Timeout` | no | A Go duration above zero. The longest time for the story and its prerequisites, without the Teardown. Then the story stops and fails. It must leave time for each step. |
 | `Parameters` | no | Names interpolated into steps as `{name}`, without a type. |
 | `Cache-TTL` | no | A Go duration above zero. Time-based cache invalidation for this story. |
 | `Depends` | no | List of prerequisites, each an `id` + `scope`, on the lines below the key. |

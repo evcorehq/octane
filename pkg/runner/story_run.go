@@ -3,6 +3,7 @@
 package runner
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -136,13 +137,23 @@ func (r *storyRun) allFindings() []Finding {
 // allSections runs the prerequisites, Background, Setup, Scenarios, and
 // Teardown in order. Teardown always runs even when a prior section fails
 // (best-effort cleanup). A step that cannot run against this CSMS
-// (ADR 0026) stops the story and ends it as skipped.
+// (ADR 0026) stops the story and ends it as skipped. The Timeout of the story
+// is the limit for everything before the Teardown.
 func (r *storyRun) allSections(ctx context.Context, storyAST *ast.Story) outcome {
 	// Run prerequisite stories' non-teardown steps inline so that dependent
 	// stories inherit runtime state (e.g., open WebSocket connections).
+	ctx, cancel := withStoryTimeout(ctx, storyAST.Meta.Timeout)
+	defer cancel()
+
 	result := r.prerequisites(ctx, storyAST)
 	if result == outcomePassed {
 		result = r.mainSections(ctx, storyAST)
+	}
+
+	if err := storyTimeout(ctx); err != nil {
+		result = outcomeFailed
+		r.failure = cmp.Or(r.failure, FailureSetup)
+		r.findings = append(r.findings, Finding{Message: err.Error(), Severity: severityError})
 	}
 
 	failure := r.failure
@@ -150,6 +161,36 @@ func (r *storyRun) allSections(ctx context.Context, storyAST *ast.Story) outcome
 	r.failure = failure // the Teardown does not decide the result
 
 	return result
+}
+
+// storyTimeoutError says that a story took longer than its Timeout.
+type storyTimeoutError struct {
+	timeout time.Duration
+}
+
+// Error implements the error interface.
+func (e storyTimeoutError) Error() string {
+	return fmt.Sprintf("the story did not end within its Timeout of %s", e.timeout)
+}
+
+// withStoryTimeout returns a context that ends with a [storyTimeoutError] after
+// timeout. A story without a Timeout has no limit of its own.
+func withStoryTimeout(ctx context.Context, timeout time.Duration) (context.Context, context.CancelFunc) {
+	if timeout == 0 {
+		return context.WithCancel(ctx)
+	}
+
+	return context.WithTimeoutCause(ctx, timeout, storyTimeoutError{timeout: timeout})
+}
+
+// storyTimeout returns the [storyTimeoutError] that ended ctx, or nil when ctx
+// goes on or ended for another reason.
+func storyTimeout(ctx context.Context) error {
+	if timeout, ok := errors.AsType[storyTimeoutError](context.Cause(ctx)); ok {
+		return timeout
+	}
+
+	return nil
 }
 
 // outcome is what running steps gives: every step passed, a step cannot
@@ -313,6 +354,11 @@ func (r *storyRun) step(ctx context.Context, step ast.Step, place stepPlace) out
 	var enforced []string
 	if err == nil {
 		enforced, err = r.invoke(ctx, text, step.Requirements)
+	}
+
+	if err != nil && storyTimeout(ctx) != nil {
+		// The story ended the step, so the error says nothing about the CSMS.
+		err = fmt.Errorf("%w: %w", api.ErrSetup, err)
 	}
 
 	broken := brokenRequirements(enforced, err)

@@ -11,7 +11,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -Q02 Starting in operationMode ChargingOnly before enabling V2X
     Tags:        ocpp2.1, v2x, iso15118, smartcharging, transaction, csms-initiated, wire-only
     Stations:    1
-    Timeout:     120s
+    Timeout:     390s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station

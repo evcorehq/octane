@@ -15,7 +15,7 @@ Meta
     Spec-Ref:    OCPP 2.1 Part 2 -R04 Configure DER control settings at Charging Station
     Tags:        ocpp2.1, der, csms-initiated, wire-only
     Stations:    1
-    Timeout:     180s
+    Timeout:     420s
     Depends:
       - id:    chargingstation_boot_accepted
         scope: per-station
