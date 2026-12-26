@@ -133,11 +133,21 @@ func (m *Model) countsText() string {
 			m.colors.strong.Render(strconv.Itoa(inState[one]))+space+m.colors.faint.Render(name))
 	}
 
+	if count := m.skipCount(); count > none {
+		parts = append(parts, m.colors.badText.Render(skipSymbol)+space+
+			m.colors.strong.Render(strconv.Itoa(count))+space+m.colors.faint.Render("to skip"))
+	}
+
 	return strings.Join(parts, gap)
 }
 
 // footer returns the most used keys, and the last news at its right.
 func (m *Model) footer() string {
+	if m.reason.Focused() {
+		return fit(space+m.reason.View()+gap+m.colors.faint.Render(
+			"enter skips "+plural(len(m.skipping), "story", "stories")+", esc closes"), m.width)
+	}
+
 	if m.search.Focused() {
 		return fit(space+m.search.View()+gap+m.colors.faint.Render(
 			"enter keeps the words, esc removes them"), m.width)
@@ -177,6 +187,13 @@ func (m *Model) shortHelp() []key.Binding {
 		mark.SetHelp("space", "mark")
 		filter.SetHelp("f", "filter")
 
-		return []key.Binding{m.keys.menu, run, mark, m.keys.words, filter, m.keys.panel}
+		skip := m.keys.skip
+		skip.SetHelp("x", "skip")
+
+		if m.isSkip(m.selected) {
+			skip.SetHelp("x", "execute")
+		}
+
+		return []key.Binding{m.keys.menu, run, mark, skip, m.keys.words, filter, m.keys.panel}
 	}
 }

@@ -8,11 +8,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -32,6 +34,29 @@ type harness struct {
 	requests []Request
 	copied   []string
 	hasQuit  bool
+	// skips stands for the file with the recorded skips, and skipErr for its
+	// failure.
+	skips   map[string]runner.Skip
+	skipErr error
+}
+
+// skip and execute stand for the program that keeps the recorded skips.
+func (h *harness) skip(ids []string, reason string) (map[string]runner.Skip, error) {
+	h.skips = maps.Clone(h.skips)
+	for _, id := range ids {
+		h.skips[id] = runner.Skip{Reason: reason, By: "Ana"}
+	}
+
+	return h.skips, h.skipErr
+}
+
+func (h *harness) execute(ids []string) (map[string]runner.Skip, error) {
+	h.skips = maps.Clone(h.skips)
+	for _, id := range ids {
+		delete(h.skips, id)
+	}
+
+	return h.skips, h.skipErr
 }
 
 // story returns a story with one step in each of two sections.
@@ -69,7 +94,7 @@ func testStories() []runner.SelectedStory {
 func newHarness(t *testing.T, run func(context.Context, func(runner.Event)) error) *harness {
 	t.Helper()
 
-	made := &harness{t: t}
+	made := &harness{t: t, skips: map[string]runner.Skip{}}
 	made.model = NewModel(t.Context(), Config{
 		Stories:  testStories(),
 		Endpoint: "ws://csms.example",
@@ -78,6 +103,8 @@ func newHarness(t *testing.T, run func(context.Context, func(runner.Event)) erro
 
 			return "reports/r1", run(ctx, observe)
 		},
+		Skip:    made.skip,
+		Execute: made.execute,
 		Command: func(request Request) string { return fmt.Sprint("octane run ", request.Filter) },
 		Reports: func() ([]string, error) { return []string{"reports/r2", "reports/r1"}, nil },
 		Open:    testReport,
@@ -91,9 +118,11 @@ func newHarness(t *testing.T, run func(context.Context, func(runner.Event)) erro
 	})
 
 	// A cursor that blinks would make every key of a field wait.
-	styles := made.model.search.Styles()
-	styles.Cursor.Blink = false
-	made.model.search.SetStyles(styles)
+	for _, field := range []*textinput.Model{&made.model.search, &made.model.reason} {
+		styles := field.Styles()
+		styles.Cursor.Blink = false
+		field.SetStyles(styles)
+	}
 
 	made.send(tea.WindowSizeMsg{Width: 120, Height: 40})
 

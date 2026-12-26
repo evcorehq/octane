@@ -49,6 +49,11 @@ type Model struct {
 	selected string
 	marked   map[string]bool
 
+	// skips holds the recorded skips. skipping are the stories that wait for a
+	// reason, while the field for it is open.
+	skips    map[string]runner.Skip
+	skipping []string
+
 	// session is the run that goes on, or nil, and last the one that the Run
 	// pane shows.
 	session *session
@@ -73,11 +78,12 @@ type Model struct {
 	spinner spinner.Model
 	bar     progress.Model
 
-	// form, menu, reader and search take the keys while they are open.
+	// form, menu, reader, reason and search take the keys while they are open.
 	form   *form
 	menu   *menu
 	reader *reader
 	search textinput.Model
+	reason textinput.Model
 }
 
 // NewModel returns a model whose runs end with ctx.
@@ -85,6 +91,8 @@ func NewModel(ctx context.Context, cfg Config) *Model {
 	keys, colors := newKeyMap(), newTheme(true)
 	search := textinput.New()
 	search.Prompt = "/ "
+	reason := textinput.New()
+	reason.Prompt = "Reason: "
 
 	model := &Model{
 		ctx: ctx, cfg: cfg, now: time.Now,
@@ -98,6 +106,8 @@ func NewModel(ctx context.Context, cfg Config) *Model {
 		steps:    viewport.New(),
 		spinner:  spinner.New(spinner.WithSpinner(spinner.MiniDot)),
 		search:   search,
+		reason:   reason,
+		skips:    cfg.Skips,
 		selected: "",
 	}
 	model.steps.KeyMap = keys.view()
@@ -187,13 +197,15 @@ func (m *Model) passOn(msg tea.Msg) tea.Cmd {
 		return m.passForm(msg)
 	}
 
-	if !m.search.Focused() {
-		return nil
-	}
-
 	var cmd tea.Cmd
 
-	m.search, cmd = m.search.Update(msg)
+	switch {
+	case m.reason.Focused():
+		m.reason, cmd = m.reason.Update(msg)
+	case m.search.Focused():
+		m.search, cmd = m.search.Update(msg)
+	default:
+	}
 
 	return cmd
 }
@@ -216,6 +228,8 @@ func (m *Model) press(msg tea.KeyPressMsg) tea.Cmd {
 		return nil
 	case m.form != nil:
 		return m.passForm(msg)
+	case m.reason.Focused():
+		return m.pressReason(msg)
 	case m.search.Focused():
 		return m.pressSearch(msg)
 	default:
@@ -255,6 +269,7 @@ func (m *Model) commands() []choice {
 		{m.keys.stop, m.stop},
 		{m.keys.mark, m.toggleMark},
 		{m.keys.markAll, m.toggleAll},
+		{m.keys.skip, m.toggleSkip},
 		{m.keys.words, m.openSearch},
 		{m.keys.filter, m.openForm},
 		{m.keys.clear, m.clearFilter},
@@ -321,19 +336,23 @@ func (m *Model) toggleAll() tea.Cmd {
 }
 
 // chosen returns the request for the marked stories, or for the selected one.
-func (m *Model) chosen() Request {
-	ids := []string{m.selected}
-	if len(m.marked) > none {
-		ids = nil
+func (m *Model) chosen() Request { return m.only(m.chosenIDs()) }
 
-		for index := range m.cfg.Stories {
-			if id := m.cfg.Stories[index].Meta.ID; m.marked[id] {
-				ids = append(ids, id)
-			}
+// chosenIDs returns the marked stories, or else the selected one.
+func (m *Model) chosenIDs() []string {
+	if len(m.marked) == none {
+		return []string{m.selected}
+	}
+
+	var ids []string
+
+	for index := range m.cfg.Stories {
+		if id := m.cfg.Stories[index].Meta.ID; m.marked[id] {
+			ids = append(ids, id)
 		}
 	}
 
-	return m.only(ids)
+	return ids
 }
 
 // only returns the request for some stories.

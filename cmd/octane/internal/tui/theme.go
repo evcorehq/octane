@@ -69,6 +69,9 @@ func newTheme(isDark bool) theme {
 	return colors
 }
 
+// skipSymbol stands for a story with a recorded skip.
+const skipSymbol = "⊘"
+
 // looks returns the symbol, the name and the style of a state.
 func (t *theme) looks(one state) (symbol, name string, ink lipgloss.Style) {
 	switch one {

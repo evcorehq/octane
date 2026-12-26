@@ -60,6 +60,7 @@ func (m *Model) start(request Request) tea.Cmd {
 		return nil
 	}
 
+	request.Skips = m.skips
 	ctx, stop := context.WithCancel(m.ctx)
 	made := &session{
 		stop:   stop,

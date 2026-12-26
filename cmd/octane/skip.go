@@ -176,12 +176,17 @@ func registerSkipFilterFlags(cmd *cobra.Command, flags *skipFlagsT) {
 
 // registerRunSkipFlags registers the flags of "octane run" for recorded skips.
 func registerRunSkipFlags(cmd *cobra.Command, flags *runFlagsT) {
-	cmd.Flags().StringVar(&flags.skipsFile, flagSkips, emptyFlagValue,
-		`file with the recorded skips of "octane skip" (default: beside the connection profile, or `+
-			skips.DefaultFile+`)`)
+	registerSkipsFlag(cmd, flags)
 	cmd.Flags().BoolVar(&flags.ignoreSkips, flagIgnoreSkips, false,
 		"run the stories with a recorded skip too")
 	cmd.MarkFlagsMutuallyExclusive(flagSkips, flagIgnoreSkips)
+}
+
+// registerSkipsFlag registers the flag for the file with the recorded skips.
+func registerSkipsFlag(cmd *cobra.Command, flags *runFlagsT) {
+	cmd.Flags().StringVar(&flags.skipsFile, flagSkips, emptyFlagValue,
+		`file with the recorded skips of "octane skip" (default: beside the connection profile, or `+
+			skips.DefaultFile+`)`)
 }
 
 // skipsPath returns the path of the file with the skips: file when it is set,
@@ -232,8 +237,8 @@ func mustSkips(flags *runFlagsT) skips.Set {
 	}
 
 	if len(set) > zeroIntDefault {
-		_, _ = fmt.Fprintf(os.Stderr, "octane: %s holds %s, which count as failed; --%s runs them\n",
-			path, countStories(len(set), "skipped story", "skipped stories"), flagIgnoreSkips)
+		_, _ = fmt.Fprintf(os.Stderr, "octane: %s holds %s; a skip counts as failed\n",
+			path, countStories(len(set), "skipped story", "skipped stories"))
 	}
 
 	return set
