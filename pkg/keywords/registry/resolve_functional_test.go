@@ -596,3 +596,20 @@ func Test_registry_TypeMismatchError_errorStringFormat(t *testing.T) {
 		t.Errorf("TypeMismatchError.Error(): want %q, got %q", wantMsg, gotMsg)
 	}
 }
+
+// Test_registry_Resolve_suggestsForTheVersion verifies that a suggestion is a
+// step that the story can use.
+func Test_registry_Resolve_suggestsForTheVersion(t *testing.T) {
+	resetGlobalRegistry(t)
+
+	Register(api.Keyword{
+		Pattern: patternNearMiss, Layer: api.LayerDomain, OCPPVersion: api.OCPP21, Func: resolveNoopFunc,
+	})
+
+	_, err := Resolve(stepNearMissInput, api.OCPP16)
+
+	noMatch, ok := errors.AsType[*NoMatchError](err)
+	if !ok || noMatch.Closest != "" {
+		t.Errorf("error %v, want no suggestion of a step of OCPP 2.1", err)
+	}
+}

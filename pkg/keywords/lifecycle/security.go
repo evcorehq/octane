@@ -75,13 +75,20 @@ func connectWithProfile(version api.OCPPVersion) api.Func {
 		station := args.String("station")
 		profile := args.Int("profile")
 
-		connection, err := dialProfile(ctx, state, version, station, profile, credentialCurrent)
+		address, options, err := profileDial(state, version, station, profile, credentialCurrent)
+		if err != nil {
+			return fmt.Errorf("lifecycle: station %q: connect with security profile %d: %w", station, profile, err)
+		}
+
+		start := state.Now()
+
+		connection, err := transport.Dial(ctx, address, options)
 		if err != nil {
 			return fmt.Errorf("lifecycle: station %q: connect with security profile %d: %w", station, profile, err)
 		}
 
 		state.RegisterStation(station, connection)
-		state.Stash(connectingStationKey, station)
+		state.Stash(connectingStationKey, openedConnection{station: station, took: state.Now().Sub(start)})
 		state.Logf("station %q connected with security profile %d", station, profile)
 
 		return nil
@@ -99,7 +106,8 @@ func connectWithProfile(version api.OCPPVersion) api.Func {
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and an expired certificate
 //	station {station:string} tries to connect to the CSMS with security profile {profile:int} and the certificate of another station
 //
-// The step does not fail on the answer of the CSMS: it records the outcome
+// The step fails only when the run cannot send such a request, for example
+// without an endpoint. It does not fail on the answer of the CSMS: it records the outcome
 // for "the CSMS refuses the connection". It closes a connection that the CSMS
 // accepts.
 func tryToConnect(version api.OCPPVersion, password credential) api.Func {
@@ -107,12 +115,12 @@ func tryToConnect(version api.OCPPVersion, password credential) api.Func {
 		station := args.String("station")
 		profile := args.Int("profile")
 
-		connection, err := dialProfile(ctx, state, version, station, profile, password)
-		if errors.Is(err, api.ErrNotSupported) || errors.Is(err, api.ErrInvalidSecurityProfile) ||
-			errors.Is(err, api.ErrNotExpired) {
+		address, options, err := profileDial(state, version, station, profile, password)
+		if err != nil {
 			return fmt.Errorf("lifecycle: station %q: connect with security profile %d: %w", station, profile, err)
 		}
 
+		connection, err := transport.Dial(ctx, address, options)
 		if err == nil {
 			_ = connection.Close()
 
@@ -185,24 +193,25 @@ func isClosed(err error) bool {
 	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, syscall.ECONNRESET)
 }
 
-// dialProfile connects the station with the security profile.
-func dialProfile(
-	ctx context.Context,
+// profileDial returns the address and the options with which the station
+// connects with the security profile.
+func profileDial(
 	state api.State,
 	version api.OCPPVersion,
 	station string,
 	profile int,
 	proof credential,
-) (*transport.Handle, error) {
+) (string, transport.DialOptions, error) {
+	none := transport.DialOptions{}
 	security := state.Security()
 
 	base, err := security.Endpoint(profile, state.CSMSBaseURL())
 	if err != nil {
-		return nil, err //nolint:wrapcheck // the callers add the station and the profile
+		return "", none, err //nolint:wrapcheck // the callers add the station and the profile
 	}
 
 	if base == "" {
-		return nil, errNoCSMSEndpoint
+		return "", none, errNoCSMSEndpoint
 	}
 
 	options := transport.DialOptions{Subprotocols: []string{version.Subprotocol()}}
@@ -213,10 +222,10 @@ func dialProfile(
 	}
 
 	if err := prove(state, version, station, profile, proof, &options); err != nil {
-		return nil, err
+		return "", none, err
 	}
 
-	return transport.Dial(ctx, stationURL(base, station), options) //nolint:wrapcheck // as above
+	return stationURL(base, station), options, nil
 }
 
 // prove adds the password or the certificate of the station to options.
@@ -268,7 +277,7 @@ func certificateOf(state api.State, station string, proof credential) (*tls.Cert
 		return certificate, err
 	}
 
-	return unknownCertificate(certificate.Leaf.Subject)
+	return unknownCertificate(certificate.Leaf.Subject, state.Now())
 }
 
 // sendCertificate makes config send certificate. The station sends it also

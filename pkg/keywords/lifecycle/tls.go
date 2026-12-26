@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -177,12 +178,12 @@ func csmsSupportsCipherSuite(ctx context.Context, state api.State, args api.Args
 	return nil
 }
 
-// cipherSuite returns the id of a cipher suite. crypto/tls lists the RSA key
+// cipherSuite returns the id of a cipher suite of TLS 1.2. crypto/tls lists the RSA key
 // exchange suites as insecure, because they have no forward secrecy, but the
 // whitepaper asks a CSMS to support two of them.
 func cipherSuite(name string) (uint16, bool) {
 	for _, suite := range append(tls.CipherSuites(), tls.InsecureCipherSuites()...) {
-		if suite.Name == name {
+		if suite.Name == name && slices.Contains(suite.SupportedVersions, tls.VersionTLS12) {
 			return suite.ID, true
 		}
 	}
