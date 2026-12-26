@@ -11,6 +11,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- Smart charging stories for OCPP 2.0.1: the 25 stories that OCPP 2.0.1 and
+  OCPP 2.1 share are now in `scenarios/v201` and run in both versions. They set,
+  replace, clear and report charging profiles, ask for a composite schedule, and
+  tell the CSMS about an external charging limit. The id of their OCPP 2.1 run
+  now ends in `@2.1` (ADR 0030).
 - A story can test the CSMS while a fleet of up to 100 virtual stations charges
   (ADR 0032): the step `a fleet of ... stations charges at the CSMS`, the flags
   `--fleet-endpoint` and `--fleet-csms-endpoint` of `octane run`, and the same
@@ -23,7 +28,7 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A story can declare more than one OCPP version. It runs once in each, and the
   id in the report of each later version ends in the version, such as
   `chargingstation_boot_accepted@2.1` (ADR 0030).
-- 171 stories of OCPP 2.0.1 run in OCPP 2.1 too. `scenarios/v21` has 133 stories
+- 196 stories of OCPP 2.0.1 run in OCPP 2.1 too. `scenarios/v21` has 108 stories
   that only OCPP 2.1 has: transaction limits, payment, tariffs, event streams,
   battery swap, smart charging, ISO 15118, bidirectional power transfer and
   distributed energy resources.
