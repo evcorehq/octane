@@ -46,6 +46,8 @@ type Station interface {
 	// Returns [StationClosedError] if the station has already been closed.
 	// Returns [FrameTooLargeError] if the inbound frame exceeds the configured
 	// [DialOptions.MaxFrameBytes] limit.
+	// Returns [InvalidMessageError] for a message that is not a JSON array in
+	// a text message; the connection stays open.
 	Expect(ctx context.Context) ([]any, error)
 
 	// ExpectText is Expect, but it returns the exact JSON text of the frame

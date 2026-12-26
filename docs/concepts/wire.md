@@ -127,6 +127,11 @@ After `Dial` returns, cancelling that context has no effect on the live
 Both `Send` and `Expect` return `*transport.ErrStationClosed` if the station
 has already been closed.
 
+`Expect` returns `*transport.InvalidMessageError` for a message that cannot be
+an OCPP-J message: a binary message, or a text that is not one JSON array. The
+connection stays open. A CSMS that sends such a message fails the story, also
+when the right answer comes after it.
+
 ### TLS
 
 TLS verification is on by default. Setting `DialOptions.InsecureSkipVerify`
