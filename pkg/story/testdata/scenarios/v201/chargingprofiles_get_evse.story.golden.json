@@ -1,0 +1,116 @@
+{
+  "path": "../../scenarios/v201/chargingprofiles_get_evse.story",
+  "meta": {
+    "name": "Charging profiles of an EVSE",
+    "id": "chargingprofiles_get_evse",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -K09 Get Charging Profiles",
+    "tags": [
+      "ocpp2.0.1",
+      "ocpp2.1",
+      "smartcharging",
+      "csms-initiated",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS asks for profiles, and the station reports them",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "the operator asks the CSMS to send GetChargingProfiles {\"requestId\": 5211, \"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxDefaultProfile\"}} to station \"CP01\"",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS sends GetChargingProfiles {\"requestId\": \"\u003cprofiles\u003e\", \"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxDefaultProfile\", \"stackLevel\": \"\u003cnone\u003e\", \"chargingProfileId\": \"\u003cnone\u003e\", \"chargingLimitSource\": \"\u003cnone\u003e\"}} to station \"CP01\" within 30 seconds",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" answers GetChargingProfiles {\"status\": \"Accepted\"}",
+          "position": {
+            "line": 30,
+            "column": 5
+          }
+        },
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends ReportChargingProfiles {\"requestId\": \"\u003cprofiles\u003e\", \"chargingLimitSource\": \"CSO\", \"evseId\": 1, \"chargingProfile\": [{\"id\": 5120, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxDefaultProfile\", \"chargingProfileKind\": \"Absolute\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 6.0, \"numberPhases\": 3}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 300}]}]}",
+          "position": {
+            "line": 32,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 37,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 21,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 40,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

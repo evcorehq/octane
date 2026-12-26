@@ -1,0 +1,92 @@
+{
+  "path": "../../scenarios/v201/externallimit_cleared_idle.story",
+  "meta": {
+    "name": "External charging limit released",
+    "id": "externallimit_cleared_idle",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -K13 Reset / Release External Charging Limit",
+    "tags": [
+      "ocpp2.0.1",
+      "ocpp2.1",
+      "smartcharging",
+      "ems",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 14,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 6,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 18,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "Station reports that the limit is gone",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends ClearedChargingLimit {\"chargingLimitSource\": \"EMS\"}",
+          "position": {
+            "line": 22,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers within 10 seconds",
+          "position": {
+            "line": 23,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 21,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 26,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 6,
+    "column": 1
+  }
+}

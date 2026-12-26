@@ -68,8 +68,8 @@ yet:
 
 ## OCPP 2.0.1
 
-The stories in `scenarios/v201/` cover the connection, the boot sequence and
-the security profiles 1 and 2. A step can name any of the 64 messages of OCPP
+The stories in `scenarios/v201/` cover the certification profiles Core, Advanced
+Security and Smart Charging. A step can name any of the 64 messages of OCPP
 2.0.1, so a new story needs no new keyword.
 
 ## OCPP 2.1
@@ -77,9 +77,9 @@ the security profiles 1 and 2. A step can name any of the 64 messages of OCPP
 Most stories in `scenarios/v201/` declare both versions and run once in each.
 The stories in `scenarios/v21/` are for OCPP 2.1 only. They cover tariffs and
 cost, prepaid cards, payment terminals and QR codes, limits of a transaction,
-periodic event streams, battery swap, smart charging, ISO 15118, bidirectional
-power transfer and the control of distributed energy resources. A step can name any of
-the 91 messages of OCPP 2.1.
+periodic event streams, battery swap, the smart charging that is new in OCPP
+2.1, ISO 15118, bidirectional power transfer and the control of distributed
+energy resources. A step can name any of the 91 messages of OCPP 2.1.
 
 :::note A growing inventory
 Coverage expands as keywords and stories are added. The authoritative,
