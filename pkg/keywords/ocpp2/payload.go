@@ -132,8 +132,7 @@ func buildText(state api.State, station, text string) (any, error) {
 		return text, nil
 	}
 
-	if name == nameAny || name == nameNone || name == nameSignedCertificate ||
-		strings.Contains(name, nameSeparator) {
+	if isExpectation(name) {
 		return nil, fmt.Errorf("%w: %q", errExpectationOnly, text)
 	}
 
@@ -148,8 +147,18 @@ func buildText(state api.State, station, text string) (any, error) {
 	return newValue(state, station, name)
 }
 
+// isExpectation reports whether only an expected payload can hold name.
+func isExpectation(name string) bool {
+	return name == nameAny || name == nameNone || name == nameSignedCertificate || name == nameEXIMessage ||
+		strings.HasPrefix(name, prefixOCSPResponse) || strings.Contains(name, nameSeparator)
+}
+
 // newValue makes the value of a name that the story uses for the first time.
 func newValue(state api.State, station, name string) (any, error) {
+	if message, ok := evRequest(name); ok {
+		return message, nil
+	}
+
 	switch name {
 	case namePassword:
 		return newPassword(state)
@@ -359,6 +368,10 @@ func (m *matcher) text(path, want string, got any) error {
 		}
 
 		return nil
+	case strings.HasPrefix(name, prefixOCSPResponse):
+		hashData, _ := keptValue(m.state, strings.TrimPrefix(name, prefixOCSPResponse))
+
+		return because(path, checkOCSPResponse(got, hashData))
 	default:
 		return m.named(path, name, got)
 	}
@@ -370,22 +383,16 @@ func (m *matcher) named(path, name string, got any) error {
 	case nameAny:
 		return nil
 	case nameCertificate:
-		if err := checkCertificate(m.state, got); err != nil {
-			return fmt.Errorf("%w: %s: %w", errMismatch, path, err)
-		}
-
-		return nil
+		return because(path, checkCertificate(m.state, got))
+	case nameEXIMessage:
+		return because(path, checkEXI(got))
 	case nameSignedCertificate:
 		chain, ok := got.(string)
 		if !ok {
 			return mismatch(path, "a certificate chain", got)
 		}
 
-		if err := lifecycle.KeepSignedCertificate(m.state, m.station, chain); err != nil {
-			return fmt.Errorf("%w: %s: %w", errMismatch, path, err)
-		}
-
-		return nil
+		return because(path, lifecycle.KeepSignedCertificate(m.state, m.station, chain))
 	case namePassword:
 		if !isPassword(got) {
 			return fmt.Errorf("%w: %s: %w", errMismatch, path, errPasswordForm)
@@ -416,6 +423,15 @@ func (m *matcher) kept(path, name string, got any) error {
 	}
 
 	return nil
+}
+
+// because returns the mismatch at path that err explains, or nil without one.
+func because(path string, err error) error {
+	if err == nil {
+		return nil
+	}
+
+	return fmt.Errorf("%w: %s: %w", errMismatch, path, err)
 }
 
 func mismatch(path string, want, got any) error {

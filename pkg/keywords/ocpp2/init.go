@@ -20,6 +20,7 @@ const (
 	patternReadyToAnswer  = "station {station:string} is ready to answer {action:string} {payload:any}"
 	patternSendsNothing   = "the CSMS sends nothing to station {station:string} for {duration:duration}"
 	patternRunValue       = "the run has the value {name:string}"
+	patternAsked          = "the CSMS has asked the OCSP responder of {location:string} about {certificates:string}"
 	patternOpens          = "a driver of station {station:string} opens {location:string}"
 	patternUploads        = "station {station:string} uploads a file to {location:string}"
 	anonymously           = " without credentials"
@@ -53,6 +54,7 @@ func Register(protocol Protocol) {
 		patternReadyToAnswer:                                       k.stationReadyToAnswer,
 		patternSendsNothing:                                        k.csmsSendsNothing,
 		patternRunValue:                                            runHasValue,
+		patternAsked:                                               csmsAskedResponder,
 		patternOpens + andGetsStatus:                               driverOpens,
 		patternUploads + andGetsStatus:                             stationUploads(keepUser),
 		patternUploads + anonymously + andGetsStatus:               stationUploads(dropUser),
