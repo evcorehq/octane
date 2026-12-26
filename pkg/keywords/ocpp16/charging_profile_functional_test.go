@@ -37,7 +37,7 @@ const (
 
 	actionSetChargingProfile  = "SetChargingProfile"
 	actionRemoteStartWithCP   = "RemoteStartTransaction"
-	transactionStashKey       = "ocpp16:transaction_id"
+	transactionStashKey       = "ocpp16:transaction_id:" + stationHandle
 	purposeStation            = "ChargePointMaxProfile"
 	purposeDefault            = "TxDefaultProfile"
 	purposeTransaction        = "TxProfile"
@@ -259,6 +259,11 @@ func Test_chargingProfileSchedule(t *testing.T) {
 	}{
 		{name: "absolute", changes: nil, limit: limitSixAmperes, wantAbsolute: true, wantEither: true},
 		{name: "other limit", changes: nil, limit: limitOther, wantAbsolute: false, wantEither: true},
+		{
+			name:    "limit in watts",
+			changes: map[string]any{fieldSchedule: chargingSchedule(map[string]any{"chargingRateUnit": "W"})},
+			limit:   limitSixAmperes, wantAbsolute: false, wantEither: true,
+		},
 		{name: "limit is no decimal", changes: nil, limit: "six", wantAbsolute: false, wantEither: true},
 		{
 			name: "absolute without validTo", changes: map[string]any{"validTo": nil},

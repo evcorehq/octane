@@ -157,3 +157,35 @@ func Test_getCompositeSchedule_roundTrip(t *testing.T) {
 		t.Errorf("chargingSchedule: %v", payload[fieldSchedule])
 	}
 }
+
+// The station answers in the unit that the CSMS asks for.
+func Test_getCompositeSchedule_unitOfTheRequest(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+
+	station.QueueFrame([]any{msgTypeCall, csmsUniqueID, actionGetCompositeSchedule, map[string]any{
+		"connectorId": float64(connectorIDOne), "duration": float64(compositeSeconds), "chargingRateUnit": "W",
+	}})
+
+	err := runKeyword(t, state, patternCSMSComposite, map[string]any{
+		"duration": compositeSeconds, "chargingRateUnit": "W",
+		"connectorId": connectorIDOne, "station": stationHandle, "timeout": defaultTimeout,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = runKeyword(t, state, patternRespondComposite, map[string]any{"station": stationHandle, "limit": "1380.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	payload := requireSentCallResultPayload(t, station, "stationRespondsWithCompositeSchedule")
+
+	schedule, ok := payload[fieldSchedule].(map[string]any)
+	if !ok || schedule["chargingRateUnit"] != "W" {
+		t.Errorf("chargingSchedule: %v, want the unit W", payload[fieldSchedule])
+	}
+}

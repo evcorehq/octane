@@ -145,7 +145,7 @@ func Test_operatorAsksRemoteStopForRunningTransaction(t *testing.T) {
 		t.Errorf("control calls = %+v, want one SendCommand with %v", calls, want)
 	}
 
-	if _, ok := state.Pop("ocpp16:transaction_id"); !ok {
+	if _, ok := state.Pop(transactionStashKey); !ok {
 		t.Error("the operator step removed the running transactionId")
 	}
 }
