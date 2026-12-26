@@ -1137,7 +1137,8 @@ func Select(cfg Config) ([]SelectedStory, error) {
 
 // selectStories returns the stories that match the OCPP version, the filter
 // and the shard of cfg, and an index of all stories by id. It returns
-// [ErrNoStorySelected] when the filter matches none.
+// [ErrNoStorySelected] when the filter matches none, and [ErrDuplicateStory]
+// when two files declare one id.
 func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 	err := cfg.Filter.validate()
 	if err != nil {
@@ -1163,11 +1164,9 @@ func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 
 	allParsed = expandVersions(allParsed)
 
-	// Build a lookup index of all parsed stories.
-	allIndex := make(storyIndex, len(allParsed))
-
-	for _, storyAST := range allParsed {
-		allIndex[storyAST.Meta.ID] = storyAST
+	allIndex, err := indexStories(allParsed)
+	if err != nil {
+		return nil, nil, err
 	}
 
 	filtered := allParsed
@@ -1188,6 +1187,25 @@ func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 	}
 
 	return applyShardFilter(filtered, cfg.ShardIndex, cfg.ShardTotal), allIndex, nil
+}
+
+// indexStories returns the stories by id. Two files with the same id are an
+// error, because a run would hold only one of them. A file that the paths of a
+// run name twice is one story.
+func indexStories(stories []*ast.Story) (storyIndex, error) {
+	index := make(storyIndex, len(stories))
+
+	for _, storyAST := range stories {
+		other, ok := index[storyAST.Meta.ID]
+		if ok && filepath.Clean(other.Path) != filepath.Clean(storyAST.Path) {
+			return nil, fmt.Errorf("%w: %q in %s and %s",
+				ErrDuplicateStory, storyAST.Meta.ID, other.Path, storyAST.Path)
+		}
+
+		index[storyAST.Meta.ID] = storyAST
+	}
+
+	return index, nil
 }
 
 // walkStoryFiles recursively finds and parses all .story files

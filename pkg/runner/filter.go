@@ -16,6 +16,10 @@ import (
 // ErrNoStorySelected is returned when a [Filter] selects no story.
 var ErrNoStorySelected = errors.New("no story matches the filter")
 
+// ErrDuplicateStory is the error of a run whose story files declare one id
+// twice.
+var ErrDuplicateStory = errors.New("two story files have the same id")
+
 // sectionPattern matches the number of a section or a use case of a
 // specification, such as "5.13" or "K01", and the letter of a block.
 var sectionPattern = regexp.MustCompile(`^([A-Za-z]|[A-Za-z]?\d+(\.\d+)*)$`)
