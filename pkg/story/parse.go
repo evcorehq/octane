@@ -30,7 +30,8 @@ type parser struct {
 // Parse parses a single .story file from its byte content.
 // file is the filesystem path, used only in error messages.
 // Returns (*ast.Story, nil) on success or (nil, error) on failure.
-// The error will be one of the typed errors from pkg/story/diag.
+// The text of the error starts with the file, the line and the column. The error
+// has a type of pkg/story/diag when the grammar is right and the content is not.
 func Parse(file string, src []byte) (*ast.Story, error) {
 	p := &parser{
 		file: file,
