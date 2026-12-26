@@ -116,7 +116,7 @@ func Test_stationReadyToAnswer_fails(t *testing.T) {
 	s.fail(t, `station "CP01" is ready to answer Reset {"status": "Maybe"}`, "status")
 	s.pass(t, readyLocalList)
 	s.csms(t, `[2,"c1","ClearCache",{}]`)
-	s.fail(t, expectReset, "sent another message: ClearCache")
+	s.fail(t, expectReset, "the CSMS sent only: ClearCache")
 	s.csms(t, `[2,"c1","ClearCache",{}]`)
 	s.fail(t, quietStation, "want no message of the CSMS, got: CALL ClearCache")
 
