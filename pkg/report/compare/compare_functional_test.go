@@ -58,6 +58,27 @@ func TestCompare_freeValuesIgnored(t *testing.T) {
 	}
 }
 
+// The scope of a per-run story is the id of the run, which every run has of its
+// own.
+func TestCompare_perRunStory(t *testing.T) {
+	t.Parallel()
+
+	run := func(id, status string) []byte {
+		return []byte(`{"schemaVersion": 1, "runId": "` + id + `", "stories": [{"testId": "s", "scopeKey": "` + id +
+			`", "status": "` + status + `"}]}`)
+	}
+
+	diffs, err := compare.Compare(run("r1", "passed"), run("r2", "failed"), compare.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"s/run: status is passed in base, failed in other"}
+	if got := lines(diffs); !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 // TestCompare_differences checks the differences between the base fixture
 // and a run with another status, another payload value, a missing story,
 // an extra story and a missing trace.

@@ -275,8 +275,8 @@ func TestSchema_RootAttributes(t *testing.T) {
 		t.Errorf("rpa = %q, want false", root["rpa"])
 	}
 
-	if root["generator"] != octaneGenerator {
-		t.Errorf("generator = %q, want %q", root["generator"], octaneGenerator)
+	if want := generatorName + schemaReport().OctaneVersion; root["generator"] != want {
+		t.Errorf("generator = %q, want %q", root["generator"], want)
 	}
 }
 
@@ -420,8 +420,14 @@ func TestSuiteStatus(t *testing.T) {
 		t.Errorf("suite with passed stories only = %q, want PASS", got)
 	}
 
-	if got := suiteStatus(nil); got != robotStatusPass {
-		t.Errorf("empty suite = %q, want PASS", got)
+	// Robot Framework gives the same status to a suite without a test that ran.
+	skipped := []model.StoryReport{{Status: model.StatusSkipped}}
+	if got := suiteStatus(skipped); got != robotStatusSkip {
+		t.Errorf("suite with skipped stories only = %q, want SKIP", got)
+	}
+
+	if got := suiteStatus(nil); got != robotStatusSkip {
+		t.Errorf("empty suite = %q, want SKIP", got)
 	}
 }
 
@@ -462,7 +468,13 @@ func TestRobotElapsed(t *testing.T) {
 func TestBuildRobotXML_Suite(t *testing.T) {
 	t.Parallel()
 
-	root := buildRobotXML(schemaReport())
+	rep := schemaReport()
+	rep.OctaneVersion = "1.2.3"
+	root := buildRobotXML(rep)
+
+	if root.Generator != "octane/1.2.3" {
+		t.Errorf("generator = %q, want the version of the report", root.Generator)
+	}
 
 	if root.Suite.Name != "Suite" || root.Stats.Suite.Stat.Name != "Suite" {
 		t.Errorf("suite name = %q, statistics name = %q", root.Suite.Name, root.Stats.Suite.Stat.Name)

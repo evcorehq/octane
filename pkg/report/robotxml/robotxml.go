@@ -16,8 +16,9 @@ import (
 	"github.com/evcorehq/octane/pkg/report/model"
 )
 
-// octaneGenerator is the generator string embedded in the <robot> element.
-const octaneGenerator = "octane/0.1.0"
+// generatorName starts the generator attribute of the <robot> element. The
+// version of OCTANE follows.
+const generatorName = "octane/"
 
 // suiteID is the fixed ID for the outer <suite> element.
 const suiteID = "s1"
@@ -183,7 +184,7 @@ func buildRobotXML(rep *model.Report) xmlRobot {
 
 	return xmlRobot{
 		XMLName:       xml.Name{},
-		Generator:     octaneGenerator,
+		Generator:     generatorName + rep.OctaneVersion,
 		Generated:     robotTime(rep.StartedAt),
 		RPA:           false,
 		SchemaVersion: schemaVersion,

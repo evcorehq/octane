@@ -126,8 +126,8 @@ func buildJSONReport(rep *model.Report) jsonReport {
 		Target:        rep.Target,
 		Shard:         rep.Shard,
 		OCPPVersions:  rep.OCPPVersions,
-		StartedAt:     rep.StartedAt.Format(time.RFC3339),
-		FinishedAt:    rep.FinishedAt.Format(time.RFC3339),
+		StartedAt:     rep.StartedAt.UTC().Format(time.RFC3339),
+		FinishedAt:    rep.FinishedAt.UTC().Format(time.RFC3339),
 		DurationMS:    rep.Duration().Milliseconds(),
 		Summary:       jsonSummary(rep.Summary),
 		Scores:        buildJSONScores(rep.Scores),
@@ -180,8 +180,8 @@ func buildJSONStory(src model.StoryReport) jsonStory {
 		Failure:      src.Failure,
 		Skip:         buildJSONSkip(src.Skip),
 		CacheStatus:  src.CacheStatus,
-		StartedAt:    src.StartedAt.Format(time.RFC3339),
-		FinishedAt:   src.FinishedAt.Format(time.RFC3339),
+		StartedAt:    src.StartedAt.UTC().Format(time.RFC3339),
+		FinishedAt:   src.FinishedAt.UTC().Format(time.RFC3339),
 		DurationMS:   src.DurationMS,
 		Findings:     buildJSONFindings(src.Findings),
 		TracePresent: src.TracePresent,
@@ -235,7 +235,7 @@ func jsonFrame(raw []byte) json.RawMessage {
 }
 
 // buildJSONFindings converts a slice of model.Finding to a slice of
-// jsonFinding, sorted by (severity desc, message asc).
+// jsonFinding, the most severe first, then by message.
 func buildJSONFindings(src []model.Finding) []jsonFinding {
 	if len(src) == 0 {
 		return nil
@@ -247,11 +247,11 @@ func buildJSONFindings(src []model.Finding) []jsonFinding {
 		out[idx] = jsonFinding(f)
 	}
 
+	order := []string{model.SeverityError, model.SeverityWarning, model.SeverityInfo}
+
 	slices.SortFunc(out, func(a, b jsonFinding) int {
-		// Severities in reverse alphabetical order (warning, info,
-		// error), then messages, so the order is always the same.
 		return cmp.Or(
-			cmp.Compare(b.Severity, a.Severity),
+			cmp.Compare(slices.Index(order, a.Severity), slices.Index(order, b.Severity)),
 			cmp.Compare(a.Message, b.Message),
 		)
 	})

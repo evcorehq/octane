@@ -9,6 +9,9 @@ import (
 	"bytes"
 	"flag"
 	"os"
+	"regexp"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -192,6 +195,38 @@ func updateGoldenJSONFile(t *testing.T, got []byte) {
 	}
 
 	t.Logf("golden file updated: %s", goldenFilePath)
+}
+
+// Test_json_UTC asserts that the times are in UTC, as in the other formats.
+func Test_json_UTC(t *testing.T) {
+	t.Parallel()
+
+	zone := time.FixedZone("", 3600)
+	at := time.Date(2026, time.January, 2, 0, 30, 0, 0, zone)
+	got := string(render(t, &runner.RunResult{
+		StartedAt: at, FinishedAt: at, Stories: []runner.StoryResult{{TestID: "s", StartedAt: at, FinishedAt: at}},
+	}, model.Options{}))
+
+	if count := strings.Count(got, `"2026-01-01T23:30:00Z"`); count != 4 {
+		t.Errorf("got %d times in UTC, want 4:\n%s", count, got)
+	}
+}
+
+// Test_json_FindingOrder asserts that the most severe finding comes first.
+func Test_json_FindingOrder(t *testing.T) {
+	t.Parallel()
+
+	got := string(render(t, &runner.RunResult{Stories: []runner.StoryResult{{TestID: "s", Findings: []runner.Finding{
+		{Message: "m1", Severity: "info"},
+		{Message: "m2", Severity: "warning"},
+		{Message: "m4", Severity: "error"},
+		{Message: "m3", Severity: "error"},
+	}}}}, model.Options{}))
+
+	order := regexp.MustCompile(`"m\d"`).FindAllString(got, -1)
+	if want := []string{`"m3"`, `"m4"`, `"m2"`, `"m1"`}; !slices.Equal(order, want) {
+		t.Errorf("got %q, want %q", order, want)
+	}
 }
 
 // Test_json_Golden verifies byte-deterministic JSON output. When the
