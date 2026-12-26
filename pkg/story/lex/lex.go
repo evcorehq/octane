@@ -24,10 +24,6 @@ const (
 	// normalisation to LF).
 	TokenNewline
 
-	// TokenComment represents a comment line starting with '#', up to
-	// but not including the terminating newline.
-	TokenComment
-
 	// TokenIndent represents leading whitespace (exactly four spaces)
 	// at the start of an indented line.
 	TokenIndent
@@ -102,7 +98,6 @@ func (k TokenKind) String() string {
 		TokenIllegal:     "Illegal",
 		TokenEOF:         "EOF",
 		TokenNewline:     "Newline",
-		TokenComment:     "Comment",
 		TokenIndent:      "Indent",
 		TokenMeta:        "Meta",
 		TokenBackground:  "Background",
@@ -225,16 +220,13 @@ func (l *Tokenizer) scan() Token {
 			return l.eofToken()
 		}
 
-		nextByte := l.src[l.pos]
+		if l.skipsLine() {
+			l.scanLine(TokenIllegal)
 
-		switch nextByte {
-		case '\n':
-			// Blank line — skip silently and continue.
-			l.advance()
+			continue
+		}
 
-		case '#':
-			return l.scanComment()
-
+		switch l.src[l.pos] {
 		case ' ':
 			return l.scanIndentedLine()
 
@@ -247,11 +239,13 @@ func (l *Tokenizer) scan() Token {
 	}
 }
 
-// scanComment emits TokenComment for a line beginning with '#'. The
-// literal includes the '#' and all bytes through the end of the line.
-// The terminating newline is consumed but not emitted.
-func (l *Tokenizer) scanComment() Token {
-	return l.scanLine(TokenComment)
+// skipsLine reports whether the current line is empty, holds only spaces, or is a
+// comment: "#" is its first character after the spaces.
+func (l *Tokenizer) skipsLine() bool {
+	line, _, _ := bytes.Cut(l.src[l.pos:], []byte("\n"))
+	line = bytes.TrimLeft(line, " ")
+
+	return len(line) == 0 || line[0] == '#'
 }
 
 // scanLine consumes the rest of the line, with its newline, and returns it as
@@ -294,8 +288,7 @@ func (l *Tokenizer) scanIndentedLine() Token {
 }
 
 // scanProperlyIndented handles a line with at least four leading spaces.
-// It dispatches to blank-line, comment, step-keyword, or meta-entry
-// handling.
+// It dispatches to step-keyword or meta-entry handling.
 func (l *Tokenizer) scanProperlyIndented(
 	startLine, startCol, count int,
 ) Token {
@@ -310,24 +303,6 @@ func (l *Tokenizer) scanProperlyIndented(
 		Literal: indentLiteral,
 		Line:    startLine,
 		Column:  startCol,
-	}
-
-	// Blank indented line (only spaces before newline / EOF).
-	if l.pos >= len(l.src) || l.src[l.pos] == '\n' {
-		l.consumeNewline()
-
-		return Token{
-			Kind:    TokenIllegal,
-			Literal: indentLiteral,
-			Line:    startLine,
-			Column:  startCol,
-		}
-	}
-
-	// Comment after indent — emit TokenIndent and let next scan() pick
-	// up the '#'.
-	if l.src[l.pos] == '#' {
-		return indentTok
 	}
 
 	// Try step keywords first.
@@ -389,6 +364,8 @@ func (l *Tokenizer) scanMetaEntry(indentTok Token) Token {
 
 	colonTok := Token{Kind: TokenColon, Literal: ":", Line: l.line, Column: l.col}
 	l.advance() // consume ':'
+
+	l.consumeBytes(l.countLeadingSpaces())
 
 	valueTok := l.scanLine(TokenValue)
 	valueTok.Literal = strings.TrimSpace(valueTok.Literal)

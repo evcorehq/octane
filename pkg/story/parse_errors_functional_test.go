@@ -45,7 +45,7 @@ func TestParse_invalidStories(t *testing.T) {
 		},
 		"spec_ref_on_helper": {
 			kind: &diag.SpecRefOnHelperError{},
-			text: `spec_ref_on_helper.story:4:14: helper story must not have Spec-Ref "OCPP 2.0.1 -B01 BootNotification"; remove the Spec-Ref key from helper stories`,
+			text: `spec_ref_on_helper.story:4:16: helper story must not have Spec-Ref "OCPP 2.0.1 -B01 BootNotification"; remove the Spec-Ref key from helper stories`,
 		},
 		"malformed_depends_no_id": {
 			kind: &diag.MalformedDependsError{},
@@ -53,7 +53,7 @@ func TestParse_invalidStories(t *testing.T) {
 		},
 		"malformed_depends_bad_scope": {
 			kind: &diag.MalformedDependsError{},
-			text: `malformed_depends_bad_scope.story:9:15: malformed Depends entry [0]: unknown scope value: "once-per-universe"; scope must be per-station, per-run, or global`,
+			text: `malformed_depends_bad_scope.story:9:16: malformed Depends entry [0]: unknown scope value: "once-per-universe"; scope must be per-station, per-run, or global`,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

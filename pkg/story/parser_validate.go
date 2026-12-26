@@ -14,9 +14,9 @@ import (
 // whose text has a {placeholder} that is not in parameters. The error holds
 // all the unbound names of that step.
 //
-// Placeholder syntax: {name} or {name:type}, where name is an identifier.
-// The :type suffix is stripped before the lookup so that typed parameters
-// still resolve correctly. Braces around anything else, such as a JSON
+// Placeholder syntax: {name}, where name is an identifier. The form {name:type}
+// belongs to the pattern of a keyword: in a story it gets no value, so it is
+// unbound. Braces around anything else, such as a JSON
 // object in a raw frame, are not a placeholder.
 func validateParameters(file string, parameters []string, groups [][]ast.Step) error {
 	declared := make(map[string]struct{}, len(parameters))
@@ -38,7 +38,7 @@ func validateParameters(file string, parameters []string, groups [][]ast.Step) e
 			Parameters: unbound,
 			StepText:   step.Text,
 			Suggestion: "declare the parameter(s) under " +
-				"'Parameters:' in the Meta section",
+				"'Parameters:' in the Meta section, and write each one without a type",
 		}
 	}
 
@@ -83,13 +83,15 @@ func extractPlaceholderAt(text string, pos int) (string, int) {
 		return "", 1
 	}
 
-	name, _, _ := strings.Cut(text[pos+1:end], ":")
+	placeholder := text[pos+1 : end]
+
+	name, _, _ := strings.Cut(placeholder, ":")
 	if !isIdentifier(name) {
 		// Not a placeholder, for example the start of a JSON object.
 		return "", 1
 	}
 
-	return name, end - pos + 1
+	return placeholder, end - pos + 1
 }
 
 // isIdentifier reports whether name is a placeholder name: a letter or

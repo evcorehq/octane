@@ -11,7 +11,7 @@ import (
 
 // Test_findUnbound_ignoresJSONBraces checks that braces around anything
 // other than an identifier, such as a JSON object in a raw frame, are not
-// a story placeholder, while {name} and {name:type} still are.
+// a story placeholder, while {name} and {name:type} are.
 func Test_findUnbound_ignoresJSONBraces(t *testing.T) {
 	t.Parallel()
 
@@ -25,7 +25,7 @@ func Test_findUnbound_ignoresJSONBraces(t *testing.T) {
 		{name: "JSON object", text: `send raw frame [2, "m1", "A", {"chargePointVendor": "T"}] on station "CP01"`},
 		{name: "empty braces", text: `send raw frame [2, "m1", "Heartbeat", {}] on station "CP01"`},
 		{name: "declared", text: `connector {connectorId} is ready`},
-		{name: "undeclared", text: `connector {idTag} and {idTag:string}`, want: []string{"idTag"}},
+		{name: "undeclared", text: `connector {idTag} and {idTag:string}`, want: []string{"idTag", "idTag:string"}},
 		{name: "digit first", text: `value {1abc}`},
 	}
 
