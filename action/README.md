@@ -28,7 +28,13 @@ The stories and `octane.yml` come from your repository's workspace.
     path: reports/
 ```
 
+The action runs in its own container, where `localhost` is that container. For a CSMS
+that runs on the runner, use `172.17.0.1`, the address of the runner on the network of
+Docker.
+
 ## Inputs
+
+A list has spaces or line ends between its values.
 
 | Input                  | Required | Default      | Description                                                    |
 |------------------------|----------|--------------|----------------------------------------------------------------|
@@ -48,7 +54,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | `station-expired-cert-file` | no | `""` | PEM file with an expired certificate of the station (ADR 0041), from the same CA and for the same key. Empty skips the stories that need it. |
 | `station-other-cert-file` | no | `""` | PEM file with a certificate that has the commonName of another station (ADR 0041), from the same CA and for the same key. Empty skips the stories that need it. |
 | `values-file`          | no       | `""`         | JSON file with the values of this run (ADR 0031). Empty skips the stories that need one. |
-| `stories`              | yes      | `scenarios/` | Paths of `.story` files or directories, separated by spaces.   |
+| `stories`              | yes      | `scenarios/` | Paths or patterns (`scenarios/boot*.story`) of `.story` files, or directories. A list. |
 | `fail-on`              | no       | `major`      | `any` or `major`. It has no effect yet: the step fails when any story failed. |
 | `config`               | no       | `octane.yml` | Path to the configuration file in the workspace.               |
 | `cache-dir`            | no       | `""`         | Cache directory override.                                      |

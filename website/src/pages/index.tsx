@@ -116,8 +116,8 @@ report-dir=reports/18f4e0a0263842e8`;
 
 const ACTION = `- uses: evcorehq/octane/action@v0
   with:
-    csms-endpoint: ws://localhost:9000
-    control-endpoint: http://127.0.0.1:8100
+    csms-endpoint: ws://172.17.0.1:9000
+    control-endpoint: http://172.17.0.1:8100
     stories: scenarios/v16`;
 
 const ADAPTER_STEPS = [
