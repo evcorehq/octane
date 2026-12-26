@@ -32,11 +32,26 @@ type Handle struct {
 	maxBytes int64
 }
 
-// inboundFrame is one frame read from the WebSocket: the decoded JSON
-// array and the exact text it was decoded from.
+// inboundFrame is one frame read from the WebSocket: the exact text of its
+// JSON array. For a message that is no OCPP-J message only invalid is set.
 type inboundFrame struct {
-	frame []any
-	text  []byte
+	text    []byte
+	invalid *InvalidMessageError
+}
+
+// readInbound checks that one WebSocket message is a JSON array. It does not
+// decode the elements: a number that no float64 can hold is still valid JSON.
+func readInbound(msgType websocket.MessageType, data []byte) inboundFrame {
+	var elements []json.RawMessage
+
+	if msgType != websocket.MessageText || json.Unmarshal(data, &elements) != nil || elements == nil {
+		return inboundFrame{
+			text:    nil,
+			invalid: &InvalidMessageError{Binary: msgType != websocket.MessageText, Data: data},
+		}
+	}
+
+	return inboundFrame{text: data, invalid: nil}
 }
 
 // newStationHandle allocates a Handle, starts the reader goroutine,
@@ -111,15 +126,25 @@ func (sta *Handle) SendText(ctx context.Context, data []byte) error {
 //
 // Frames already buffered in the inbound queue are delivered even after
 // Close is called — the channel is drained before StationClosedError is
-// returned. If the connection was closed due to an oversized frame,
-// [*FrameTooLargeError] is returned after the buffer is exhausted.
+// returned. A message that is no OCPP-J message is returned, in its turn, as
+// an [*InvalidMessageError]. A frame with a number that no float64 can hold is
+// an error too; ExpectText returns it. If the connection was closed due to an
+// oversized frame, [*FrameTooLargeError] is returned after the buffer is
+// exhausted.
 func (sta *Handle) Expect(ctx context.Context) ([]any, error) {
 	next, err := sta.next(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return next.frame, nil
+	var frame []any
+
+	err = json.Unmarshal(next.text, &frame)
+	if err != nil {
+		return nil, fmt.Errorf("transport: decode frame: %w", err)
+	}
+
+	return frame, nil
 }
 
 // ExpectText is Expect, but it returns the exact JSON text of the frame as
@@ -136,8 +161,18 @@ func (sta *Handle) ExpectText(ctx context.Context) ([]byte, error) {
 }
 
 // next blocks until an inbound frame is available, the context is
-// cancelled, or the station is closed.
+// cancelled, or the station is closed. A message that is no OCPP-J message
+// gives an [*InvalidMessageError].
 func (sta *Handle) next(ctx context.Context) (inboundFrame, error) {
+	next, err := sta.nextInbound(ctx)
+	if err == nil && next.invalid != nil {
+		return inboundFrame{}, next.invalid
+	}
+
+	return next, err
+}
+
+func (sta *Handle) nextInbound(ctx context.Context) (inboundFrame, error) {
 	select {
 	case next, ok := <-sta.inbound:
 		if !ok {
@@ -207,7 +242,8 @@ func (sta *Handle) closeError() error {
 
 // readLoop is the reader goroutine started by newStationHandle. It reads
 // frames from the WebSocket, decodes each as a JSON array, and sends the
-// result to the inbound channel.
+// result to the inbound channel. A message that is no JSON array goes there
+// too, so that a story cannot miss it.
 //
 // When a frame is over the read limit (websocket.ErrMessageTooBig, or a
 // close with StatusMessageTooBig 1009), an *FrameTooLargeError is
@@ -234,22 +270,8 @@ func (sta *Handle) readOneFrame(ctx context.Context) bool {
 		return true
 	}
 
-	if msgType != websocket.MessageText {
-		return false
-	}
-
-	var frame []any
-
-	err = json.Unmarshal(data, &frame)
-	if err != nil {
-		// Non-JSON frames are silently dropped; they are not valid
-		// OCPP-J and will surface as a missing Expect delivery to
-		// the test scenario.
-		return false
-	}
-
 	select {
-	case sta.inbound <- inboundFrame{frame: frame, text: data}:
+	case sta.inbound <- readInbound(msgType, data):
 	case <-sta.closed:
 		return true
 	}

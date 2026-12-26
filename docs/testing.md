@@ -227,6 +227,13 @@ CI runs the same commands. Run `make check` before pushing.
   `pkg/report` checks `output.xml` and `junit.xml` against the schemas in
   `testdata/schema` with `xmllint`. Without the program the check is skipped,
   unless `OCTANE_REQUIRE_XMLLINT` is set, as `make test-coverage` does.
+- OCTANE is tested as it tests a CSMS. `test/strictness` (functional) runs
+  stories against a CSMS with a known defect, and each story must fail:
+  - `TestDefectsFailTheStory` has one CSMS answer for each way to break OCPP-J or
+    the schema of a message, in each OCPP version. A new check of a message
+    adds its defect there.
+  - `TestNoStoryPassesWithAWrongCSMS` runs every story in `scenarios/` against a
+    CSMS that does nothing that a story asks for.
 - Integration test: `pkg/report/robotxml/rebot_integration_test.go` starts
   a container that runs Robot Framework's `rebot` on the Robot XML that
   OCTANE writes. It runs `docker` itself and reads

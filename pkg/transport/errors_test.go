@@ -6,6 +6,7 @@ package transport_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/transport"
@@ -61,6 +62,19 @@ func TestFrameTooLargeError_Error(t *testing.T) {
 
 	known := &transport.FrameTooLargeError{Limit: 16, Actual: 32}
 	requireErrorText(t, known, "transport: inbound frame too large: limit 16 bytes, got 32 bytes")
+}
+
+func TestInvalidMessageError_Error(t *testing.T) {
+	t.Parallel()
+
+	binary := &transport.InvalidMessageError{Binary: true, Data: []byte{1}}
+	requireErrorText(t, binary,
+		`transport: the CSMS sent a binary message, which is no OCPP-J message: 1 bytes: "\x01"`)
+
+	long := &transport.InvalidMessageError{Data: []byte(strings.Repeat("a", 300))}
+	requireErrorText(t, long,
+		"transport: the CSMS sent a text message that is not a JSON array, which is no OCPP-J message: 300 bytes: \""+
+			strings.Repeat("a", 256)+"\"...")
 }
 
 func TestStationClosedError_Is(t *testing.T) {

@@ -120,6 +120,43 @@ func (e *FrameTooLargeError) Error() string {
 	)
 }
 
+// maxShownBytes is how much of an invalid message its error shows.
+const maxShownBytes = 256
+
+// InvalidMessageError is returned by Expect and ExpectText, in the place of a
+// frame, for a WebSocket message that cannot be an OCPP-J message: a binary
+// message, or a text that is not one JSON array (OCPP-J 1.6
+// sections 4.1 and 4.1.2).
+//
+// The connection remains open; the next call to Expect gives the next message.
+type InvalidMessageError struct {
+	// Binary means that the CSMS sent a binary message, not a text message.
+	Binary bool
+	// Data is the message as it was read from the WebSocket.
+	Data []byte
+}
+
+// Error implements the error interface. It shows the start of the message.
+func (e *InvalidMessageError) Error() string {
+	shown, more := e.Data, ""
+	if len(shown) > maxShownBytes {
+		shown, more = shown[:maxShownBytes], "..."
+	}
+
+	kind := "a text message that is not a JSON array"
+	if e.Binary {
+		kind = "a binary message"
+	}
+
+	return fmt.Sprintf(
+		"transport: the CSMS sent %s, which is no OCPP-J message: %d bytes: %q%s",
+		kind,
+		len(e.Data),
+		shown,
+		more,
+	)
+}
+
 // StationClosedError is returned by Send or Expect when the Station has
 // already been closed.
 //
