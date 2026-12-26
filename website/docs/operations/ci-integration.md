@@ -90,12 +90,18 @@ The published action wraps the binary in a container:
           report-dir: reports/
 ```
 
+The action runs in its own container, where `localhost` is that container. For a CSMS
+that runs on the runner, use `172.17.0.1`, the address of the runner on the network of
+Docker.
+
 #### Action inputs
+
+A list has spaces or line ends between its values.
 
 | Input | Default | Description |
 |---|---|---|
 | `csms-endpoint` | `` | Base WebSocket URL of the CSMS under test. Required without `connection`. |
-| `stories` | `scenarios/` | Paths of `.story` files or directories, separated by spaces. |
+| `stories` | `scenarios/` | Paths or patterns (`scenarios/boot*.story`) of `.story` files, or directories. A list. |
 | `fail-on` | `major` | No effect yet: any failed story fails the action. |
 | `config` | `octane.yml` | Path to the config file. |
 | `cache-dir` | `` | Cache directory override. |
@@ -103,7 +109,7 @@ The published action wraps the binary in a container:
 | `report-formats` | `` | Reports to write, separated by commas: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. Empty writes the first three; `octane.json` is always written. With `markdown`, the report is also in the summary of the job. |
 | `compare-to` | `` | Report to compare this run with, by [`octane compare`](../reference/cli.md). |
 | `ocpp-version` | `` | Restrict to stories declaring this version, or `all`. |
-| `story`, `tag`, `spec`, `match` | `` | Select stories, as the [flags of `octane run`](../reference/cli.md#select-stories). Each takes a list, separated by spaces. |
+| `story`, `tag`, `spec`, `match` | `` | Select stories, as the [flags of `octane run`](../reference/cli.md#select-stories). Each takes a list. |
 | `failed-from` | `` | Run only the stories that failed in the report of an earlier run. |
 | `skips` | `` | File with the recorded skips of [`octane skip`](../reference/cli.md). Empty takes the file beside the connection profile, or `octane-skips.yaml`. A skipped story does not run and counts as failed. |
 | `ignore-skips` | `false` | Run the stories with a recorded skip too. Not together with `skips`. |

@@ -19,6 +19,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The default branch is `main`. It was `master`. Links and pins to `master` need the
   new name.
 
+### Fixed
+
+- The GitHub Action read no input with a hyphen in its name, such as `csms-endpoint`,
+  and stopped. An input of several lines lost all but the first, and a pattern such as
+  `scenarios/boot*.story` found no file.
+- The examples of the Action use `172.17.0.1`. `localhost` is the container of the action.
+
 ## [0.2.0] - 2026-12-26
 
 OCPP 2.0.1 and 2.1, control adapters for any CSMS, a terminal interface, and a score.

@@ -87,7 +87,7 @@ inputs:
     required: false
     default: ""
   stories:
-    description: "Path or glob of .story files to run (e.g. 'scenarios/' or 'scenarios/boot*.story')."
+    description: "Paths or patterns of .story files, or directories, separated by spaces or line ends (e.g. 'scenarios/' or 'scenarios/boot*.story')."
     required: true
     default: "scenarios/"
   fail-on:
