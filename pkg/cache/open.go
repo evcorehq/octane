@@ -66,7 +66,7 @@ func OpenWithClock(dir string, clk clock.Clock) (*FileCache, error) {
 		}
 	}
 
-	err := writeVersionStamp(dir)
+	err := writeVersionStamp(dir, clk.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -77,18 +77,16 @@ func OpenWithClock(dir string, clk clock.Clock) (*FileCache, error) {
 // writeVersionStamp writes version.json into dir if the file does
 // not already exist. If the file is present (cache was opened
 // before), writeVersionStamp is a no-op.
-func writeVersionStamp(dir string) error {
+func writeVersionStamp(dir string, now time.Time) error {
 	versionPath := filepath.Join(dir, "version.json")
 
-	_, statErr := os.Stat(versionPath)
-	if statErr == nil {
-		// File already exists; leave it untouched.
+	if fileExists(versionPath) {
 		return nil
 	}
 
 	stamp := versionStamp{
 		SchemaVersion: schemaVersion,
-		CreatedAt:     time.Now().UTC(),
+		CreatedAt:     now.UTC(),
 	}
 
 	data, err := json.Marshal(stamp)
@@ -96,10 +94,17 @@ func writeVersionStamp(dir string) error {
 		return fmt.Errorf("cache: marshal version stamp: %w", err)
 	}
 
+	// Windows can refuse the rename when another run writes the same file.
 	err = atomicWriteFile(versionPath, data)
-	if err != nil {
+	if err != nil && !fileExists(versionPath) {
 		return fmt.Errorf("cache: write version stamp: %w", err)
 	}
 
 	return nil
+}
+
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+
+	return err == nil
 }
