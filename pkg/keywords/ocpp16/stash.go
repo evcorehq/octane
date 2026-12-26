@@ -5,6 +5,8 @@ package ocpp16
 import (
 	"fmt"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -45,12 +47,15 @@ const (
 	// after the station sends its ReserveNow.conf CALLRESULT. Popped
 	// by "the CSMS accepts the response without error".
 	reserveWaitingKey = "ocpp16:reserve_waiting"
-
-	// transactionIDKey is the stash key holding the transactionId int
-	// assigned by the CSMS in StartTransaction.conf; set by
-	// csmsRespondsToStartTransaction, consumed by sendStopTransaction.
-	transactionIDKey = "ocpp16:transaction_id"
 )
+
+// transactionIDKey returns the per-station stash key holding the
+// transactionId int that the CSMS gave to the last transaction of the station
+// in StartTransaction.conf. Set by csmsRespondsToStartTransaction; consumed by
+// sendStopTransaction, and by startTransaction, which begins another one.
+func transactionIDKey(station string) string {
+	return "ocpp16:transaction_id:" + station
+}
 
 // registeredKey returns the per-station stash key that records whether
 // a successful BootNotification.conf with status "Accepted" has been
@@ -145,9 +150,14 @@ func popCSMSCallID(state api.State, station, action string) (string, error) {
 }
 
 // popPending retrieves and removes the *pendingInfo stashed by the
-// preceding "send" keyword.
-func popPending(state api.State) (*pendingInfo, bool) {
-	return pop[*pendingInfo](state, pendingKey)
+// preceding "send" keyword, which must have sent action.
+func popPending(state api.State, action ocpp16json.Action) (*pendingInfo, error) {
+	info, ok := pop[*pendingInfo](state, pendingKey)
+	if !ok || info.action != string(action) {
+		return nil, api.MissingStepError(fmt.Sprintf("ocpp16: no pending %s; send one first", action))
+	}
+
+	return info, nil
 }
 
 // pop removes and returns the value of type T under key. It returns false when

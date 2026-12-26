@@ -6,6 +6,7 @@ package ocpp16_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -153,7 +154,7 @@ func Test_sendStopTransaction_usesTheRunningTransaction(t *testing.T) {
 
 	station := mock.NewMockStation()
 	state := newState(t, station)
-	state.Stash("ocpp16:transaction_id", transactionIDPositive)
+	state.Stash(transactionStashKey, transactionIDPositive)
 
 	err := runKeyword(t, state, patternSendStopTx, map[string]any{
 		"station": stationHandle, "transactionId": 1, "meterStop": meterStopValue, "reason": stopReasonNormal,
@@ -165,5 +166,69 @@ func Test_sendStopTransaction_usesTheRunningTransaction(t *testing.T) {
 	payload := requireSentCallPayload(t, station, "sendStopTransaction", actionStopTransaction)
 	if payload["transactionId"] != float64(transactionIDPositive) {
 		t.Errorf("transactionId = %v, want %d", payload["transactionId"], transactionIDPositive)
+	}
+}
+
+// An answer to another message says nothing about the transaction: the message
+// of StopTransaction.conf may be empty, as that of StatusNotification.conf is.
+func Test_csmsAcceptsStopTransaction_errorAfterAnotherMessage(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+
+	err := runKeyword(t, state, patternSendStatus, map[string]any{
+		"station": stationHandle, "connectorId": connectorIDOne, "status": statusAvailable,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	station.QueueFrame([]any{msgTypeCallResult, station.SentFrames()[0][uniqueIDIndex], map[string]any{}})
+
+	err = runKeyword(t, state, patternCSMSAcceptsStop, map[string]any{"timeout": defaultTimeout})
+	if _, isMissing := errors.AsType[api.MissingStepError](err); !isMissing {
+		t.Errorf("csmsAcceptsStopTransaction: err = %v, want a missing step", err)
+	}
+}
+
+// Each station stops its own transaction, and only one that the CSMS started.
+func Test_sendStopTransaction_keepsTheTransactionsApart(t *testing.T) {
+	t.Parallel()
+
+	first, second := mock.NewMockStation(), mock.NewMockStation()
+	state := newState(t, first)
+	state.RegisterStation("CP02", second)
+
+	if err := startConf(t, state, first, float64(transactionIDPositive)); err != nil {
+		t.Fatal(err)
+	}
+
+	stop := func(station string) {
+		err := runKeyword(t, state, patternSendStopTx, map[string]any{
+			"station": station, "transactionId": 1, "meterStop": meterStopValue, "reason": stopReasonNormal,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	stop("CP02")
+
+	if got := requireSentCallPayload(t, second, "CP02", actionStopTransaction)["transactionId"]; got != float64(1) {
+		t.Errorf("CP02 stops transaction %v, want its own, 1", got)
+	}
+
+	if err := startConfStatus(t, state, first, float64(transactionIDPositive), statusBlocked); err == nil {
+		t.Fatal("the second StartTransaction: want an error for Blocked")
+	}
+
+	stop(stationHandle)
+
+	sent := first.SentFrames()
+
+	payload, ok := sent[len(sent)-1][payloadIndex].(map[string]any)
+	if !ok || payload["transactionId"] != float64(1) {
+		t.Errorf("CP01 stops transaction %v after a refused start, want 1", payload["transactionId"])
 	}
 }

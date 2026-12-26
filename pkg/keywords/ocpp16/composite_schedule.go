@@ -75,7 +75,7 @@ func csmsSendsGetCompositeSchedule(ctx context.Context, state api.State, args ap
 // It sends a GetCompositeSchedule.conf (OCPP 1.6 section 6.22) with status
 // Accepted for the pending CALL. The schedule starts now on the injected
 // clock, covers the connector and the duration of the request, and has one
-// period with the limit, in amperes. It has no startSchedule (section 7.13,
+// period with the limit, in the unit of the request or else in amperes. It has no startSchedule (section 7.13,
 // errata v4.0 item 3.57): scheduleStart holds the start.
 func stationRespondsWithCompositeSchedule(ctx context.Context, state api.State, args api.Args) error {
 	station := args.String("station")
@@ -89,7 +89,12 @@ func stationRespondsWithCompositeSchedule(ctx context.Context, state api.State, 
 
 	duration := time.Duration(req.Duration().Value()) * time.Second
 
-	schedule, err := newChargingSchedule(args.String(fieldLimit), duration, nil)
+	unit := ocpp16types.ChargingRateUnitTypeA
+	if req.ChargingRateUnit() != nil {
+		unit = *req.ChargingRateUnit()
+	}
+
+	schedule, err := newChargingSchedule(args.String(fieldLimit), unit, duration, nil)
 	if err != nil {
 		return fmt.Errorf("ocpp16: station %q: GetCompositeSchedule.conf: %w", station, err)
 	}
