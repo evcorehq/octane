@@ -15,9 +15,6 @@ const (
 	// envCacheDir is the OCTANE_CACHE_DIR value set by the env tests.
 	envCacheDir = "/env/cache"
 
-	// envFailOn is the OCTANE_FAIL_ON value set by the env tests.
-	envFailOn = "error"
-
 	// envMaxParallel is the OCTANE_MAX_PARALLEL value set by the env tests.
 	envMaxParallel = 4
 
@@ -30,7 +27,6 @@ const (
 func TestApplyEnv_SetsEveryField(t *testing.T) {
 	t.Setenv("OCTANE_CACHE_DIR", envCacheDir)
 	t.Setenv("OCTANE_OCPP_VERSION", fileOCPPVersion)
-	t.Setenv("OCTANE_FAIL_ON", envFailOn)
 	t.Setenv("OCTANE_MAX_PARALLEL", "4")
 	t.Setenv("OCTANE_LOCK_TIMEOUT", "90s")
 	t.Setenv("OCTANE_INSECURE_SKIP_VERIFY", "true")
@@ -43,10 +39,6 @@ func TestApplyEnv_SetsEveryField(t *testing.T) {
 
 	if got.OCPPVersion != fileOCPPVersion {
 		t.Errorf("OCPPVersion = %q, want %q", got.OCPPVersion, fileOCPPVersion)
-	}
-
-	if got.FailOn != envFailOn {
-		t.Errorf("FailOn = %q, want %q", got.FailOn, envFailOn)
 	}
 
 	if got.MaxParallel != envMaxParallel {
@@ -114,7 +106,7 @@ func TestApplyEnv_InvalidNumbersLeaveDefaults(t *testing.T) {
 // nothing.
 func TestApplyEnv_UnsetLeavesDefaults(t *testing.T) {
 	for _, name := range []string{
-		"OCTANE_CACHE_DIR", "OCTANE_OCPP_VERSION", "OCTANE_FAIL_ON",
+		"OCTANE_CACHE_DIR", "OCTANE_OCPP_VERSION",
 		"OCTANE_MAX_PARALLEL", "OCTANE_LOCK_TIMEOUT", "OCTANE_INSECURE_SKIP_VERIFY",
 	} {
 		t.Setenv(name, "")
@@ -124,7 +116,7 @@ func TestApplyEnv_UnsetLeavesDefaults(t *testing.T) {
 	got := config.ApplyEnv(want)
 
 	if got.CacheDir != want.CacheDir || got.MaxParallel != want.MaxParallel ||
-		got.LockTimeout != want.LockTimeout || got.FailOn != want.FailOn {
+		got.LockTimeout != want.LockTimeout {
 		t.Errorf("ApplyEnv with no variables = %+v, want %+v", got, want)
 	}
 }

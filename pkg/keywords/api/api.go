@@ -209,14 +209,12 @@ type State interface {
 	Sleep(ctx context.Context, d time.Duration) error
 
 	// Stash stores value under key in the scenario's scratch
-	// space. It is used by primitive keywords to pass data
-	// between steps (e.g., the frame received by
-	// [expect any frame] is stashed so a subsequent assertion
-	// step can inspect it). Keys are scoped to the current
-	// scenario execution and are not persisted across runs.
+	// space. Keywords use it to pass data between steps, such
+	// as the transaction id of a station. Keys are scoped to the
+	// current story and are not persisted across runs.
 	//
-	// A common key convention is "<keyword>:<station>",
-	// e.g., "last_frame:CP01".
+	// A common key convention is
+	// "<package>:<value>:<station>".
 	Stash(key string, value any)
 
 	// Pop retrieves and removes the value stored under key.

@@ -8,7 +8,7 @@
 //
 // Usage:
 //
-//	octane [--config path] [--verbose] [--no-cache] [--cache-dir dir] <cmd>
+//	octane [--config path] [--no-cache] [--cache-dir dir] <cmd>
 //
 // See "octane help <command>" for details on each subcommand.
 package main

@@ -97,7 +97,7 @@ func (r *record) end(result *runner.StoryResult) {
 	}
 
 	r.finished = result.FinishedAt
-	r.isCached = result.CacheStatus == runner.CacheHitPass || result.CacheStatus == runner.CacheHitSkip
+	r.isCached = result.CacheStatus == runner.CacheHitPass
 	r.cause = cmp.Or(r.cause, result.Cause)
 	r.isSkip = result.Failure == runner.FailureSkip && result.Status == runner.StatusFailed
 	r.findings = append(r.findings, result.Findings...)

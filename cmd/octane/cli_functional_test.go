@@ -410,7 +410,7 @@ func TestRunCommand_CSMSUnreachable(t *testing.T) {
 		"--config", config, "--cache-dir", filepath.Join(dir, "cache"), "--no-cache",
 		"run", "--csms-endpoint", "ws://127.0.0.1:9", "--report-dir", reportDir,
 		"--shard", "1/1", "--max-parallel", "1", "--param", "connectorId=1",
-		"--ocpp-version", "1.6", "--fail-on", "major",
+		"--ocpp-version", "1.6",
 	)
 	if got.code != exitcode.TestFailed {
 		t.Fatalf("run: exit code %d, want %d; stdout %q; stderr %q",

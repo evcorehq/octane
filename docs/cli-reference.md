@@ -9,7 +9,6 @@ Global flags are persistent — they apply to every subcommand.
 | Flag | Type | Default | Description |
 |---|---|---|---|
 | `--config` | string | `octane.yml` | Path to the `octane.yml` configuration file. |
-| `--verbose`, `-v` | bool | `false` | Enable verbose output. |
 | `--no-cache` | bool | `false` | Bypass the result cache entirely. All stories run regardless of cached results. |
 | `--cache-dir` | string | `$XDG_CACHE_HOME/octane/cache` | Override the cache directory. |
 
@@ -50,7 +49,6 @@ are searched recursively. When no paths are given, OCTANE searches the
 | `--connection` | string | `` | Connection profile: a YAML file with the addresses of the CSMS and its control adapter, by path or by name in `connections/` (ADR 0035). Other flags win over it. See [Connection profiles](../website/docs/concepts/profiles.md). |
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
-| `--fail-on` | string | `any` | Exit with code 1 when this threshold is reached. `any` or `major`. It has no effect yet: the exit code is 1 when any story failed. |
 | `--report-dir` | string | `reports/` | Directory for the reports. Each run writes a new subdirectory. Empty writes no report. |
 | `--no-trace-on-pass` | bool | `false` | Leave the OCPP messages of passed stories out of the reports. |
 
@@ -178,7 +176,7 @@ octane tui --tag reservation --csms-endpoint ws://localhost:9210
 octane tui --report reports/        # the last report, without a CSMS
 ```
 
-It takes the flags of `octane run`, except `--progress`, `--fail-on` and
+It takes the flags of `octane run`, except `--progress` and
 `--ignore-skips`. The
 filter flags set the filter at the start. `--report` shows a report at the
 start. Without `--csms-endpoint` nothing can run.

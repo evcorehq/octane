@@ -56,7 +56,7 @@ func FromRunner(result *runner.RunResult, options Options) *Report {
 	for index, story := range result.Stories {
 		stories[index] = projectStory(story, result.RunID)
 		if options.NoTraceOnPass && story.Status == runner.StatusPassed {
-			stories[index].Trace, stories[index].TracePresent = nil, false
+			stories[index].Trace = nil
 		}
 	}
 
@@ -96,7 +96,7 @@ func summarize(stories []StoryReport) Summary {
 		Failed:      outcomes[StatusFailed] + outcomes[OutcomeError],
 		Errors:      outcomes[OutcomeError],
 		Skipped:     outcomes[StatusSkipped],
-		CacheHits:   cached[runner.CacheHitPass.String()] + cached[runner.CacheHitSkip.String()],
+		CacheHits:   cached[runner.CacheHitPass.String()],
 		CacheMisses: cached[runner.CacheMiss.String()],
 	}
 
@@ -160,13 +160,10 @@ func projectStory(src runner.StoryResult, runID string) StoryReport {
 		CacheStatus: src.CacheStatus.String(),
 		StartedAt:   src.StartedAt,
 		FinishedAt:  src.FinishedAt,
-		DurationMS:  max(src.FinishedAt.Sub(src.StartedAt), 0).Milliseconds(),
 		Findings:    projectFindings(src.Findings),
 		Cause:       src.Cause,
 		CauseChain:  src.CauseChain,
-
-		Trace:        projectTrace(src.Trace),
-		TracePresent: src.Trace != nil,
+		Trace:       projectTrace(src.Trace),
 	}
 
 	// The id of the run differs in every run, so it cannot name a scope.

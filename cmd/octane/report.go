@@ -97,7 +97,7 @@ func (s reportedStory) result() runner.StoryResult {
 		Failure:     runner.Failure(s.Failure),
 		Skip:        (*runner.Skip)(s.Skip),
 		CacheStatus: labelled(s.CacheStatus,
-			runner.CacheHitPass, runner.CacheHitSkip, runner.CacheMiss, runner.CacheBypassed),
+			runner.CacheHitPass, runner.CacheMiss, runner.CacheBypassed),
 		StartedAt:  s.StartedAt,
 		FinishedAt: s.StartedAt.Add(time.Duration(s.DurationMS) * time.Millisecond),
 		Cause:      s.Cause,

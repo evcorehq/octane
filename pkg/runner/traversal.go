@@ -121,7 +121,7 @@ func (ss *schedulerState) allPrereqsPassed(nodeID string) bool {
 // isPassing reports whether result satisfies the dependents of its story: the
 // story passed, or the cache holds a skip.
 func isPassing(result StoryResult) bool {
-	return result.Status == StatusPassed || result.CacheStatus == CacheHitSkip
+	return result.Status == StatusPassed
 }
 
 // propagateFailures marks every dependent of failedNodeID, a story that

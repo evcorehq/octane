@@ -5,8 +5,8 @@
 // Code that depends on randomness must consume a Rand injected via function
 // parameter. Direct calls to crypto/rand or math/rand are forbidden inside
 // pkg/keywords/, pkg/runner/, and pkg/engine/ (the linter enforces this via
-// forbidigo). Use rand.Real() in production wiring and
-// rand.Deterministic(seed) in tests.
+// forbidigo). Use rand.Deterministic(seed),
+// so that a run gives the same numbers each time.
 package rand
 
 // Rand abstracts random-number generation so that code depending on

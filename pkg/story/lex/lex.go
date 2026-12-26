@@ -20,10 +20,6 @@ const (
 	// TokenEOF signals the end of the input.
 	TokenEOF
 
-	// TokenNewline represents a single newline character (after CRLF
-	// normalisation to LF).
-	TokenNewline
-
 	// TokenIndent represents the leading spaces, four or more,
 	// at the start of an indented line.
 	TokenIndent
@@ -97,7 +93,6 @@ func (k TokenKind) String() string {
 	names := map[TokenKind]string{
 		TokenIllegal:     "Illegal",
 		TokenEOF:         "EOF",
-		TokenNewline:     "Newline",
 		TokenIndent:      "Indent",
 		TokenMeta:        "Meta",
 		TokenBackground:  "Background",
@@ -142,21 +137,9 @@ type Token struct {
 	Column int
 }
 
-// Lexer tokenises a .story source byte slice. Implementations must
-// normalise CRLF to LF before tokenising. After TokenEOF is returned,
-// every subsequent call to Next must also return TokenEOF.
-type Lexer interface {
-	// Next returns the next token. After TokenEOF is returned,
-	// subsequent calls continue to return TokenEOF.
-	Next() Token
-
-	// Peek returns the next token without consuming it. Consecutive
-	// calls to Peek without an intervening Next return the same token.
-	Peek() Token
-}
-
-// Tokenizer is the concrete byte-stream implementation of the Lexer
-// interface.
+// Tokenizer splits the source bytes of a .story file into tokens. It
+// normalises CRLF to LF first. After TokenEOF, [Tokenizer.Next] and
+// [Tokenizer.Peek] go on to return TokenEOF.
 //
 // A single source line may produce multiple tokens (e.g. an indented meta
 // entry emits TokenIndent, TokenMetaKey, TokenColon, TokenValue). The
@@ -184,9 +167,6 @@ func NewLexer(_ string, src []byte) *Tokenizer {
 		col:  1,
 	}
 }
-
-// Ensure *Tokenizer satisfies the Lexer interface at compile time.
-var _ Lexer = (*Tokenizer)(nil)
 
 // Peek returns the next token without consuming it. Repeated calls without
 // an intervening Next return the same token.

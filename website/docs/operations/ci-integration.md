@@ -102,7 +102,6 @@ A list has spaces or line ends between its values.
 |---|---|---|
 | `csms-endpoint` | `` | Base WebSocket URL of the CSMS under test. Required without `connection`. |
 | `stories` | `scenarios/` | Paths or patterns (`scenarios/boot*.story`) of `.story` files, or directories. A list. |
-| `fail-on` | `major` | No effect yet: any failed story fails the action. |
 | `config` | `octane.yml` | Path to the config file. |
 | `cache-dir` | `` | Cache directory override. |
 | `report-dir` | `reports/` | Output directory for reports. |

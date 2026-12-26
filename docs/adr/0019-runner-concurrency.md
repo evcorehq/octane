@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-04-27
+- **Amended:** 2026-12-27 — no `sync.Once` in the process: the scheduler starts
+  each node once. Lock contention fails the story, and the exit code is 1
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** II (Two Distribution Surfaces,
   One Engine), IV (Determinism), V (Stdlib-Heavy)
@@ -118,9 +120,8 @@ ADR 0016 section "Acquire pattern":
 6. **Release** `flock`.
 
 The double-checked acquire prevents two workers (in-process or
-cross-process) from executing the same story. In-process, the
-`sync.Map[CacheKey]*sync.Once` described in ADR 0016 provides an
-additional fast path before the filesystem lock is consulted.
+cross-process) from executing the same story. In-process, the scheduler
+starts each node once.
 
 ### Lock timeout and fast-fail
 
@@ -130,8 +131,7 @@ additional fast path before the filesystem lock is consulted.
 | `--no-wait`      | off     | Equivalent to `--lock-timeout 0`. The worker calls `flock(LOCK_EX \| LOCK_NB)` and fails immediately if the lock is held. Intended for CI scripts that do not expect concurrent local runs. |
 
 When `--no-wait` is set, the runner assumes it is the sole writer. Any
-lock contention indicates a configuration error and the run aborts with
-exit code 9.
+lock contention indicates a configuration error, and the story fails.
 
 ### Sharding: `--shard N/M`
 

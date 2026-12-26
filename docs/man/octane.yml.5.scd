@@ -49,10 +49,6 @@ in a connection profile with *--connection*.
 	*true* disables the TLS verification of the CSMS. Never use it in
 	production. Default: *false*.
 
-*failOn*
-	*any* or *major*. It has no effect yet: the exit code is 1 when any story
-	failed. Default: *any*.
-
 *parameters*
 	Values for the names in the *Parameters* key of the stories. The flag
 	*--param* _name=value_ overrides one of them.
@@ -105,7 +101,7 @@ controlEndpoint: http://localhost:8100
 
 # ENVIRONMENT
 
-*OCTANE_CACHE_DIR*, *OCTANE_MAX_PARALLEL*, *OCTANE_OCPP_VERSION*, *OCTANE_LOCK_TIMEOUT*, *OCTANE_FAIL_ON*, *OCTANE_INSECURE_SKIP_VERIFY*
+*OCTANE_CACHE_DIR*, *OCTANE_MAX_PARALLEL*, *OCTANE_OCPP_VERSION*, *OCTANE_LOCK_TIMEOUT*, *OCTANE_INSECURE_SKIP_VERIFY*
 	Override the field with the same name.
 
 *OCTANE_CONTROL_TOKEN*

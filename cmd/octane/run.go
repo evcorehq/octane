@@ -46,7 +46,6 @@ type runFlagsT struct {
 	lockTimeout        time.Duration
 	noWait             bool
 	insecureSkipVerify bool
-	failOn             string
 	reportDir          string
 	reportFormats      []string
 	progress           string
@@ -275,16 +274,9 @@ func registerRunFleetFlags(cmd *cobra.Command, flags *runFlagsT) {
 }
 
 // registerRunOutputFlags registers the output and reporting flags for
-// "octane run": fail-on threshold and progress.
+// "octane run": progress.
 func registerRunOutputFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags := cmd.Flags()
-
-	cmdFlags.StringVar(
-		&flags.failOn,
-		"fail-on",
-		"",
-		`exit with failure when reached: "any" (default) or "major"`,
-	)
 
 	cmdFlags.StringVar(
 		&flags.progress,
@@ -561,7 +553,6 @@ func applyRunFlagOverrides(
 	flags *runFlagsT,
 ) config.Config {
 	cfg.OCPPVersion = cmp.Or(flags.ocppVersion, cfg.OCPPVersion)
-	cfg.FailOn = cmp.Or(flags.failOn, cfg.FailOn)
 	cfg.CacheDir = cmp.Or(globalFlags.cacheDir, cfg.CacheDir)
 
 	if flags.isGiven(flagMaxParallel) {
