@@ -32,7 +32,7 @@ func registerControlKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		register(keyword)
+		registerKeyword(keyword)
 	}
 }
 

@@ -412,12 +412,9 @@ func Test_lifecycle_security_ecdsaAddressBroken(t *testing.T) {
 	t.Parallel()
 
 	unnamed := twoAddressState(t, pkix.Name{CommonName: serverHost}, &tls.Config{MinVersion: tls.VersionTLS12})
-	if broken := api.BrokenRequirements(
-		run(t, unnamed, patternCertificate, nil),
-	); !slices.Contains(
-		broken,
-		"A00.FR.509",
-	) {
+
+	broken := api.BrokenRequirements(run(t, unnamed, patternCertificate, nil))
+	if !slices.Contains(broken, "A00.FR.509") {
 		t.Errorf("a certificate without an organization breaks %q, want A00.FR.509", broken)
 	}
 

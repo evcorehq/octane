@@ -73,6 +73,7 @@ func Test_runner_Requirements(t *testing.T) {
 	}
 
 	storyDir := t.TempDir()
+
 	for id, test := range tests {
 		writeFile(t, storyDir+"/"+id+".story", strings.Replace(
 			failureStory(id, "", test.step), "\nTeardown\n    "+failsOnSetup+"\n", "", 1))
@@ -93,6 +94,7 @@ func Test_runner_Requirements(t *testing.T) {
 	}
 
 	stories := storyResultsByTestID(result.Stories)
+
 	for id, test := range tests {
 		if !slices.Equal(inEvents[id], test.want) {
 			t.Errorf("%s: event names %q, want %q", id, inEvents[id], test.want)
