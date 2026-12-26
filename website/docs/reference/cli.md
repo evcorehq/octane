@@ -163,7 +163,7 @@ Manage the [content-addressed cache](../concepts/dependency-graph.md).
 | `octane cache info` | Print the effective cache directory and statistics. |
 | `octane cache prune [--max-age <dur>]` | Remove entries older than `--max-age` (default `24h`) or past TTL. |
 | `octane cache clear` | Remove all result entries (preserves the directory structure). |
-| `octane cache key <story-id>` | Print the SHA-256 cache key for a story ID. |
+| `octane cache key <story-id>` | Print a SHA-256 cache key for a story ID, with placeholder values for the settings of a run. |
 
 ```bash
 octane cache info

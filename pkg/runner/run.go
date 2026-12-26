@@ -33,10 +33,6 @@ const defaultLockTimeout = 60 * time.Second
 // emptyCause is the zero value for the Cause field in StoryResult.
 const emptyCause = ""
 
-// placeholderSHA is the eight-zero-digit placeholder used for SHA
-// components of the cache key that are not yet implemented.
-const placeholderSHA = "00000000"
-
 // errStationNotRegistered is returned when a station handle is not registered.
 var errStationNotRegistered = errors.New("runner: station not registered")
 
@@ -659,9 +655,10 @@ func makeExecFunc(params execParams) func(ctx context.Context) StoryResult {
 func execStoryNode(ctx context.Context, params execParams) StoryResult {
 	startedAt := params.clk.Now()
 
-	cacheKey := buildCacheKey(params.storyNode, params.cfg, params.runID)
+	// Without a key, the story runs as with --no-cache.
+	cacheKey, keyErr := buildCacheKey(params)
 
-	if params.cfg.NoCache {
+	if params.cfg.NoCache || keyErr != nil {
 		result := executeStory(
 			ctx,
 			params.storyNode,
@@ -677,9 +674,8 @@ func execStoryNode(ctx context.Context, params execParams) StoryResult {
 	}
 
 	// Step 1: fast path — check cache without lock.
-	entry, entryErr := params.storyCache.Get(ctx, cacheKey)
-	if entryErr == nil {
-		return cacheHitResult(params.storyNode, entry, startedAt, params.clk)
+	if cached, ok := cachedResult(ctx, params, cacheKey, startedAt); ok {
+		return cached
 	}
 
 	return execWithDedup(ctx, params, cacheKey, startedAt)
@@ -711,9 +707,8 @@ func execWithDedup(
 	}
 
 	// Another goroutine ran the Once — re-read from cache.
-	entry, entryErr := params.storyCache.Get(ctx, cacheKey)
-	if entryErr == nil {
-		return cacheHitResult(params.storyNode, entry, startedAt, params.clk)
+	if cached, ok := cachedResult(ctx, params, cacheKey, startedAt); ok {
+		return cached
 	}
 
 	// Cache miss even after the Once: execute fresh.
@@ -810,11 +805,8 @@ func executeWithLock(
 	}()
 
 	// Step 3: re-read after acquiring lock (double-checked locking).
-	entry, entryErr := params.storyCache.Get(ctx, cacheKey)
-	if entryErr == nil {
-		return cacheHitResult(
-			params.storyNode, entry, startedAt, params.clk,
-		)
+	if cached, ok := cachedResult(ctx, params, cacheKey, startedAt); ok {
+		return cached
 	}
 
 	// Step 4: execute the story.
@@ -824,8 +816,9 @@ func executeWithLock(
 	result.StartedAt = startedAt
 	result.FinishedAt = params.clk.Now()
 
-	// Steps 5–6: write result and trace to the cache.
-	if result.Status == StatusPassed || result.Status == StatusFailed {
+	// Steps 5–6: write the result to the cache. A failed story is not
+	// stored, so it runs again next time.
+	if result.Status == StatusPassed {
 		writeToCache(
 			ctx,
 			params.storyCache,
@@ -838,42 +831,56 @@ func executeWithLock(
 	return result
 }
 
-// cacheHitResult builds a StoryResult from a cache entry, mapping
-// the recorded status to the appropriate CacheStatus value.
-func cacheHitResult(
-	storyNodeVal storyNode,
-	entry *cache.Entry,
+// cachedResult returns the result that the cache holds for key. It returns
+// false when there is none, and when the stored story neither passed nor was
+// skipped: only those two may stand in for a run.
+func cachedResult(
+	ctx context.Context,
+	params execParams,
+	key cache.Key,
 	startedAt time.Time,
-	clk clock.Clock,
-) StoryResult {
-	cacheStatus := CacheHitPass
+) (StoryResult, bool) {
+	entry, err := params.storyCache.Get(ctx, key)
+	if err != nil {
+		return StoryResult{}, false
+	}
 
-	// Determine whether the cached result was a pass or skip.
 	var recorded struct {
 		Status string `json:"status"`
 	}
 
-	err := json.Unmarshal(entry.Result, &recorded)
-	if err == nil {
-		if recorded.Status == "skipped" {
-			cacheStatus = CacheHitSkip
-		}
+	err = json.Unmarshal(entry.Result, &recorded)
+	if err != nil {
+		return StoryResult{}, false
 	}
 
-	resultStatus := StatusPassed
-	if cacheStatus == CacheHitSkip {
-		resultStatus = StatusSkipped
+	switch recorded.Status {
+	case StatusPassed.String():
+		return cacheHitResult(params, StatusPassed, CacheHitPass, startedAt), true
+	case StatusSkipped.String():
+		return cacheHitResult(params, StatusSkipped, CacheHitSkip, startedAt), true
+	default:
+		return StoryResult{}, false
 	}
+}
 
+// cacheHitResult returns the result of a story that did not run because the
+// cache holds its status.
+func cacheHitResult(
+	params execParams,
+	status Status,
+	cacheStatus CacheStatus,
+	startedAt time.Time,
+) StoryResult {
 	return StoryResult{
 		Order:       emptyLen,
-		TestID:      storyNodeVal.story.Meta.ID,
-		ScopeKey:    storyNodeVal.scopeKey,
+		TestID:      params.storyNode.story.Meta.ID,
+		ScopeKey:    params.storyNode.scopeKey,
 		OCPPVersion: ocppVersionEmpty,
-		Status:      resultStatus,
+		Status:      status,
 		CacheStatus: cacheStatus,
 		StartedAt:   startedAt,
-		FinishedAt:  clk.Now(),
+		FinishedAt:  params.clk.Now(),
 		Findings:    nil,
 		Trace:       nil,
 		Cause:       emptyCause,
@@ -1275,48 +1282,6 @@ func writeToCache(
 	}
 
 	_ = storyCache.Put(ctx, key, entry)
-}
-
-// buildCacheKey constructs the cache.Key for a story node. Several
-// fields (CSMSEndpointSHA, StoryContentSHA, ParameterSHA) require
-// information not yet available in this phase (spec 002, spec 003);
-// they are set to placeholders so the key derivation is structurally
-// correct.
-func buildCacheKey(
-	storyNodeVal storyNode,
-	cfg Config,
-	runID string,
-) cache.Key {
-	scopeKey := storyNodeVal.scopeKey
-
-	for _, dep := range storyNodeVal.story.Meta.Depends {
-		if dep.Scope == ast.ScopePerRun {
-			scopeKey = runID
-
-			break
-		}
-
-		if dep.Scope == ast.ScopeGlobal {
-			scopeKey = emptyCause
-
-			break
-		}
-	}
-
-	ocppVer := cfg.OCPPVersion
-	if ocppVer == ocppVersionEmpty {
-		ocppVer = statusUnknown
-	}
-
-	return cache.Key{
-		TestID:          storyNodeVal.story.Meta.ID,
-		ScopeKey:        scopeKey,
-		CSMSEndpointSHA: placeholderSHA, // spec 002 placeholder
-		OctaneVersion:   "dev",          // spec 006 injects real version
-		OCPPVersion:     ocppVer,
-		StoryContentSHA: placeholderSHA, // spec 001 content hash
-		ParameterSHA:    placeholderSHA, // spec 003 parameter hash
-	}
 }
 
 // buildRunResult assembles the final RunResult from the scheduler

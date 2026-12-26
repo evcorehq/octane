@@ -369,6 +369,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- A failed story runs again in the next run. Before, the cache reported it as
+  passed, and `octane run` exited with 0. Runs with `--no-cache` were right.
+- The cache key covers the CSMS addresses, the text of the story and of its
+  prerequisites, the parameters, the values and the version of OCTANE, as ADR
+  0016 says. Before, a pass against one CSMS also counted for another one, and
+  a changed story kept its old result.
 - The contract ids (eMAID) in the stories of OCPP 2.1 have the right check digit,
   so a CSMS that checks it accepts them.
 - Fifteen stories now register station `CP01` before it connects, with the
