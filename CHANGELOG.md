@@ -14,6 +14,22 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A CSMS that sends a message that is no OCPP-J message now fails the story: a
   binary WebSocket message, or a text that is not one JSON array. OCTANE ignored
   such a message before, so a story passed when the right answer came after it.
+- Reports show no password in these two cases: a frame that also has a number
+  such as `1e400`, and an `AuthorizationKey` whose value has an escaped quote.
+- Reports keep each digit of a number in a frame: `12345678901234567890` became
+  `12345678901234567000`, and `1.50` became `1.5`.
+- One frame that is not JSON no longer stops `octane.json`. The report has it as
+  a string.
+- A certificate from the CSMS fails the step when a damaged PEM block comes before a
+  good one. OCTANE skipped the damaged block.
+- A line of a story that only starts with a section keyword is an error, such as
+  `Setups` or `Scenario without a colon`. OCTANE dropped the rest of the line.
+- A payload in a story, and a value of `--values-file`, with text after the JSON
+  is an error, also when that text starts with `}` or `]`.
+- A `{name:float}` argument refuses `NaN` and `Inf`.
+- `octane compare` refuses a report with two results of one story. It compared only the
+  last one.
+- `wire.ParseError` accepts an empty `errorDescription`, as OCPP-J allows.
 
 ### Changed
 
