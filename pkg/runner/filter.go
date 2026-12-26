@@ -20,6 +20,10 @@ var ErrNoStorySelected = errors.New("no story matches the filter")
 // twice.
 var ErrDuplicateStory = errors.New("two story files have the same id")
 
+// ErrUnknownPrerequisite is the error of a run whose stories depend on a story
+// that is not in the folders of the run.
+var ErrUnknownPrerequisite = errors.New("a story depends on an id that no story has")
+
 // sectionPattern matches the number of a section or a use case of a
 // specification, such as "5.13" or "K01", and the letter of a block.
 var sectionPattern = regexp.MustCompile(`^([A-Za-z]|[A-Za-z]?\d+(\.\d+)*)$`)
