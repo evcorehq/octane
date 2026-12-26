@@ -71,27 +71,42 @@ func Test_stationReadyToAnswer_expectedCall(t *testing.T) {
 	}
 }
 
-// A CSMS sends the cost of a running transaction by itself, so every station
-// answers it.
-func Test_stationReadyToAnswer_costUpdated(t *testing.T) {
+// A CSMS sends some CALLs by itself, so every station answers them.
+func Test_stationReadyToAnswer_usual(t *testing.T) {
 	t.Parallel()
 
-	const callCost = `[2,"c1","CostUpdated",{"totalCost":1.5,"transactionId":"tx"}]`
+	for _, test := range []struct{ call, answer string }{
+		{`"CostUpdated",{"totalCost":1.5,"transactionId":"tx"}`, `{}`},
+		{`"GetBaseReport",{"requestId":1,"reportBase":"FullInventory"}`, `{"status":"Rejected"}`},
+		{`"GetChargingProfiles",{"requestId":1,"chargingProfile":{}}`, `{"status":"NoProfiles"}`},
+		{`"GetDisplayMessages",{"requestId":1}`, `{"status":"Unknown"}`},
+	} {
+		s := newScript()
+		s.csms(t, `[2,"c1",`+test.call+`]`)
+		s.csms(t, callReset)
+		s.pass(t, expectReset)
+		s.csms(t, `[2,"c1",`+test.call+`]`)
+		s.pass(t, quietStation)
+
+		answer := `[3,"c1",` + test.answer + `]`
+		if got := sentTexts(t, s); !slices.Equal(got, []string{answer, answer}) {
+			t.Errorf("sent %v, want %s twice", got, answer)
+		}
+	}
+}
+
+// The station does not answer by itself what the step waits for.
+func Test_stationReadyToAnswer_usualExpected(t *testing.T) {
+	t.Parallel()
+
+	const callReport = `[2,"c1","GetBaseReport",{"requestId":1,"reportBase":"FullInventory"}]`
 
 	s := newScript()
-	s.csms(t, callCost)
-	s.csms(t, callReset)
-	s.pass(t, expectReset)
-	s.csms(t, callCost)
-	s.pass(t, quietStation)
-
-	want := []string{`[3,"c1",{}]`, `[3,"c1",{}]`}
-	if got := sentTexts(t, s); !slices.Equal(got, want) {
-		t.Errorf("sent %v, want %v", got, want)
-	}
-
-	s.csms(t, callCost)
-	s.pass(t, `the CSMS sends CostUpdated to station "CP01" within 1 second`)
+	s.csms(t, callReport)
+	s.pass(t, `the CSMS sends GetBaseReport to station "CP01" within 1 second`)
+	s.csms(t, callReport)
+	s.fail(t, `the CSMS sends GetBaseReport {"reportBase": "SummaryInventory"} to station "CP01" within 1 second`,
+		"reportBase is FullInventory, want SummaryInventory")
 }
 
 func Test_stationReadyToAnswer_fails(t *testing.T) {

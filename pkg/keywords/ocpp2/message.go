@@ -35,9 +35,6 @@ type pending struct {
 	messageID string
 }
 
-// actionCostUpdated is the CALL that a station answers in every story.
-const actionCostUpdated = "CostUpdated"
-
 // The keys of the scratch space of a story.
 const (
 	pendingKey     = "ocpp2:pending"

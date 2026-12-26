@@ -268,14 +268,31 @@ func (k keywords) stationReadyToAnswer(_ context.Context, state api.State, args 
 	return nil
 }
 
+// usualAnswer returns the answer of every station to a CALL that a CSMS may send
+// at any moment: the cost of a running transaction, or a question about the
+// station. It says that the station has nothing to tell. It returns nil for any
+// other action.
+func usualAnswer(action string) json.RawMessage {
+	switch action {
+	case "CostUpdated":
+		return json.RawMessage(`{}`)
+	case "GetBaseReport":
+		return json.RawMessage(`{"status":"Rejected"}`)
+	case "GetChargingProfiles":
+		return json.RawMessage(`{"status":"NoProfiles"}`)
+	case "GetDisplayMessages":
+		return json.RawMessage(`{"status":"Unknown"}`)
+	default:
+		return nil
+	}
+}
+
 // answerReady answers call when the station is ready to answer its action. It
 // reports false when it is not. The step waits for the action expected, or for
 // none when it is empty.
 //
-// Each station is ready to answer CostUpdated, unless the step waits for it: then
-// the payload is wrong, and the step has to say so. A CSMS sends it by itself as
-// long as a transaction runs, also the one of an earlier story, and the response
-// has no field that a story could choose.
+// Each station is ready to answer the actions of [usualAnswer], unless the step
+// waits for that action: then the payload is wrong, and the step has to say so.
 func (k keywords) answerReady(
 	ctx context.Context, state api.State, station, expected string, call Frame,
 ) (bool, error) {
@@ -287,9 +304,13 @@ func (k keywords) answerReady(
 	switch {
 	case ok:
 		state.Stash(key, payload)
-	case call.Action == actionCostUpdated && expected != actionCostUpdated:
-		payload = json.RawMessage(`{}`)
+	case call.Action == expected:
+		return false, nil
 	default:
+		payload = usualAnswer(call.Action)
+	}
+
+	if payload == nil {
 		return false, nil
 	}
 
