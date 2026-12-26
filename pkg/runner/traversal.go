@@ -172,7 +172,7 @@ func (ss *schedulerState) skipDependents(
 				},
 			},
 			Cause:      originResult.TestID,
-			CauseChain: buildCauseChain(originResult),
+			CauseChain: append([]string{originResult.TestID}, originResult.CauseChain...),
 		}
 
 		ss.status[depID] = nodeDone
@@ -199,23 +199,6 @@ func originOutcome(originResult StoryResult) string {
 	}
 
 	return "failed"
-}
-
-// buildCauseChain constructs the transitive cause chain for a newly
-// skipped node. The chain starts with the immediate failing
-// prerequisite and extends with any prior chain from that result.
-func buildCauseChain(originResult StoryResult) []string {
-	chain := make([]string, 0, 1+len(originResult.CauseChain))
-
-	if originResult.Cause != "" {
-		chain = append(chain, originResult.Cause)
-		chain = append(chain, originResult.CauseChain...)
-	} else {
-		// The origin itself failed; it is the root cause.
-		chain = append(chain, originResult.TestID)
-	}
-
-	return chain
 }
 
 // pendingCount returns the number of nodes still in nodePending or

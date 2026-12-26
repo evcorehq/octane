@@ -273,7 +273,7 @@ func TestGenManPagesCommand(t *testing.T) {
 func TestRunCommand_CSMSUnreachable(t *testing.T) {
 	dir := t.TempDir()
 
-	story, err := os.ReadFile(validStoryPath)
+	story, err := os.ReadFile("../../scenarios/v16/station_connection_established.story")
 	if err != nil {
 		t.Fatalf("read story: %v", err)
 	}
@@ -283,7 +283,7 @@ func TestRunCommand_CSMSUnreachable(t *testing.T) {
 		t.Fatalf("mkdir: %v", err)
 	}
 
-	writeFile(t, storiesDir, "boot.story", string(story))
+	writeFile(t, storiesDir, "connect.story", string(story))
 
 	config := writeFile(t, dir, "octane.yml", "storiesDir: "+storiesDir+"\n"+
 		"ocppVersion: \"1.6\"\nmaxParallel: 1\nparameters:\n  connectionTimeOut: \"2s\"\n")
