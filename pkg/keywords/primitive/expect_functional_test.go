@@ -260,3 +260,63 @@ func Test_primitive_expectFrameOfType_WrongTypeThenTimeout(t *testing.T) {
 		)
 	}
 }
+
+// A run that stops is no timeout of the step.
+func Test_primitive_expectAnyFrame_stoppedRun(t *testing.T) {
+	t.Parallel()
+
+	state := mock.NewMockState()
+	state.SetNow(time.Now())
+	state.RegisterStation(handleExpect, mock.NewMockStation())
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	args := api.NewArgs(map[string]any{"station": handleExpect, "timeout": timeoutGenerous})
+
+	err := resolveFunc(t, patternExpectAny)(ctx, state, args)
+	if _, ok := errors.AsType[*primitive.TimeoutError](err); ok || !errors.Is(err, context.Canceled) {
+		t.Errorf("error %v, want %v and no timeout", err, context.Canceled)
+	}
+}
+
+// The step waits in real time, also with a clock of another time.
+func Test_primitive_expectAnyFrame_waitsWithOtherClock(t *testing.T) {
+	t.Parallel()
+
+	const timeout = 50 * time.Millisecond
+
+	state := mock.NewMockState()
+	state.SetNow(frozenNow().AddDate(-1, 0, 0))
+	state.RegisterStation(handleExpect, mock.NewMockStation())
+
+	start := time.Now()
+
+	args := api.NewArgs(map[string]any{"station": handleExpect, "timeout": timeout})
+	if err := resolveFunc(t, patternExpectAny)(t.Context(), state, args); err == nil {
+		t.Fatal("want a timeout")
+	}
+
+	if waited := time.Since(start); waited < timeout {
+		t.Errorf("waited %s, want %s", waited, timeout)
+	}
+}
+
+// 2.9 is no message type of OCPP-J.
+func Test_primitive_expectFrameOfType_fraction(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	station.QueueFrame([]any{2.9, "msg-1", "Heartbeat", map[string]any{}})
+
+	state := mock.NewMockState()
+	state.SetNow(time.Now())
+	state.RegisterStation(handleExpect, station)
+
+	args := api.NewArgs(map[string]any{
+		"messageType": messageTypeCALL, "station": handleExpect, "timeout": timeoutShort,
+	})
+	if err := resolveFunc(t, patternExpectOfType)(t.Context(), state, args); err == nil {
+		t.Error("a frame of type 2.9 passes as type 2")
+	}
+}

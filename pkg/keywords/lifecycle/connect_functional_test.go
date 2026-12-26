@@ -40,10 +40,6 @@ const (
 	// patternStatus is the step pattern for the connected-state keyword.
 	patternStatus = "station {station:string} is in the connected state"
 
-	// connectingStashKey is the stash key set by the connect keyword and
-	// consumed by the handshake keyword. Matches lifecycle.connectingStationKey.
-	connectingStashKey = "lifecycle:connecting_station"
-
 	// shortDialTimeout is a brief timeout used in unreachable-CSMS tests.
 	shortDialTimeout = 500 * time.Millisecond
 
@@ -193,42 +189,30 @@ func Test_lifecycle_handshake_errorWithoutPriorConnect(t *testing.T) {
 	}
 }
 
-// Test_lifecycle_handshake_passesForOpenStation verifies that the handshake
-// keyword returns nil when the stash contains a station handle and the station
-// is open.
-func Test_lifecycle_handshake_passesForOpenStation(t *testing.T) {
-	t.Parallel()
-
-	state := mock.NewMockState()
-	station := mock.NewMockStation() // open by default
-	state.RegisterStation(stationHandle, station)
-	state.Stash(connectingStashKey, stationHandle)
-
-	fn := resolveFunc(t, patternHandshake)
-	args := api.NewArgs(map[string]any{"timeout": handshakeTimeout})
-
-	err := fn(context.Background(), state, args)
-	if err != nil {
-		t.Errorf("handshake keyword: want nil for open station, got %v", err)
-	}
-}
-
 // Test_lifecycle_handshake_failsForClosedStation verifies that the handshake
-// keyword returns an error when the station is registered but closed.
+// keyword returns an error when the connection is closed again.
 func Test_lifecycle_handshake_failsForClosedStation(t *testing.T) {
 	t.Parallel()
 
+	srv, wsBaseURL := newOCPP16Server(t)
+	defer srv.Close()
+
 	state := mock.NewMockState()
-	station := mock.NewMockStation()
+	state.SetCSMSBaseURL(wsBaseURL)
+
+	args := api.NewArgs(map[string]any{"station": stationHandle, "timeout": handshakeTimeout})
+	if err := resolveFunc(t, patternConnect)(t.Context(), state, args); err != nil {
+		t.Fatal(err)
+	}
+
+	station, err := state.Station(stationHandle)
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	_ = station.Close()
-	state.RegisterStation(stationHandle, station)
-	state.Stash(connectingStashKey, stationHandle)
 
-	fn := resolveFunc(t, patternHandshake)
-	args := api.NewArgs(map[string]any{"timeout": handshakeTimeout})
-
-	err := fn(context.Background(), state, args)
-	if err == nil {
+	if err := resolveFunc(t, patternHandshake)(t.Context(), state, args); err == nil {
 		t.Fatal("handshake keyword: want error for closed station, got nil")
 	}
 }
@@ -272,5 +256,69 @@ func Test_lifecycle_status_failsForClosedStation(t *testing.T) {
 		t.Fatal(
 			"connected-state keyword: want error for closed station, got nil",
 		)
+	}
+}
+
+// realTimeState is a state with the time of the computer.
+type realTimeState struct{ *mock.State }
+
+func (realTimeState) Now() time.Time { return time.Now() }
+
+// Test_lifecycle_handshake_failsForSlowCSMS verifies that the time of the step
+// is the one that the CSMS needed for the opening handshake.
+func Test_lifecycle_handshake_failsForSlowCSMS(t *testing.T) {
+	t.Parallel()
+
+	const delay = 100 * time.Millisecond
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(delay)
+
+		_, _ = websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{subprotocolOCPP16}})
+	}))
+	t.Cleanup(srv.Close)
+
+	for _, timeout := range []time.Duration{delay / 2, time.Minute} {
+		state := realTimeState{mock.NewMockState()}
+		state.SetCSMSBaseURL("ws" + strings.TrimPrefix(srv.URL, "http"))
+
+		station := api.NewArgs(map[string]any{"station": stationHandle})
+		if err := resolveFunc(t, patternConnect)(t.Context(), state, station); err != nil {
+			t.Fatal(err)
+		}
+
+		err := resolveFunc(t, patternHandshake)(t.Context(), state, api.NewArgs(map[string]any{"timeout": timeout}))
+		if (err != nil) != (timeout < delay) {
+			t.Errorf("handshake of %s within %s: %v", delay, timeout, err)
+		}
+	}
+}
+
+// Test_lifecycle_connect_encodesTheIdentity verifies that the CSMS gets each
+// character of the station identity (OCPP-J 1.6 section 3.1.1).
+func Test_lifecycle_connect_encodesTheIdentity(t *testing.T) {
+	t.Parallel()
+
+	const identity = "A#1/b c?%41"
+
+	got := make(chan string, 1)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got <- r.URL.Path
+
+		_, _ = websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{subprotocolOCPP16}})
+	}))
+	t.Cleanup(srv.Close)
+
+	state := mock.NewMockState()
+	state.SetCSMSBaseURL("ws" + strings.TrimPrefix(srv.URL, "http"))
+
+	args := api.NewArgs(map[string]any{"station": identity})
+	if err := resolveFunc(t, patternConnect)(t.Context(), state, args); err != nil {
+		t.Fatal(err)
+	}
+
+	if path := <-got; path != "/"+identity {
+		t.Errorf("the CSMS got the path %q, want /%s", path, identity)
 	}
 }
