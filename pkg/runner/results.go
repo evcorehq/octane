@@ -151,7 +151,7 @@ type Summary struct {
 	Skipped int
 
 	// CacheHits is the number of stories served from the
-	// cache (CacheStatus is CacheHitPass or CacheHitSkip).
+	// cache (CacheStatus is CacheHitPass).
 	CacheHits int
 }
 

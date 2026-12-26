@@ -137,19 +137,10 @@ build: ## Build the octane CLI.
 	$(GO) build -o $(BIN) ./cmd/octane
 
 .PHONY: build-static
-build-static: ## Build a static linux/amd64 binary for the Action image.
+build-static: ## Build a static linux/amd64 binary.
 	mkdir -p bin
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
 		$(GO) build -trimpath -ldflags='-s -w' -o $(BIN) ./cmd/octane
-
-# ----------------------------------------------------------------------
-# Action image
-# ----------------------------------------------------------------------
-
-##@ Action image
-.PHONY: action-image
-action-image: ## Build the published octane-action Docker image locally.
-	docker build -t octane-action:dev -f action/Dockerfile .
 
 # ----------------------------------------------------------------------
 # Spec helpers
@@ -201,16 +192,6 @@ recordings: build ## Record docs/assets/*.gif with vhs (docs/recordings/README.m
 .PHONY: package
 package: build man completions ## Snapshot release: binaries + .deb + .rpm + Homebrew formula.
 	goreleaser release --snapshot --clean
-
-.PHONY: package-deb
-package-deb: build man completions ## Build .deb only via nfpm.
-	mkdir -p dist
-	nfpm package --packager deb --config packaging/nfpm.yaml --target dist/
-
-.PHONY: package-rpm
-package-rpm: build man completions ## Build .rpm only via nfpm.
-	mkdir -p dist
-	nfpm package --packager rpm --config packaging/nfpm.yaml --target dist/
 
 .PHONY: clean
 clean: ## Remove build artefacts.

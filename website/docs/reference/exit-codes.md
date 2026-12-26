@@ -16,16 +16,11 @@ internal bug. The canonical values are defined in
 | `64` | `ConfigError` | Error on the command line or in the configuration — an unknown command or flag, malformed YAML, an unparseable value, or a missing required input. |
 | `2` | `ToolError` | I/O failure — cache directory inaccessible, story file unreadable, or report unwritable — or an internal failure that indicates a bug in OCTANE. |
 
-`cmd/octane/internal/exitcode` also defines `9` (`CacheLockTimeout`),
-`65` (`StoryParseError`), `66` (`KeywordError`) and `70`
-(`TransportError`). No command returns them yet.
-
 ## Notes by command
 
 - **`octane run`** exits `0` when no story failed and `1` when any story
   failed. A skipped story, including one that cannot run against this
-  CSMS (ADR 0026), does not change the code; read the summary line. The
-  `--fail-on` flag has no effect yet: any failed story gives `1`. A bad config or
+  CSMS (ADR 0026), does not change the code; read the summary line. A bad config or
   flag yields `64`; a cache/file/report I/O problem when no story failed, or a run that
   you stop with `Ctrl-C`, yields `2`.
 - **`octane validate stories`** exits `0` when every file is valid and

@@ -116,8 +116,8 @@ func TestFromRunner_DurationNotNegative(t *testing.T) {
 	rep := model.FromRunner(&runner.RunResult{Stories: []runner.StoryResult{
 		{TestID: "s", StartedAt: testutil.At(time.Second), FinishedAt: testutil.At(0)},
 	}}, model.Options{})
-	if got := rep.Stories[0].DurationMS; got != 0 {
-		t.Errorf("DurationMS = %d, want 0", got)
+	if got := rep.Stories[0].Duration(); got != 0 {
+		t.Errorf("Duration = %s, want 0", got)
 	}
 }
 
@@ -128,8 +128,8 @@ func TestFromRunner_NoTraceOnPass(t *testing.T) {
 	options.NoTraceOnPass = true
 
 	for _, story := range model.FromRunner(testutil.Result(), options).Stories {
-		if story.TracePresent != (story.Trace != nil) || story.TracePresent && story.Status == model.StatusPassed {
-			t.Errorf("%s: %s with trace %v", story.Label(), story.Status, story.TracePresent)
+		if story.Trace != nil && story.Status == model.StatusPassed {
+			t.Errorf("%s: %s with a trace", story.Label(), story.Status)
 		}
 	}
 }

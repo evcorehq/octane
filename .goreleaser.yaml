@@ -2,7 +2,7 @@
 #
 # Produces:
 #   - Static binaries for linux/{amd64,arm64}, darwin/{amd64,arm64}, windows/amd64
-#   - .deb and .rpm packages via nfpm using packaging/nfpm.yaml
+#   - .deb and .rpm packages via nfpm
 #   - Homebrew formula update in the evcorehq/homebrew-octane tap, when
 #     the HOMEBREW_TAP_GITHUB_TOKEN secret is set
 #   - Multi-arch container images on ghcr.io/evcorehq/octane

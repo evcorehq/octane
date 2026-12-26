@@ -117,9 +117,9 @@ principles in section 2.
 └──────────────────────────────────────────────────────────────────┘
                               ▼  drives the wire via
 ┌──────────────────────────────────────────────────────────────────┐
-│  Layer 3 — Engine (pkg/engine, pkg/transport, pkg/wire)          │
+│  Layer 3 — Engine (pkg/engine, pkg/transport)                    │
 │  ──────────────────────────────────────────────────────────────  │
-│  WebSocket transport, OCPP-J frame parser, multi-station         │
+│  WebSocket transport, multi-station                              │
 │  orchestration, deterministic clock and RNG, report builder.     │
 └──────────────────────────────────────────────────────────────────┘
                               ▼  emits
@@ -682,8 +682,7 @@ The full field reference is in `docs/configuration.md`.
 
 ### Distribution channels
 
-`.goreleaser.yaml` and `packaging/nfpm.yaml` configure these release
-artefacts:
+`.goreleaser.yaml` configures these release artefacts:
 
 | Channel          | Artefact                                                  |
 |------------------|-----------------------------------------------------------|
@@ -791,7 +790,6 @@ octane/
 │   ├── man/                         # scdoc sources for man sections 5 and 7
 │   └── conformance-claim.md         # public conformance scope statement
 ├── examples/                        # consumer CI snippets and example stories
-├── packaging/                       # nfpm.yaml for .deb/.rpm
 ├── pkg/
 │   ├── cache/                       # content-addressed result cache and locks
 │   ├── control/                     # client of the control contract (ADR 0021)
@@ -900,7 +898,7 @@ Decisions that are implemented but not yet recorded as ADRs:
 | OCPP 2.0.1 stories in `scenarios/v201/`                                | 209 stories, 198 of them for OCPP 2.1 too      |
 | OCPP 2.1 stories in `scenarios/v21/`                                   | 109 stories                                    |
 | CI: lint, tests, CodeQL, website deployment                            | Done                                           |
-| Releases (`.goreleaser.yaml`, `packaging/nfpm.yaml`)                   | Published from `v0.1.1`; no Homebrew tap yet   |
+| Releases (`.goreleaser.yaml`)                                            | Published from `v0.1.1`; no Homebrew tap yet   |
 | GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |
 | Docusaurus website                                                     | Deployed to GitHub Pages                       |
 | Connection profiles (ADR 0010, 0035)                                   | Done (`octane run --connection`, ADR 0035)    |

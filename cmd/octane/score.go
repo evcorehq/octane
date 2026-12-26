@@ -246,7 +246,7 @@ func (s reportedStory) scored() score.Result {
 		OCPPVersion: s.OCPPVersion,
 		SpecRef:     s.SpecRef,
 		Outcome:     score.OutcomeOf(s.Status, s.Failure),
-		Cached:      s.CacheStatus == runner.CacheHitPass.String() || s.CacheStatus == runner.CacheHitSkip.String(),
+		Cached:      s.CacheStatus == runner.CacheHitPass.String(),
 		Skipped:     s.Skip != nil,
 	}
 }

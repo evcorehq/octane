@@ -1,17 +1,13 @@
 # Wire Engine
 
-The wire engine is the layer responsible for WebSocket connectivity and
-OCPP-J frame encoding and decoding. It is not concerned with story parsing,
+The wire engine is the layer responsible for WebSocket connectivity. It is not concerned with story parsing,
 keyword dispatch, or conformance assertions — those live in higher layers.
 Keyword authors call the wire engine through the `Station`
 interface without coupling to any specific WebSocket implementation.
 
-Two packages make up the wire engine:
-
-| Package         | Responsibility                                              |
-|-----------------|-------------------------------------------------------------|
-| `pkg/transport` | WebSocket dialling, TLS, subprotocol negotiation, frame I/O |
-| `pkg/wire`      | OCPP-J array parsing and serialization                      |
+The package `pkg/transport` is the wire engine: WebSocket dialling, TLS,
+subprotocol negotiation and frame I/O. The EVCore modules `ocpp16j`, `ocpp201j`
+and `ocpp21j` parse and build the OCPP-J messages (ADR 0020, ADR 0030).
 
 Two supporting packages provide determinism primitives:
 
@@ -71,16 +67,6 @@ Elements:
 | 2     | string | `ErrorCode` — OCPP-J error code, e.g. `"NotImplemented"`  |
 | 3     | string | `ErrorDescription` — human-readable description           |
 | 4     | object | `Details` — optional additional context; `{}` when absent |
-
-The `pkg/wire` constants `MessageTypeCall`, `MessageTypeResult`, and
-`MessageTypeError` hold these numeric values. Parsing entry points are
-`ParseCall`, `ParseResult`, and `ParseError` (in `parse.go`). Serialization
-is `Encode` (in `encode.go`).
-
-When a frame does not match the expected array shape, the parse functions
-return `*wire.FrameShapeError`. The `Reason` field pinpoints the structural
-violation; the `Raw` field carries up to 256 bytes of the malformed frame
-for diagnostic logging.
 
 ---
 
@@ -178,9 +164,8 @@ type Rand interface {
 }
 ```
 
-Production wiring uses `rand.Real()` (crypto-seeded). Tests use
-`rand.Deterministic(seed)` (fixed-seed PCG) so that unique ID generation and
-any probability-dependent logic produce identical sequences across runs.
+Use `rand.Deterministic(seed)` (fixed-seed PCG), so that logic that depends on
+chance gives the same numbers in each run.
 Direct calls to `crypto/rand` or `math/rand` are forbidden inside the same
 packages.
 
@@ -197,7 +182,6 @@ principle IV.
 | `*transport.TLSValidationError`       | `Dial`                                   | TLS handshake failed (expired cert, untrusted CA, hostname mismatch); wraps the underlying x509/tls error |
 | `*transport.FrameTooLargeError`       | `Station.Expect`                         | Inbound frame exceeded `DialOptions.MaxFrameBytes`; the connection remains open                           |
 | `*transport.StationClosedError`       | `Station.Send`, `Station.Expect`         | The station was already closed before the call                                                            |
-| `*wire.FrameShapeError`               | `ParseCall`, `ParseResult`, `ParseError` | Inbound JSON does not match the expected OCPP-J array shape                                               |
 
 Use `errors.As` to inspect typed transport errors and access structured
 fields (e.g., `SubprotocolMismatchError.Requested`, `TLSValidationError.Cause`).

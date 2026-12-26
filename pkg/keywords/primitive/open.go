@@ -53,9 +53,7 @@ func openWebSocketWithSubprotocol(
 }
 
 // dial performs the shared WebSocket dial logic for both open keywords.
-// On success it wraps the [transport.Station] in a [stationAdapter] so
-// that the [api.Station] interface is satisfied, then registers it in
-// state under handle.
+// On success it registers the station in state under handle.
 func dial(
 	ctx context.Context,
 	state api.State,
@@ -73,7 +71,7 @@ func dial(
 		)
 	}
 
-	state.RegisterStation(handle, &stationAdapter{inner: sta})
+	state.RegisterStation(handle, sta)
 	state.Logf("station %q connected to %s", handle, rawURL)
 
 	return nil

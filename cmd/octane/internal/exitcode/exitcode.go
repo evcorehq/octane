@@ -6,8 +6,7 @@ package exitcode
 //
 // OK (0) and TestFailed (1) follow universal CI convention.
 // Code 3 is reserved.
-// Codes 64–70 align with BSD sysexits(3) ranges for operator-facing
-// errors. Code 9 is used for lock-contention timeout.
+// Code 64 is EX_USAGE of BSD sysexits(3).
 const (
 	// OK is the exit code used when no story failed (a skipped story
 	// does not change the code, ADR 0026) or when
@@ -26,27 +25,10 @@ const (
 	// itself.
 	ToolError = 2
 
-	// CacheLockTimeout is the exit code used when cache lock
-	// contention is not resolved within the duration specified by
-	// --lock-timeout.
-	CacheLockTimeout = 9
-
 	// ConfigError is the exit code used when the configuration
 	// file or a command-line flag contains a structural or
 	// semantic error (EX_USAGE in sysexits.h). It is returned
 	// when YAML is malformed, a required flag is missing, or a
 	// flag value cannot be parsed.
 	ConfigError = 64
-
-	// StoryParseError is the exit code used when a .story file
-	// cannot be parsed.
-	StoryParseError = 65
-
-	// KeywordError is the exit code used when keyword resolution
-	// fails.
-	KeywordError = 66
-
-	// TransportError is the exit code used when the wire
-	// transport fails to connect or communicate.
-	TransportError = 70
 )

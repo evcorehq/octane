@@ -84,7 +84,7 @@ type Skip struct {
 }
 
 // CacheStatus describes how the cache participated in a story's
-// execution. The four values appear in the report's per-entry cache_status field.
+// execution. The three values appear in the report's per-entry cache_status field.
 type CacheStatus int
 
 const (
@@ -92,11 +92,6 @@ const (
 	// non-expired entry whose recorded status was passed.
 	// The story was not re-executed.
 	CacheHitPass CacheStatus = iota + 1
-
-	// CacheHitSkip indicates the cache contained a valid,
-	// non-expired entry whose recorded status was skipped.
-	// The story was not re-executed.
-	CacheHitSkip
 
 	// CacheMiss indicates no valid cache entry existed for
 	// the story's cache key (either absent or expired). The
@@ -118,8 +113,6 @@ func (c CacheStatus) String() string {
 	switch c {
 	case CacheHitPass:
 		return "hit-pass"
-	case CacheHitSkip:
-		return "hit-skip"
 	case CacheMiss:
 		return "miss"
 	case CacheBypassed:

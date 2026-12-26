@@ -210,8 +210,8 @@ type StoryReport struct {
 	// Skip is the decision not to run the story, or nil (ADR 0038).
 	Skip *Skip
 
-	// CacheStatus describes cache participation: "hit-pass", "hit-skip",
-	// "miss", or "bypassed".
+	// CacheStatus describes cache participation: "hit-pass", "miss", or
+	// "bypassed".
 	CacheStatus string
 
 	// StartedAt is the wall-clock time when execution began.
@@ -220,17 +220,11 @@ type StoryReport struct {
 	// FinishedAt is the wall-clock time when execution completed.
 	FinishedAt time.Time
 
-	// DurationMS is the story execution duration in milliseconds.
-	DurationMS int64
-
 	// Findings holds the diagnostic messages produced during execution.
 	Findings []Finding
 
 	// Trace holds the captured wire-level I/O. Nil when not present.
 	Trace *Trace
-
-	// TracePresent is true when trace data was captured for this story.
-	TracePresent bool
 
 	// Cause names the prerequisite whose failure triggered this story's
 	// skip. Empty when Status is not "skipped".

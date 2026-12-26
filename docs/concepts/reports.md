@@ -86,7 +86,7 @@ the same.
 | `status`       | string  | `"passed"`, `"failed"`, or `"skipped"`.                                            |
 | `failure`      | string  | `"wire"`, `"setup"` or `"skip"`: why the story failed. See below.                  |
 | `skip`         | object  | The recorded skip (ADR 0038): `reason`, `by` and `at`. Omitted without one.        |
-| `cacheStatus`  | string  | `"hit-pass"`, `"hit-skip"`, `"miss"`, or `"bypassed"`.                             |
+| `cacheStatus`  | string  | `"hit-pass"`, `"miss"`, or `"bypassed"`.                                           |
 | `startedAt`    | string  | RFC 3339 start time.                                                               |
 | `finishedAt`   | string  | RFC 3339 end time.                                                                 |
 | `durationMs`   | integer | Duration in milliseconds.                                                          |

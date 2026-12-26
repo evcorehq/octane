@@ -53,7 +53,6 @@ func Test_applyRunFlagOverrides_noFlagsKeepsConfig(t *testing.T) {
 		OCPPVersion:        "1.6",
 		LockTimeout:        time.Minute,
 		InsecureSkipVerify: true,
-		FailOn:             "major",
 		Parameters:         map[string]string{"meterStart": "1"},
 	}
 
@@ -74,7 +73,6 @@ func Test_applyRunFlagOverrides_everyFlagWins(t *testing.T) {
 		maxParallel:        3,
 		ocppVersion:        "2.1",
 		lockTimeout:        time.Second,
-		failOn:             "major",
 		insecureSkipVerify: true,
 		params:             []string{"meterStart=2"},
 		changed:            func(string) bool { return true },
@@ -87,7 +85,6 @@ func Test_applyRunFlagOverrides_everyFlagWins(t *testing.T) {
 		OCPPVersion:        "2.1",
 		LockTimeout:        time.Second,
 		InsecureSkipVerify: true,
-		FailOn:             "major",
 		Parameters:         map[string]string{"meterStart": "2", "vendor": "ACME"},
 	}
 	if !reflect.DeepEqual(got, want) {

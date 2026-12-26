@@ -141,12 +141,12 @@ func assertIntnInRange(
 	}
 }
 
-// TestRealRandInterface verifies that Real() satisfies the Rand interface
-// and produces values in valid ranges.
-func TestRealRandInterface(t *testing.T) {
+// TestDeterministic_Ranges verifies that the numbers are in the ranges that the
+// Rand interface gives.
+func TestDeterministic_Ranges(t *testing.T) {
 	t.Parallel()
 
-	rng := rand.Real()
+	rng := rand.Deterministic(1)
 
 	assertInt63NonNegative(t, rng, iterRange)
 	assertFloat64InRange(t, rng, iterRange)
