@@ -73,6 +73,21 @@ jobs:
           name: reports
           path: reports/
 
+  # The lock of the cache is another implementation on Windows, and the release
+  # has a program for Windows.
+  windows:
+    name: Cache on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the tests of the cache
+        run: go test ./pkg/cache/...
+
   e2e:
     name: End-to-end
     runs-on: ubuntu-latest
