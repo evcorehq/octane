@@ -40,6 +40,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- The website has the section "Test your CSMS". Its main page builds a control
+  adapter step by step, with a complete example in Python and in Go. CI runs
+  `octane adapter check` against both examples (`website/examples/`).
+- The website has a guide to the terminal interface, and pages about the score,
+  about what OCTANE is not, and with questions and answers. Its lists of stories
+  and keywords come from the code at each build.
 - `junit.xml`, JUnit XML for GitLab, Jenkins, Azure DevOps and GitHub Actions (ADR
   0043). Every run writes it. A setup error is an `error`, not a `failure`.
 - `octane run --report-format` selects the reports to write. The action has the
@@ -86,7 +92,6 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - `octane adapter check <address>` tests whether a control adapter keeps the
   control contract (ADR 0035). With `--csms-endpoint` it also checks that a
   command arrives at a station.
-- The website guide "Test another CSMS": use a control adapter, or write one.
 - `octane score` rates a CSMS from its run reports (ADR 0034): a score from 0 to
   1000 and a grade for each OCPP version, the areas of the specification behind
   it, and the range when the weights change. `--out-of-scope` leaves out an area
@@ -504,6 +509,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- The pages of the website match the code: the reports, the commands and options,
+  the inputs of the action, and the `Parallel` block, whose steps run one after the
+  other.
 - The website, the man pages and the packages point to
   <https://evcorehq.github.io/octane/>, where the website is. They named
   `octane.dev`, which does not serve it, so search engines were sent there.

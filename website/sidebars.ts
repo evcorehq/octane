@@ -9,10 +9,24 @@ const sidebars: SidebarsConfig = {
     'installation',
     {
       type: 'category',
+      label: 'Test your CSMS',
+      collapsed: false,
+      link: {type: 'doc', id: 'test-your-csms/index'},
+      items: [
+        'test-your-csms/build-an-adapter',
+        'test-your-csms/control-contract',
+        'test-your-csms/coding-agent',
+        'test-your-csms/ready-adapters',
+      ],
+    },
+    'faq',
+    {
+      type: 'category',
       label: 'Concepts',
       collapsed: false,
       items: [
         'concepts/wire-conformance',
+        'concepts/what-octane-is-not',
         'concepts/architecture',
         'concepts/stories',
         'concepts/dependency-graph',
@@ -31,11 +45,13 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: 'Operations',
+      label: 'Use it',
+      collapsed: false,
       items: [
+        'operations/tui',
         'operations/ci-integration',
-        'operations/other-csms',
         'operations/reports',
+        'operations/score',
         'operations/troubleshooting',
       ],
     },

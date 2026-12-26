@@ -18,7 +18,7 @@ A story is made of sections. `Meta` and `Scenario` are required;
 Meta
     Name:        Cold boot sequence accepted
     Id:          boot_sequence_accepted
-    Spec-Ref:    OCPP-J 1.6 §4.2 BootNotification, §4.6 Heartbeat
+    Spec-Ref:    OCPP-J 1.6 -4.2 BootNotification, -4.6 Heartbeat
     Tags:        boot, lifecycle, wire-only
     Stations:    1
     Timeout:     90s
@@ -109,6 +109,11 @@ Scenario: Station opens an OCPP-J WebSocket to the CSMS
 
 Helpers and conformance stories live side by side under `scenarios/` —
 there is no separate `helpers/` directory.
+
+## One file, two OCPP versions
+
+The tags `ocpp2.0.1` and `ocpp2.1` name the versions of a story. A story with both
+runs once in each version (ADR 0030). A story without one is for OCPP 1.6.
 
 ## Parameters
 

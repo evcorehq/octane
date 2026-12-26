@@ -17,6 +17,7 @@
 /website/.docusaurus/
 /website/build/
 /website/node_modules/
+/website/src/data/
 
 # Coverage
 coverage.out

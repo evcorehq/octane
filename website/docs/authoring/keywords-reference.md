@@ -39,15 +39,15 @@ registry.Register(api.Keyword{
 
 Keywords live in two sub-layers (see [architecture](../concepts/architecture.md)):
 
-- **Domain** — OCPP 1.6 message semantics (the bulk of what you write).
+- **Domain** — the messages of OCPP 1.6, 2.0.1 and 2.1 (the bulk of what you
+  write).
 - **Primitive** — raw transport, an escape hatch for behavior the domain
   layer does not cover.
 
 For each step, OCTANE matches **domain keywords first** (scoped to the
 story's OCPP version); if none match, it falls back to **primitive**
-keywords. A step that matches neither fails at preflight with a diagnostic
-that lists the layers searched and the nearest registered patterns by edit
-distance.
+keywords. A step that matches neither fails, and the report names the nearest
+pattern. It counts as a fault of the test setup, not of the CSMS.
 
 :::tip Inspect the registry at runtime
 `octane keywords list` is the authoritative catalog for *your* build — it
@@ -56,48 +56,27 @@ prints `[<layer>] [<ocpp-version>] <pattern>` for every registered keyword.
 to, or the closest suggestion.
 :::
 
-## Domain keywords — lifecycle, boot & status
+The [keyword catalog](../reference/keyword-catalog.mdx) lists every keyword. The
+rest of this page explains the ones that need more than their name.
 
-| Pattern |
-|---|
-| `the CSMS is reachable` |
-| `station {station:string} connects to the CSMS` |
-| `the OCPP-J handshake completes within {timeout:duration}` |
-| `station {station:string} is in the connected state` |
-| `station {station:string} connects to the CSMS with security profile {profile:int}` |
-| `station {station:string} tries to connect to the CSMS with security profile {profile:int}` |
-| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and no password` |
-| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and a wrong password` |
-| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and no certificate` |
-| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and an unknown certificate` |
-| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and an expired certificate` |
-| `station {station:string} tries to connect to the CSMS with security profile {profile:int} and the certificate of another station` |
-| `the CSMS refuses the connection` |
-| `the CSMS presents a valid server certificate` |
-| `the CSMS supports cipher suite {suite:string}` |
-| `the CSMS supports cipher suite {suite:string} with security profile {profile:int}` |
-| `the CSMS refuses TLS versions older than 1.2` |
-| `the CSMS refuses TLS versions older than 1.2 with security profile {profile:int}` |
-| `station {station:string} is registered to the CSMS` |
-| `station {station:string} sends BootNotification with reason {reason:string}` |
-| `the CSMS responds with status {status:string} within {timeout:duration}` |
-| `station {station:string} is in the registered state` |
-| `the response includes a heartbeatInterval between {min:int} and {max:int}` |
-| `the response includes a currentTime in ISO-8601 format` |
-| `station {station:string} sends StatusNotification for connector {connectorId:int} with status {status:string}` |
-| `the CSMS acknowledges the status within {timeout:duration}` |
-| `connector {connectorId:int} of station {station:string} is in state {state:string}` |
-| `station {station:string} sends Heartbeat` |
-| `the CSMS responds to the Heartbeat within {timeout:duration}` |
-| `the Heartbeat response includes a currentTime in ISO-8601 format` |
-| `the operator has provisioned id token {idTag:string} with status {status:string}` |
-| `the operator has registered station {station:string}` |
-| `the operator has registered station {station:string} with security profile {profile:int}` |
-| `the operator has set the BootNotification answer for station {station:string} to status {status:string} with interval {interval:int}` |
-| `the operator asks the CSMS to send {action:string} to station {station:string}` |
-| `the operator asks the CSMS to send {action:string} to station {station:string} with fields {fields:string}` |
-| `a fleet of {count:int} stations charges at the CSMS` |
-| `Disconnect station {station:string}` |
+## OCPP 1.6 and OCPP 2.x are written differently
+
+OCPP 1.6 has a keyword for each message, with the fields as words:
+
+```text
+When  station "CP01" sends BootNotification with reason "PowerUp"
+Then  the CSMS responds with status "Accepted" within 30 seconds
+```
+
+OCPP 2.0.1 and 2.1 have a few keywords for all messages. The step writes the
+payload as the specification does (ADR 0029):
+
+```text
+When  station "CP01" sends Heartbeat
+Then  the CSMS answers within 10 seconds
+```
+
+## Operator steps
 
 The `the operator ...` keywords stand for operator steps. With
 `--control-endpoint` set, they call the control contract (ADR 0021);
@@ -107,11 +86,15 @@ separated by commas, without spaces; each value is a JSON value, for
 example `connectorId={connectorId},idTag="{idTag}"`. Without `with fields`
 the payload is an empty object.
 
+## Fleets
+
 `a fleet of {count:int} stations charges at the CSMS` starts 1 to 100 virtual
 stations with OCPP 1.6 and waits until each has an accepted transaction (ADR
 0032). They charge again and again until the story ends. The step needs
 `--fleet-endpoint`; without it the story is skipped. The fleet only puts load on
 the CSMS: the story passes or fails on the frames of its own stations.
+
+## Security profiles and certificates
 
 The `security profile` keywords connect with a profile of the OCPP 1.6
 Security Whitepaper (ADR 0027): `0` without security, `1` with HTTP Basic
@@ -134,81 +117,6 @@ addresses, `--csms-tls-ecdsa-endpoint` and
 certificate (ADR 0037). The TLS steps then check both addresses, and each cipher
 suite at the address of its certificate.
 
-## Domain keywords — authorize, transactions & metering
-
-| Pattern |
-|---|
-| `station {station:string} sends Authorize with idTag {idTag:string}` |
-| `the CSMS responds to Authorize with idTagInfo.status {status:string} within {timeout:duration}` |
-| `station {station:string} starts a transaction on connector {connectorId:int} with idTag {idTag:string} and meterStart {meterStart:int}` |
-| `the CSMS responds to StartTransaction with idTagInfo.status {status:string} within {timeout:duration}` |
-| `the StartTransaction response assigns a positive transactionId` |
-| `station {station:string} stops transaction {transactionId:int}` |
-| `the CSMS accepts StopTransaction within {timeout:duration}` |
-| `station {station:string} sends MeterValues for connector {connectorId:int}` |
-| `the CSMS acknowledges MeterValues within {timeout:duration}` |
-
-## Domain keywords — CSMS-initiated commands
-
-| Pattern |
-|---|
-| `the CSMS sends RemoteStartTransaction with connectorId {connectorId:int} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to RemoteStartTransaction with status {status:string}` |
-| `the CSMS sends RemoteStopTransaction with transactionId {transactionId:int} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to RemoteStopTransaction with status {status:string}` |
-| `the CSMS sends Reset with type {resetType:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to Reset with status {status:string}` |
-| `the CSMS sends UnlockConnector with connectorId {connectorId:int} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to UnlockConnector with status {status:string}` |
-| `the CSMS sends ChangeAvailability with connectorId {connectorId:int} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to ChangeAvailability with status {status:string}` |
-| `the CSMS sends GetConfiguration to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to GetConfiguration` |
-| `the CSMS sends ChangeConfiguration with key {key:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to ChangeConfiguration with status {status:string}` |
-| `the CSMS sends ClearCache to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to ClearCache with status {status:string}` |
-| `the CSMS sends ReserveNow with connectorId {connectorId:int} and idTag {idTag:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds with ReserveNow.conf status {status:string}` |
-| `the CSMS accepts the response without error within {timeout:duration}` |
-| `the CSMS sends CancelReservation with reservationId {reservationId:int} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to CancelReservation with status {status:string}` |
-
-## Domain keywords — security
-
-| Pattern |
-|---|
-| `the operator asks the CSMS to send InstallCertificate to station {station:string} with certificateType {certificateType:string}` |
-| `the CSMS sends InstallCertificate with certificateType {certificateType:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to InstallCertificate with status {status:string}` |
-| `the CSMS sends GetInstalledCertificateIds with certificateType {certificateType:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to GetInstalledCertificateIds with the installed certificate hashed with {algorithm:string}` |
-| `the operator asks the CSMS to send DeleteCertificate to station {station:string} for the installed certificate hashed with {algorithm:string}` |
-| `the CSMS sends DeleteCertificate for the installed certificate hashed with {algorithm:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to DeleteCertificate with status {status:string}` |
-| `the CSMS sends ExtendedTriggerMessage with requestedMessage {requestedMessage:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to ExtendedTriggerMessage with status {status:string}` |
-| `station {station:string} sends SignCertificate for a new key pair` |
-| `the CSMS responds to SignCertificate with status {status:string} within {timeout:duration}` |
-| `the CSMS sends CertificateSigned with the signed certificate to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to CertificateSigned with status {status:string}` |
-| `station {station:string} switches to the signed certificate` |
-| `the operator asks the CSMS to send GetLog to station {station:string} with logType {logType:string} and location {location:string}` |
-| `the CSMS sends GetLog with logType {logType:string} and location {location:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to GetLog with status {status:string} and filename {filename:string}` |
-| `station {station:string} sends LogStatusNotification with status {status:string}` |
-| `the CSMS acknowledges LogStatusNotification within {timeout:duration}` |
-| `the operator asks the CSMS to send SignedUpdateFirmware to station {station:string} with location {location:string} and signature {signature:string}` |
-| `the CSMS sends SignedUpdateFirmware with location {location:string} and signature {signature:string} to station {station:string} within {timeout:duration}` |
-| `station {station:string} responds to SignedUpdateFirmware with status {status:string}` |
-| `station {station:string} sends SignedFirmwareStatusNotification with status {status:string}` |
-| `the CSMS acknowledges SignedFirmwareStatusNotification within {timeout:duration}` |
-| `station {station:string} sends SecurityEventNotification with type {type:string}` |
-| `the CSMS acknowledges SecurityEventNotification within {timeout:duration}` |
-| `the operator asks the CSMS to give station {station:string} a new password` |
-| `the CSMS sends ChangeConfiguration with a new password to station {station:string} within {timeout:duration}` |
-| `station {station:string} stores the new password` |
-
 These keywords cover the messages of the OCPP 1.6 Security Whitepaper.
 OCTANE holds one test root certificate and sends it where a request needs
 a certificate. `the installed certificate` is the last one that the CSMS
@@ -218,29 +126,10 @@ firmware repeat the `requestId` of the request that started the work.
 `a new password` is a second password that OCTANE derives from
 `OCTANE_STATION_PASSWORD`; no log or report shows it.
 
-## Primitive keywords — transport escape hatch
-
-Use these only when the domain layer does not cover what you need. They
-operate directly on the WebSocket and OCPP-J frames.
-
-| Pattern |
-|---|
-| `open a WebSocket to {url:string} as station {station:string}` |
-| `open a WebSocket to {url:string} as station {station:string} with subprotocol {subprotocol:string}` |
-| `close station {station:string}` |
-| `send raw bytes {bytes:string} on station {station:string}` |
-| `send raw frame {frame:any} on station {station:string}` |
-| `expect any frame on station {station:string} within {timeout:duration}` |
-| `expect a frame of type {messageType:int} on station {station:string} within {timeout:duration}` |
-| `the connection on station {station:string} is open` |
-| `the connection on station {station:string} is closed` |
-| `wait {duration:duration}` |
-
 ## Next
 
-- **[Keyword catalog](../reference/keyword-catalog.md)** — the same
-  vocabulary in a compact, machine-style listing.
+- **[Keyword catalog](../reference/keyword-catalog.mdx)** — every keyword.
 - **[Author your first story](./first-story.md)** — see keywords in
   context.
-- **[OCPP coverage](../reference/ocpp-coverage.md)** — which messages
-  have stories today.
+- **[OCPP coverage](../reference/ocpp-coverage.mdx)** — what the stories
+  check.
