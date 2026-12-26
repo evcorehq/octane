@@ -358,6 +358,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- The contract ids (eMAID) in the stories of OCPP 2.1 have the right check digit,
+  so a CSMS that checks it accepts them.
 - Fifteen stories now register station `CP01` before it connects, with the
   keyword `the operator has registered station ...`. They failed against a
   CSMS that refuses unknown stations, and after a story that left the

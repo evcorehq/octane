@@ -19,7 +19,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
-    And   the operator has provisioned id token "DEEVCC000000026" of type "eMAID" with status "Accepted"
+    And   the operator has provisioned id token "DEEVCC000000029" of type "eMAID" with status "Accepted"
     And   the run has the value "revoked-contract-hash-data"
 
 Scenario: CSMS refuses a revoked contract certificate
@@ -40,7 +40,7 @@ Scenario: CSMS refuses a revoked contract certificate
           1, "connectorId": 1}}
     Then  the CSMS answers within 10 seconds
 
-    When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC000000026", "type": "eMAID"},
+    When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC000000029", "type": "eMAID"},
           "iso15118CertificateHashData": "<revoked-contract-hash-data>"}
     Then  the CSMS answers {"idTokenInfo": {"status": "Invalid"}, "certificateStatus":
           "CertificateRevoked"} within 30 seconds
