@@ -3,9 +3,7 @@
 package ocpp2
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -26,11 +24,8 @@ func runHasValue(_ context.Context, state api.State, args api.Args) error {
 		return fmt.Errorf("%w: no value %q; give it with --values-file", api.ErrNotSupported, name)
 	}
 
-	decoder := json.NewDecoder(bytes.NewReader(text))
-	decoder.UseNumber()
-
 	var value any
-	if err := decoder.Decode(&value); err != nil {
+	if err := readJSON(text, &value); err != nil {
 		return fmt.Errorf("the value %q of the run: %w", name, err)
 	}
 

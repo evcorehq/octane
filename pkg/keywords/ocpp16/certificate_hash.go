@@ -11,7 +11,6 @@ import (
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"encoding/hex"
-	"encoding/pem"
 	"errors"
 	"fmt"
 	"math/big"
@@ -38,17 +37,16 @@ const hexadecimal = 16
 
 // parseCertificate reads one X.509 certificate in PEM form.
 func parseCertificate(text string) (*x509.Certificate, error) {
-	block, rest := pem.Decode([]byte(text))
-	if block == nil || block.Type != "CERTIFICATE" || len(bytes.TrimSpace(rest)) != 0 {
-		return nil, errNoCertificate
-	}
-
-	certificate, err := x509.ParseCertificate(block.Bytes)
+	certificates, err := lifecycle.ParseCertificates(text)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", errNoCertificate, err)
 	}
 
-	return certificate, nil
+	if len(certificates) != 1 {
+		return nil, fmt.Errorf("%w, got %d", errNoCertificate, len(certificates))
+	}
+
+	return certificates[0], nil
 }
 
 // installedCertificateKey returns the per-station stash key that holds the
