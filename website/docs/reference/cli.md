@@ -80,6 +80,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
 | `--fail-on` | string | `any` | Exit non-zero when reached: `any` (default) or `major`. |
 | `--report-dir` | string | `reports/` | Directory for per-run report subdirectories. |
+| `--report-format` | strings | `json,junit,robot` | Reports to write, separated by commas: `json`, `junit`, `robot`, or `all`. `octane.json` is always written (ADR 0043). |
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
 | `--no-trace-on-pass` | bool | `false` | Omit wire traces from reports for stories that passed. |
 

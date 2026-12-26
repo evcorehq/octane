@@ -20,7 +20,7 @@ Current implementation status:
   too, next to the 108 OCPP 2.1 stories under `scenarios/v21`.
 - Stories are parsed into an AST, resolved through dependency ordering, run with
   optional parallelism, and cached by content-addressed keys.
-- Reports are written as JSON and Robot Framework-compatible XML.
+- Reports are written as JSON, Robot Framework XML and JUnit XML.
 - Releases are published on GitHub Releases from `v0.1.1`: binaries, `.deb`
   and `.rpm` packages, and the `ghcr.io/evcorehq/octane` image. You can
   also run `go install github.com/evcorehq/octane/cmd/octane@latest` or
@@ -198,6 +198,7 @@ Useful `run` flags:
 | `--insecure-skip-verify` | Disable TLS certificate verification. |
 | `--param name=value` | Override a story parameter; may be repeated. |
 | `--report-dir` | Directory where per-run report subdirectories are written. |
+| `--report-format` | Reports to write: `json`, `junit`, `robot`, or `all`. Default: all three. |
 | `--progress` | Watch the run: `text` prints a line when a story ends, `json` every event for programs. |
 | `--no-trace-on-pass` | Omit wire traces from reports for passing stories. |
 
@@ -322,7 +323,7 @@ Use `./bin/octane keywords list` to see the current registered keyword catalog.
 | `pkg/transport` | WebSocket dialing and station connection management. |
 | `pkg/wire` | OCPP-J frame parsing, encoding, and coercion. |
 | `pkg/cache` | Content-addressed result cache and file locking. |
-| `pkg/report` | Report model plus JSON and Robot XML writers. |
+| `pkg/report` | Report model, and a writer for each report format. |
 | `pkg/engine` | Deterministic clock and random primitives for repeatable runs. |
 | `scenarios/v16` | Checked-in OCPP 1.6 conformance stories. |
 | `scenarios/v201` | Checked-in OCPP 2.0.1 conformance stories. Most run in OCPP 2.1 too. |

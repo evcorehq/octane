@@ -128,6 +128,7 @@ principles in section 2.
 │  ──────────────────────────────────────────────────────────────  │
 │  • octane.json     — OCTANE-native, byte-deterministic           │
 │  • output.xml      — Robot Framework 7.x format (ADR 0009)       │
+│  • junit.xml       — JUnit XML for CI systems (ADR 0043)         │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -621,20 +622,24 @@ Defined in **ADR 0008**.
 
 ## 11. Reports
 
-Every run produces two artefacts:
+Every run writes these files. `--report-format` selects them, and
+`octane.json` is always written (ADR 0043):
 
 | File          | Format                                 | Purpose                                                                     |
 |---------------|----------------------------------------|-----------------------------------------------------------------------------|
 | `octane.json` | OCTANE-native JSON, byte-deterministic | Source of truth for certification                                           |
 | `output.xml`  | Robot Framework 7.x output schema      | Ecosystem reporting (Allure, ReportPortal, Jenkins, GitLab, GitHub Actions) |
+| `junit.xml`   | JUnit XML                              | Test results in CI (GitLab, Jenkins, Azure DevOps, GitHub Actions)          |
 
-Both files are produced from the same in-memory report tree. They
-agree by construction.
+All files are written from one `model.Report` (`pkg/report/model`), so
+they agree by construction. The model also removes the credentials, once
+for all formats. Each format is a package with one function, `Write`, and
+one line in `report.Formats`.
 
-The native JSON carries the OCTANE version, OCPP version, profile
-identity and version, the SHA-256 of the configuration, the seed,
-and a per-scenario tree of steps with wire frames attached. Identical
-inputs produce byte-identical reports modulo timestamps.
+The native JSON carries the OCTANE version, the CSMS, the counts and the
+score of the run, and for each story its status, findings and wire frames.
+[docs/concepts/reports.md](docs/concepts/reports.md) lists every field.
+Identical inputs produce byte-identical reports modulo timestamps.
 
 `octane compare` reads two `octane.json` reports and lists every story
 whose status, message sequence or payloads differ once free values
@@ -898,6 +903,7 @@ are Accepted.
 | 0040 | Evidence for the Certificate Stories                                           |
 | 0041 | Invalid Station Certificates From the Operator                                 |
 | 0042 | A Failed Step Names the Requirement It Enforces                                |
+| 0043 | Every Report Format Is Written From One Model                                  |
 
 Decisions that are implemented but not yet recorded as ADRs:
 
@@ -916,7 +922,7 @@ Decisions that are implemented but not yet recorded as ADRs:
 | Keyword API, registry, primitive, lifecycle, 1.6 and 2.x keywords      | Done                                           |
 | Runner: dependency graph, sharding, parallelism, skip logic            | Done                                           |
 | Content-addressed cache and file locks                                 | Done                                           |
-| Reports: `octane.json` and Robot Framework `output.xml`                | Done                                           |
+| Reports: `octane.json`, Robot Framework `output.xml` and `junit.xml`   | Done                                           |
 | CLI: `run`, `validate`, `keywords`, `cache`, `completion`              | Done                                           |
 | Man pages and bash/zsh completion                                      | Done                                           |
 | OCPP 1.6 stories in `scenarios/v16/`                                   | 82 stories                                     |

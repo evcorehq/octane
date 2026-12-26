@@ -4,15 +4,16 @@ sidebar_position: 3
 
 # Reports
 
-Every `octane run` produces two report files, written under
-`reports/<run-id>/`. Both are built from the **same in-memory report
-tree**, so they always agree — one is optimized for OCTANE and
-certification, the other for the wider test-tooling ecosystem.
+Every `octane run` writes its reports to `reports/<run-id>/`, also when stories
+fail. All files are built from the **same in-memory report**, so they always agree.
 
-| File | Format | Purpose |
+| File | `--report-format` | Purpose |
 |---|---|---|
-| `octane.json` | OCTANE-native, byte-deterministic | The source of truth for conformance. |
-| `output.xml` | Robot Framework 7.x output schema | Feeds Allure, ReportPortal, Jenkins, GitLab, GitHub Actions. |
+| `octane.json` | always written | The record of the run, byte-deterministic. |
+| `junit.xml` | `junit` | Test results in GitLab, Jenkins, Azure DevOps and GitHub Actions. |
+| `output.xml` | `robot` | Robot Framework 7.x output, for `rebot`, Allure and ReportPortal. |
+
+A run writes all of them by default.
 
 The run also prints the location to stdout:
 
@@ -25,45 +26,39 @@ Change the base directory with `--report-dir` (default `reports/`).
 
 ## `octane.json`
 
-The native report carries the metadata needed to reproduce and audit a
-run, plus a per-scenario tree of steps with wire frames attached:
-
-- the OCTANE version and OCPP version;
-- the connection profile identity and version;
-- the SHA-256 of the effective configuration;
-- the RNG seed;
-- for each story: status, timing, findings, and (optionally) the OCPP-J
-  wire trace. A finding names the `requirements` that the CSMS broke, such as
-  `M01.FR.07`.
-
-Because the engine is [deterministic](../concepts/architecture.md),
-identical inputs produce **byte-identical** reports — modulo timestamps.
-That makes diffs between runs meaningful: a change in the report is a
-change in observed behavior.
+It has the facts about the run, the counts, the score, and one entry for each
+story:
 
 ```json
 {
-  "octaneVersion": "0.x",
-  "ocppVersion": "1.6",
-  "configSha256": "…",
-  "seed": 42,
-  "summary": { "passed": 21, "failed": 0, "skipped": 0, "cacheHits": 6 },
+  "schemaVersion": 1,
+  "octaneVersion": "0.3.1",
+  "runId": "01HZQVG7KXABCDEF1234567890",
+  "target": "wss://csms.example.com",
+  "summary": { "total": 21, "passed": 21, "failed": 0, "errors": 0, "skipped": 0,
+               "cacheHits": 6, "cacheMisses": 15, "passRate": 100 },
   "stories": [
     {
-      "id": "boot_sequence_accepted",
-      "specRef": "OCPP-J 1.6 §4.2 BootNotification",
+      "testId": "boot_sequence_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "specRef": "OCPP 1.6 §4.2 Boot Notification",
+      "category": "Core",
       "status": "passed",
-      "durationMs": 82,
-      "steps": [ /* … with attached wire frames … */ ]
+      "durationMs": 82
     }
   ]
 }
 ```
 
-:::note Illustrative shape
-The JSON above shows the *kind* of information `octane.json` carries; treat
-the actual file emitted by your build as authoritative.
-:::
+A finding of a failed story names the requirement that the CSMS broke, such as
+`"requirements": ["M01.FR.07"]`. The example leaves out some fields. The
+[list of all fields](https://github.com/evcorehq/octane/blob/master/docs/concepts/reports.md)
+is in the repository.
+
+Because the engine is [deterministic](../concepts/architecture.md), the same results
+give the same bytes, except for the times. So a difference between two reports is a
+difference in behavior.
 
 With `--connection`, the field `connection` holds the name of the profile.
 [`octane trend`](../reference/cli.md) uses it to keep the runs of two CSMSs apart.
@@ -97,6 +92,23 @@ the Call, CallResult, and CallError envelopes. It is what you read to see
 - Pass `--no-trace-on-pass` to omit traces for passing stories and shrink
   report and cache size in CI.
 
+## `junit.xml`
+
+Each story is a test case. Its class is the OCPP version and the area of the
+specification, such as `OCPP 1.6.Core`. Its name is the id and the station, such as
+`boot_accepted (CP01)`. Both stay the same from run to run.
+
+| Story | In `junit.xml` |
+|---|---|
+| Failed because of the CSMS | `failure`, type `wire` |
+| Skipped by a person with `octane skip` | `failure`, type `skip` |
+| Failed because of the test setup | `error`, type `setup` |
+| Skipped because a prerequisite failed | `skipped` |
+
+The file has no wire traces, because a CI system shows it to more people. See
+[CI integration](./ci-integration.md#test-results-in-the-ci-system) for the
+configuration of each system.
+
 ## Consuming `output.xml`
 
 `output.xml` conforms to the Robot Framework 7.x schema, so the existing
@@ -114,7 +126,7 @@ Common integrations:
 | **Jenkins** | Robot Framework plugin reads `output.xml`. |
 | **Allure** | Allure's Robot Framework adapter. |
 | **ReportPortal** | Robot Framework agent / XML import. |
-| **GitLab / GitHub** | Upload `reports/` as a job artifact (see [CI integration](./ci-integration.md)). |
+| **GitLab / GitHub** | Use `junit.xml` (see [CI integration](./ci-integration.md)). |
 
 ## Next
 

@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"github.com/evcorehq/octane/pkg/report"
-	reportjson "github.com/evcorehq/octane/pkg/report/json"
+	"github.com/evcorehq/octane/pkg/report/model"
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
@@ -101,7 +101,7 @@ func validateRunIDEntry(
 	seenRunIDs[runID] = struct{}{}
 }
 
-// writeTestReport builds a minimal RunResult and calls reportjson.WriteJSON
+// writeTestReport builds a minimal RunResult and calls report.WriteFiles
 // for a single goroutine in the concurrent test. Errors are sent to errs.
 func writeTestReport(goroutineIdx int, sharedDir string, errs chan<- error) {
 	fixedTime := time.Date(
@@ -120,21 +120,18 @@ func writeTestReport(goroutineIdx int, sharedDir string, errs chan<- error) {
 
 	outDir := filepath.Join(sharedDir, result.RunID)
 
-	// NoTraceOnPass zero value is correct for this fixture.
-	opts := report.JSONOptions{
-		OctaneVersion: "test",
-	}
+	rep := model.FromRunner(result, model.Options{OctaneVersion: "test"})
 
-	writeErr := reportjson.WriteJSON(result, outDir, opts)
+	writeErr := report.WriteFiles(outDir, rep, report.Formats())
 	if writeErr != nil {
 		errs <- fmt.Errorf("goroutine %d: %w", goroutineIdx, writeErr)
 	}
 }
 
-// Test_report_WriteJSON_ConcurrentDistinctRunIDs asserts that N parallel
-// WriteJSON calls with distinct run-ids produce no file conflicts and that
+// Test_report_WriteFiles_ConcurrentDistinctRunIDs asserts that N parallel
+// WriteFiles calls with distinct run-ids produce no file conflicts and that
 // every caller writes its own <run-id>/octane.json to the shared parent dir.
-func Test_report_WriteJSON_ConcurrentDistinctRunIDs(t *testing.T) {
+func Test_report_WriteFiles_ConcurrentDistinctRunIDs(t *testing.T) {
 	t.Parallel()
 
 	sharedDir := t.TempDir()

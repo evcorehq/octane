@@ -10,6 +10,7 @@
         <msg time="2024-01-15T10:00:00.000000" level="INFO">[3,&#34;abc123&#34;,{&#34;currentTime&#34;:&#34;2024-01-15T10:00:01Z&#34;,&#34;interval&#34;:300,&#34;status&#34;:&#34;Accepted&#34;}]</msg>
         <status status="PASS" start="2024-01-15T10:00:00.000000" elapsed="0.000000"></status>
       </kw>
+      <doc>OCPP version: 1.6&#xA;&#xA;Category: Helper&#xA;&#xA;Cache: hit-pass</doc>
       <status status="PASS" start="2024-01-15T10:00:00.000000" elapsed="10.000000"></status>
     </test>
     <test id="s1-t2" name="tc_heartbeat (CP01)">
@@ -18,11 +19,21 @@
         <msg time="2024-01-15T10:00:20.000000" level="WARN">response took 250ms</msg>
         <status status="FAIL" start="2024-01-15T10:00:20.000000" elapsed="0.000000"></status>
       </kw>
+      <doc>OCPP version: 1.6&#xA;&#xA;Category: Helper&#xA;&#xA;Cache: miss</doc>
       <status status="FAIL" start="2024-01-15T10:00:10.000000" elapsed="10.000000">heartbeat interval mismatch: got 600, want 300&#xA;response took 250ms</status>
     </test>
     <test id="s1-t3" name="tc_status_notification (CP01)">
+      <doc>OCPP version: 1.6&#xA;&#xA;Category: Helper&#xA;&#xA;Cache: bypassed&#xA;&#xA;Cause: tc_heartbeat/CP01</doc>
       <status status="SKIP" start="2024-01-15T10:00:20.000000" elapsed="0.000000"></status>
     </test>
+    <meta name="OCTANE version">0.1.0-test</meta>
+    <meta name="Report schema version">1</meta>
+    <meta name="Run">01ARZ3NDEKTSV4RRFFQ69G5FAV</meta>
+    <meta name="OCPP versions">1.6</meta>
+    <meta name="Pass rate">33.3 %</meta>
+    <meta name="Setup errors">0</meta>
+    <meta name="Cache hits">1</meta>
+    <meta name="Cache misses">1</meta>
     <status status="FAIL" start="2024-01-15T10:00:00.000000" elapsed="30.000000"></status>
   </suite>
   <statistics>

@@ -101,6 +101,7 @@ The published action wraps the binary in a container:
 | `config` | `octane.yml` | Path to the config file. |
 | `cache-dir` | `` | Cache directory override. |
 | `report-dir` | `reports/` | Output directory for reports. |
+| `report-formats` | `` | Reports to write, separated by commas: `json`, `junit`, `robot`, or `all`. Empty writes all three; `octane.json` is always written. |
 | `ocpp-version` | `` | Restrict to stories declaring this version, or `all`. |
 | `story`, `tag`, `spec`, `match` | `` | Select stories, as the [flags of `octane run`](../reference/cli.md#select-stories). Each takes a list, separated by spaces. |
 | `failed-from` | `` | Run only the stories that failed in the report of an earlier run. |
@@ -146,6 +147,73 @@ ocpp-conformance:
   artifacts:
     when: always
     paths: [reports/]
+    reports:
+      junit: reports/*/junit.xml
+```
+
+## Test results in the CI system
+
+`junit.xml` makes each story a test of the CI system: it shows the failed ones
+in the pull request, and the history of each story from build to build.
+
+A test is known by its class, such as `OCPP 1.6.Core`, and its name, such as
+`boot_accepted (CP01)`. Both are the same in every run and every shard, and
+differ for each OCPP version and station. A story that failed because of the test
+setup is an error, not a failure. See [Reports](./reports.md#junitxml).
+
+### GitLab
+
+`artifacts: reports: junit`, as in the job above. Keep `when: always`, or a run
+with failed stories has no results.
+
+### GitHub Actions
+
+GitHub shows no JUnit files itself. An action does, for example
+[action-junit-report](https://github.com/mikepenz/action-junit-report):
+
+```yaml
+      - name: Show the test results
+        if: always()
+        uses: mikepenz/action-junit-report@v6
+        with:
+          report_paths: reports/*/junit.xml
+```
+
+The job needs the permission `checks: write` for it.
+
+### Jenkins
+
+The JUnit plugin reads the files. It marks the build as unstable when a story
+failed, so let the step itself pass:
+
+```groovy
+stage('OCPP conformance') {
+  steps {
+    catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+      sh 'octane run scenarios/v16 --csms-endpoint ws://csms:9210'
+    }
+  }
+  post {
+    always {
+      junit 'reports/*/junit.xml'
+      archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+    }
+  }
+}
+```
+
+### Azure DevOps
+
+```yaml
+- script: octane run scenarios/v16 --csms-endpoint ws://localhost:9210
+  displayName: OCPP conformance
+
+- task: PublishTestResults@2
+  condition: succeededOrFailed()
+  inputs:
+    testResultsFormat: JUnit
+    testResultsFiles: 'reports/*/junit.xml'
+    testRunTitle: OCPP conformance
 ```
 
 ## Sharding for fan-out

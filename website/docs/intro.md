@@ -38,8 +38,8 @@ report-dir=reports/18f4b5e72a48f21e
   runner builds a DAG, executes prerequisites first, and a
   content-addressed cache skips anything unchanged since the last run.
 - **Emits deterministic reports.** Every run produces a byte-stable
-  `octane.json` and a Robot Framework `output.xml`, ready to upload as CI
-  artifacts or feed into a test-management dashboard.
+  `octane.json`, a Robot Framework `output.xml` and a `junit.xml` that CI
+  systems show as test results.
 - **Ships two surfaces, one engine.** The `octane` CLI and the
   `octane-action` GitHub Action wrap the same binary, so anything you can
   do locally you can also gate in CI.

@@ -17,7 +17,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcorehq/octane/pkg/report"
 	"github.com/evcorehq/octane/pkg/report/model"
 )
 
@@ -56,13 +55,15 @@ func schemaReport() *model.Report {
 	return &model.Report{
 		SchemaVersion: 1,
 		OctaneVersion: "dev",
+		Suite:         "Suite",
 		RunID:         "01ARZ3NDEKTSV4RRFFQ69G5FAV",
 		StartedAt:     schemaTime(0),
 		FinishedAt:    schemaTime(30 * time.Second),
 		Stories: []model.StoryReport{
 			{
 				TestID:     "tc_boot",
-				ScopeKey:   "CP01",
+				Scope:      "CP01",
+				Tags:       []string{"wire-only"},
 				Status:     "passed",
 				StartedAt:  schemaTime(0),
 				FinishedAt: schemaTime(1500 * time.Millisecond),
@@ -110,7 +111,7 @@ type schemaElement struct {
 func schemaElements(t *testing.T) []schemaElement {
 	t.Helper()
 
-	root := buildRobotXML(schemaReport(), report.RobotXMLOptions{SuiteName: "Suite"})
+	root := buildRobotXML(schemaReport())
 
 	data, err := xml.Marshal(root)
 	if err != nil {
@@ -303,20 +304,22 @@ func TestSchema_Statistics(t *testing.T) {
 		t.Errorf("children of <statistics> = %v, want %v", children, want)
 	}
 
-	const wantStats = 2
-	if len(stats) != wantStats {
-		t.Fatalf("got %d <stat> elements, want %d", len(stats), wantStats)
+	// The total, the one tag of the passed story, and the suite.
+	want := []struct{ parent, counts, id, name string }{
+		{"total", "1/2/1", "", ""},
+		{"tag", "1/0/0", "", ""},
+		{"suite", "1/2/1", suiteID, "Suite"},
+	}
+	if len(stats) != len(want) {
+		t.Fatalf("got %d <stat> elements, want %d", len(stats), len(want))
 	}
 
-	for _, stat := range stats {
-		got := stat.attrs["pass"] + "/" + stat.attrs["fail"] + "/" + stat.attrs["skip"]
-		if got != "1/2/1" {
-			t.Errorf("<%s><stat> pass/fail/skip = %s, want 1/2/1", stat.parent, got)
+	for index, stat := range stats {
+		counts := stat.attrs["pass"] + "/" + stat.attrs["fail"] + "/" + stat.attrs["skip"]
+		if stat.parent != want[index].parent || counts != want[index].counts ||
+			stat.attrs["id"] != want[index].id || stat.attrs["name"] != want[index].name {
+			t.Errorf("<%s><stat> = %v, want %+v", stat.parent, stat.attrs, want[index])
 		}
-	}
-
-	if stats[0].attrs["id"] != "" || stats[1].attrs["id"] != suiteID || stats[1].attrs["name"] != "Suite" {
-		t.Errorf("<stat> id and name: total %v, suite %v", stats[0].attrs, stats[1].attrs)
 	}
 }
 
@@ -364,7 +367,7 @@ func TestBuildTest_NoFindings(t *testing.T) {
 	}
 
 	if passed.Name != "tc_boot (CP01)" {
-		t.Errorf("name = %q, want the scope key in parentheses", passed.Name)
+		t.Errorf("name = %q, want the scope in parentheses", passed.Name)
 	}
 
 	const wantFrames = 2
@@ -456,13 +459,12 @@ func TestRobotElapsed(t *testing.T) {
 	}
 }
 
-// An empty suite name takes the default.
-func TestBuildRobotXML_DefaultSuiteName(t *testing.T) {
+func TestBuildRobotXML_Suite(t *testing.T) {
 	t.Parallel()
 
-	root := buildRobotXML(schemaReport(), report.RobotXMLOptions{SuiteName: ""})
+	root := buildRobotXML(schemaReport())
 
-	if root.Suite.Name != defaultSuiteName || root.Stats.Suite.Stat.Name != defaultSuiteName {
+	if root.Suite.Name != "Suite" || root.Stats.Suite.Stat.Name != "Suite" {
 		t.Errorf("suite name = %q, statistics name = %q", root.Suite.Name, root.Stats.Suite.Stat.Name)
 	}
 

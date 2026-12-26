@@ -11,6 +11,20 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- Every report format is written from one model (ADR 0043):
+  - `octane.json` has new fields: `suite`, `target`, `shard`, `ocppVersions`,
+    `durationMs` and `scores`; `errors`, `cacheMisses` and `passRate` in the summary;
+    `name`, `category` and `tags` in a story. `schemaVersion` stays 1.
+  - `output.xml` has the name, the `Spec-Ref`, the tags and the cause of a skip for
+    each story, and the facts about the run. The scope of a story that runs once in
+    each run is now `run`, not the run id.
+  - Findings no longer show credentials of an address, of an `Authorization` header
+    or of a quoted payload. Traces no longer show the value of `AuthorizationKey`
+    and `BasicAuthPassword`, the key of a VPN, or the user and the password of an
+    address.
+  - Go API: `report.JSONOptions`, `report.RobotXMLOptions`, `reportjson.WriteJSON`
+    and `robotxml.WriteRobotXML` are gone. Use `model.FromRunner` and
+    `report.WriteFiles`.
 - The certificate stories of OCPP 2.1 ask for proof (ADR 0040). A CSMS that
   passed them without it now fails:
   - `contract_hashdata_accepted` and `contract_certificate_accepted` check that
@@ -26,6 +40,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- `junit.xml`, JUnit XML for GitLab, Jenkins, Azure DevOps and GitHub Actions (ADR
+  0043). Every run writes it. A setup error is an `error`, not a `failure`.
+- `octane run --report-format` selects the reports to write. The action has the
+  input `report-formats`.
 - A failed step names the requirement that it enforces, such as `M01.FR.07` or
   `OCPP 1.6 section 4.2` (ADR 0042). A story writes it in square brackets at the
   end of the step, and a keyword can have a default. OCTANE refuses a requirement

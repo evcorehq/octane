@@ -60,6 +60,10 @@ fi
 
 RUN_ARGS+=(--report-dir "${INPUT_REPORT_DIR:-reports/}")
 
+if [[ -n "${INPUT_REPORT_FORMATS:-}" ]]; then
+    RUN_ARGS+=(--report-format "${INPUT_REPORT_FORMATS}")
+fi
+
 if [[ -n "${INPUT_CONTROL_ENDPOINT:-}" ]]; then
     RUN_ARGS+=(--control-endpoint "${INPUT_CONTROL_ENDPOINT}")
 fi

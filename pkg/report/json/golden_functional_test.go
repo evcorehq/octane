@@ -10,12 +10,11 @@ import (
 	"bytes"
 	"flag"
 	"os"
-	"path/filepath"
 	"testing"
 	"time"
 
-	"github.com/evcorehq/octane/pkg/report"
 	reportjson "github.com/evcorehq/octane/pkg/report/json"
+	"github.com/evcorehq/octane/pkg/report/model"
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
@@ -27,9 +26,6 @@ var updateFlag = flag.Bool("update", false, "update golden files")
 // goldenFilePath is the path to the golden JSON file, relative to this
 // test file's directory.
 const goldenFilePath = "testdata/golden.json"
-
-// reportFileName is the output file name produced by WriteJSON.
-const reportFileName = "octane.json"
 
 const (
 	// goldenBaseYear is the year used in fixedTime for golden test fixtures.
@@ -198,19 +194,18 @@ func buildGoldenResult() *runner.RunResult {
 	}
 }
 
-// readReport reads the octane.json output from a directory produced by
-// WriteJSON.
-func readReport(t *testing.T, dir string) []byte {
+// render returns result as octane.json.
+func render(t *testing.T, result *runner.RunResult, options model.Options) []byte {
 	t.Helper()
 
-	path := filepath.Join(dir, reportFileName)
+	var out bytes.Buffer
 
-	data, err := os.ReadFile(path)
+	err := reportjson.Write(&out, model.FromRunner(result, options))
 	if err != nil {
-		t.Fatalf("reading %s: %v", path, err)
+		t.Fatalf("Write: %v", err)
 	}
 
-	return data
+	return out.Bytes()
 }
 
 // updateGoldenJSONFile rewrites the golden JSON file with got.
@@ -237,29 +232,12 @@ func Test_json_Golden(t *testing.T) {
 	t.Parallel()
 
 	result := buildGoldenResult()
-	opts := report.JSONOptions{
-		NoTraceOnPass: false,
-		OctaneVersion: "0.1.0-test",
-	}
+	options := model.Options{OctaneVersion: "0.1.0-test"}
 
-	dir1 := t.TempDir()
-
-	err := reportjson.WriteJSON(result, dir1, opts)
-	if err != nil {
-		t.Fatalf("WriteJSON dir1: %v", err)
-	}
-
-	got := readReport(t, dir1)
+	got := render(t, result, options)
 
 	// AC2: determinism — write a second time and compare bytes.
-	dir2 := t.TempDir()
-
-	err = reportjson.WriteJSON(result, dir2, opts)
-	if err != nil {
-		t.Fatalf("WriteJSON dir2: %v", err)
-	}
-
-	got2 := readReport(t, dir2)
+	got2 := render(t, result, options)
 
 	if !bytes.Equal(got, got2) {
 		t.Error("non-deterministic output: first and second runs differ")

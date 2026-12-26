@@ -2,20 +2,40 @@
   "schemaVersion": 1,
   "octaneVersion": "0.1.0-test",
   "runId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "suite": "OCTANE Conformance",
+  "ocppVersions": [
+    "1.6"
+  ],
   "startedAt": "2024-01-15T10:00:00Z",
   "finishedAt": "2024-01-15T10:00:30Z",
+  "durationMs": 30000,
   "summary": {
     "total": 3,
     "passed": 1,
     "failed": 1,
+    "errors": 0,
     "skipped": 1,
-    "cacheHits": 1
+    "cacheHits": 1,
+    "cacheMisses": 1,
+    "passRate": 33.3
   },
+  "scores": [
+    {
+      "ocppVersion": "1.6",
+      "formulaVersion": 1,
+      "score": 0,
+      "grade": "E",
+      "couldReach": 0,
+      "stories": 1,
+      "storySet": "c1b29b0a"
+    }
+  ],
   "stories": [
     {
       "testId": "tc_boot_notification",
       "scopeKey": "CP01",
       "ocppVersion": "1.6",
+      "category": "Helper",
       "status": "passed",
       "cacheStatus": "hit-pass",
       "startedAt": "2024-01-15T10:00:00Z",
@@ -50,6 +70,7 @@
       "scopeKey": "CP01",
       "ocppVersion": "1.6",
       "specRef": "OCPP-J 1.6 §4.6 Heartbeat",
+      "category": "Core",
       "status": "failed",
       "failure": "wire",
       "cacheStatus": "miss",
@@ -75,6 +96,7 @@
       "testId": "tc_status_notification",
       "scopeKey": "CP01",
       "ocppVersion": "1.6",
+      "category": "Helper",
       "status": "skipped",
       "failure": "wire",
       "cacheStatus": "bypassed",

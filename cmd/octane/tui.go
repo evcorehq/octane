@@ -85,6 +85,7 @@ func openTUI(
 	}
 
 	mustConnection(cmd, flags)
+	mustReportFormats(flags)
 
 	cfg, shard := loadRunConfig(globalFlags, flags)
 	if len(storyPaths) == zeroIntDefault {

@@ -20,9 +20,8 @@ import (
 	"github.com/evcorehq/octane/pkg/control"
 	"github.com/evcorehq/octane/pkg/fleet"
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	reportpkg "github.com/evcorehq/octane/pkg/report"
-	reportjson "github.com/evcorehq/octane/pkg/report/json"
-	"github.com/evcorehq/octane/pkg/report/robotxml"
+	"github.com/evcorehq/octane/pkg/report"
+	"github.com/evcorehq/octane/pkg/report/model"
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
@@ -48,6 +47,7 @@ type runFlagsT struct {
 	insecureSkipVerify bool
 	failOn             string
 	reportDir          string
+	reportFormats      []string
 	progress           string
 	noTraceOnPass      bool
 	csmsEndpoint       string
@@ -303,6 +303,13 @@ func registerRunReportFlags(cmd *cobra.Command, flags *runFlagsT) {
 		"directory in which per-run report subdirectories are written",
 	)
 
+	cmdFlags.StringSliceVar(
+		&flags.reportFormats,
+		"report-format",
+		report.DefaultFormats(),
+		"reports to write, separated by commas: "+formatNames()+`, or "all"; octane.json is always written (ADR 0043)`,
+	)
+
 	cmdFlags.BoolVar(
 		&flags.noTraceOnPass,
 		"no-trace-on-pass",
@@ -321,6 +328,7 @@ func runStories(
 	flags *runFlagsT,
 ) error {
 	mustConnection(cmd, flags)
+	mustReportFormats(flags)
 
 	cfg, shard := loadRunConfig(globalFlags, flags)
 
@@ -476,32 +484,55 @@ func printRunEnd(result *runner.RunResult, reportDir, progress string) {
 	}
 }
 
-// writeReports writes JSON and Robot XML reports when a report dir is
-// configured, and returns the directory of this run. A report that cannot be
-// written does not change the result of the run.
+// writeReports writes the reports of a run when a report dir is configured, and
+// returns the directory of this run. A report that cannot be written does not
+// change the result of the run.
 func writeReports(result *runner.RunResult, flags *runFlagsT) (string, error) {
 	if flags.reportDir == emptyFlagValue {
 		return emptyFlagValue, nil
 	}
 
-	reportPath := filepath.Join(flags.reportDir, result.RunID)
+	formats, err := report.Select(flags.reportFormats)
+	if err != nil {
+		return emptyFlagValue, fmt.Errorf("--report-format: %w", err)
+	}
 
-	err := reportjson.WriteJSON(result, reportPath, reportpkg.JSONOptions{
-		NoTraceOnPass: flags.noTraceOnPass,
+	rep := model.FromRunner(result, model.Options{
 		OctaneVersion: version,
 		Connection:    connectionName(flags.connection),
+		Endpoint:      flags.csmsEndpoint,
+		Shard:         flags.shard,
+		NoTraceOnPass: flags.noTraceOnPass,
 	})
+	reportPath := filepath.Join(flags.reportDir, result.RunID)
+
+	err = report.WriteFiles(reportPath, rep, formats)
 	if err != nil {
-		err = fmt.Errorf("JSON report write failed: %w", err)
+		return reportPath, fmt.Errorf("write reports: %w", err)
 	}
 
-	// RobotXMLOptions: SuiteName defaults to "OCTANE Conformance".
-	xmlErr := robotxml.WriteRobotXML(result, reportPath, reportpkg.RobotXMLOptions{})
-	if xmlErr != nil {
-		err = errors.Join(err, fmt.Errorf("robot XML report write failed: %w", xmlErr))
+	return reportPath, nil
+}
+
+// formatNames returns the names of the report formats, for a help text.
+func formatNames() string {
+	formats := report.Formats()
+	names := make([]string, len(formats))
+
+	for index, format := range formats {
+		names[index] = format.Name
 	}
 
-	return reportPath, err
+	return strings.Join(names, ", ")
+}
+
+// mustReportFormats exits with a configuration error for an unknown report
+// format, so that a run does not end without the report that the user wants.
+func mustReportFormats(flags *runFlagsT) {
+	_, err := report.Select(flags.reportFormats)
+	if err != nil {
+		dieErrf(exitcode.ConfigError, "octane: --report-format: %v\n", err)
+	}
 }
 
 // applyRunFlagOverrides builds a FlagOverrides from the run-specific

@@ -87,9 +87,9 @@ test-race: ## Every level under the race detector. Integration tests skip withou
 	$(GO) test -mod=readonly -race -count=1 $(PKG)
 
 .PHONY: test-coverage
-test-coverage: ## Every level once, under -race, each package held to COVER_FLOOR (cmd/* to COVER_FLOOR_CMD). Needs Docker.
+test-coverage: ## Every level once, under -race, each package held to COVER_FLOOR (cmd/* to COVER_FLOOR_CMD). Needs Docker and xmllint.
 	mkdir -p reports
-	TESTDB_REQUIRE_DOCKER=1 $(GO) test -mod=readonly -race -count=1 -covermode=atomic \
+	TESTDB_REQUIRE_DOCKER=1 OCTANE_REQUIRE_XMLLINT=1 $(GO) test -mod=readonly -race -count=1 -covermode=atomic \
 		-coverprofile=reports/coverage.out $(PKG) | tee reports/test.txt
 	$(COVERFLOOR) -floor $(COVER_FLOOR) -cmd-floor $(COVER_FLOOR_CMD) -skip '$(COVER_SKIP)' reports/test.txt
 

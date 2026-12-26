@@ -316,6 +316,14 @@ func TestRunCommand_CSMSUnreachable(t *testing.T) {
 	if !strings.Contains(got.stdout, "report-dir="+reportDir) {
 		t.Errorf("run: stdout %q, want the report directory", got.stdout)
 	}
+
+	// The reports are there although the run failed.
+	for _, name := range []string{"octane.json", "junit.xml", "output.xml"} {
+		files, err := filepath.Glob(filepath.Join(reportDir, "*", name))
+		if err != nil || len(files) != 1 {
+			t.Errorf("run: got %d files %s (%v), want one", len(files), name, err)
+		}
+	}
 }
 
 //nolint:paralleltest // swaps os.Stdout and os.Stderr
@@ -332,6 +340,9 @@ func TestRunCommand_ConfigErrors(t *testing.T) {
 			"run", "--shard", "2/1",
 		}},
 		{name: "bad param", args: []string{"--config", filepath.Join(dir, "ok.yml"), "run", "--param", "novalue"}},
+		{name: "bad report format", args: []string{
+			"--config", filepath.Join(dir, "ok.yml"), "run", "--report-format", "junit,pdf",
+		}},
 	} {
 		got := runOctane(t, tc.args...)
 		if got.code != exitcode.ConfigError {

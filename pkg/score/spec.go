@@ -108,6 +108,18 @@ type useCase struct {
 	essential bool
 }
 
+// AreaName returns the name of the area that the Spec-Ref of a story belongs to,
+// such as "Smart charging". It is empty when the Spec-Ref names no known section
+// or use case.
+func AreaName(version, specRef string) string {
+	named, err := classify(version, specRef)
+	if err != nil {
+		return ""
+	}
+
+	return named.area
+}
+
 // classify returns the use case that the Spec-Ref of a story names first.
 func classify(version, specRef string) (useCase, error) {
 	match := specPattern.FindStringSubmatch(specRef)

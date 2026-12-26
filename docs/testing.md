@@ -224,6 +224,9 @@ CI runs the same commands. Run `make check` before pushing.
   WebSocket server (`httptest`); `pkg/transport` against local servers
   with a wrong subprotocol or an untrusted certificate; the `octane`
   commands; golden files and the checked-in stories read from disk.
+  `pkg/report` checks `output.xml` and `junit.xml` against the schemas in
+  `testdata/schema` with `xmllint`. Without the program the check is skipped,
+  unless `OCTANE_REQUIRE_XMLLINT` is set, as `make test-coverage` does.
 - Integration test: `pkg/report/robotxml/rebot_integration_test.go` starts
   a container that runs Robot Framework's `rebot` on the Robot XML that
   OCTANE writes. It runs `docker` itself and reads

@@ -241,26 +241,14 @@ func hasSpecRef(stories []reportedStory) bool {
 
 // scored returns the story as a score reads it.
 func (s reportedStory) scored() score.Result {
-	result := score.Result{
+	return score.Result{
 		ID:          s.TestID,
 		OCPPVersion: s.OCPPVersion,
 		SpecRef:     s.SpecRef,
-		Outcome:     score.NotProven,
+		Outcome:     score.OutcomeOf(s.Status, s.Failure),
 		Cached:      s.CacheStatus == runner.CacheHitPass.String() || s.CacheStatus == runner.CacheHitSkip.String(),
 		Skipped:     s.Skip != nil,
 	}
-
-	switch {
-	case s.Status == runner.StatusPassed.String():
-		result.Outcome = score.Passed
-	case s.Status == runner.StatusSkipped.String() && s.Failure == emptyFlagValue:
-		result.Outcome = score.Absent
-	case s.Status == runner.StatusFailed.String() && s.Failure != string(runner.FailureSetup):
-		result.Outcome = score.Failed
-	default:
-	}
-
-	return result
 }
 
 // printScore writes the result as text to out.

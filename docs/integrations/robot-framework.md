@@ -80,6 +80,11 @@ The following elements are written by OCTANE and are readable by `rebot`:
 - `<suite name="OCTANE Conformance">` (or the custom suite name) — wraps all
   test cases.
 - `<test id="s1-tN" name="<test_id> (<scope_key>)">` — one element per story.
+  The scope of a story that runs once in each run is `run`.
+- `<doc>` and `<tag>` of a test — its name, its `Spec-Ref`, the cause of a skip,
+  and its tags. `rebot --include` and `--tagstatinclude` work with them.
+- `<meta>` of the suite — the versions, the run id, the CSMS, the pass rate, the
+  cache counts and the score.
 - `<kw name="trace.frame">` — one keyword per OCPP-J wire frame captured for
   the story. Each keyword carries the raw JSON bytes as the text of an `INFO`
   `<msg>` and a `PASS` status at the story start time.
@@ -88,7 +93,8 @@ The following elements are written by OCTANE and are readable by `rebot`:
 - `<status status="..." start="..." elapsed="...">` — on the suite, each test
   and each keyword. The text of a test's `<status>` is its findings, one per
   line: `rebot` shows it as the failure message.
-- `<statistics>` — the number of passed, failed and skipped stories.
+- `<statistics>` — the number of passed, failed and skipped stories, in
+  total and for each tag.
 
 ## Installing `rebot` without Docker
 

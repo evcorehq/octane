@@ -9,18 +9,14 @@ package robotxml
 import (
 	"encoding/xml"
 	"fmt"
-	"os"
-	"path/filepath"
+	"io"
+	"maps"
+	"slices"
+	"strconv"
 	"strings"
 
-	"github.com/evcorehq/octane/pkg/report"
 	"github.com/evcorehq/octane/pkg/report/model"
-	"github.com/evcorehq/octane/pkg/runner"
 )
-
-// outputFileName is the name of the Robot XML file written into the output
-// directory.
-const outputFileName = "output.xml"
 
 // xmlHeader is written verbatim before the marshaled XML body.
 const xmlHeader = `<?xml version="1.0" encoding="UTF-8"?>` + "\n"
@@ -28,17 +24,8 @@ const xmlHeader = `<?xml version="1.0" encoding="UTF-8"?>` + "\n"
 // octaneGenerator is the generator string embedded in the <robot> element.
 const octaneGenerator = "octane/0.1.0"
 
-// defaultSuiteName is used when RobotXMLOptions.SuiteName is empty.
-const defaultSuiteName = "OCTANE Conformance"
-
 // suiteID is the fixed ID for the outer <suite> element.
 const suiteID = "s1"
-
-// dirMode is the permission bits for the report output directory.
-const dirMode = 0o700
-
-// fileMode is the permission bits for the report output file.
-const fileMode = 0o600
 
 // emptySource is the empty string used for XML Source attributes.
 const emptySource = ""
@@ -104,7 +91,14 @@ type xmlSuite struct {
 	ID     string    `xml:"id,attr"`
 	Name   string    `xml:"name,attr"`
 	Tests  []xmlTest `xml:"test"`
+	Meta   []xmlMeta `xml:"meta"`
 	Status xmlStatus `xml:"status"`
+}
+
+// xmlMeta is a <meta> element: one fact about the run.
+type xmlMeta struct {
+	Name string `xml:"name,attr"`
+	Text string `xml:",chardata"`
 }
 
 // xmlTest is a single <test> element representing one story execution.
@@ -112,6 +106,8 @@ type xmlTest struct {
 	ID       string    `xml:"id,attr"`
 	Name     string    `xml:"name,attr"`
 	Keywords []xmlKw   `xml:"kw,omitempty"`
+	Doc      string    `xml:"doc,omitempty"`
+	Tags     []string  `xml:"tag"`
 	Status   xmlStatus `xml:"status"`
 }
 
@@ -143,10 +139,10 @@ type xmlMsg struct {
 }
 
 // xmlStatistics is the <statistics> element. The schema requires its three
-// children; OCTANE has no tags, so <tag> is empty.
+// children.
 type xmlStatistics struct {
 	Total xmlStatGroup `xml:"total"`
-	Tag   xmlEmpty     `xml:"tag"`
+	Tag   xmlTagStats  `xml:"tag"`
 	Suite xmlStatGroup `xml:"suite"`
 }
 
@@ -154,6 +150,12 @@ type xmlStatistics struct {
 // its one <stat> child.
 type xmlStatGroup struct {
 	Stat xmlStat `xml:"stat"`
+}
+
+// xmlTagStats is the <tag> element of <statistics>, with one <stat> child for each
+// tag.
+type xmlTagStats struct {
+	Stats []xmlStat `xml:"stat"`
 }
 
 // xmlStat is a <stat> element: the number of tests per status. ID and Name
@@ -171,39 +173,17 @@ type xmlStat struct {
 // Public entry point
 // ---------------------------------------------------------------------------
 
-// WriteRobotXML projects result into a [model.Report], builds a Robot
-// Framework 7.x output.xml structure (schema version 5, ADR 0024), and
-// writes it to dir/output.xml.
-// The directory is created with os.MkdirAll when it does not already exist.
-func WriteRobotXML(
-	result *runner.RunResult,
-	dir string,
-	opts report.RobotXMLOptions,
-) error {
-	rep := model.FromRunner(result, emptySource)
-
-	root := buildRobotXML(rep, opts)
-
-	data, err := xml.MarshalIndent(root, emptySource, "  ")
+// Write writes rep to out as a Robot Framework 7.x output.xml (schema version 5,
+// ADR 0024).
+func Write(out io.Writer, rep *model.Report) error {
+	data, err := xml.MarshalIndent(buildRobotXML(rep), emptySource, "  ")
 	if err != nil {
 		return fmt.Errorf("report: marshal XML: %w", err)
 	}
 
-	err = os.MkdirAll(dir, dirMode)
+	_, err = io.WriteString(out, xmlHeader+string(data)+"\n")
 	if err != nil {
-		return fmt.Errorf("report: create output dir: %w", err)
-	}
-
-	outPath := filepath.Join(dir, outputFileName)
-
-	payload := make([]byte, emptyLen, len(xmlHeader)+len(data)+1)
-	payload = append(payload, xmlHeader...)
-	payload = append(payload, data...)
-	payload = append(payload, '\n')
-
-	err = os.WriteFile(outPath, payload, fileMode)
-	if err != nil {
-		return fmt.Errorf("report: write output file: %w", err)
+		return fmt.Errorf("report: write XML: %w", err)
 	}
 
 	return nil
@@ -214,18 +194,14 @@ func WriteRobotXML(
 // ---------------------------------------------------------------------------
 
 // buildRobotXML constructs the xmlRobot document from a model.Report.
-func buildRobotXML(rep *model.Report, opts report.RobotXMLOptions) xmlRobot {
-	suiteName := opts.SuiteName
-	if suiteName == emptySource {
-		suiteName = defaultSuiteName
-	}
-
+func buildRobotXML(rep *model.Report) xmlRobot {
 	tests := buildTests(rep.Stories)
 
 	suite := xmlSuite{
 		ID:    suiteID,
-		Name:  suiteName,
+		Name:  rep.Suite,
 		Tests: tests,
+		Meta:  buildMeta(rep),
 		Status: xmlStatus{
 			Status:  suiteStatus(rep.Stories),
 			Start:   robotTime(rep.StartedAt),
@@ -241,7 +217,7 @@ func buildRobotXML(rep *model.Report, opts report.RobotXMLOptions) xmlRobot {
 		RPA:           false,
 		SchemaVersion: schemaVersion,
 		Suite:         suite,
-		Stats:         buildStatistics(suiteName, tests),
+		Stats:         buildStatistics(rep.Suite, tests),
 		Errors:        xmlEmpty{},
 	}
 }
@@ -249,24 +225,24 @@ func buildRobotXML(rep *model.Report, opts report.RobotXMLOptions) xmlRobot {
 // buildStatistics counts the tests per Robot Framework status, as rebot does:
 // a test that neither passed nor was skipped counts as failed.
 func buildStatistics(suiteName string, tests []xmlTest) xmlStatistics {
-	total := xmlStat{
-		Pass: emptyLen,
-		Fail: emptyLen,
-		Skip: emptyLen,
-		ID:   emptySource,
-		Name: emptySource,
-		Text: totalStatName,
-	}
+	total := xmlStat{Text: totalStatName}
+	tags := map[string]*xmlStat{}
 
 	for _, test := range tests {
-		switch test.Status.Status {
-		case robotStatusPass:
-			total.Pass++
-		case robotStatusSkip:
-			total.Skip++
-		default:
-			total.Fail++
+		total.count(test.Status.Status)
+
+		for _, tag := range test.Tags {
+			if tags[tag] == nil {
+				tags[tag] = &xmlStat{Text: tag}
+			}
+
+			tags[tag].count(test.Status.Status)
 		}
+	}
+
+	var perTag xmlTagStats
+	for _, tag := range slices.Sorted(maps.Keys(tags)) {
+		perTag.Stats = append(perTag.Stats, *tags[tag])
 	}
 
 	perSuite := total
@@ -276,9 +252,73 @@ func buildStatistics(suiteName string, tests []xmlTest) xmlStatistics {
 
 	return xmlStatistics{
 		Total: xmlStatGroup{Stat: total},
-		Tag:   xmlEmpty{},
+		Tag:   perTag,
 		Suite: xmlStatGroup{Stat: perSuite},
 	}
+}
+
+// count adds a test with a Robot Framework status.
+func (s *xmlStat) count(status string) {
+	switch status {
+	case robotStatusPass:
+		s.Pass++
+	case robotStatusSkip:
+		s.Skip++
+	default:
+		s.Fail++
+	}
+}
+
+// metaFacts is the number of facts that every run has.
+const metaFacts = 10
+
+// buildMeta returns the facts about the run that Robot Framework has no element
+// for.
+func buildMeta(rep *model.Report) []xmlMeta {
+	meta := make([]xmlMeta, emptyLen, metaFacts+len(rep.Scores))
+	meta = append(meta, []xmlMeta{
+		{Name: "OCTANE version", Text: rep.OctaneVersion},
+		{Name: "Report schema version", Text: strconv.Itoa(rep.SchemaVersion)},
+		{Name: "Run", Text: rep.RunID},
+		{Name: "OCPP versions", Text: strings.Join(rep.OCPPVersions, ", ")},
+		{Name: "CSMS", Text: rep.Target},
+		{Name: "Shard", Text: rep.Shard},
+		{Name: "Pass rate", Text: fmt.Sprintf("%.1f %%", rep.Summary.PassRate)},
+		{Name: "Setup errors", Text: strconv.Itoa(rep.Summary.Errors)},
+		{Name: "Cache hits", Text: strconv.Itoa(rep.Summary.CacheHits)},
+		{Name: "Cache misses", Text: strconv.Itoa(rep.Summary.CacheMisses)},
+	}...)
+
+	for _, one := range rep.Scores {
+		meta = append(meta, xmlMeta{
+			Name: "Score for OCPP " + one.OCPPVersion,
+			Text: fmt.Sprintf("%d, grade %s, %d stories", one.Score, one.Grade, one.Stories),
+		})
+	}
+
+	return slices.DeleteFunc(meta, func(one xmlMeta) bool { return one.Text == emptySource })
+}
+
+// buildDoc returns the documentation of a test: the facts about the story that
+// Robot Framework has no element for, one paragraph each.
+func buildDoc(story model.StoryReport) string {
+	var facts []string
+
+	for _, fact := range []struct{ name, value string }{
+		{"", story.Name},
+		{"OCPP version: ", story.OCPPVersion},
+		{"Category: ", story.Category},
+		{"Spec-Ref: ", story.SpecRef},
+		{"Failure: ", story.Failure},
+		{"Cache: ", story.CacheStatus},
+		{"Cause: ", strings.Join(story.CauseChain, ", ")},
+	} {
+		if fact.value != emptySource {
+			facts = append(facts, fact.name+fact.value)
+		}
+	}
+
+	return strings.Join(facts, "\n\n")
 }
 
 // buildTests converts a slice of model.StoryReport to a slice of xmlTest.
@@ -306,8 +346,10 @@ func buildTest(idx int, story model.StoryReport) xmlTest {
 
 	return xmlTest{
 		ID:       fmt.Sprintf("%s-t%d", suiteID, idx),
-		Name:     testName(story),
+		Name:     story.Label(),
 		Keywords: kws,
+		Doc:      buildDoc(story),
+		Tags:     story.Tags,
 		Status: xmlStatus{
 			Status:  status,
 			Start:   robotTime(story.StartedAt),
@@ -315,16 +357,6 @@ func buildTest(idx int, story model.StoryReport) xmlTest {
 			Text:    findingsText(story.Findings),
 		},
 	}
-}
-
-// testName formats the test display name. When ScopeKey is non-empty the
-// format is "<test_id> (<scope_key>)", otherwise just "<test_id>".
-func testName(story model.StoryReport) string {
-	if story.ScopeKey == emptySource {
-		return story.TestID
-	}
-
-	return fmt.Sprintf("%s (%s)", story.TestID, story.ScopeKey)
 }
 
 // findingsText joins the finding messages, one per line, for the text of a

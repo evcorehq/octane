@@ -372,13 +372,16 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 	return result, nil
 }
 
-// describeResults gives each result the OCPP version and the Spec-Ref of its
-// story, also when the story did not run.
+// describeResults gives each result the OCPP version, the name, the tags and the
+// Spec-Ref of its story, also when the story did not run.
 func describeResults(results map[string]StoryResult, dagResult *buildDAGResult, cfg Config) {
 	for nodeID, result := range results {
 		node := dagResult.nodes[dagResult.index[nodeID]]
 
 		result.OCPPVersion = node.planned(cfg).OCPPVersion
+		result.Name = node.story.Meta.Name
+		result.Tags = node.story.Meta.Tags
+
 		if node.story.Meta.SpecRef != nil {
 			result.SpecRef = *node.story.Meta.SpecRef
 		}

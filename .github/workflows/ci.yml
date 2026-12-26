@@ -52,6 +52,11 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # The report tests check output.xml and junit.xml against their
+      # schemas with it.
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libxml2-utils
+
       # Every level once, under -race, each package held to its coverage
       # floor (docs/testing.md section 8). The integration test needs
       # Docker, which the runner has. The profile goes to
