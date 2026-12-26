@@ -22,7 +22,7 @@ func (m *Model) toggleSkip() tea.Cmd {
 
 	ids := m.chosenIDs()
 	if !slices.ContainsFunc(ids, func(id string) bool { return !m.isSkip(id) }) {
-		m.execute(ids)
+		m.unskip(ids)
 
 		return nil
 	}
@@ -58,9 +58,9 @@ func (m *Model) skip(ids []string, reason string) {
 	}
 }
 
-// execute records that stories are to run again.
-func (m *Model) execute(ids []string) {
-	skips, err := m.cfg.Execute(ids)
+// unskip records that stories are to run again.
+func (m *Model) unskip(ids []string) {
+	skips, err := m.cfg.Unskip(ids)
 	if !m.takeSkips(skips, err) {
 		return
 	}
@@ -79,7 +79,7 @@ func (m *Model) execute(ids []string) {
 // false, after a warning, when they could not be recorded.
 func (m *Model) takeSkips(skips map[string]runner.Skip, err error) bool {
 	if err != nil {
-		m.warn(oneLine(err.Error()))
+		m.warnError(err)
 
 		return false
 	}

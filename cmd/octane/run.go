@@ -3,9 +3,11 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -25,8 +27,7 @@ import (
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
-// Sentinel errors for parseShard. These are package-level so callers can
-// use errors.Is to distinguish error kinds.
+// Errors of parseShard.
 var (
 	errShardBadFormat  = errors.New("expected format N/M (e.g. \"1/4\")")
 	errShardTotalRange = errors.New("shard total must be >= 1")
@@ -88,7 +89,6 @@ type runFlagsT struct {
 }
 
 const (
-
 	// allVersions is the OCPP version that stands for every version. It
 	// overrides the one of octane.yml.
 	allVersions = "all"
@@ -144,16 +144,23 @@ Sharding splits the story set across CI workers:
 // registerRunFlags adds all "octane run" subcommand flags to cmd and
 // binds their values into flags.
 func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
+	registerStoryRunFlags(cmd, flags)
+	registerIgnoreSkipsFlag(cmd, flags)
+	registerRunOutputFlags(cmd, flags)
+}
+
+// registerStoryRunFlags adds the flags that "octane run" and "octane tui"
+// share.
+func registerStoryRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerFilterFlags(cmd, &flags.filter)
 	registerRunExecutionFlags(cmd, flags)
-	registerRunSkipFlags(cmd, flags)
+	registerSkipsFlag(cmd, flags)
 	registerRunConnectionFlag(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
 	registerRunCertificateFlags(cmd, flags)
 	registerRunECDSAFlags(cmd, flags)
 	registerRunFleetFlags(cmd, flags)
-	registerRunOutputFlags(cmd, flags)
 	registerRunReportFlags(cmd, flags)
 }
 
@@ -333,8 +340,6 @@ func runStories(
 
 	if runErr != nil {
 		dieErrf(exitcode.ToolError, "octane: run error: %v\n", runErr)
-
-		return nil
 	}
 
 	reportDir, err := writeReports(result, flags)
@@ -515,55 +520,31 @@ func mustReportFormats(flags *runFlagsT) {
 	}
 }
 
-// applyRunFlagOverrides builds a FlagOverrides from the run-specific
-// flags and applies them to cfg. Only non-zero/non-empty flag values
-// are treated as explicit overrides; the zero value of each flag type
-// means the operator did not set that flag.
+// applyRunFlagOverrides returns cfg with the values of the flags. The zero
+// value of a flag means that the operator did not set it.
 func applyRunFlagOverrides(
 	cfg config.Config,
 	globalFlags *globalFlagsT,
 	flags *runFlagsT,
 ) config.Config {
-	var overrides config.FlagOverrides
+	cfg.MaxParallel = cmp.Or(flags.maxParallel, cfg.MaxParallel)
+	cfg.OCPPVersion = cmp.Or(flags.ocppVersion, cfg.OCPPVersion)
+	cfg.LockTimeout = cmp.Or(flags.lockTimeout, cfg.LockTimeout)
+	cfg.FailOn = cmp.Or(flags.failOn, cfg.FailOn)
+	cfg.InsecureSkipVerify = cfg.InsecureSkipVerify || flags.insecureSkipVerify
+	cfg.CacheDir = cmp.Or(globalFlags.cacheDir, cfg.CacheDir)
 
-	if flags.maxParallel != 0 {
-		maxParallel := flags.maxParallel
-		overrides.MaxParallel = &maxParallel
-	}
-
-	if flags.ocppVersion != "" {
-		ocppVersion := flags.ocppVersion
-		overrides.OCPPVersion = &ocppVersion
-	}
-
-	if flags.lockTimeout != 0 {
-		lockTimeout := flags.lockTimeout
-		overrides.LockTimeout = &lockTimeout
-	}
-
-	if flags.failOn != "" {
-		failOn := flags.failOn
-		overrides.FailOn = &failOn
-	}
-
-	if flags.insecureSkipVerify {
-		skip := true
-		overrides.InsecureSkipVerify = &skip
-	}
-
-	if globalFlags.cacheDir != "" {
-		cacheDir := globalFlags.cacheDir
-		overrides.CacheDir = &cacheDir
-	}
-
-	params, err := parseParameterOverrides(flags.params)
+	overrides, err := parseParameterOverrides(flags.params)
 	if err != nil {
 		dieErrf(exitcode.ConfigError, "octane: invalid --param value: %v\n", err)
 	}
 
-	overrides.Parameters = params
+	if cfg.Parameters == nil {
+		cfg.Parameters = overrides
+	}
 
-	cfg = config.Resolve(cfg, overrides)
+	maps.Copy(cfg.Parameters, overrides)
+
 	if cfg.OCPPVersion == allVersions {
 		cfg.OCPPVersion = ""
 	}
@@ -583,10 +564,6 @@ func noStoryMessage(storyPaths []string, ocppVersion string) string {
 }
 
 func parseParameterOverrides(values []string) (map[string]string, error) {
-	if len(values) == 0 {
-		return nil, nil
-	}
-
 	params := make(map[string]string, len(values))
 
 	for _, raw := range values {
@@ -615,57 +592,35 @@ type shardSpec struct {
 // an error when the format is invalid or values are out of range
 // (N < 1, N > M, M < 1).
 func parseShard(value string) (shardSpec, error) {
-	zeroShard := shardSpec{}
-
 	if value == "" {
-		return zeroShard, nil
+		return shardSpec{}, nil
 	}
 
-	parts := strings.SplitN(value, "/", 2)
-	if len(parts) != 2 {
-		return zeroShard, errShardFormat(value)
+	before, after, found := strings.Cut(value, "/")
+	if !found {
+		return shardSpec{}, fmt.Errorf("got %q: %w", value, errShardBadFormat)
 	}
 
-	numerator, parseErr := strconv.Atoi(parts[0])
-	if parseErr != nil {
-		return zeroShard, fmt.Errorf("shard index %q: %w", parts[0], parseErr)
+	number, err := strconv.Atoi(before)
+	if err != nil {
+		return shardSpec{}, fmt.Errorf("shard index %q: %w", before, err)
 	}
 
-	denominator, parseErr := strconv.Atoi(parts[1])
-	if parseErr != nil {
-		return zeroShard, fmt.Errorf("shard total %q: %w", parts[1], parseErr)
+	total, err := strconv.Atoi(after)
+	if err != nil {
+		return shardSpec{}, fmt.Errorf("shard total %q: %w", after, err)
 	}
 
-	if denominator < 1 {
-		return zeroShard, errShardTotal(denominator)
+	if total < 1 {
+		return shardSpec{}, fmt.Errorf("got %d: %w", total, errShardTotalRange)
 	}
 
-	if numerator < 1 || numerator > denominator {
-		return zeroShard, errShardIndex(numerator, denominator)
+	if number < 1 || number > total {
+		return shardSpec{}, fmt.Errorf("index %d not in [1, %d]: %w", number, total, errShardIndexRange)
 	}
 
 	// runner.Config uses zero-based ShardIndex.
-	return shardSpec{index: numerator - 1, total: denominator}, nil
-}
-
-// errShardFormat wraps errShardBadFormat with the offending value.
-func errShardFormat(value string) error {
-	return fmt.Errorf("got %q: %w", value, errShardBadFormat)
-}
-
-// errShardTotal wraps errShardTotalRange with the actual denominator.
-func errShardTotal(denominator int) error {
-	return fmt.Errorf("got %d: %w", denominator, errShardTotalRange)
-}
-
-// errShardIndex wraps errShardIndexRange with the actual numerator and range.
-func errShardIndex(numerator, denominator int) error {
-	return fmt.Errorf(
-		"index %d not in [1, %d]: %w",
-		numerator,
-		denominator,
-		errShardIndexRange,
-	)
+	return shardSpec{index: number - 1, total: total}, nil
 }
 
 // newFleetClient returns the client of the fleet server, or nil without
@@ -676,16 +631,9 @@ func newFleetClient(flags *runFlagsT) api.FleetServer {
 		return nil
 	}
 
-	csmsURL := flags.fleetCSMSEndpoint
-	if csmsURL == "" {
-		csmsURL = flags.csmsEndpoint
-	}
-
-	client, err := fleet.New(flags.fleetEndpoint, csmsURL)
+	client, err := fleet.New(flags.fleetEndpoint, cmp.Or(flags.fleetCSMSEndpoint, flags.csmsEndpoint))
 	if err != nil {
 		dieErrf(exitcode.ConfigError, "octane: --fleet-endpoint: %v\n", err)
-
-		return nil
 	}
 
 	return client
@@ -702,8 +650,6 @@ func newControlClient(flags *runFlagsT) api.Controller {
 	client, err := control.New(flags.controlEndpoint, secret(flags.controlTokenEnv, controlTokenEnv), nil)
 	if err != nil {
 		dieErrf(exitcode.ConfigError, "octane: --control-endpoint: %v\n", err)
-
-		return nil
 	}
 
 	return client

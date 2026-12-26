@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/spf13/cobra"
 
@@ -253,13 +254,11 @@ func checkEndpoint(endpoint string, schemes ...string) error {
 		return fmt.Errorf("invalid URL: %w", err)
 	}
 
-	for _, scheme := range schemes {
-		if parsed.Scheme == scheme && parsed.Host != "" {
-			return nil
-		}
+	if parsed.Host == "" || !slices.Contains(schemes, parsed.Scheme) {
+		return fmt.Errorf("%w: want %v", errEndpointScheme, schemes)
 	}
 
-	return fmt.Errorf("%w: want %v", errEndpointScheme, schemes)
+	return nil
 }
 
 // loadRoots reads the CAs of a PEM file. It returns nil, which means the CAs

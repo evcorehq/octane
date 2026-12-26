@@ -69,7 +69,7 @@ type Config struct {
 
 // Default returns the built-in baseline configuration. It is used
 // when no octane.yml file is present and as the starting point for
-// [Load], [ApplyEnv], and [Resolve] layering.
+// [Load].
 func Default() Config {
 	return Config{
 		StoriesDir:         "scenarios",

@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/evcorehq/octane/pkg/control"
@@ -66,9 +67,10 @@ func Run(ctx context.Context, address, token string) ([]Result, error) {
 		token:  token,
 		client: &http.Client{Timeout: control.Timeout, Transport: transport},
 	}
-	results := make([]Result, 0, len(requests())+len(wrongRequests()))
+	all := slices.Concat(requests(), wrongRequests())
+	results := make([]Result, 0, len(all))
 
-	for _, req := range append(requests(), wrongRequests()...) {
+	for _, req := range all {
 		if req.withoutToken && token == "" {
 			continue
 		}

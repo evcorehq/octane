@@ -36,11 +36,11 @@ const floatBits = 64
 // "skipped" → "SKIP", any other value (including "bypassed") → "NOT RUN".
 func statusString(status string) string {
 	switch status {
-	case "passed":
+	case model.StatusPassed:
 		return robotStatusPass
-	case "failed":
+	case model.StatusFailed:
 		return robotStatusFail
-	case "skipped":
+	case model.StatusSkipped:
 		return robotStatusSkip
 	default:
 		return "NOT RUN"
@@ -51,7 +51,7 @@ func statusString(status string) string {
 // story statuses. Returns "FAIL" when any story failed; "PASS" otherwise.
 func suiteStatus(stories []model.StoryReport) string {
 	for _, s := range stories {
-		if s.Status == "failed" {
+		if s.Status == model.StatusFailed {
 			return robotStatusFail
 		}
 	}
@@ -66,11 +66,8 @@ func robotTime(t time.Time) string {
 	return t.UTC().Format(robotTimeLayout)
 }
 
-// robotElapsed formats the time from start to end for an elapsed attribute:
-// seconds with six decimals. An end before start gives zero, because Robot
-// Framework has no negative elapsed time.
-func robotElapsed(start, end time.Time) string {
-	elapsed := max(end.Sub(start), time.Duration(0))
-
-	return strconv.FormatFloat(elapsed.Seconds(), 'f', elapsedDecimals, floatBits)
+// robotElapsed formats a duration for an elapsed attribute: seconds with six
+// decimals.
+func robotElapsed(took time.Duration) string {
+	return strconv.FormatFloat(took.Seconds(), 'f', elapsedDecimals, floatBits)
 }

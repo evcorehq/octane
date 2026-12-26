@@ -53,10 +53,10 @@ type Config struct {
 	// Skips holds the recorded skips at the start, by story id.
 	Skips map[string]runner.Skip
 
-	// Skip records that stories are not to run, and Execute that they are. Both
+	// Skip records that stories are not to run, and Unskip that they are. Both
 	// return all recorded skips, in a new map.
-	Skip    func(ids []string, reason string) (map[string]runner.Skip, error)
-	Execute func(ids []string) (map[string]runner.Skip, error)
+	Skip   func(ids []string, reason string) (map[string]runner.Skip, error)
+	Unskip func(ids []string) (map[string]runner.Skip, error)
 
 	// Endpoint is the address of the CSMS. Without one nothing can run.
 	Endpoint string
