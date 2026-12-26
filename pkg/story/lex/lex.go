@@ -8,7 +8,10 @@
 // implementation is provided by T-001-10.
 package lex
 
-import "strings"
+import (
+	"bytes"
+	"strings"
+)
 
 // emptyLiteral is the named empty-string sentinel for token Literal fields,
 // required by the add-constant linter rule.
@@ -636,6 +639,15 @@ func (l *Tokenizer) scanIllegalLineFrom(start, line, col int) Token {
 	}
 }
 
+// endsKeyword reports whether a section keyword that ends at end is a whole
+// word: a colon or the end of the line comes next. Without this check the text
+// after the keyword would go unseen, as in "Scenario without a colon".
+func (l *Tokenizer) endsKeyword(end int) bool {
+	line, _, _ := bytes.Cut(l.src[end:], []byte("\n"))
+
+	return bytes.HasPrefix(line, []byte(":")) || len(bytes.TrimSpace(line)) == 0
+}
+
 // scanSectionLine handles an unindented line. It tries to match one of
 // the section-level keywords. After the keyword it may find a colon and
 // trailing text (Scenario lines). Unknown content produces TokenIllegal.
@@ -659,7 +671,7 @@ func (l *Tokenizer) scanSectionLine() Token {
 	kwLine, kwCol := l.line, l.col
 
 	for _, sect := range sections {
-		if !l.hasPrefix(sect.text) {
+		if !l.hasPrefix(sect.text) || !l.endsKeyword(l.pos+len(sect.text)) {
 			continue
 		}
 
@@ -684,10 +696,10 @@ func (l *Tokenizer) scanSectionLine() Token {
 
 // consumeSectionLineRemainder handles the rest of an unindented section-
 // keyword line. If the next byte is ':' it emits TokenColon and TokenText;
-// otherwise it silently consumes up to the newline.
+// otherwise only spaces are left, and it consumes them and the newline.
 func (l *Tokenizer) consumeSectionLineRemainder() {
 	if l.pos >= len(l.src) || l.src[l.pos] != ':' {
-		// No colon — consume the rest of the line silently.
+		// No colon: endsKeyword found only spaces.
 		for l.pos < len(l.src) && l.src[l.pos] != '\n' {
 			l.advance()
 		}

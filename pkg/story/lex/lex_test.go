@@ -1032,3 +1032,23 @@ func TestLexer_TokenKindString(t *testing.T) {
 		})
 	}
 }
+
+// TestLexer_SectionKeywordIsWholeWord checks that a line that only starts with a
+// section keyword is illegal: the rest of it must not go unseen.
+func TestLexer_SectionKeywordIsWholeWord(t *testing.T) {
+	t.Parallel()
+
+	for _, line := range []string{
+		"Metaphor: x", "Setups", "Scenarios: x", "Scenario without a colon", "End-Parallels", "Setup # comment",
+	} {
+		want := lex.Token{Kind: lex.TokenIllegal, Literal: line, Line: firstLineCol, Column: firstLineCol}
+		if got := lex.NewLexer("test.story", []byte(line+"\n")).Next(); got != want {
+			t.Errorf("%q: %+v, want %+v", line, got, want)
+		}
+	}
+
+	want := lex.Token{Kind: lex.TokenSetup, Literal: "Setup", Line: firstLineCol, Column: firstLineCol}
+	if got := lex.NewLexer("test.story", []byte("Setup  \n")).Next(); got != want {
+		t.Errorf("spaces at the end: %+v, want %+v", got, want)
+	}
+}
