@@ -58,6 +58,9 @@ func sendBootNotification(
 		return fmt.Errorf("ocpp16: station %q: %w", station, err)
 	}
 
+	// The CSMS decides again for each BootNotification.
+	state.Pop(registeredKey(station))
+
 	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionBootNotification, req)
 	if err != nil {
 		return err

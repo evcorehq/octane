@@ -118,12 +118,8 @@ func expectAcknowledgment[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	timeout time.Duration,
 ) error {
-	info, err := popPending(state, action)
+	info, _, err := expectPending[P](ctx, state, action, timeout)
 	if err != nil {
-		return err
-	}
-
-	if _, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout); err != nil {
 		return err
 	}
 
@@ -360,27 +356,35 @@ func nextCSMSMessage(ctx context.Context, state api.State, station string) (ocpp
 
 // holdCall appends call to the CSMS Calls kept for the station.
 func holdCall(state api.State, station string, call ocpp16json.Call) {
-	state.Stash(heldCallsKey(station), append(popHeldCalls(state, station), call))
+	held := popHeldCalls(state, station)
+	held.calls = append(held.calls, call)
+	state.Stash(heldCallsKey(station), held)
 }
 
 // takeHeldCall removes and returns the oldest CSMS Call kept for the
 // station.
 func takeHeldCall(state api.State, station string) (ocpp16json.Call, bool) {
 	held := popHeldCalls(state, station)
-	if len(held) == 0 {
+	if len(held.calls) == 0 {
 		return ocpp16json.Call{}, false
 	}
 
-	if len(held) > 1 {
-		state.Stash(heldCallsKey(station), held[1:])
-	}
+	first := held.calls[0]
+	held.calls = held.calls[1:]
+	state.Stash(heldCallsKey(station), held)
 
-	return held[0], true
+	return first, true
 }
 
-// popHeldCalls removes and returns the CSMS Calls kept for the station.
-func popHeldCalls(state api.State, station string) []ocpp16json.Call {
-	held, _ := pop[[]ocpp16json.Call](state, heldCallsKey(station))
+// popHeldCalls removes and returns the CSMS Calls that came on the connection
+// that the station has now.
+func popHeldCalls(state api.State, station string) heldCalls {
+	held, _ := pop[heldCalls](state, heldCallsKey(station))
+
+	connection, err := state.Station(station)
+	if err != nil || held.connection != connection {
+		return heldCalls{connection: connection, calls: nil}
+	}
 
 	return held
 }

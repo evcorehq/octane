@@ -20,20 +20,13 @@ func Test_takeHeldCall_order(t *testing.T) {
 	const station = "CS001"
 
 	state := mock.NewMockState()
+	state.RegisterStation(station, mock.NewMockStation())
+	state.RegisterStation("CS002", mock.NewMockStation())
+
 	want := []string{"first", "second", "third"}
 
 	for _, id := range want {
-		uniqueID, err := ocpp16json.NewUniqueId(id)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		call, err := ocpp16json.NewCall(uniqueID, "Heartbeat", []byte("{}"))
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		holdCall(state, station, call)
+		holdCall(state, station, newCall(t, id))
 	}
 
 	if _, ok := takeHeldCall(state, "CS002"); ok {
@@ -50,4 +43,43 @@ func Test_takeHeldCall_order(t *testing.T) {
 	if _, ok := takeHeldCall(state, station); ok {
 		t.Error("takeHeldCall() returned a fourth Call")
 	}
+}
+
+// A Call belongs to the connection on which it came: after a new one the CSMS
+// expects no answer to it (OCPP-J 1.6 section 4.1.4).
+func Test_takeHeldCall_newConnection(t *testing.T) {
+	t.Parallel()
+
+	const station = "CS001"
+
+	state := mock.NewMockState()
+	state.RegisterStation(station, mock.NewMockStation())
+	holdCall(state, station, newCall(t, "before"))
+	state.RegisterStation(station, mock.NewMockStation())
+
+	if call, ok := takeHeldCall(state, station); ok {
+		t.Errorf("takeHeldCall() = %q, a Call of the earlier connection", call.UniqueId())
+	}
+
+	holdCall(state, station, newCall(t, "after"))
+
+	if call, ok := takeHeldCall(state, station); !ok || call.UniqueId().String() != "after" {
+		t.Errorf("takeHeldCall() = %q, %t, want the Call of this connection", call.UniqueId(), ok)
+	}
+}
+
+func newCall(t *testing.T, id string) ocpp16json.Call {
+	t.Helper()
+
+	uniqueID, err := ocpp16json.NewUniqueId(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	call, err := ocpp16json.NewCall(uniqueID, "Heartbeat", []byte("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return call
 }

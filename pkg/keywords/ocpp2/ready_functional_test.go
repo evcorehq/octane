@@ -54,6 +54,17 @@ func Test_stationReadyToAnswer_keptCall(t *testing.T) {
 	}
 }
 
+// The station does not answer a CALL that is not valid, whatever answer it has.
+func Test_stationReadyToAnswer_invalidCall(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.pass(t, readyLocalList)
+	s.csms(t, `[2,"c2","GetLocalListVersion",{"other":1}]`)
+	s.csms(t, callReset)
+	s.fail(t, expectReset, "not valid")
+}
+
 // The step decides first: it takes a CALL that it expects, and the station does
 // not answer it by itself.
 func Test_stationReadyToAnswer_expectedCall(t *testing.T) {

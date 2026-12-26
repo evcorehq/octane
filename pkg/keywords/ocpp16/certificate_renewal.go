@@ -134,15 +134,8 @@ func sendSignCertificate(ctx context.Context, state api.State, args api.Args) er
 // may send CertificateSigned before it answers: OCPP-J 1.6 section 4.1.1
 // allows one Call in each direction.
 func csmsRespondsToSignCertificate(ctx context.Context, state api.State, args api.Args) error {
-	action := ocpp16json.ActionSignCertificate
-
-	info, err := popPending(state, action)
-	if err != nil {
-		return err
-	}
-
-	conf, err := expectConfirmation[signcertificate.Conf](
-		ctx, state, info.station, info.msgID, action, args.Duration("timeout"),
+	info, conf, err := expectPending[signcertificate.Conf](
+		ctx, state, ocpp16json.ActionSignCertificate, args.Duration("timeout"),
 	)
 	if err != nil {
 		return err

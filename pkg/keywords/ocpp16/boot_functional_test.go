@@ -336,4 +336,15 @@ func Test_csmsRespondsWithStatus_setsRegisteredFlag(t *testing.T) {
 	if err != nil {
 		t.Errorf("stationIsInRegisteredState: want nil after Accepted boot, got %v", err)
 	}
+
+	// After another BootNotification the CSMS decides again (section 4.2).
+	err = runKeyword(t, state, patternSendBoot, map[string]any{"station": stationHandle, "reason": reasonNormal})
+	if err != nil {
+		t.Fatalf(sendBootNotificationFailure, err)
+	}
+
+	err = runKeyword(t, state, patternStationRegistered, map[string]any{"station": stationHandle})
+	if err == nil {
+		t.Error("stationIsInRegisteredState: want an error before the CSMS answers the next boot")
+	}
 }

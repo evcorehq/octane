@@ -94,7 +94,7 @@ func operatorAsksRemoteStopForRunningTransaction(
 	state api.State,
 	args api.Args,
 ) error {
-	station := unquote(args.String("station"))
+	station := args.String("station")
 
 	transactionID, ok := runningTransactionID(state, station)
 	if !ok {

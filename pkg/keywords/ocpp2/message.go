@@ -175,7 +175,8 @@ func (k keywords) receiveAnswer(
 
 		if message.Type == Call {
 			held := popHeld(state, call.station)
-			state.Stash(heldKey(call.station), append(held, message))
+			held.calls = append(held.calls, message)
+			state.Stash(heldKey(call.station), held)
 			state.Logf(
 				"station %q: the CSMS sent %s before its answer; kept for a later step",
 				call.station,
@@ -213,24 +214,38 @@ func (k keywords) receiveCall(ctx context.Context, state api.State, station stri
 // nextMessage returns the oldest CALL that receiveAnswer kept for station, or
 // else waits for the next message.
 func (k keywords) nextMessage(ctx context.Context, state api.State, station string) (Frame, error) {
-	if held := popHeld(state, station); len(held) > 0 {
-		state.Stash(heldKey(station), held[1:])
+	if held := popHeld(state, station); len(held.calls) > 0 {
+		first := held.calls[0]
+		held.calls = held.calls[1:]
+		state.Stash(heldKey(station), held)
 
-		return held[0], nil
+		return first, nil
 	}
 
 	return k.receive(ctx, state, station)
 }
 
-func popHeld(state api.State, station string) []Frame {
+// heldCalls holds the CALLs that receiveAnswer kept. They belong to the
+// connection on which they came.
+type heldCalls struct {
+	connection api.StationValue
+	calls      []Frame
+}
+
+// popHeld takes the CALLs that came on the connection that station has now.
+func popHeld(state api.State, station string) heldCalls {
 	value, _ := state.Pop(heldKey(station))
 
-	held, ok := value.([]Frame)
-	if !ok {
-		return nil
+	connection, err := state.Station(station)
+	if err != nil {
+		return heldCalls{} // the next use of the connection says so
 	}
 
-	return held
+	if held, ok := value.(heldCalls); ok && held.connection == connection {
+		return held
+	}
+
+	return heldCalls{connection: connection}
 }
 
 // popPending takes the CALL of a station that waits for its answer.

@@ -137,6 +137,46 @@ func Test_csmsAnswers_keepsEarlierCalls(t *testing.T) {
 	)
 }
 
+// A CALL belongs to the connection on which it came.
+func Test_csmsSends_afterNewConnection(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.pass(t, sendHeartbeat)
+	s.csms(t, callReset)
+	s.csms(t, answerTime)
+	s.pass(t, `the CSMS answers within 1 second`)
+
+	s.state.RegisterStation("CP01", mock.NewMockStation())
+	s.fail(t, expectReset, "Reset")
+}
+
+// A mistake in the story breaks no requirement of the CSMS.
+func Test_storyMistakes_areSetup(t *testing.T) {
+	t.Parallel()
+
+	for name, step := range map[string]string{
+		"no JSON":                `the CSMS sends Reset {"type": } to station "CP01" within 1 second`,
+		"a time to expect":       `the CSMS sends Reset {"type": "<now>"} to station "CP01" within 1 second`,
+		"an end inside a list":   `the CSMS sends Reset {"type": ["<none>", "x"]} to station "CP01" within 1 second`,
+		"an invalid message":     `station "CP01" sends Heartbeat {"other": 1}`,
+		"an invalid answer":      `station "CP01" is ready to answer Reset {"status": "Maybe"}`,
+		"an invalid operation":   `the operator asks the CSMS to send Reset {"type": "Now"} to station "CP01"`,
+		"an expectation to send": `station "CP01" sends Authorize {"idToken": {"idToken": "<any>", "type": "Central"}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			s := newScript()
+			s.csms(t, callReset)
+
+			if err := s.step(t, step); !errors.Is(err, api.ErrSetup) {
+				t.Errorf("error %v, want ErrSetup", err)
+			}
+		})
+	}
+}
+
 func Test_csmsSends_fails(t *testing.T) {
 	t.Parallel()
 

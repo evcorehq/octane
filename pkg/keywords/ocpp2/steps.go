@@ -50,12 +50,7 @@ func (k keywords) request(state api.State, args api.Args, call *pending) (Frame,
 		return Frame{}, err
 	}
 
-	payload, err := buildPayload(state, args)
-	if err != nil {
-		return Frame{}, err
-	}
-
-	payload, err = known.Request(payload)
+	payload, err := validPayload(state, args, known.Request)
 	if err != nil {
 		return Frame{}, err
 	}
@@ -185,11 +180,7 @@ func (k keywords) operatorAsks(ctx context.Context, state api.State, args api.Ar
 		return fmt.Errorf("operator step: %w", err)
 	}
 
-	payload, err := buildPayload(state, args)
-	if err == nil {
-		payload, err = known.Request(payload)
-	}
-
+	payload, err := validPayload(state, args, known.Request)
 	if err != nil {
 		return fmt.Errorf("operator step: %s: %w", action, err)
 	}
@@ -307,13 +298,12 @@ func (k keywords) unexpectedAnswer(
 	key := readyKey(station, call.Action)
 	value, _ := state.Pop(key)
 
-	if payload, ok := value.(json.RawMessage); ok {
-		state.Stash(key, payload)
-
-		return payload, nil
+	ready, isReady := value.(json.RawMessage)
+	if isReady {
+		state.Stash(key, ready)
 	}
 
-	if call.Action == expected || (expected == "" && !isQuestion(call.Action)) {
+	if !isReady && (call.Action == expected || (expected == "" && !isQuestion(call.Action))) {
 		return nil, nil
 	}
 
@@ -324,6 +314,10 @@ func (k keywords) unexpectedAnswer(
 
 	if _, err := known.Request(call.Payload); err != nil {
 		return nil, breaks(sectionValidity, fmt.Errorf("the CSMS sent a message that is not valid: %w", err))
+	}
+
+	if isReady {
+		return ready, nil
 	}
 
 	return harmlessAnswer(call.Action, call.Payload)
@@ -415,12 +409,7 @@ func (k keywords) answerPayload(state api.State, args api.Args, action string) (
 		return nil, err
 	}
 
-	payload, err := buildPayload(state, args)
-	if err != nil {
-		return nil, err
-	}
-
-	return known.Response(payload)
+	return validPayload(state, args, known.Response)
 }
 
 // stationAnswersWithError implements:
