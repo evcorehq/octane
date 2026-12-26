@@ -18,7 +18,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
-    And   the operator has provisioned id token "DEEVCC000000018" of type "eMAID" with status "Accepted"
+    And   the operator has provisioned id token "DEEVCC00000001C" of type "eMAID" with status "Accepted"
           and account {"energyTransfer": ["AC_three_phase", "AC_BPT"]}
     And   the run has the value "contract-hash-data"
 
@@ -34,7 +34,7 @@ Scenario: CSMS sets the power of a bidirectional transaction
           "AvailabilityState"}}]}
     Then  the CSMS answers within 10 seconds
 
-    When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC000000018", "type": "eMAID"},
+    When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC00000001C", "type": "eMAID"},
           "iso15118CertificateHashData": "<contract-hash-data>"}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "certificateStatus": "Accepted",
           "allowedEnergyTransfer": ["AC_three_phase", "AC_BPT"]} within 30 seconds
@@ -42,7 +42,7 @@ Scenario: CSMS sets the power of a bidirectional transaction
     When  station "CP01" sends TransactionEvent
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 0,
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "EVConnected"}, "evse": {"id":
-          1, "connectorId": 1}, "idToken": {"idToken": "DEEVCC000000018", "type": "eMAID", "additionalInfo":
+          1, "connectorId": 1}, "idToken": {"idToken": "DEEVCC00000001C", "type": "eMAID", "additionalInfo":
           [{"additionalIdToken": "0102030405060708", "type": "EVCCID"}]}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
 
@@ -80,7 +80,7 @@ Scenario: CSMS sets the power of a bidirectional transaction
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,
-          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "DEEVCC000000018",
+          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "DEEVCC00000001C",
           "type": "eMAID"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
 
