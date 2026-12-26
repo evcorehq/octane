@@ -105,6 +105,7 @@ for subcommand-specific documentation.`,
 	cmd.AddCommand(newTUICmd(flags))
 	cmd.AddCommand(newValidateCmd())
 	cmd.AddCommand(newCompareCmd())
+	cmd.AddCommand(newScoreCmd())
 	cmd.AddCommand(newCacheCmd(flags))
 	cmd.AddCommand(newCompletionCmd(cmd))
 	cmd.AddCommand(newKeywordsCmd())

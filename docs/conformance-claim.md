@@ -73,6 +73,13 @@ Operator-assisted:       12 scenarios skipped (CI mode)
 Overall conformance:     wire-tier, partial coverage
 ```
 
+### A score is not a certificate
+
+`octane score` turns the results into a score from 0 to 1000 (ADR 0034). It is
+OCTANE's own measure. The weights are a choice, and the output shows how much
+the score moves when they change. "Ready" for a certificate means that the
+stories behind its mandatory cases passed. Only the OCA gives a certificate.
+
 ### OCTANE does not warrant the test suite's correctness
 
 OCTANE's stories are independently authored from the published OCPP
