@@ -1,0 +1,392 @@
+// SPDX-License-Identifier: MIT
+
+//go:build !unit && !integration
+
+package adaptercheck_test
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/coder/websocket"
+	ocpp16json "github.com/evcorehq/ocpp16j"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16messages/clearcache"
+	"github.com/evcorehq/ocpp16messages/getlocallistversion"
+	types "github.com/evcorehq/ocpp16types"
+
+	"github.com/evcorehq/octane/cmd/octane/internal/adaptercheck"
+	"github.com/evcorehq/octane/pkg/control"
+)
+
+const token = "secret"
+
+func fail(w http.ResponseWriter, status int, code string) {
+	w.WriteHeader(status)
+	_, _ = fmt.Fprintf(w, `{"error":%q,"message":"text"}`, code)
+}
+
+// allowed tells whether the contract allows the body of a request.
+func allowed(req *http.Request) bool {
+	text, _ := io.ReadAll(req.Body)
+
+	var body map[string]any
+	if json.Unmarshal(text, &body) != nil || body["color"] != nil {
+		return false
+	}
+
+	switch {
+	case body["status"] == "Maybe", body["status"] == "ConcurrentTx":
+		return false
+	case strings.Count(req.URL.Path, "/") == strings.Count("/v1/stations/x", "/") &&
+		strings.HasPrefix(req.URL.Path, "/v1/stations/"):
+		return body["ocppVersion"] != nil
+	default:
+		return true
+	}
+}
+
+// adapter keeps the contract. It supports no payment, and its CSMS refuses a
+// command, because the station is not connected.
+func adapter(w http.ResponseWriter, req *http.Request) {
+	path := req.URL.Path
+
+	switch {
+	case req.Header.Get("Authorization") != "Bearer "+token:
+		fail(w, http.StatusUnauthorized, "unauthorized")
+	case !allowed(req):
+		fail(w, http.StatusBadRequest, "invalid_request")
+	case strings.Contains(path, "OCTANE-UNKNOWN"):
+		fail(w, http.StatusNotFound, "unknown_station")
+	case strings.HasSuffix(path, "/payments"):
+		fail(w, http.StatusNotImplemented, "not_supported")
+	case strings.Contains(path, "/commands/"):
+		fail(w, http.StatusBadGateway, "csms_refused")
+	case req.Method == http.MethodPost:
+		w.WriteHeader(http.StatusAccepted)
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+func check(t *testing.T, handler http.HandlerFunc, bearer string) map[string]adaptercheck.Result {
+	t.Helper()
+
+	server := httptest.NewServer(handler)
+	defer server.Close()
+
+	results, err := adaptercheck.Run(t.Context(), server.URL+"/", bearer)
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+
+	byName := make(map[string]adaptercheck.Result, len(results))
+	for _, result := range results {
+		byName[result.Name] = result
+	}
+
+	if len(byName) != len(results) {
+		t.Error("two checks have one name")
+	}
+
+	return byName
+}
+
+func TestRun(t *testing.T) {
+	t.Parallel()
+
+	results := check(t, adapter, token)
+
+	for name, result := range results {
+		want := adaptercheck.Works
+		if name == "Pay at a terminal" {
+			want = adaptercheck.NotSupported
+		}
+
+		if result.Status != want {
+			t.Errorf("%s: %+v, want %q", name, result, want)
+		}
+	}
+}
+
+// Without a token the adapter cannot be asked to refuse a request without it.
+func TestRun_NoToken(t *testing.T) {
+	t.Parallel()
+
+	results := check(t, func(w http.ResponseWriter, req *http.Request) {
+		if req.Header.Get("Authorization") != "" {
+			t.Error("the check sent a token")
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	}, "")
+
+	if _, found := results["Refuse a request without the bearer token"]; found {
+		t.Error("the check asks for a token that nobody set")
+	}
+}
+
+func TestRun_Breaks(t *testing.T) {
+	t.Parallel()
+
+	const (
+		register = "Register a station of OCPP 1.6"
+		refuse   = "Refuse a member that is not in the contract"
+	)
+
+	for name, tc := range map[string]struct {
+		handler http.HandlerFunc
+		check   string
+		detail  string
+	}{
+		"wrong success": {
+			func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }, register, "HTTP 200, want 204",
+		},
+		"accepts all": {
+			func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }, refuse,
+			"HTTP 204, want 400",
+		},
+		"unknown status": {
+			func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusTeapot) }, register, "no such status",
+		},
+		"no JSON": {
+			func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusBadGateway) }, register,
+			"not a JSON object",
+		},
+		"wrong code": {
+			func(w http.ResponseWriter, _ *http.Request) { fail(w, http.StatusBadGateway, "oops") }, register,
+			`"oops", want "csms_refused"`,
+		},
+		"no message": {
+			func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusBadGateway)
+				_, _ = io.WriteString(w, `{"error":"csms_refused"}`)
+			}, register, "no message",
+		},
+		"refuses a registration": {
+			func(w http.ResponseWriter, _ *http.Request) { fail(w, http.StatusBadGateway, "csms_refused") }, register,
+			"HTTP 502, want 204: text",
+		},
+		"no answer": {
+			func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) }, register, "no answer",
+		},
+		"half an answer": {
+			func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Length", "10")
+				_, _ = io.WriteString(w, "{")
+			}, register, "no whole answer",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := check(t, tc.handler, "")[tc.check]
+			if got.Status != adaptercheck.Breaks || !strings.Contains(got.Detail, tc.detail) {
+				t.Errorf("%s: %+v, want %q", tc.check, got, tc.detail)
+			}
+		})
+	}
+}
+
+func TestRun_Errors(t *testing.T) {
+	t.Parallel()
+
+	for _, address := range []string{"", "localhost:8100", "ws://localhost:8100", "http://[::1"} {
+		if _, err := adaptercheck.Run(t.Context(), address, ""); !errors.Is(err, adaptercheck.ErrAddress) {
+			t.Errorf("Run(%q) = %v, want %v", address, err, adaptercheck.ErrAddress)
+		}
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	if _, err := adaptercheck.Run(ctx, "http://localhost:1", ""); !errors.Is(err, context.Canceled) {
+		t.Errorf("Run = %v, want %v", err, context.Canceled)
+	}
+}
+
+// csms is a CSMS and its adapter in one server. The CSMS answers a
+// BootNotification with registration. A command gets the answer status, and
+// arrives at the station when it is 202.
+func csms(t *testing.T, registration types.RegistrationStatus, status int, code string) *httptest.Server {
+	t.Helper()
+
+	commands := make(chan struct{}, 1)
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		switch {
+		case !strings.HasPrefix(req.URL.Path, "/v1/"):
+			serveStation(t, w, req, registration, commands)
+		case !strings.Contains(req.URL.Path, "/commands/"):
+			w.WriteHeader(http.StatusNoContent)
+		case status != http.StatusAccepted:
+			fail(w, status, code)
+			close(commands) // The station leaves, so the story does not wait.
+		default:
+			w.WriteHeader(status)
+
+			commands <- struct{}{}
+		}
+	}))
+	t.Cleanup(server.Close)
+
+	return server
+}
+
+// serveStation answers one BootNotification, sends a request that nobody asked
+// for, and sends ClearCache when it is asked to.
+func serveStation(
+	t *testing.T,
+	w http.ResponseWriter,
+	req *http.Request,
+	registration types.RegistrationStatus,
+	commands <-chan struct{},
+) {
+	t.Helper()
+
+	conn, err := websocket.Accept(w, req, &websocket.AcceptOptions{Subprotocols: []string{"ocpp1.6"}})
+	if err != nil {
+		return
+	}
+
+	defer func() { _ = conn.CloseNow() }()
+
+	_, text, err := conn.Read(req.Context())
+	if err != nil {
+		t.Errorf("read: %v", err)
+
+		return
+	}
+
+	message, err := ocpp16json.Parse(text)
+	if err != nil {
+		t.Errorf("parse: %v", err)
+
+		return
+	}
+
+	boot, isCall := message.(ocpp16json.Call)
+	if !isCall {
+		t.Errorf("got %T, want a Call", message)
+
+		return
+	}
+
+	_ = conn.Write(req.Context(), websocket.MessageText, bootAnswer(t, boot.UniqueId(), registration))
+
+	if registration != types.RegistrationStatusAccepted {
+		return
+	}
+
+	_ = conn.Write(req.Context(), websocket.MessageText, call(t, "GetLocalListVersion", getlocallistversion.NewReq()))
+
+	if _, text, _ := conn.Read(req.Context()); !strings.Contains(string(text), "NotImplemented") {
+		t.Errorf("answer to an unknown request: %s", text)
+	}
+
+	select {
+	case _, sent := <-commands:
+		if !sent {
+			return
+		}
+
+		_ = conn.Write(req.Context(), websocket.MessageText, call(t, "ClearCache", clearcache.NewReq()))
+	case <-req.Context().Done():
+	}
+
+	_, _, _ = conn.Read(req.Context())
+}
+
+func bootAnswer(t *testing.T, id ocpp16json.UniqueId, status types.RegistrationStatus) []byte {
+	t.Helper()
+
+	now, errTime := types.NewDateTime("2026-01-01T00:00:00Z")
+	interval, errInterval := types.NewInteger(300)
+	conf, errConf := bootnotification.NewConf(bootnotification.ConfFields{
+		CurrentTime: now, Interval: interval, Status: status,
+	})
+	payload, errPayload := ocpp16json.EncodePayload(conf)
+	result, errResult := ocpp16json.NewCallResult(id, payload)
+	text, errText := result.MarshalJSON()
+
+	if err := errors.Join(errTime, errInterval, errConf, errPayload, errResult, errText); err != nil {
+		t.Error(err)
+	}
+
+	return text
+}
+
+func call[P ocpp16json.Payload](t *testing.T, action ocpp16json.Action, req P) []byte {
+	t.Helper()
+
+	payload, errPayload := ocpp16json.EncodePayload(req)
+	id, errID := ocpp16json.NewUniqueId("1")
+	message, errCall := ocpp16json.NewCall(id, action, payload)
+	text, errText := message.MarshalJSON()
+
+	if err := errors.Join(errPayload, errID, errCall, errText); err != nil {
+		t.Error(err)
+	}
+
+	return text
+}
+
+func TestRunCommand(t *testing.T) {
+	t.Parallel()
+
+	const accepted, rejected = types.RegistrationStatusAccepted, types.RegistrationStatusRejected
+
+	for name, tc := range map[string]struct {
+		registration types.RegistrationStatus
+		status       int
+		code         string
+		want         adaptercheck.Status
+		detail       string
+	}{
+		"arrives":       {accepted, http.StatusAccepted, "", adaptercheck.Works, ""},
+		"not supported": {accepted, http.StatusNotImplemented, "not_supported", adaptercheck.NotSupported, "text"},
+		"refused":       {accepted, http.StatusBadGateway, "csms_refused", adaptercheck.Breaks, "text"},
+		"not accepted":  {rejected, http.StatusAccepted, "", adaptercheck.Breaks, "status Rejected"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			server := csms(t, tc.registration, tc.status, tc.code)
+
+			client, err := control.New(server.URL, "", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			got := adaptercheck.RunCommand(t.Context(), strings.Replace(server.URL, "http", "ws", 1), client)
+			if got.Status != tc.want || !strings.Contains(got.Detail, tc.detail) {
+				t.Errorf("RunCommand = %+v, want %q and %q", got, tc.want, tc.detail)
+			}
+		})
+	}
+}
+
+// The station cannot connect: no server listens at the address of the CSMS.
+func TestRunCommand_NoCSMS(t *testing.T) {
+	t.Parallel()
+
+	server := csms(t, types.RegistrationStatusAccepted, http.StatusAccepted, "")
+
+	client, err := control.New(server.URL, "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, endpoint := range []string{"ws://127.0.0.1:1", "ws://[::1"} {
+		if got := adaptercheck.RunCommand(t.Context(), endpoint, client); got.Status != adaptercheck.Breaks {
+			t.Errorf("RunCommand(%q) = %+v", endpoint, got)
+		}
+	}
+}

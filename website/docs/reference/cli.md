@@ -17,6 +17,7 @@ octane [global-flags] <command> [command-flags] [args]
 |---|---|
 | `run` | Run `.story` conformance suites against a CSMS. |
 | `list` | List the stories that a filter selects. |
+| `adapter check` | Test whether a control adapter keeps the contract. |
 | `validate` | Parse and validate story files without executing them. |
 | `keywords` | Inspect the registered keyword vocabulary. |
 | `cache` | Manage the content-addressed result cache. |
@@ -220,6 +221,41 @@ A report has the messages and the reason of a failure, but not the result of
 each step, nor the time and direction of a message.
 
 The copy needs a terminal that supports OSC 52. Some terminals ask first.
+
+## `octane adapter check`
+
+Tests whether a control adapter keeps the control contract (ADR 0035). It sends
+each operation, and requests that the contract forbids. It says nothing about
+the conformance of the CSMS.
+
+```text
+octane adapter check [address] [flags]
+```
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--connection` | string | `` | [Connection profile](../concepts/profiles.md) with the address of the adapter and of the CSMS. |
+| `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS. With it, the check also connects a station over OCPP 1.6 and checks that a command arrives. |
+| `--format` | string | `text` | `text` or `json`. |
+
+Each request has one of these results:
+
+| Result | Meaning |
+|---|---|
+| `works` | The adapter answers as the contract says. |
+| `not supported` | The adapter answers `501`: it leaves this operation out. |
+| `breaks the contract` | Any other answer. The detail says what was wrong. |
+
+The check uses the station `OCTANE-CHECK` and its own id tokens. The CSMS keeps
+them after the check. The bearer token comes from `OCTANE_CONTROL_TOKEN`.
+
+**Exit codes.** `0` the adapter keeps the contract · `1` an answer breaks it ·
+`64` wrong flag or address · `2` the check was stopped.
+
+```bash
+octane adapter check http://localhost:8100
+octane adapter check http://localhost:8100 --csms-endpoint ws://localhost:9000
+```
 
 ## `octane validate stories`
 
