@@ -45,6 +45,20 @@ func TestApplyShardFilter(t *testing.T) {
 	}
 }
 
+// The shard of a story is part of the contract (ADR 0019): it must not change
+// between two versions, or a run in shards of both would leave out stories.
+func TestApplyShardFilter_fixedShard(t *testing.T) {
+	t.Parallel()
+
+	for id, shard := range map[string]int{"boot": 1, "heartbeat": 1, "authorize": 2} {
+		stories := []*ast.Story{{Meta: ast.Meta{ID: id}}}
+
+		if len(applyShardFilter(stories, shard, 4)) != 1 {
+			t.Errorf("%s is not in shard %d of 4", id, shard)
+		}
+	}
+}
+
 func TestInSection(t *testing.T) {
 	t.Parallel()
 

@@ -28,7 +28,7 @@ func newStoryFleet(server api.FleetServer) *storyFleet {
 		return nil
 	}
 
-	return &storyFleet{FleetServer: server, isRunning: false}
+	return &storyFleet{FleetServer: server}
 }
 
 // StartFleet implements api.FleetServer.

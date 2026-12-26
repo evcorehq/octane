@@ -12,15 +12,9 @@ import (
 	"github.com/evcorehq/octane/pkg/engine/clock"
 )
 
-const (
-	// schemaVersion is the current schema version written into
-	// version.json by [Open]. Readers compare this value against
-	// the supported range to detect incompatible cache directories.
-	schemaVersion = 1
-
-	// cacheDirPerm is the permission bits for cache sub-directories.
-	cacheDirPerm = 0o750
-)
+// schemaVersion is the current schema version, which [Open] writes into
+// version.json and [FileCache.Put] into each entry.
+const schemaVersion = 1
 
 // versionStamp is the structure written to version.json at
 // cache-open time. It lets operators and future OCTANE versions
@@ -50,28 +44,7 @@ type versionStamp struct {
 // Open returns an error if dir cannot be created, if the directory
 // tree is not writable, or if the version stamp cannot be written.
 func Open(dir string) (*FileCache, error) {
-	subDirs := []string{
-		filepath.Join(dir, "results"),
-		filepath.Join(dir, "locks"),
-	}
-
-	for _, sub := range subDirs {
-		err := os.MkdirAll(sub, cacheDirPerm)
-		if err != nil {
-			return nil, fmt.Errorf(
-				"cache: create directory %q: %w",
-				sub,
-				err,
-			)
-		}
-	}
-
-	err := writeVersionStamp(dir)
-	if err != nil {
-		return nil, err
-	}
-
-	return &FileCache{dir: dir, clk: clock.Real()}, nil
+	return OpenWithClock(dir, clock.Real())
 }
 
 // OpenWithClock is identical to [Open] but uses the supplied clock
@@ -80,13 +53,10 @@ func Open(dir string) (*FileCache, error) {
 // control over cache expiry without real wall-clock delay
 // (constitution principle IV).
 func OpenWithClock(dir string, clk clock.Clock) (*FileCache, error) {
-	subDirs := []string{
-		filepath.Join(dir, "results"),
-		filepath.Join(dir, "locks"),
-	}
+	for _, name := range []string{"results", "locks"} {
+		sub := filepath.Join(dir, name)
 
-	for _, sub := range subDirs {
-		err := os.MkdirAll(sub, cacheDirPerm)
+		err := os.MkdirAll(sub, cacheDirMode)
 		if err != nil {
 			return nil, fmt.Errorf(
 				"cache: create directory %q: %w",

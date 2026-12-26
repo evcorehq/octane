@@ -45,13 +45,10 @@ func readInbound(msgType websocket.MessageType, data []byte) inboundFrame {
 	var elements []json.RawMessage
 
 	if msgType != websocket.MessageText || json.Unmarshal(data, &elements) != nil || elements == nil {
-		return inboundFrame{
-			text:    nil,
-			invalid: &InvalidMessageError{Binary: msgType != websocket.MessageText, Data: data},
-		}
+		return inboundFrame{invalid: &InvalidMessageError{Binary: msgType != websocket.MessageText, Data: data}}
 	}
 
-	return inboundFrame{text: data, invalid: nil}
+	return inboundFrame{text: data}
 }
 
 // newStationHandle allocates a Handle, starts the reader goroutine,
@@ -71,8 +68,6 @@ func newStationHandle(
 		conn:     conn,
 		inbound:  make(chan inboundFrame, inboundBufSize),
 		closed:   make(chan struct{}),
-		once:     sync.Once{},
-		readErr:  atomic.Pointer[error]{},
 		maxBytes: maxBytes,
 	}
 
@@ -218,15 +213,14 @@ func (sta *Handle) IsOpen() bool {
 func (sta *Handle) drainOnClose() (inboundFrame, error) {
 	select {
 	case next, ok := <-sta.inbound:
-		if ok {
-			return next, nil
+		if !ok {
+			return inboundFrame{}, sta.closeError()
 		}
 
-		return inboundFrame{}, sta.closeError()
+		return next, nil
 	default:
+		return inboundFrame{}, &StationClosedError{}
 	}
-
-	return inboundFrame{}, &StationClosedError{}
 }
 
 // closeError returns the appropriate error for when the inbound channel closes.
@@ -254,29 +248,19 @@ func (sta *Handle) readLoop(ctx context.Context) {
 	defer close(sta.inbound)
 
 	for {
-		if done := sta.readOneFrame(ctx); done {
+		msgType, data, err := sta.conn.Read(ctx)
+		if err != nil {
+			sta.storeReadError(err)
+
+			return
+		}
+
+		select {
+		case sta.inbound <- readInbound(msgType, data):
+		case <-sta.closed:
 			return
 		}
 	}
-}
-
-// readOneFrame reads a single frame from the WebSocket and forwards it to
-// the inbound channel. It returns true when the loop should terminate.
-func (sta *Handle) readOneFrame(ctx context.Context) bool {
-	msgType, data, err := sta.conn.Read(ctx)
-	if err != nil {
-		sta.storeReadError(err)
-
-		return true
-	}
-
-	select {
-	case sta.inbound <- readInbound(msgType, data):
-	case <-sta.closed:
-		return true
-	}
-
-	return false
 }
 
 // storeReadError records a *FrameTooLargeError when an inbound frame is

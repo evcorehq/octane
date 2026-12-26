@@ -3,6 +3,7 @@
 package runner
 
 import (
+	"crypto/sha256"
 	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
@@ -95,7 +96,7 @@ func endpointSHA(cfg Config) (string, error) {
 // storySHA returns the hash of a story and of all its prerequisites. The
 // path of a file is not part of it, so a cache works in another folder.
 func storySHA(storyAST *ast.Story, storyIdx storyIndex) (string, error) {
-	stories := slices.Clone(collectPrerequisites([]*ast.Story{storyAST}, storyIdx))
+	stories := collectPrerequisites([]*ast.Story{storyAST}, storyIdx)
 
 	for index, one := range stories {
 		withoutPath := *one
@@ -113,7 +114,7 @@ func hashJSON(value any) (string, error) {
 		return "", fmt.Errorf("runner: hash cache key: %w", err)
 	}
 
-	sum := sha256Of(text)
+	sum := sha256.Sum256(text)
 
 	return hex.EncodeToString(sum[:]), nil
 }

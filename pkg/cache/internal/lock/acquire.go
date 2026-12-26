@@ -25,11 +25,6 @@ import (
 //	}
 var ErrLockTimeout = errors.New("lock: timed out waiting for lock")
 
-// errRetry is an internal sentinel used by [tryAcquireOnce] to
-// signal that the lock was busy and the caller should loop again.
-// It is never returned to external callers.
-var errRetry = errors.New("lock: busy, retry")
-
 // lockCloser wraps an *os.File returned by lockFile and implements
 // io.Closer by calling unlockFile on Close.
 type lockCloser struct {
@@ -47,29 +42,12 @@ func (lc *lockCloser) Close() error {
 	return nil
 }
 
-// maxBackoffDelay is the upper bound for exponential backoff in [Acquire].
-const maxBackoffDelay = 100 * time.Millisecond
-
-// backoffState holds the mutable retry-loop state for [Acquire].
-// Keeping it in a struct reduces the number of parameters threaded
-// through the loop and keeps cognitive complexity below 7.
-type backoffState struct {
-	delay    time.Duration
-	maxDelay time.Duration
-}
-
-// next returns the current delay and advances the state to the next
-// (doubled) delay, capped at maxDelay.
-func (bs *backoffState) next() time.Duration {
-	current := bs.delay
-	bs.delay *= 2
-
-	if bs.delay > bs.maxDelay {
-		bs.delay = bs.maxDelay
-	}
-
-	return current
-}
+// minBackoff and maxBackoff are the shortest and the longest time that
+// [Acquire] waits before it tries again.
+const (
+	minBackoff = time.Millisecond
+	maxBackoff = 100 * time.Millisecond
+)
 
 // Acquire attempts to obtain an exclusive flock on the file at
 // lockPath, returning an [io.Closer] that releases the lock when
@@ -89,22 +67,26 @@ func Acquire(
 	lockPath string,
 	timeout time.Duration,
 ) (io.Closer, error) {
-	deadline, cancelFn := buildDeadlineContext(ctx, timeout)
-	defer cancelFn()
+	if timeout > 0 {
+		var cancel context.CancelFunc
 
-	backoff := &backoffState{
-		delay:    time.Millisecond,
-		maxDelay: maxBackoffDelay,
+		ctx, cancel = context.WithTimeout(ctx, timeout)
+		defer cancel()
 	}
 
-	for {
-		closer, err := tryAcquireOnce(deadline, lockPath, backoff)
-		if err != nil && !errors.Is(err, errRetry) {
-			return nil, err
+	for delay := minBackoff; ; delay = min(2*delay, maxBackoff) {
+		fileHandle, err := lockFile(lockPath)
+		if err == nil {
+			return &lockCloser{file: fileHandle}, nil
 		}
 
-		if closer != nil {
-			return closer, nil
+		if !errors.Is(err, ErrLockBusy) {
+			return nil, fmt.Errorf("lock: Acquire: %w", err)
+		}
+
+		err = sleepOrCancel(ctx, delay)
+		if err != nil {
+			return nil, err
 		}
 	}
 }
@@ -140,76 +122,20 @@ func TryAcquire(
 	return nil, fmt.Errorf("lock: TryAcquire: %w", err)
 }
 
-// tryAcquireOnce performs a single attempt to lock lockPath.
-// It returns a non-nil [io.Closer] on success, [errRetry] when the
-// lock is busy and the caller should sleep-and-retry, or a terminal
-// error when the attempt must be abandoned (non-busy I/O error or
-// timeout).
-func tryAcquireOnce(
-	deadline context.Context,
-	lockPath string,
-	backoff *backoffState,
-) (io.Closer, error) {
-	fileHandle, err := lockFile(lockPath)
-	if err == nil {
-		return &lockCloser{file: fileHandle}, nil
-	}
-
-	if !errors.Is(err, ErrLockBusy) {
-		return nil, fmt.Errorf("lock: Acquire: %w", err)
-	}
-
-	sleepErr := sleepOrCancel(deadline, backoff.next())
-	if sleepErr != nil {
-		return nil, sleepErr
-	}
-
-	return nil, errRetry
-}
-
-// buildDeadlineContext returns a child context that expires at the
-// earlier of ctx's own deadline and now+timeout (when timeout > 0).
-// The returned cancel function must always be called by the caller.
-func buildDeadlineContext(
-	ctx context.Context,
-	timeout time.Duration,
-) (context.Context, context.CancelFunc) {
-	if timeout <= 0 {
-		return context.WithCancel(ctx)
-	}
-
-	return context.WithTimeout(ctx, timeout)
-}
-
-// sleepOrCancel waits for sleepDuration, returning early with
-// [ErrLockTimeout] if the deadline context has expired, or
-// ctx.Err() if the parent context was cancelled for another reason.
-func sleepOrCancel(
-	deadline context.Context,
-	sleepDuration time.Duration,
-) error {
-	timer := time.NewTimer(sleepDuration)
+// sleepOrCancel waits for delay. It returns [ErrLockTimeout] when the deadline
+// of ctx comes first, and ctx.Err() when ctx is canceled first.
+func sleepOrCancel(ctx context.Context, delay time.Duration) error {
+	timer := time.NewTimer(delay)
 	defer timer.Stop()
 
 	select {
-	case <-deadline.Done():
-		return mapContextErr(deadline.Err())
-
 	case <-timer.C:
 		return nil
-	}
-}
+	case <-ctx.Done():
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			return ErrLockTimeout
+		}
 
-// mapContextErr translates a context error into the appropriate
-// sentinel for callers of [Acquire].
-//
-//   - context.DeadlineExceeded → [ErrLockTimeout] (our timeout fired).
-//   - any other error (context.Canceled) → returned as-is so callers
-//     can distinguish a deliberate cancellation from a timeout.
-func mapContextErr(ctxErr error) error {
-	if errors.Is(ctxErr, context.DeadlineExceeded) {
-		return ErrLockTimeout
+		return ctx.Err() //nolint:wrapcheck // the caller wraps it
 	}
-
-	return ctxErr
 }

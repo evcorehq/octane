@@ -7,10 +7,10 @@ import (
 	mrand "math/rand/v2"
 )
 
-// pcrStreamSalt is mixed with the user-provided seed to differentiate
+// pcgStreamSalt is mixed with the user-provided seed to differentiate
 // the PCG stream from the seed sequence, ensuring distinct output
 // even for seed values that are powers of two or otherwise symmetric.
-const pcrStreamSalt uint64 = 0xDEADBEEF
+const pcgStreamSalt uint64 = 0xDEADBEEF
 
 // DeterministicRand wraps math/rand/v2 with a fixed PCG seed so that the
 // same seed always produces the same sequence across platforms and Go
@@ -26,7 +26,7 @@ type DeterministicRand struct {
 func Deterministic(seed uint64) *DeterministicRand {
 	return &DeterministicRand{
 		//nolint:gosec // G404: math/rand/v2 is intentional; test double.
-		rng: mrand.New(mrand.NewPCG(seed, seed^pcrStreamSalt)),
+		rng: mrand.New(mrand.NewPCG(seed, seed^pcgStreamSalt)),
 	}
 }
 

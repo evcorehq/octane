@@ -39,14 +39,6 @@ var errUnsupportedScheme = errors.New(
 	"transport: unsupported URL scheme (want ws or wss)",
 )
 
-// allowedSchemes returns the set of URL schemes accepted by Dial.
-func allowedSchemes() map[string]struct{} {
-	return map[string]struct{}{
-		"ws":  {},
-		"wss": {},
-	}
-}
-
 // Dial opens a WebSocket connection to rawURL and returns a [Station] handle.
 //
 // rawURL must use the "ws" or "wss" scheme. Dial performs the WebSocket
@@ -72,7 +64,7 @@ func Dial(
 		return nil, fmt.Errorf("transport: invalid URL: %w", err)
 	}
 
-	if _, ok := allowedSchemes()[parsed.Scheme]; !ok {
+	if parsed.Scheme != "ws" && parsed.Scheme != "wss" {
 		return nil, fmt.Errorf(
 			"%w: got %q",
 			errUnsupportedScheme,
@@ -103,8 +95,6 @@ func dialWebSocket(
 	safeURL string,
 	opts DialOptions,
 ) (*websocket.Conn, int64, error) {
-	tlsCfg := buildTLSConfig(safeURL, opts)
-
 	maxBytes := opts.MaxFrameBytes
 	if maxBytes <= 0 {
 		maxBytes = defaultMaxFrameBytes
@@ -118,11 +108,12 @@ func dialWebSocket(
 	dialCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	wsOpts := new(websocket.DialOptions)
-	wsOpts.Subprotocols = opts.Subprotocols
-	wsOpts.CompressionMode = websocket.CompressionDisabled
-	wsOpts.HTTPClient = buildHTTPClient(tlsCfg)
-	wsOpts.HTTPHeader = buildHeader(opts.BasicAuth)
+	wsOpts := &websocket.DialOptions{
+		HTTPClient:      buildHTTPClient(buildTLSConfig(safeURL, opts)),
+		HTTPHeader:      buildHeader(opts.BasicAuth),
+		Subprotocols:    opts.Subprotocols,
+		CompressionMode: websocket.CompressionDisabled,
+	}
 
 	// A refused handshake leaves an idle connection. The connection of a
 	// station is not idle, so it stays open.
@@ -166,13 +157,9 @@ func validateSubprotocol(
 	conn *websocket.Conn,
 	subprotocols []string,
 ) error {
-	if len(subprotocols) == 0 {
-		return nil
-	}
-
 	negotiated := conn.Subprotocol()
 
-	if contains(subprotocols, negotiated) {
+	if len(subprotocols) == 0 || slices.Contains(subprotocols, negotiated) {
 		return nil
 	}
 
@@ -196,12 +183,10 @@ func buildTLSConfig(safeURL string, opts DialOptions) *tls.Config {
 		return nil // nil → system defaults, always TLS 1.2+ in modern Go
 	}
 
-	base := opts.TLSConfig
-	if base == nil {
-		base = new(tls.Config)
+	cfg := opts.TLSConfig.Clone()
+	if cfg == nil {
+		cfg = new(tls.Config)
 	}
-
-	cfg := base.Clone()
 
 	// Enforce TLS 1.2 floor regardless of caller-supplied value.
 	if cfg.MinVersion < tls.VersionTLS12 {
@@ -227,18 +212,14 @@ func buildTLSConfig(safeURL string, opts DialOptions) *tls.Config {
 // [http.DefaultTransport]: other code can close its idle connections while
 // this dial takes one of them, and the dial then fails.
 func buildHTTPClient(tlsCfg *tls.Config) *http.Client {
-	transport := new(http.Transport)
-	transport.TLSClientConfig = tlsCfg
+	transport := &http.Transport{TLSClientConfig: tlsCfg}
 
 	if tlsCfg == nil {
 		// As the shared transport does for ws:// URLs.
 		transport.Proxy = http.ProxyFromEnvironment
 	}
 
-	client := new(http.Client)
-	client.Transport = transport
-
-	return client
+	return &http.Client{Transport: transport}
 }
 
 // buildHeader returns the extra headers of the upgrade request: the
@@ -273,39 +254,13 @@ func wrapDialError(safeURL string, resp *http.Response, cause error) error {
 	return fmt.Errorf("transport: dial %q: %w", safeURL, cause)
 }
 
-// isTLSError reports whether err originates from a TLS or x509 failure.
-// Prefixes "tls: " and "x509: " are checked first; "handshake failure" is
-// kept as a fallback for older library versions. The broad "certificate"
-// marker was removed to avoid false positives from CSMS error bodies.
+// isTLSError reports whether err originates from a TLS or x509 failure. It
+// looks for "handshake failure" too, for older library versions, but not for
+// "certificate", which the body of an HTTP error can hold.
 func isTLSError(err error) bool {
-	if err == nil {
-		return false
-	}
-
 	msg := err.Error()
 
-	for _, marker := range tlsErrorMarkers() {
-		if strings.Contains(msg, marker) {
-			return true
-		}
-	}
-
-	return false
-}
-
-// tlsErrorMarkers returns the slice of substrings that identify TLS/x509
-// errors. Deliberately narrow: "certificate" was removed (too broad — a CSMS
-// could return "certificate" in an HTTP 400 body, causing a false
-// TLSValidationError).
-func tlsErrorMarkers() []string {
-	return []string{
-		"tls: ",
-		"x509: ",
-		"handshake failure",
-	}
-}
-
-// contains reports whether needle is an element of haystack.
-func contains(haystack []string, needle string) bool {
-	return slices.Contains(haystack, needle)
+	return slices.ContainsFunc([]string{"tls: ", "x509: ", "handshake failure"}, func(marker string) bool {
+		return strings.Contains(msg, marker)
+	})
 }

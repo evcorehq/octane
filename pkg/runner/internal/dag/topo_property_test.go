@@ -3,9 +3,8 @@
 //go:build !functional && !integration
 
 // Package dag_test contains property-based tests for the DAG package.
-// These tests verify that TopologicalOrder either returns
-// a valid, deterministic topological order or returns *ErrCycle as
-// appropriate.
+// These tests verify that TopologicalOrder returns a valid, deterministic
+// topological order, and that AddEdge refuses a cycle.
 package dag_test
 
 import (
@@ -75,33 +74,20 @@ func Test_dag_TopologicalOrder_validDAG(t *testing.T) {
 	rng := mrand.New(mrand.NewPCG(fixedSeed, fixedSeed^0xDEADBEEF))
 
 	for iter := range propertyIterations {
-		grph, edges := buildRandomDAG(rng)
+		grph, edges := buildRandomDAG(t, rng)
 
-		order1, err := dag.TopologicalOrder(grph)
-		if err != nil {
-			t.Errorf("iter %d: expected nil error, got %v", iter, err)
-
-			continue
-		}
+		order1 := dag.TopologicalOrder(grph)
 
 		assertNodesExactlyOnce(t, iter, grph.Nodes(), order1)
 		assertEdgesRespected(t, iter, edges, order1)
 
-		order2, err2 := dag.TopologicalOrder(grph)
-		if err2 != nil {
-			t.Errorf("iter %d: second call failed: %v", iter, err2)
-
-			continue
-		}
-
-		assertOrderEqual(t, iter, order1, order2)
+		assertOrderEqual(t, iter, order1, dag.TopologicalOrder(grph))
 	}
 }
 
-// Test_dag_TopologicalOrder_cycleReturnsErrCycle verifies that a graph
-// containing a three-node cycle (A→B→C→A) causes TopologicalOrder to
-// return an *ErrCycle value.
-func Test_dag_TopologicalOrder_cycleReturnsErrCycle(t *testing.T) {
+// Test_dag_AddEdge_cycleReturnsCycleError verifies that AddEdge refuses the
+// edge that closes a three-node cycle (A→B→C→A) and names the edges of it.
+func Test_dag_AddEdge_cycleReturnsCycleError(t *testing.T) {
 	t.Parallel()
 
 	grph := dag.New()
@@ -120,21 +106,26 @@ func Test_dag_TopologicalOrder_cycleReturnsErrCycle(t *testing.T) {
 		t.Fatalf("AddEdge B→C: unexpected error: %v", err)
 	}
 
-	// C→A closes the cycle; AddEdge should detect and return *ErrCycle.
+	// C→A closes the cycle; AddEdge should detect and return *CycleError.
 	cycleErr := grph.AddEdge(dag.Edge{From: cycleNodeC, To: cycleNodeA})
 
 	var errCycle *dag.CycleError
 	if !errors.As(cycleErr, &errCycle) {
-		t.Fatalf("AddEdge C→A: expected *ErrCycle, got %v", cycleErr)
+		t.Fatalf("AddEdge C→A: expected *CycleError, got %v", cycleErr)
 	}
 
-	// After the failed edge insertion the graph still has only A→B→C.
-	// Attempt to force a cycle via a manually constructed cyclic graph
-	// by bypassing AddEdge (we cannot — the API prevents it). Instead
-	// verify that TopologicalOrder on the intact graph succeeds.
-	_, topoErr := dag.TopologicalOrder(grph)
-	if topoErr != nil {
-		t.Errorf("TopologicalOrder on A→B→C (no cycle): got %v", topoErr)
+	want := []dag.Edge{
+		{From: cycleNodeC, To: cycleNodeA},
+		{From: cycleNodeA, To: cycleNodeB},
+		{From: cycleNodeB, To: cycleNodeC},
+	}
+	if !slices.Equal(errCycle.Edges, want) {
+		t.Errorf("cycle = %v, want %v", errCycle.Edges, want)
+	}
+
+	// The refused edge is not in the graph.
+	if got := dag.TopologicalOrder(grph); len(got) != 3 || got[0].ID != cycleNodeA {
+		t.Errorf("order after the refused edge = %v, want %s first", got, cycleNodeA)
 	}
 }
 
@@ -153,10 +144,7 @@ func Test_dag_TopologicalOrder_lexicographicIndependentNodes(t *testing.T) {
 		grph.AddNode(dag.Node{ID: ids[idx]})
 	}
 
-	order, err := dag.TopologicalOrder(grph)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
+	order := dag.TopologicalOrder(grph)
 
 	if len(order) != independentNodeCount {
 		t.Fatalf("expected %d nodes, got %d", independentNodeCount, len(order))
@@ -173,16 +161,13 @@ func Test_dag_TopologicalOrder_lexicographicIndependentNodes(t *testing.T) {
 }
 
 // Test_dag_TopologicalOrder_emptyGraph verifies that an empty graph
-// returns a nil error and an empty (non-nil) slice.
+// gives an empty order.
 func Test_dag_TopologicalOrder_emptyGraph(t *testing.T) {
 	t.Parallel()
 
 	grph := dag.New()
 
-	order, err := dag.TopologicalOrder(grph)
-	if err != nil {
-		t.Fatalf("empty graph: expected nil error, got %v", err)
-	}
+	order := dag.TopologicalOrder(grph)
 
 	if len(order) != 0 {
 		t.Errorf("empty graph: expected empty slice, got %v", order)
@@ -191,14 +176,16 @@ func Test_dag_TopologicalOrder_emptyGraph(t *testing.T) {
 
 // maybeAddEdge attempts to add an edge from ids[from] to ids[toNode] with
 // a probability of edgeProbabilityNumerator/edgeProbabilityDenominator.
-// It returns the added edge and true when the edge was accepted by the
-// graph; otherwise it returns a zero Edge and false.
+// It returns the added edge and true, or false when it added none.
 func maybeAddEdge(
+	t *testing.T,
 	rng *mrand.Rand,
 	grph *dag.Graph,
 	ids []string,
 	from, toNode int,
 ) (dag.Edge, bool) {
+	t.Helper()
+
 	if rng.IntN(edgeProbabilityDenominator) >= edgeProbabilityNumerator {
 		return dag.Edge{}, false
 	}
@@ -207,7 +194,7 @@ func maybeAddEdge(
 
 	err := grph.AddEdge(edge)
 	if err != nil {
-		return dag.Edge{}, false
+		t.Fatalf("AddEdge(%v): %v", edge, err)
 	}
 
 	return edge, true
@@ -217,7 +204,9 @@ func maybeAddEdge(
 // [minNodesProperty, maxNodesProperty] and random acyclic edges (only
 // from lower-index to higher-index nodes). It returns the graph and the
 // edge slice used, so callers can verify ordering invariants.
-func buildRandomDAG(rng *mrand.Rand) (*dag.Graph, []dag.Edge) {
+func buildRandomDAG(t *testing.T, rng *mrand.Rand) (*dag.Graph, []dag.Edge) {
+	t.Helper()
+
 	nodeCount := minNodesProperty + rng.IntN(
 		maxNodesProperty-minNodesProperty+1,
 	)
@@ -233,7 +222,7 @@ func buildRandomDAG(rng *mrand.Rand) (*dag.Graph, []dag.Edge) {
 
 	for from := range nodeCount - 1 {
 		for to := from + 1; to < nodeCount; to++ {
-			if edge, ok := maybeAddEdge(rng, grph, ids, from, to); ok {
+			if edge, ok := maybeAddEdge(t, rng, grph, ids, from, to); ok {
 				edges = append(edges, edge)
 			}
 		}
