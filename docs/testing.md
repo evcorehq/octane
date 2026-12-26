@@ -245,8 +245,17 @@ CI runs the same commands. Run `make check` before pushing.
   against the CitrineOS version pinned in `test/reference/`
   (`docker compose`). `make test-e2e` starts CitrineOS, runs them and
   stops it. No CI workflow runs them yet.
-- Fuzz target: `FuzzParse` in `pkg/story`, the parser of `.story` files.
-  `pkg/wire` and `pkg/story/lex` have no fuzz target yet.
+- Fuzz targets: every parser and decoder of outside input has one, in a
+  `*_fuzz_test.go` file beside it (`*_fuzz_functional_test.go` when it reads a file
+  or uses a mock). Outside input is:
+  - what a CSMS or its control adapter sends: `pkg/transport`, `pkg/wire`,
+    `pkg/control`, and the payloads, certificates and other evidence that
+    `pkg/keywords` checks;
+  - what a person writes: stories and step patterns, `octane.yml`, connection
+    profiles, recorded skips and the values of a run;
+  - reports: `octane.json` when `octane` reads it, the text that `pkg/runner` and
+    `pkg/internal/redact` hide credentials in, and each format of `pkg/report`
+    with any text of a CSMS.
 - Benchmarks: none. No section 7.3 hot path is in OCTANE.
 - Race tests: `pkg/cache` (atomic writes and the file lock),
   `pkg/cache/internal/lock`, `pkg/report` (concurrent writers),
