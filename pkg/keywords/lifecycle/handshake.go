@@ -25,45 +25,29 @@ var errHandshakeNotComplete = errors.New("OCPP-J handshake did not complete")
 //
 //	the OCPP-J handshake completes within {timeout:duration}
 //
-// It retrieves the station handle stashed by the preceding "connects to the
-// CSMS" step, creates a sub-context bounded by timeout, and asserts that
-// the station's WebSocket connection is open. Since transport.Dial is
-// synchronous, a successful prior connect step guarantees the handshake has
-// already completed; this step provides an explicit timing assertion and a
-// clear failure message when the connection is unexpectedly closed.
+// It checks how long the opening handshake of the preceding "connects to the
+// CSMS" step took, and that the connection is still open.
 func handshakeCompletes(
-	ctx context.Context,
+	_ context.Context,
 	state api.State,
 	args api.Args,
 ) error {
 	timeout := args.Duration("timeout")
 
-	handleAny, ok := state.Pop(connectingStationKey)
+	value, ok := state.Pop(connectingStationKey)
 	if !ok {
 		return fmt.Errorf("lifecycle: handshake: %w", errNoPendingConnect)
 	}
 
-	handle, ok := handleAny.(string)
+	opened, ok := value.(openedConnection)
 	if !ok {
-		return fmt.Errorf(
-			"lifecycle: handshake: stash key %q holds %T, want string",
-			connectingStationKey,
-			handleAny,
-		)
+		return fmt.Errorf("lifecycle: handshake: stash key %q holds %T", connectingStationKey, value)
 	}
 
-	subCtx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
+	handle, took := opened.station, opened.took.Round(time.Millisecond)
 
-	// Non-blocking deadline check: if the overall budget was already
-	// exceeded before this step ran, report it immediately.
-	if err := subCtx.Err(); err != nil {
-		return fmt.Errorf(
-			"lifecycle: handshake for %q exceeded %s: %w",
-			handle,
-			timeout.Round(time.Millisecond),
-			err,
-		)
+	if opened.took > timeout {
+		return fmt.Errorf("lifecycle: station %q: the OCPP-J handshake took %s, want at most %s", handle, took, timeout)
 	}
 
 	sta, err := state.Station(handle)
@@ -80,9 +64,9 @@ func handshakeCompletes(
 	}
 
 	state.Logf(
-		"OCPP-J handshake complete for station %q (within %s)",
+		"OCPP-J handshake complete for station %q (in %s)",
 		handle,
-		timeout.Round(time.Millisecond),
+		took,
 	)
 
 	return nil
