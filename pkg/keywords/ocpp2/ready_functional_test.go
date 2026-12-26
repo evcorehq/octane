@@ -71,6 +71,29 @@ func Test_stationReadyToAnswer_expectedCall(t *testing.T) {
 	}
 }
 
+// A CSMS sends the cost of a running transaction by itself, so every station
+// answers it.
+func Test_stationReadyToAnswer_costUpdated(t *testing.T) {
+	t.Parallel()
+
+	const callCost = `[2,"c1","CostUpdated",{"totalCost":1.5,"transactionId":"tx"}]`
+
+	s := newScript()
+	s.csms(t, callCost)
+	s.csms(t, callReset)
+	s.pass(t, expectReset)
+	s.csms(t, callCost)
+	s.pass(t, quietStation)
+
+	want := []string{`[3,"c1",{}]`, `[3,"c1",{}]`}
+	if got := sentTexts(t, s); !slices.Equal(got, want) {
+		t.Errorf("sent %v, want %v", got, want)
+	}
+
+	s.csms(t, callCost)
+	s.pass(t, `the CSMS sends CostUpdated to station "CP01" within 1 second`)
+}
+
 func Test_stationReadyToAnswer_fails(t *testing.T) {
 	t.Parallel()
 

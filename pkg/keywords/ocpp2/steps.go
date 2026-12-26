@@ -237,7 +237,7 @@ func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args)
 			return nil
 		}
 
-		answered, err := k.answerReady(ctx, state, station, call)
+		answered, err := k.answerReady(ctx, state, station, action, call)
 		if err != nil {
 			return fmt.Errorf("station %q: answer to %s: %w", station, call.Action, err)
 		}
@@ -269,17 +269,29 @@ func (k keywords) stationReadyToAnswer(_ context.Context, state api.State, args 
 }
 
 // answerReady answers call when the station is ready to answer its action. It
-// reports false when it is not.
-func (k keywords) answerReady(ctx context.Context, state api.State, station string, call Frame) (bool, error) {
+// reports false when it is not. The step waits for the action expected, or for
+// none when it is empty.
+//
+// Each station is ready to answer CostUpdated, unless the step waits for it: then
+// the payload is wrong, and the step has to say so. A CSMS sends it by itself as
+// long as a transaction runs, also the one of an earlier story, and the response
+// has no field that a story could choose.
+func (k keywords) answerReady(
+	ctx context.Context, state api.State, station, expected string, call Frame,
+) (bool, error) {
 	key := readyKey(station, call.Action)
 	value, _ := state.Pop(key)
 
 	payload, ok := value.(json.RawMessage)
-	if !ok {
+
+	switch {
+	case ok:
+		state.Stash(key, payload)
+	case call.Action == actionCostUpdated && expected != actionCostUpdated:
+		payload = json.RawMessage(`{}`)
+	default:
 		return false, nil
 	}
-
-	state.Stash(key, payload)
 
 	err := k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: call.Action, Payload: payload})
 	if err != nil {
@@ -325,7 +337,7 @@ func (k keywords) csmsSendsNothing(ctx context.Context, state api.State, args ap
 
 		answered := false
 		if err == nil && message.Type == Call {
-			answered, err = k.answerReady(quiet, state, station, message)
+			answered, err = k.answerReady(quiet, state, station, "", message)
 		}
 
 		if err != nil {
