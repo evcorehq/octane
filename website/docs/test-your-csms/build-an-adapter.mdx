@@ -11,17 +11,21 @@ A control adapter is a small HTTP server. OCTANE asks it for an operator step, s
 as "send a Reset to CP01", and it calls the API of your CSMS. This guide builds one
 from an empty file to a run of every story.
 
-The code is complete: the parts on this page make one program, about 200 lines of
-Python without a dependency, or 160 of Go with the
-[SDK](https://pkg.go.dev/github.com/evcorehq/octane-adapters/control). Use any
-other language in the same way. The contract is
-[plain HTTP and JSON](./control-contract.mdx).
+The code is complete: the parts on this page make one program of 160 to 340 lines.
+Take the language of your CSMS, so that your team can maintain the adapter:
 
-The whole program:
-[adapter.py](https://github.com/evcorehq/octane/blob/master/website/examples/python/adapter.py)
-or
-[main.go](https://github.com/evcorehq/octane/blob/master/website/examples/go/main.go).
-`octane adapter check` checks both on each change of this site.
+| Language | The whole program | Needs | Start it with |
+|---|---|---|---|
+| Python | [adapter.py](https://github.com/evcorehq/octane/blob/master/website/examples/python/adapter.py) | Python 3.10 | `python3 adapter.py` |
+| Go | [main.go](https://github.com/evcorehq/octane/blob/master/website/examples/go/main.go) | Go 1.26, the [SDK](https://pkg.go.dev/github.com/evcorehq/octane-adapters/control) | `go run .` |
+| TypeScript | [adapter.mts](https://github.com/evcorehq/octane/blob/master/website/examples/typescript/adapter.mts) | Node.js 22.18 | `node adapter.mts` |
+| Java | [Adapter.java](https://github.com/evcorehq/octane/blob/master/website/examples/java/src/main/java/Adapter.java), [pom.xml](https://github.com/evcorehq/octane/blob/master/website/examples/java/pom.xml) | Java 21, Maven, Jackson | `mvn compile exec:java` |
+| C# | [adapter.cs](https://github.com/evcorehq/octane/blob/master/website/examples/csharp/adapter.cs) | .NET 10 | `dotnet run adapter.cs` |
+| Rust | [main.rs](https://github.com/evcorehq/octane/blob/master/website/examples/rust/src/main.rs), [Cargo.toml](https://github.com/evcorehq/octane/blob/master/website/examples/rust/Cargo.toml) | Rust 1.88, axum, reqwest | `cargo run` |
+
+All of them do the same. `octane adapter check` checks each one on every change of
+this site. For another language, read them as a pattern: the contract is
+[plain HTTP and JSON](./control-contract.mdx).
 
 ## How a story uses the adapter
 
@@ -63,7 +67,7 @@ You need:
 
 - your CSMS in a test installation, and the address where stations connect;
 - the API that your users, your web page or your operators use;
-- [OCTANE](../installation.md), and Python 3.10 or Go 1.26 for the example.
+- [OCTANE](../installation.md), and one of the languages above.
 
 The adapter uses only the public API. Do not write into the database, and do not add
 a route for tests to your CSMS: you would then test another path than your users
@@ -129,7 +133,7 @@ The body is always `{"error": "<code>", "message": "<text>"}`. Put the answer of
 your CSMS into the message. OCTANE shows it next to the failed step, and it is often
 all that you need to find the cause.
 
-In Python that is one exception. In Go, the SDK has `ErrNotSupported`,
+The examples have one error type for that. In Go, the SDK has `ErrNotSupported`,
 `ErrUnknownStation`, `ErrCSMSRefused` and `ErrCSMSUnavailable`, and gives the answers
 `400` and `401` itself.
 
@@ -255,7 +259,7 @@ them.
 In Go this is done: `control.Run` in the settings serves every request, checks it, and
 answers `501` for each operation without a method.
 
-In Python, one function sends each request to its operation. Three rules matter:
+In the other languages, one function sends each request to its operation. Three rules matter:
 
 - refuse a member that the contract does not have with `400`, so a new member of a
   later OCTANE is never ignored;
@@ -269,7 +273,7 @@ The program listens on `127.0.0.1` only. Keep it so, or set `CONTROL_TOKEN` here
 
 ## 8. Try one step by hand
 
-Start your CSMS and the adapter:
+Start your CSMS and the adapter. In Python that is:
 
 ```bash
 CSMS_API_URL=http://localhost:8080 CSMS_API_KEY="$MY_KEY" python3 adapter.py

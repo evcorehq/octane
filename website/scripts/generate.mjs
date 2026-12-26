@@ -171,11 +171,20 @@ function operationsOf(stories) {
 // between "region <name>" and "endregion".
 function examples() {
   const parts = {};
-  for (const [language, file] of [['python', 'python/adapter.py'], ['go', 'go/main.go']]) {
+  const files = {
+    python: 'python/adapter.py',
+    go: 'go/main.go',
+    typescript: 'typescript/adapter.mts',
+    java: 'java/src/main/java/Adapter.java',
+    csharp: 'csharp/adapter.cs',
+    rust: 'rust/src/main.rs',
+  };
+  for (const [language, file] of Object.entries(files)) {
     const text = readFileSync(join(website, 'examples', file), 'utf8');
     parts[language] = Object.fromEntries(
-      [...text.matchAll(/^(?:#|\/\/) region (\w+)\n([\s\S]*?)^(?:#|\/\/) endregion/gm)].map(
-        ([, name, code]) => [name, code.trim()],
+      [...text.matchAll(/^( *)(?:#|\/\/) region (\w+)\n([\s\S]*?)^\1(?:#|\/\/) endregion/gm)].map(
+        // A region inside a class loses the indent of the class.
+        ([, indent, name, code]) => [name, code.replaceAll(new RegExp(`^${indent}`, 'gm'), '').trim()],
       ),
     );
   }

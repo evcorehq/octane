@@ -27,8 +27,8 @@ with and without one.
 
 ## How much work is an adapter?
 
-The [complete example](./test-your-csms/build-an-adapter.mdx) has about 200 lines of
-Python, and most of them do not change for your CSMS. You need one call of your API to
+The [complete example](./test-your-csms/build-an-adapter.mdx) has 160 to 340
+lines, in Python, Go, TypeScript, Java, C# or Rust, and most of them do not change for your CSMS. You need one call of your API to
 register a station, one to send a command, and one to store an id token.
 
 ## Does an adapter for my CSMS exist?

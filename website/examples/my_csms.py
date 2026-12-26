@@ -8,6 +8,7 @@ example adapters against it.
 import json
 import os
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 
@@ -39,6 +40,9 @@ class Handler(BaseHTTPRequestHandler):
             case "PUT", ["stations", station, "boot-notification"]:
                 stations[station]["boot"] = body
                 return 200, "stored"
+            case "POST", ["stations", station, "commands", "TriggerMessage"]:
+                time.sleep(4)  # The station answers late, as in a story.
+                return 200, "answered"
             case "POST", ["stations", station, "commands", action]:
                 return 409, f"{station} is not connected"
         return 405, "no such operation"
