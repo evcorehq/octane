@@ -7,12 +7,6 @@ import (
 	"unicode"
 )
 
-const (
-
-	// noMatch is the sentinel returned by consumeLiteral on failure.
-	noMatch = -1
-)
-
 // Match attempts to match a parsed keyword pattern (expressed as a
 // slice of [Token] values produced by [Parse]) against a step text
 // string. It returns the raw captured strings keyed by placeholder
@@ -50,13 +44,13 @@ func Match(
 	captures := make(map[string]string)
 	pos := 0
 
-	for idx := range tokens {
-		newPos, ok := consumeToken(tokens[idx], stepWords, pos, captures)
+	for _, tok := range tokens {
+		var ok bool
+
+		pos, ok = consumeToken(tok, stepWords, pos, captures)
 		if !ok {
 			return nil, false
 		}
-
-		pos = newPos
 	}
 
 	if pos != len(stepWords) {
@@ -77,12 +71,7 @@ func consumeToken(
 ) (int, bool) {
 	switch tok.Kind {
 	case KindLiteral:
-		newPos := consumeLiteral(tok.Text, stepWords, pos)
-		if newPos == noMatch {
-			return 0, false
-		}
-
-		return newPos, true
+		return consumeLiteral(tok.Text, stepWords, pos)
 
 	case KindPlaceholder:
 		if pos >= len(stepWords) {
@@ -157,17 +146,13 @@ func splitWords(s string) []string {
 	return words
 }
 
-// noEnd is the position jsonValueEnd returns when no JSON value starts
-// or ends.
-const noEnd = -1
-
 // jsonValueEnd reports whether the step word at pos starts a JSON array
 // or object, and returns the position after the word that closes it.
 // Brackets inside quoted strings do not count. It returns false when the
 // word does not start with "[" or "{", or when no word closes the value.
 func jsonValueEnd(stepWords []string, pos int) (int, bool) {
 	if !strings.HasPrefix(stepWords[pos], "[") && !strings.HasPrefix(stepWords[pos], "{") {
-		return noEnd, false
+		return 0, false
 	}
 
 	var scan bracketScanner
@@ -180,7 +165,7 @@ func jsonValueEnd(stepWords []string, pos int) (int, bool) {
 		}
 	}
 
-	return noEnd, false
+	return 0, false
 }
 
 // bracketScanner counts open JSON brackets across words, ignoring those
@@ -245,29 +230,16 @@ func isWordDuration(stepWords []string, pos int) bool {
 
 // consumeLiteral splits literalText into words and verifies that the
 // step words starting at pos match each literal word
-// case-insensitively. It returns the new position (pos + number of
-// literal words) on success, or -1 if any word does not match or
-// there are not enough step words remaining.
-func consumeLiteral(
-	literalText string,
-	stepWords []string,
-	pos int,
-) int {
-	litWords := strings.Fields(literalText)
-
-	if len(litWords) == 0 {
-		return pos
-	}
-
-	if pos+len(litWords) > len(stepWords) {
-		return noMatch
-	}
-
-	for offset, word := range litWords {
-		if !strings.EqualFold(word, stepWords[pos+offset]) {
-			return noMatch
+// case-insensitively. It returns the new position, and whether every word
+// matched.
+func consumeLiteral(literalText string, stepWords []string, pos int) (int, bool) {
+	for word := range strings.FieldsSeq(literalText) {
+		if pos >= len(stepWords) || !strings.EqualFold(word, stepWords[pos]) {
+			return 0, false
 		}
+
+		pos++
 	}
 
-	return pos + len(litWords)
+	return pos, true
 }

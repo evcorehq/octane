@@ -25,7 +25,7 @@ var errConnectionNotClosed = errors.New("connection is not closed")
 // It returns an error if the named station is not registered in state
 // or if its connection reports as closed.
 func assertConnectionOpen(
-	ctx context.Context,
+	_ context.Context,
 	state api.State,
 	args api.Args,
 ) error {
@@ -48,10 +48,6 @@ func assertConnectionOpen(
 		)
 	}
 
-	// ctx is intentionally unused: IsOpen() is synchronous and never
-	// blocks, so no cancellation check is needed here.
-	_ = ctx
-
 	return nil
 }
 
@@ -62,7 +58,7 @@ func assertConnectionOpen(
 // It returns an error if the named station is not registered in state
 // or if its connection reports as still open.
 func assertConnectionClosed(
-	ctx context.Context,
+	_ context.Context,
 	state api.State,
 	args api.Args,
 ) error {
@@ -84,10 +80,6 @@ func assertConnectionClosed(
 			errConnectionNotClosed,
 		)
 	}
-
-	// ctx is intentionally unused: IsOpen() is synchronous and never
-	// blocks, so no cancellation check is needed here.
-	_ = ctx
 
 	return nil
 }

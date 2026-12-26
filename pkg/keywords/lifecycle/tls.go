@@ -150,13 +150,9 @@ func checkKeySize(key any) error {
 // (OCPP 1.6 Security Whitepaper, A00.FR.317 for profile 2 and A00.FR.421 for
 // profile 3). A suite that needs an ECDSA certificate goes to the endpoint with
 // that certificate (ADR 0037). Without a profile the step uses profile 2.
-func csmsSupportsCipherSuite(profileOf profileFunc) api.Func {
-	return func(ctx context.Context, state api.State, args api.Args) error {
-		return checkCipherSuite(ctx, state, profileOf(args), args.String("suite"))
-	}
-}
+func csmsSupportsCipherSuite(ctx context.Context, state api.State, args api.Args) error {
+	profile, name := profileOf(args), args.String("suite")
 
-func checkCipherSuite(ctx context.Context, state api.State, profile int, name string) error {
 	suite, ok := cipherSuite(name)
 	if !ok {
 		return fmt.Errorf("lifecycle: unknown TLS 1.2 cipher suite %q", name)
@@ -203,13 +199,9 @@ func cipherSuite(name string) (uint16, bool) {
 // offers only TLS 1.0 and 1.1, and passes when that handshake fails (OCPP 1.6
 // Security Whitepaper, A00.FR.312 and A00.FR.314 for profile 2, A00.FR.416 and
 // A00.FR.418 for profile 3). Without a profile the step uses profile 2.
-func csmsRefusesOldTLS(profileOf profileFunc) api.Func {
-	return func(ctx context.Context, state api.State, args api.Args) error {
-		return checkOldTLS(ctx, state, profileOf(args))
-	}
-}
+func csmsRefusesOldTLS(ctx context.Context, state api.State, args api.Args) error {
+	profile := profileOf(args)
 
-func checkOldTLS(ctx context.Context, state api.State, profile int) error {
 	endpoints, err := tlsEndpoints(state.Security(), profile)
 	if err != nil {
 		return fmt.Errorf("lifecycle: TLS 1.2 connection to the CSMS: %w", err)
@@ -233,14 +225,14 @@ func checkOldTLS(ctx context.Context, state api.State, profile int) error {
 	return nil
 }
 
-// profileFunc returns the security profile that a TLS check uses.
-type profileFunc func(args api.Args) int
+// profileOf returns the security profile that the step names, or else profile 2.
+func profileOf(args api.Args) int {
+	if args.Has("profile") {
+		return args.Int("profile")
+	}
 
-// tlsProfile is the profile of a TLS check that names none.
-func tlsProfile(api.Args) int { return api.SecurityProfileTLS }
-
-// namedProfile is the profile that the step names.
-func namedProfile(args api.Args) int { return args.Int("profile") }
+	return api.SecurityProfileTLS
+}
 
 // stationSuites returns the cipher suites that a station offers: those that
 // crypto/tls offers by default, and the two of A00.FR.318 with an RSA key
@@ -272,7 +264,7 @@ func probe(
 
 	config := &tls.Config{
 		RootCAs:    security.RootCAs,
-		MinVersion: min(maxVersion, tls.VersionTLS12),
+		MinVersion: tls.VersionTLS12,
 		MaxVersion: maxVersion,
 
 		CipherSuites: stationSuites(),
