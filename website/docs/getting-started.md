@@ -4,38 +4,30 @@ sidebar_position: 2
 
 # Getting Started
 
-This guide takes you from a fresh clone to a passing conformance run in
-about five minutes. You will build the CLI, point it at a CSMS, run a
-single story, then run the whole suite.
+import {GetStories, Install, OutdatedRelease} from '@site/src/components/Install';
+
+This guide takes you from nothing to a passing run in about five minutes. You install
+OCTANE, point it at a CSMS, run one story, then run them all.
 
 ## Prerequisites
 
 | You need | Why |
 |---|---|
-| **Go 1.26+** | This guide builds OCTANE from source. |
 | **A reachable CSMS** | The system under test, speaking OCPP-J over WebSocket. This guide uses OCPP 1.6. |
 | **Docker** (optional) | The quickest way to stand up the reference CSMS, CitrineOS. |
 
-:::info Why from source
-The stories are in the repository, so you need the clone anyway, and the
-latest release has OCPP 1.6 only. [Installation](./installation.md) has the
-packages, the container image, shell completion and the man pages.
-:::
+## 1. Install OCTANE
 
-## 1. Build the CLI
+<OutdatedRelease />
 
-```bash
-git clone https://github.com/evcorehq/octane
-cd octane
-go build ./cmd/octane      # produces ./octane in the repo root
-./octane --help
-```
+<Install />
 
-You can also run it without building a binary:
+Then get the stories. They are in the repository, not in the packages:
 
-```bash
-go run ./cmd/octane run --csms-endpoint ws://localhost:9210
-```
+<GetStories then="octane --version" />
+
+[Installation](./installation.md) has the other files, how to verify them, and how to
+build from source.
 
 ## 2. Stand up a CSMS
 
@@ -78,7 +70,7 @@ field, its default, and the matching environment variable.
 ## 4. Run your first story
 
 ```bash
-./octane run scenarios/v16 --story station_boot_accepted \
+octane run scenarios/v16 --story station_boot_accepted \
     --csms-endpoint ws://localhost:9210
 ```
 
@@ -92,7 +84,7 @@ CSMS response at each step.
 ## 5. Run the full suite
 
 ```bash
-./octane run --csms-endpoint ws://localhost:9210
+octane run --csms-endpoint ws://localhost:9210
 ```
 
 With no story paths given, OCTANE discovers every `.story` file under
@@ -110,7 +102,7 @@ run them all.
 The same stories, with every step and OCPP message while they run:
 
 ```bash
-./octane tui scenarios/v16 --csms-endpoint ws://localhost:9210
+octane tui scenarios/v16 --csms-endpoint ws://localhost:9210
 ```
 
 Press `r` to run a story, `R` to run all, and `?` for the other keys.
