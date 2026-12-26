@@ -183,7 +183,7 @@ Useful `run` flags:
 | `--csms-tls-ecdsa-endpoint` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-tls-endpoint`. |
 | `--csms-client-certificate-ecdsa-endpoint` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
 | `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
-| `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. |
+| `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. The program [`lab`](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md) gives the values of the certificate and log stories; `vat-number`, a VAT number that the CSMS accepts, comes from you. |
 | `--story` | Only the story with this id; `*` stands for any text. Repeat it for more stories. |
 | `--tag` | Only stories with this tag. Repeat it: a story must have all of them. |
 | `--spec` | Only stories whose `Spec-Ref` names this section, use case or block, such as `5.13`, `K01` or `K`. |

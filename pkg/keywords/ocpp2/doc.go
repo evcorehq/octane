@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Package ocpp2 provides the domain-layer keywords of OCPP 2.0.1 and OCPP 2.1
-// for OCTANE conformance stories (ADR 0029, ADR 0030, ADR 0031).
+// for OCTANE conformance stories (ADR 0029, ADR 0030, ADR 0031, ADR 0040).
 //
 // The keywords do not name the messages one by one: a story writes the Payload
 // as the specification does, in JSON.
@@ -18,11 +18,13 @@
 //	station "CP01" answers Reset with error "NotSupported"
 //	the CSMS sends nothing to station "CP01" for 5 seconds
 //
-// Some steps are about HTTP, and one gives the story a value of the run:
+// Some steps are about HTTP, one gives the story a value of the run, and one
+// checks what the CSMS asked an OCSP responder (ADR 0040):
 //
 //	station "CP01" uploads a file to "<location>" and gets HTTP status "2xx"
 //	a driver of station "CP01" opens "<receipt>" and gets HTTP status "200"
 //	the run has the value "contract-hash-data"
+//	the CSMS has asked the OCSP responder of "<ocsp-requests-location>" about "<contract-hash-data>"
 //
 // Only OCPP 2.1 has these steps, for what happens outside OCPP:
 //
@@ -63,6 +65,13 @@
 //	"<new-password>"  the second password of the run; in an expected Payload
 //	                the password that the CSMS sent
 //	"<certificate>" a root certificate of OCTANE, in PEM form
+//	"<iso15118-2-installation-request>", "<iso15118-2-update-request>" and
+//	"<iso15118-20-installation-request>"
+//	                only in a Payload of the station: a recorded request of an
+//	                EV, in EXI and base64
+//	"<exi-message>" only in an expected Payload: a message in EXI and base64
+//	"<ocsp-response:name>"  only in an expected Payload: an OCSP response, in
+//	                DER and base64, about a certificate of the value name
 //	"<other name>"  a value that the story keeps under this name
 //
 // A kept value gets its value where the story names it first. In a Payload

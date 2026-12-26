@@ -21,6 +21,7 @@ Background
     And   station "CP01" is registered to the CSMS
     And   the operator has provisioned id token "DEEVCC00000001C" of type "eMAID" with status "Accepted"
     And   the run has the value "contract-hash-data"
+    And   the run has the value "ocsp-requests-location"
 
 Scenario: EV authorizes with its contract certificate
     When  station "CP01" sends StatusNotification
@@ -44,6 +45,7 @@ Scenario: EV authorizes with its contract certificate
           "iso15118CertificateHashData": "<contract-hash-data>"}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "certificateStatus": "Accepted"}
           within 30 seconds
+    And   the CSMS has asked the OCSP responder of "<ocsp-requests-location>" about "<contract-hash-data>"
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,

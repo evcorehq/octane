@@ -17,13 +17,13 @@
         "id": "chargingstation_boot_accepted",
         "scope": 1,
         "position": {
-          "line": 15,
+          "line": 16,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 7,
+      "line": 8,
       "column": 1
     }
   },
@@ -32,7 +32,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 19,
+        "line": 20,
         "column": 5
       }
     },
@@ -40,7 +40,15 @@
       "kind": 4,
       "text": "station \"CP01\" is registered to the CSMS",
       "position": {
-        "line": 20,
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the run has the value \"vat-number\"",
+      "position": {
+        "line": 22,
         "column": 5
       }
     }
@@ -52,17 +60,17 @@
       "steps": [
         {
           "kind": 2,
-          "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"NL123456789B01\", \"evseId\": 1}",
+          "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"\u003cvat-number\u003e\", \"evseId\": 1}",
           "position": {
-            "line": 23,
+            "line": 25,
             "column": 5
           }
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"vatNumber\": \"NL123456789B01\", \"evseId\": 1, \"status\": \"Accepted\"} within 10 seconds",
+          "text": "the CSMS answers {\"vatNumber\": \"\u003cvat-number\u003e\", \"evseId\": 1, \"status\": \"Accepted\"} within 10 seconds",
           "position": {
-            "line": 24,
+            "line": 26,
             "column": 5
           }
         },
@@ -70,7 +78,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"123456789\", \"evseId\": 1}",
           "position": {
-            "line": 26,
+            "line": 28,
             "column": 5
           }
         },
@@ -78,23 +86,23 @@
           "kind": 3,
           "text": "the CSMS answers {\"vatNumber\": \"123456789\", \"evseId\": 1, \"status\": \"Rejected\"} within 10 seconds",
           "position": {
-            "line": 27,
-            "column": 5
-          }
-        },
-        {
-          "kind": 2,
-          "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"NL123456789B01\"}",
-          "position": {
             "line": 29,
             "column": 5
           }
         },
         {
-          "kind": 3,
-          "text": "the CSMS answers {\"vatNumber\": \"NL123456789B01\", \"evseId\": \"\u003cnone\u003e\", \"status\": \"Accepted\"} within 10 seconds",
+          "kind": 2,
+          "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"\u003cvat-number\u003e\"}",
           "position": {
-            "line": 30,
+            "line": 31,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"vatNumber\": \"\u003cvat-number\u003e\", \"evseId\": \"\u003cnone\u003e\", \"status\": \"Accepted\"} within 10 seconds",
+          "position": {
+            "line": 32,
             "column": 5
           }
         },
@@ -102,7 +110,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends VatNumberValidation {\"vatNumber\": \"123456789\"}",
           "position": {
-            "line": 33,
+            "line": 35,
             "column": 5
           }
         },
@@ -110,13 +118,13 @@
           "kind": 3,
           "text": "the CSMS answers {\"vatNumber\": \"123456789\", \"evseId\": \"\u003cnone\u003e\", \"status\": \"Rejected\"} within 10 seconds",
           "position": {
-            "line": 34,
+            "line": 36,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 22,
+        "line": 24,
         "column": 1
       }
     }
@@ -126,13 +134,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 38,
+        "line": 40,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 7,
+    "line": 8,
     "column": 1
   }
 }

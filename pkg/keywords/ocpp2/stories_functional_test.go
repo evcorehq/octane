@@ -79,6 +79,8 @@ var runValues = map[string]string{
 	"revoked-contract-hash-data": "[" + hashData + "]",
 	"sub-ca-hash-data":           hashData,
 	"contract-certificate-chain": `"-----BEGIN CERTIFICATE-----"`,
+	"ocsp-requests-location":     `"http://localhost/ocsp/requests"`,
+	"vat-number":                 `"NL123456789B01"`,
 	"http-log-location":          `"http://localhost/logs"`,
 	"https-log-location":         `"https://localhost/logs"`,
 }

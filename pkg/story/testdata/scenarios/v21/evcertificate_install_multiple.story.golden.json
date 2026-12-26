@@ -53,7 +53,7 @@
       "steps": [
         {
           "kind": 2,
-          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"gJgCFA==\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC00000001C\", \"DEEVCC000000029\", \"DEEVCC00000003E\"]}",
+          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"\u003ciso15118-20-installation-request\u003e\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC00000001C\", \"DEEVCC000000029\", \"DEEVCC00000003E\"]}",
           "position": {
             "line": 23,
             "column": 5
@@ -61,7 +61,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cany\u003e\", \"remainingContracts\": 2} within 30 seconds",
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cexi-message\u003e\", \"remainingContracts\": 2} within 30 seconds",
           "position": {
             "line": 27,
             "column": 5
@@ -69,7 +69,7 @@
         },
         {
           "kind": 2,
-          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"gJgCFA==\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC00000001C\", \"DEEVCC000000029\", \"DEEVCC00000003E\"]}",
+          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"\u003ciso15118-20-installation-request\u003e\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC00000001C\", \"DEEVCC000000029\", \"DEEVCC00000003E\"]}",
           "position": {
             "line": 30,
             "column": 5
@@ -77,7 +77,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cany\u003e\", \"remainingContracts\": 1} within 30 seconds",
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cexi-message\u003e\", \"remainingContracts\": 1} within 30 seconds",
           "position": {
             "line": 34,
             "column": 5
@@ -85,7 +85,7 @@
         },
         {
           "kind": 2,
-          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"gJgCFA==\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC00000001C\", \"DEEVCC000000029\", \"DEEVCC00000003E\"]}",
+          "text": "station \"CP01\" sends Get15118EVCertificate {\"iso15118SchemaVersion\": \"urn:iso:std:iso:15118:-20:CommonMessages\", \"action\": \"Install\", \"exiRequest\": \"\u003ciso15118-20-installation-request\u003e\", \"maximumContractCertificateChains\": 10, \"prioritizedEMAIDs\": [\"DEEVCC00000001C\", \"DEEVCC000000029\", \"DEEVCC00000003E\"]}",
           "position": {
             "line": 37,
             "column": 5
@@ -93,7 +93,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cany\u003e\", \"remainingContracts\": 0} within 30 seconds",
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"exiResponse\": \"\u003cexi-message\u003e\", \"remainingContracts\": 0} within 30 seconds",
           "position": {
             "line": 41,
             "column": 5

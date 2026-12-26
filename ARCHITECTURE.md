@@ -895,6 +895,7 @@ are Accepted.
 | 0037 | A Separate Address for the ECDSA Certificate                                   |
 | 0038 | A Person Can Decide to Skip a Story, and That Is a Failure                     |
 | 0039 | A Chart Shows How the Results Change                                           |
+| 0040 | Evidence for the Certificate Stories                                           |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

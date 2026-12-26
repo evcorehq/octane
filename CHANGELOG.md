@@ -9,6 +9,21 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Changed
+
+- The certificate stories of OCPP 2.1 ask for proof (ADR 0040). A CSMS that
+  passed them without it now fails:
+  - `contract_hashdata_accepted` and `contract_certificate_accepted` check that
+    the CSMS asked the OCSP responder about each certificate (C07.FR.05). They
+    need the value `ocsp-requests-location`.
+  - `certificatestatus_subca_accepted` checks that `ocspResult` is an OCSP
+    response about the certificate (M06.FR.08 and M06.FR.09).
+  - `evcertificate_install_accepted`, `evcertificate_install_multiple` and
+    `evcertificate_update_accepted` send recorded EXI messages of an EV, and
+    check that `exiResponse` is one too.
+- `payment_vatnumber_validated` takes the valid VAT number from the value
+  `vat-number`, because a CSMS can ask the tax office about it.
+
 ### Added
 
 - `octane trend` shows how the results of a CSMS change (ADR 0039): one bar for
@@ -16,6 +31,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   run and did not run yet, and the score. The key `t` of `octane tui` shows the
   same chart. `octane.json` has the new optional field `connection`, the name of
   the connection profile.
+- The step `the CSMS has asked the OCSP responder of ... about ...` and the
+  payload values `"<exi-message>"`, `"<ocsp-response:name>"`,
+  `"<iso15118-2-installation-request>"`, `"<iso15118-2-update-request>"` and
+  `"<iso15118-20-installation-request>"` for OCPP 2.0.1 and 2.1 (ADR 0040).
 - `octane run` and `octane tui` take `--csms-tls-ecdsa-endpoint` and
   `--csms-client-certificate-ecdsa-endpoint` (ADR 0037): the addresses where a
   CSMS presents its ECDSA certificate, when it has one address for each of its
