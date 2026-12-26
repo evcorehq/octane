@@ -18,6 +18,19 @@ inputs:
       the OCTANE_CONTROL_TOKEN environment variable of the step.
     required: false
     default: ""
+  fleet-endpoint:
+    description: >
+      Host and port of a "vevse serve --backend docker" that runs fleets of
+      stations (ADR 0032). Empty skips the stories that need a fleet. It
+      turns the cache off.
+    required: false
+    default: ""
+  fleet-csms-endpoint:
+    description: >
+      Base WebSocket URL of the CSMS as the stations of a fleet see it. Empty
+      means csms-endpoint.
+    required: false
+    default: ""
   csms-basic-auth-endpoint:
     description: >
       Base WebSocket URL for OCPP 1.6 security profile 1. Empty means

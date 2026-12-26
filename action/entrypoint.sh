@@ -53,6 +53,14 @@ if [[ -n "${INPUT_CONTROL_ENDPOINT:-}" ]]; then
     RUN_ARGS+=(--control-endpoint "${INPUT_CONTROL_ENDPOINT}")
 fi
 
+if [[ -n "${INPUT_FLEET_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--fleet-endpoint "${INPUT_FLEET_ENDPOINT}")
+fi
+
+if [[ -n "${INPUT_FLEET_CSMS_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--fleet-csms-endpoint "${INPUT_FLEET_CSMS_ENDPOINT}")
+fi
+
 if [[ -n "${INPUT_CSMS_BASIC_AUTH_ENDPOINT:-}" ]]; then
     RUN_ARGS+=(--csms-basic-auth-endpoint "${INPUT_CSMS_BASIC_AUTH_ENDPOINT}")
 fi

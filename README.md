@@ -170,6 +170,8 @@ Useful `run` flags:
 |---|---|
 | `--csms-endpoint` | Base WebSocket URL of the CSMS under test. |
 | `--control-endpoint` | Base URL of the control adapter for operator steps (ADR 0021). Token in `OCTANE_CONTROL_TOKEN`. |
+| `--fleet-endpoint` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |
+| `--fleet-csms-endpoint` | Base WebSocket URL of the CSMS as the stations of a fleet see it. Default: `--csms-endpoint`. |
 | `--csms-basic-auth-endpoint` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
 | `--csms-ca-file` | PEM file with the CAs that stations trust for security profiles 2 and 3. Default: the CAs of the system. |

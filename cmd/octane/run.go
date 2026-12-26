@@ -17,6 +17,7 @@ import (
 	"github.com/evcorehq/octane/cmd/octane/internal/config"
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
 	"github.com/evcorehq/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/fleet"
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	reportpkg "github.com/evcorehq/octane/pkg/report"
 	reportjson "github.com/evcorehq/octane/pkg/report/json"
@@ -46,6 +47,8 @@ type runFlagsT struct {
 	noTraceOnPass      bool
 	csmsEndpoint       string
 	controlEndpoint    string
+	fleetEndpoint      string
+	fleetCSMSEndpoint  string
 
 	// Settings for security profiles (ADR 0027).
 	csmsBasicAuthEndpoint string
@@ -128,6 +131,7 @@ func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
 	registerRunCertificateFlags(cmd, flags)
+	registerRunFleetFlags(cmd, flags)
 	registerRunOutputFlags(cmd, flags)
 }
 
@@ -202,6 +206,28 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 	)
 }
 
+// registerRunFleetFlags registers the flags of a fleet of virtual stations
+// (ADR 0032).
+func registerRunFleetFlags(cmd *cobra.Command, flags *runFlagsT) {
+	cmdFlags := cmd.Flags()
+
+	cmdFlags.StringVar(
+		&flags.fleetEndpoint,
+		"fleet-endpoint",
+		emptyFlagValue,
+		`host and port of a "vevse serve --backend docker" that runs fleets of stations (ADR 0032); `+
+			`turns the cache off`,
+	)
+
+	cmdFlags.StringVar(
+		&flags.fleetCSMSEndpoint,
+		"fleet-csms-endpoint",
+		emptyFlagValue,
+		`base WebSocket URL of the CSMS as the stations of a fleet see it, `+
+			`e.g. "ws://host.docker.internal:9210/" (default: --csms-endpoint)`,
+	)
+}
+
 // registerRunOutputFlags registers the output and reporting flags for
 // "octane run": fail-on threshold, report directory, and trace settings.
 func registerRunOutputFlags(cmd *cobra.Command, flags *runFlagsT) {
@@ -258,6 +284,7 @@ func runStories(
 		InsecureSkipVerify: cfg.InsecureSkipVerify,
 		CSMSEndpoint:       flags.csmsEndpoint,
 		Control:            newControlClient(flags.controlEndpoint),
+		Fleet:              newFleetClient(flags),
 		Security:           mustSecurity(flags),
 		Values:             mustValues(flags.valuesFile),
 		Parameters:         cfg.Parameters,
@@ -506,6 +533,29 @@ func errShardIndex(numerator, denominator int) error {
 		denominator,
 		errShardIndexRange,
 	)
+}
+
+// newFleetClient returns the client of the fleet server, or nil without
+// --fleet-endpoint (ADR 0032). It exits with a configuration error when an
+// endpoint is not valid.
+func newFleetClient(flags *runFlagsT) api.FleetServer {
+	if flags.fleetEndpoint == emptyFlagValue {
+		return nil
+	}
+
+	csmsURL := flags.fleetCSMSEndpoint
+	if csmsURL == emptyFlagValue {
+		csmsURL = flags.csmsEndpoint
+	}
+
+	client, err := fleet.New(flags.fleetEndpoint, csmsURL)
+	if err != nil {
+		dieErrf(exitcode.ConfigError, "octane: --fleet-endpoint: %v\n", err)
+
+		return nil
+	}
+
+	return client
 }
 
 // newControlClient returns the control contract client for endpoint, or

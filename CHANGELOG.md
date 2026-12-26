@@ -11,6 +11,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- A story can test the CSMS while a fleet of up to 100 virtual stations charges
+  (ADR 0032): the step `a fleet of ... stations charges at the CSMS`, the flags
+  `--fleet-endpoint` and `--fleet-csms-endpoint` of `octane run`, and the same
+  inputs of the action. The program `vevse` of virtual-evse runs the stations.
+  Without the flags nothing changes. The example is
+  `examples/stories/transaction_with_fleet.story`.
 - OCPP 2.1 (ADR 0030): the packages `pkg/keywords/ocpp21`, with the messages of
   the version, and `pkg/keywords/ocpp2`, with the steps that it shares with OCPP
   2.0.1. The version is `2.1` in `--ocpp-version` and in the control contract.

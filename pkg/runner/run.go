@@ -146,6 +146,9 @@ type runnerState struct {
 	// values holds the values of the run (ADR 0031).
 	values map[string]json.RawMessage
 
+	// fleet is the fleet server of this story (ADR 0032), or nil.
+	fleet *storyFleet
+
 	// trace records the frames that the story sends and reads on every
 	// station, in wire order.
 	trace *traceRecorder
@@ -172,6 +175,7 @@ func newRunnerState(
 		control:     control,
 		security:    security,
 		values:      values,
+		fleet:       nil,
 		trace:       &traceRecorder{hide: newRedactor(security)},
 	}
 }
@@ -313,6 +317,10 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 	clk := clock.Real()
 	startedAt := clk.Now()
 	runID := generateRunID(clk)
+
+	if cfg.Fleet != nil {
+		cfg.NoCache = true // see Config.Fleet
+	}
 
 	cacheDir, storyCache, err := openRunCache(cfg)
 	if err != nil {
@@ -887,6 +895,7 @@ func executeStory(
 	storyIdx storyIndex,
 ) StoryResult {
 	state := newRunnerState(clk, cfg.CSMSEndpoint, cfg.Control, cfg.Security, cfg.Values)
+	state.fleet = newStoryFleet(cfg.Fleet)
 
 	ocppVer := resolveOCPPVersion(storyNodeVal.story.Meta.Tags, cfg.OCPPVersion)
 
@@ -909,6 +918,8 @@ func executeStory(
 	if state.closeStations() > emptyLen {
 		_ = clk.Sleep(ctx, stationReleaseDelay)
 	}
+
+	state.stopFleet(ctx)
 
 	// Merge any Logf lines from the runnerState as info findings.
 	for _, line := range state.logLines {

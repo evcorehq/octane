@@ -98,6 +98,7 @@ truth for what is actually loaded.
 | `the operator has set the BootNotification answer for station {station:string} to status {status:string} with interval {interval:int}` |
 | `the operator asks the CSMS to send {action:string} to station {station:string}` |
 | `the operator asks the CSMS to send {action:string} to station {station:string} with fields {fields:string}` |
+| `a fleet of {count:int} stations charges at the CSMS` |
 | `Disconnect station {station:string}` |
 
 The `the operator ...` keywords stand for operator steps. With
@@ -107,6 +108,12 @@ the top-level fields of the request payload as `name=value` pairs,
 separated by commas, without spaces; each value is a JSON value, for
 example `connectorId={connectorId},idTag="{idTag}"`. Without `with fields`
 the payload is an empty object.
+
+`a fleet of {count:int} stations charges at the CSMS` starts 1 to 100 virtual
+stations with OCPP 1.6 and waits until each has an accepted transaction (ADR
+0032). They charge again and again until the story ends. The step needs
+`--fleet-endpoint`; without it the story is skipped. The fleet only puts load on
+the CSMS: the story passes or fails on the frames of its own stations.
 
 The `security profile` keywords connect with a profile of the OCPP 1.6
 Security Whitepaper (ADR 0027): `0` without security, `1` with HTTP Basic

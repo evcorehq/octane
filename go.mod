@@ -1,6 +1,6 @@
 module github.com/evcorehq/octane
 
-go 1.26
+go 1.26.0
 
 require (
 	github.com/coder/websocket v1.8.14
@@ -11,8 +11,11 @@ require (
 	github.com/evcorehq/ocpp201messages v1.1.0
 	github.com/evcorehq/ocpp21j v1.0.1-0.20261225212835-8020441eb350
 	github.com/evcorehq/ocpp21messages v1.1.0
+	github.com/evcorehq/virtual-evse v0.0.0-20261226002015-297404fb5d63
 	github.com/spf13/cobra v1.10.2
 	go.yaml.in/yaml/v3 v3.0.4
+	google.golang.org/grpc v1.86.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
@@ -22,4 +25,8 @@ require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/russross/blackfriday/v2 v2.1.0 // indirect
 	github.com/spf13/pflag v1.0.9 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20260921155816-b14227669459 // indirect
 )
