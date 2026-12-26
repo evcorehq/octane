@@ -63,7 +63,9 @@ type jsonStory struct {
 	TestID       string        `json:"testId"`
 	ScopeKey     string        `json:"scopeKey"`
 	OCPPVersion  string        `json:"ocppVersion"`
+	SpecRef      string        `json:"specRef,omitempty"`
 	Status       string        `json:"status"`
+	Failure      string        `json:"failure,omitempty"`
 	CacheStatus  string        `json:"cacheStatus"`
 	StartedAt    string        `json:"startedAt"`
 	FinishedAt   string        `json:"finishedAt"`
@@ -172,7 +174,9 @@ func buildJSONStory(
 		TestID:       src.TestID,
 		ScopeKey:     src.ScopeKey,
 		OCPPVersion:  src.OCPPVersion,
+		SpecRef:      src.SpecRef,
 		Status:       src.Status,
+		Failure:      src.Failure,
 		CacheStatus:  src.CacheStatus,
 		StartedAt:    src.StartedAt.Format(rfc3339),
 		FinishedAt:   src.FinishedAt.Format(rfc3339),

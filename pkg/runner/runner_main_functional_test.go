@@ -18,6 +18,7 @@ func TestMain(m *testing.M) {
 	primitive.Register()
 	lifecycle.Register()
 	registerNotSupportedFixtures()
+	registerFailureFixtures()
 	registerTraceFixture()
 	registerSecurityFixture()
 	m.Run()

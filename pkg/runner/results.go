@@ -75,9 +75,17 @@ type StoryResult struct {
 	// (e.g. "1.6").
 	OCPPVersion string
 
+	// SpecRef is the Spec-Ref of the story. Empty for a helper.
+	SpecRef string
+
 	// Status is the execution outcome: passed, failed, or
 	// skipped.
 	Status Status
+
+	// Failure is the class of the first step that failed. For a
+	// skipped story it is the class of the prerequisite that
+	// failed, or FailureSetup when the run was stopped.
+	Failure Failure
 
 	// CacheStatus describes whether the cache was consulted
 	// and whether it held a valid entry. See the CacheStatus
