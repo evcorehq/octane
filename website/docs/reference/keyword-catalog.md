@@ -180,19 +180,26 @@ The steps of ADR 0031 are there for OCPP 2.0.1 too:
 [domain] the run has the value {name:string}
 ```
 
-A CSMS may ask a station for information at any moment. When a story expects one
-message and the CSMS sends another one, the story fails, unless the station is
-ready to answer it. It then answers and waits for the next message.
+### Commands that no step expects
 
-Each station is ready to answer what a CSMS may send at any moment, unless the
-step waits for it:
+A CSMS may send a command at any moment. While a step waits for one command, the
+station answers each other one, and the step waits on (ADR 0036). This holds for
+OCPP 1.6 too. The answer refuses the command or has nothing to tell, for example:
 
-| Message | Answer |
+| Command | Answer |
 | --- | --- |
-| `CostUpdated` | `{}` |
+| `GetConfiguration` (1.6) | the keys of the request in `unknownKey` |
+| `SetVariables` | `Rejected` for each variable |
+| `GetVariables` | `UnknownVariable` for each variable |
 | `GetBaseReport` | `{"status": "Rejected"}` |
 | `GetChargingProfiles` | `{"status": "NoProfiles"}` |
-| `GetDisplayMessages` | `{"status": "Unknown"}` |
+
+`station ... is ready to answer ...` gives another answer.
+
+The story still fails when the expected command does not come in time, when its
+payload is wrong, or when any command breaks its message definition. For
+`the CSMS sends nothing ...`, only `CostUpdated`, `GetBaseReport`,
+`GetChargingProfiles` and `GetDisplayMessages` do not count.
 
 ## Domain layer — OCPP 2.1
 

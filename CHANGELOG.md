@@ -39,10 +39,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `chargingstation_boot_triggered`, `evneeds_schedule_accepted`,
   `evneeds_renegotiated_ev` and `chargingstation_changeavailability_scheduled`
   no longer fail because of it.
-- Each station of OCPP 2.0.1 and 2.1 answers `CostUpdated`, `GetBaseReport`,
-  `GetChargingProfiles` and `GetDisplayMessages` when no step expects them. A CSMS
-  may send them at any moment, and stories that waited for another message
-  failed. `basereport_configuration_accepted` allows a `GetBaseReport` for another
+- A station answers each command that no step expects, in every OCPP version (ADR
+  0036). A CSMS may send a command at any moment, for example to read the
+  configuration after a boot, and stories that waited for another one failed. The
+  answer refuses the command or has nothing to tell. When the expected command
+  does not come, the error names the ones that came. `basereport_configuration_accepted` allows a `GetBaseReport` for another
   report too.
 - The first event of a station that starts has the `eventId` 0. It had the same
   id as the first event of the story that follows, and an id must identify one
