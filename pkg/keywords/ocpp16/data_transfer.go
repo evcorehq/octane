@@ -23,14 +23,14 @@ const (
 )
 
 func registerDataTransferKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     patternSendDataTransfer,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        sendDataTransfer,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     patternCSMSRespondsToDataTransfer,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,

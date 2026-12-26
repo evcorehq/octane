@@ -47,8 +47,10 @@ func handshakeRequirement(version api.OCPPVersion) string {
 		return "Part 4 section 3.2"
 	case api.OCPP21:
 		return "Part 4 section 3.3"
-	default:
+	case api.OCPP16:
 		return "OCPP-J 1.6 section 3.2"
+	default:
+		return ""
 	}
 }
 

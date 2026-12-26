@@ -49,14 +49,14 @@ func Register() {
 }
 
 func registerBootKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} sends BootNotification with reason {reason:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        sendBootNotification,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS responds with status {status:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -64,7 +64,7 @@ func registerBootKeywords() {
 		Requirement: requirementBoot,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} is in the registered state",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -72,7 +72,7 @@ func registerBootKeywords() {
 		Requirement: requirementBoot,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the response includes a heartbeatInterval between {min:int} and {max:int}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -80,7 +80,7 @@ func registerBootKeywords() {
 		Requirement: requirementBoot,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the response includes a currentTime in ISO-8601 format",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -90,7 +90,7 @@ func registerBootKeywords() {
 }
 
 func registerStatusKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "station {station:string} sends StatusNotification for connector" +
 			" {connectorId:int} with status {status:string}",
 		Layer:       api.LayerDomain,
@@ -98,7 +98,7 @@ func registerStatusKeywords() {
 		Func:        sendStatusNotification,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS acknowledges the status within {timeout:duration}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -106,7 +106,7 @@ func registerStatusKeywords() {
 		Requirement: requirementStatus,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "connector {connectorId:int} of station {station:string} is in state {state:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -115,21 +115,21 @@ func registerStatusKeywords() {
 }
 
 func registerHeartbeatKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} sends Heartbeat",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        sendHeartbeat,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS responds to the Heartbeat within {timeout:duration}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        csmsRespondsToHeartbeat,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the Heartbeat response includes a currentTime in ISO-8601 format",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -139,14 +139,14 @@ func registerHeartbeatKeywords() {
 }
 
 func registerAuthorizeKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} sends Authorize with idTag {idTag:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        sendAuthorize,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS responds to Authorize with idTagInfo.status" +
 			" {status:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
@@ -156,7 +156,7 @@ func registerAuthorizeKeywords() {
 }
 
 func registerTransactionKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "station {station:string} starts a transaction on connector" +
 			" {connectorId:int} with idTag {idTag:string} and meterStart {meterStart:int}",
 		Layer:       api.LayerDomain,
@@ -164,7 +164,7 @@ func registerTransactionKeywords() {
 		Func:        sendStartTransaction,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS responds to StartTransaction with idTagInfo.status" +
 			" {status:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
@@ -172,7 +172,7 @@ func registerTransactionKeywords() {
 		Func:        csmsRespondsToStartTransaction,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the StartTransaction response assigns a positive transactionId",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -182,7 +182,7 @@ func registerTransactionKeywords() {
 }
 
 func registerReserveKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS sends ReserveNow with connectorId {connectorId:int}" +
 			" and idTag {idTag:string} to station {station:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
@@ -190,14 +190,14 @@ func registerReserveKeywords() {
 		Func:        csmsEnqueuesReserveNow,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds with ReserveNow.conf status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        stationRespondsWithReserveNow,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS accepts the response without error within {timeout:duration}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -207,7 +207,7 @@ func registerReserveKeywords() {
 }
 
 func registerStopTransactionKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "station {station:string} stops transaction {transactionId:int}" +
 			" with meterStop {meterStop:int} and reason {reason:string}",
 		Layer:       api.LayerDomain,
@@ -215,7 +215,7 @@ func registerStopTransactionKeywords() {
 		Func:        sendStopTransaction,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS accepts StopTransaction within {timeout:duration}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -224,7 +224,7 @@ func registerStopTransactionKeywords() {
 }
 
 func registerMeterValuesKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "station {station:string} sends MeterValues for connector" +
 			" {connectorId:int} with sampled value {value:string}",
 		Layer:       api.LayerDomain,
@@ -232,7 +232,7 @@ func registerMeterValuesKeywords() {
 		Func:        sendMeterValues,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS acknowledges MeterValues within {timeout:duration}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -241,7 +241,7 @@ func registerMeterValuesKeywords() {
 }
 
 func registerRemoteStartKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS sends RemoteStartTransaction with connectorId {connectorId:int}" +
 			" and idTag {idTag:string} to station {station:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
@@ -249,7 +249,7 @@ func registerRemoteStartKeywords() {
 		Func:        csmsEnqueuesRemoteStart,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to RemoteStartTransaction with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -258,7 +258,7 @@ func registerRemoteStartKeywords() {
 }
 
 func registerRemoteStopKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS sends RemoteStopTransaction with transactionId {transactionId:int}" +
 			csmsSendsSuffix,
 		Layer:       api.LayerDomain,
@@ -266,14 +266,14 @@ func registerRemoteStopKeywords() {
 		Func:        csmsEnqueuesRemoteStop,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS sends RemoteStopTransaction for the running transaction" + csmsSendsSuffix,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        csmsSendsRemoteStopForRunningTransaction,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the operator asks the CSMS to send RemoteStopTransaction for the running transaction" +
 			" to station {station:string}",
 		Layer:       api.LayerDomain,
@@ -281,7 +281,7 @@ func registerRemoteStopKeywords() {
 		Func:        operatorAsksRemoteStopForRunningTransaction,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to RemoteStopTransaction with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -290,7 +290,7 @@ func registerRemoteStopKeywords() {
 }
 
 func registerResetKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS sends Reset with type {resetType:string}" +
 			csmsSendsSuffix,
 		Layer:       api.LayerDomain,
@@ -298,7 +298,7 @@ func registerResetKeywords() {
 		Func:        csmsEnqueuesReset,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to Reset with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -307,7 +307,7 @@ func registerResetKeywords() {
 }
 
 func registerUnlockKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS sends UnlockConnector with connectorId {connectorId:int}" +
 			csmsSendsSuffix,
 		Layer:       api.LayerDomain,
@@ -315,7 +315,7 @@ func registerUnlockKeywords() {
 		Func:        csmsEnqueuesUnlockConnector,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to UnlockConnector with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -324,7 +324,7 @@ func registerUnlockKeywords() {
 }
 
 func registerAvailabilityKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS sends ChangeAvailability with connectorId {connectorId:int}" +
 			" and type {availType:string} to station {station:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
@@ -332,7 +332,7 @@ func registerAvailabilityKeywords() {
 		Func:        csmsEnqueuesChangeAvailability,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to ChangeAvailability with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -341,35 +341,35 @@ func registerAvailabilityKeywords() {
 }
 
 func registerGetConfigurationKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS sends GetConfiguration to station {station:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        csmsEnqueuesGetConfiguration,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS sends GetConfiguration with no key" + csmsSendsSuffix,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        csmsSendsGetConfigurationWithNoKey,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS sends GetConfiguration with key {key:string}" + csmsSendsSuffix,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        csmsSendsGetConfigurationWithKey,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to GetConfiguration with key {key:string} and value {value:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        stationRespondsToGetConfigurationWithKeyValue,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "station {station:string} responds to GetConfiguration" +
 			" with {count:int} configuration keys",
 		Layer:       api.LayerDomain,
@@ -379,7 +379,7 @@ func registerGetConfigurationKeywords() {
 }
 
 func registerChangeConfigurationKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS sends ChangeConfiguration with key {key:string}" +
 			" and value {value:string} to station {station:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
@@ -387,7 +387,7 @@ func registerChangeConfigurationKeywords() {
 		Func:        csmsEnqueuesChangeConfiguration,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to ChangeConfiguration with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -396,14 +396,14 @@ func registerChangeConfigurationKeywords() {
 }
 
 func registerClearCacheKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS sends ClearCache to station {station:string} within {timeout:duration}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
 		Func:        csmsEnqueuesClearCache,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to ClearCache with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -412,7 +412,7 @@ func registerClearCacheKeywords() {
 }
 
 func registerCancelReservationKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern: "the CSMS sends CancelReservation with reservationId {reservationId:int}" +
 			csmsSendsSuffix,
 		Layer:       api.LayerDomain,
@@ -420,7 +420,7 @@ func registerCancelReservationKeywords() {
 		Func:        csmsEnqueuesCancelReservation,
 	})
 
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     "station {station:string} responds to CancelReservation with status {status:string}",
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,
@@ -466,6 +466,6 @@ func registerReservationKeywords() {
 	} {
 		keyword.Layer = api.LayerDomain
 		keyword.OCPPVersion = api.OCPP16
-		register(keyword)
+		registerKeyword(keyword)
 	}
 }

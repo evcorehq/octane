@@ -249,7 +249,7 @@ func readConfirmation[P ocpp16json.Payload](
 		if err != nil {
 			err = fmt.Errorf("ocpp16: station %q: %s.conf: %w", station, action, err)
 
-			return none, brokenMessage(action, true, err)
+			return none, brokenConfirmation(action, err)
 		}
 
 		return conf, nil
@@ -294,7 +294,7 @@ func expectRequest[P ocpp16json.Payload](
 	if err != nil {
 		err = fmt.Errorf("ocpp16: station %q: %s.req: %w", station, action, err)
 
-		return emptyUniqueID, none, brokenMessage(action, false, err)
+		return emptyUniqueID, none, brokenRequest(action, err)
 	}
 
 	return call.UniqueId().String(), req, nil
