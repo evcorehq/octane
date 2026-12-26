@@ -24,7 +24,7 @@ Scenario: Station reports its monitors with a target
           {"requestId": 4101, "monitoringCriteria": ["DeltaMonitoring"]} to station "CP01"
     Then  the CSMS sends GetMonitoringReport
           {"requestId": "<report>", "monitoringCriteria": ["DeltaMonitoring"]} to station "CP01" within 30
-          seconds
+          seconds [N02]
 
     When  station "CP01" answers GetMonitoringReport {"status": "Accepted"}
 

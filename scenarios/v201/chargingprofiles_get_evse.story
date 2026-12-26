@@ -25,7 +25,7 @@ Scenario: CSMS asks for profiles, and the station reports them
     Then  the CSMS sends GetChargingProfiles
           {"requestId": "<profiles>", "evseId": 1, "chargingProfile": {"chargingProfilePurpose":
           "TxDefaultProfile", "stackLevel": "<none>", "chargingProfileId": "<none>", "chargingLimitSource":
-          "<none>"}} to station "CP01" within 30 seconds
+          "<none>"}} to station "CP01" within 30 seconds [K09.FR.03]
 
     When  station "CP01" answers GetChargingProfiles {"status": "Accepted"}
 

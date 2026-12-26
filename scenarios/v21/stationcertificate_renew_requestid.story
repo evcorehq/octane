@@ -26,6 +26,7 @@ Scenario: Station gets a new certificate and connects with it
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
@@ -41,17 +42,18 @@ Scenario: Station gets a new certificate and connects with it
     When  the operator asks the CSMS to send TriggerMessage
           {"requestedMessage": "SignChargingStationCertificate"} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "SignChargingStationCertificate"} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [F06.FR.01]
 
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
 
     When  station "CP01" sends SignCertificate
           {"csr": "<certificate-signing-request>", "certificateType": "ChargingStationCertificate",
           "requestId": 4711}
-    Then  the CSMS answers {"status": "Accepted"} within 10 seconds
+    Then  the CSMS answers {"status": "Accepted"} within 10 seconds [A02.FR.11]
 
     When  the CSMS sends CertificateSigned
           {"certificateChain": "<signed-certificate>", "requestId": 4711} to station "CP01" within 60 seconds
+          [A02.FR.25]
     Then  station "CP01" answers CertificateSigned {"status": "Accepted"}
 
     When  station "CP01" switches to the signed certificate

@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetChargingProfiles {\"requestId\": \"\u003cprofiles\u003e\", \"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxDefaultProfile\"}} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K09.FR.03"
+          ],
           "position": {
             "line": 26,
             "column": 5
@@ -103,6 +106,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ClearChargingProfile {\"chargingProfileId\": 5105, \"chargingProfileCriteria\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "K10.FR.02"
+          ],
           "position": {
             "line": 40,
             "column": 5
@@ -112,7 +118,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers ClearChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 43,
+            "line": 44,
             "column": 5
           }
         }
@@ -128,7 +134,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 46,
+        "line": 47,
         "column": 5
       }
     }

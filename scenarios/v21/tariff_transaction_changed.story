@@ -38,13 +38,13 @@ Scenario: CSMS changes the tariff of a running transaction
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -58,7 +58,7 @@ Scenario: CSMS changes the tariff of a running transaction
     Then  the CSMS sends ChangeTransactionTariff
           {"transactionId": "<transaction>", "tariff": {"tariffId": "tx-3", "currency": "EUR", "validFrom":
           "<any>", "energy": {"prices": [{"priceKwh": 0.4, "conditions": {"startTimeOfDay": "08:00",
-          "endTimeOfDay": "20:00"}}]}}} to station "CP01" within 30 seconds
+          "endTimeOfDay": "20:00"}}]}}} to station "CP01" within 30 seconds [I11]
 
     When  station "CP01" answers ChangeTransactionTariff {"status": "Accepted"}
 
@@ -72,7 +72,7 @@ Scenario: CSMS changes the tariff of a running transaction
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 4,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 5,

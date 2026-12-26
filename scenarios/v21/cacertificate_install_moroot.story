@@ -23,7 +23,7 @@ Scenario: CSMS installs a MORootCertificate
           {"certificateType": "MORootCertificate", "certificate": "<certificate>"} to station "CP01"
     Then  the CSMS sends InstallCertificate
           {"certificateType": "MORootCertificate", "certificate": "<certificate>"} to station "CP01" within 30
-          seconds
+          seconds [M05]
 
     When  station "CP01" answers InstallCertificate {"status": "Accepted"}
 

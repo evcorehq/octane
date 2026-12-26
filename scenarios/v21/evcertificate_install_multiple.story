@@ -25,21 +25,21 @@ Scenario: EV gets three contract certificates, one after the other
           "exiRequest": "<iso15118-20-installation-request>", "maximumContractCertificateChains": 10, "prioritizedEMAIDs":
           ["DEEVCC00000001C", "DEEVCC000000029", "DEEVCC00000003E"]}
     Then  the CSMS answers {"status": "Accepted", "exiResponse": "<exi-message>", "remainingContracts": 2}
-          within 30 seconds
+          within 30 seconds [M01.FR.04]
 
     When  station "CP01" sends Get15118EVCertificate
           {"iso15118SchemaVersion": "urn:iso:std:iso:15118:-20:CommonMessages", "action": "Install",
           "exiRequest": "<iso15118-20-installation-request>", "maximumContractCertificateChains": 10, "prioritizedEMAIDs":
           ["DEEVCC00000001C", "DEEVCC000000029", "DEEVCC00000003E"]}
     Then  the CSMS answers {"status": "Accepted", "exiResponse": "<exi-message>", "remainingContracts": 1}
-          within 30 seconds
+          within 30 seconds [M01.FR.07]
 
     When  station "CP01" sends Get15118EVCertificate
           {"iso15118SchemaVersion": "urn:iso:std:iso:15118:-20:CommonMessages", "action": "Install",
           "exiRequest": "<iso15118-20-installation-request>", "maximumContractCertificateChains": 10, "prioritizedEMAIDs":
           ["DEEVCC00000001C", "DEEVCC000000029", "DEEVCC00000003E"]}
     Then  the CSMS answers {"status": "Accepted", "exiResponse": "<exi-message>", "remainingContracts": 0}
-          within 30 seconds
+          within 30 seconds [M01.FR.07]
 
 Teardown
     Disconnect station "CP01"

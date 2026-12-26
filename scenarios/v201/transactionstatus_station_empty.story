@@ -21,7 +21,7 @@ Background
 
 Scenario: Station has no transaction message in its queue
     When  the operator asks the CSMS to send GetTransactionStatus to station "CP01"
-    Then  the CSMS sends GetTransactionStatus {"transactionId": "<none>"} to station "CP01" within 30 seconds
+    Then  the CSMS sends GetTransactionStatus {"transactionId": "<none>"} to station "CP01" within 30 seconds [E14]
 
     When  station "CP01" answers GetTransactionStatus {"messagesInQueue": false}
 

@@ -40,13 +40,13 @@ Scenario: CSMS sets a message for a transaction
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -60,7 +60,7 @@ Scenario: CSMS sets a message for a transaction
     Then  the CSMS sends SetDisplayMessage
           {"message": {"id": "<message>", "priority": "NormalCycle", "state": "Charging", "message": {"format":
           "UTF8", "language": "en", "content": "You pay 0.25 per kWh"}, "transactionId": "<transaction>"}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [O02]
 
     When  station "CP01" answers SetDisplayMessage {"status": "Accepted"}
 
@@ -68,7 +68,7 @@ Scenario: CSMS sets a message for a transaction
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,

@@ -120,6 +120,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 42,
             "column": 5
@@ -136,6 +139,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 48,
             "column": 5
@@ -184,6 +190,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends CostUpdated {\"totalCost\": \"\u003cany\u003e\", \"transactionId\": \"\u003ctransaction\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "I02.FR.01"
+          ],
           "position": {
             "line": 64,
             "column": 5
@@ -232,6 +241,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends CostUpdated {\"totalCost\": \"\u003cany\u003e\", \"transactionId\": \"\u003ctransaction\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "I02.FR.01"
+          ],
           "position": {
             "line": 80,
             "column": 5
@@ -256,6 +268,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 89,
             "column": 5

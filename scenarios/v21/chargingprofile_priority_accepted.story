@@ -29,12 +29,13 @@ Scenario: Station accepts a profile for priority charging
           {"evseId": 1, "chargingProfile": {"id": 5109, "stackLevel": 0, "chargingProfilePurpose":
           "PriorityCharging", "chargingProfileKind": "Relative", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 32.0}]}]}} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [K01.FR.72, K01.FR.73]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5109} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5109} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

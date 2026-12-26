@@ -84,6 +84,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "requirements": [
+            "B01.FR.02"
+          ],
           "position": {
             "line": 35,
             "column": 5
@@ -101,7 +104,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 38,
+        "line": 39,
         "column": 5
       }
     }

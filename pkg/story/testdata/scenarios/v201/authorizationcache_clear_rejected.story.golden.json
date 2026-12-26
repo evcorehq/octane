@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ClearCache to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "C11"
+          ],
           "position": {
             "line": 23,
             "column": 5

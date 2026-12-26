@@ -29,7 +29,7 @@ Scenario: Station reports the data of a customer certificate and clears it
           {"hashAlgorithm": "SHA256", "issuerNameHash":
           "1e5f9bf82d4ca634afedb014784ddf6207f81c78111abf3efea153b03b5eca7b", "issuerKeyHash":
           "4463084ceee227ac84d2076fc3c5cc9035e864b104e40bb66b6aa286882d1074", "serialNumber": "1f3a"}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [N10.FR.08, N10.FR.09]
 
     When  station "CP01" answers CustomerInformation {"status": "Accepted"}
 

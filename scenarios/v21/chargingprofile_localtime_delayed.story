@@ -31,12 +31,13 @@ Scenario: Station accepts a schedule in local time with a random delay
           "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6.0, "numberPhases":
           3}], "startSchedule": "<any>", "duration": 300, "useLocalTime": true, "randomizedDelay": 60}]}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [K01.FR.96]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5110} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5110} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

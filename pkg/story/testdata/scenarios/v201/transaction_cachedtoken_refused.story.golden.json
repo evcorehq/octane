@@ -111,6 +111,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"\u003cInvalid|Unknown\u003e\"}} within 10 seconds",
+          "requirements": [
+            "C12.FR.03"
+          ],
           "position": {
             "line": 44,
             "column": 5

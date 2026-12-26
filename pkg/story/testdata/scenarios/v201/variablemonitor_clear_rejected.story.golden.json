@@ -63,6 +63,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends ClearVariableMonitoring {\"id\": [71]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "N06"
+          ],
           "position": {
             "line": 23,
             "column": 5

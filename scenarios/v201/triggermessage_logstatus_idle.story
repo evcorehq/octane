@@ -22,7 +22,7 @@ Scenario: CSMS asks for a LogStatusNotification
     When  the operator asks the CSMS to send TriggerMessage
           {"requestedMessage": "LogStatusNotification"} to station "CP01"
     Then  the CSMS sends TriggerMessage {"requestedMessage": "LogStatusNotification", "evse":
-          "<none>"} to station "CP01" within 30 seconds
+          "<none>"} to station "CP01" within 30 seconds [F06.FR.01]
 
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
 

@@ -21,7 +21,7 @@ Background
 
 Scenario: CSMS clears a message that is not there
     When  the operator asks the CSMS to send ClearDisplayMessage {"id": 951} to station "CP01"
-    Then  the CSMS sends ClearDisplayMessage {"id": 951} to station "CP01" within 30 seconds
+    Then  the CSMS sends ClearDisplayMessage {"id": 951} to station "CP01" within 30 seconds [O05]
 
     When  station "CP01" answers ClearDisplayMessage {"status": "Unknown"}
 

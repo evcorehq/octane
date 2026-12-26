@@ -28,7 +28,7 @@ Scenario: CSMS clears the profile of a purpose and a stack level
           {"evseId": 1, "chargingProfile": {"id": 5106, "stackLevel": 0, "chargingProfilePurpose":
           "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6.0, "numberPhases":
-          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds
+          3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds [K01]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
@@ -37,7 +37,7 @@ Scenario: CSMS clears the profile of a purpose and a stack level
           0}} to station "CP01"
     Then  the CSMS sends ClearChargingProfile
           {"chargingProfileId": "<none>", "chargingProfileCriteria": {"evseId": 1, "chargingProfilePurpose":
-          "TxDefaultProfile", "stackLevel": 0}} to station "CP01" within 30 seconds
+          "TxDefaultProfile", "stackLevel": 0}} to station "CP01" within 30 seconds [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

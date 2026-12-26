@@ -86,6 +86,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Pending\"} within 30 seconds",
+          "requirements": [
+            "B01.FR.02"
+          ],
           "position": {
             "line": 32,
             "column": 5
@@ -110,6 +113,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends TriggerMessage {\"requestedMessage\": \"BootNotification\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "F06.FR.01"
+          ],
           "position": {
             "line": 36,
             "column": 5
@@ -119,7 +125,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers TriggerMessage {\"status\": \"Accepted\"}",
           "position": {
-            "line": 38,
+            "line": 39,
             "column": 5
           }
         },
@@ -127,15 +133,18 @@
           "kind": 4,
           "text": "station \"CP01\" sends BootNotification {\"reason\": \"Triggered\", \"chargingStation\": {\"model\": \"OCTANE\", \"vendorName\": \"EVCore\"}}",
           "position": {
-            "line": 39,
+            "line": 40,
             "column": 5
           }
         },
         {
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "requirements": [
+            "B01.FR.02"
+          ],
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -143,7 +152,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 43,
+            "line": 45,
             "column": 5
           }
         },
@@ -151,7 +160,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 45,
+            "line": 47,
             "column": 5
           }
         },
@@ -159,7 +168,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 47,
+            "line": 49,
             "column": 5
           }
         },
@@ -167,7 +176,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 52,
+            "line": 54,
             "column": 5
           }
         }
@@ -183,7 +192,7 @@
       "kind": 1,
       "text": "the operator has set the BootNotification answer for station \"CP01\" to status \"Accepted\" with interval 60",
       "position": {
-        "line": 55,
+        "line": 57,
         "column": 5
       }
     },
@@ -191,7 +200,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 56,
+        "line": 58,
         "column": 5
       }
     }

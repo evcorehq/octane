@@ -27,7 +27,7 @@ Scenario: Station refuses a revoked signing certificate
     Then  the CSMS sends UpdateFirmware {"requestId": "<firmware-request>", "firmware": {"location":
           "https://firmware.example.com/octane-2.bin", "retrieveDateTime": "<any>", "signingCertificate":
           "<certificate>", "signature": "c2lnbmF0dXJlLW9mLXRoZS1maXJtd2FyZQ=="}} to station "CP01" within 30
-          seconds
+          seconds [L01.FR.11]
 
     When  station "CP01" answers UpdateFirmware {"status": "RevokedCertificate"}
 

@@ -40,13 +40,13 @@ Scenario: CSMS takes the charging station out of service during a transaction
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,
@@ -56,7 +56,7 @@ Scenario: CSMS takes the charging station out of service during a transaction
     When  the operator asks the CSMS to send ChangeAvailability
           {"operationalStatus": "Inoperative"} to station "CP01"
     Then  the CSMS sends ChangeAvailability
-          {"operationalStatus": "Inoperative", "evse": "<none>"} to station "CP01" within 30 seconds
+          {"operationalStatus": "Inoperative", "evse": "<none>"} to station "CP01" within 30 seconds [G04]
 
     When  station "CP01" answers ChangeAvailability {"status": "Scheduled"}
 
@@ -75,7 +75,7 @@ Scenario: CSMS takes the charging station out of service during a transaction
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 4,
@@ -102,7 +102,7 @@ Scenario: CSMS takes the charging station out of service during a transaction
     When  the operator asks the CSMS to send ChangeAvailability
           {"operationalStatus": "Operative"} to station "CP01"
     Then  the CSMS sends ChangeAvailability
-          {"operationalStatus": "Operative", "evse": "<none>"} to station "CP01" within 30 seconds
+          {"operationalStatus": "Operative", "evse": "<none>"} to station "CP01" within 30 seconds [G04]
 
     When  station "CP01" answers ChangeAvailability {"status": "Accepted"}
 

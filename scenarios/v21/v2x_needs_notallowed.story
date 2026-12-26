@@ -37,29 +37,29 @@ Scenario: CSMS refuses an energy transfer mode that it did not allow
     When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC00000001C", "type": "eMAID"},
           "iso15118CertificateHashData": "<contract-hash-data>"}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "certificateStatus": "Accepted",
-          "allowedEnergyTransfer": ["AC_three_phase"]} within 30 seconds
+          "allowedEnergyTransfer": ["AC_three_phase"]} within 30 seconds [C07.FR.14, Q01.FR.01]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 0,
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "EVConnected"}, "evse": {"id":
           1, "connectorId": 1}, "idToken": {"idToken": "DEEVCC00000001C", "type": "eMAID", "additionalInfo":
           [{"additionalIdToken": "0102030405060708", "type": "EVCCID"}]}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEVChargingNeeds
           {"evseId": 1, "maxScheduleTuples": 2, "chargingNeeds": {"requestedEnergyTransfer": "AC_BPT",
           "availableEnergyTransfer": ["AC_single_phase", "AC_two_phase", "AC_three_phase", "AC_BPT",
           "AC_BPT_DER", "AC_DER"], "controlMode": "ScheduledControl", "v2xChargingParameters":
           {"maxChargePower": 1234, "maxDischargePower": 0}}}
-    Then  the CSMS answers {"status": "Rejected"} within 10 seconds
+    Then  the CSMS answers {"status": "Rejected"} within 10 seconds [Q01.FR.04]
 
-    Then  the CSMS sends nothing to station "CP01" for 5 seconds
+    Then  the CSMS sends nothing to station "CP01" for 5 seconds [Q01.FR.04]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "DEEVCC00000001C",
           "type": "eMAID"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,

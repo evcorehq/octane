@@ -35,7 +35,7 @@ Scenario: CSMS accepts the station only with its client certificate
     And   the CSMS refuses TLS versions older than 1.2 with security profile 3
 
     When  station "CP01" tries to connect to the CSMS with security profile 3 and no certificate
-    Then  the CSMS refuses the connection
+    Then  the CSMS refuses the connection [A00.FR.407]
 
     When  station "CP01" connects to the CSMS with security profile 3
     Then  the OCPP-J handshake completes within 5 seconds

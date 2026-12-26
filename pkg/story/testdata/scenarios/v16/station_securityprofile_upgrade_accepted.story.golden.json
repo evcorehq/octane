@@ -247,6 +247,9 @@
         {
           "kind": 3,
           "text": "the CSMS refuses the connection",
+          "requirements": [
+            "A05.FR.09"
+          ],
           "position": {
             "line": 66,
             "column": 5

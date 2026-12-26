@@ -25,13 +25,13 @@ Scenario: CSMS reserves any EVSE
           station "CP01"
     Then  the CSMS sends ReserveNow {"id": "<reservation>", "expiryDateTime": "<any>", "idToken":
           {"idToken": "04A1B2C3", "type": "ISO14443"}, "evseId": "<none>", "connectorType": "<none>"} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [H01]
 
     When  station "CP01" answers ReserveNow {"status": "Accepted"}
 
     When  the operator asks the CSMS to send CancelReservation {"reservationId": 801} to station "CP01"
     Then  the CSMS sends CancelReservation
-          {"reservationId": "<reservation>"} to station "CP01" within 30 seconds
+          {"reservationId": "<reservation>"} to station "CP01" within 30 seconds [H02]
 
     When  station "CP01" answers CancelReservation {"status": "Accepted"}
 

@@ -34,7 +34,7 @@ Scenario: Driver swaps two batteries at the request of the CSMS
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "CablePluggedIn", "seqNo": 0,
           "transactionInfo": {"transactionId": "<first-old>", "chargingState": "EVConnected"}, "evse": {"id": 3,
           "connectorId": 1}, "idToken": {"idToken": "", "type": "NoAuthorization"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEvent
           {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 2, "timestamp": "<now>", "trigger":
@@ -47,13 +47,13 @@ Scenario: Driver swaps two batteries at the request of the CSMS
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "CablePluggedIn", "seqNo": 0,
           "transactionInfo": {"transactionId": "<second-old>", "chargingState": "EVConnected"}, "evse": {"id":
           4, "connectorId": 1}, "idToken": {"idToken": "", "type": "NoAuthorization"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  the operator asks the CSMS to send RequestBatterySwap
           {"requestId": 4202, "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}} to station "CP01"
     Then  the CSMS sends RequestBatterySwap
           {"requestId": "<swap>", "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}} to station "CP01"
-          within 30 seconds
+          within 30 seconds [S02]
 
     When  station "CP01" answers RequestBatterySwap {"status": "Accepted"}
 
@@ -68,7 +68,7 @@ Scenario: Driver swaps two batteries at the request of the CSMS
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "CablePluggedIn", "seqNo": 0,
           "transactionInfo": {"transactionId": "<first-new>", "chargingState": "EVConnected"}, "evse": {"id": 1,
           "connectorId": 1}, "idToken": {"idToken": "", "type": "NoAuthorization"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEvent
           {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 4, "timestamp": "<now>", "trigger":
@@ -81,7 +81,7 @@ Scenario: Driver swaps two batteries at the request of the CSMS
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "CablePluggedIn", "seqNo": 0,
           "transactionInfo": {"transactionId": "<second-new>", "chargingState": "EVConnected"}, "evse": {"id":
           2, "connectorId": 1}, "idToken": {"idToken": "", "type": "NoAuthorization"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends BatterySwap
           {"eventType": "BatteryIn", "requestId": "<swap>", "idToken": {"idToken": "04A1B2C3", "type":
@@ -93,7 +93,7 @@ Scenario: Driver swaps two batteries at the request of the CSMS
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "EnergyLimitReached", "seqNo": 1,
           "transactionInfo": {"transactionId": "<first-old>", "chargingState": "Idle", "stoppedReason":
           "EVDisconnected"}, "idToken": {"idToken": "", "type": "NoAuthorization"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEvent
           {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 5, "timestamp": "<now>", "trigger":
@@ -106,7 +106,7 @@ Scenario: Driver swaps two batteries at the request of the CSMS
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "EnergyLimitReached", "seqNo": 1,
           "transactionInfo": {"transactionId": "<second-old>", "chargingState": "Idle", "stoppedReason":
           "EVDisconnected"}, "idToken": {"idToken": "", "type": "NoAuthorization"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEvent
           {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 6, "timestamp": "<now>", "trigger":
@@ -125,7 +125,7 @@ Scenario: Driver swaps two batteries at the request of the CSMS
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "EnergyLimitReached", "seqNo": 1,
           "transactionInfo": {"transactionId": "<first-new>", "chargingState": "Idle", "stoppedReason":
           "EVDisconnected"}, "idToken": {"idToken": "", "type": "NoAuthorization"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEvent
           {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 7, "timestamp": "<now>", "trigger":
@@ -138,7 +138,7 @@ Scenario: Driver swaps two batteries at the request of the CSMS
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "EnergyLimitReached", "seqNo": 1,
           "transactionInfo": {"transactionId": "<second-new>", "chargingState": "Idle", "stoppedReason":
           "EVDisconnected"}, "idToken": {"idToken": "", "type": "NoAuthorization"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 
     When  station "CP01" sends NotifyEvent
           {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 8, "timestamp": "<now>", "trigger":

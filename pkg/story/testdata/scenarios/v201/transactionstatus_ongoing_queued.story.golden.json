@@ -119,6 +119,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 43,
             "column": 5
@@ -135,6 +138,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 49,
             "column": 5
@@ -199,6 +205,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"currentTime\": \"\u003cany\u003e\"} within 10 seconds",
+          "requirements": [
+            "G02.FR.03"
+          ],
           "position": {
             "line": 62,
             "column": 5
@@ -215,6 +224,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends GetTransactionStatus {\"transactionId\": \"\u003ctransaction\u003e\"} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "E14"
+          ],
           "position": {
             "line": 66,
             "column": 5
@@ -255,6 +267,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 82,
             "column": 5

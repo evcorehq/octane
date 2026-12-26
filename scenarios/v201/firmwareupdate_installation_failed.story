@@ -26,7 +26,7 @@ Scenario: Station restarts, and the new firmware does not work
     Then  the CSMS sends UpdateFirmware {"requestId": "<firmware-request>", "firmware": {"location":
           "https://firmware.example.com/octane-2.bin", "retrieveDateTime": "<any>", "signingCertificate":
           "<certificate>", "signature": "c2lnbmF0dXJlLW9mLXRoZS1maXJtd2FyZQ=="}} to station "CP01" within 30
-          seconds
+          seconds [L01.FR.11]
 
     When  station "CP01" answers UpdateFirmware {"status": "Accepted"}
 
@@ -58,6 +58,7 @@ Scenario: Station restarts, and the new firmware does not work
     When  station "CP01" sends BootNotification
           {"reason": "FirmwareUpdate", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
     Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+          [B01.FR.02]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}

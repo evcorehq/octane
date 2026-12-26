@@ -26,7 +26,7 @@ Scenario: CSMS asks for the messages of one state
     Then  the CSMS sends SetDisplayMessage
           {"message": {"id": "<message>", "priority": "NormalCycle", "state": "Idle", "message": {"format":
           "UTF8", "language": "en", "content": "Charging costs 0.25 per kWh"}, "transactionId": "<none>"}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [O01.FR.04]
 
     When  station "CP01" answers SetDisplayMessage {"status": "Accepted"}
 
@@ -34,7 +34,7 @@ Scenario: CSMS asks for the messages of one state
           {"requestId": 960, "state": "Idle"} to station "CP01"
     Then  the CSMS sends GetDisplayMessages
           {"requestId": "<message-request>", "id": "<none>", "priority": "<none>", "state": "Idle"} to station
-          "CP01" within 30 seconds
+          "CP01" within 30 seconds [O04]
 
     When  station "CP01" answers GetDisplayMessages {"status": "Accepted"}
 

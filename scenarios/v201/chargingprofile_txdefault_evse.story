@@ -30,12 +30,13 @@ Scenario: Station accepts a default profile for an EVSE
           "TxDefaultProfile", "chargingProfileKind": "Absolute", "validFrom": "<any>", "validTo": "<any>",
           "chargingSchedule": [{"id": 1, "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0,
           "limit": 6.0, "numberPhases": 3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01"
-          within 30 seconds
+          within 30 seconds [K01]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send ClearChargingProfile {"chargingProfileId": 5101} to station "CP01"
     Then  the CSMS sends ClearChargingProfile {"chargingProfileId": 5101} to station "CP01" within 30 seconds
+          [K10.FR.02]
 
     When  station "CP01" answers ClearChargingProfile {"status": "Accepted"}
 

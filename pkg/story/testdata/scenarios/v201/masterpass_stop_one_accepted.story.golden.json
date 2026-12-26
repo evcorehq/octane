@@ -95,6 +95,9 @@
         {
           "kind": 3,
           "text": "the CSMS sends SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"AuthCtrlr\"}, \"variable\": {\"name\": \"MasterPassGroupId\"}, \"attributeValue\": \"MASTERPASS01\"}]} to station \"CP01\" within 30 seconds",
+          "requirements": [
+            "C16"
+          ],
           "position": {
             "line": 31,
             "column": 5
@@ -167,6 +170,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 57,
             "column": 5
@@ -183,6 +189,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 63,
             "column": 5
@@ -263,6 +272,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "C01.FR.07"
+          ],
           "position": {
             "line": 88,
             "column": 5
@@ -279,6 +291,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 94,
             "column": 5
@@ -311,6 +326,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\", \"groupIdToken\": {\"idToken\": \"MASTERPASS01\"}}} within 10 seconds",
+          "requirements": [
+            "C09.FR.09"
+          ],
           "position": {
             "line": 102,
             "column": 5
@@ -327,6 +345,10 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\", \"groupIdToken\": {\"idToken\": \"MASTERPASS01\"}}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12",
+            "C09.FR.12"
+          ],
           "position": {
             "line": 109,
             "column": 5
@@ -375,6 +397,9 @@
         {
           "kind": 3,
           "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}} within 10 seconds",
+          "requirements": [
+            "E01.FR.12"
+          ],
           "position": {
             "line": 127,
             "column": 5

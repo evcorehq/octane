@@ -24,7 +24,7 @@ Scenario: Station reports the data of a customer and clears it
           "ISO14443"}} to station "CP01"
     Then  the CSMS sends CustomerInformation
           {"requestId": "<customer-request>", "report": true, "clear": true, "idToken": {"idToken": "04A1B2C3",
-          "type": "ISO14443"}} to station "CP01" within 30 seconds
+          "type": "ISO14443"}} to station "CP01" within 30 seconds [N10.FR.08]
 
     When  station "CP01" answers CustomerInformation {"status": "Accepted"}
 

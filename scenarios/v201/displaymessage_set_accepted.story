@@ -27,7 +27,7 @@ Scenario: CSMS sets a message on the display
     Then  the CSMS sends SetDisplayMessage
           {"message": {"id": "<message>", "priority": "NormalCycle", "state": "Idle", "message": {"format":
           "UTF8", "language": "en", "content": "Charging costs 0.25 per kWh"}, "transactionId": "<none>"}} to
-          station "CP01" within 30 seconds
+          station "CP01" within 30 seconds [O01.FR.04]
 
     When  station "CP01" answers SetDisplayMessage {"status": "Accepted"}
 
