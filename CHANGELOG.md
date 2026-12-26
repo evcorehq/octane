@@ -14,6 +14,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The guide "Build an adapter" has a complete example in TypeScript, Java, C# and
   Rust too, next to Python and Go. CI runs `octane adapter check` against all six.
 
+### Changed
+
+- The default branch is `main`. It was `master`. Links and pins to `master` need the
+  new name.
+
 ## [0.2.0] - 2026-12-26
 
 OCPP 2.0.1 and 2.1, control adapters for any CSMS, a terminal interface, and a score.

@@ -23,7 +23,7 @@
 - Disable TLS verification anywhere in `pkg/transport/`.
 - Add new third-party Go dependencies without a draft ADR.
 - Mark a test case stable before it has passed against the pinned CitrineOS.
-- Push directly to `master`. Work on a branch and open a pull request.
+- Push directly to `main`. Work on a branch and open a pull request.
 - Declare any OCPP 1.6 data type (struct, enum, sub-object) locally in OCTANE.
   All OCPP 1.6 types **must** come from `github.com/evcorehq/ocpp16types`
   (ADR 0020). If the required type is missing from that module, stop and

@@ -1,12 +1,12 @@
 name: Docs
 
 # A pull request builds the site, which fails on a broken link. A push to
-# master deploys it. The lists of stories and keywords come from the code, so a
+# main deploys it. The lists of stories and keywords come from the code, so a
 # change there builds the site too. A release deploys it as well, because the
 # install commands name the files of the newest release.
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - 'website/**'
       - 'scenarios/**'
@@ -19,7 +19,7 @@ on:
     workflows: [Release]
     types: [completed]
   pull_request:
-    branches: [master]
+    branches: [main]
     paths:
       - 'website/**'
       - 'scenarios/**'

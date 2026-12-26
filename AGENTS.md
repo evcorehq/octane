@@ -56,7 +56,7 @@ for all of them.
 
 ## Change workflow
 
-1. Work on a branch; never push directly to `master`.
+1. Work on a branch; never push directly to `main`.
 2. For an architectural change, draft or amend an ADR in `docs/adr/` first.
 3. Run `make format` and `make check` before pushing.
 4. Open a pull request; it merges when CI is green.
