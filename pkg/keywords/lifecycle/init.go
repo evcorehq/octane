@@ -146,10 +146,10 @@ func registerSecurityKeywords(version api.OCPPVersion) {
 		patternTryToConnect + " and the certificate of another station": tryToConnect(version, credentialOther),
 		"the CSMS refuses the connection":                               csmsRefusesConnection,
 		patternCertificate:                                              csmsPresentsValidCertificate,
-		patternSuite:                                                    csmsSupportsCipherSuite(tlsProfile),
-		patternSuite + withProfile:                                      csmsSupportsCipherSuite(namedProfile),
-		patternOldTLS:                                                   csmsRefusesOldTLS(tlsProfile),
-		patternOldTLS + withProfile:                                     csmsRefusesOldTLS(namedProfile),
+		patternSuite:                                                    csmsSupportsCipherSuite,
+		patternSuite + withProfile:                                      csmsSupportsCipherSuite,
+		patternOldTLS:                                                   csmsRefusesOldTLS,
+		patternOldTLS + withProfile:                                     csmsRefusesOldTLS,
 	} {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,

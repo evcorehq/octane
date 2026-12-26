@@ -3,109 +3,65 @@
 package story
 
 import (
+	"slices"
+	"strings"
+
 	"github.com/evcorehq/octane/pkg/story/ast"
 	"github.com/evcorehq/octane/pkg/story/diag"
 )
 
-// validateParameters walks every step text across background, setup, all scenario steps, and
-// teardown. For each step it extracts {placeholder} tokens using a linear
-// scan (no regex). If any placeholder name is not present in meta.Parameters
-// the function returns *diag.UnboundParameterError for the first offending
-// step, including all unbound names found in that step.
+// validateParameters returns *diag.UnboundParameterError for the first step
+// whose text has a {placeholder} that is not in parameters. The error holds
+// all the unbound names of that step.
 //
 // Placeholder syntax: {name} or {name:type}, where name is an identifier.
 // The :type suffix is stripped before the lookup so that typed parameters
 // still resolve correctly. Braces around anything else, such as a JSON
 // object in a raw frame, are not a placeholder.
-func validateParameters(
-	file string,
-	meta ast.Meta,
-	scenarios []ast.Scenario,
-	background []ast.Step,
-	setup []ast.Step,
-	teardown []ast.Step,
-) error {
-	paramSet := make(map[string]struct{}, len(meta.Parameters))
+func validateParameters(file string, parameters []string, groups [][]ast.Step) error {
+	declared := make(map[string]struct{}, len(parameters))
 
-	for _, param := range meta.Parameters {
-		paramSet[param] = struct{}{}
+	for _, param := range parameters {
+		declared[param] = struct{}{}
 	}
 
-	allGroups := buildStepGroups(scenarios, background, setup, teardown)
+	for _, step := range slices.Concat(groups...) {
+		unbound := findUnbound(step.Text, declared)
+		if len(unbound) == 0 {
+			continue
+		}
 
-	for _, group := range allGroups {
-		for _, step := range group {
-			unbound := findUnbound(step.Text, paramSet)
-			if len(unbound) == 0 {
-				continue
-			}
-
-			return &diag.UnboundParameterError{
-				File:       file,
-				Line:       step.Position.Line,
-				Column:     step.Position.Column,
-				Parameters: unbound,
-				StepText:   step.Text,
-				Suggestion: "declare the parameter(s) under " +
-					"'Parameters:' in the Meta section",
-			}
+		return &diag.UnboundParameterError{
+			File:       file,
+			Line:       step.Position.Line,
+			Column:     step.Position.Column,
+			Parameters: unbound,
+			StepText:   step.Text,
+			Suggestion: "declare the parameter(s) under " +
+				"'Parameters:' in the Meta section",
 		}
 	}
 
 	return nil
 }
 
-// fixedStepGroupCount is the number of fixed step groups:
-// background, setup, teardown.
-const fixedStepGroupCount = 3
-
-// buildStepGroups assembles background, setup, scenario steps, and teardown
-// into a single slice of step groups for uniform traversal. Grammar section
-// order is preserved: background, setup, scenarios (in order), teardown.
-func buildStepGroups(
-	scenarios []ast.Scenario,
-	background []ast.Step,
-	setup []ast.Step,
-	teardown []ast.Step,
-) [][]ast.Step {
-	groupCap := fixedStepGroupCount + len(scenarios)
-	groups := make([][]ast.Step, 0, groupCap)
-	groups = append(groups, background, setup)
-
-	for _, sc := range scenarios {
-		groups = append(groups, sc.Steps)
-	}
-
-	return append(groups, teardown)
-}
-
-// findUnbound returns the unbound placeholder names found in text. It uses a
-// plain character-by-character scan to locate '{...}' spans, strips any
-// ':type' suffix, and checks against the declared set. The returned slice is
-// sorted and deduplicated.
+// findUnbound returns the placeholder names in text that are not declared,
+// sorted and without duplicates.
 func findUnbound(text string, declared map[string]struct{}) []string {
-	seen := map[string]struct{}{}
-
 	var unbound []string
 
-	pos := 0
-
-	for pos < len(text) {
+	for pos := 0; pos < len(text); {
 		name, advance := extractPlaceholderAt(text, pos)
-		if name == "" {
-			pos += advance
-
-			continue
-		}
-
-		recordUnbound(name, declared, seen, &unbound)
-
 		pos += advance
+
+		if _, ok := declared[name]; name != "" && !ok {
+			unbound = append(unbound, name)
+		}
 	}
 
-	insertionSortStrings(unbound)
+	slices.Sort(unbound)
 
-	return unbound
+	return slices.Compact(unbound)
 }
 
 // extractPlaceholderAt attempts to read a '{...}' placeholder starting at
@@ -127,15 +83,13 @@ func extractPlaceholderAt(text string, pos int) (string, int) {
 		return "", 1
 	}
 
-	inner := text[pos+1 : end]
-
-	n := stripTypeSuffix(inner)
-	if !isIdentifier(n) {
+	name, _, _ := strings.Cut(text[pos+1:end], ":")
+	if !isIdentifier(name) {
 		// Not a placeholder, for example the start of a JSON object.
 		return "", 1
 	}
 
-	return n, end - pos + 1
+	return name, end - pos + 1
 }
 
 // isIdentifier reports whether name is a placeholder name: a letter or
@@ -163,57 +117,4 @@ func isIdentLetter(r rune) bool {
 // isASCIIDigit reports whether r is an ASCII digit.
 func isASCIIDigit(r rune) bool {
 	return r >= '0' && r <= '9'
-}
-
-// recordUnbound adds name to unbound when it is neither declared nor already
-// seen.
-func recordUnbound(
-	name string,
-	declared map[string]struct{},
-	seen map[string]struct{},
-	unbound *[]string,
-) {
-	if name == "" {
-		return
-	}
-
-	if _, ok := declared[name]; ok {
-		return
-	}
-
-	if _, already := seen[name]; already {
-		return
-	}
-
-	seen[name] = struct{}{}
-
-	*unbound = append(*unbound, name)
-}
-
-// stripTypeSuffix removes the ':type' suffix from a placeholder inner
-// string, returning only the name portion.
-func stripTypeSuffix(inner string) string {
-	for idx := range len(inner) {
-		if inner[idx] == ':' {
-			return inner[:idx]
-		}
-	}
-
-	return inner
-}
-
-// insertionSortStrings sorts slice in place using insertion sort. This is
-// used instead of importing "sort" for the typically short unbound slice.
-func insertionSortStrings(slice []string) {
-	for idx := 1; idx < len(slice); idx++ {
-		key := slice[idx]
-		jdx := idx - 1
-
-		for jdx >= 0 && slice[jdx] > key {
-			slice[jdx+1] = slice[jdx]
-			jdx--
-		}
-
-		slice[jdx+1] = key
-	}
 }

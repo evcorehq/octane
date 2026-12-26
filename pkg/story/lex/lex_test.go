@@ -870,7 +870,7 @@ func assertKindStringValid(t *testing.T, kind lex.TokenKind) {
 
 	if str == unknownKind {
 		t.Errorf(
-			"TokenKind(%d).String() = %q; add a case to tokenKindName()",
+			"TokenKind(%d).String() = %q; add a case to TokenKind.String()",
 			int(kind),
 			str,
 		)

@@ -23,7 +23,7 @@ import (
 	"strings"
 )
 
-// Sentinel errors returned by Parse and parsePlaceholder.
+// Sentinel errors returned by Parse.
 var (
 	errBareCloseBrace   = errors.New("unexpected '}'")
 	errUnclosedBrace    = errors.New("unclosed '{'")
@@ -57,12 +57,7 @@ const (
 	KindPlaceholder
 )
 
-// capacityDivisor is the divisor for the capacity heuristic.
-const capacityDivisor = 4
-
-// fmtPlaceholderError is the repeated format string used when a
-// placeholder is malformed; it is extracted to avoid the add-constant
-// lint violation for string literals that appear three or more times.
+// fmtPlaceholderError is the format of the error for a malformed placeholder.
 const fmtPlaceholderError = "placeholder %q: %w in pattern %q"
 
 // String returns a human-readable label for the Kind value.
@@ -120,18 +115,13 @@ const (
 	TypeAny PlaceholderType = "any"
 )
 
-// validTypes returns the closed set of accepted placeholder type tokens.
-// Keeping it as a map[PlaceholderType]struct{} gives O(1) lookup
-// without regexp.
-func validTypes() map[PlaceholderType]struct{} {
-	return map[PlaceholderType]struct{}{
-		TypeString:   {},
-		TypeInt:      {},
-		TypeFloat:    {},
-		TypeBool:     {},
-		TypeDuration: {},
-		TypeStation:  {},
-		TypeAny:      {},
+// isValid reports whether t is one of the supported placeholder types.
+func (t PlaceholderType) isValid() bool {
+	switch t {
+	case TypeString, TypeInt, TypeFloat, TypeBool, TypeDuration, TypeStation, TypeAny:
+		return true
+	default:
+		return false
 	}
 }
 
@@ -163,18 +153,6 @@ type Token struct {
 	Type PlaceholderType
 }
 
-// parseResult carries the output of one parseStep iteration.
-type parseResult struct {
-	// tokens is the updated token slice after processing.
-	tokens []Token
-
-	// remaining is the unprocessed portion of the pattern string.
-	remaining string
-
-	// done is true when the end of the pattern has been reached.
-	done bool
-}
-
 // Parse splits a keyword pattern string into an ordered slice of
 // [Token] values. It returns an error if the pattern contains any
 // malformed placeholder.
@@ -190,31 +168,41 @@ type parseResult struct {
 // Literal segments may contain any rune except '{' and '}'. A
 // bare '}' with no preceding '{' is also an error.
 //
-// Parse pre-allocates a reasonable number of token slots to avoid
-// unnecessary growth for typical patterns. Callers that cache
-// parsed patterns (e.g., the registry) should store the returned
-// slice directly; it is safe for concurrent read access after
-// Parse returns.
+// The returned slice is safe for concurrent read access.
 func Parse(pattern string) ([]Token, error) {
-	// Pre-allocate at least one slot; typical patterns are short.
-	initialCap := max(len(pattern)/capacityDivisor, 1)
+	var tokens []Token
 
-	tokens := make([]Token, 0, initialCap)
+	for rest := pattern; rest != ""; {
+		brace := strings.IndexAny(rest, "{}")
+		if brace == -1 {
+			tokens = appendLiteral(tokens, rest)
 
-	remaining := pattern
+			break
+		}
 
-	for len(remaining) > 0 {
-		res, err := parseStep(tokens, remaining, pattern)
+		if rest[brace] == '}' {
+			return nil, fmt.Errorf(
+				"%w at position %d in pattern %q",
+				errBareCloseBrace,
+				len(pattern)-len(rest)+brace,
+				pattern,
+			)
+		}
+
+		tokens = appendLiteral(tokens, rest[:brace])
+
+		inner, after, ok := strings.Cut(rest[brace+1:], "}")
+		if !ok {
+			return nil, fmt.Errorf("%w in pattern %q", errUnclosedBrace, pattern)
+		}
+
+		tok, err := parsePlaceholder(inner, pattern)
 		if err != nil {
 			return nil, err
 		}
 
-		tokens = res.tokens
-		remaining = res.remaining
-
-		if res.done {
-			break
-		}
+		tokens = append(tokens, tok)
+		rest = after
 	}
 
 	if len(tokens) == 0 {
@@ -224,176 +212,38 @@ func Parse(pattern string) ([]Token, error) {
 	return tokens, nil
 }
 
-// parseStep processes one iteration of the Parse loop. It returns a
-// parseResult carrying the updated tokens, remaining string, and done
-// flag, plus any parse error.
-func parseStep(
-	tokens []Token,
-	remaining string,
-	pattern string,
-) (parseResult, error) {
-	openIdx := strings.IndexByte(remaining, '{')
-	closeIdx := strings.IndexByte(remaining, '}')
-
-	emptyResult := parseResult{
-		tokens: tokens,
-		done:   false,
-	}
-
-	err := checkBareClose(closeIdx, openIdx, remaining, pattern)
-	if err != nil {
-		return emptyResult, err
-	}
-
-	if openIdx == -1 {
-		if lit := makeLiteral(remaining); lit.Text != "" {
-			tokens = append(tokens, lit)
-		}
-
-		return parseResult{
-			tokens: tokens,
-			done:   true,
-		}, nil
-	}
-
-	tokens = appendLeadingLiteral(tokens, remaining, openIdx)
-
-	remaining = remaining[openIdx:]
-
-	tok, newRemaining, err := parsePlaceholderFromRemaining(remaining, pattern)
-	if err != nil {
-		return emptyResult, err
-	}
-
-	return parseResult{
-		tokens:    append(tokens, tok),
-		remaining: newRemaining,
-		done:      false,
-	}, nil
-}
-
-// checkBareClose returns an error when a '}' appears before any '{'.
-func checkBareClose(
-	closeIdx, openIdx int,
-	remaining, pattern string,
-) error {
-	isBareClose := closeIdx != -1 &&
-		(openIdx == -1 || closeIdx < openIdx)
-
-	if !isBareClose {
-		return nil
-	}
-
-	return fmt.Errorf(
-		"%w at position %d in pattern %q",
-		errBareCloseBrace,
-		len(pattern)-len(remaining)+closeIdx,
-		pattern,
-	)
-}
-
-// appendLeadingLiteral appends the literal segment before the first '{'
-// to tokens when openIdx > 0.
-func appendLeadingLiteral(
-	tokens []Token,
-	remaining string,
-	openIdx int,
-) []Token {
-	if openIdx <= 0 {
+// appendLiteral appends the literal segment raw to tokens, without the
+// whitespace around it. It appends nothing for a segment of whitespace only.
+func appendLiteral(tokens []Token, raw string) []Token {
+	text := strings.TrimSpace(raw)
+	if text == "" {
 		return tokens
 	}
 
-	lit := makeLiteral(remaining[:openIdx])
-	if lit.Text != "" {
-		tokens = append(tokens, lit)
-	}
-
-	return tokens
+	return append(tokens, Token{Kind: KindLiteral, Text: text})
 }
 
-// parsePlaceholderFromRemaining extracts the placeholder token from remaining
-// (which starts with '{'), advances remaining past the closing '}', and
-// returns the token and the new remaining string.
-func parsePlaceholderFromRemaining(
-	remaining, pattern string,
-) (Token, string, error) {
-	closeIdx := strings.IndexByte(remaining, '}')
-	if closeIdx == -1 {
-		return Token{}, "",
-			fmt.Errorf("%w in pattern %q", errUnclosedBrace, pattern)
-	}
-
-	raw := remaining[:closeIdx+1]
-
-	tok, err := parsePlaceholder(raw, pattern)
-	if err != nil {
-		return Token{}, "", err
-	}
-
-	return tok, remaining[closeIdx+1:], nil
-}
-
-// makeLiteral builds a [KindLiteral] token from a raw string
-// segment. The text is trimmed of leading and trailing whitespace
-// before storage; internal whitespace is preserved so the matcher
-// can treat it as a word boundary.
-func makeLiteral(raw string) Token {
-	return Token{
-		Kind: KindLiteral,
-		Text: strings.TrimSpace(raw),
-	}
-}
-
-// parsePlaceholder parses a single "{name:type}" string and
+// parsePlaceholder parses the "name:type" text between two braces and
 // returns the corresponding [Token]. The fullPattern parameter is
 // used only to produce human-readable error messages.
-func parsePlaceholder(raw, fullPattern string) (Token, error) {
-	// raw is guaranteed to start with '{' and end with '}'.
-	inner := raw[1 : len(raw)-1]
+func parsePlaceholder(inner, fullPattern string) (Token, error) {
+	raw := "{" + inner + "}"
 
 	if inner == "" {
-		return Token{}, fmt.Errorf(
-			"%w %q in pattern %q",
-			errEmptyPlaceholder,
-			raw,
-			fullPattern,
-		)
+		return Token{}, fmt.Errorf("%w %q in pattern %q", errEmptyPlaceholder, raw, fullPattern)
 	}
 
-	before, after, ok := strings.Cut(inner, ":")
-	if !ok {
-		return Token{}, fmt.Errorf(
-			fmtPlaceholderError,
-			raw,
-			errMissingColon,
-			fullPattern,
-		)
-	}
-
-	name := before
-	typePart := after
-
-	if name == "" {
-		return Token{}, fmt.Errorf(
-			fmtPlaceholderError,
-			raw,
-			errEmptyName,
-			fullPattern,
-		)
-	}
-
-	if typePart == "" {
-		return Token{}, fmt.Errorf(
-			fmtPlaceholderError,
-			raw,
-			errEmptyType,
-			fullPattern,
-		)
-	}
-
+	name, typePart, ok := strings.Cut(inner, ":")
 	pType := PlaceholderType(typePart)
 
-	if _, supported := validTypes()[pType]; !supported {
+	switch {
+	case !ok:
+		return Token{}, fmt.Errorf(fmtPlaceholderError, raw, errMissingColon, fullPattern)
+	case name == "":
+		return Token{}, fmt.Errorf(fmtPlaceholderError, raw, errEmptyName, fullPattern)
+	case typePart == "":
+		return Token{}, fmt.Errorf(fmtPlaceholderError, raw, errEmptyType, fullPattern)
+	case !pType.isValid():
 		return Token{}, fmt.Errorf(
 			"placeholder %q type %q: %w in pattern %q",
 			raw,
@@ -401,12 +251,7 @@ func parsePlaceholder(raw, fullPattern string) (Token, error) {
 			errUnknownType,
 			fullPattern,
 		)
+	default:
+		return Token{Kind: KindPlaceholder, Text: raw, Name: name, Type: pType}, nil
 	}
-
-	return Token{
-		Kind: KindPlaceholder,
-		Text: raw,
-		Name: name,
-		Type: pType,
-	}, nil
 }

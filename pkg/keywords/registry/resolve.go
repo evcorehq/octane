@@ -13,13 +13,11 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 )
 
-const (
-	// maxLevenshteinSuggestion is the inclusive upper bound on the
-	// Levenshtein edit distance for a pattern to be included as a
-	// "did you mean?" suggestion in [NoMatchError.Closest]. Patterns
-	// farther than this distance are not surfaced.
-	maxLevenshteinSuggestion = 5
-)
+// maxLevenshteinSuggestion is the inclusive upper bound on the
+// Levenshtein edit distance for a pattern to be included as a
+// "did you mean?" suggestion in [NoMatchError.Closest]. Patterns
+// farther than this distance are not surfaced.
+const maxLevenshteinSuggestion = 5
 
 // Match is the successful result of a [Resolve] call. It pairs the
 // matched [api.Keyword] with the bound [api.Args] whose values have
@@ -66,9 +64,8 @@ type Match struct {
 // cannot be coerced to its declared type.
 func Resolve(step string, ocppVersion api.OCPPVersion) (Match, error) {
 	all := All()
-	candidates := eligibleCandidates(all, ocppVersion)
 
-	for _, keyword := range candidates {
+	for _, keyword := range eligibleCandidates(all, ocppVersion) {
 		matched, ok, err := tryMatch(step, keyword)
 		if err != nil {
 			return Match{}, err
@@ -105,13 +102,12 @@ func eligibleCandidates(
 	}
 
 	slices.SortStableFunc(out, func(left, right api.Keyword) int {
-		if left.Layer != right.Layer {
+		return cmp.Or(
 			// Higher Layer value wins (domain=2 before primitive=1).
-			return cmp.Compare(right.Layer, left.Layer)
-		}
-
-		// Longer patterns are more specific; try them first.
-		return cmp.Compare(len(right.Pattern), len(left.Pattern))
+			cmp.Compare(right.Layer, left.Layer),
+			// Longer patterns are more specific; try them first.
+			cmp.Compare(len(right.Pattern), len(left.Pattern)),
+		)
 	})
 
 	return out
@@ -133,9 +129,8 @@ func isEligible(keyword api.Keyword, ocppVersion api.OCPPVersion) bool {
 		keyword.OCPPVersion == ocppVersion
 }
 
-// tryMatch attempts to match step against keyword's pattern. It
-// returns a non-nil *Match on success, nil on a pattern mismatch, or
-// a non-nil error when coercion fails.
+// tryMatch attempts to match step against keyword's pattern, and reports
+// whether it did.
 //
 // A *[TypeMismatchError] is returned when the pattern matches
 // structurally but a placeholder value cannot be coerced to its
@@ -143,33 +138,19 @@ func isEligible(keyword api.Keyword, ocppVersion api.OCPPVersion) bool {
 func tryMatch(step string, keyword api.Keyword) (Match, bool, error) {
 	tokens, err := pattern.Parse(keyword.Pattern)
 	if err != nil {
-		// A malformed pattern should have been caught at Register
-		// time; skip it defensively rather than surfacing a parse
-		// error to the caller.
-		return Match{ //nolint:nilerr // defensive skip; not caller-visible
-			Keyword: api.Keyword{
-				Pattern: "",
-				Func:    nil,
-			},
-			Args: api.Args{},
-		}, false, nil
+		// No step can match a malformed pattern.
+		return Match{}, false, nil //nolint:nilerr // see above
 	}
 
 	captures, matched := pattern.Match(tokens, step)
 	if !matched {
-		return Match{
-			Keyword: api.Keyword{
-				Pattern: "",
-				Func:    nil,
-			},
-			Args: api.Args{},
-		}, false, nil
+		return Match{}, false, nil
 	}
 
-	coerced, coerceErr := pattern.Coerce(captures, tokens)
-	if coerceErr != nil {
+	coerced, err := pattern.Coerce(captures, tokens)
+	if err != nil {
 		var coercErr *pattern.CoercionError
-		if errors.As(coerceErr, &coercErr) {
+		if errors.As(err, &coercErr) {
 			return Match{}, false, &TypeMismatchError{
 				ArgName:  coercErr.ArgName,
 				Expected: coercErr.Expected,
@@ -177,18 +158,10 @@ func tryMatch(step string, keyword api.Keyword) (Match, bool, error) {
 			}
 		}
 
-		return Match{}, false, fmt.Errorf(
-			"registry: coerce args: %w",
-			coerceErr,
-		)
+		return Match{}, false, fmt.Errorf("registry: coerce args: %w", err)
 	}
 
-	result := Match{
-		Keyword: keyword,
-		Args:    api.NewArgs(coerced),
-	}
-
-	return result, true, nil
+	return Match{Keyword: keyword, Args: api.NewArgs(coerced)}, true, nil
 }
 
 // closestPattern returns the registered pattern string whose
@@ -202,10 +175,6 @@ func closestPattern(step string, all []api.Keyword) string {
 	}
 
 	closest := levenshtein.Closest(step, patterns)
-	if closest == "" {
-		return ""
-	}
-
 	if levenshtein.Distance(step, closest) > maxLevenshteinSuggestion {
 		return ""
 	}

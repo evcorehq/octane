@@ -8,12 +8,12 @@ package story_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/story"
-	"github.com/evcorehq/octane/pkg/story/internal/serialize"
 )
 
 // TestDeterminism parses every .story file under scenarios/ 50 times and
@@ -86,7 +86,7 @@ func runDeterminismCheck(t *testing.T, path string) {
 		t.Fatalf("first parse of %s failed: %v", path, parseErr)
 	}
 
-	ref, serErr := serialize.Serialize(first)
+	ref, serErr := json.Marshal(first)
 	if serErr != nil {
 		t.Fatalf("serialize first parse of %s: %v", path, serErr)
 	}
@@ -115,7 +115,7 @@ func assertIterationMatch(
 		t.Fatalf("iteration %d: parse of %s failed: %v", idx, path, parseErr)
 	}
 
-	gotBytes, serErr := serialize.Serialize(got)
+	gotBytes, serErr := json.Marshal(got)
 	if serErr != nil {
 		t.Fatalf("iteration %d: serialize of %s failed: %v", idx, path, serErr)
 	}

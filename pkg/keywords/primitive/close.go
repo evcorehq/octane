@@ -17,7 +17,7 @@ import (
 // WebSocket connection. An error is returned if the handle is not
 // registered or if the underlying close fails.
 func closeStation(
-	ctx context.Context,
+	_ context.Context,
 	state api.State,
 	args api.Args,
 ) error {
@@ -42,10 +42,6 @@ func closeStation(
 	}
 
 	state.Logf("station %q closed", handle)
-
-	// ctx is intentionally unused: Close() is synchronous and never
-	// blocks, so no cancellation check is needed here.
-	_ = ctx
 
 	return nil
 }

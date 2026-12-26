@@ -95,8 +95,7 @@ func Coerce(
 ) (map[string]any, error) {
 	result := make(map[string]any, len(captures))
 
-	for i := range tokens {
-		tok := tokens[i]
+	for _, tok := range tokens {
 		if tok.Kind != KindPlaceholder {
 			continue
 		}

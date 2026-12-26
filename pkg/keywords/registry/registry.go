@@ -5,8 +5,7 @@
 //
 // Each keyword package has a Register function, which adds its keywords
 // with [Register]. The registry is protected by a [sync.RWMutex], so
-// several packages may call [Register] without data races, and [All] may be called concurrently from test
-// goroutines.
+// several goroutines may call [Register] and [All] at the same time.
 //
 // Registration panics immediately on a collision: if two keywords
 // share the same (Layer, OCPPVersion, Pattern) triple, the second
@@ -29,19 +28,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// entry pairs a keyword with the formatted call site at which it
-// was registered. The call site is used to produce collision panic
-// messages that name both registrants.
-type entry struct {
-	// keyword is the registered keyword.
-	keyword api.Keyword
-
-	// caller is the formatted "file:line" string of the Register
-	// call that added this keyword. It is captured via
-	// runtime.Callers at registration time.
-	caller string
-}
-
 // registryKey is the uniqueness key for a keyword registration.
 // Two keywords with the same (Layer, OCPPVersion, Pattern) triple
 // are a collision and the second registration panics.
@@ -59,17 +45,12 @@ type registryKey struct {
 // global is the package-level registry state. It is never replaced;
 // only its fields are mutated under mu. Zero value is correct.
 var global = struct {
-	mu      sync.RWMutex
-	entries []entry
-	index   map[registryKey]string // maps key → formatted caller
+	mu       sync.RWMutex
+	keywords []api.Keyword
+	index    map[registryKey]string // the call site of each registration
 }{
 	index: make(map[registryKey]string),
 }
-
-// callerSkip is the runtime.Callers skip depth used to capture the
-// call site of [Register]. A value of 2 skips callerLocation itself
-// and Register, landing on the actual registrant.
-const callerSkip = 2
 
 // Register adds keyword to the global keyword registry. It panics if a
 // keyword with the same (Layer, OCPPVersion, Pattern) triple has
@@ -80,9 +61,7 @@ const callerSkip = 2
 // Register is goroutine-safe. Programs call it at startup, before
 // they run a story.
 func Register(keyword api.Keyword) {
-	caller := callerLocation(
-		callerSkip,
-	)
+	caller := callerLocation()
 
 	key := registryKey{
 		layer:   keyword.Layer,
@@ -108,10 +87,7 @@ func Register(keyword api.Keyword) {
 	}
 
 	global.index[key] = caller
-	global.entries = append(global.entries, entry{
-		keyword: keyword,
-		caller:  caller,
-	})
+	global.keywords = append(global.keywords, keyword)
 }
 
 // All returns a fresh slice containing every registered keyword,
@@ -124,55 +100,32 @@ func Register(keyword api.Keyword) {
 // always return the same ordering regardless of registration order.
 func All() []api.Keyword {
 	global.mu.RLock()
-	defer global.mu.RUnlock()
-
-	result := make([]api.Keyword, len(global.entries))
-	for idx, ent := range global.entries {
-		result[idx] = ent.keyword
-	}
+	result := slices.Clone(global.keywords)
+	global.mu.RUnlock()
 
 	slices.SortStableFunc(result, func(left, right api.Keyword) int {
-		if left.Layer != right.Layer {
-			return cmp.Compare(left.Layer, right.Layer)
-		}
-
-		if left.OCPPVersion != right.OCPPVersion {
-			return cmp.Compare(left.OCPPVersion, right.OCPPVersion)
-		}
-
-		return cmp.Compare(left.Pattern, right.Pattern)
+		return cmp.Or(
+			cmp.Compare(left.Layer, right.Layer),
+			cmp.Compare(left.OCPPVersion, right.OCPPVersion),
+			cmp.Compare(left.Pattern, right.Pattern),
+		)
 	})
 
 	return result
 }
 
-// reset clears the global registry. It is provided for test
-// teardown only; production code must never call it. Tests that
-// call reset must restore the registry to a clean state before
-// other test functions run.
-func reset() {
-	global.mu.Lock()
-	defer global.mu.Unlock()
+// callerSkip is the number of frames that runtime.Callers skips to reach the
+// caller of [Register]: itself, callerLocation and Register.
+const callerSkip = 3
 
-	global.entries = global.entries[:0]
-	global.index = make(map[registryKey]string)
-}
-
-// callerLocation returns a "file:line" string for the call frame
-// at the given skip depth. skip=1 identifies the direct caller of
-// callerLocation; skip=2 identifies the caller's caller, and so on.
-// If the frame cannot be resolved the function returns "<unknown>".
-func callerLocation(skip int) string {
+// callerLocation returns the "file:line" of the code that called [Register],
+// or "<unknown>".
+func callerLocation() string {
 	var pcs [1]uintptr
 
-	count := runtime.Callers(skip+1, pcs[:])
-	if count == 0 {
-		return "<unknown>"
-	}
+	count := runtime.Callers(callerSkip, pcs[:])
 
-	frames := runtime.CallersFrames(pcs[:count])
-
-	frame, _ := frames.Next()
+	frame, _ := runtime.CallersFrames(pcs[:count]).Next()
 	if frame.File == "" {
 		return "<unknown>"
 	}

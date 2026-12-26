@@ -20,7 +20,7 @@ var errNotConnected = errors.New("station is not in the connected state")
 // It looks up the named station in the runtime and asserts that its
 // WebSocket connection is currently open.
 func assertConnectedState(
-	ctx context.Context,
+	_ context.Context,
 	state api.State,
 	args api.Args,
 ) error {
@@ -34,9 +34,6 @@ func assertConnectedState(
 	if !sta.IsOpen() {
 		return fmt.Errorf("lifecycle: station %q: %w", handle, errNotConnected)
 	}
-
-	// IsOpen is synchronous; context is checked for linter compliance only.
-	_ = ctx
 
 	return nil
 }

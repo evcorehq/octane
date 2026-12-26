@@ -23,76 +23,33 @@ func Distance(src, tgt string) int {
 	src = strings.ToLower(src)
 	tgt = strings.ToLower(tgt)
 
-	if d, ok := degenerateDistance(src, tgt); ok {
-		return d
-	}
-
-	rows := len(src) + 1
-	cols := len(tgt) + 1
-
-	matrix := buildMatrix(rows, cols)
-
-	fillMatrix(matrix, src, tgt, rows, cols)
-
-	return matrix[rows-1][cols-1]
-}
-
-// degenerateDistance handles the degenerate cases for Distance: equal
-// strings, or one of the strings being empty. It returns (distance, true)
-// when a degenerate case applies, and (0, false) otherwise.
-func degenerateDistance(src, tgt string) (int, bool) {
-	if src == tgt {
-		return 0, true
-	}
-
-	if len(src) == 0 {
-		return len(tgt), true
-	}
-
-	if len(tgt) == 0 {
-		return len(src), true
-	}
-
-	return 0, false
-}
-
-// buildMatrix allocates and initialises the base-case rows and columns
-// of the Levenshtein DP matrix.
-func buildMatrix(rows, cols int) [][]int {
-	matrix := make([][]int, rows)
+	// matrix[row][col] is the distance between the first row bytes of src and
+	// the first col bytes of tgt.
+	matrix := make([][]int, len(src)+1)
 	for row := range matrix {
-		matrix[row] = make([]int, cols)
-	}
-
-	// Base cases: converting to/from the empty string costs one
-	// operation per character.
-	for row := range rows {
+		matrix[row] = make([]int, len(tgt)+1)
 		matrix[row][0] = row
 	}
 
-	for col := range cols {
+	for col := range matrix[0] {
 		matrix[0][col] = col
 	}
 
-	return matrix
-}
-
-// fillMatrix populates the inner cells of the DP matrix using the
-// standard Levenshtein recurrence.
-func fillMatrix(matrix [][]int, src, tgt string, rows, cols int) {
-	for row := 1; row < rows; row++ {
-		for col := 1; col < cols; col++ {
-			if src[row-1] == tgt[col-1] {
-				matrix[row][col] = matrix[row-1][col-1]
+	for row := range len(src) {
+		for col := range len(tgt) {
+			if src[row] == tgt[col] {
+				matrix[row+1][col+1] = matrix[row][col]
 			} else {
-				matrix[row][col] = 1 + minOf3(
-					matrix[row-1][col],   // deletion
-					matrix[row][col-1],   // insertion
-					matrix[row-1][col-1], // substitution
+				matrix[row+1][col+1] = 1 + min(
+					matrix[row][col+1], // deletion
+					matrix[row+1][col], // insertion
+					matrix[row][col],   // substitution
 				)
 			}
 		}
 	}
+
+	return matrix[len(src)][len(tgt)]
 }
 
 // Closest returns the element of candidates whose Levenshtein
@@ -103,40 +60,19 @@ func fillMatrix(matrix [][]int, src, tgt string, rows, cols int) {
 //
 // An empty string is returned when candidates is empty.
 func Closest(needle string, candidates []string) string {
-	if len(candidates) == 0 {
-		return ""
-	}
+	var (
+		best     string
+		bestDist int
+	)
 
-	best := ""
-	bestDist := -1
-
-	for _, candidate := range candidates {
+	for idx, candidate := range candidates {
 		dist := Distance(needle, candidate)
 
-		switch {
-		case bestDist < 0 || dist < bestDist:
-			best = candidate
-			bestDist = dist
-		case dist == bestDist &&
-			strings.ToLower(candidate) < strings.ToLower(best):
-			best = candidate
-		default:
-			// dist > bestDist: current candidate is further; skip.
+		if idx == 0 || dist < bestDist ||
+			dist == bestDist && strings.ToLower(candidate) < strings.ToLower(best) {
+			best, bestDist = candidate, dist
 		}
 	}
 
 	return best
-}
-
-// minOf3 returns the smallest of three integers.
-func minOf3(first, second, third int) int {
-	if first <= second && first <= third {
-		return first
-	}
-
-	if second <= third {
-		return second
-	}
-
-	return third
 }

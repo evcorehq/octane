@@ -112,16 +112,19 @@ func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Arg
 // precondition for a person.
 func operatorRegistersStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		station := unquote(args.String("station"))
-
-		return OperatorStep(
-			state,
-			fmt.Sprintf("register station %q for OCPP %s", station, version.String()),
-			func(control api.Controller) error {
-				return control.RegisterStation(ctx, station, api.StationRegistration{OCPPVersion: version.String()})
-			},
-		)
+		return registerStation(ctx, state, unquote(args.String("station")), version)
 	}
+}
+
+// registerStation registers station, without a security profile, with the CSMS.
+func registerStation(ctx context.Context, state api.State, station string, version api.OCPPVersion) error {
+	return OperatorStep(
+		state,
+		fmt.Sprintf("register station %q for OCPP %s", station, version),
+		func(control api.Controller) error {
+			return control.RegisterStation(ctx, station, api.StationRegistration{OCPPVersion: version.String()})
+		},
+	)
 }
 
 // operatorRegistersSecureStation returns the keyword function, for stations of
