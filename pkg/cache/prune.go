@@ -13,8 +13,8 @@ import (
 )
 
 // Prune removes cache entries that have exceeded their maximum age
-// or whose TTL has expired, then removes any empty fanout
-// directories under <dir>/results/.
+// or whose TTL has expired. It leaves the fanout directories, because another
+// run can be writing an entry there.
 //
 // The walk visits every result.json under <dir>/results/ and
 // removes the containing entry directory when either condition
@@ -27,11 +27,8 @@ import (
 // If result.json is unreadable or its JSON is malformed, the entry
 // directory is removed (treat corrupt entries as expired).
 //
-// Prune is safe to call while [Get] and [Put] are in use: a reader
-// will observe either the full result.json or nothing (never a
-// partial file) because [Put] uses atomic rename. A prune that
-// removes an entry directory between a [Get]'s ReadFile call and
-// any subsequent use of the returned [Entry] has no ill effect.
+// Prune is safe to call while another run uses the cache. It takes the lock of
+// an entry before it removes it, and leaves an entry whose lock is taken.
 func (fc *FileCache) Prune(
 	ctx context.Context,
 	maxAge time.Duration,
@@ -61,12 +58,10 @@ func (fc *FileCache) Prune(
 
 		fanoutPath := filepath.Join(resultsDir, fanout.Name())
 
-		err = pruneEntriesUnder(fanoutPath, now, maxAge)
+		err = fc.pruneEntriesUnder(ctx, fanoutPath, now, maxAge)
 		if err != nil {
 			return err
 		}
-
-		_ = os.Remove(fanoutPath) // fails when an entry is left
 	}
 
 	return nil
@@ -75,7 +70,8 @@ func (fc *FileCache) Prune(
 // pruneEntriesUnder removes expired entry directories directly
 // inside fanoutDir. It reads each entry's result.json to obtain
 // WrittenAt and TTL. Directories that cannot be parsed are removed.
-func pruneEntriesUnder(
+func (fc *FileCache) pruneEntriesUnder(
+	ctx context.Context,
 	fanoutDir string,
 	now time.Time,
 	maxAge time.Duration,
@@ -94,15 +90,36 @@ func pruneEntriesUnder(
 			continue
 		}
 
-		entryDir := filepath.Join(fanoutDir, ent.Name())
-		if !shouldPrune(entryDir, now, maxAge) {
+		// The name of the directory is the hash of the key.
+		lockPath := filepath.Join(fc.dir, "locks", ent.Name()+".lock")
+
+		held, err := TryLock(ctx, lockPath)
+		if errors.Is(err, ErrLockTimeout) {
 			continue
 		}
 
-		err = os.RemoveAll(entryDir)
 		if err != nil {
-			return fmt.Errorf("cache: prune: remove entry %q: %w", entryDir, err)
+			return fmt.Errorf("cache: prune: %w", err)
 		}
+
+		err = pruneEntry(filepath.Join(fanoutDir, ent.Name()), now, maxAge)
+
+		if err := errors.Join(err, held.Close()); err != nil {
+			return fmt.Errorf("cache: prune: %w", err)
+		}
+	}
+
+	return nil
+}
+
+// pruneEntry removes the entry at entryDir when it is too old.
+func pruneEntry(entryDir string, now time.Time, maxAge time.Duration) error {
+	if !shouldPrune(entryDir, now, maxAge) {
+		return nil
+	}
+
+	if err := os.RemoveAll(entryDir); err != nil {
+		return fmt.Errorf("remove entry %q: %w", entryDir, err)
 	}
 
 	return nil

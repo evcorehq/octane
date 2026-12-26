@@ -5,54 +5,65 @@
 package lock
 
 import (
+	"errors"
 	"fmt"
+	"math"
 	"os"
+	"syscall"
+	"unsafe"
 )
 
-// lockFile opens (or creates) the file at path and attempts to
-// acquire an exclusive lock on it.
-//
-// STUB: A full implementation using the Windows LockFileEx API
-// requires golang.org/x/sys/windows, which is not currently in
-// go.mod. Adding that dependency requires an ADR per the
-// constitution (principle V). Until that ADR is merged and
-// golang.org/x/sys is added, this stub always returns
-// [ErrLockBusy] so that callers fall back to the no-lock path
-// rather than silently skipping the lock.
-//
-// To implement the real LockFileEx path:
-//  1. Draft an ADR proposing golang.org/x/sys as a dependency.
-//  2. Run: go get golang.org/x/sys/windows
-//  3. Replace this stub with a call to windows.LockFileEx using
-//     LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY flags.
-//
-// This function is called by [Acquire] in acquire.go.
+// lockFileMode is the permission mask applied when creating a lock file.
+const lockFileMode = 0o600
+
+// Flags of LockFileEx: an exclusive lock, and an error at once when another
+// handle has the lock.
+const (
+	lockfileFailImmediately = 1
+	lockfileExclusiveLock   = 2
+)
+
+// errorLockViolation is ERROR_LOCK_VIOLATION: another handle has the lock.
+const errorLockViolation = syscall.Errno(33)
+
+// The package syscall has no LockFileEx, and golang.org/x/sys would be a new
+// dependency for one call.
+var lockFileEx = syscall.NewLazyDLL("kernel32.dll").NewProc("LockFileEx")
+
+// lockFile opens (or creates) the file at path and takes an exclusive lock on
+// it with LockFileEx (ADR 0016 - "Lock protocol"), without waiting. It returns
+// [ErrLockBusy] when another process holds the lock. The caller MUST call
+// [unlockFile] on the returned *os.File.
 func lockFile(path string) (*os.File, error) {
-	//nolint:gosec // G304: path is derived from the cache root + key hash, not user input
-	fileHandle, err := os.OpenFile(
-		path,
-		os.O_CREATE|os.O_RDWR,
-		0o600,
-	)
+	fileHandle, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, lockFileMode)
 	if err != nil {
 		return nil, fmt.Errorf("lock: open lock file: %w", err)
 	}
 
-	_ = fileHandle.Close()
+	// The lock is on the whole file, from offset 0 of the overlapped structure.
+	var overlapped syscall.Overlapped
 
-	// Real LockFileEx implementation requires golang.org/x/sys/windows.
-	// See the stub comment above for the upgrade path.
-	return nil, ErrLockBusy
+	locked, _, lockErr := lockFileEx.Call(
+		fileHandle.Fd(),
+		lockfileExclusiveLock|lockfileFailImmediately,
+		0,
+		math.MaxUint32, math.MaxUint32,
+		uintptr(unsafe.Pointer(&overlapped)),
+	)
+	if locked == 0 {
+		_ = fileHandle.Close()
+
+		if errors.Is(lockErr, errorLockViolation) {
+			return nil, ErrLockBusy
+		}
+
+		return nil, fmt.Errorf("lock: LockFileEx: %w", lockErr)
+	}
+
+	return fileHandle, nil
 }
 
-// unlockFile releases the lock held on fileHandle and closes it.
-//
-// STUB: Because [lockFile] always returns [ErrLockBusy] on Windows,
-// this function is never called in practice. It is provided so that
-// acquire.go compiles on Windows without a build-tag guard on the
-// call sites.
-//
-// This function is called by [lockCloser.Close] in acquire.go.
+// unlockFile closes fileHandle. Windows releases the lock with it.
 func unlockFile(fileHandle *os.File) error {
 	err := fileHandle.Close()
 	if err != nil {

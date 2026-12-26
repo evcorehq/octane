@@ -8,7 +8,9 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -157,4 +159,162 @@ func TestOpenWithClock_BadDirIsAnError(t *testing.T) {
 	if err == nil {
 		t.Error("OpenWithClock under a file: want an error, got nil")
 	}
+}
+
+// TestAcquireLock_StoppedRun asserts that a run that stops takes no lock, also
+// not a free one.
+func TestAcquireLock_StoppedRun(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	_, err := cache.AcquireLock(ctx, filepath.Join(t.TempDir(), lockFileName), lockWaitTimeout)
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("AcquireLock: err = %v, want %v", err, context.Canceled)
+	}
+}
+
+// TestOpenWithClock_ShortTTL asserts that a TTL under one second is not the
+// same as no TTL.
+func TestOpenWithClock_ShortTTL(t *testing.T) {
+	t.Parallel()
+
+	clk := clock.Deterministic(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC))
+
+	fileCache, err := cache.OpenWithClock(t.TempDir(), clk)
+	if err != nil {
+		t.Fatalf(fmtOpen, err)
+	}
+
+	key := testKey("short-ttl")
+
+	err = fileCache.Put(t.Context(), key, cache.Entry{Result: []byte(`{}`), TTL: 500 * time.Millisecond})
+	if err != nil {
+		t.Fatalf(fmtPut, err)
+	}
+
+	clk.Advance(entryTTL)
+
+	if _, err := fileCache.Get(t.Context(), key); !errors.Is(err, cache.ErrCacheMiss) {
+		t.Errorf("Get after the TTL: err = %v, want ErrCacheMiss", err)
+	}
+}
+
+// TestOpen_SameNewDirectory asserts that several runs can open a new cache
+// directory at the same time.
+func TestOpen_SameNewDirectory(t *testing.T) {
+	t.Parallel()
+
+	for range 20 {
+		var (
+			runs  sync.WaitGroup
+			dir   = t.TempDir()
+			start = make(chan struct{})
+		)
+
+		for range 8 {
+			runs.Go(func() {
+				<-start
+
+				if _, err := cache.Open(dir); err != nil {
+					t.Errorf(fmtOpen, err)
+				}
+			})
+		}
+
+		close(start)
+		runs.Wait()
+	}
+}
+
+// TestPrune_KeepsAnEntryInUse asserts that Prune leaves the entry of a story that
+// another run executes now: that run has the lock of the entry.
+func TestPrune_KeepsAnEntryInUse(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+
+	fileCache, err := cache.Open(dir)
+	if err != nil {
+		t.Fatalf(fmtOpen, err)
+	}
+
+	key := testKey("in-use")
+
+	held, err := cache.TryLock(t.Context(), filepath.Join(dir, "locks", key.Hash()+".lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	entry := cache.Entry{Result: []byte(`{}`), WrittenAt: time.Now().Add(-time.Hour)}
+	if err := fileCache.Put(t.Context(), key, entry); err != nil {
+		t.Fatalf(fmtPut, err)
+	}
+
+	if err := fileCache.Prune(t.Context(), time.Minute); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := fileCache.Get(t.Context(), key); err != nil {
+		t.Errorf("Get of an entry in use after Prune: %v", err)
+	}
+
+	closeLock(t, held)
+
+	if err := fileCache.Prune(t.Context(), time.Minute); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := fileCache.Get(t.Context(), key); !errors.Is(err, cache.ErrCacheMiss) {
+		t.Errorf("Get after Prune: err = %v, want ErrCacheMiss", err)
+	}
+}
+
+// TestPrune_BesidePut asserts that Prune takes away no directory in which
+// another run writes an entry.
+func TestPrune_BesidePut(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+
+	fileCache, err := cache.Open(dir)
+	if err != nil {
+		t.Fatalf(fmtOpen, err)
+	}
+
+	stop := make(chan struct{})
+
+	var pruner sync.WaitGroup
+
+	pruner.Go(func() {
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				if err := fileCache.Prune(t.Context(), time.Hour); err != nil {
+					t.Errorf("Prune: %v", err)
+				}
+			}
+		}
+	})
+
+	for number := range 500 {
+		key := testKey(fmt.Sprintf("beside-%d", number))
+
+		held, err := cache.AcquireLock(t.Context(), filepath.Join(dir, "locks", key.Hash()+".lock"), time.Minute)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := fileCache.Put(t.Context(), key, cache.Entry{Result: []byte(`{}`)}); err != nil {
+			t.Errorf(fmtPut, err)
+		}
+
+		closeLock(t, held)
+	}
+
+	close(stop)
+	pruner.Wait()
 }

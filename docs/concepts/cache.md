@@ -73,9 +73,9 @@ by TTL and is only removed by explicit `Prune` with a max-age argument.
 Every cache write follows this sequence to prevent readers from observing
 partial files:
 
-1. Write data to `result.json.tmp`.
+1. Write data to a temporary file beside `result.json`.
 2. `fsync` the temp file.
-3. Rename `result.json.tmp` → `result.json` (atomic on POSIX).
+3. Rename it to `result.json` (atomic on POSIX).
 4. `fsync` the entry directory.
 
 A reader that opens `result.json` always sees either the previous complete

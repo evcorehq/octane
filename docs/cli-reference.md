@@ -518,7 +518,8 @@ expired.
 octane cache prune [flags]
 ```
 
-After removing entries, empty fanout directories are cleaned up.
+You can run it while another `octane run` uses the cache. It skips the entries in
+use.
 
 **Flags**
 

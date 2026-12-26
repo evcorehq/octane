@@ -212,14 +212,10 @@ func buildTLSConfig(safeURL string, opts DialOptions) *tls.Config {
 // [http.DefaultTransport]: other code can close its idle connections while
 // this dial takes one of them, and the dial then fails.
 func buildHTTPClient(tlsCfg *tls.Config) *http.Client {
-	transport := &http.Transport{TLSClientConfig: tlsCfg}
-
-	if tlsCfg == nil {
-		// As the shared transport does for ws:// URLs.
-		transport.Proxy = http.ProxyFromEnvironment
-	}
-
-	return &http.Client{Transport: transport}
+	return &http.Client{Transport: &http.Transport{
+		Proxy:           http.ProxyFromEnvironment,
+		TLSClientConfig: tlsCfg,
+	}}
 }
 
 // buildHeader returns the extra headers of the upgrade request: the

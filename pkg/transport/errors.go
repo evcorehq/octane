@@ -92,8 +92,8 @@ func (e *UpgradeRefusedError) Error() string {
 // FrameTooLargeError is returned by Expect when an inbound frame exceeds
 // the configured [DialOptions.MaxFrameBytes] limit.
 //
-// The frame is discarded and the connection remains open; subsequent calls
-// to Expect continue to deliver frames.
+// The connection is closed with the status 1009 (message too big), so no other
+// frame follows.
 type FrameTooLargeError struct {
 	// Limit is the configured maximum frame size in bytes.
 	Limit int64
