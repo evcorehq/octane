@@ -4,9 +4,8 @@
 
 // Package story_test — black-box validation suite for the story parser.
 //
-// TestScenariosParseClean checks that every story under scenarios/ parses
-// without error. TestScenariosGolden compares serialized ASTs against golden
-// JSON fixtures, catching unintended AST structure changes.
+// TestScenariosGolden checks that every story under scenarios/ parses, and
+// compares its AST with a golden JSON fixture.
 
 package story_test
 
@@ -44,47 +43,11 @@ func TestMain(m *testing.M) {
 	m.Run()
 }
 
-// TestScenariosParseClean asserts that every .story file under scenarios/
-// parses without error. Failures here are blockers: they indicate
-// either a broken story file or a parser regression.
-func TestScenariosParseClean(t *testing.T) {
-	t.Parallel()
-
-	paths := collectStoryPaths(
-		t,
-		filepath.Join(parentDir, parentDir, scenariosDir),
-	)
-
-	for _, path := range paths {
-		t.Run(filepath.ToSlash(path), func(t *testing.T) {
-			t.Parallel()
-			assertParsesClean(t, path)
-		})
-	}
-}
-
-// assertParsesClean reads and parses a single .story file, failing the test
-// on any error.
-func assertParsesClean(t *testing.T, path string) {
-	t.Helper()
-
-	src, err := os.ReadFile(filepath.Clean(path))
-	if err != nil {
-		t.Fatalf("read %s: %v", path, err)
-	}
-
-	_, parseErr := story.Parse(path, src)
-	if parseErr != nil {
-		t.Errorf("parse %s: %v", path, parseErr)
-	}
-}
-
 // TestScenariosGolden parses each .story file under scenarios/ and compares
 // the indented JSON serialization of the resulting AST against a golden file
 // stored at pkg/story/testdata/scenarios/<rel-path>.golden.json.
 //
-// On the first run (no golden file present) the fixture is written
-// automatically. Pass -update to force-regenerate all goldens.
+// Pass -update to write the golden files, also for a new story.
 func TestScenariosGolden(t *testing.T) {
 	t.Parallel()
 
@@ -135,7 +98,7 @@ func parseAndMarshal(t *testing.T, path string) []byte {
 
 	parsed, err := story.Parse(path, src)
 	if err != nil {
-		t.Fatalf("parse %s: %v (run TestScenariosParseClean first)", path, err)
+		t.Fatalf("parse %s: %v", path, err)
 	}
 
 	got, err := json.MarshalIndent(parsed, "", "  ")
@@ -146,8 +109,8 @@ func parseAndMarshal(t *testing.T, path string) []byte {
 	return got
 }
 
-// compareWithGolden compares got against the golden file. It writes or
-// regenerates the golden when requested or when the file does not yet exist.
+// compareWithGolden compares got against the golden file. With -update it
+// writes the golden file instead.
 func compareWithGolden(
 	t *testing.T,
 	path string,
@@ -163,14 +126,8 @@ func compareWithGolden(
 	}
 
 	existing, readErr := os.ReadFile(filepath.Clean(goldenPath))
-	if os.IsNotExist(readErr) {
-		writeGolden(t, goldenPath, got)
-
-		return
-	}
-
 	if readErr != nil {
-		t.Fatalf("read golden %s: %v", goldenPath, readErr)
+		t.Fatalf("read golden %s: %v (pass -update for a new story)", goldenPath, readErr)
 	}
 
 	if string(existing) != string(got) {

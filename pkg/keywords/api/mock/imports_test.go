@@ -4,16 +4,7 @@
 
 // Package mock_test exercises the public surface of pkg/keywords/api/mock
 // to verify that State and Station satisfy the api.State and api.Station
-// interfaces respectively, and that the mock package carries zero imports
-// of pkg/runner or pkg/transport.
-//
-// The import-isolation guarantee is enforced structurally: this test file
-// imports only the mock package and the standard library. If mock.go ever
-// acquired a pkg/runner or pkg/transport import, the build would fail
-// before this test could run.
-// Given a mock State and Station from pkg/keywords/api/mock, when a
-// third-party keyword is unit-tested against them, then the test does not
-// require importing pkg/runner/, pkg/transport/, or any network library.
+// interfaces respectively.
 package mock_test
 
 import (
@@ -128,7 +119,7 @@ func Test_MockState_LogfAppendsMessages(t *testing.T) {
 }
 
 // Test_MockState_LogsReturnsSnapshot verifies that the slice returned by
-// Logs() is a copy: appending to it does not affect future Logs() calls.
+// Logs() is a copy: a change to it does not affect future Logs() calls.
 func Test_MockState_LogsReturnsSnapshot(t *testing.T) {
 	t.Parallel()
 
@@ -137,16 +128,10 @@ func Test_MockState_LogsReturnsSnapshot(t *testing.T) {
 	state.Logf("first message")
 
 	snapshot := state.Logs()
-	_ = append(snapshot, "injected")
+	snapshot[0] = "changed"
 
-	later := state.Logs()
-
-	if len(later) != 1 {
-		t.Errorf(
-			"Logs() after mutation of previous snapshot: "+
-				"want 1 entry, got %d",
-			len(later),
-		)
+	if later := state.Logs(); later[0] != "first message" {
+		t.Errorf("Logs() after a change to an earlier result = %q", later)
 	}
 }
 

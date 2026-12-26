@@ -89,8 +89,7 @@ type Meta struct {
 	// Empty when the story takes no parameters.
 	Parameters []string `json:"parameters"`
 	// CacheTTL overrides the default cache time-to-live for this story's
-	// results. Nil means use the default (1h for helpers, infinite for
-	// conformance tests).
+	// results. Nil means no limit.
 	CacheTTL *time.Duration `json:"cacheTtl,omitempty"`
 	// Depends lists the prerequisite stories that must run before this
 	// story. Populated from the Depends: YAML block in the Meta section.

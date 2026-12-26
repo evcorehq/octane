@@ -8,6 +8,10 @@ package runner_test
 
 import (
 	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 
 	_ "github.com/evcorehq/octane/pkg/keywords/primitive"
@@ -21,6 +25,7 @@ const storyPrereq = `Meta
     Tags:      helper
     Stations:  1
     Timeout:   10s
+    Cache-TTL: 24h
 
 Scenario: Prereq passes
     When  wait 0s
@@ -70,6 +75,7 @@ func Test_runner_RunCacheHitOnSecondRun(t *testing.T) {
 	}
 
 	assertAllCacheMiss(t, firstResult.Stories)
+	assertTTLs(t, cacheDir, 0, 86400)
 
 	// Second run with same config: both stories should be cache hits.
 	secondResult, err := runner.Run(context.Background(), cfg)
@@ -98,6 +104,42 @@ func Test_runner_RunCacheHitOnSecondRun(t *testing.T) {
 	}
 }
 
+// assertTTLs verifies the time to live, in seconds, of the entries of the
+// cache: the Cache-TTL of the story, or 0 (no limit) without one.
+func assertTTLs(t *testing.T, cacheDir string, want ...int64) {
+	t.Helper()
+
+	files, err := filepath.Glob(filepath.Join(cacheDir, "results", "*", "*", "result.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := make([]int64, len(files))
+
+	for index, file := range files {
+		text, err := os.ReadFile(filepath.Clean(file))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var entry struct {
+			TTLSeconds int64 `json:"ttlSeconds"`
+		}
+
+		if err := json.Unmarshal(text, &entry); err != nil {
+			t.Fatal(err)
+		}
+
+		got[index] = entry.TTLSeconds
+	}
+
+	slices.Sort(got)
+
+	if !slices.Equal(got, want) {
+		t.Errorf("TTLs of the cache entries = %v, want %v", got, want)
+	}
+}
+
 // assertAllCacheMiss verifies that every story has a CacheMiss status.
 func assertAllCacheMiss(t *testing.T, stories []runner.StoryResult) {
 	t.Helper()
@@ -113,17 +155,14 @@ func assertAllCacheMiss(t *testing.T, stories []runner.StoryResult) {
 	}
 }
 
-// assertAllCacheHit verifies that every story has a CacheHitPass or
-// CacheHitSkip status.
+// assertAllCacheHit verifies that every story has the status CacheHitPass.
 func assertAllCacheHit(t *testing.T, stories []runner.StoryResult) {
 	t.Helper()
 
 	for _, story := range stories {
-		isHit := story.CacheStatus == runner.CacheHitPass ||
-			story.CacheStatus == runner.CacheHitSkip
-		if !isHit {
+		if story.CacheStatus != runner.CacheHitPass {
 			t.Errorf(
-				"second run: story %q: want CacheHit*, got %s",
+				"second run: story %q: want CacheHitPass, got %s",
 				story.TestID,
 				story.CacheStatus,
 			)

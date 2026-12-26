@@ -50,10 +50,15 @@ func newEchoServer(t *testing.T) (*httptest.Server, string) {
 
 	srv := httptest.NewServer(
 		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			_, err := websocket.Accept(w, r, nil)
+			conn, err := websocket.Accept(w, r, nil)
 			if err != nil {
 				t.Logf("echo server: Accept error: %v", err)
+
+				return
 			}
+
+			// Read, so that the close handshake of the station gets its answer.
+			conn.CloseRead(context.Background())
 		}),
 	)
 
@@ -74,7 +79,7 @@ func newSubprotocolServer(
 
 	srv := httptest.NewServer(
 		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			_, err := websocket.Accept(
+			conn, err := websocket.Accept(
 				w,
 				r,
 				&websocket.AcceptOptions{
@@ -83,7 +88,11 @@ func newSubprotocolServer(
 			)
 			if err != nil {
 				t.Logf("subprotocol server: Accept error: %v", err)
+
+				return
 			}
+
+			conn.CloseRead(context.Background())
 		}),
 	)
 
@@ -108,8 +117,8 @@ func resolveFunc(t *testing.T, pattern string) api.Func {
 	return nil
 }
 
-// Test_primitive_openWebSocket verifies that calling the open keyword's Func
-// registers a station in MockState under the given handle name.
+// Test_primitive_openWebSocket verifies that the open keyword registers an open
+// station under the given handle name, and logs that name.
 func Test_primitive_openWebSocket(t *testing.T) {
 	t.Parallel()
 
@@ -140,42 +149,12 @@ func Test_primitive_openWebSocket(t *testing.T) {
 		)
 	}
 
-	_ = sta.Close()
-}
-
-// Test_primitive_openWebSocket_StationIsOpen verifies that the registered
-// station reports IsOpen() == true immediately after the open keyword succeeds.
-func Test_primitive_openWebSocket_StationIsOpen(t *testing.T) {
-	t.Parallel()
-
-	srv, wsURL := newEchoServer(t)
-
-	defer srv.Close()
-
-	state := mock.NewMockState()
-	keywordFunc := resolveFunc(t, patternOpen)
-
-	args := api.NewArgs(map[string]any{
-		"url":     wsURL,
-		"station": handleStation,
-	})
-
-	openErr := keywordFunc(context.Background(), state, args)
-	if openErr != nil {
-		t.Fatalf(msgOpenUnexpectedErr, openErr)
-	}
-
-	sta, err := state.Station(handleStation)
-	if err != nil {
-		t.Fatalf("state.Station(%q): unexpected error: %v", handleStation, err)
-	}
-
-	// Invariant: a freshly opened station must report IsOpen() == true.
 	if !sta.IsOpen() {
-		t.Errorf(
-			"Station(%q).IsOpen() after open: want true, got false",
-			handleStation,
-		)
+		t.Error("the station is not open")
+	}
+
+	if logs := strings.Join(state.Logs(), "\n"); !strings.Contains(logs, handleStation) {
+		t.Errorf("logs %q do not name %s", logs, handleStation)
 	}
 
 	_ = sta.Close()
@@ -272,52 +251,4 @@ func Test_primitive_openWebSocketWithSubprotocol_Mismatch(t *testing.T) {
 				"mismatch, got nil",
 		)
 	}
-}
-
-// Test_primitive_openWebSocket_LogsConnectionMessage verifies that the open
-// keyword emits a log message that includes the handle name after a
-// successful connection.
-func Test_primitive_openWebSocket_LogsConnectionMessage(t *testing.T) {
-	t.Parallel()
-
-	srv, wsURL := newEchoServer(t)
-
-	defer srv.Close()
-
-	state := mock.NewMockState()
-	keywordFunc := resolveFunc(t, patternOpen)
-
-	args := api.NewArgs(map[string]any{
-		"url":     wsURL,
-		"station": handleStation,
-	})
-
-	err := keywordFunc(context.Background(), state, args)
-	if err != nil {
-		t.Fatalf(msgOpenUnexpectedErr, err)
-	}
-
-	logs := state.Logs()
-
-	// Invariant: at least one log line must mention the handle name.
-	found := false
-
-	for _, line := range logs {
-		if strings.Contains(line, handleStation) {
-			found = true
-
-			break
-		}
-	}
-
-	if !found {
-		t.Errorf(
-			"open keyword Func: no log line mentioning handle %q; got logs: %v",
-			handleStation,
-			logs,
-		)
-	}
-
-	sta, _ := state.Station(handleStation)
-	_ = sta.Close()
 }

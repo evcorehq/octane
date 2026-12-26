@@ -6,6 +6,7 @@ package story_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/evcorehq/octane/pkg/story"
 	"github.com/evcorehq/octane/pkg/story/ast"
@@ -116,5 +117,42 @@ func assertSteps(t *testing.T, got, want []ast.Step) {
 				idx, got[idx].Kind, got[idx].Text, want[idx].Kind, want[idx].Text,
 			)
 		}
+	}
+}
+
+// No story of the suite has a Setup, a Parallel block or a Cache-TTL.
+func TestParse_setupParallelAndCacheTTL(t *testing.T) {
+	t.Parallel()
+
+	parsed, err := story.Parse("sections.story", []byte(`Meta
+    Name:        Sections
+    Id:          sections
+    Tags:        helper
+    Stations:    2
+    Cache-TTL:   24h
+
+Setup
+    Given one
+
+Scenario: a parallel block
+    When  two
+Parallel
+    When  three
+    When  four
+End-Parallel
+`))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+
+	assertSteps(t, parsed.Setup, []ast.Step{{Kind: ast.StepGiven, Text: "one"}})
+	assertSteps(t, parsed.Scenarios[0].Steps, []ast.Step{
+		{Kind: ast.StepWhen, Text: "two"},
+		{Kind: ast.StepWhen, Text: "three"},
+		{Kind: ast.StepWhen, Text: "four"},
+	})
+
+	if ttl := parsed.Meta.CacheTTL; ttl == nil || *ttl != 24*time.Hour {
+		t.Errorf("Cache-TTL = %v, want 24h", ttl)
 	}
 }

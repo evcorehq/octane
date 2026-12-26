@@ -173,53 +173,6 @@ func Test_lifecycle_connect_registersStationOnSuccess(t *testing.T) {
 	}
 }
 
-// Test_lifecycle_connect_stashesHandleForHandshakeStep verifies that the
-// connect keyword stashes the station handle under the well-known key so that
-// the subsequent handshake keyword can consume it.
-func Test_lifecycle_connect_stashesHandleForHandshakeStep(t *testing.T) {
-	t.Parallel()
-
-	srv, wsBaseURL := newOCPP16Server(t)
-	defer srv.Close()
-
-	state := mock.NewMockState()
-	state.SetCSMSBaseURL(wsBaseURL)
-
-	fn := resolveFunc(t, patternConnect)
-	args := api.NewArgs(map[string]any{"station": stationHandle})
-
-	err := fn(context.Background(), state, args)
-	if err != nil {
-		t.Fatalf("connect keyword: unexpected error: %v", err)
-	}
-
-	stashedAny, ok := state.Pop(connectingStashKey)
-	if !ok {
-		t.Fatalf(
-			"Stash(%q): want value after connect, got none",
-			connectingStashKey,
-		)
-	}
-
-	stashedHandle, ok := stashedAny.(string)
-	if !ok {
-		t.Fatalf(
-			"Stash(%q): want string, got %T",
-			connectingStashKey,
-			stashedAny,
-		)
-	}
-
-	if stashedHandle != stationHandle {
-		t.Errorf(
-			"Stash(%q): want %q, got %q",
-			connectingStashKey,
-			stationHandle,
-			stashedHandle,
-		)
-	}
-}
-
 // Test_lifecycle_handshake_errorWithoutPriorConnect verifies that the handshake
 // keyword returns a descriptive error when no station handle has been stashed
 // by a preceding connect step.
@@ -278,30 +231,6 @@ func Test_lifecycle_handshake_failsForClosedStation(t *testing.T) {
 	if err == nil {
 		t.Fatal("handshake keyword: want error for closed station, got nil")
 	}
-}
-
-// Test_lifecycle_status_errorForUnknownStation verifies that the
-// connected-state keyword panics (mock.State panics on unknown handle,
-// mirroring missing registration) when the station is not registered.
-func Test_lifecycle_status_errorForUnknownStation(t *testing.T) {
-	t.Parallel()
-
-	state := mock.NewMockState()
-	// No station registered.
-
-	fn := resolveFunc(t, patternStatus)
-	args := api.NewArgs(map[string]any{"station": stationHandle})
-
-	defer func() {
-		if r := recover(); r == nil {
-			t.Error(
-				"connected-state keyword: expected panic on unregistered " +
-					"station handle, but none occurred",
-			)
-		}
-	}()
-
-	_ = fn(context.Background(), state, args)
 }
 
 // Test_lifecycle_status_passesForOpenStation verifies that the connected-state

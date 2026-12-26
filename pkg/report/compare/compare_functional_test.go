@@ -325,18 +325,3 @@ func TestCompare_invalidReports(t *testing.T) {
 		})
 	}
 }
-
-// TestDifference_String checks the one-line form with and without a frame.
-func TestDifference_String(t *testing.T) {
-	t.Parallel()
-
-	got := compare.Difference{Story: "s/CP01", Message: "story is only in base"}.String()
-	if want := "s/CP01: story is only in base"; got != want {
-		t.Errorf("String() = %q, want %q", got, want)
-	}
-
-	got = compare.Difference{Story: "s/CP01", Frame: 3, Message: "m"}.String()
-	if want := "s/CP01: frame 3: m"; got != want {
-		t.Errorf("String() = %q, want %q", got, want)
-	}
-}

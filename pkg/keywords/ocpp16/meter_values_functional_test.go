@@ -6,6 +6,8 @@ package ocpp16_test
 
 import (
 	"context"
+	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -14,15 +16,11 @@ import (
 
 // Test_sendMeterValues_sendsCALLFrameWithConnectorAndValue verifies that the
 // keyword sends a CALL frame with action="MeterValues", the correct connectorId,
-// and a non-empty meterValue array.
+// and the sampled value.
 func Test_sendMeterValues_sendsCALLFrameWithConnectorAndValue(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-metervalues-1",
-		map[string]any{},
-	})
 	state := newState(t, station)
 
 	fn := resolveFunc(t, patternSendMeterValues)
@@ -51,16 +49,13 @@ func Test_sendMeterValues_sendsCALLFrameWithConnectorAndValue(t *testing.T) {
 		)
 	}
 
-	meterValue, ok := payload["meterValue"].([]any)
-	if !ok {
-		t.Fatalf(
-			"payload.meterValue: want []any, got %T",
-			payload["meterValue"],
-		)
+	text, err := json.Marshal(payload["meterValue"])
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	if len(meterValue) == 0 {
-		t.Error("payload.meterValue: want at least one entry, got empty")
+	if !strings.Contains(string(text), `"value":"`+sampledValue+`"`) {
+		t.Errorf("payload.meterValue = %s, want the value %s", text, sampledValue)
 	}
 }
 

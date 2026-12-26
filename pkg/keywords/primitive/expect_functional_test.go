@@ -65,7 +65,7 @@ func frozenNow() time.Time {
 }
 
 // Test_primitive_expectAnyFrame_HappyPath verifies that when a frame is
-// pre-queued on the mock station the keyword returns nil.
+// pre-queued on the mock station the keyword returns nil and stashes the frame.
 func Test_primitive_expectAnyFrame_HappyPath(t *testing.T) {
 	t.Parallel()
 
@@ -95,6 +95,11 @@ func Test_primitive_expectAnyFrame_HappyPath(t *testing.T) {
 	err := keywordFunc(context.Background(), state, args)
 	if err != nil {
 		t.Fatalf("expectAnyFrame (happy path): unexpected error: %v", err)
+	}
+
+	stashed, _ := state.Pop("last_frame:" + handleExpect)
+	if frame, ok := stashed.([]any); !ok || len(frame) != 4 || frame[1] != "msg-100" {
+		t.Errorf("stashed frame = %v, want the frame msg-100", stashed)
 	}
 }
 

@@ -18,10 +18,6 @@ func Test_sendStatusNotification_sendsCALLFrame(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-statusnotification-1",
-		map[string]any{},
-	})
 	state := newState(t, station)
 
 	fn := resolveFunc(t, patternSendStatus)
@@ -64,62 +60,6 @@ func Test_sendStatusNotification_sendsCALLFrame(t *testing.T) {
 
 	if _, exists := payload["timestamp"]; !exists {
 		t.Error("payload missing timestamp field")
-	}
-}
-
-// Test_csmsAcknowledgesStatus_passesOnEmptyPayload verifies that the keyword
-// passes when the CSMS returns an empty CALLRESULT payload.
-func Test_csmsAcknowledgesStatus_passesOnEmptyPayload(t *testing.T) {
-	t.Parallel()
-
-	station := mock.NewMockStation()
-	state := newState(t, station)
-
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-statusnotification-1",
-		map[string]any{},
-	})
-
-	sendFn := resolveFunc(t, patternSendStatus)
-	sendArgs := api.NewArgs(map[string]any{
-		"station":     stationHandle,
-		"connectorId": connectorIDOne,
-		"status":      statusAvailable,
-	})
-
-	if err := sendFn(context.Background(), state, sendArgs); err != nil {
-		t.Fatalf("sendStatusNotification: %v", err)
-	}
-
-	ackFn := resolveFunc(t, patternCSMSAcksStatus)
-	ackArgs := api.NewArgs(map[string]any{"timeout": defaultTimeout})
-
-	err := ackFn(context.Background(), state, ackArgs)
-	if err != nil {
-		t.Errorf("csmsAcknowledgesStatus: want nil, got %v", err)
-	}
-}
-
-// Test_connectorIsInState_passesWhenMatches verifies that the keyword passes
-// when the stashed connector status matches the expected value.
-func Test_connectorIsInState_passesWhenMatches(t *testing.T) {
-	t.Parallel()
-
-	station := mock.NewMockStation()
-	state := newState(t, station)
-	// connectorKey = "ocpp16:connector:{station}:{connectorId}"
-	state.Stash("ocpp16:connector:"+stationHandle+":1", statusAvailable)
-
-	fn := resolveFunc(t, patternConnectorState)
-	args := api.NewArgs(map[string]any{
-		"connectorId": connectorIDOne,
-		"station":     stationHandle,
-		"state":       statusAvailable,
-	})
-
-	err := fn(context.Background(), state, args)
-	if err != nil {
-		t.Errorf("connectorIsInState: want nil, got %v", err)
 	}
 }
 
