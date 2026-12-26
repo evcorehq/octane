@@ -423,9 +423,25 @@ func Test_lifecycle_security_ecdsaAddressBroken(t *testing.T) {
 	}
 }
 
+// cutAnswer closes the connection after the first line of an answer.
+func cutAnswer(t *testing.T, w http.ResponseWriter) {
+	t.Helper()
+
+	connection, _, err := http.NewResponseController(w).Hijack()
+	if err != nil {
+		t.Errorf("hijack: %v", err)
+
+		return
+	}
+
+	_, _ = connection.Write([]byte("HTTP/1.1 401 Unauthorized\r\n"))
+	_ = connection.Close()
+}
+
 // certificateState returns a state whose CSMS serves profile 3: it asks for
 // a client certificate as auth says, and answers 401 without one. With
-// [tls.RequestClientCert] it closes the connection of any other certificate.
+// [tls.RequestClientCert] it closes the connection of any other certificate,
+// and with [tls.RequireAnyClientCert] it does so in the middle of its answer.
 func certificateState(t *testing.T, auth tls.ClientAuthType) *mock.State {
 	t.Helper()
 
@@ -446,6 +462,12 @@ func certificateState(t *testing.T, auth tls.ClientAuthType) *mock.State {
 		if auth == tls.RequestClientCert && (len(sent) == 0 || !sent[0].Equal(leaf)) {
 			// Closes the connection without an answer.
 			panic(http.ErrAbortHandler)
+		}
+
+		if auth == tls.RequireAnyClientCert && !sent[0].Equal(leaf) {
+			cutAnswer(t, w)
+
+			return
 		}
 
 		if len(sent) == 0 {
@@ -473,6 +495,7 @@ func Test_lifecycle_security_clientCertificate(t *testing.T) {
 		"handshake": tls.RequireAndVerifyClientCert,
 		"status":    tls.VerifyClientCertIfGiven,
 		"closed":    tls.RequestClientCert,
+		"cut":       tls.RequireAnyClientCert,
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

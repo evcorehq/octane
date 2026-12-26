@@ -180,9 +180,10 @@ func isTLSAlert(err error) bool {
 	return ok && failed.Op == "remote error"
 }
 
-// isClosed reports whether the CSMS closed the connection without an answer.
+// isClosed reports whether the CSMS closed the connection without a complete
+// answer. A CSMS can close it while it still sends the answer.
 func isClosed(err error) bool {
-	return errors.Is(err, io.EOF) || errors.Is(err, syscall.ECONNRESET)
+	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, syscall.ECONNRESET)
 }
 
 // dialProfile connects the station with the security profile.
