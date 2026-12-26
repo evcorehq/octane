@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 
 import type {ReactNode} from 'react';
-import Link from '@docusaurus/Link';
-import Admonition from '@theme/Admonition';
 import CodeBlock from '@theme/CodeBlock';
 import TabItem from '@theme/TabItem';
 import Tabs from '@theme/Tabs';
@@ -10,10 +8,6 @@ import {release} from './data';
 
 const REPO = 'https://github.com/evcorehq/octane';
 const FILES = `${REPO}/releases/download/v${release}`;
-
-// v0.1 has no terminal interface, no score, no adapters and no OCPP 2.x, and its
-// module path is the old one, so `go install …@latest` fails.
-const outdated = release.startsWith('0.1.');
 
 const SYSTEMS = [
   {
@@ -50,7 +44,7 @@ $env:Path += ";$HOME\\octane"   # for this window`,
     value: 'go',
     label: 'Go',
     language: 'bash',
-    code: `go install github.com/evcorehq/octane/cmd/octane@${outdated ? 'main' : 'latest'}`,
+    code: 'go install github.com/evcorehq/octane/cmd/octane@latest',
   },
   {
     value: 'docker',
@@ -80,20 +74,5 @@ export function GetStories({then = ''}: {then?: string}): ReactNode {
       {`curl -fL ${REPO}/archive/refs/tags/v${release}.tar.gz | tar xz
 cd octane-${release}${then && `\n${then}`}`}
     </CodeBlock>
-  );
-}
-
-/** A warning while the newest release lacks most of what the site describes. */
-export function OutdatedRelease(): ReactNode {
-  if (!outdated) {
-    return null;
-  }
-  return (
-    <Admonition type="caution" title={`v${release} is older than this site`}>
-      It runs OCPP 1.6 only, and has no <code>octane tui</code>, no{' '}
-      <code>octane score</code> and no control adapters. Until the next release,{' '}
-      <Link to="/docs/installation#build-from-source">build from source</Link> to follow
-      this site.
-    </Admonition>
   );
 }

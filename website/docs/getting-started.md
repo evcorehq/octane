@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Getting Started
 
-import {GetStories, Install, OutdatedRelease} from '@site/src/components/Install';
+import {GetStories, Install} from '@site/src/components/Install';
 
 This guide takes you from nothing to a passing run in about five minutes. You install
 OCTANE, point it at a CSMS, run one story, then run them all.
@@ -17,8 +17,6 @@ OCTANE, point it at a CSMS, run one story, then run them all.
 | **Docker** (optional) | The quickest way to stand up the reference CSMS, CitrineOS. |
 
 ## 1. Install OCTANE
-
-<OutdatedRelease />
 
 <Install />
 

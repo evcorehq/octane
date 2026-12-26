@@ -3,7 +3,7 @@
 #
 # gen-completions.sh — produce shell completion scripts.
 #
-# v1 ships bash and zsh per ADR 0022. fish and PowerShell remain
+# v1 ships bash and zsh per ADR 0012. fish and PowerShell remain
 # available via `octane completion <shell>` but are not packaged.
 #
 # Output: build/completions/{octane.bash, _octane}

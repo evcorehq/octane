@@ -34,8 +34,8 @@ Run this once after cloning:
 make dev-setup
 ```
 
-This installs the tools at the versions CI pins (`golangci-lint`,
-`staticcheck`) plus `goreleaser`.
+This installs `golangci-lint` at the version that CI pins, and
+`goreleaser`.
 
 The EVCore OCPP 1.6 modules (`ocpp16types`, `ocpp16messages`, `ocpp16j`,
 ADR 0020) are public, so `go` fetches them through the module proxy. No

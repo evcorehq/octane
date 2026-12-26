@@ -4,12 +4,10 @@ sidebar_position: 3
 
 # Installation
 
-import {GetStories, Install, OutdatedRelease} from '@site/src/components/Install';
+import {GetStories, Install} from '@site/src/components/Install';
 
 Install a package, get the stories, and check that OCTANE runs. You need no other
 program.
-
-<OutdatedRelease />
 
 ## 1. Install OCTANE
 
