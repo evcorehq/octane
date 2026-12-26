@@ -40,7 +40,7 @@ func Test_sendHeartbeat_sendsCALLFrame(t *testing.T) {
 		"sendHeartbeat",
 		actionHeartbeat,
 	)
-	if len(payload) != emptyCollectionCount {
+	if len(payload) != 0 {
 		t.Errorf("Heartbeat payload: want empty map, got %v", payload)
 	}
 }

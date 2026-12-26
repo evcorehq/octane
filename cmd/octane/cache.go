@@ -114,7 +114,7 @@ key components (CSMS endpoint, story content, parameters).
 
 The key of a stored result covers the real values, so this hash does
 not name a stored result.`,
-		Args: cobra.ExactArgs(exactlyOneArg),
+		Args: cobra.ExactArgs(1),
 		RunE: cacheKey,
 	}
 }
@@ -124,15 +124,15 @@ not name a stored result.`,
 // then $XDG_CACHE_HOME/octane/cache/, then $HOME/.cache/octane/cache/
 // as fallbacks.
 func resolveCacheDirForCLI(globalFlags *globalFlagsT) (string, error) {
-	if globalFlags.cacheDir != emptyFlagValue {
+	if globalFlags.cacheDir != "" {
 		return globalFlags.cacheDir, nil
 	}
 
-	if envDir := os.Getenv("OCTANE_CACHE_DIR"); envDir != emptyFlagValue {
+	if envDir := os.Getenv("OCTANE_CACHE_DIR"); envDir != "" {
 		return envDir, nil
 	}
 
-	if xdgHome := os.Getenv("XDG_CACHE_HOME"); xdgHome != emptyFlagValue {
+	if xdgHome := os.Getenv("XDG_CACHE_HOME"); xdgHome != "" {
 		return filepath.Join(xdgHome, "octane", cacheDirName), nil
 	}
 
@@ -223,13 +223,12 @@ func cacheClear(_ *cobra.Command, _ []string, globalFlags *globalFlagsT) error {
 
 // cacheKey is the RunE function for "octane cache key".
 func cacheKey(_ *cobra.Command, args []string) error {
-	storyID := args[firstArgIndex]
+	storyID := args[0]
 
 	// The real values come from the settings of a run, which this command
 	// does not have (see buildCacheKey in pkg/runner).
 	key := cache.Key{
 		TestID:          storyID,
-		ScopeKey:        emptyFlagValue,
 		CSMSEndpointSHA: placeholderSHA,
 		OctaneVersion:   "dev",
 		OCPPVersion:     "unknown",

@@ -16,11 +16,6 @@ import (
 	"github.com/evcorehq/octane/pkg/story/internal/serialize"
 )
 
-const (
-	noStories    = 0
-	firstIterIdx = 1
-)
-
 // TestDeterminism parses every .story file under scenarios/ 50 times and
 // asserts that the JSON-serialized AST is byte-identical on every iteration.
 // This covers AC5: the parser must produce the same output for the same input
@@ -52,7 +47,7 @@ func collectDeterminismPaths(t *testing.T, root string) []string {
 		t.Fatalf("walking scenarios/: %v", err)
 	}
 
-	if len(storyPaths) == noStories {
+	if len(storyPaths) == 0 {
 		t.Fatal("no .story files found under scenarios/")
 	}
 
@@ -100,7 +95,7 @@ func runDeterminismCheck(t *testing.T, path string) {
 	// leaks shows within a few parses. The suite has hundreds of stories.
 	const iterations = 50
 
-	for idx := firstIterIdx; idx < iterations; idx++ {
+	for idx := 1; idx < iterations; idx++ {
 		assertIterationMatch(t, path, src, ref, idx)
 	}
 }

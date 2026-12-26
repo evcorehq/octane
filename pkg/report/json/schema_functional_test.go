@@ -18,32 +18,11 @@ import (
 // schemaTestYear is the year used in buildMinimalResult time fixtures.
 const schemaTestYear = 2024
 
-// schemaTestMonth is the month used in time.Date for schema test fixtures.
-const schemaTestMonth = 1
-
 // schemaTestDay is the day-of-month used in time.Date for schema test fixtures.
 const schemaTestDay = 15
 
 // schemaTestHour is the hour used in time.Date for schema test fixtures.
 const schemaTestHour = 12
-
-// minimalTotalStories is the total story count for the minimal test result.
-const minimalTotalStories = 1
-
-// noFailures is the expected failed story count in the passing minimal result.
-const noFailures = 0
-
-// noSkipped is the expected skipped story count in the passing minimal result.
-const noSkipped = 0
-
-// noCacheHits is the expected cache-hit count in the passing minimal result.
-const noCacheHits = 0
-
-// orderZero is the Order index for the first story in the minimal result.
-const orderZero = 0
-
-// zeroSchemaVersion is the lower bound used in schemaVersion validation.
-const zeroSchemaVersion = 0
 
 // requiredTopLevelKeys returns the JSON keys that must appear at the top
 // level of every octane.json report.
@@ -67,10 +46,10 @@ func requiredTopLevelKeys() []string {
 func buildMinimalResult() *runner.RunResult {
 	now := time.Date(
 		schemaTestYear,
-		schemaTestMonth,
+		1,
 		schemaTestDay,
 		schemaTestHour,
-		zeroTimeField, zeroTimeField, zeroTimeField,
+		0, 0, 0,
 		time.UTC,
 	)
 
@@ -79,15 +58,11 @@ func buildMinimalResult() *runner.RunResult {
 		StartedAt:  now,
 		FinishedAt: now.Add(5 * time.Second),
 		Summary: runner.Summary{
-			Total:     minimalTotalStories,
-			Passed:    minimalTotalStories,
-			Failed:    noFailures,
-			Skipped:   noSkipped,
-			CacheHits: noCacheHits,
+			Total:  1,
+			Passed: 1,
 		},
 		Stories: []runner.StoryResult{
 			{
-				Order:       orderZero,
 				TestID:      "tc_example",
 				ScopeKey:    "CP01",
 				OCPPVersion: "1.6",
@@ -156,7 +131,7 @@ func assertSchemaVersion(t *testing.T, top map[string]any) {
 	}
 
 	num, isFloat := val.(float64)
-	if !isFloat || num <= zeroSchemaVersion {
+	if !isFloat || num <= 0 {
 		t.Errorf("schemaVersion: got %v, want positive integer", val)
 	}
 }

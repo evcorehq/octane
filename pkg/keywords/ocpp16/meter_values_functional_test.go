@@ -61,7 +61,7 @@ func Test_sendMeterValues_sendsCALLFrameWithConnectorAndValue(t *testing.T) {
 		)
 	}
 
-	if len(meterValue) == emptyCollectionCount {
+	if len(meterValue) == 0 {
 		t.Error("payload.meterValue: want at least one entry, got empty")
 	}
 }

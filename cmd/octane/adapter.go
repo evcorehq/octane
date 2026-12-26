@@ -52,12 +52,12 @@ run; 64 for a wrong flag or address.`,
 		Example: `  octane adapter check http://localhost:8100
   octane adapter check http://localhost:8100 --csms-endpoint ws://localhost:9000
   octane adapter check --connection my-csms --format json`,
-		Args: cobra.MaximumNArgs(exactlyOneArg),
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			mustConnection(cmd, flags)
 
-			if len(args) == exactlyOneArg {
-				flags.controlEndpoint = args[firstArgIndex]
+			if len(args) == 1 {
+				flags.controlEndpoint = args[0]
 			}
 
 			return checkAdapter(cmd.Context(), cmd.OutOrStdout(), flags, format)
@@ -65,7 +65,7 @@ run; 64 for a wrong flag or address.`,
 	}
 
 	registerRunConnectionFlag(cmd, flags)
-	cmd.Flags().StringVar(&flags.csmsEndpoint, flagCSMSEndpoint, emptyFlagValue,
+	cmd.Flags().StringVar(&flags.csmsEndpoint, flagCSMSEndpoint, "",
 		"base WebSocket URL of the CSMS, to check that a command arrives at a station")
 	cmd.Flags().StringVar(&format, "format", formatText, `output format: "text" or "json"`)
 
@@ -78,7 +78,7 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 		dieErrf(exitcode.ConfigError, "octane: --format: got %q, want %q or %q\n", format, formatText, formatJSON)
 	}
 
-	if flags.controlEndpoint == emptyFlagValue {
+	if flags.controlEndpoint == "" {
 		dieErrf(exitcode.ConfigError, "octane: adapter check needs an address, or --%s with a controlEndpoint\n",
 			flagConnection)
 	}
@@ -90,7 +90,7 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 		return fmt.Errorf("adapter check: %w", err)
 	}
 
-	if flags.csmsEndpoint != emptyFlagValue {
+	if flags.csmsEndpoint != "" {
 		results = append(results, adaptercheck.RunCommand(ctx, flags.csmsEndpoint, controller))
 	}
 

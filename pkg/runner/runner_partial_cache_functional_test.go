@@ -153,12 +153,10 @@ func deleteNCacheEntries(cacheDir string, maxDelete int) error {
 		return fmt.Errorf("read results root: %w", err)
 	}
 
-	const noRemaining = 0
-
 	remaining := maxDelete
 
 	for _, prefix := range prefixEntries {
-		if remaining <= noRemaining || !prefix.IsDir() {
+		if remaining <= 0 || !prefix.IsDir() {
 			continue
 		}
 
@@ -178,14 +176,12 @@ func deleteNCacheEntries(cacheDir string, maxDelete int) error {
 // deleteHashEntries removes up to maxDelete hash subdirectories inside
 // prefixPath. It returns the number of directories removed.
 func deleteHashEntries(prefixPath string, maxDelete int) (int, error) {
-	const noneDeleted = 0
-
 	hashEntries, err := os.ReadDir(prefixPath)
 	if err != nil {
-		return noneDeleted, fmt.Errorf("read prefix dir: %w", err)
+		return 0, fmt.Errorf("read prefix dir: %w", err)
 	}
 
-	deleted := noneDeleted
+	deleted := 0
 
 	for _, hash := range hashEntries {
 		if deleted >= maxDelete || !hash.IsDir() {

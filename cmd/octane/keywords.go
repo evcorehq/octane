@@ -57,7 +57,7 @@ and prints the matched pattern and extracted arguments.
 
 If no keyword matches, the command prints a "no match" message with
 the closest suggestion (if any) and exits 0.`,
-		Args: cobra.ExactArgs(exactlyOneArg),
+		Args: cobra.ExactArgs(1),
 		RunE: keywordsResolve,
 	}
 }
@@ -66,7 +66,7 @@ the closest suggestion (if any) and exits 0.`,
 func keywordsList(_ *cobra.Command, _ []string) error {
 	all := registry.All()
 
-	if len(all) == zeroIntDefault {
+	if len(all) == 0 {
 		_, _ = fmt.Fprintln(os.Stdout, "(no keywords registered)")
 
 		return nil
@@ -90,7 +90,7 @@ func keywordsList(_ *cobra.Command, _ []string) error {
 // prints the matched pattern, layer, and OCPP version, or a "no
 // match" message with the closest suggestion when resolution fails.
 func keywordsResolve(_ *cobra.Command, args []string) error {
-	stepText := args[firstArgIndex]
+	stepText := args[0]
 
 	// Resolve with ocppVersionAny; primitive keywords (the
 	// only ones registered without a domain import) are always

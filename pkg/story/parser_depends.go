@@ -20,17 +20,6 @@ var errUnknownScope = errors.New("unknown scope value")
 // sub-indent from a top-level indent (4 spaces or one tab).
 const subIndentMinLen = 4
 
-// emptyStr is a named empty string required by the add-constant rule.
-const emptyStr = ""
-
-// tokenZeroPos is the zero position value for sentinel tokens. Required by
-// the add-constant linter rule.
-const tokenZeroPos = 0
-
-// entryIndexMin is the minimum valid entry index passed to max() when
-// clamping a possibly-negative index to zero. Required by add-constant.
-const entryIndexMin = 0
-
 // noEntryIdx is the sentinel value meaning no Depends entry has been started.
 const noEntryIdx = -1
 
@@ -235,7 +224,6 @@ func (p *parser) startNewBullet(
 	entryIndex++
 
 	newCur := &dependsEntry{
-		id:    emptyStr,
 		scope: ast.ScopePerStation,
 		pos: ast.Position{
 			Line:   keyTok.Line,
@@ -270,19 +258,15 @@ func (p *parser) consumeColonValue(
 	entryIndex int,
 ) (colonValueResult, error) {
 	illegalZero := lex.Token{
-		Kind:    lex.TokenIllegal,
-		Literal: emptyStr,
-		Line:    tokenZeroPos,
-		Column:  tokenZeroPos,
+		Kind: lex.TokenIllegal,
 	}
 
 	colonTok := p.lex.Peek()
 	if colonTok.Kind != lex.TokenColon {
 		illegalColon := lex.Token{
-			Kind:    lex.TokenIllegal,
-			Literal: emptyStr,
-			Line:    colonTok.Line,
-			Column:  colonTok.Column,
+			Kind:   lex.TokenIllegal,
+			Line:   colonTok.Line,
+			Column: colonTok.Column,
 		}
 
 		return colonValueResult{colonTok: illegalColon, valTok: illegalZero},
@@ -290,7 +274,7 @@ func (p *parser) consumeColonValue(
 				File:       p.file,
 				Line:       keyTok.Line,
 				Column:     keyTok.Column,
-				EntryIndex: max(entryIndex, entryIndexMin),
+				EntryIndex: max(entryIndex, 0),
 				Reason:     "expected colon after key",
 				Suggestion: "use the form '  - id: <story-id>'",
 			}
@@ -301,10 +285,9 @@ func (p *parser) consumeColonValue(
 	valTok := p.lex.Next()
 	if valTok.Kind != lex.TokenValue {
 		illegalVal := lex.Token{
-			Kind:    lex.TokenIllegal,
-			Literal: emptyStr,
-			Line:    valTok.Line,
-			Column:  valTok.Column,
+			Kind:   lex.TokenIllegal,
+			Line:   valTok.Line,
+			Column: valTok.Column,
 		}
 
 		return colonValueResult{colonTok: colonTok, valTok: illegalVal},
@@ -312,7 +295,7 @@ func (p *parser) consumeColonValue(
 				File:       p.file,
 				Line:       colonTok.Line,
 				Column:     colonTok.Column,
-				EntryIndex: max(entryIndex, entryIndexMin),
+				EntryIndex: max(entryIndex, 0),
 				Reason:     "expected value after colon",
 				Suggestion: "use the form '  - id: <story-id>'",
 			}
@@ -367,12 +350,7 @@ func flushEntry(
 ) (ast.Dependency, bool, error) {
 	if cur == nil {
 		return ast.Dependency{
-			ID:    emptyStr,
-			Scope: tokenZeroPos,
-			Position: ast.Position{
-				Line:   tokenZeroPos,
-				Column: tokenZeroPos,
-			},
+			Position: ast.Position{},
 		}, false, nil
 	}
 
@@ -403,6 +381,6 @@ func parseScope(raw string) (ast.Scope, error) {
 	case "global":
 		return ast.ScopeGlobal, nil
 	default:
-		return tokenZeroPos, fmt.Errorf("%w: %q", errUnknownScope, raw)
+		return 0, fmt.Errorf("%w: %q", errUnknownScope, raw)
 	}
 }

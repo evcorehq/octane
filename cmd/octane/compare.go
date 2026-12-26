@@ -62,7 +62,7 @@ report cannot be read or is not an octane.json report.`,
 			}
 
 			if code != exitcode.OK {
-				dieErrf(code, emptyFlagValue)
+				dieErrf(code, "")
 			}
 
 			return nil

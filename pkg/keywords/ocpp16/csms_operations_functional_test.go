@@ -252,9 +252,9 @@ func Test_getConfiguration_roundTrip(t *testing.T) {
 		t.Fatalf("configurationKey: want %d entries, got %v", configurationKeyCount, payload["configurationKey"])
 	}
 
-	first, ok := keys[firstFrameIndex].(map[string]any)
+	first, ok := keys[0].(map[string]any)
 	if !ok || first["key"] != "ConfigKey1" {
-		t.Errorf("configurationKey[0]: want key ConfigKey1, got %v", keys[firstFrameIndex])
+		t.Errorf("configurationKey[0]: want key ConfigKey1, got %v", keys[0])
 	}
 }
 

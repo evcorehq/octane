@@ -69,7 +69,6 @@ func sendPending[P ocpp16json.Payload](
 		station:         station,
 		msgID:           msgID,
 		action:          string(action),
-		connectorID:     noNumericPayloadValue,
 		connectorStatus: "",
 	})
 	state.Logf("station %q sent %s (msgID=%s)", station, action, msgID)
@@ -287,14 +286,14 @@ func expectRequest[P ocpp16json.Payload](
 
 	call, err := expectCall(ctx, state, station, action)
 	if err != nil {
-		return emptyUniqueID, none, err
+		return "", none, err
 	}
 
 	req, err := ocpp16json.DecodePayload[P](call.Payload())
 	if err != nil {
 		err = fmt.Errorf("ocpp16: station %q: %s.req: %w", station, action, err)
 
-		return emptyUniqueID, none, brokenRequest(action, err)
+		return "", none, brokenRequest(action, err)
 	}
 
 	return call.UniqueId().String(), req, nil

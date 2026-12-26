@@ -8,22 +8,9 @@ import (
 )
 
 const (
-	// startPos is the initial position index used when scanning tokens.
-	startPos = 0
 
 	// noMatch is the sentinel returned by consumeLiteral on failure.
 	noMatch = -1
-
-	// oneWord is the number of step words consumed by a single
-	// KindPlaceholder token.
-	oneWord = 1
-
-	// twoWords is the number of step words a duration in words, such as
-	// "5 seconds", consumes.
-	twoWords = 2
-
-	// emptyWord is the length of a word with no characters yet.
-	emptyWord = 0
 )
 
 // Match attempts to match a parsed keyword pattern (expressed as a
@@ -56,12 +43,12 @@ func Match(
 	step string,
 ) (map[string]string, bool) {
 	stepWords := splitWords(step)
-	if len(stepWords) == startPos {
+	if len(stepWords) == 0 {
 		return nil, false
 	}
 
 	captures := make(map[string]string)
-	pos := startPos
+	pos := 0
 
 	for idx := range tokens {
 		newPos, ok := consumeToken(tokens[idx], stepWords, pos, captures)
@@ -92,20 +79,20 @@ func consumeToken(
 	case KindLiteral:
 		newPos := consumeLiteral(tok.Text, stepWords, pos)
 		if newPos == noMatch {
-			return startPos, false
+			return 0, false
 		}
 
 		return newPos, true
 
 	case KindPlaceholder:
 		if pos >= len(stepWords) {
-			return startPos, false
+			return 0, false
 		}
 
 		if tok.Type == TypeDuration && isWordDuration(stepWords, pos) {
-			captures[tok.Name] = stepWords[pos] + " " + stepWords[pos+oneWord]
+			captures[tok.Name] = stepWords[pos] + " " + stepWords[pos+1]
 
-			return pos + twoWords, true
+			return pos + 2, true
 		}
 
 		if tok.Type == TypeAny {
@@ -118,7 +105,7 @@ func consumeToken(
 
 		captures[tok.Name] = stepWords[pos]
 
-		return pos + oneWord, true
+		return pos + 1, true
 
 	default:
 		// Unknown token kinds are silently skipped; new token
@@ -140,7 +127,7 @@ func splitWords(s string) []string {
 	)
 
 	flush := func() {
-		if word.Len() > emptyWord {
+		if word.Len() > 0 {
 			words = append(words, word.String())
 			word.Reset()
 		}
@@ -189,7 +176,7 @@ func jsonValueEnd(stepWords []string, pos int) (int, bool) {
 		scan.word(stepWords[end])
 
 		if scan.depth <= 0 {
-			return end + oneWord, true
+			return end + 1, true
 		}
 	}
 
@@ -243,7 +230,7 @@ func (b *bracketScanner) quoted(r rune) bool {
 // duration written in words, such as "5 seconds": a number followed by a
 // unit that [durationUnits] knows.
 func isWordDuration(stepWords []string, pos int) bool {
-	if pos+oneWord >= len(stepWords) {
+	if pos+1 >= len(stepWords) {
 		return false
 	}
 
@@ -251,7 +238,7 @@ func isWordDuration(stepWords []string, pos int) bool {
 		return false
 	}
 
-	_, ok := durationUnits[strings.ToLower(stepWords[pos+oneWord])]
+	_, ok := durationUnits[strings.ToLower(stepWords[pos+1])]
 
 	return ok
 }
@@ -268,7 +255,7 @@ func consumeLiteral(
 ) int {
 	litWords := strings.Fields(literalText)
 
-	if len(litWords) == startPos {
+	if len(litWords) == 0 {
 		return pos
 	}
 

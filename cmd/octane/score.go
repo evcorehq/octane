@@ -93,7 +93,7 @@ file or flag.`,
 
 	cmd.Flags().StringArrayVar(&flags.outOfScope, "out-of-scope", nil,
 		"area that the CSMS leaves out on purpose, as <version>:<area>; may be repeated")
-	cmd.Flags().StringVar(&flags.certificates, "certificates", emptyFlagValue,
+	cmd.Flags().StringVar(&flags.certificates, "certificates", "",
 		"JSON file with the cases of each certificate and the stories that prove them")
 	cmd.Flags().StringArrayVar(&flags.against, "against", nil,
 		"report of another CSMS to compare with; may be repeated, once for each run")
@@ -146,7 +146,7 @@ func calculateScore(paths []string, flags *scoreFlagsT) (scoreResult, error) {
 	}
 
 	result.Report, err = score.Calculate(runs, options)
-	if err != nil || len(flags.against) == zeroIntDefault {
+	if err != nil || len(flags.against) == 0 {
 		return result, err //nolint:wrapcheck // the caller names the command
 	}
 
@@ -178,7 +178,7 @@ func scoreOptions(flags *scoreFlagsT) (score.Options, error) {
 		})
 	}
 
-	if flags.certificates == emptyFlagValue {
+	if flags.certificates == "" {
 		return options, nil
 	}
 
@@ -196,7 +196,7 @@ func scoreOptions(flags *scoreFlagsT) (score.Options, error) {
 		return options, fmt.Errorf("--certificates %s: %w", flags.certificates, err)
 	}
 
-	if len(file.Certificates) == zeroIntDefault {
+	if len(file.Certificates) == 0 {
 		return options, fmt.Errorf("--certificates %s: %w", flags.certificates, errNoCases)
 	}
 
@@ -236,7 +236,7 @@ func loadRuns(paths []string) ([]score.Run, error) {
 
 // hasSpecRef tells whether a story names its section of the specification.
 func hasSpecRef(stories []reportedStory) bool {
-	return slices.ContainsFunc(stories, func(s reportedStory) bool { return s.SpecRef != emptyFlagValue })
+	return slices.ContainsFunc(stories, func(s reportedStory) bool { return s.SpecRef != "" })
 }
 
 // scored returns the story as a score reads it.
@@ -271,9 +271,9 @@ func printScore(out io.Writer, result scoreResult) error {
 
 // printVersion writes the score of one OCPP version to out.
 func printVersion(out io.Writer, version score.VersionScore) error {
-	scope, left := zeroIntDefault, []string{}
+	scope, left := 0, []string{}
 
-	rows := make([][]string, zeroIntDefault, len(version.Areas))
+	rows := make([][]string, 0, len(version.Areas))
 	for _, area := range version.Areas {
 		if !area.InScope {
 			left = append(left, area.Name)
@@ -310,7 +310,7 @@ func printVersion(out io.Writer, version score.VersionScore) error {
 
 // printCertificates writes a line for each certificate to out.
 func printCertificates(out io.Writer, certificates []score.CertificateScore) error {
-	if len(certificates) == zeroIntDefault {
+	if len(certificates) == 0 {
 		return nil
 	}
 
@@ -340,20 +340,20 @@ func printCertificates(out io.Writer, certificates []score.CertificateScore) err
 
 // printNotes writes what the score of a version depends on to out.
 func printNotes(out io.Writer, version score.VersionScore, left []string) {
-	if len(left) > zeroIntDefault {
+	if len(left) > 0 {
 		_, _ = fmt.Fprintf(out, "  Out of scope: %s\n", strings.Join(left, ", "))
 	}
 
-	if len(version.EssentialNotPassed) > zeroIntDefault {
+	if len(version.EssentialNotPassed) > 0 {
 		_, _ = fmt.Fprintf(out, "  Essential stories that did not pass: %s\n",
 			strings.Join(version.EssentialNotPassed, ", "))
 	}
 
-	if len(version.NotProven) > zeroIntDefault {
+	if len(version.NotProven) > 0 {
 		_, _ = fmt.Fprintf(out, "  Not proven: %s\n", strings.Join(version.NotProven, ", "))
 	}
 
-	if len(version.Skipped) > zeroIntDefault {
+	if len(version.Skipped) > 0 {
 		_, _ = fmt.Fprintf(out, "  Skipped on purpose, which counts as failed: %s\n",
 			strings.Join(version.Skipped, ", "))
 	}
@@ -370,7 +370,7 @@ func printNotes(out io.Writer, version score.VersionScore, left []string) {
 
 // printRankings writes which CSMS ranks higher to out.
 func printRankings(out io.Writer, rankings []score.Ranking) {
-	if len(rankings) == zeroIntDefault {
+	if len(rankings) == 0 {
 		_, _ = fmt.Fprintln(out, "The two CSMSs share no story, so there is nothing to compare.")
 	}
 

@@ -215,7 +215,7 @@ func Test_sendStatusNotification_failsOnUnknownStatus(t *testing.T) {
 		t.Error("sendStatusNotification: want error for status Accepted, got nil")
 	}
 
-	if sent := station.SentFrames(); len(sent) != emptyCollectionCount {
+	if sent := station.SentFrames(); len(sent) != 0 {
 		t.Errorf("sendStatusNotification: sent %d frames, want none", len(sent))
 	}
 }

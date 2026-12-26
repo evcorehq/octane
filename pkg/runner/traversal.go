@@ -29,18 +29,6 @@ const (
 	nodeDone
 )
 
-// zeroRunningCount is the initial running-goroutine counter value.
-const zeroRunningCount = 0
-
-// emptySliceLen is the zero-length sentinel for make([]T, 0, n) calls.
-const emptySliceLen = 0
-
-// zeroOrder is the zero-value sentinel for the Order field of StoryResult.
-const zeroOrder = 0
-
-// zeroPendingCount is the initial pending-node counter value.
-const zeroPendingCount = 0
-
 // schedulerState holds the mutable state that the scheduler goroutine
 // updates on every tick. All fields are accessed from the scheduler
 // goroutine only; there is no concurrent mutation.
@@ -100,7 +88,6 @@ func newSchedulerState(
 		prereqs:    prereqs,
 		dependents: dependents,
 		order:      topoOrder,
-		running:    zeroRunningCount,
 	}
 }
 
@@ -109,7 +96,7 @@ func newSchedulerState(
 // The returned slice is sorted by nodeID for deterministic dispatch
 // (ADR 0019 -"Dispatch order and determinism").
 func (ss *schedulerState) eligibleNodes() []string {
-	eligible := make([]string, emptySliceLen, len(ss.order))
+	eligible := make([]string, 0, len(ss.order))
 
 	for _, nodeID := range ss.order {
 		if ss.status[nodeID] != nodePending {
@@ -198,7 +185,6 @@ func (ss *schedulerState) skipDependents(
 		depScopeKey := depParts.scopeKey
 
 		skipResult := StoryResult{
-			Order:       zeroOrder,
 			TestID:      depStoryID,
 			ScopeKey:    depScopeKey,
 			OCPPVersion: "",
@@ -249,7 +235,7 @@ func originOutcome(originResult StoryResult) string {
 // skipped node. The chain starts with the immediate failing
 // prerequisite and extends with any prior chain from that result.
 func buildCauseChain(originResult StoryResult) []string {
-	chain := make([]string, emptySliceLen, 1+len(originResult.CauseChain))
+	chain := make([]string, 0, 1+len(originResult.CauseChain))
 
 	if originResult.Cause != "" {
 		chain = append(chain, originResult.Cause)
@@ -265,7 +251,7 @@ func buildCauseChain(originResult StoryResult) []string {
 // pendingCount returns the number of nodes still in nodePending or
 // nodeRunning. When this reaches zero the run is complete.
 func (ss *schedulerState) pendingCount() int {
-	count := zeroPendingCount
+	count := 0
 
 	for _, nodeState := range ss.status {
 		if nodeState == nodePending || nodeState == nodeRunning {

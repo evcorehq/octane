@@ -32,9 +32,7 @@ const (
 	testErrorDesc = "desc"
 	// fmtUniqueIDGotWant is the Errorf format for UniqueID mismatches.
 	fmtUniqueIDGotWant = "UniqueID: got %q, want %q"
-	// emptyString is the empty string constant used for Reason emptiness
-	// checks.
-	emptyString = ""
+
 	// errReasonMustNotBeEmpty is the failure message for an empty Reason field.
 	errReasonMustNotBeEmpty = "FrameShapeError.Reason must not be empty"
 	// nonNumericUniqueID is an integer used in place of a string uniqueId.
@@ -72,8 +70,7 @@ func TestParseCallHappyPath(t *testing.T) {
 		t.Errorf("Action: got %q, want %q", got.Action, actionBootNotification)
 	}
 
-	const emptyLen = 0
-	if len(got.Payload) == emptyLen {
+	if len(got.Payload) == 0 {
 		t.Error("Payload must not be empty for a non-empty map")
 	}
 }
@@ -98,8 +95,7 @@ func TestParseResultHappyPath(t *testing.T) {
 		t.Errorf(fmtUniqueIDGotWant, got.UniqueID, testUniqueID)
 	}
 
-	const emptyLen = 0
-	if len(got.Payload) == emptyLen {
+	if len(got.Payload) == 0 {
 		t.Error("Payload must not be empty for a non-empty map")
 	}
 }
@@ -191,11 +187,11 @@ func callErrShape(
 		)
 	}
 
-	if fsErr.Reason == emptyString {
+	if fsErr.Reason == "" {
 		t.Error(errReasonMustNotBeEmpty)
 	}
 
-	substrOK := wantSubstr == emptyString ||
+	substrOK := wantSubstr == "" ||
 		strings.Contains(fsErr.Reason, wantSubstr)
 	if !substrOK {
 		t.Errorf(
@@ -228,7 +224,7 @@ func resultErrShape(
 		)
 	}
 
-	if fsErr.Reason == emptyString {
+	if fsErr.Reason == "" {
 		t.Error(errReasonMustNotBeEmpty)
 	}
 }
@@ -254,7 +250,7 @@ func errorErrShape(
 		)
 	}
 
-	if fsErr.Reason == emptyString {
+	if fsErr.Reason == "" {
 		t.Error(errReasonMustNotBeEmpty)
 	}
 }
@@ -451,12 +447,12 @@ func TestParseErrorEmptyDescription(t *testing.T) {
 		float64(wire.MessageTypeError),
 		testID1,
 		actionNotImplemented,
-		emptyString,
+		"",
 		map[string]any{},
 	}
 
 	got, err := wire.ParseError(frame)
-	if err != nil || got.ErrorCode != actionNotImplemented || got.ErrorDescription != emptyString {
+	if err != nil || got.ErrorCode != actionNotImplemented || got.ErrorDescription != "" {
 		t.Fatalf("ParseError = %+v, %v; want an empty description", got, err)
 	}
 }
@@ -535,7 +531,7 @@ func TestParseCallEmptyUniqueID(t *testing.T) {
 
 	frame := []any{
 		float64(wire.MessageTypeCall),
-		emptyString,
+		"",
 		actionBootNotification,
 		map[string]any{},
 	}
@@ -550,7 +546,7 @@ func TestParseCallEmptyAction(t *testing.T) {
 	frame := []any{
 		float64(wire.MessageTypeCall),
 		testID1,
-		emptyString,
+		"",
 		map[string]any{},
 	}
 
@@ -564,7 +560,7 @@ func TestParseResultEmptyUniqueID(t *testing.T) {
 
 	frame := []any{
 		float64(wire.MessageTypeResult),
-		emptyString,
+		"",
 		map[string]any{},
 	}
 
@@ -578,7 +574,7 @@ func TestParseErrorEmptyUniqueID(t *testing.T) {
 
 	frame := []any{
 		float64(wire.MessageTypeError),
-		emptyString,
+		"",
 		actionNotImplemented,
 		testErrorDesc,
 		map[string]any{},

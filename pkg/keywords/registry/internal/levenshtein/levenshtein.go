@@ -11,36 +11,6 @@ package levenshtein
 
 import "strings"
 
-// zeroDistance is the edit distance between two identical strings.
-const zeroDistance = 0
-
-// zeroLen is the empty-string length sentinel used in base-case checks.
-const zeroLen = 0
-
-// matrixOffset is the +1 added to string lengths when sizing the DP matrix.
-const matrixOffset = 1
-
-// startIndex is the first non-base-case row/column in the DP matrix.
-const startIndex = 1
-
-// noCandidate flags an uninitialised best-distance (no candidates seen yet).
-const noCandidate = -1
-
-// emptyResult is the empty string returned when no candidates are provided.
-const emptyResult = ""
-
-// zeroCol is the base-case column index (converting to empty string).
-const zeroCol = 0
-
-// zeroRow is the base-case row index (converting from empty string).
-const zeroRow = 0
-
-// prevOffset is the index offset used to access the previous row/column.
-const prevOffset = 1
-
-// editCost is the unit cost of a single insertion, deletion, or substitution.
-const editCost = 1
-
 // Distance returns the Levenshtein edit distance between strings
 // src and tgt. The comparison is case-insensitive: both inputs are
 // lower-cased before the distance is computed, so "Hello" and
@@ -57,14 +27,14 @@ func Distance(src, tgt string) int {
 		return d
 	}
 
-	rows := len(src) + matrixOffset
-	cols := len(tgt) + matrixOffset
+	rows := len(src) + 1
+	cols := len(tgt) + 1
 
 	matrix := buildMatrix(rows, cols)
 
 	fillMatrix(matrix, src, tgt, rows, cols)
 
-	return matrix[rows-prevOffset][cols-prevOffset]
+	return matrix[rows-1][cols-1]
 }
 
 // degenerateDistance handles the degenerate cases for Distance: equal
@@ -72,18 +42,18 @@ func Distance(src, tgt string) int {
 // when a degenerate case applies, and (0, false) otherwise.
 func degenerateDistance(src, tgt string) (int, bool) {
 	if src == tgt {
-		return zeroDistance, true
+		return 0, true
 	}
 
-	if len(src) == zeroLen {
+	if len(src) == 0 {
 		return len(tgt), true
 	}
 
-	if len(tgt) == zeroLen {
+	if len(tgt) == 0 {
 		return len(src), true
 	}
 
-	return zeroDistance, false
+	return 0, false
 }
 
 // buildMatrix allocates and initialises the base-case rows and columns
@@ -97,11 +67,11 @@ func buildMatrix(rows, cols int) [][]int {
 	// Base cases: converting to/from the empty string costs one
 	// operation per character.
 	for row := range rows {
-		matrix[row][zeroCol] = row
+		matrix[row][0] = row
 	}
 
 	for col := range cols {
-		matrix[zeroRow][col] = col
+		matrix[0][col] = col
 	}
 
 	return matrix
@@ -110,15 +80,15 @@ func buildMatrix(rows, cols int) [][]int {
 // fillMatrix populates the inner cells of the DP matrix using the
 // standard Levenshtein recurrence.
 func fillMatrix(matrix [][]int, src, tgt string, rows, cols int) {
-	for row := startIndex; row < rows; row++ {
-		for col := startIndex; col < cols; col++ {
-			if src[row-prevOffset] == tgt[col-prevOffset] {
-				matrix[row][col] = matrix[row-prevOffset][col-prevOffset]
+	for row := 1; row < rows; row++ {
+		for col := 1; col < cols; col++ {
+			if src[row-1] == tgt[col-1] {
+				matrix[row][col] = matrix[row-1][col-1]
 			} else {
-				matrix[row][col] = editCost + minOf3(
-					matrix[row-prevOffset][col],            // deletion
-					matrix[row][col-prevOffset],            // insertion
-					matrix[row-prevOffset][col-prevOffset], // substitution
+				matrix[row][col] = 1 + minOf3(
+					matrix[row-1][col],   // deletion
+					matrix[row][col-1],   // insertion
+					matrix[row-1][col-1], // substitution
 				)
 			}
 		}
@@ -133,18 +103,18 @@ func fillMatrix(matrix [][]int, src, tgt string, rows, cols int) {
 //
 // An empty string is returned when candidates is empty.
 func Closest(needle string, candidates []string) string {
-	if len(candidates) == zeroLen {
-		return emptyResult
+	if len(candidates) == 0 {
+		return ""
 	}
 
-	best := emptyResult
-	bestDist := noCandidate
+	best := ""
+	bestDist := -1
 
 	for _, candidate := range candidates {
 		dist := Distance(needle, candidate)
 
 		switch {
-		case bestDist < zeroDistance || dist < bestDist:
+		case bestDist < 0 || dist < bestDist:
 			best = candidate
 			bestDist = dist
 		case dist == bestDist &&

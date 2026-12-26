@@ -25,11 +25,6 @@ import (
 const (
 	// zeroSHA is the placeholder SHA string used in TTL test cache keys.
 	zeroSHA = "00000000"
-	// singleStory is the expected story count for single-story TTL runs.
-	singleStory = 1
-	// firstStoryIdx is the index of the first (and only) story in a
-	// single-story result slice.
-	firstStoryIdx = 0
 )
 
 // storyTTL is a single passing story used for the TTL expiry test.
@@ -131,19 +126,19 @@ func Test_runner_CacheTTLRunnerSecondRunIsHit(t *testing.T) {
 		t.Fatalf("first runner.Run: %v", err)
 	}
 
-	if len(firstResult.Stories) != singleStory {
+	if len(firstResult.Stories) != 1 {
 		t.Fatalf(
 			"first run: want %d story, got %d",
-			singleStory,
+			1,
 			len(firstResult.Stories),
 		)
 	}
 
 	// Invariant: first run must be a cache miss.
-	if firstResult.Stories[firstStoryIdx].CacheStatus != runner.CacheMiss {
+	if firstResult.Stories[0].CacheStatus != runner.CacheMiss {
 		t.Errorf(
 			"first run: want CacheMiss, got %s",
-			firstResult.Stories[firstStoryIdx].CacheStatus,
+			firstResult.Stories[0].CacheStatus,
 		)
 	}
 
@@ -153,10 +148,10 @@ func Test_runner_CacheTTLRunnerSecondRunIsHit(t *testing.T) {
 		t.Fatalf("second runner.Run: %v", err)
 	}
 
-	if len(secondResult.Stories) != singleStory {
+	if len(secondResult.Stories) != 1 {
 		t.Fatalf(
 			"second run: want %d story, got %d",
-			singleStory,
+			1,
 			len(secondResult.Stories),
 		)
 	}
@@ -172,12 +167,12 @@ func assertTTLSecondRunHit(
 ) {
 	t.Helper()
 
-	isHit := result.Stories[firstStoryIdx].CacheStatus == runner.CacheHitPass ||
-		result.Stories[firstStoryIdx].CacheStatus == runner.CacheHitSkip
+	isHit := result.Stories[0].CacheStatus == runner.CacheHitPass ||
+		result.Stories[0].CacheStatus == runner.CacheHitSkip
 	if !isHit {
 		t.Errorf(
 			"second run: want CacheHit*, got %s",
-			result.Stories[firstStoryIdx].CacheStatus,
+			result.Stories[0].CacheStatus,
 		)
 	}
 

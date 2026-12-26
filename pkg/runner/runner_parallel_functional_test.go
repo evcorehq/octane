@@ -88,12 +88,11 @@ func assertSummaryAllPassed(
 		t.Errorf("Summary.Passed: want %d, got %d", want, summary.Passed)
 	}
 
-	const wantZero = 0
-	if summary.Failed != wantZero {
+	if summary.Failed != 0 {
 		t.Errorf("Summary.Failed: want 0, got %d", summary.Failed)
 	}
 
-	if summary.Skipped != wantZero {
+	if summary.Skipped != 0 {
 		t.Errorf("Summary.Skipped: want 0, got %d", summary.Skipped)
 	}
 }

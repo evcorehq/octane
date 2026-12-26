@@ -27,12 +27,6 @@ const octaneGenerator = "octane/0.1.0"
 // suiteID is the fixed ID for the outer <suite> element.
 const suiteID = "s1"
 
-// emptySource is the empty string used for XML Source attributes.
-const emptySource = ""
-
-// emptyLen is the sentinel zero used in len() == 0 guards and make() calls.
-const emptyLen = 0
-
 // severityMajor is the severity threshold at which a finding is mapped to an
 // ERROR-level message. Findings with severity "error" meet this threshold;
 // "warning" and "info" become WARN-level messages.
@@ -176,7 +170,7 @@ type xmlStat struct {
 // Write writes rep to out as a Robot Framework 7.x output.xml (schema version 5,
 // ADR 0024).
 func Write(out io.Writer, rep *model.Report) error {
-	data, err := xml.MarshalIndent(buildRobotXML(rep), emptySource, "  ")
+	data, err := xml.MarshalIndent(buildRobotXML(rep), "", "  ")
 	if err != nil {
 		return fmt.Errorf("report: marshal XML: %w", err)
 	}
@@ -206,12 +200,11 @@ func buildRobotXML(rep *model.Report) xmlRobot {
 			Status:  suiteStatus(rep.Stories),
 			Start:   robotTime(rep.StartedAt),
 			Elapsed: robotElapsed(rep.StartedAt, rep.FinishedAt),
-			Text:    emptySource,
 		},
 	}
 
 	return xmlRobot{
-		XMLName:       xml.Name{Space: emptySource, Local: emptySource},
+		XMLName:       xml.Name{},
 		Generator:     octaneGenerator,
 		Generated:     robotTime(rep.StartedAt),
 		RPA:           false,
@@ -275,7 +268,7 @@ const metaFacts = 10
 // buildMeta returns the facts about the run that Robot Framework has no element
 // for.
 func buildMeta(rep *model.Report) []xmlMeta {
-	meta := make([]xmlMeta, emptyLen, metaFacts+len(rep.Scores))
+	meta := make([]xmlMeta, 0, metaFacts+len(rep.Scores))
 	meta = append(meta, []xmlMeta{
 		{Name: "OCTANE version", Text: rep.OctaneVersion},
 		{Name: "Report schema version", Text: strconv.Itoa(rep.SchemaVersion)},
@@ -296,7 +289,7 @@ func buildMeta(rep *model.Report) []xmlMeta {
 		})
 	}
 
-	return slices.DeleteFunc(meta, func(one xmlMeta) bool { return one.Text == emptySource })
+	return slices.DeleteFunc(meta, func(one xmlMeta) bool { return one.Text == "" })
 }
 
 // buildDoc returns the documentation of a test: the facts about the story that
@@ -313,7 +306,7 @@ func buildDoc(story model.StoryReport) string {
 		{"Cache: ", story.CacheStatus},
 		{"Cause: ", strings.Join(story.CauseChain, ", ")},
 	} {
-		if fact.value != emptySource {
+		if fact.value != "" {
 			facts = append(facts, fact.name+fact.value)
 		}
 	}
@@ -362,7 +355,7 @@ func buildTest(idx int, story model.StoryReport) xmlTest {
 // findingsText joins the finding messages, one per line, for the text of a
 // test <status>. It is empty when the story has no findings.
 func findingsText(findings []model.Finding) string {
-	texts := make([]string, emptyLen, len(findings))
+	texts := make([]string, 0, len(findings))
 
 	for _, finding := range findings {
 		texts = append(texts, finding.Message)
@@ -376,17 +369,10 @@ func findingsText(findings []model.Finding) string {
 // has the status of its test. The second result is false when the story has
 // no findings: no keyword is written then.
 func buildFindingsKeyword(story model.StoryReport, status string) (xmlKw, bool) {
-	if len(story.Findings) == emptyLen {
+	if len(story.Findings) == 0 {
 		return xmlKw{
-			Name:     emptySource,
-			Owner:    emptySource,
 			Messages: nil,
-			Status: xmlStatus{
-				Status:  emptySource,
-				Start:   emptySource,
-				Elapsed: emptySource,
-				Text:    emptySource,
-			},
+			Status:   xmlStatus{},
 		}, false
 	}
 
@@ -400,7 +386,6 @@ func buildFindingsKeyword(story model.StoryReport, status string) (xmlKw, bool) 
 			Status:  status,
 			Start:   at,
 			Elapsed: robotElapsed(story.FinishedAt, story.FinishedAt),
-			Text:    emptySource,
 		},
 	}, true
 }
@@ -409,7 +394,7 @@ func buildFindingsKeyword(story model.StoryReport, status string) (xmlKw, bool) 
 // time. Findings with severity "error" become ERROR-level; all others become
 // WARN-level.
 func buildMessages(findings []model.Finding, at string) []xmlMsg {
-	out := make([]xmlMsg, emptyLen, len(findings))
+	out := make([]xmlMsg, 0, len(findings))
 
 	for _, finding := range findings {
 		level := levelWarn
@@ -431,7 +416,7 @@ func buildMessages(findings []model.Finding, at string) []xmlMsg {
 // keyword named "trace.frame" with one INFO message containing the raw JSON.
 // Returns nil when no trace is present.
 func buildKeywords(story model.StoryReport) []xmlKw {
-	if story.Trace == nil || len(story.Trace.Frames) == emptyLen {
+	if story.Trace == nil || len(story.Trace.Frames) == 0 {
 		return nil
 	}
 
@@ -451,7 +436,6 @@ func buildKeywords(story model.StoryReport) []xmlKw {
 				Status:  robotStatusPass,
 				Start:   frameTime,
 				Elapsed: robotElapsed(story.StartedAt, story.StartedAt),
-				Text:    emptySource,
 			},
 		}
 	}

@@ -242,7 +242,7 @@ func Test_signCertificate_answer(t *testing.T) {
 			state := renewalState(t, station)
 			signRequest(t, state, station)
 			station.QueueFrame([]any{
-				msgTypeCallResult, station.SentFrames()[firstFrameIndex][uniqueIDIndex],
+				msgTypeCallResult, station.SentFrames()[0][uniqueIDIndex],
 				map[string]any{"status": status},
 			})
 

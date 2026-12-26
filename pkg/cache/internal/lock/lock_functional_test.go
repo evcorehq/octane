@@ -25,9 +25,6 @@ import (
 // fmtHolderAcquire is the format string for holder Acquire failures.
 const fmtHolderAcquire = "holder Acquire: %v"
 
-// noTimeout passes zero to Acquire, meaning "use only the context deadline".
-const noTimeout = 0
-
 // lockPath returns a per-test temp-file path suitable for use as a
 // lock file. Using a unique path per test avoids cross-test interference
 // when tests run in parallel.
@@ -47,7 +44,7 @@ func Test_lock_AcquireAndRelease(t *testing.T) {
 
 	ctx := context.Background()
 
-	closer, err := lock.Acquire(ctx, path, noTimeout)
+	closer, err := lock.Acquire(ctx, path, 0)
 	if err != nil {
 		t.Fatalf("first Acquire: %v", err)
 	}
@@ -58,7 +55,7 @@ func Test_lock_AcquireAndRelease(t *testing.T) {
 	}
 
 	// The lock should now be free; a second Acquire must succeed.
-	closer2, err := lock.Acquire(ctx, path, noTimeout)
+	closer2, err := lock.Acquire(ctx, path, 0)
 	if err != nil {
 		t.Fatalf("second Acquire after Close: %v", err)
 	}
@@ -80,7 +77,7 @@ func Test_lock_NoWaitReturnsBusy(t *testing.T) {
 	ctx := context.Background()
 
 	// Goroutine 1: hold the lock for the duration of the test.
-	holder, err := lock.Acquire(ctx, path, noTimeout)
+	holder, err := lock.Acquire(ctx, path, 0)
 	if err != nil {
 		t.Fatalf(fmtHolderAcquire, err)
 	}
@@ -113,7 +110,7 @@ func Test_lock_TimeoutExpires(t *testing.T) {
 	ctx := context.Background()
 
 	// Goroutine 1: hold the lock throughout.
-	holder, err := lock.Acquire(ctx, path, noTimeout)
+	holder, err := lock.Acquire(ctx, path, 0)
 	if err != nil {
 		t.Fatalf(fmtHolderAcquire, err)
 	}
@@ -172,7 +169,7 @@ func Test_lock_ContextCancel(t *testing.T) {
 
 	// Goroutine 1: hold the lock throughout.
 	holder, err := lock.Acquire(
-		context.Background(), path, noTimeout,
+		context.Background(), path, 0,
 	)
 	if err != nil {
 		t.Fatalf(fmtHolderAcquire, err)
@@ -194,7 +191,7 @@ func Test_lock_ContextCancel(t *testing.T) {
 
 	waitGroup.Go(func() {
 		// No timeout; rely solely on context cancellation.
-		_, acquireErr = lock.Acquire(cancelCtx, path, noTimeout)
+		_, acquireErr = lock.Acquire(cancelCtx, path, 0)
 	})
 
 	// Give the goroutine a moment to enter the retry loop before

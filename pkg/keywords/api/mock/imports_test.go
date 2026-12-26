@@ -40,36 +40,14 @@ const (
 	// monthSetNow is the month used in Test_MockState_SetNow (June = 6).
 	monthSetNow = 6
 
-	// stepNumber is the step number argument passed to Logf in log tests.
-	stepNumber = 1
-
 	// msgTypeCALLRESULT is the OCPP-J message-type code for a CALLRESULT (3).
 	msgTypeCALLRESULT = 3
 
 	// msgTypeCALL is the OCPP-J message-type code for a CALL (2).
 	msgTypeCALL = 2
 
-	// oneSentFrame is the expected count when exactly one frame was sent.
-	oneSentFrame = 1
-
-	// logIdx0 is the index of the first log entry.
-	logIdx0 = 0
-
-	// logIdx1 is the index of the second log entry.
-	logIdx1 = 1
-
-	// dayFirst is the first day of the month, used in time.Date literals.
-	dayFirst = 1
-
 	// hourNoon is noon (12:00) used as the hour in time.Date literals.
 	hourNoon = 12
-
-	// zeroTimeField is the zero value for min/sec/nsec in time.Date literals.
-	zeroTimeField = 0
-
-	// zeroSentFrameCount is the zero count compared against len(SentFrames())
-	// to assert that no frame was sent.
-	zeroSentFrameCount = 0
 )
 
 // ── package-level sentinel errors ────────────────────────────────────────────
@@ -114,8 +92,8 @@ func Test_MockState_SetNow(t *testing.T) {
 
 	state := mock.NewMockState()
 	want := time.Date(
-		yearSetNow, monthSetNow, dayFirst,
-		hourNoon, zeroTimeField, zeroTimeField, zeroTimeField,
+		yearSetNow, monthSetNow, 1,
+		hourNoon, 0, 0, 0,
 		time.UTC,
 	)
 
@@ -135,7 +113,7 @@ func Test_MockState_LogfAppendsMessages(t *testing.T) {
 
 	state := mock.NewMockState()
 
-	state.Logf("step %d started", stepNumber)
+	state.Logf("step %d started", 1)
 	state.Logf("station %q connected", stationHandle)
 
 	got := state.Logs()
@@ -148,14 +126,14 @@ func Test_MockState_LogfAppendsMessages(t *testing.T) {
 
 	const wantFirst = "step 1 started"
 
-	if got[logIdx0] != wantFirst {
-		t.Errorf("Logs()[0]: want %q, got %q", wantFirst, got[logIdx0])
+	if got[0] != wantFirst {
+		t.Errorf("Logs()[0]: want %q, got %q", wantFirst, got[0])
 	}
 
 	const wantSecond = `station "CP01" connected`
 
-	if got[logIdx1] != wantSecond {
-		t.Errorf("Logs()[1]: want %q, got %q", wantSecond, got[logIdx1])
+	if got[1] != wantSecond {
+		t.Errorf("Logs()[1]: want %q, got %q", wantSecond, got[1])
 	}
 }
 
@@ -173,7 +151,7 @@ func Test_MockState_LogsReturnsSnapshot(t *testing.T) {
 
 	later := state.Logs()
 
-	if len(later) != oneSentFrame {
+	if len(later) != 1 {
 		t.Errorf(
 			"Logs() after mutation of previous snapshot: "+
 				"want 1 entry, got %d",
@@ -242,7 +220,7 @@ func Test_MockStation_SendRecordsFrame(t *testing.T) {
 
 	sent := station.SentFrames()
 
-	if len(sent) != oneSentFrame {
+	if len(sent) != 1 {
 		t.Fatalf("SentFrames() count: want 1, got %d", len(sent))
 	}
 }
@@ -268,7 +246,7 @@ func Test_MockStation_SendReturnsConfiguredError(t *testing.T) {
 		t.Errorf("Send(): want error %v, got %v", wantErr, err)
 	}
 
-	if len(station.SentFrames()) != zeroSentFrameCount {
+	if len(station.SentFrames()) != 0 {
 		t.Error(
 			"Send(): frame must not be recorded when sendErr is set",
 		)
@@ -408,11 +386,11 @@ func Test_MockStation_SentFramesReturnsSnapshot(t *testing.T) {
 	)
 
 	snapshot := station.SentFrames()
-	snapshot[logIdx0] = nil
+	snapshot[0] = nil
 
 	later := station.SentFrames()
 
-	if later[logIdx0] == nil {
+	if later[0] == nil {
 		t.Error(
 			"SentFrames(): mutation of returned snapshot " +
 				"affected subsequent call",

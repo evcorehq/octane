@@ -33,7 +33,7 @@ func sendStopTransaction(
 	reason := args.String("reason")
 
 	if val, ok := state.Pop(transactionIDKey); ok {
-		if id, ok := val.(int); ok && id > positiveTransactionIDBoundary {
+		if id, ok := val.(int); ok && id > 0 {
 			transactionID = id
 		}
 	}

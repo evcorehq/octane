@@ -46,7 +46,7 @@ type Filter struct {
 
 // IsZero reports whether f selects every story.
 func (f Filter) IsZero() bool {
-	return len(f.IDs)+len(f.Tags)+len(f.Specs)+len(f.Words) == emptyLen
+	return len(f.IDs)+len(f.Tags)+len(f.Specs)+len(f.Words) == 0
 }
 
 // Match reports whether f selects a story. An id with a broken pattern
@@ -63,7 +63,7 @@ func (f Filter) Match(storyAST *ast.Story) bool {
 // validate returns an error for an id that is no valid pattern.
 func (f Filter) validate() error {
 	for _, id := range f.IDs {
-		_, err := path.Match(id, emptyString)
+		_, err := path.Match(id, "")
 		if err != nil {
 			return fmt.Errorf("story id %q: %w", id, err)
 		}
@@ -74,7 +74,7 @@ func (f Filter) validate() error {
 
 // matchID reports whether id is one of f.IDs.
 func (f Filter) matchID(id string) bool {
-	return len(f.IDs) == emptyLen || slices.ContainsFunc(f.IDs, func(pattern string) bool {
+	return len(f.IDs) == 0 || slices.ContainsFunc(f.IDs, func(pattern string) bool {
 		matched, err := path.Match(pattern, id)
 
 		return err == nil && matched
@@ -83,7 +83,7 @@ func (f Filter) matchID(id string) bool {
 
 // matchSpec reports whether the Spec-Ref of a story names one of f.Specs.
 func (f Filter) matchSpec(specRef *string) bool {
-	if len(f.Specs) == emptyLen {
+	if len(f.Specs) == 0 {
 		return true
 	}
 
@@ -94,7 +94,7 @@ func (f Filter) matchSpec(specRef *string) bool {
 
 // matchWords reports whether the texts of a story hold all of f.Words.
 func (f Filter) matchWords(storyAST *ast.Story) bool {
-	if len(f.Words) == emptyLen {
+	if len(f.Words) == 0 {
 		return true
 	}
 
@@ -142,5 +142,5 @@ func inSection(word, spec string) bool {
 
 	isBlock := spec[len(spec)-1] > '9'
 
-	return rest == emptyString || rest[0] == '.' || (isBlock && rest[0] <= '9')
+	return rest == "" || rest[0] == '.' || (isBlock && rest[0] <= '9')
 }
