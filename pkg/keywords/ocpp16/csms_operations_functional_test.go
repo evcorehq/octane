@@ -389,6 +389,48 @@ func Test_csmsAcceptsReserveResponse_callError(t *testing.T) {
 	}
 }
 
+// The CSMS may send a command before the CALLERROR.
+func Test_csmsAcceptsReserveResponse_callErrorAfterACall(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := reserveNowResponded(t, station)
+
+	station.QueueFrame([]any{msgTypeCall, "csms-002", actionClearCache, map[string]any{}})
+	station.QueueFrame([]any{
+		msgTypeCallErrorTest, csmsUniqueID, callErrorCodeTest, callErrorDescription, map[string]any{},
+	})
+
+	err := runKeyword(t, state, patternCSMSAcceptsReserveNow, map[string]any{"timeout": defaultTimeout})
+	if err == nil {
+		t.Error("csmsAcceptsReserveResponse: want error for a CALLERROR after a CALL, got nil")
+	}
+
+	err = runKeyword(t, state, patternCSMSSendClearCache, map[string]any{
+		"station": stationHandle, "timeout": defaultTimeout,
+	})
+	if err != nil {
+		t.Errorf("the CALL is lost for the next step: %v", err)
+	}
+}
+
+// A run that stops proves nothing about the CSMS.
+func Test_csmsAcceptsReserveResponse_stoppedRun(t *testing.T) {
+	t.Parallel()
+
+	state := reserveNowResponded(t, mock.NewMockStation())
+
+	ctx, cancel := context.WithTimeout(t.Context(), time.Millisecond)
+	defer cancel()
+
+	err := resolveFunc(t, patternCSMSAcceptsReserveNow)(ctx, state, api.NewArgs(map[string]any{
+		"timeout": defaultTimeout,
+	}))
+	if err == nil {
+		t.Error("csmsAcceptsReserveResponse: want error when the run ends first, got nil")
+	}
+}
+
 func Test_reserveNow_errorsWithoutPriorStep(t *testing.T) {
 	t.Parallel()
 

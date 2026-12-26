@@ -131,7 +131,7 @@ func newSetChargingProfileReq(state api.State, args api.Args) (setchargingprofil
 	var transactionID *ocpp16types.Integer
 
 	if purpose == ocpp16types.ChargingProfilePurposeTypeTxProfile {
-		running, ok := runningTransactionID(state)
+		running, ok := runningTransactionID(state, args.String("station"))
 		if !ok {
 			return none, errNoRunningTransaction
 		}
@@ -205,7 +205,7 @@ func newAbsoluteProfile(
 		return none, fmt.Errorf("validTo: %w", err)
 	}
 
-	schedule, err := newChargingSchedule(args.String(fieldLimit), duration, &from)
+	schedule, err := newChargingSchedule(args.String(fieldLimit), ocpp16types.ChargingRateUnitTypeA, duration, &from)
 	if err != nil {
 		return none, err
 	}
@@ -229,15 +229,16 @@ func newAbsoluteProfile(
 }
 
 // newChargingSchedule builds a ChargingSchedule (section 7.13) with one
-// period, whose limit is in amperes.
+// period, whose limit is in unit.
 func newChargingSchedule(
 	limit string,
+	unit ocpp16types.ChargingRateUnitType,
 	duration time.Duration,
 	start *ocpp16types.DateTime,
 ) (ocpp16types.ChargingSchedule, error) {
 	var none ocpp16types.ChargingSchedule
 
-	amperes, err := ocpp16types.NewDecimal(limit)
+	value, err := ocpp16types.NewDecimal(limit)
 	if err != nil {
 		return none, fmt.Errorf("%s: %w", fieldLimit, err)
 	}
@@ -259,7 +260,7 @@ func newChargingSchedule(
 
 	period, err := ocpp16types.NewChargingSchedulePeriod(ocpp16types.ChargingSchedulePeriodFields{
 		StartPeriod:  startPeriod,
-		Limit:        amperes,
+		Limit:        value,
 		NumberPhases: &phases,
 	})
 	if err != nil {
@@ -269,7 +270,7 @@ func newChargingSchedule(
 	schedule, err := ocpp16types.NewChargingSchedule(ocpp16types.ChargingScheduleFields{
 		Duration:               &seconds,
 		StartSchedule:          start,
-		ChargingRateUnit:       ocpp16types.ChargingRateUnitTypeA,
+		ChargingRateUnit:       unit,
 		ChargingSchedulePeriod: []ocpp16types.ChargingSchedulePeriod{period},
 		MinChargingRate:        nil,
 	})
@@ -320,7 +321,7 @@ func csmsSendsSetChargingProfile(ctx context.Context, state api.State, args api.
 	}
 
 	if profile.ChargingProfilePurpose() == ocpp16types.ChargingProfilePurposeTypeTxProfile {
-		running, ok := runningTransactionID(state)
+		running, ok := runningTransactionID(state, station)
 		if !ok {
 			return errNoRunningTransaction
 		}
@@ -346,7 +347,7 @@ func csmsSendsSetChargingProfile(ctx context.Context, state api.State, args api.
 //
 // It checks the last profile that the station received: chargingProfileKind
 // Absolute with validFrom, validTo, startSchedule and duration (OCPP 1.6
-// sections 7.8 and 7.13), and one period with the limit.
+// sections 7.8 and 7.13), and the limit, in amperes, in every period.
 func profileIsAbsolute(_ context.Context, state api.State, args api.Args) error {
 	station := args.String("station")
 
@@ -368,7 +369,13 @@ func profileIsAbsolute(_ context.Context, state api.State, args api.Args) error 
 		return fmt.Errorf("ocpp16: %s: %w", fieldLimit, err)
 	}
 
-	for _, period := range profile.ChargingSchedule().ChargingSchedulePeriod() {
+	schedule := profile.ChargingSchedule()
+
+	if got := schedule.ChargingRateUnit(); got != ocpp16types.ChargingRateUnitTypeA {
+		return fmt.Errorf("ocpp16: station %q: chargingRateUnit: want A, got %s", station, got)
+	}
+
+	for _, period := range schedule.ChargingSchedulePeriod() {
 		if got := period.Limit(); got != want {
 			return fmt.Errorf("ocpp16: station %q: limit: want %s, got %s", station, want, got)
 		}

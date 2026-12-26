@@ -98,13 +98,11 @@ func expectPending[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	timeout time.Duration,
 ) (*pendingInfo, P, error) {
-	info, ok := popPending(state)
-	if !ok {
+	info, err := popPending(state, action)
+	if err != nil {
 		var none P
 
-		return nil, none, api.MissingStepError(
-			fmt.Sprintf("ocpp16: no pending %s; call send%s first", action, action),
-		)
+		return nil, none, err
 	}
 
 	conf, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout)
@@ -120,9 +118,9 @@ func expectAcknowledgment[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	timeout time.Duration,
 ) error {
-	info, ok := popPending(state)
-	if !ok || info.action != string(action) {
-		return api.MissingStepError(fmt.Sprintf("ocpp16: no pending %s; send one first", action))
+	info, err := popPending(state, action)
+	if err != nil {
+		return err
 	}
 
 	if _, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout); err != nil {

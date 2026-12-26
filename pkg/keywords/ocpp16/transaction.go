@@ -46,6 +46,9 @@ func startTransaction(
 		return fmt.Errorf("ocpp16: station %q: StartTransaction.req: %w", station, err)
 	}
 
+	// The id of an earlier transaction is not the one of this.
+	_, _ = state.Pop(transactionIDKey(station))
+
 	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionStartTransaction, req)
 	if err != nil {
 		return err
@@ -141,7 +144,7 @@ func csmsRespondsToStartTransaction(
 	}
 
 	if txID := int(conf.TransactionId().Value()); txID > 0 {
-		state.Stash(transactionIDKey, txID)
+		state.Stash(transactionIDKey(info.station), txID)
 	}
 
 	state.Logf(
