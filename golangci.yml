@@ -215,11 +215,17 @@ linters:
             - google.golang.org/grpc
             - google.golang.org/protobuf
             # The terminal output of cmd/octane (ADR 0033).
+            - charm.land/bubbles/v2
+            - charm.land/bubbletea/v2
             - charm.land/fang/v2
+            - charm.land/glamour/v2
+            - charm.land/huh/v2
             - charm.land/lipgloss/v2
+            - github.com/charmbracelet/x/ansi
             - github.com/charmbracelet/x/term
             - github.com/spf13/cobra
             - github.com/spf13/cobra/doc
+            - github.com/spf13/pflag
             - go.yaml.in/yaml/v3
 
   exclusions:

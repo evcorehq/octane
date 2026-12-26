@@ -154,6 +154,7 @@ Main commands:
 | Command | Purpose |
 |---|---|
 | `octane run [story-paths...]` | Run `.story` files or directories against a CSMS. |
+| `octane tui [story-paths...]` | Choose, run and watch stories on a full screen. |
 | `octane validate stories [paths...]` | Parse and validate stories without executing them. |
 | `octane compare <base-report> <other-report>` | Compare two run reports on the wire, ignoring free values. |
 | `octane keywords list` | Print the registered primitive and domain keywords. |

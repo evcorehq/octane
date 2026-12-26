@@ -3,7 +3,6 @@
 package main
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -94,31 +93,12 @@ func mustFilter(flags *filterFlagsT) runner.Filter {
 	return filter
 }
 
-// reportedStories is the part of an octane.json that --failed-from reads.
-type reportedStories struct {
-	Stories []reportedStory `json:"stories"`
-}
-
-// reportedStory is one story of a report.
-type reportedStory struct {
-	TestID string `json:"testId"`
-	Status string `json:"status"`
-	Cause  string `json:"cause"`
-}
-
 // failedStories returns the ids of the stories that failed in the report at
 // path, and of those that did not run because a prerequisite did not pass.
 func failedStories(path string) ([]string, error) {
-	data, err := readReport(path)
+	report, err := parseReport(path)
 	if err != nil {
 		return nil, err
-	}
-
-	var report reportedStories
-
-	err = json.Unmarshal(data, &report)
-	if err != nil {
-		return nil, fmt.Errorf("read report %s: %w", path, err)
 	}
 
 	var failed []string

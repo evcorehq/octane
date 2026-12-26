@@ -92,6 +92,63 @@ a story cannot be read.
 
 ---
 
+## octane tui
+
+`octane tui` opens a full screen to choose, run and watch stories. It runs them
+as `octane run` does, and writes the same reports (ADR 0033). It needs a
+terminal of 80 by 24 or larger. Scripts, CI jobs and agents use `octane run`.
+
+```sh
+octane tui [story-paths...] [flags]
+
+octane tui scenarios --csms-endpoint ws://localhost:9210
+octane tui --tag reservation --csms-endpoint ws://localhost:9210
+octane tui --report reports/        # the last report, without a CSMS
+```
+
+It takes the flags of `octane run`, except `--progress` and `--fail-on`. The
+filter flags set the filter at the start. `--report` shows a report at the
+start. Without `--csms-endpoint` nothing can run.
+
+| Pane | Shows |
+|---|---|
+| `1` Run | The counts, the time and the directory of the report |
+| `2` Stories | The stories that match the filter, with their result |
+| `3` Failures | The stories that failed, and why |
+| `0` Steps | The steps of the selected story, with the error below a failed one |
+| `4` OCPP messages | The messages that its stations sent (`>`) and received (`<`) |
+
+| Key | Does |
+|---|---|
+| `j` `k`, arrows, wheel | Move |
+| `h` `l`, `tab`, `0` to `4`, click | Go to another pane |
+| `enter` | Open the story, or the whole message |
+| `esc` | Go back, then take the marks away, then clear the filter |
+| `/` | Search for words |
+| `f` | Filter by words, section, OCPP version and tags |
+| `c` | Clear the filter |
+| `space`, `a` | Mark the story, or all stories of the list |
+| `r` | Run the marked stories, or the selected one |
+| `R` | Run all stories of the list |
+| `F` | Run the failed stories again, and those skipped because of them |
+| `s` | Stop the run. The story that runs still does its Teardown. |
+| `C` | Turn the cache off or on |
+| `y` | Copy the `octane run` command for the marked stories, or for the list |
+| `o` | Open an earlier report |
+| `z` | Zoom the pane |
+| `?` | All keys |
+| `q` | Quit |
+
+The cursor follows the run until you move it or read the steps. Press `1` to
+follow the run again. A story with a stored result does
+not run again, so it has no steps and no messages: turn the cache off with `C`.
+A report has the messages and the reason of a failure, but not the result of
+each step, nor the time and direction of a message.
+
+The copy needs a terminal that supports OSC 52. Some terminals ask first.
+
+---
+
 ## octane validate stories
 
 Validate `.story` files for syntax and structural correctness without
