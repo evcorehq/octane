@@ -385,6 +385,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- `octane run` and `octane list` fail when two story files declare the same id,
+  and name both files. Before, a run held only one of the two and said nothing.
+- The OCPP 2.0.1 story for a transaction profile is now
+  `chargingprofile_transaction_accepted`. Its earlier id,
+  `chargingprofile_tx_accepted`, is also the id of an OCPP 1.6 story.
 - A failed story runs again in the next run. Before, the cache reported it as
   passed, and `octane run` exited with 0. Runs with `--no-cache` were right.
 - The cache key covers the CSMS addresses, the text of the story and of its
