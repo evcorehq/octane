@@ -51,6 +51,51 @@ func TestSecurityEndpoint(t *testing.T) {
 	}
 }
 
+func TestSecurityECDSAEndpoint(t *testing.T) {
+	t.Parallel()
+
+	full := api.Security{
+		TLSURL: "wss://csms:3", ClientCertificateURL: "wss://csms:4",
+		TLSECDSAURL: "wss://csms:5", ClientCertificateECDSAURL: "wss://csms:6",
+	}
+
+	tests := map[string]struct {
+		security api.Security
+		profile  int
+		want     string
+		skips    bool
+	}{
+		"profile 2":                  {full, 2, "wss://csms:5", false},
+		"profile 2, one address":     {api.Security{TLSURL: "wss://csms:3"}, 2, "wss://csms:3", false},
+		"profile 2 without endpoint": {api.Security{}, 2, "", true},
+		"profile 3":                  {full, 3, "wss://csms:6", false},
+		"profile 3, one address": {
+			api.Security{TLSECDSAURL: "wss://csms:5", ClientCertificateURL: "wss://csms:4"},
+			3,
+			"wss://csms:4",
+			false,
+		},
+		"profile 3 like profile 2": {
+			api.Security{TLSECDSAURL: "wss://csms:5", TLSURL: "wss://csms:3"},
+			3,
+			"wss://csms:5",
+			false,
+		},
+		"all profiles at one address": {api.Security{TLSURL: "wss://csms:3"}, 3, "wss://csms:3", false},
+		"profile 3 without endpoint":  {api.Security{}, 3, "", true},
+	}
+	for name, test := range tests {
+		got, err := test.security.ECDSAEndpoint(test.profile)
+		if got != test.want || errors.Is(err, api.ErrNotSupported) != test.skips {
+			t.Errorf("%s: ECDSAEndpoint = %q, %v; want %q, skips %t", name, got, err, test.want, test.skips)
+		}
+	}
+
+	if _, err := full.ECDSAEndpoint(4); !errors.Is(err, api.ErrInvalidSecurityProfile) {
+		t.Errorf("profile 4 does not exist: error %v", err)
+	}
+}
+
 func TestSecurityValidate(t *testing.T) {
 	t.Parallel()
 

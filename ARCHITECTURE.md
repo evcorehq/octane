@@ -884,6 +884,7 @@ are Accepted.
 | 0035 | Adapters for Any CSMS                                                          |
 | 0034 | A Score for a CSMS                                                             |
 | 0036 | A Station Answers Commands That No Step Expects                                |
+| 0037 | A Separate Address for the ECDSA Certificate                                   |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

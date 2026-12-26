@@ -69,8 +69,8 @@ var (
 )
 
 // Security holds what a station needs to connect with a security profile
-// of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028). The zero value connects
-// without security only.
+// of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037). The
+// zero value connects without security only.
 type Security struct {
 	// BasicAuthURL is the base WebSocket URL for profile 1. Empty means
 	// [State.CSMSBaseURL].
@@ -83,6 +83,15 @@ type Security struct {
 	// ClientCertificateURL is the base wss URL for profile 3. Empty means
 	// TLSURL.
 	ClientCertificateURL string
+
+	// TLSECDSAURL is the base wss URL for profile 2 where the CSMS presents
+	// its ECDSA certificate. Empty means TLSURL.
+	TLSECDSAURL string
+
+	// ClientCertificateECDSAURL is the base wss URL for profile 3 where the
+	// CSMS presents its ECDSA certificate. Empty means ClientCertificateURL,
+	// or TLSECDSAURL when that is empty too.
+	ClientCertificateECDSAURL string
 
 	// RootCAs are the CAs that the station trusts for profiles 2 and 3. Nil
 	// means the CAs of the system.
@@ -149,6 +158,21 @@ func (s Security) Endpoint(profile int, plain string) (string, error) {
 		return tlsEndpoint(cmp.Or(s.ClientCertificateURL, s.TLSURL))
 	default:
 		return "", fmt.Errorf("%w: got %d", ErrInvalidSecurityProfile, profile)
+	}
+}
+
+// ECDSAEndpoint returns the base wss URL where the CSMS presents its ECDSA
+// certificate for security profile 2 or 3. It is the URL of [Security.Endpoint]
+// when the CSMS serves both certificates at one address. The errors are those
+// of [Security.Endpoint].
+func (s Security) ECDSAEndpoint(profile int) (string, error) {
+	switch profile {
+	case SecurityProfileTLS:
+		return tlsEndpoint(cmp.Or(s.TLSECDSAURL, s.TLSURL))
+	case SecurityProfileClientCertificate:
+		return tlsEndpoint(cmp.Or(s.ClientCertificateECDSAURL, s.ClientCertificateURL, s.TLSECDSAURL, s.TLSURL))
+	default:
+		return s.Endpoint(profile, "")
 	}
 }
 

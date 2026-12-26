@@ -28,34 +28,72 @@ const (
 //
 //	the CSMS presents a valid server certificate
 //
-// It opens a TLS connection to the endpoint for security profile 2 and checks
+// It opens a TLS connection to each endpoint for security profile 2 and checks
 // the certificate of the CSMS (OCPP 1.6 Security Whitepaper, sections 2.4 and
 // 2.6): a CA that the station trusts signed it (A00.FR.307), its key is long
 // enough (A00.FR.502, A00.FR.503), it has a serial number (A00.FR.508), and
 // its subject names the organization (A00.FR.509) and the domain name of the
 // server (A00.FR.510).
 func csmsPresentsValidCertificate(ctx context.Context, state api.State, _ api.Args) error {
-	connection, err := probe(ctx, state, api.SecurityProfileTLS, tls.VersionTLS12, 0)
+	endpoints, err := tlsEndpoints(state.Security(), api.SecurityProfileTLS)
 	if err != nil {
 		return fmt.Errorf("lifecycle: TLS connection to the CSMS: %w", err)
 	}
 
-	endpoint, err := url.Parse(state.Security().TLSURL)
+	for _, endpoint := range endpoints {
+		if err := checkServerCertificate(ctx, state, endpoint); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// checkServerCertificate checks the certificate that the CSMS presents at
+// endpoint for security profile 2.
+func checkServerCertificate(ctx context.Context, state api.State, endpoint string) error {
+	connection, err := probe(ctx, state, api.SecurityProfileTLS, endpoint, tls.VersionTLS12, 0)
+	if err != nil {
+		return fmt.Errorf("lifecycle: TLS connection to %s: %w", endpoint, err)
+	}
+
+	parsed, err := url.Parse(endpoint)
 	if err != nil {
 		return fmt.Errorf("lifecycle: endpoint for security profile 2: %w", err)
 	}
 
 	certificate := connection.PeerCertificates[0]
-	if err := checkCertificate(certificate, endpoint.Hostname()); err != nil {
-		return fmt.Errorf("lifecycle: server certificate of the CSMS: %w", err)
+	if err := checkCertificate(certificate, parsed.Hostname()); err != nil {
+		return fmt.Errorf("lifecycle: server certificate at %s: %w", endpoint, err)
 	}
 
 	state.Logf(
-		"the CSMS presented a certificate for %q of %q over %s",
-		certificate.Subject.CommonName, certificate.Subject.Organization, tls.VersionName(connection.Version),
+		"the CSMS presented an %s certificate for %q of %q over %s",
+		certificate.PublicKeyAlgorithm, certificate.Subject.CommonName, certificate.Subject.Organization,
+		tls.VersionName(connection.Version),
 	)
 
 	return nil
+}
+
+// tlsEndpoints returns the endpoints for a security profile: one, or two when
+// the CSMS presents its ECDSA certificate at an address of its own (ADR 0037).
+func tlsEndpoints(security api.Security, profile int) ([]string, error) {
+	endpoint, err := security.Endpoint(profile, "")
+	if err != nil {
+		return nil, err //nolint:wrapcheck // the callers say what they check
+	}
+
+	withECDSA, err := security.ECDSAEndpoint(profile)
+	if err != nil {
+		return nil, err //nolint:wrapcheck // as above
+	}
+
+	if withECDSA == endpoint {
+		return []string{endpoint}, nil
+	}
+
+	return []string{endpoint, withECDSA}, nil
 }
 
 // checkCertificate returns every rule that certificate breaks.
@@ -102,7 +140,8 @@ func checkKeySize(key any) error {
 // It opens a TLS 1.2 connection that offers only the named suite, for example
 // TLS_RSA_WITH_AES_128_GCM_SHA256. The CSMS supports at least four suites
 // (OCPP 1.6 Security Whitepaper, A00.FR.317 for profile 2 and A00.FR.421 for
-// profile 3). Without a profile the step uses profile 2.
+// profile 3). A suite that needs an ECDSA certificate goes to the endpoint with
+// that certificate (ADR 0037). Without a profile the step uses profile 2.
 func csmsSupportsCipherSuite(profileOf profileFunc) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
 		return checkCipherSuite(ctx, state, profileOf(args), args.String("suite"))
@@ -115,7 +154,17 @@ func checkCipherSuite(ctx context.Context, state api.State, profile int, name st
 		return fmt.Errorf("lifecycle: unknown TLS 1.2 cipher suite %q", name)
 	}
 
-	if _, err := probe(ctx, state, profile, tls.VersionTLS12, suite); err != nil {
+	endpointOf := func(profile int) (string, error) { return state.Security().Endpoint(profile, "") }
+	if strings.Contains(name, "_ECDSA_") {
+		endpointOf = state.Security().ECDSAEndpoint
+	}
+
+	endpoint, err := endpointOf(profile)
+	if err != nil {
+		return fmt.Errorf("lifecycle: cipher suite %s: %w", name, err)
+	}
+
+	if _, err := probe(ctx, state, profile, endpoint, tls.VersionTLS12, suite); err != nil {
 		return fmt.Errorf("lifecycle: the CSMS does not support cipher suite %s: %w", name, err)
 	}
 
@@ -142,7 +191,7 @@ func cipherSuite(name string) (uint16, bool) {
 //	the CSMS refuses TLS versions older than 1.2
 //	the CSMS refuses TLS versions older than 1.2 with security profile {profile:int}
 //
-// It first opens a TLS 1.2 connection, to know that the CSMS answers. Then it
+// At each endpoint it first opens a TLS 1.2 connection, to know that the CSMS answers. Then it
 // offers only TLS 1.0 and 1.1, and passes when that handshake fails (OCPP 1.6
 // Security Whitepaper, A00.FR.312 and A00.FR.314 for profile 2, A00.FR.416 and
 // A00.FR.418 for profile 3). Without a profile the step uses profile 2.
@@ -153,16 +202,25 @@ func csmsRefusesOldTLS(profileOf profileFunc) api.Func {
 }
 
 func checkOldTLS(ctx context.Context, state api.State, profile int) error {
-	if _, err := probe(ctx, state, profile, tls.VersionTLS12, 0); err != nil {
+	endpoints, err := tlsEndpoints(state.Security(), profile)
+	if err != nil {
 		return fmt.Errorf("lifecycle: TLS 1.2 connection to the CSMS: %w", err)
 	}
 
-	connection, err := probe(ctx, state, profile, tls.VersionTLS11, 0)
-	if err == nil {
-		return fmt.Errorf("lifecycle: the CSMS accepted %s, want TLS 1.2 or newer", tls.VersionName(connection.Version))
-	}
+	for _, endpoint := range endpoints {
+		if _, err := probe(ctx, state, profile, endpoint, tls.VersionTLS12, 0); err != nil {
+			return fmt.Errorf("lifecycle: TLS 1.2 connection to %s: %w", endpoint, err)
+		}
 
-	state.Logf("the CSMS refused a client that offers only TLS 1.0 and 1.1: %v", err)
+		connection, err := probe(ctx, state, profile, endpoint, tls.VersionTLS11, 0)
+		if err == nil {
+			return fmt.Errorf(
+				"lifecycle: %s accepted %s, want TLS 1.2 or newer", endpoint, tls.VersionName(connection.Version),
+			)
+		}
+
+		state.Logf("%s refused a client that offers only TLS 1.0 and 1.1: %v", endpoint, err)
+	}
 
 	return nil
 }
@@ -176,7 +234,22 @@ func tlsProfile(api.Args) int { return api.SecurityProfileTLS }
 // namedProfile is the profile that the step names.
 func namedProfile(args api.Args) int { return args.Int("profile") }
 
-// probe opens a TLS connection to the endpoint for a security profile. For
+// stationSuites returns the cipher suites that a station offers: those that
+// crypto/tls offers by default, and the two of A00.FR.318 with an RSA key
+// exchange. A CSMS may support only those two with its RSA certificate.
+func stationSuites() []uint16 {
+	secure := tls.CipherSuites()
+	suites := make([]uint16, 0, len(secure)+2) //nolint:mnd // the two RSA suites
+	suites = append(suites, tls.TLS_RSA_WITH_AES_128_GCM_SHA256, tls.TLS_RSA_WITH_AES_256_GCM_SHA384)
+
+	for _, suite := range secure {
+		suites = append(suites, suite.ID)
+	}
+
+	return suites
+}
+
+// probe opens a TLS connection to an endpoint for a security profile. For
 // profile 3 it sends the certificate that the operator gave for the run. The
 // client offers no version newer than maxVersion, and only suite when it is
 // not 0. TLS 1.1 as maxVersion offers TLS 1.0 too.
@@ -184,19 +257,17 @@ func probe(
 	ctx context.Context,
 	state api.State,
 	profile int,
+	endpoint string,
 	maxVersion, suite uint16,
 ) (tls.ConnectionState, error) {
 	security := state.Security()
-
-	endpoint, err := security.Endpoint(profile, "")
-	if err != nil {
-		return tls.ConnectionState{}, err //nolint:wrapcheck // the callers say what they check
-	}
 
 	config := &tls.Config{
 		RootCAs:    security.RootCAs,
 		MinVersion: min(maxVersion, tls.VersionTLS12),
 		MaxVersion: maxVersion,
+
+		CipherSuites: stationSuites(),
 	}
 	if maxVersion < tls.VersionTLS12 {
 		config.MinVersion = tls.VersionTLS10
@@ -205,7 +276,7 @@ func probe(
 	if profile == api.SecurityProfileClientCertificate {
 		certificate, err := security.Certificate()
 		if err != nil {
-			return tls.ConnectionState{}, err //nolint:wrapcheck // as above
+			return tls.ConnectionState{}, err //nolint:wrapcheck // the callers say what they check
 		}
 
 		sendCertificate(certificate, config)

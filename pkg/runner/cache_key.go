@@ -75,6 +75,8 @@ func endpointSHA(cfg Config) (string, error) {
 		cfg.Security.BasicAuthURL,
 		cfg.Security.TLSURL,
 		cfg.Security.ClientCertificateURL,
+		cfg.Security.TLSECDSAURL,
+		cfg.Security.ClientCertificateECDSAURL,
 		certificate,
 		cfg.InsecureSkipVerify,
 		cfg.Control != nil,

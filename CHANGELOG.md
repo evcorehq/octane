@@ -11,6 +11,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- `octane run` and `octane tui` take `--csms-tls-ecdsa-endpoint` and
+  `--csms-client-certificate-ecdsa-endpoint` (ADR 0037): the addresses where a
+  CSMS presents its ECDSA certificate, when it has one address for each of its
+  two certificates. The TLS steps then check both addresses. The action has the
+  inputs, and a connection profile has the fields, with the same names.
 - `octane adapter check <address>` tests whether a control adapter keeps the
   control contract (ADR 0035). With `--csms-endpoint` it also checks that a
   command arrives at a station.

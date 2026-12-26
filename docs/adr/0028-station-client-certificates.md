@@ -29,7 +29,7 @@ CSMS must know the serial number and the owner of the station.
 
 | Setting | Source | Used for |
 | --- | --- | --- |
-| Endpoint for profile 3 | `--csms-client-certificate-endpoint`; default: `--csms-tls-endpoint` | a CSMS may serve each profile on its own port |
+| Endpoint for profile 3 | `--csms-client-certificate-endpoint`; default: `--csms-tls-endpoint` | a CSMS may serve each profile on its own port; ADR 0037 adds an address for the ECDSA certificate |
 | Station certificate | `--station-cert-file`, a PEM file | the TLS client certificate |
 | Its private key | `--station-key-file`, a PEM file | the TLS handshake |
 

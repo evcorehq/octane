@@ -199,7 +199,9 @@ func dialProfile(
 
 	options := transport.DialOptions{Subprotocols: []string{version.Subprotocol()}}
 	if profile >= api.SecurityProfileTLS {
-		options.TLSConfig = &tls.Config{RootCAs: security.RootCAs, MinVersion: tls.VersionTLS12}
+		options.TLSConfig = &tls.Config{
+			RootCAs: security.RootCAs, MinVersion: tls.VersionTLS12, CipherSuites: stationSuites(),
+		}
 	}
 
 	if err := prove(state, version, station, profile, proof, &options); err != nil {
