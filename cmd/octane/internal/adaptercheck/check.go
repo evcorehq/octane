@@ -56,10 +56,15 @@ func Run(ctx context.Context, address, token string) ([]Result, error) {
 		return nil, fmt.Errorf("%w: %q", ErrAddress, address)
 	}
 
+	// Never the shared [http.DefaultTransport]: other code can close its idle
+	// connections while a request takes one of them, and the request then fails.
+	transport := &http.Transport{Proxy: http.ProxyFromEnvironment}
+	defer transport.CloseIdleConnections()
+
 	check := checker{
 		base:   strings.TrimRight(address, "/"),
 		token:  token,
-		client: &http.Client{Timeout: control.Timeout},
+		client: &http.Client{Timeout: control.Timeout, Transport: transport},
 	}
 	results := make([]Result, 0, len(requests())+len(wrongRequests()))
 
