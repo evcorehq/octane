@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/evcorehq/octane/pkg/story/ast"
+	"github.com/evcorehq/octane/pkg/story/diag"
 	"github.com/evcorehq/octane/pkg/story/lex"
 )
 
@@ -95,32 +96,26 @@ func (p *parser) parseScenarioBody() ([]ast.Step, error) {
 // parseParallelBlock collects steps between a Parallel and End-Parallel
 // keyword pair. Parallel blocks are currently flattened into the containing
 // step list (reserved for future concurrent execution semantics). It consumes
-// the End-Parallel token, and stops at the end of the file too.
+// the End-Parallel token.
 func (p *parser) parseParallelBlock() ([]ast.Step, error) {
-	var steps []ast.Step
+	steps, err := p.parseSteps()
+	if err != nil {
+		return nil, err
+	}
 
-	for {
-		tok := p.lex.Peek()
-
-		if isIndentToken(tok) {
-			batch, err := p.parseSteps()
-			if err != nil {
-				return nil, err
-			}
-
-			steps = append(steps, batch...)
-
-			continue
-		}
-
-		// Skip any other token rather than erroring, so that future Parallel
-		// sub-syntax does not break existing parsers.
-		_ = p.lex.Next()
-
-		if tok.Kind == lex.TokenEndParallel || tok.Kind == lex.TokenEOF {
-			return steps, nil
+	tok := p.lex.Next()
+	if tok.Kind != lex.TokenEndParallel {
+		return nil, &diag.UnexpectedTokenError{
+			File:       p.file,
+			Line:       tok.Line,
+			Column:     tok.Column,
+			Got:        tok.Kind.String(),
+			Expected:   "End-Parallel",
+			Suggestion: "indent each step of the block, and end the block with 'End-Parallel'",
 		}
 	}
+
+	return steps, nil
 }
 
 // isIndentToken reports whether tok is a TokenIndent with at least one level

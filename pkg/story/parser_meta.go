@@ -30,14 +30,17 @@ var (
 	errStationsOutOfRange = errors.New(
 		"stations value is out of range; must be between 1 and 10000",
 	)
-	errExpectedMetaKey = errors.New("expected meta key")
+	errExpectedMetaKey     = errors.New("expected meta key")
+	errRepeatedMetaKey     = errors.New("the Meta section has a key twice")
+	errDurationNotPositive = errors.New("want a duration above zero")
 )
 
 // metaEntry is the internal representation of a single parsed meta line.
 type metaEntry struct {
-	key    string
-	value  string
-	line   int
+	key   string
+	value string
+	line  int
+	// column is the one of the value.
 	column int
 }
 
@@ -53,7 +56,7 @@ func (p *parser) parseMeta() (ast.Meta, error) {
 	}
 
 	meta := ast.Meta{Position: ast.Position{Line: tok.Line, Column: tok.Column}}
-	tracker := &metaTracker{}
+	tracker := &metaTracker{keys: map[string]bool{}}
 
 	if err := p.collectMetaEntries(&meta, tracker); err != nil {
 		return ast.Meta{}, err
@@ -87,6 +90,14 @@ func (p *parser) collectMetaEntries(
 			return err
 		}
 
+		if tracker.keys[entry.key] {
+			return fmt.Errorf(
+				"%s:%d:%d: %w: %q", p.file, entry.line, indentSize+1, errRepeatedMetaKey, entry.key,
+			)
+		}
+
+		tracker.keys[entry.key] = true
+
 		err = p.applyMetaEntry(meta, entry, tracker)
 		if err != nil {
 			return err
@@ -96,12 +107,9 @@ func (p *parser) collectMetaEntries(
 	return nil
 }
 
-// metaTracker records which optional/required keys have been seen so that
-// post-loop validation can detect missing keys without using a map.
+// metaTracker records which keys have been seen, and where the Spec-Ref is.
 type metaTracker struct {
-	hasName       bool
-	hasID         bool
-	hasStations   bool
+	keys          map[string]bool
 	specRefLine   int
 	specRefColumn int
 }
@@ -113,18 +121,30 @@ func (p *parser) applyMetaEntry(
 	entry metaEntry,
 	tracker *metaTracker,
 ) error {
+	if strings.HasPrefix(entry.key, "-") {
+		return p.malformedEntry(
+			metaEntry{line: entry.line, column: indentSize + 1}, "the entry has the indent of a Meta key",
+		)
+	}
+
 	switch entry.key {
 	case "Stations":
-		return p.applyMetaStations(meta, tracker, entry)
+		return p.applyMetaStations(meta, entry)
 
 	case "Timeout":
-		return p.applyMetaTimeout(meta, entry)
+		timeout, err := p.parsePositiveDuration(entry)
+		meta.Timeout = timeout
+
+		return err
 
 	case "Cache-TTL":
-		return p.applyMetaCacheTTL(meta, entry)
+		ttl, err := p.parsePositiveDuration(entry)
+		meta.CacheTTL = &ttl
+
+		return err
 
 	case "Depends":
-		return p.applyMetaDepends(meta)
+		return p.applyMetaDepends(meta, entry)
 
 	default:
 		applyMetaSimpleEntry(meta, entry, tracker)
@@ -144,15 +164,15 @@ func applyMetaSimpleEntry(
 	switch entry.key {
 	case "Name":
 		meta.Name = entry.value
-		tracker.hasName = true
 
 	case "Id":
 		meta.ID = entry.value
-		tracker.hasID = true
 
 	case "Spec-Ref":
-		v := entry.value
-		meta.SpecRef = &v
+		if entry.value != "" {
+			meta.SpecRef = &entry.value
+		}
+
 		tracker.specRefLine = entry.line
 		tracker.specRefColumn = entry.column
 
@@ -169,7 +189,6 @@ func applyMetaSimpleEntry(
 // applyMetaStations parses and validates the Stations integer value.
 func (p *parser) applyMetaStations(
 	meta *ast.Meta,
-	tracker *metaTracker,
 	entry metaEntry,
 ) error {
 	count, err := strconv.Atoi(entry.value)
@@ -192,44 +211,38 @@ func (p *parser) applyMetaStations(
 	}
 
 	meta.Stations = count
-	tracker.hasStations = true
 
 	return nil
 }
 
-// applyMetaTimeout parses the Timeout duration value.
-func (p *parser) applyMetaTimeout(meta *ast.Meta, entry metaEntry) error {
-	dur, err := time.ParseDuration(entry.value)
+// parsePositiveDuration parses the value of entry, a duration above zero.
+func (p *parser) parsePositiveDuration(entry metaEntry) (time.Duration, error) {
+	duration, err := time.ParseDuration(entry.value)
 	if err != nil {
-		return fmt.Errorf(
-			"%s:%d:%d: Timeout value %q is not a valid duration: %w",
-			p.file, entry.line, entry.column, entry.value, err,
+		return 0, fmt.Errorf(
+			"%s:%d:%d: %s value %q is not a valid duration: %w",
+			p.file, entry.line, entry.column, entry.key, entry.value, err,
 		)
 	}
 
-	meta.Timeout = dur
-
-	return nil
-}
-
-// applyMetaCacheTTL parses the Cache-TTL duration value.
-func (p *parser) applyMetaCacheTTL(meta *ast.Meta, entry metaEntry) error {
-	dur, err := time.ParseDuration(entry.value)
-	if err != nil {
-		return fmt.Errorf(
-			"%s:%d:%d: Cache-TTL value %q is not a valid duration: %w",
-			p.file, entry.line, entry.column, entry.value, err,
+	if duration <= 0 {
+		return 0, fmt.Errorf(
+			"%s:%d:%d: %w: %s value %q",
+			p.file,
+			entry.line,
+			entry.column,
+			errDurationNotPositive,
+			entry.key,
+			entry.value,
 		)
 	}
 
-	meta.CacheTTL = &dur
-
-	return nil
+	return duration, nil
 }
 
 // applyMetaDepends delegates to parseDepends and assigns the result.
-func (p *parser) applyMetaDepends(meta *ast.Meta) error {
-	deps, err := p.parseDepends()
+func (p *parser) applyMetaDepends(meta *ast.Meta, entry metaEntry) error {
+	deps, err := p.parseDepends(entry)
 	if err != nil {
 		return err
 	}
@@ -251,9 +264,9 @@ func validateMetaRequired(
 		present         bool
 		key, suggestion string
 	}{
-		{tracker.hasName, "Name", "add 'Name: <test name>' to the Meta section"},
-		{tracker.hasID, "Id", "add 'Id: <snake_case_id>' to the Meta section"},
-		{tracker.hasStations, "Stations", "add 'Stations: 1' to the Meta section"},
+		{meta.Name != "", "Name", "add 'Name: <test name>' to the Meta section"},
+		{meta.ID != "", "Id", "add 'Id: <snake_case_id>' to the Meta section"},
+		{meta.Stations > 0, "Stations", "add 'Stations: 1' to the Meta section"},
 		{len(meta.Tags) > 0, "Tags", "add 'Tags: <comma-separated tags>' to the Meta section"},
 	}
 

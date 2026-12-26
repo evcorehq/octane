@@ -54,12 +54,12 @@ func TestLexer(t *testing.T) {
 			`2:1 EOF ""`,
 		}},
 		"crlf":    {"Meta\r\n", []string{`1:1 Meta "Meta"`, `2:1 EOF ""`}},
-		"comment": {"# a comment\n", []string{`1:1 Comment "# a comment"`, `2:1 EOF ""`}},
+		"comment": {"# a comment\n", []string{`2:1 EOF ""`}},
 		"meta_entry": {"    Tags:   boot  \n", []string{
 			`1:1 Indent "    "`,
 			`1:5 MetaKey "Tags"`,
 			`1:9 Colon ":"`,
-			`1:10 Value "boot"`,
+			`1:13 Value "boot"`,
 			`2:1 EOF ""`,
 		}},
 		"steps": {"    Given a\n    When b\n    Then c\n    And d\n    But e\n", []string{
@@ -94,7 +94,7 @@ func TestLexer(t *testing.T) {
 			`2:1 EOF ""`,
 		}},
 		"two_spaces":     {"  Given something\n", []string{`1:1 Illegal "  Given something"`, `2:1 EOF ""`}},
-		"blank_indented": {"    \n", []string{`1:1 Illegal "    "`, `2:1 EOF ""`}},
+		"blank_indented": {"    \n", []string{`2:1 EOF ""`}},
 		"not_a_section":  {"NotAKeyword\n", []string{`1:1 Illegal "NotAKeyword"`, `2:1 EOF ""`}},
 	} {
 		t.Run(name, func(t *testing.T) {
