@@ -45,12 +45,19 @@ fi
 
 RUN_ARGS=()
 
-if [[ -z "${INPUT_CSMS_ENDPOINT:-}" ]]; then
-    echo "octane-action: the csms-endpoint input is required" >&2
+if [[ -z "${INPUT_CSMS_ENDPOINT:-}${INPUT_CONNECTION:-}" ]]; then
+    echo "octane-action: the input csms-endpoint or connection is required" >&2
     exit 64
 fi
 
-RUN_ARGS+=(--csms-endpoint "${INPUT_CSMS_ENDPOINT}")
+if [[ -n "${INPUT_CSMS_ENDPOINT:-}" ]]; then
+    RUN_ARGS+=(--csms-endpoint "${INPUT_CSMS_ENDPOINT}")
+fi
+
+if [[ -n "${INPUT_CONNECTION:-}" ]]; then
+    RUN_ARGS+=(--connection "${INPUT_CONNECTION}")
+fi
+
 RUN_ARGS+=(--report-dir "${INPUT_REPORT_DIR:-reports/}")
 
 if [[ -n "${INPUT_CONTROL_ENDPOINT:-}" ]]; then

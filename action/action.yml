@@ -9,8 +9,16 @@ branding:
 
 inputs:
   csms-endpoint:
-    description: "Base WebSocket URL of the CSMS under test (e.g. 'wss://csms.example.org/ocpp')."
-    required: true
+    description: "Base WebSocket URL of the CSMS under test (e.g. 'wss://csms.example.org/ocpp'). Required without connection."
+    required: false
+    default: ""
+  connection:
+    description: >
+      Connection profile: a YAML file with the addresses of the CSMS and its
+      control adapter (ADR 0035), by path or by name in "connections/". The
+      other inputs win over it.
+    required: false
+    default: ""
   control-endpoint:
     description: >
       Base URL of the control adapter for operator steps (ADR 0021).

@@ -65,6 +65,12 @@ type runFlagsT struct {
 	stationCertFile               string
 	stationKeyFile                string
 
+	// connection names the connection profile (ADR 0035). The profile can name
+	// the environment variables of the two secrets.
+	connection         string
+	controlTokenEnv    string
+	stationPasswordEnv string
+
 	// valuesFile holds the values of the run (ADR 0031).
 	valuesFile string
 
@@ -130,6 +136,7 @@ Sharding splits the story set across CI workers:
   --shard 2/4   run the second quarter, etc.`,
 		Example: `  octane run scenarios/v16 --csms-endpoint ws://localhost:9210
   octane run --tag reservation --csms-endpoint ws://localhost:9210
+  octane run --connection citrineos --tag reservation
   octane run --failed-from reports/ --csms-endpoint ws://localhost:9210`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runStories(cmd, args, globalFlags, flags)
@@ -146,6 +153,7 @@ Sharding splits the story set across CI workers:
 func registerRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerFilterFlags(cmd, &flags.filter)
 	registerRunExecutionFlags(cmd, flags)
+	registerRunConnectionFlag(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
 	registerRunCertificateFlags(cmd, flags)
@@ -204,14 +212,14 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 
 	cmdFlags.StringVar(
 		&flags.csmsEndpoint,
-		"csms-endpoint",
+		flagCSMSEndpoint,
 		emptyFlagValue,
 		`base WebSocket URL of the CSMS under test (e.g. "ws://localhost:9210")`,
 	)
 
 	cmdFlags.StringVar(
 		&flags.controlEndpoint,
-		"control-endpoint",
+		flagControlEndpoint,
 		emptyFlagValue,
 		`base URL of the control adapter for operator steps (ADR 0021); `+
 			`bearer token from `+controlTokenEnv,
@@ -297,6 +305,8 @@ func runStories(
 	globalFlags *globalFlagsT,
 	flags *runFlagsT,
 ) error {
+	mustConnection(cmd, flags)
+
 	cfg, shard := loadRunConfig(globalFlags, flags)
 
 	if len(storyPaths) == zeroIntDefault {
@@ -366,7 +376,7 @@ func newRunnerConfig(
 		OCPPVersion:        cfg.OCPPVersion,
 		InsecureSkipVerify: cfg.InsecureSkipVerify,
 		CSMSEndpoint:       flags.csmsEndpoint,
-		Control:            newControlClient(flags.controlEndpoint),
+		Control:            newControlClient(flags),
 		Fleet:              newFleetClient(flags),
 		Security:           mustSecurity(flags),
 		Values:             mustValues(flags.valuesFile),
@@ -653,15 +663,15 @@ func newFleetClient(flags *runFlagsT) api.FleetServer {
 	return client
 }
 
-// newControlClient returns the control contract client for endpoint, or
-// nil when endpoint is empty (no control endpoint, ADR 0021). It exits
-// with a configuration error when endpoint is not a valid URL.
-func newControlClient(endpoint string) api.Controller {
-	if endpoint == emptyFlagValue {
+// newControlClient returns the control contract client for the control
+// endpoint, or nil when there is none (ADR 0021). It exits with a
+// configuration error when the endpoint is not a valid URL.
+func newControlClient(flags *runFlagsT) api.Controller {
+	if flags.controlEndpoint == emptyFlagValue {
 		return nil
 	}
 
-	client, err := control.New(endpoint, os.Getenv(controlTokenEnv), nil)
+	client, err := control.New(flags.controlEndpoint, secret(flags.controlTokenEnv, controlTokenEnv), nil)
 	if err != nil {
 		dieErrf(exitcode.ConfigError, "octane: --control-endpoint: %v\n", err)
 

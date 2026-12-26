@@ -60,12 +60,13 @@ stationPasswordEnv: EVTIVITY_STATION_PASSWORD
 - A flag on the command line wins over the file.
 - `controlTokenEnv` and `stationPasswordEnv` name the environment variables that
   hold the secrets, in place of `OCTANE_CONTROL_TOKEN` and
-  `OCTANE_STATION_PASSWORD`. A value is never in the file (principle X).
+  `OCTANE_STATION_PASSWORD`. A value is never in the file (principle X). A
+  variable that the file names and that is empty is an error.
 - `csmsCaFile` is relative to the file.
 - `<name>` is a path when it has a `/` or ends in `.yaml`. Otherwise OCTANE looks
-  for `<name>.yaml` in `./connections`, `$XDG_CONFIG_HOME/octane/connections`,
-  `/etc/octane/connections` and `/usr/share/octane/connections`. The first one
-  wins.
+  for `<name>.yaml` in `./connections`, `$XDG_CONFIG_HOME/octane/connections`
+  and `/etc/octane/connections`. The first one wins. The packages bring no
+  profile.
 
 A profile holds no expected failure, no changed story and no parameter of a story
 (ADR 0010, principle XII). This replaces the schema and the flag
