@@ -191,7 +191,8 @@ Defined in **ADR 0006**.
 ## 5. The keyword library
 
 Keywords are typed Go functions that map step text to wire actions.
-They self-register at process start via `init()`. Pattern collisions
+`cmd/octane` registers them at process start, with the `Register` function
+of each package. Pattern collisions
 inside the same `(layer, ocpp-version)` tuple panic at startup —
 caught in CI, never at runtime.
 

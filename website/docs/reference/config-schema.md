@@ -95,8 +95,9 @@ The cache location is resolved in this order (highest priority first):
 
 1. `--cache-dir` flag
 2. `OCTANE_CACHE_DIR`
-3. `$XDG_CACHE_HOME/octane/cache`
-4. `$HOME/.cache/octane/cache`
+3. `cacheDir` in `octane.yml`
+4. `$XDG_CACHE_HOME/octane/cache`
+5. `$HOME/.cache/octane/cache`
 
 OCTANE follows the XDG convention on every platform (matching Go's own
 build cache), so on macOS the default is `~/.cache/octane/cache` rather

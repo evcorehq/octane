@@ -87,7 +87,7 @@ keep diffs deterministic.
 | `Spec-Ref` | conformance only | `OCPP-<version> -<section> <message>` | OCPP specification traceability (constitution principle I)                  |
 | `Tags`     | yes              | comma list                            | At least one of `wire-only`, `multi-station`, `operator-assisted`, `helper` |
 | `Stations` | yes              | integer ≥ 1                           | Declared station count for preflight resource allocation                    |
-| `Timeout`  | no               | duration                              | Default per-step timeout; overrides `--default-timeout`                     |
+| `Timeout`  | no               | duration                              | Checked by the parser; the runner does not use it yet                       |
 | `Depends`  | no               | YAML list                             | Other story IDs this story depends on (per ADR 0015)                        |
 
 `Spec-Ref` is required for conformance tests and forbidden for helper

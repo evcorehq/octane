@@ -131,7 +131,7 @@ octane skip list   [flags]
 ```
 
 ```sh
-octane skip add --story reserve_now_accepted --reason "not built yet"
+octane skip add --story connector_reservation_occupied --reason "not built yet"
 octane skip add --tag reservation --connection citrineos --reason "no reservations"
 octane skip list --connection citrineos
 octane skip remove --story '*' --connection citrineos
@@ -153,7 +153,7 @@ Keep it in version control. The report of each run copies the decision.
 
 ```yaml
 skips:
-  - story: reserve_now_accepted
+  - story: connector_reservation_occupied
     reason: not built yet
     by: Ana
     at: 2026-12-26T09:00:00Z

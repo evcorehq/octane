@@ -102,8 +102,8 @@ only if **all** components match the current invocation:
 Editing any file in the dependency chain, upgrading OCTANE, switching CSMS
 endpoints, or changing parameters all invalidate cleanly: the new key
 resolves to a new path, and the old path simply becomes unreachable and is
-pruned by age. A per-story `Cache-TTL` adds time-based invalidation
-(defaults: `1h` for helpers, infinite for conformance stories).
+pruned by age. A per-story `Cache-TTL` adds time-based invalidation. Without it
+an entry has no time limit.
 
 Only a story that passed is stored. A story that failed or was skipped runs
 again next time.
@@ -114,8 +114,8 @@ the same address, run with `--no-cache` or clear the cache.
 ### Wire-trace splitting
 
 `result.json` holds status, timing, and findings; the optional sibling
-`trace.json` holds the OCPP-J frames. Failed stories always write traces;
-passing stories write traces by default. Pass `--no-trace-on-pass` to omit
+`trace.json` holds the OCPP-J frames. The cache holds only stories that
+passed, and they write traces by default. Pass `--no-trace-on-pass` to omit
 them and shrink CI cache size.
 
 ### Atomic writes and locking
@@ -137,7 +137,7 @@ well. See [CI integration](../operations/ci-integration.md).
 ### Cache commands
 
 ```bash
-octane cache info             # location, size, entry count
+octane cache info             # location
 octane cache prune --max-age 24h   # drop entries older than the cutoff
 octane cache clear            # remove all results
 octane cache key <story-id>   # print a key with placeholder values

@@ -14,9 +14,8 @@ story's declared OCPP version has the same pattern as a primitive, the domain
 keyword wins. Primitives serve as fallbacks and composable building blocks, not
 as the primary authoring surface.
 
-**Import activation.** Import `pkg/keywords/primitive` (blank import is
-sufficient) to activate all primitives. Registration happens at `init()` time;
-no explicit setup call is required.
+**Activation.** Call `primitive.Register()` once, before any story runs. The
+`octane` command does it at startup.
 
 ---
 

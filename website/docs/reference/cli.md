@@ -192,7 +192,7 @@ octane skip list   [flags]
 ```
 
 ```sh
-octane skip add --story reserve_now_accepted --reason "not built yet"
+octane skip add --story connector_reservation_occupied --reason "not built yet"
 octane skip add --tag reservation --connection citrineos --reason "no reservations"
 octane skip list --connection citrineos
 octane skip remove --story '*' --connection citrineos
@@ -214,7 +214,7 @@ Keep it in version control. The report of each run copies the decision.
 
 ```yaml
 skips:
-  - story: reserve_now_accepted
+  - story: connector_reservation_occupied
     reason: not built yet
     by: Ana
     at: 2026-12-26T09:00:00Z
@@ -494,7 +494,7 @@ Manage the [content-addressed cache](../concepts/dependency-graph.md).
 
 | Command | Description |
 |---|---|
-| `octane cache info` | Print the effective cache directory and statistics. |
+| `octane cache info` | Print the effective cache directory. |
 | `octane cache prune [--max-age <dur>]` | Remove entries older than `--max-age` (default `24h`) or past TTL. |
 | `octane cache clear` | Remove all result entries (preserves the directory structure). |
 | `octane cache key <story-id>` | Print a SHA-256 cache key for a story ID, with placeholder values for the settings of a run. |

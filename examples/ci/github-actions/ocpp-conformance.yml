@@ -82,6 +82,7 @@ jobs:
         with:
           csms-endpoint: ${{ env.CSMS_ENDPOINT }}
           stories: scenarios/v16/
+          ocpp-version: ${{ matrix.ocpp-version }}
           report-dir: reports/
 
       # Upload reports as artifacts so they're inspectable from the

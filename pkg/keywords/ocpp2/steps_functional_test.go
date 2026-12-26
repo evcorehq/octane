@@ -193,7 +193,7 @@ func Test_csmsSends_fails(t *testing.T) {
 
 	s := newScript()
 	s.csms(t, `[2,"c1","Reboot",{}]`)
-	s.fail(t, `the CSMS sends Reboot to station "CP01" within 1 second`, "")
+	s.fail(t, `the CSMS sends Reboot to station "CP01" within 1 second`, "no such message")
 }
 
 // A connection that fails, or none at all, fails the step.

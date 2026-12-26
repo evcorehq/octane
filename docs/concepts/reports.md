@@ -308,28 +308,3 @@ text. A removed value is `<redacted>`.
 
 The values of `--values-file` are not credentials for OCTANE, and are in the
 reports: use test values only.
-
-### Auth block redaction
-
-Every field in a connection profile `auth` block is treated as a credential.
-All values are replaced with the literal string `<redacted>` regardless of the
-key name. The deny-by-default policy means no allow-list is required; operators
-do not need to enumerate credential field names.
-
-### HTTP header redaction
-
-The following HTTP headers are redacted wherever they appear in captured
-frames:
-
-| Header name           |
-|-----------------------|
-| `Authorization`       |
-| `Cookie`              |
-| `Set-Cookie`          |
-| `X-Api-Key`           |
-| `Proxy-Authorization` |
-
-Header name matching is case-insensitive. Any header not in this list passes
-through unmodified.
-
-Redacted values are replaced with `<redacted>`.
