@@ -11,6 +11,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- `octane trend` shows how the results of a CSMS change (ADR 0039): one bar for
+  each run, with the stories that passed, failed, were skipped on purpose, cannot
+  run and did not run yet, and the score. The key `t` of `octane tui` shows the
+  same chart. `octane.json` has the new optional field `connection`, the name of
+  the connection profile.
 - `octane run` and `octane tui` take `--csms-tls-ecdsa-endpoint` and
   `--csms-client-certificate-ecdsa-endpoint` (ADR 0037): the addresses where a
   CSMS presents its ECDSA certificate, when it has one address for each of its

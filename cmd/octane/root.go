@@ -108,6 +108,7 @@ for subcommand-specific documentation.`,
 	cmd.AddCommand(newValidateCmd())
 	cmd.AddCommand(newCompareCmd())
 	cmd.AddCommand(newScoreCmd())
+	cmd.AddCommand(newTrendCmd())
 	cmd.AddCommand(newCacheCmd(flags))
 	cmd.AddCommand(newCompletionCmd(cmd))
 	cmd.AddCommand(newKeywordsCmd())

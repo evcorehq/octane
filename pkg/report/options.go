@@ -18,6 +18,10 @@ type JSONOptions struct {
 	// OctaneVersion is embedded in the report header. Defaults to "dev"
 	// when empty.
 	OctaneVersion string
+
+	// Connection is the name of the connection profile of the run. The report
+	// leaves it out when it is empty.
+	Connection string
 }
 
 // RobotXMLOptions controls the Robot XML emitter behaviour.
