@@ -8,7 +8,11 @@ import {examples, versionNamed, versions} from './data';
 
 const LANGUAGES = [
   {value: 'python', label: 'Python', file: 'adapter.py'},
-  {value: 'go', label: 'Go, with the SDK', file: 'main.go'},
+  {value: 'go', label: 'Go', file: 'main.go'},
+  {value: 'typescript', label: 'TypeScript', file: 'adapter.mts'},
+  {value: 'java', label: 'Java', file: 'Adapter.java'},
+  {value: 'csharp', label: 'C#', file: 'adapter.cs'},
+  {value: 'rust', label: 'Rust', file: 'main.rs'},
 ];
 
 /** One part of the example adapters, with a tab for each language. */

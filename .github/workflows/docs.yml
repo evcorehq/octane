@@ -60,6 +60,18 @@ jobs:
         working-directory: website
         run: pnpm typecheck
 
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: website/examples/java/pom.xml
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # Rust is on the runner.
       - name: Check the example adapters
         run: website/examples/check.sh
 

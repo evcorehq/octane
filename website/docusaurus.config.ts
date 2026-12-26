@@ -187,7 +187,7 @@ const config: Config = {
       copyright: `MIT · © ${new Date().getFullYear()} Alexis Sánchez · OCTANE is not affiliated with or endorsed by the Open Charge Alliance.`,
     },
     prism: {
-      additionalLanguages: ['bash', 'yaml', 'json', 'go'],
+      additionalLanguages: ['bash', 'yaml', 'json', 'go', 'java', 'csharp', 'rust', 'powershell'],
     },
   } satisfies Preset.ThemeConfig,
 };
