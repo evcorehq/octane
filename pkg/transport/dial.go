@@ -137,6 +137,10 @@ func dialWebSocket(
 	wsOpts.HTTPClient = buildHTTPClient(tlsCfg)
 	wsOpts.HTTPHeader = buildHeader(opts.BasicAuth)
 
+	// A refused handshake leaves an idle connection. The connection of a
+	// station is not idle, so it stays open.
+	defer wsOpts.HTTPClient.CloseIdleConnections()
+
 	conn, resp, err := websocket.Dial(dialCtx, rawURL, wsOpts)
 	if resp != nil && resp.Body != nil {
 		_ = resp.Body.Close()
@@ -231,16 +235,18 @@ func buildTLSConfig(safeURL string, opts DialOptions) *tls.Config {
 	return cfg
 }
 
-// buildHTTPClient returns an *http.Client whose transport uses tlsCfg.
-// If tlsCfg is nil the client's transport uses system defaults.
+// buildHTTPClient returns an *http.Client with a transport of its own, which
+// uses tlsCfg when it is not nil. The transport is never the shared
+// [http.DefaultTransport]: other code can close its idle connections while
+// this dial takes one of them, and the dial then fails.
 func buildHTTPClient(tlsCfg *tls.Config) *http.Client {
-	if tlsCfg == nil {
-		// nil instructs the websocket library to use the default client.
-		return nil
-	}
-
 	transport := new(http.Transport)
 	transport.TLSClientConfig = tlsCfg
+
+	if tlsCfg == nil {
+		// As the shared transport does for ws:// URLs.
+		transport.Proxy = http.ProxyFromEnvironment
+	}
 
 	client := new(http.Client)
 	client.Transport = transport
