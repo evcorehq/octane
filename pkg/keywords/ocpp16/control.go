@@ -30,8 +30,6 @@ func registerControlKeywords() {
 		{Pattern: patternOperatorAsksCommand, Func: operatorAsksCommand},
 		{Pattern: patternOperatorAsksCommandWithFields, Func: operatorAsksCommand},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -49,8 +47,8 @@ func registerControlKeywords() {
 // one it logs the operator action for a person. Either way the next step
 // checks the CALL on the wire.
 func operatorAsksCommand(ctx context.Context, state api.State, args api.Args) error {
-	action := unquote(args.String("action"))
-	station := unquote(args.String("station"))
+	action := args.String("action")
+	station := args.String("station")
 
 	fields := ""
 	if args.Has("fields") {
@@ -101,13 +99,4 @@ func fieldsToPayload(fields string) (json.RawMessage, error) {
 	}
 
 	return encoded, nil
-}
-
-// unquote removes one pair of double quotes around a story argument.
-func unquote(value string) string {
-	if len(value) >= len(`""`) && strings.HasPrefix(value, `"`) && strings.HasSuffix(value, `"`) {
-		return value[1 : len(value)-1]
-	}
-
-	return value
 }

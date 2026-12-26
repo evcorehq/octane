@@ -95,8 +95,6 @@ func registerChargingProfileKeywords() {
 			Requirement: "OCPP 1.6 section 5.11",
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -577,17 +575,7 @@ func keepChargingProfile(state api.State, station string, profile ocpp16types.Ch
 // chargingProfiles returns the profiles that the station received, oldest
 // first, and leaves them for the next step.
 func chargingProfiles(state api.State, station string) []ocpp16types.ChargingProfile {
-	val, ok := state.Pop(chargingProfilesKey(station))
-	if !ok {
-		return nil
-	}
-
-	state.Stash(chargingProfilesKey(station), val)
-
-	profiles, ok := val.([]ocpp16types.ChargingProfile)
-	if !ok {
-		return nil
-	}
+	profiles, _ := peek[[]ocpp16types.ChargingProfile](state, chargingProfilesKey(station))
 
 	return profiles
 }

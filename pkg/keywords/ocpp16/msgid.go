@@ -24,19 +24,13 @@ const maxMsgIDAction = 24
 // 4.1.4); n alone keeps the id unique.
 func nextMsgID(state api.State, station, action string) string {
 	key := msgCounterKey(station)
-	anyVal, exists := state.Pop(key)
-	n := noMessageCounter
+	n := 1
 
-	if exists {
-		var ok bool
-
-		n, ok = anyVal.(int)
-		if !ok {
-			n = noMessageCounter
-		}
+	value, _ := state.Pop(key)
+	if last, ok := value.(int); ok {
+		n += last
 	}
 
-	n++
 	state.Stash(key, n)
 
 	name := strings.ToLower(action[:min(len(action), maxMsgIDAction)])

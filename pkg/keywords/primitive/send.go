@@ -85,7 +85,7 @@ func sendRawFrame(
 // decoded from hex, then parsed as a JSON array into a []any value, and
 // sent via [api.Station.Send]. This allows story authors to construct
 // deliberately malformed or extension OCPP-J frames for negative-path
-// conformance testing (spec 004 OQ1).
+// conformance testing.
 //
 // An error is returned if:
 //   - the hex string is invalid,

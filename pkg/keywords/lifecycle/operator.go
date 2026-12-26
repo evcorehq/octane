@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"strings"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/registry"
@@ -76,17 +75,17 @@ func registerIDTokenKeywords(version api.OCPPVersion) {
 // With a control endpoint it provisions the id token through the control
 // contract (ADR 0021). Without one it logs the precondition for a person.
 func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Args) error {
-	idTag := unquote(args.String("idTag"))
-	token := api.IDToken{Status: unquote(args.String("status"))}
+	idTag := args.String("idTag")
+	token := api.IDToken{Status: args.String("status")}
 	what := fmt.Sprintf("provision idTag %q with status %q", idTag, token.Status)
 
 	if args.Has("type") {
-		token.Type = unquote(args.String("type"))
+		token.Type = args.String("type")
 		what += fmt.Sprintf(", of type %q", token.Type)
 	}
 
 	if args.Has("group") {
-		token.GroupID = unquote(args.String("group"))
+		token.GroupID = args.String("group")
 		what += fmt.Sprintf(", in group %q", token.GroupID)
 	}
 
@@ -112,7 +111,7 @@ func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Arg
 // precondition for a person.
 func operatorRegistersStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		station := unquote(args.String("station"))
+		station := args.String("station")
 
 		return OperatorStep(
 			state,
@@ -137,7 +136,7 @@ func operatorRegistersStation(version api.OCPPVersion) api.Func {
 // 0028).
 func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		station := unquote(args.String("station"))
+		station := args.String("station")
 		registration := api.StationRegistration{
 			OCPPVersion:     version.String(),
 			SecurityProfile: args.Int("profile"),
@@ -182,8 +181,8 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 // through the control contract (ADR 0021). Without one it logs the
 // precondition for a person.
 func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args) error {
-	station := unquote(args.String("station"))
-	status := unquote(args.String("status"))
+	station := args.String("station")
+	status := args.String("status")
 	interval := args.Int("interval")
 
 	return OperatorStep(
@@ -212,13 +211,4 @@ func OperatorStep(state api.State, what string, call func(api.Controller) error)
 	state.Logf("operator step done through the control contract: %s", what)
 
 	return nil
-}
-
-// unquote removes one pair of double quotes around a story argument.
-func unquote(value string) string {
-	if len(value) >= len(`""`) && strings.HasPrefix(value, `"`) && strings.HasSuffix(value, `"`) {
-		return value[1 : len(value)-1]
-	}
-
-	return value
 }

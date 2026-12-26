@@ -290,7 +290,7 @@ func (k keywords) answerReady(
 		return false, err
 	}
 
-	err = k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: call.Action, Payload: payload})
+	err = k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Payload: payload})
 	if err != nil {
 		return false, err
 	}
@@ -405,7 +405,7 @@ func (k keywords) sendAnswer(ctx context.Context, state api.State, args api.Args
 		return err
 	}
 
-	return k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: action, Payload: payload})
+	return k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Payload: payload})
 }
 
 // answerPayload returns the payload of the step as a valid response to action.

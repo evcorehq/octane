@@ -70,8 +70,6 @@ func registerLocalListKeywords() {
 			Func:    stationRespondsToSendLocalList,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -322,17 +320,7 @@ func stationRespondsToSendLocalList(ctx context.Context, state api.State, args a
 // localListUpdates returns the SendLocalList.req that the station received,
 // oldest first, and leaves them for the next step.
 func localListUpdates(state api.State, station string) []sendlocallist.Req {
-	val, ok := state.Pop(localListKey(station))
-	if !ok {
-		return nil
-	}
-
-	state.Stash(localListKey(station), val)
-
-	updates, ok := val.([]sendlocallist.Req)
-	if !ok {
-		return nil
-	}
+	updates, _ := peek[[]sendlocallist.Req](state, localListKey(station))
 
 	return updates
 }

@@ -186,7 +186,7 @@ func harmlessAnswers() map[ocpp16json.Action]harmlessAnswer {
 		ocpp16json.ActionUnlockConnector: answer(func(unlockconnector.Req) (unlockconnector.Conf, error) {
 			return unlockconnector.NewConf(unlockconnector.ConfFields{Status: ocpp16types.UnlockStatusUnlockFailed})
 		}),
-		// UpdateFirmware.conf has no field, so it cannot refuse (section 6.54).
+		// UpdateFirmware.conf has no field, so it cannot refuse (section 6.56).
 		ocpp16json.ActionUpdateFirmware: answer(func(updatefirmware.Req) (updatefirmware.Conf, error) {
 			return updatefirmware.NewConf(), nil
 		}),

@@ -18,7 +18,7 @@ import (
 //	the CSMS sends Reset with type {resetType:string} to station {station:string} within {timeout:duration}
 //
 // It waits for a Reset CALL, reads it as Reset.req (OCPP 1.6 section
-// 6.41), checks the type, and stashes the uniqueID for the subsequent
+// 6.39), checks the type, and stashes the uniqueID for the subsequent
 // response keyword.
 func csmsEnqueuesReset(
 	ctx context.Context,
@@ -50,7 +50,7 @@ func csmsEnqueuesReset(
 //
 // It sends a Reset.conf (OCPP 1.6 section 6.40) with the given status for
 // the pending Reset CALL. A status that is not a ResetStatus (section
-// 7.39) fails the step before anything is sent.
+// 7.41) fails the step before anything is sent.
 func stationRespondsToReset(
 	ctx context.Context,
 	state api.State,

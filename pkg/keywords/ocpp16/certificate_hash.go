@@ -22,32 +22,12 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
-var (
-	// errNoCertificate is returned for a value that is not one X.509
-	// certificate in PEM form (requirement A00.FR.507).
-	errNoCertificate = errors.New("want one X.509 certificate in PEM form")
-
-	// errNotSelfSigned is returned for a certificate of another issuer: its
-	// hashes need the key of that issuer.
-	errNotSelfSigned = errors.New("want a root certificate, whose issuer is its subject")
-)
+// errNotSelfSigned is returned for a certificate of another issuer: its
+// hashes need the key of that issuer.
+var errNotSelfSigned = errors.New("want a root certificate, whose issuer is its subject")
 
 // hexadecimal is the base of the serial number in CertificateHashDataType.
 const hexadecimal = 16
-
-// parseCertificate reads one X.509 certificate in PEM form.
-func parseCertificate(text string) (*x509.Certificate, error) {
-	certificates, err := lifecycle.ParseCertificates(text)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %w", errNoCertificate, err)
-	}
-
-	if len(certificates) != 1 {
-		return nil, fmt.Errorf("%w, got %d", errNoCertificate, len(certificates))
-	}
-
-	return certificates[0], nil
-}
 
 // installedCertificateKey returns the per-station stash key that holds the
 // certificate of the last InstallCertificate.req.
@@ -58,15 +38,11 @@ func installedCertificateKey(station string) string {
 // installedCertificate returns the certificate that the station has: that of
 // the last InstallCertificate.req in this story, or the test certificate.
 func installedCertificate(state api.State, station string) (*x509.Certificate, error) {
-	if value, ok := state.Pop(installedCertificateKey(station)); ok {
-		state.Stash(installedCertificateKey(station), value)
-
-		if certificate, ok := value.(*x509.Certificate); ok {
-			return certificate, nil
-		}
+	if certificate, ok := peek[*x509.Certificate](state, installedCertificateKey(station)); ok {
+		return certificate, nil
 	}
 
-	return parseCertificate(lifecycle.TestCertificate())
+	return lifecycle.ParseCertificate(lifecycle.TestCertificate())
 }
 
 // hashInstalledCertificate returns the CertificateHashDataType of the

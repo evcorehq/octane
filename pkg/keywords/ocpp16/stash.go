@@ -12,14 +12,13 @@ import (
 // so that the subsequent "response" keyword can correlate the CALLRESULT
 // without needing the station handle or message ID in the step text.
 //
-// The connector fields are only set by StatusNotification send keywords
-// so that the acknowledgment keyword can record the connector's new state.
+// Only the StatusNotification send keywords set connectorID, which the
+// acknowledgment keyword logs.
 type pendingInfo struct {
-	station         string
-	msgID           string
-	action          string
-	connectorID     int
-	connectorStatus string
+	station     string
+	msgID       string
+	action      string
+	connectorID int
 }
 
 // reserveWaiting holds the station handle and ReserveNow CALL unique ID
@@ -122,12 +121,12 @@ func heldCallsKey(station string) string {
 }
 
 // popCSMSCallID retrieves and removes the uniqueID stashed by a
-// CSMS-initiated CALL keyword (expectCSMSCall). Returns the uniqueID
+// CSMS-initiated CALL keyword (receiveCSMSRequest). Returns the uniqueID
 // and nil, or an empty string and an error if the key is absent.
 func popCSMSCallID(state api.State, station, action string) (string, error) {
 	val, ok := state.Pop(csmsCallIDKey(station, action))
 	if !ok {
-		return emptyUniqueID, api.MissingStepError(fmt.Sprintf(
+		return "", api.MissingStepError(fmt.Sprintf(
 			"ocpp16: station %q: no %s uniqueID stashed; call the CSMS-send keyword first",
 			station,
 			action,
@@ -136,7 +135,7 @@ func popCSMSCallID(state api.State, station, action string) (string, error) {
 
 	uid, ok := val.(string)
 	if !ok {
-		return emptyUniqueID, fmt.Errorf(
+		return "", fmt.Errorf(
 			"ocpp16: station %q: %s uniqueID stash has unexpected type %T",
 			station, action, val,
 		)
@@ -148,15 +147,21 @@ func popCSMSCallID(state api.State, station, action string) (string, error) {
 // popPending retrieves and removes the *pendingInfo stashed by the
 // preceding "send" keyword.
 func popPending(state api.State) (*pendingInfo, bool) {
-	val, ok := state.Pop(pendingKey)
-	if !ok {
-		return nil, false
-	}
-
+	val, _ := state.Pop(pendingKey)
 	info, ok := val.(*pendingInfo)
-	if !ok {
-		return nil, false
+
+	return info, ok
+}
+
+// peek returns the value of type T stashed under key, and leaves it there for
+// the next step.
+func peek[T any](state api.State, key string) (T, bool) {
+	val, ok := state.Pop(key)
+	if ok {
+		state.Stash(key, val)
 	}
 
-	return info, true
+	value, ok := val.(T)
+
+	return value, ok
 }

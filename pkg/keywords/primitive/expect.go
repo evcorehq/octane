@@ -61,128 +61,21 @@ func expectAnyFrame(
 	args api.Args,
 ) error {
 	handle := args.String("station")
-	timeout := args.Duration("timeout")
 
-	sta, err := state.Station(handle)
+	frame, err := expectFrame(ctx, state, handle, "any frame", args.Duration("timeout"),
+		func([]any) bool { return true })
 	if err != nil {
-		return fmt.Errorf(
-			"primitive: expect any frame on station %q: %w",
-			handle,
-			err,
-		)
-	}
-
-	deadline := state.Now().Add(timeout)
-	dctx, cancel := context.WithDeadline(ctx, deadline)
-
-	defer cancel()
-
-	frame, expectErr := sta.Expect(dctx)
-	if expectErr != nil {
-		if dctx.Err() != nil {
-			return &TimeoutError{
-				Station:  handle,
-				Timeout:  timeout,
-				Deadline: deadline,
-			}
-		}
-
-		return fmt.Errorf(
-			"primitive: expect any frame on station %q: %w",
-			handle,
-			expectErr,
-		)
+		return err
 	}
 
 	// Stash the received frame under "last_frame:<handle>" so that
 	// subsequent steps can inspect the frame content without needing
-	// a direct reference to the Station handle (spec 004 AC3).
+	// a direct reference to the Station handle.
 	state.Stash("last_frame:"+handle, frame)
 
-	state.Logf(
-		"station %q: received frame (%d elements)",
-		handle,
-		len(frame),
-	)
+	state.Logf("station %q: received frame (%d elements)", handle, len(frame))
 
 	return nil
-}
-
-// emptyFrameLen is the sentinel for an empty OCPP-J frame slice.
-const emptyFrameLen = 0
-
-// frameTypeIndex is the index of the message-type field in an OCPP-J frame.
-const frameTypeIndex = 0
-
-// zeroMessageType is the zero-value returned when type extraction fails.
-const zeroMessageType = 0
-
-// frameMessageType returns the OCPP-J message-type code from the first
-// element of frame, and reports whether the extraction succeeded. A
-// frame with zero elements or a non-float64 first element yields ok=false.
-func frameMessageType(frame []any) (int, bool) {
-	if len(frame) == emptyFrameLen {
-		return zeroMessageType, false
-	}
-
-	msgTypeVal, ok := frame[frameTypeIndex].(float64)
-	if !ok {
-		return zeroMessageType, false
-	}
-
-	return int(msgTypeVal), true
-}
-
-// receiveTypedFrame reads from sta under dctx until a frame whose
-// message-type code equals wantType is found, then returns it.
-// It returns an error wrapping dctx timeout or a station error.
-func receiveTypedFrame(
-	dctx context.Context,
-	sta api.Station,
-	wantType int,
-	handle string,
-	deadline time.Time,
-	timeout time.Duration,
-) ([]any, error) {
-	for {
-		frame, err := sta.Expect(dctx)
-		if err != nil {
-			return nil, wrapExpectError(
-				dctx, err, wantType, handle, deadline, timeout,
-			)
-		}
-
-		msgType, ok := frameMessageType(frame)
-		if ok && msgType == wantType {
-			return frame, nil
-		}
-	}
-}
-
-// wrapExpectError maps a station Expect error to either a TimeoutError
-// (when the context deadline was reached) or a wrapped fmt error.
-func wrapExpectError(
-	dctx context.Context,
-	err error,
-	messageType int,
-	handle string,
-	deadline time.Time,
-	timeout time.Duration,
-) error {
-	if dctx.Err() != nil {
-		return &TimeoutError{
-			Station:  handle,
-			Timeout:  timeout,
-			Deadline: deadline,
-		}
-	}
-
-	return fmt.Errorf(
-		"primitive: expect frame of type %d on station %q: %w",
-		messageType,
-		handle,
-		err,
-	)
 }
 
 // expectFrameOfType implements the primitive keyword:
@@ -190,14 +83,9 @@ func wrapExpectError(
 //	expect a frame of type {messageType:int} on station {station:string}
 //	within {timeout:duration}
 //
-// It repeatedly calls [api.Station.Expect] under a single shared deadline
-// (derived from state.Now().Add(timeout)) until a frame whose first element
-// equals messageType is received. Frames with a different message-type code
-// are silently discarded and the loop continues.
-//
-// On success the keyword logs the matching frame. On timeout [*TimeoutError]
-// is returned; on any non-timeout station error the error is wrapped and
-// returned immediately.
+// It reads frames under one deadline until the first element of a frame is
+// messageType, and discards the others. On success it logs the frame. On
+// timeout [*TimeoutError] is returned.
 func expectFrameOfType(
 	ctx context.Context,
 	state api.State,
@@ -205,36 +93,62 @@ func expectFrameOfType(
 ) error {
 	messageType := args.Int("messageType")
 	handle := args.String("station")
-	timeout := args.Duration("timeout")
 
-	sta, err := state.Station(handle)
-	if err != nil {
-		return fmt.Errorf(
-			"primitive: expect frame of type %d on station %q: %w",
-			messageType,
-			handle,
-			err,
-		)
-	}
+	frame, err := expectFrame(
+		ctx,
+		state,
+		handle,
+		fmt.Sprintf("frame of type %d", messageType),
+		args.Duration("timeout"),
+		func(frame []any) bool {
+			if len(frame) == 0 {
+				return false
+			}
 
-	deadline := state.Now().Add(timeout)
-	dctx, cancel := context.WithDeadline(ctx, deadline)
+			got, ok := frame[0].(float64)
 
-	defer cancel()
-
-	frame, err := receiveTypedFrame(
-		dctx, sta, messageType, handle, deadline, timeout,
+			return ok && int(got) == messageType
+		},
 	)
 	if err != nil {
 		return err
 	}
 
-	state.Logf(
-		"station %q: received frame of type %d (%d elements)",
-		handle,
-		messageType,
-		len(frame),
-	)
+	state.Logf("station %q: received frame of type %d (%d elements)", handle, messageType, len(frame))
 
 	return nil
+}
+
+// expectFrame reads frames from the station until wanted accepts one, for at
+// most timeout on the clock of the run. what names the frame in the errors.
+func expectFrame(
+	ctx context.Context,
+	state api.State,
+	handle, what string,
+	timeout time.Duration,
+	wanted func(frame []any) bool,
+) ([]any, error) {
+	sta, err := state.Station(handle)
+	if err != nil {
+		return nil, fmt.Errorf("primitive: expect %s on station %q: %w", what, handle, err)
+	}
+
+	deadline := state.Now().Add(timeout)
+
+	ctx, cancel := context.WithDeadline(ctx, deadline)
+	defer cancel()
+
+	for {
+		frame, err := sta.Expect(ctx)
+
+		switch {
+		case err != nil && ctx.Err() != nil:
+			return nil, &TimeoutError{Station: handle, Timeout: timeout, Deadline: deadline}
+		case err != nil:
+			return nil, fmt.Errorf("primitive: expect %s on station %q: %w", what, handle, err)
+		case wanted(frame):
+			return frame, nil
+		default:
+		}
+	}
 }

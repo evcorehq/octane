@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Package primitive registers the transport-level primitive keywords for
-// OCTANE's story DSL (spec 004).
+// OCTANE's story DSL.
 //
 // Primitive keywords are OCPP-version-agnostic. They speak only OCPP-J
 // framing and know nothing about OCPP message semantics. They are the
@@ -10,11 +10,9 @@
 // keyword authors delegate to.
 //
 // All keywords in this package are registered at [api.LayerPrimitive]
-// with a zero [api.OCPPVersion] and self-register in init() via
-// [registry.Register]. Importing this package is sufficient to
-// activate the primitives; no further setup is required.
+// with a zero [api.OCPPVersion]. Call [Register] once, before any story runs.
 //
-// # Connection primitives (spec 004 -10, items 1–3, 9–10)
+// # Connection primitives
 //
 //   - "open a WebSocket to {url:string} as station {station:string}"
 //   - "open a WebSocket to {url:string} as station {station:string}
@@ -23,7 +21,7 @@
 //   - "the connection on station {station:string} is open"
 //   - "the connection on station {station:string} is closed"
 //
-// # Send primitives (spec 004 -10, items 4–5)
+// # Send primitives
 //
 //   - "send raw frame {frame:any} on station {station:string}"
 //   - "send raw bytes {bytes:string} on station {station:string}"
@@ -31,9 +29,9 @@
 // The frame primitive accepts a []any value (the decoded Go form of an
 // OCPP-J JSON array). The bytes primitive accepts a hex-encoded string
 // and is intended for negative-path conformance testing of malformed or
-// extension frames (spec 004 OQ1).
+// extension frames.
 //
-// # Expect primitives (spec 004 -10, items 6–7)
+// # Expect primitives
 //
 //   - "expect any frame on station {station:string} within {timeout:duration}"
 //   - "expect a frame of type {messageType:int} on station
@@ -44,7 +42,7 @@
 // deadline elapses before a matching frame arrives, they return
 // [*TimeoutError].
 //
-// # Wait primitive (spec 004 -10, item 8)
+// # Wait primitive
 //
 //   - "wait {duration:duration}"
 //

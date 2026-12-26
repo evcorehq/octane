@@ -46,8 +46,6 @@ func registerSignedFirmwareKeywords() {
 			Func:    csmsAcknowledgesSignedFirmwareStatus,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -127,7 +125,7 @@ func csmsSendsSignedUpdateFirmware(ctx context.Context, state api.State, args ap
 		}
 	}
 
-	if _, err := parseCertificate(firmware.SigningCertificate()); err != nil {
+	if _, err := lifecycle.ParseCertificate(firmware.SigningCertificate()); err != nil {
 		return fmt.Errorf("ocpp16: station %q: SignedUpdateFirmware firmware.signingCertificate: %w", station, err)
 	}
 

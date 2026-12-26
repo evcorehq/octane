@@ -43,24 +43,30 @@ func connectToCSMS(version api.OCPPVersion) api.Func {
 			)
 		}
 
-		stationURL := strings.TrimRight(baseURL, "/") + "/" + handle
+		address := stationURL(baseURL, handle)
 
-		sta, err := transport.Dial(ctx, stationURL, transport.DialOptions{
+		sta, err := transport.Dial(ctx, address, transport.DialOptions{
 			Subprotocols: []string{version.Subprotocol()},
 		})
 		if err != nil {
 			return fmt.Errorf(
 				"lifecycle: station %q: connect to CSMS at %s: %w",
 				handle,
-				stationURL,
+				address,
 				err,
 			)
 		}
 
 		state.RegisterStation(handle, sta)
 		state.Stash(connectingStationKey, handle)
-		state.Logf("station %q connected via OCPP-J to %s", handle, stationURL)
+		state.Logf("station %q connected via OCPP-J to %s", handle, address)
 
 		return nil
 	}
+}
+
+// stationURL returns the address where the station connects to a CSMS (OCPP-J
+// 1.6 section 3.1.1).
+func stationURL(base, station string) string {
+	return strings.TrimRight(base, "/") + "/" + station
 }

@@ -53,22 +53,15 @@ func sendBootNotification(
 	station := args.String("station")
 	reason := args.String("reason")
 
-	msgID := nextMsgID(state, station, actionBootNotification)
-
 	req, err := newBootNotificationReq()
 	if err != nil {
 		return fmt.Errorf("ocpp16: station %q: %w", station, err)
 	}
 
-	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionBootNotification, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionBootNotification, req)
+	if err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station: station,
-		msgID:   msgID,
-		action:  actionBootNotification,
-	})
 
 	state.Logf(
 		"station %q sent BootNotification (reason=%q, msgID=%s)",
@@ -123,16 +116,7 @@ func csmsRespondsWithStatus(
 	expectedStatus := args.String("status")
 	timeout := args.Duration("timeout")
 
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending BootNotification; call sendBootNotification first",
-		)
-	}
-
-	conf, err := expectConfirmation[bootnotification.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionBootNotification, timeout,
-	)
+	info, conf, err := expectPending[bootnotification.Conf](ctx, state, ocpp16json.ActionBootNotification, timeout)
 	if err != nil {
 		return err
 	}
@@ -173,13 +157,9 @@ func stationIsInRegisteredState(
 ) error {
 	handle := args.String("station")
 
-	val, ok := state.Pop(registeredKey(handle))
-	if !ok {
+	if _, ok := peek[bool](state, registeredKey(handle)); !ok {
 		return fmt.Errorf("ocpp16: station %q: %w", handle, errBootNotAccepted)
 	}
-
-	// Re-stash so subsequent calls in the same scenario still see the flag.
-	state.Stash(registeredKey(handle), val)
 
 	return nil
 }

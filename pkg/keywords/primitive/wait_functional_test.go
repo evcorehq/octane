@@ -3,9 +3,7 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the wait primitive keyword
-// (spec 004 -10, item 8) against a [clock.DeterministicClock].
-//
-// Task: T-004-21
+// against a [clock.DeterministicClock].
 // AC5: Given a primitive keyword "wait {duration:duration}", when the
 // keyword executes, then it sleeps the deterministic clock by exactly
 // that duration; in deterministic mode, no real wall-clock time elapses.

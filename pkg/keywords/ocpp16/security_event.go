@@ -27,8 +27,6 @@ func registerSecurityEventKeywords() {
 			Func:    csmsAcknowledgesSecurityEvent,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }

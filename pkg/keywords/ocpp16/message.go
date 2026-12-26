@@ -50,8 +50,29 @@ func sendRequest[P ocpp16json.Payload](
 	return sendMessage(ctx, state, station, call, string(action))
 }
 
-// sendPending sends req on the station's connection with a new message id,
-// and stashes the pending correlation info for expectAcknowledgment.
+// sendCall sends req on the station's connection with a new message id, and
+// stashes it as the pending request for expectPending. It returns the message
+// id.
+func sendCall[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	station string,
+	action ocpp16json.Action,
+	req P,
+) (string, error) {
+	msgID := nextMsgID(state, station, string(action))
+
+	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
+		return "", err
+	}
+
+	state.Stash(pendingKey, &pendingInfo{station: station, msgID: msgID, action: string(action)})
+
+	return msgID, nil
+}
+
+// sendPending is sendCall for a request with nothing more to log than its
+// action.
 func sendPending[P ocpp16json.Payload](
 	ctx context.Context,
 	state api.State,
@@ -59,22 +80,56 @@ func sendPending[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	req P,
 ) error {
-	msgID := nextMsgID(state, station, string(action))
-
-	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, action, req)
+	if err != nil {
 		return err
 	}
 
-	state.Stash(pendingKey, &pendingInfo{
-		station:         station,
-		msgID:           msgID,
-		action:          string(action),
-		connectorID:     noNumericPayloadValue,
-		connectorStatus: "",
-	})
 	state.Logf("station %q sent %s (msgID=%s)", station, action, msgID)
 
 	return nil
+}
+
+// expectPending waits for the confirmation P that answers the pending
+// request. It does not check that the pending request is of action.
+func expectPending[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	action ocpp16json.Action,
+	timeout time.Duration,
+) (*pendingInfo, P, error) {
+	var none P
+
+	info, ok := popPending(state)
+	if !ok {
+		return nil, none, api.MissingStepError(
+			fmt.Sprintf("ocpp16: no pending %s; call send%s first", action, action),
+		)
+	}
+
+	conf, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout)
+
+	return info, conf, err
+}
+
+// expectAnswer is expectPending for a pending request that must be of
+// action.
+func expectAnswer[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	action ocpp16json.Action,
+	timeout time.Duration,
+) (*pendingInfo, P, error) {
+	var none P
+
+	info, ok := popPending(state)
+	if !ok || info.action != string(action) {
+		return nil, none, api.MissingStepError(fmt.Sprintf("ocpp16: no pending %s; send one first", action))
+	}
+
+	conf, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout)
+
+	return info, conf, err
 }
 
 // expectAcknowledgment waits for the confirmation P, a message with no
@@ -85,12 +140,8 @@ func expectAcknowledgment[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	timeout time.Duration,
 ) error {
-	info, ok := popPending(state)
-	if !ok || info.action != string(action) {
-		return api.MissingStepError(fmt.Sprintf("ocpp16: no pending %s; send one first", action))
-	}
-
-	if _, err := expectConfirmation[P](ctx, state, info.station, info.msgID, action, timeout); err != nil {
+	info, _, err := expectAnswer[P](ctx, state, action, timeout)
+	if err != nil {
 		return err
 	}
 
@@ -287,14 +338,14 @@ func expectRequest[P ocpp16json.Payload](
 
 	call, err := expectCall(ctx, state, station, action)
 	if err != nil {
-		return emptyUniqueID, none, err
+		return "", none, err
 	}
 
 	req, err := ocpp16json.DecodePayload[P](call.Payload())
 	if err != nil {
 		err = fmt.Errorf("ocpp16: station %q: %s.req: %w", station, action, err)
 
-		return emptyUniqueID, none, brokenRequest(action, err)
+		return "", none, brokenRequest(action, err)
 	}
 
 	return call.UniqueId().String(), req, nil
@@ -440,18 +491,7 @@ func answerCSMSRequest[P ocpp16json.Payload](
 // keyword stashed under lastPayloadKey, and leaves it there, so several
 // assertion keywords can read the same response.
 func peekConfirmation[P ocpp16json.Payload](state api.State) (P, bool) {
-	var none P
-
-	val, ok := state.Pop(lastPayloadKey)
-	if !ok {
-		return none, false
-	}
-
-	state.Stash(lastPayloadKey, val)
-
-	conf, ok := val.(P)
-
-	return conf, ok
+	return peek[P](state, lastPayloadKey)
 }
 
 // newIDToken builds the IdToken (OCPP 1.6 section 7.28) of an idTag given

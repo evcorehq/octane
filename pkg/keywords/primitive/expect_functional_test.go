@@ -3,9 +3,7 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the expect primitive keywords
-// (spec 004 -10, items 6–7) against mock.MockState and mock.MockStation.
-//
-// Task: T-004-14
+// against mock.MockState and mock.MockStation.
 // AC3: "expect any frame on station {station:string} within {timeout:duration}"
 // returns nil when a frame arrives within the timeout and stashes the frame.
 // AC4: When no frame arrives within the timeout the keyword returns

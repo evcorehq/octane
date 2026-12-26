@@ -64,11 +64,9 @@ func offerSubprotocols(
 		return fmt.Errorf("lifecycle: station %q: %w", handle, errNoCSMSEndpoint)
 	}
 
-	stationURL := strings.TrimRight(baseURL, "/") + "/" + handle
-
 	offer := &subprotocolOffer{station: handle, requested: requested}
 
-	sta, err := transport.Dial(ctx, stationURL, transport.DialOptions{
+	sta, err := transport.Dial(ctx, stationURL(baseURL, handle), transport.DialOptions{
 		Subprotocols: requested,
 	})
 	if err != nil {

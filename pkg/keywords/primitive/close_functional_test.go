@@ -3,9 +3,7 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the close primitive keyword
-// (spec 004 -10, item 3) against mock.MockState and mock.MockStation.
-//
-// Task: T-004-05
+// against mock.MockState and mock.MockStation.
 // AC1: The close keyword's Func calls Close() on the station registered
 // under the given handle; a second IsOpen() call must return false.
 //
@@ -202,23 +200,3 @@ func (*closeErrorStation) Close() error {
 func (s *closeErrorStation) IsOpen() bool {
 	return s.inner.IsOpen()
 }
-
-// ── Hand-off note to backend agent ───────────────────────────────────────────
-//
-// GAP IDENTIFIED (T-004-05 → backend):
-//
-// mock.State.Station() panics when a handle is not registered (see
-// pkg/keywords/api/mock/mock.go:70-81). The production closeStation (and
-// assertConnectionOpen / assertConnectionClosed) calls state.Station() and
-// wraps its error return with fmt.Errorf. However, the mock never returns an
-// error from Station() — it panics instead.
-//
-// This means the "close a non-existent station handle" code path in
-// closeStation cannot be unit-tested through mock.State. To test it, either:
-//   (a) mock.State.Station() should return an error on missing handles
-//       instead of panicking, or
-//   (b) a second mock variant (e.g., mock.NewMockStateStrict()) that returns
-//       an error should be provided.
-//
-// Until one of these is resolved, the error-from-missing-handle branch in
-// close.go and status.go are unreachable from black-box tests via mock.State.

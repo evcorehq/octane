@@ -11,7 +11,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"strings"
 	"syscall"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -103,12 +102,12 @@ func connectWithProfile(version api.OCPPVersion) api.Func {
 // The step does not fail on the answer of the CSMS: it records the outcome
 // for "the CSMS refuses the connection". It closes a connection that the CSMS
 // accepts.
-func tryToConnect(version api.OCPPVersion, password credential) api.Func {
+func tryToConnect(version api.OCPPVersion, proof credential) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
 		station := args.String("station")
 		profile := args.Int("profile")
 
-		connection, err := dialProfile(ctx, state, version, station, profile, password)
+		connection, err := dialProfile(ctx, state, version, station, profile, proof)
 		if errors.Is(err, api.ErrNotSupported) || errors.Is(err, api.ErrInvalidSecurityProfile) ||
 			errors.Is(err, api.ErrNotExpired) {
 			return fmt.Errorf("lifecycle: station %q: connect with security profile %d: %w", station, profile, err)
@@ -125,7 +124,7 @@ func tryToConnect(version api.OCPPVersion, password credential) api.Func {
 		state.Stash(connectionAttemptKey, &connectionAttempt{
 			station:        station,
 			err:            err,
-			badCertificate: profile == api.SecurityProfileClientCertificate && password != credentialCurrent,
+			badCertificate: profile == api.SecurityProfileClientCertificate && proof != credentialCurrent,
 		})
 
 		return nil
@@ -217,7 +216,7 @@ func dialProfile(
 		return nil, err
 	}
 
-	return transport.Dial(ctx, strings.TrimRight(base, "/")+"/"+station, options) //nolint:wrapcheck // as above
+	return transport.Dial(ctx, stationURL(base, station), options) //nolint:wrapcheck // as above
 }
 
 // prove adds the password or the certificate of the station to options.
