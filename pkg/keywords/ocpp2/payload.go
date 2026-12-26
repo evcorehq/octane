@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"math/big"
 	"reflect"
@@ -40,6 +41,7 @@ const (
 var (
 	errUnknownAction   = errors.New("the OCPP version has no such message")
 	errInvalidPayload  = errors.New("the payload of the step must be a JSON object")
+	errTrailingText    = errors.New("more text comes after the JSON value")
 	errExpectationOnly = errors.New("only an expected payload can hold this value")
 	errMismatch        = errors.New("the payload does not match")
 )
@@ -55,19 +57,34 @@ func readPayload(args api.Args) (map[string]any, error) {
 }
 
 func readObject(data []byte) (map[string]any, error) {
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-
 	var object map[string]any
-	if err := decoder.Decode(&object); err != nil {
+	if err := readJSON(data, &object); err != nil {
 		return nil, fmt.Errorf("%w: %w", errInvalidPayload, err)
 	}
 
-	if object == nil || decoder.More() {
+	if object == nil {
 		return nil, errInvalidPayload
 	}
 
 	return object, nil
+}
+
+// readJSON reads the one JSON value of data into target. Numbers keep their text.
+func readJSON(data []byte, target any) error {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+
+	if err := decoder.Decode(target); err != nil {
+		return err //nolint:wrapcheck // the callers say what they read
+	}
+
+	// More is false before a "}" or a "]" that has no start, so only the end of
+	// the text shows that nothing comes after the value.
+	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
+		return errTrailingText
+	}
+
+	return nil
 }
 
 // buildPayload reads the payload of a step and puts the values in the place of
@@ -261,8 +278,13 @@ func (m *matcher) value(path string, want, got any) error {
 	}
 }
 
-// equalNumbers reports whether two numbers have the same value: 1.50 is 1.5.
+// equalNumbers reports whether two numbers have the same value: 1.50 is 1.5. An
+// exponent that big.Rat refuses leaves the text to compare.
 func equalNumbers(a, b json.Number) bool {
+	if a == b {
+		return true
+	}
+
 	left, okLeft := new(big.Rat).SetString(a.String())
 	right, okRight := new(big.Rat).SetString(b.String())
 

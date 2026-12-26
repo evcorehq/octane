@@ -79,7 +79,7 @@ func (e *CoercionError) Error() string {
 //   - TypeStation  → string (station handles are strings at the wire
 //     level; semantic validation is the registry's job)
 //   - TypeInt      → int   (base-10; strconv.Atoi)
-//   - TypeFloat    → float64 (strconv.ParseFloat, bit-size 64)
+//   - TypeFloat    → float64 (strconv.ParseFloat, bit-size 64; no Inf or NaN)
 //   - TypeBool     → bool  ("true"/"false", case-insensitive)
 //   - TypeDuration → time.Duration (time.ParseDuration, or a number and a
 //     unit in words, such as "5 seconds"; see [durationUnits])
@@ -168,10 +168,10 @@ func coerceInt(name, raw string) (any, error) {
 	return intVal, nil
 }
 
-// coerceFloat parses raw as a 64-bit float.
+// coerceFloat parses raw as a finite 64-bit float. No step can use Inf or NaN.
 func coerceFloat(name, raw string) (any, error) {
 	floatVal, err := strconv.ParseFloat(raw, float64BitSize)
-	if err != nil {
+	if err != nil || math.IsInf(floatVal, 0) || math.IsNaN(floatVal) {
 		return nil, &CoercionError{
 			ArgName:  name,
 			Expected: string(TypeFloat),
