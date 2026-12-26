@@ -30,7 +30,7 @@ Scenario: CSMS accepts a station that starts
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends NotifyEvent
-          {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 1, "timestamp": "<now>",
+          {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 0, "timestamp": "<now>",
           "trigger": "Delta", "actualValue": "Available", "eventNotificationType": "HardWiredNotification",
           "component": {"name": "Connector", "evse": {"id": 1, "connectorId": 1}},
           "variable": {"name": "AvailabilityState"}}]}

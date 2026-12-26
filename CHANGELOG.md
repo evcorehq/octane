@@ -43,6 +43,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   expects. A CSMS sends it by itself while a transaction runs, and stories that
   waited for another message failed. `basereport_configuration_accepted` allows
   a `GetBaseReportRequest` that the CSMS sends by itself.
+- The first event of a station that starts has the `eventId` 0. It had the same
+  id as the first event of the story that follows, and an id must identify one
+  event.
 - The story `chargingstation_tls_version_refused` tests that the CSMS refuses old
   TLS versions. It was a step of `chargingstation_tls_accepted`, which failed as
   a whole when a cipher suite was missing.
