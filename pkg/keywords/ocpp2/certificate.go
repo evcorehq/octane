@@ -3,9 +3,7 @@
 package ocpp2
 
 import (
-	"bytes"
 	"crypto/x509"
-	"encoding/pem"
 	"errors"
 	"fmt"
 
@@ -54,15 +52,14 @@ func checkCertificate(state api.State, value any) error {
 }
 
 func parseCertificate(text string) (*x509.Certificate, error) {
-	block, rest := pem.Decode([]byte(text))
-	if block == nil || block.Type != "CERTIFICATE" || len(bytes.TrimSpace(rest)) != 0 {
-		return nil, errNoCertificate
-	}
-
-	certificate, err := x509.ParseCertificate(block.Bytes)
+	certificates, err := lifecycle.ParseCertificates(text)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", errNoCertificate, err)
 	}
 
-	return certificate, nil
+	if len(certificates) != 1 {
+		return nil, fmt.Errorf("%w, got %d", errNoCertificate, len(certificates))
+	}
+
+	return certificates[0], nil
 }

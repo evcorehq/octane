@@ -170,7 +170,7 @@ func Test_unexpectedCall_namedInError(t *testing.T) {
 	s := newScript()
 	s.csms(t, `[2,"c1","ClearCache",{}]`)
 	s.csms(t, callLocalList)
-	s.fail(t, `the CSMS sends Reset to station "CP01" within 10 milliseconds`,
+	s.fail(t, `the CSMS sends Reset to station "CP01" within 500 milliseconds`,
 		"deadline exceeded; the CSMS sent only: ClearCache, GetLocalListVersion")
 }
 

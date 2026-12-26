@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"strings"
 	"time"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -113,7 +114,7 @@ func signedCertificate(state api.State, chain string, key *ecdsa.PrivateKey) (*t
 		return nil, err //nolint:wrapcheck // the caller adds the station and the field
 	}
 
-	certificates, err := parseCertificateChain(chain)
+	certificates, err := ParseCertificates(chain)
 	if err != nil {
 		return nil, err
 	}
@@ -145,8 +146,9 @@ func sameStation(got, want pkix.Name) bool {
 		len(got.Organization) > 0 && got.Organization[0] == want.Organization[0]
 }
 
-// parseCertificateChain reads one or more X.509 certificates in PEM form.
-func parseCertificateChain(chain string) ([]*x509.Certificate, error) {
+// ParseCertificates reads one or more X.509 certificates in PEM form. A damaged
+// block is an error, also when a good one follows it.
+func ParseCertificates(chain string) ([]*x509.Certificate, error) {
 	var certificates []*x509.Certificate
 
 	rest := bytes.TrimSpace([]byte(chain))
@@ -167,7 +169,9 @@ func parseCertificateChain(chain string) ([]*x509.Certificate, error) {
 		rest = bytes.TrimSpace(rest)
 	}
 
-	if len(certificates) == 0 {
+	// pem.Decode skips a block that it cannot read, so only the number of the
+	// blocks shows that each one is in the result.
+	if len(certificates) == 0 || len(certificates) != strings.Count(chain, "-----BEGIN ") {
 		return nil, errNoCertificateChain
 	}
 
