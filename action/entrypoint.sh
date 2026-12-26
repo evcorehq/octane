@@ -115,6 +115,10 @@ if [[ -n "${INPUT_FAILED_FROM:-}" ]]; then
     RUN_ARGS+=(--failed-from "${INPUT_FAILED_FROM}")
 fi
 
+if [[ -n "${INPUT_PROGRESS:-}" ]]; then
+    RUN_ARGS+=(--progress "${INPUT_PROGRESS}")
+fi
+
 if [[ -n "${INPUT_SHARD:-}" ]]; then
     RUN_ARGS+=(--shard "${INPUT_SHARD}")
 fi

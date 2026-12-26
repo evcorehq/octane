@@ -115,6 +115,10 @@ inputs:
     description: "Shard index in 'N/M' format to split stories across parallel CI workers (e.g. '1/4')."
     required: false
     default: ""
+  progress:
+    description: "Watch the run in the log of the job: 'text' for a line when a story ends, 'json' for every event (ADR 0033)."
+    required: false
+    default: ""
   max-parallel:
     description: "Maximum number of stories to run concurrently."
     required: false

@@ -56,6 +56,7 @@ The stories and `octane.yml` come from your repository's workspace.
 | `match`                | no       | `""`         | Words that a story must have in its name, id, tags, `Spec-Ref` or path. |
 | `failed-from`          | no       | `""`         | Report of an earlier run. Only the stories that failed in it run. Not together with `story`. |
 | `shard`                | no       | `""`         | Shard in `N/M` format, to split stories across parallel jobs.  |
+| `progress`             | no       | `""`         | Watch the run in the log: `text` or `json` (ADR 0033).         |
 | `max-parallel`         | no       | `1`          | Maximum number of stories run concurrently.                    |
 | `no-cache`             | no       | `false`      | Set to `true` to bypass the result cache.                      |
 | `insecure-skip-verify` | no       | `false`      | Set to `true` to disable TLS verification (never in production). |
