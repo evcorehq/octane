@@ -7,6 +7,9 @@
   endpoint covers every CSMS address of the run, the client certificate, the
   TLS check, and whether there is a control endpoint. The hash of the
   parameters also covers the values of the run (ADR 0031)
+- **Amended:** 2026-12-26 — `octane cache prune` takes the lock of an entry
+  before it deletes it, skips an entry in use, and keeps the fanout
+  directories. A temporary file has a name of its own
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** II (Two Distribution Surfaces,
   One Engine), IV (Determinism), V (Stdlib-Heavy), X (Security)

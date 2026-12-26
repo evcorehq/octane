@@ -58,6 +58,8 @@ const (
 // Acquire returns [ErrLockTimeout] (for timeout) or ctx.Err()
 // (for cancellation).
 //
+// Acquire takes no lock, also not a free one, when ctx is already done.
+//
 // A zero timeout means "use only the context deadline"; a negative
 // timeout behaves the same.
 //
@@ -67,6 +69,10 @@ func Acquire(
 	lockPath string,
 	timeout time.Duration,
 ) (io.Closer, error) {
+	if ctx.Err() != nil {
+		return nil, doneError(ctx)
+	}
+
 	if timeout > 0 {
 		var cancel context.CancelFunc
 
@@ -122,8 +128,7 @@ func TryAcquire(
 	return nil, fmt.Errorf("lock: TryAcquire: %w", err)
 }
 
-// sleepOrCancel waits for delay. It returns [ErrLockTimeout] when the deadline
-// of ctx comes first, and ctx.Err() when ctx is canceled first.
+// sleepOrCancel waits for delay. It returns [doneError] when ctx is done first.
 func sleepOrCancel(ctx context.Context, delay time.Duration) error {
 	timer := time.NewTimer(delay)
 	defer timer.Stop()
@@ -132,10 +137,16 @@ func sleepOrCancel(ctx context.Context, delay time.Duration) error {
 	case <-timer.C:
 		return nil
 	case <-ctx.Done():
-		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return ErrLockTimeout
-		}
-
-		return ctx.Err() //nolint:wrapcheck // the caller wraps it
+		return doneError(ctx)
 	}
+}
+
+// doneError returns [ErrLockTimeout] when the deadline of ctx has passed, and
+// ctx.Err() when ctx is canceled.
+func doneError(ctx context.Context) error {
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return ErrLockTimeout
+	}
+
+	return ctx.Err() //nolint:wrapcheck // the caller wraps it
 }

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"time"
@@ -16,9 +17,6 @@ import (
 
 // cacheDirMode is the permission bits of the cache directories (rwxr-x---).
 const cacheDirMode = 0o750
-
-// cacheFileMode is the permission bits for cache data files (rw-------).
-const cacheFileMode = 0o600
 
 // resultEnvelope is the JSON structure persisted as result.json.
 // It wraps [Entry] fields with metadata required by ADR 0016
@@ -36,7 +34,7 @@ type resultEnvelope struct {
 	WrittenAt time.Time `json:"writtenAt"`
 
 	// TTLSeconds is the maximum age of this entry in seconds
-	// before it is considered stale. Zero means no TTL.
+	// before it is considered stale, rounded up. Zero means no TTL.
 	TTLSeconds int64 `json:"ttlSeconds"`
 
 	// Result holds the raw JSON bytes of the test result. It MUST
@@ -62,7 +60,7 @@ func (env *resultEnvelope) entry() *Entry {
 // two-character fanout directory under <dir>/results/.
 //
 // FileCache is not safe for concurrent use without external
-// synchronisation, such as the lock of [FileCache.AcquireLock].
+// synchronisation, such as [AcquireLock].
 type FileCache struct {
 	// dir is the root of the cache directory tree, as received
 	// from [Open]. All paths are derived from this root.
@@ -167,7 +165,7 @@ func readOptionalTrace(entryDir string) []byte {
 // temp-file-and-rename protocol defined in ADR 0016 -"Atomic
 // writes":
 //
-//  1. Write result.json.tmp (fsync).
+//  1. Write a temporary file beside result.json (fsync).
 //  2. Rename to result.json (atomic on POSIX).
 //  3. fsync the directory.
 //
@@ -215,7 +213,7 @@ func (fc *FileCache) Put(
 	return writeEnvelope(dir, resultEnvelope{
 		SchemaVersion: schemaVersion,
 		WrittenAt:     writtenAt,
-		TTLSeconds:    int64(max(entry.TTL, 0).Seconds()),
+		TTLSeconds:    int64(math.Ceil(max(entry.TTL, 0).Seconds())),
 		Result:        json.RawMessage(entry.Result),
 		TracePresent:  tracePresent,
 	})
@@ -271,24 +269,22 @@ func cacheReadFile(path string) ([]byte, error) {
 // atomicWriteFile writes data to path using the atomic
 // temp-file-and-rename protocol:
 //
-//  1. Write data to path+".tmp".
+//  1. Write data to a new file beside path, with a name of its own, so
+//     that two processes can write path at the same time.
 //  2. fsync the temp file.
-//  3. Rename path+".tmp" to path (atomic on POSIX; uses
+//  3. Rename it to path (atomic on POSIX; uses
 //     MoveFileEx on Windows via os.Rename).
 //
 // The containing directory is fsynced by the caller ([Put] and
 // [writeVersionStamp]).
 func atomicWriteFile(path string, data []byte) error {
-	tmp := path + ".tmp"
-
-	file, err := os.OpenFile(
-		tmp,
-		os.O_WRONLY|os.O_CREATE|os.O_TRUNC,
-		cacheFileMode,
-	)
+	// Only the owner can read and write the file (rw-------).
+	file, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
 	if err != nil {
 		return fmt.Errorf("open temp file: %w", err)
 	}
+
+	tmp := file.Name()
 
 	err = writeAndClose(file, data)
 	if err == nil {
