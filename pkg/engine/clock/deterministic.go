@@ -5,6 +5,7 @@ package clock
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 )
@@ -31,11 +32,7 @@ type DeterministicClock struct {
 // Deterministic returns a Clock frozen at seed. Call Advance on the
 // returned *DeterministicClock to advance time in tests.
 func Deterministic(seed time.Time) *DeterministicClock {
-	return &DeterministicClock{
-		mu:      sync.Mutex{},
-		now:     seed,
-		waiters: make([]*waiter, 0),
-	}
+	return &DeterministicClock{now: seed}
 }
 
 // Now returns the current frozen time of the clock.
@@ -68,12 +65,9 @@ func (c *DeterministicClock) Sleep(ctx context.Context, d time.Duration) error {
 }
 
 // After returns a channel that fires when the clock has been advanced by at
-// least d from the moment After is called. The channel is buffered with
-// capacity [waiterChanBuf].
+// least d from the moment After is called.
 func (c *DeterministicClock) After(d time.Duration) <-chan time.Time {
-	wtr := c.register(d)
-
-	return wtr.ch
+	return c.register(d).ch
 }
 
 // Advance moves the clock forward by d and unblocks any Sleep or After
@@ -115,34 +109,19 @@ func (c *DeterministicClock) deregister(target *waiter) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	remaining := c.waiters[:0]
-
-	for _, wtr := range c.waiters {
-		if wtr != target {
-			remaining = append(remaining, wtr)
-		}
-	}
-
-	c.waiters = remaining
+	c.waiters = slices.DeleteFunc(c.waiters, func(wtr *waiter) bool { return wtr == target })
 }
 
 // drainWaiters fires every waiter whose deadline is at or before c.now.
 // Must be called with c.mu held.
-//
-// The slice reuse (remaining = c.waiters[:0]) is intentional — it keeps
-// the backing array in place to avoid a per-Advance allocation. This is safe
-// because all sends to wtr.ch are non-blocking (buffered with waiterChanBuf)
-// and c.waiters is only accessed while c.mu is held.
 func (c *DeterministicClock) drainWaiters() {
-	remaining := c.waiters[:0]
-
-	for _, wtr := range c.waiters {
-		if !c.now.Before(wtr.deadline) {
-			wtr.ch <- c.now
-		} else {
-			remaining = append(remaining, wtr)
+	c.waiters = slices.DeleteFunc(c.waiters, func(wtr *waiter) bool {
+		if c.now.Before(wtr.deadline) {
+			return false
 		}
-	}
 
-	c.waiters = remaining
+		wtr.ch <- c.now // the channel has room for it
+
+		return true
+	})
 }

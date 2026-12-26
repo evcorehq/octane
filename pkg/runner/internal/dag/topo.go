@@ -8,6 +8,7 @@ package dag
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 )
 
@@ -16,124 +17,38 @@ import (
 // zero simultaneously — are broken by lexicographic [Node.ID],
 // satisfying constitution principle IV (determinism).
 //
-// If the graph contains a cycle, TopologicalOrder returns a non-nil
-// [*CycleError] whose Edges field lists every edge that participates in
-// the remaining subgraph. The partial result slice is nil on error.
+// A graph has no cycle, because [Graph.AddEdge] refuses one, so the result
+// holds every node.
 //
 // The algorithm is Kahn's, with the ready nodes in order of their ids.
-func TopologicalOrder(grph *Graph) ([]Node, error) {
-	// Work with local copies of in-degree so the original graph is
-	// not mutated.
-	inDeg := make(map[string]int, len(grph.nodes))
+func TopologicalOrder(grph *Graph) []Node {
+	inDegree := maps.Clone(grph.inDegree)
+
+	var ready []Node
 
 	for _, node := range grph.nodes {
-		inDeg[node.ID] = grph.inDegree[node.ID]
+		if inDegree[node.ID] == 0 {
+			ready = append(ready, node)
+		}
 	}
 
-	// Seed the ready queue with all nodes whose in-degree is zero,
-	// then sort for a stable start state.
-	ready := collectZeroInDegree(grph.nodes, inDeg)
-	sortByID(ready)
-
-	result := make([]Node, 0, len(grph.nodes))
+	order := make([]Node, 0, len(grph.nodes))
 
 	for len(ready) > 0 {
-		var current Node
+		slices.SortFunc(ready, func(a, b Node) int { return cmp.Compare(a.ID, b.ID) })
 
-		current, ready = popFirst(ready)
-		result = append(result, current)
+		current := ready[0]
+		order = append(order, current)
+		ready = ready[1:]
 
-		ready = processNeighbors(grph, inDeg, current, ready)
-	}
+		for _, neighborID := range grph.adjacency[current.ID] {
+			inDegree[neighborID]--
 
-	err := detectCycle(grph, result)
-	if err != nil {
-		return nil, err
-	}
-
-	return result, nil
-}
-
-// sortByID sorts a slice of Nodes lexicographically by their ID field.
-func sortByID(nodes []Node) {
-	slices.SortFunc(nodes, func(a, b Node) int {
-		return cmp.Compare(a.ID, b.ID)
-	})
-}
-
-// popFirst removes and returns the first element of the slice.
-func popFirst(nodes []Node) (Node, []Node) {
-	return nodes[0], nodes[1:]
-}
-
-// processNeighbors decrements in-degree for every neighbor of current,
-// collects newly zero-in-degree nodes into ready, and re-sorts for stable
-// ordering.
-func processNeighbors(
-	grph *Graph,
-	inDeg map[string]int,
-	current Node,
-	ready []Node,
-) []Node {
-	adjacentLen := len(grph.adjacency[current.ID])
-	newReady := make([]Node, 0, adjacentLen)
-
-	for _, neighborID := range grph.adjacency[current.ID] {
-		inDeg[neighborID]--
-
-		if inDeg[neighborID] == 0 {
-			idx := grph.nodeIndex[neighborID]
-			newReady = append(newReady, grph.nodes[idx])
+			if inDegree[neighborID] == 0 {
+				ready = append(ready, grph.nodes[grph.nodeIndex[neighborID]])
+			}
 		}
 	}
 
-	sortByID(newReady)
-
-	ready = append(ready, newReady...)
-
-	sortByID(ready)
-
-	return ready
-}
-
-// detectCycle returns *CycleError when the result slice is shorter than the
-// graph's node count, indicating that one or more nodes form a cycle.
-func detectCycle(grph *Graph, result []Node) error {
-	if len(result) >= len(grph.nodes) {
-		return nil
-	}
-
-	processed := make(map[string]bool, len(result))
-
-	for _, node := range result {
-		processed[node.ID] = true
-	}
-
-	var cycleEdges []Edge
-
-	for _, edge := range grph.edges {
-		if !processed[edge.From] || !processed[edge.To] {
-			cycleEdges = append(cycleEdges, edge)
-		}
-	}
-
-	return &CycleError{Edges: cycleEdges}
-}
-
-// collectZeroInDegree returns the subset of nodes whose in-degree is
-// zero according to the provided inDeg map. It preserves the
-// caller-supplied slice order.
-func collectZeroInDegree(
-	nodes []Node,
-	inDeg map[string]int,
-) []Node {
-	out := make([]Node, 0, len(nodes))
-
-	for _, node := range nodes {
-		if inDeg[node.ID] == 0 {
-			out = append(out, node)
-		}
-	}
-
-	return out
+	return order
 }

@@ -2,11 +2,13 @@
 
 package runner
 
-import "github.com/evcorehq/octane/pkg/story/ast"
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"slices"
 
-// shardKeyLen is the number of leading SHA-256 digest bytes used as the
-// shard key.
-const shardKeyLen = 8
+	"github.com/evcorehq/octane/pkg/story/ast"
+)
 
 // applyShardFilter returns the subset of stories whose test_id
 // belongs to shardIndex (zero-based) out of shardTotal shards.
@@ -23,22 +25,17 @@ const shardKeyLen = 8
 // after this function), satisfying ADR 0019 -"Prerequisite inclusion".
 func applyShardFilter(
 	stories []*ast.Story,
-	shardIndex,
-	shardTotal int,
+	shardIndex, shardTotal int,
 ) []*ast.Story {
 	if shardTotal <= 0 {
 		return stories
 	}
 
-	filtered := make([]*ast.Story, 0, len(stories))
+	return slices.DeleteFunc(slices.Clone(stories), func(storyAST *ast.Story) bool {
+		digest := sha256.Sum256([]byte(storyAST.Meta.ID))
 
-	for _, storyAST := range stories {
-		if inShardFilter(storyAST.Meta.ID, shardIndex, shardTotal) {
-			filtered = append(filtered, storyAST)
-		}
-	}
-
-	return filtered
+		return binary.BigEndian.Uint64(digest[:])%uint64(max(shardTotal, 1)) != uint64(max(shardIndex, 0))
+	})
 }
 
 // collectPrerequisites performs a depth-first walk of the Depends

@@ -58,14 +58,6 @@ const severityInfo = "info"
 // scenarios: Background and Setup.
 const fixedSections = 2
 
-// nodeIDParts holds the two components decoded from a DAG node ID by
-// splitNodeID. Using a struct avoids the confusing-results linter
-// violation that arises when a function returns two unnamed strings.
-type nodeIDParts struct {
-	storyID  string
-	scopeKey string
-}
-
 // runnerState implements api.State for use by keyword functions
 // during story execution. It wraps the station registry and the
 // deterministic clock injected by the runner.
@@ -122,16 +114,13 @@ func newRunnerState(
 	values map[string]json.RawMessage,
 ) *runnerState {
 	return &runnerState{
-		mu:          sync.Mutex{},
 		stations:    make(map[string]api.Station),
 		clk:         clk,
 		stash:       make(map[string]any),
-		logLines:    nil,
 		csmsBaseURL: csmsBaseURL,
 		control:     control,
 		security:    security,
 		values:      values,
-		fleet:       nil,
 		trace:       &traceRecorder{hide: newRedactor(security)},
 	}
 }
@@ -272,7 +261,7 @@ func (rs *runnerState) RunValue(name string) (json.RawMessage, bool) {
 func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 	clk := clock.Real()
 	startedAt := clk.Now()
-	runID := generateRunID(clk)
+	runID := fmt.Sprintf("%016x", startedAt.UnixNano())
 
 	if cfg.Fleet != nil {
 		cfg.NoCache = true // see Config.Fleet
@@ -293,34 +282,44 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 	if len(stories) == 0 {
 		events.emit(Event{Kind: EventRunStarted})
 
-		result := emptyRunResult(runID, startedAt, clk.Now())
+		result := &RunResult{RunID: runID, StartedAt: startedAt, FinishedAt: clk.Now()}
 		events.emit(Event{Kind: EventRunFinished, Summary: &result.Summary})
 
 		return result, nil
 	}
 
-	dagResult, topoOrder, err := buildDAGAndSort(stories, runID)
+	dagResult, err := buildDAG(stories, runID)
 	if err != nil {
 		return nil, err
 	}
 
-	lockTimeout := resolveLockTimeout(cfg)
-	lockDir := filepath.Join(cacheDir, "locks")
-	schedState := newSchedulerState(dagResult, topoOrder)
+	topoOrder := make([]string, 0, len(dagResult.nodes))
+	for _, node := range dag.TopologicalOrder(dagResult.graph) {
+		topoOrder = append(topoOrder, node.ID)
+	}
 
 	events.emit(Event{Kind: EventRunStarted, Planned: plannedStories(dagResult, topoOrder, cfg)})
 
-	results := runScheduler(ctx, runSchedulerArgs{
-		emitter:     events,
-		cfg:         cfg,
-		schedState:  schedState,
+	maxParallel := max(cfg.MaxParallel, 1)
+	sched := &schedRunner{
+		runEnv: &runEnv{
+			emitter:     events,
+			cfg:         cfg,
+			storyCache:  storyCache,
+			lockDir:     filepath.Join(cacheDir, "locks"),
+			lockTimeout: resolveLockTimeout(cfg),
+			clk:         clk,
+			runID:       runID,
+			storyIdx:    dagResult.stories,
+		},
+		schedState:  newSchedulerState(dagResult, topoOrder),
 		dagResult:   dagResult,
-		storyCache:  storyCache,
-		lockDir:     lockDir,
-		lockTimeout: lockTimeout,
-		clk:         clk,
-		runID:       runID,
-	})
+		maxParallel: maxParallel,
+		pool:        newWorkerPool(ctx, maxParallel),
+	}
+	sched.completionLoop(ctx)
+
+	results := sched.schedState.result
 
 	describeResults(results, dagResult, cfg)
 
@@ -391,51 +390,6 @@ func openRunCache(cfg Config) (string, *cache.FileCache, error) {
 	return cacheDir, storyCache, nil
 }
 
-// emptyRunResult returns a RunResult with no stories executed.
-func emptyRunResult(
-	runID string,
-	startedAt,
-	finishedAt time.Time,
-) *RunResult {
-	return &RunResult{
-		RunID:      runID,
-		StartedAt:  startedAt,
-		FinishedAt: finishedAt,
-		Stories:    nil,
-		Summary:    Summary{},
-	}
-}
-
-// buildDAGAndSort builds the dependency DAG from stories and returns the
-// buildDAGResult plus the stable topological node order.
-func buildDAGAndSort(
-	stories []*ast.Story,
-	runID string,
-) (*buildDAGResult, []string, error) {
-	dagResult, err := buildDAG(stories, runID, 0)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	topoNodes, err := dag.TopologicalOrder(dagResult.graph)
-	if err != nil {
-		var errCycle *dag.CycleError
-		if errors.As(err, &errCycle) {
-			return nil, nil, fmt.Errorf("%w: %w", ErrCycle, errCycle)
-		}
-
-		return nil, nil, fmt.Errorf("runner: topological order: %w", err)
-	}
-
-	topoOrder := make([]string, len(topoNodes))
-
-	for idx, topoNode := range topoNodes {
-		topoOrder[idx] = topoNode.ID
-	}
-
-	return dagResult, topoOrder, nil
-}
-
 // resolveLockTimeout returns the effective lock timeout from cfg. When
 // LockTimeout is zero and NoWait is false it defaults to defaultLockTimeout.
 func resolveLockTimeout(cfg Config) time.Duration {
@@ -446,89 +400,29 @@ func resolveLockTimeout(cfg Config) time.Duration {
 	return defaultLockTimeout
 }
 
-// schedRunner groups the shared state for one runScheduler invocation so that
-// dispatchBatch and the completion loop can be extracted as methods instead of
-// capturing closures.
-type schedRunner struct {
+// runEnv holds what every story of a run shares.
+type runEnv struct {
 	emitter     *emitter
 	cfg         Config
-	schedState  *schedulerState
-	dagResult   *buildDAGResult
 	storyCache  cache.Cache
 	lockDir     string
 	lockTimeout time.Duration
 	clk         clock.Clock
 	runID       string
-	maxParallel int
-	pool        *workerPool
-	inProcess   sync.Map
-	// storyIdx maps story ID → *ast.Story used when inlining prerequisites.
+	// inProcess maps node ID → *sync.Once (ADR 0016).
+	inProcess sync.Map
+	// storyIdx maps story ID → *ast.Story for inline prerequisite lookup.
 	storyIdx storyIndex
 }
 
-// runSchedulerArgs bundles the arguments for [runScheduler] that
-// would otherwise exceed the 8-parameter limit.
-type runSchedulerArgs struct {
-	emitter     *emitter
-	cfg         Config
+// schedRunner drives the scheduler and the worker pool of one run.
+type schedRunner struct {
+	*runEnv
+
 	schedState  *schedulerState
 	dagResult   *buildDAGResult
-	storyCache  cache.Cache
-	lockDir     string
-	lockTimeout time.Duration
-	clk         clock.Clock
-	runID       string
-}
-
-// runScheduler drives the scheduler + worker pool until all nodes
-// are in nodeDone. It returns a map of nodeID → StoryResult.
-func runScheduler(
-	ctx context.Context,
-	args runSchedulerArgs,
-) map[string]StoryResult {
-	maxParallel := args.cfg.MaxParallel
-	if maxParallel <= 0 {
-		maxParallel = 1
-	}
-
-	sched := &schedRunner{
-		emitter:     args.emitter,
-		cfg:         args.cfg,
-		schedState:  args.schedState,
-		dagResult:   args.dagResult,
-		storyCache:  args.storyCache,
-		lockDir:     args.lockDir,
-		lockTimeout: args.lockTimeout,
-		clk:         args.clk,
-		runID:       args.runID,
-		maxParallel: maxParallel,
-		pool:        newWorkerPool(ctx, maxParallel),
-		inProcess:   sync.Map{},
-		storyIdx:    buildStoryIdx(args.dagResult),
-	}
-
-	var workGroup sync.WaitGroup
-
-	workGroup.Go(func() {
-		sched.completionLoop(ctx)
-	})
-
-	workGroup.Wait()
-
-	return args.schedState.result
-}
-
-// buildStoryIdx builds a storyIndex from all nodes in result.
-// Multiple nodes with the same story ID (different scopes) map to the
-// same *ast.Story pointer, so last-write-wins is correct.
-func buildStoryIdx(result *buildDAGResult) storyIndex {
-	idx := make(storyIndex, len(result.nodes))
-
-	for _, node := range result.nodes {
-		idx[node.story.Meta.ID] = node.story
-	}
-
-	return idx
+	maxParallel int
+	pool        *workerPool
 }
 
 // dispatchBatch sends all currently eligible nodes to the pool up to the
@@ -542,11 +436,7 @@ func (sr *schedRunner) dispatchBatch(ctx context.Context) {
 			break
 		}
 
-		if sr.schedState.status[nodeID] != nodePending {
-			continue
-		}
-
-		if !sr.submitNode(ctx, nodeID, capacity) {
+		if !sr.submitNode(ctx, nodeID) {
 			break
 		}
 
@@ -554,30 +444,14 @@ func (sr *schedRunner) dispatchBatch(ctx context.Context) {
 	}
 }
 
-// submitNode builds the exec function for nodeID and submits it to the pool.
-// It returns false when the pool rejected the item (pool is full or closed).
-func (sr *schedRunner) submitNode(
-	ctx context.Context,
-	nodeID string,
-	_ int,
-) bool {
-	sn := sr.dagResult.nodes[sr.dagResult.index[nodeID]]
+// submitNode submits nodeID to the pool. It returns false when the run was
+// canceled first.
+func (sr *schedRunner) submitNode(ctx context.Context, nodeID string) bool {
+	params := execParams{runEnv: sr.runEnv, storyNode: sr.dagResult.nodes[sr.dagResult.index[nodeID]]}
 
-	execFn := makeExecFunc(execParams{
-		emitter:     sr.emitter,
-		nodeID:      nodeID,
-		storyNode:   sn,
-		cfg:         sr.cfg,
-		storyCache:  sr.storyCache,
-		lockDir:     sr.lockDir,
-		lockTimeout: sr.lockTimeout,
-		clk:         sr.clk,
-		runID:       sr.runID,
-		inProcess:   &sr.inProcess,
-		storyIdx:    sr.storyIdx,
-	})
-
-	item := workItem{nodeID: nodeID, execute: execFn}
+	item := workItem{nodeID: nodeID, execute: func(ctx context.Context) StoryResult {
+		return execStoryNode(ctx, params)
+	}}
 
 	if !sr.pool.submit(ctx, item) {
 		return false
@@ -595,9 +469,11 @@ func (sr *schedRunner) submitNode(
 func (sr *schedRunner) completionLoop(ctx context.Context) {
 	sr.dispatchBatch(ctx)
 
-	for sr.schedState.pendingCount() > 0 {
-		if done := sr.drainOneCompletion(ctx); done {
-			break
+	for sr.schedState.pendingCount() > 0 && ctx.Err() == nil {
+		select {
+		case <-ctx.Done():
+		case done := <-sr.pool.completionCh:
+			sr.complete(ctx, done)
 		}
 	}
 
@@ -612,39 +488,27 @@ func (sr *schedRunner) completionLoop(ctx context.Context) {
 	}
 }
 
-// drainOneCompletion blocks until one completion event arrives or the context
-// is cancelled. It returns true when the loop should terminate.
-func (sr *schedRunner) drainOneCompletion(ctx context.Context) bool {
-	select {
-	case <-ctx.Done():
-		return true
+// complete keeps the result of a node that ended, skips its dependents when it
+// did not pass, and starts the nodes that can run now.
+func (sr *schedRunner) complete(ctx context.Context, done completionItem) {
+	if ctx.Err() != nil {
+		sr.keep(done.nodeID, stoppedResult(done.result))
 
-	case done, ok := <-sr.pool.completionCh:
-		if !ok {
-			return true
-		}
-
-		if ctx.Err() != nil {
-			sr.keep(done.nodeID, stoppedResult(done.result))
-
-			return true
-		}
-
-		sr.keep(done.nodeID, done.result)
-
-		// A failed story, and a story skipped because a step cannot
-		// run against this CSMS (ADR 0026), never satisfy their
-		// dependents. A cached skip does (isPassingStatus).
-		if !isPassingStatus(done.result.Status, done.result.CacheStatus) {
-			for _, nodeID := range sr.schedState.propagateFailures(done.nodeID, done.result) {
-				sr.reportFinished(nodeID)
-			}
-		}
-
-		sr.dispatchBatch(ctx)
+		return
 	}
 
-	return false
+	sr.keep(done.nodeID, done.result)
+
+	// A failed story, and a story skipped because a step cannot
+	// run against this CSMS (ADR 0026), never satisfy their
+	// dependents. A cached skip does (isPassing).
+	if !isPassing(done.result) {
+		for _, nodeID := range sr.schedState.propagateFailures(done.nodeID, done.result) {
+			sr.reportFinished(nodeID)
+		}
+	}
+
+	sr.dispatchBatch(ctx)
 }
 
 // keep stores and reports the result of a node that ran.
@@ -684,30 +548,20 @@ func stoppedResult(result StoryResult) StoryResult {
 	return result
 }
 
-// execParams bundles the parameters needed to execute a single story node.
-// The struct is used to avoid exceeding the 8-argument function limit.
+// execParams is a story node and the run that executes it.
 type execParams struct {
-	emitter     *emitter
-	nodeID      string
-	storyNode   storyNode
-	cfg         Config
-	storyCache  cache.Cache
-	lockDir     string
-	lockTimeout time.Duration
-	clk         clock.Clock
-	runID       string
-	inProcess   *sync.Map
-	// storyIdx maps story ID → *ast.Story for inline prerequisite lookup.
-	storyIdx storyIndex
+	*runEnv
+
+	storyNode storyNode
 }
 
-// makeExecFunc constructs the execution function for a single story
-// node. The returned function follows the double-checked acquire
-// pattern from ADR 0016 -"Acquire pattern".
-func makeExecFunc(params execParams) func(ctx context.Context) StoryResult {
-	return func(ctx context.Context) StoryResult {
-		return execStoryNode(ctx, params)
-	}
+// runStory executes the story and sets the times of its result.
+func (p execParams) runStory(ctx context.Context, startedAt time.Time) StoryResult {
+	result := executeStory(ctx, p)
+	result.StartedAt = startedAt
+	result.FinishedAt = p.clk.Now()
+
+	return result
 }
 
 // execStoryNode implements the execution logic for one story node following
@@ -723,9 +577,7 @@ func execStoryNode(ctx context.Context, params execParams) StoryResult {
 	cacheKey, keyErr := buildCacheKey(params)
 
 	if params.cfg.NoCache || keyErr != nil {
-		result := executeStory(ctx, params)
-		result.StartedAt = startedAt
-		result.FinishedAt = params.clk.Now()
+		result := params.runStory(ctx, startedAt)
 		result.CacheStatus = CacheBypassed
 
 		return result
@@ -747,7 +599,7 @@ func execWithDedup(
 	cacheKey cache.Key,
 	startedAt time.Time,
 ) StoryResult {
-	rawOnce, _ := params.inProcess.LoadOrStore(params.nodeID, &sync.Once{})
+	rawOnce, _ := params.inProcess.LoadOrStore(params.storyNode.nodeID, &sync.Once{})
 	once, ok := rawOnce.(*sync.Once)
 
 	if !ok {
@@ -770,11 +622,7 @@ func execWithDedup(
 	}
 
 	// Cache miss even after the Once: execute fresh.
-	result := executeStory(ctx, params)
-	result.StartedAt = startedAt
-	result.FinishedAt = params.clk.Now()
-
-	return result
+	return params.runStory(ctx, startedAt)
 }
 
 // openLock acquires the cache lock for the given lockPath, choosing
@@ -825,8 +673,6 @@ func lockFailureResult(
 				Severity: severityError,
 			},
 		},
-		Trace:      nil,
-		CauseChain: nil,
 	}
 }
 
@@ -860,9 +706,7 @@ func executeWithLock(
 	}
 
 	// Step 4: execute the story.
-	result := executeStory(ctx, params)
-	result.StartedAt = startedAt
-	result.FinishedAt = params.clk.Now()
+	result := params.runStory(ctx, startedAt)
 
 	// Steps 5–6: write the result to the cache. A failed story is not
 	// stored, so it runs again next time.
@@ -927,9 +771,6 @@ func cacheHitResult(
 		CacheStatus: cacheStatus,
 		StartedAt:   startedAt,
 		FinishedAt:  params.clk.Now(),
-		Findings:    nil,
-		Trace:       nil,
-		CauseChain:  nil,
 	}
 }
 
@@ -962,14 +803,7 @@ func writeToCache(
 		ttl = *cacheTTL
 	}
 
-	entry := cache.Entry{
-		Result:    encoded,
-		Trace:     nil,
-		WrittenAt: time.Time{},
-		TTL:       ttl,
-	}
-
-	_ = storyCache.Put(ctx, key, entry)
+	_ = storyCache.Put(ctx, key, cache.Entry{Result: encoded, TTL: ttl})
 }
 
 // buildRunResult assembles the final RunResult from the scheduler
@@ -982,21 +816,14 @@ func buildRunResult(
 	topoOrder []string,
 	results map[string]StoryResult,
 ) *RunResult {
-	stories := make([]StoryResult, 0, len(topoOrder))
+	stories := make([]StoryResult, len(topoOrder))
+	summary := Summary{Total: len(topoOrder)}
 
-	summary := Summary{
-		Total: len(topoOrder),
+	for order, nodeID := range topoOrder {
+		stories[order] = results[nodeID]
+		stories[order].Order = order
+		accumulateSummary(&summary, stories[order])
 	}
-
-	for orderIdx, nodeID := range topoOrder {
-		result := resolveNodeResult(nodeID, orderIdx, results)
-		stories = append(stories, result)
-		accumulateSummary(&summary, result)
-	}
-
-	slices.SortFunc(stories, func(a, b StoryResult) int {
-		return a.Order - b.Order
-	})
 
 	return &RunResult{
 		RunID:      runID,
@@ -1005,37 +832,6 @@ func buildRunResult(
 		Stories:    stories,
 		Summary:    summary,
 	}
-}
-
-// resolveNodeResult returns the recorded result for nodeID, or a synthetic
-// skipped result when the node never executed.
-func resolveNodeResult(
-	nodeID string,
-	orderIdx int,
-	results map[string]StoryResult,
-) StoryResult {
-	result, ok := results[nodeID]
-	if !ok {
-		parts := splitNodeID(nodeID)
-		result = StoryResult{
-			Order:       orderIdx,
-			TestID:      parts.storyID,
-			ScopeKey:    parts.scopeKey,
-			Status:      StatusSkipped,
-			CacheStatus: CacheMiss,
-			StartedAt:   time.Time{},
-			FinishedAt:  time.Time{},
-			Findings: []Finding{
-				{Message: "not executed", Severity: severityInfo},
-			},
-			Trace:      nil,
-			CauseChain: nil,
-		}
-	}
-
-	result.Order = orderIdx
-
-	return result
 }
 
 // accumulateSummary increments the appropriate counter in summary based on
@@ -1179,12 +975,23 @@ func indexStories(stories []*ast.Story) (storyIndex, error) {
 func walkStoryFiles(root string) ([]*ast.Story, error) {
 	var stories []*ast.Story
 
-	err := filepath.WalkDir(root, func(
-		path string,
-		dirEntry fs.DirEntry,
-		walkErr error,
-	) error {
-		return visitStoryFile(path, dirEntry, walkErr, &stories)
+	err := filepath.WalkDir(root, func(path string, dirEntry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+
+		if dirEntry.IsDir() || filepath.Ext(path) != ".story" {
+			return nil
+		}
+
+		storyAST, err := readStory(path)
+		if err != nil {
+			return err
+		}
+
+		stories = append(stories, storyAST)
+
+		return nil
 	})
 	if err != nil {
 		return nil, fmt.Errorf("runner: walk stories: %w", err)
@@ -1193,38 +1000,21 @@ func walkStoryFiles(root string) ([]*ast.Story, error) {
 	return stories, nil
 }
 
-// visitStoryFile is the WalkDir callback for walkStoryFiles. It parses
-// .story files and appends them to stories; directories and non-.story
-// files are skipped.
-func visitStoryFile(
-	path string,
-	dirEntry fs.DirEntry,
-	walkErr error,
-	stories *[]*ast.Story,
-) error {
-	if walkErr != nil {
-		return walkErr
-	}
-
-	if dirEntry.IsDir() || filepath.Ext(path) != ".story" {
-		return nil
-	}
-
+// readStory reads and parses one .story file.
+func readStory(path string) (*ast.Story, error) {
 	cleanPath := filepath.Clean(path)
 
-	data, readErr := os.ReadFile(cleanPath)
-	if readErr != nil {
-		return fmt.Errorf("read %q: %w", cleanPath, readErr)
+	data, err := os.ReadFile(cleanPath)
+	if err != nil {
+		return nil, fmt.Errorf("read %q: %w", cleanPath, err)
 	}
 
-	storyAST, parseErr := story.Parse(path, data)
-	if parseErr != nil {
-		return fmt.Errorf("parse %q: %w", path, parseErr)
+	storyAST, err := story.Parse(path, data)
+	if err != nil {
+		return nil, fmt.Errorf("parse %q: %w", path, err)
 	}
 
-	*stories = append(*stories, storyAST)
-
-	return nil
+	return storyAST, nil
 }
 
 // resolveCacheDir returns the effective cache directory, applying
@@ -1250,25 +1040,10 @@ func resolveCacheDir(dir string) (string, error) {
 	return filepath.Join(homeDir, ".cache", "octane", "cache"), nil
 }
 
-// generateRunID produces a time-ordered unique identifier for the
-// run. Format is a 16-character hex string encoding the nanosecond
-// Unix timestamp. A ULID library is intentionally avoided to honour
-// the no-new-dependency rule (constitution principle V).
-func generateRunID(clk clock.Clock) string {
-	now := clk.Now()
+// splitNodeID returns the story id and the scope key of a node ID made by
+// makeNodeID. Story IDs never contain a "/".
+func splitNodeID(nodeID string) (storyID, scopeKey string) {
+	storyID, scopeKey, _ = strings.Cut(nodeID, "/")
 
-	return fmt.Sprintf("%016x", now.UnixNano())
-}
-
-// splitNodeID parses a DAG node ID of the form "story_id/scope_key"
-// or just "story_id" (when scope is global). Story IDs are
-// snake_case (no "/"); scope keys are alphanumeric station handles
-// ("CP01") or run IDs (hex strings). The split is safe because
-// story IDs never contain a "/".
-func splitNodeID(nodeID string) nodeIDParts {
-	if before, after, ok := strings.Cut(nodeID, "/"); ok {
-		return nodeIDParts{storyID: before, scopeKey: after}
-	}
-
-	return nodeIDParts{storyID: nodeID}
+	return storyID, scopeKey
 }
