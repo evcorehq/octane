@@ -54,6 +54,10 @@ a command.
   stays unchanged.
 - The contract only sets up the test. The verdict still comes from the
   wire alone.
+- [openapi.yaml](https://github.com/evcorehq/octane/blob/master/docs/control-contract/openapi.yaml)
+  describes the contract. The repository
+  [octane-adapters](https://github.com/evcorehq/octane-adapters) holds
+  adapters, and a guide to write one.
 - The contract is the same for every CSMS, so scenarios stay identical.
 - Without a control endpoint, OCTANE behaves as described above: it logs
   each operator step for a person.
