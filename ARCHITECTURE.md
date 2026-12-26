@@ -642,6 +642,10 @@ whose status, message sequence or payloads differ once free values
 compared by their order of first use. It checks a CSMS against the
 pinned CitrineOS run. Defined in **ADR 0022**.
 
+`octane score` reads one or more `octane.json` reports and gives the CSMS a
+score from 0 to 1000 for each OCPP version. `pkg/score` holds the formula.
+Defined in **ADR 0034**.
+
 The Robot XML emitter pins to the Robot Framework 7.x schema, version
 5. A golden test asserts the produced XML matches a fixed file; an
 integration test pipes the XML through Robot's own `rebot` tool to
@@ -660,6 +664,7 @@ octane run --csms-endpoint ws://localhost:9210                        # stories 
 octane run scenarios/v16/station_boot_accepted.story --csms-endpoint ws://localhost:9210
 octane validate stories scenarios/v16                                 # no CSMS connection
 octane compare reports/citrineos reports/engine                       # same behaviour on the wire?
+octane score reports/run-1 reports/run-2 reports/run-3                # how good is this CSMS?
 ```
 
 Configuration resolves in this order, each level overriding the
@@ -811,6 +816,7 @@ octane/
 │   ├── keywords/                    # api, registry, primitive, lifecycle, ocpp16, ocpp2, ocpp201, ocpp21
 │   ├── report/                      # report model, JSON and Robot XML writers
 │   ├── runner/                      # dependency graph, sharding, execution
+│   ├── score/                       # score of a CSMS (ADR 0034)
 │   ├── story/                       # .story lexer, parser, AST, diagnostics
 │   ├── transport/                   # WebSocket dialing and station connections
 │   └── wire/                        # OCPP-J frame parsing and encoding
