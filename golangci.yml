@@ -214,6 +214,10 @@ linters:
             - github.com/evcorehq/virtual-evse/vevseapi
             - google.golang.org/grpc
             - google.golang.org/protobuf
+            # The terminal output of cmd/octane (ADR 0033).
+            - charm.land/fang/v2
+            - charm.land/lipgloss/v2
+            - github.com/charmbracelet/x/term
             - github.com/spf13/cobra
             - github.com/spf13/cobra/doc
             - go.yaml.in/yaml/v3

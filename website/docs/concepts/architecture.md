@@ -33,7 +33,7 @@ trustworthy.
 │  pool, content-addressed cache, deterministic clock & RNG.   │
 └────────────────────────────────────────────────────────────┘
                     ▼  emits
-        report.json (native, byte-deterministic)
+        octane.json (native, byte-deterministic)
         output.xml  (Robot Framework 7.x schema)
 ```
 
@@ -108,7 +108,7 @@ single Go binary, which keeps CI light and distribution simple.
 
 ## Reports fall out of one tree
 
-Every run produces both `report.json` (OCTANE-native, byte-deterministic,
+Every run produces both `octane.json` (OCTANE-native, byte-deterministic,
 the source of truth) and `output.xml` (Robot Framework 7.x schema) from
 the *same* in-memory report tree, so the two always agree. See
 [Reports](../operations/reports.md).

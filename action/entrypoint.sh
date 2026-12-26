@@ -97,6 +97,24 @@ if [[ -n "${INPUT_OCPP_VERSION:-}" ]]; then
     RUN_ARGS+=(--ocpp-version "${INPUT_OCPP_VERSION}")
 fi
 
+# The filters take lists, separated by spaces.
+add_filter() {
+    local flag="$1" values value
+    read -ra values <<< "$2"
+    for value in "${values[@]}"; do
+        RUN_ARGS+=("${flag}" "${value}")
+    done
+}
+
+add_filter --story "${INPUT_STORY:-}"
+add_filter --tag "${INPUT_TAG:-}"
+add_filter --spec "${INPUT_SPEC:-}"
+add_filter --match "${INPUT_MATCH:-}"
+
+if [[ -n "${INPUT_FAILED_FROM:-}" ]]; then
+    RUN_ARGS+=(--failed-from "${INPUT_FAILED_FROM}")
+fi
+
 if [[ -n "${INPUT_SHARD:-}" ]]; then
     RUN_ARGS+=(--shard "${INPUT_SHARD}")
 fi

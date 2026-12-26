@@ -101,7 +101,9 @@ The published action wraps the binary in a container:
 | `config` | `octane.yml` | Path to the config file. |
 | `cache-dir` | `` | Cache directory override. |
 | `report-dir` | `reports/` | Output directory for reports. |
-| `ocpp-version` | `` | Restrict to stories declaring this version. |
+| `ocpp-version` | `` | Restrict to stories declaring this version, or `all`. |
+| `story`, `tag`, `spec`, `match` | `` | Select stories, as the [flags of `octane run`](../reference/cli.md#select-stories). Each takes a list, separated by spaces. |
+| `failed-from` | `` | Run only the stories that failed in the report of an earlier run. |
 | `shard` | `` | Shard index in `N/M` format. |
 | `max-parallel` | `1` | Max stories run concurrently. |
 | `no-cache` | `false` | Bypass the result cache. |

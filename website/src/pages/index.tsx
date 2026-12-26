@@ -137,7 +137,7 @@ const FEATURES: Feature[] = [
   {
     index: '05',
     title: 'Deterministic reports',
-    body: 'Each run emits a byte-stable report.json plus a Robot Framework output.xml from a single tree — ready for Allure, ReportPortal, Jenkins, GitLab, and Actions.',
+    body: 'Each run emits a byte-stable octane.json plus a Robot Framework output.xml from a single tree — ready for Allure, ReportPortal, Jenkins, GitLab, and Actions.',
   },
   {
     index: '06',

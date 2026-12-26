@@ -139,6 +139,10 @@ type Config struct {
 	// G6.
 	NoWait bool
 
+	// Filter selects the stories to run (ADR 0033). It applies before the
+	// shard. The prerequisites of a selected story always run.
+	Filter Filter
+
 	// ShardIndex is the zero-based index of this shard in a
 	// sharded CI fan-out. Only stories whose
 	// sha256(test_id)[:8] mod ShardTotal == ShardIndex are

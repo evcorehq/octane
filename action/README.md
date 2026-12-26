@@ -49,7 +49,12 @@ The stories and `octane.yml` come from your repository's workspace.
 | `config`               | no       | `octane.yml` | Path to the configuration file in the workspace.               |
 | `cache-dir`            | no       | `""`         | Cache directory override.                                      |
 | `report-dir`           | no       | `reports/`   | Directory for the generated reports.                           |
-| `ocpp-version`         | no       | `""`         | Restrict the run to stories declaring this OCPP version.       |
+| `ocpp-version`         | no       | `""`         | Restrict the run to stories declaring this OCPP version, or `all`. |
+| `story`                | no       | `""`         | Ids of the stories to run, separated by spaces. `*` stands for any text (ADR 0033). |
+| `tag`                  | no       | `""`         | Tags, separated by spaces. A story must have all of them.      |
+| `spec`                 | no       | `""`         | Sections or use cases, separated by spaces, such as `5.13` or `K01`. |
+| `match`                | no       | `""`         | Words that a story must have in its name, id, tags, `Spec-Ref` or path. |
+| `failed-from`          | no       | `""`         | Report of an earlier run. Only the stories that failed in it run. Not together with `story`. |
 | `shard`                | no       | `""`         | Shard in `N/M` format, to split stories across parallel jobs.  |
 | `max-parallel`         | no       | `1`          | Maximum number of stories run concurrently.                    |
 | `no-cache`             | no       | `false`      | Set to `true` to bypass the result cache.                      |

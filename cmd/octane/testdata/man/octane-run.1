@@ -18,6 +18,12 @@ octane searches the stories_dir configured in octane.yml (default:
 "scenarios").
 
 .PP
+The filter flags --story, --tag, --spec, --match and --failed-from select
+stories. A story must match all of them. The prerequisites of a selected
+story run too. Use "octane list" with the same flags to see the selection.
+A filter that selects no story ends with exit code 64.
+
+.PP
 Sharding splits the story set across CI workers:
   --shard 1/4   run the first quarter of stories
   --shard 2/4   run the second quarter, etc.
@@ -52,6 +58,10 @@ Sharding splits the story set across CI workers:
 	exit with failure when reached: "any" (default) or "major"
 
 .PP
+\fB--failed-from\fP=""
+	only the stories that failed in this report, and those skipped because of them; an octane.json, or a report directory, which gives its last run
+
+.PP
 \fB--fleet-csms-endpoint\fP=""
 	base WebSocket URL of the CSMS as the stations of a fleet see it, e.g. "ws://host.docker.internal:9210/" (default: --csms-endpoint)
 
@@ -72,6 +82,10 @@ Sharding splits the story set across CI workers:
 	maximum wait time to acquire a cache lock (default: 60s)
 
 .PP
+\fB--match\fP=[]
+	only stories with these words in the name, id, tags, Spec-Ref or path
+
+.PP
 \fB--max-parallel\fP=0
 	maximum number of stories to run concurrently
 
@@ -85,7 +99,7 @@ Sharding splits the story set across CI workers:
 
 .PP
 \fB--ocpp-version\fP=""
-	restrict run to stories declaring this OCPP version ("1.6", "2.0.1" or "2.1")
+	restrict run to stories declaring this OCPP version: "1.6", "2.0.1", "2.1", or "all"
 
 .PP
 \fB--param\fP=[]
@@ -100,12 +114,24 @@ Sharding splits the story set across CI workers:
 	shard index in "N/M" format (e.g. "1/4" for the first of four shards)
 
 .PP
+\fB--spec\fP=[]
+	only stories whose Spec-Ref names this section or use case, such as "5.13", "K01" or "K"; may be repeated, for more sections
+
+.PP
 \fB--station-cert-file\fP=""
 	PEM file with the client certificate of the station for security profile 3; its commonName is the serial number of the station
 
 .PP
 \fB--station-key-file\fP=""
 	PEM file with the private key of --station-cert-file
+
+.PP
+\fB--story\fP=[]
+	only the story with this id; "*" stands for any text; may be repeated, for more stories
+
+.PP
+\fB--tag\fP=[]
+	only stories with this tag; may be repeated, a story must have all of them
 
 .PP
 \fB--values-file\fP=""
@@ -127,6 +153,14 @@ Sharding splits the story set across CI workers:
 .PP
 \fB-v\fP, \fB--verbose\fP[=false]
 	enable verbose output
+
+
+.SH EXAMPLE
+.EX
+  octane run scenarios/v16 --csms-endpoint ws://localhost:9210
+  octane run --tag reservation --csms-endpoint ws://localhost:9210
+  octane run --failed-from reports/ --csms-endpoint ws://localhost:9210
+.EE
 
 
 .SH SEE ALSO

@@ -88,7 +88,7 @@ Outside parallel blocks, steps run sequentially in declared order.
 
 # REPORTS
 
-Every run produces *report.json* in OCTANE's native, byte-deterministic
+Every run produces *octane.json* in OCTANE's native, byte-deterministic
 format and (when configured) *output.xml* in Robot Framework's output
 schema. The native JSON is the source of truth for certification
 submissions; the XML is for ecosystem reporting tools (Allure,

@@ -178,9 +178,14 @@ Useful `run` flags:
 | `--csms-client-certificate-endpoint` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
 | `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
 | `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. |
+| `--story` | Only the story with this id; `*` stands for any text. Repeat it for more stories. |
+| `--tag` | Only stories with this tag. Repeat it: a story must have all of them. |
+| `--spec` | Only stories whose `Spec-Ref` names this section, use case or block, such as `5.13`, `K01` or `K`. |
+| `--match` | Only stories with these words in the name, id, tags, `Spec-Ref` or path. |
+| `--failed-from` | Only the stories that failed in the report of an earlier run. |
 | `--max-parallel` | Maximum concurrently executing stories. |
 | `--shard N/M` | Run one shard of the selected story set in CI. |
-| `--ocpp-version` | Restrict execution to a declared OCPP version, `1.6`, `2.0.1` or `2.1`. |
+| `--ocpp-version` | Restrict execution to a declared OCPP version, `1.6`, `2.0.1`, `2.1`, or `all`. |
 | `--lock-timeout` | Maximum wait for a cache lock; default is `60s`. |
 | `--no-wait` | Fail immediately if a cache lock is busy. |
 | `--insecure-skip-verify` | Disable TLS certificate verification. |

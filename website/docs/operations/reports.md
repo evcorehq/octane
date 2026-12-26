@@ -11,7 +11,7 @@ certification, the other for the wider test-tooling ecosystem.
 
 | File | Format | Purpose |
 |---|---|---|
-| `report.json` | OCTANE-native, byte-deterministic | The source of truth for conformance. |
+| `octane.json` | OCTANE-native, byte-deterministic | The source of truth for conformance. |
 | `output.xml` | Robot Framework 7.x output schema | Feeds Allure, ReportPortal, Jenkins, GitLab, GitHub Actions. |
 
 The run also prints the location to stdout:
@@ -23,7 +23,7 @@ report-dir=reports/run-20260628-1/
 
 Change the base directory with `--report-dir` (default `reports/`).
 
-## `report.json`
+## `octane.json`
 
 The native report carries the metadata needed to reproduce and audit a
 run, plus a per-scenario tree of steps with wire frames attached:
@@ -60,7 +60,7 @@ change in observed behavior.
 ```
 
 :::note Illustrative shape
-The JSON above shows the *kind* of information `report.json` carries; treat
+The JSON above shows the *kind* of information `octane.json` carries; treat
 the actual file emitted by your build as authoritative.
 :::
 
