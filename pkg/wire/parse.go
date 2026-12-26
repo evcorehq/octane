@@ -274,9 +274,14 @@ func ParseError(frame []any) (Error, error) {
 		return Error{}, fsErr
 	}
 
-	errorDesc, fsErr := stringAt(frame, errDescElem, "errorDescription")
-	if fsErr != nil {
-		return Error{}, fsErr
+	// The description may be empty: "Should be filled in if possible, otherwise a
+	// clear empty string" (OCPP-J 1.6, section 4.2.3).
+	errorDesc, ok := frame[errDescElem].(string)
+	if !ok {
+		return Error{}, frameShape(
+			frame,
+			fmt.Sprintf("element %d (errorDescription) must be a string", errDescElem),
+		)
 	}
 
 	details, fsErr := mapAt(frame, errDetailsElem, "details")

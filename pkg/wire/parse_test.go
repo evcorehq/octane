@@ -442,6 +442,25 @@ func TestParseErrorNonStringErrorCode(t *testing.T) {
 	errorErrShape(t, frame)
 }
 
+// TestParseErrorEmptyDescription verifies that an empty errorDescription is
+// accepted: OCPP-J asks for an empty string when there is no description.
+func TestParseErrorEmptyDescription(t *testing.T) {
+	t.Parallel()
+
+	frame := []any{
+		float64(wire.MessageTypeError),
+		testID1,
+		actionNotImplemented,
+		emptyString,
+		map[string]any{},
+	}
+
+	got, err := wire.ParseError(frame)
+	if err != nil || got.ErrorCode != actionNotImplemented || got.ErrorDescription != emptyString {
+		t.Fatalf("ParseError = %+v, %v; want an empty description", got, err)
+	}
+}
+
 // TestParseErrorNonStringDescription verifies that a non-string
 // errorDescription is rejected.
 func TestParseErrorNonStringDescription(t *testing.T) {
