@@ -5,10 +5,10 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'OCTANE',
-  tagline: 'Wire-level OCPP 1.6J and 2.0.1 conformance testing for CSMS teams',
+  tagline: 'Wire-level OCPP 1.6J, 2.0.1 and 2.1 conformance testing for CSMS teams',
   favicon: 'img/favicon.svg',
 
-  url: 'https://octane.dev',
+  url: 'https://evcorehq.github.io',
   baseUrl: '/octane/',
 
   organizationName: 'evcorehq',
@@ -79,12 +79,12 @@ const config: Config = {
       {
         name: 'keywords',
         content:
-          'OCPP, OCPP 1.6J, OCPP 2.0.1, conformance testing, CSMS, EV charging, charge point, charging station, wire-level testing, Robot Framework',
+          'OCPP, OCPP 1.6J, OCPP 2.0.1, OCPP 2.1, conformance testing, CSMS, EV charging, charge point, charging station, wire-level testing, Robot Framework',
       },
       {
         name: 'description',
         content:
-          'OCTANE is an open-source conformance harness for OCPP 1.6J and 2.0.1. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required.',
+          'OCTANE is an open-source conformance harness for OCPP 1.6J, 2.0.1 and 2.1. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required.',
       },
     ],
     colorMode: {
@@ -143,7 +143,7 @@ const config: Config = {
               label: 'Dependency graph & caching',
               to: '/docs/concepts/dependency-graph',
             },
-            { label: 'OCPP 1.6 coverage', to: '/docs/reference/ocpp-coverage' },
+            { label: 'OCPP coverage', to: '/docs/reference/ocpp-coverage' },
           ],
         },
         {

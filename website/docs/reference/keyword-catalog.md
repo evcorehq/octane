@@ -11,10 +11,7 @@ order, how steps match) see the
 
 :::tip Your build is the source of truth
 `octane keywords list` prints the keywords actually compiled into your
-binary, in the form `[<layer>] [<ocpp-version>] <pattern>`. In the current
-pre-alpha build that command wires in only the **primitive** layer; the
-**domain** patterns below are defined in `pkg/keywords/ocpp16` and are
-listed here for authoring reference.
+binary, in the form `[<layer>] [<ocpp-version>] <pattern>`.
 :::
 
 ## Primitive layer

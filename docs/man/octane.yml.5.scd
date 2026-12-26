@@ -133,4 +133,4 @@ report:
 *octane*(1), *octane-run*(1), *octane-validate*(1), *octane.story*(5),
 *octane*(7)
 
-The full schema and validation rules: <https://octane.dev/docs/reference/config-schema>.
+The full schema and validation rules: <https://evcorehq.github.io/octane/docs/reference/config-schema>.

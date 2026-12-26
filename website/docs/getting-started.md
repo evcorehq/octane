@@ -12,14 +12,14 @@ single story, then run the whole suite.
 
 | You need | Why |
 |---|---|
-| **Go 1.26+** | OCTANE builds from source; there are no published packages yet. |
-| **A reachable CSMS** | The system under test, speaking OCPP-J 1.6 over WebSocket. |
+| **Go 1.26+** | This guide builds OCTANE from source. |
+| **A reachable CSMS** | The system under test, speaking OCPP-J over WebSocket. This guide uses OCPP 1.6. |
 | **Docker** (optional) | The quickest way to stand up the reference CSMS, CitrineOS. |
 
-:::info Pre-alpha
-OCTANE is pre-alpha and ships only as source today. See
-[Installation](./installation.md) for the full build, shell-completion,
-and man-page details.
+:::info Why from source
+The stories are in the repository, so you need the clone anyway, and the
+latest release has OCPP 1.6 only. [Installation](./installation.md) has the
+packages, the container image, shell completion and the man pages.
 :::
 
 ## 1. Build the CLI
@@ -95,24 +95,28 @@ With no story paths given, OCTANE discovers every `.story` file under
 into topological order, and executes it — skipping anything the cache
 already knows passed.
 
+Some stories need an operator step, such as "ask the CSMS to reset this
+station". OCTANE prints each one for a person to do. A
+[control adapter](./operations/other-csms.md) does them for you.
+
 ## 6. Read the result summary
 
 On completion OCTANE prints a one-line summary and the report location:
 
 ```text
-passed=12 failed=0 skipped=0 cache-hits=3
-report-dir=reports/run-20260628-1/
+passed=82 failed=0 skipped=0 cache-hits=0
+report-dir=reports/18f4b5e72a48f21e
 ```
 
 | Field | Meaning |
 |---|---|
 | `passed` | Stories that ran and whose assertions all held. |
 | `failed` | Stories that ran with at least one failed assertion. |
-| `skipped` | Stories that did not run because a prerequisite failed. |
+| `skipped` | Stories that did not run: a prerequisite failed, or the CSMS or the setup does not offer what the story needs. |
 | `cache-hits` | Stories skipped because a cached result was still valid. |
 
-The process [exit code](./reference/exit-codes.md) is `0` when everything
-passed and `1` when any story failed — exactly what a CI gate needs. Each
+The process [exit code](./reference/exit-codes.md) is `0` when no story
+failed and `1` when any story failed — exactly what a CI gate needs. Each
 run writes a deterministic `octane.json` and a Robot Framework
 `output.xml` under `reports/<run-id>/`; see [Reports](./operations/reports.md).
 
