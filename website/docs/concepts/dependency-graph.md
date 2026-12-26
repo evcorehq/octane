@@ -89,17 +89,23 @@ only if **all** components match the current invocation:
 |---|---|
 | `test_id` | the story's `Id` |
 | `scope_key` | station handle (`per-station`), run ID (`per-run`), or empty (`global`) |
-| `csms_endpoint_sha` | hash of URL + subprotocol + auth mode |
+| `csms_endpoint_sha` | hash of the CSMS addresses, the client certificate, the TLS check, and whether there is a control endpoint |
 | `octane_version` | the binary's build info |
 | `ocpp_version` | from the story or config |
 | `story_content_sha` | the story file **plus all of its prerequisites' content** |
-| `parameter_sha` | the bound parameters |
+| `parameter_sha` | the parameters and the values of the run |
 
 Editing any file in the dependency chain, upgrading OCTANE, switching CSMS
 endpoints, or changing parameters all invalidate cleanly: the new key
 resolves to a new path, and the old path simply becomes unreachable and is
 pruned by age. A per-story `Cache-TTL` adds time-based invalidation
 (defaults: `1h` for helpers, infinite for conformance stories).
+
+Only a story that passed is stored. A story that failed or was skipped runs
+again next time.
+
+The key does not know the version of the CSMS. After you change the CSMS at
+the same address, run with `--no-cache` or clear the cache.
 
 ### Wire-trace splitting
 
@@ -130,7 +136,7 @@ well. See [CI integration](../operations/ci-integration.md).
 octane cache info             # location, size, entry count
 octane cache prune --max-age 24h   # drop entries older than the cutoff
 octane cache clear            # remove all results
-octane cache key <story-id>   # print the resolved cache key
+octane cache key <story-id>   # print a key with placeholder values
 ```
 
 To force a clean run, pass `--no-cache` (every story executes; `cache-hits`

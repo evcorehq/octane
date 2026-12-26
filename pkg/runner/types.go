@@ -163,6 +163,10 @@ type Config struct {
 	// be CacheBypassed.
 	NoCache bool
 
+	// OctaneVersion is the version of the program that runs the stories. It
+	// is part of the cache key, so a new version runs every story again.
+	OctaneVersion string
+
 	// NoTraceOnPass, when true, suppresses wire trace
 	// capture for stories that pass. This reduces cache
 	// entry size and report verbosity for green runs.

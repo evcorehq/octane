@@ -97,8 +97,9 @@ octane run scenarios/v16 --csms-endpoint ws://localhost:9210 --no-wait
 ### Stale or unexpected `cache-hits`
 
 The cache key already includes the story content and all of its
-prerequisites, so editing a story invalidates it automatically. If you
-still want a guaranteed-fresh run:
+prerequisites, so editing a story invalidates it automatically. The key does
+not know when the CSMS itself changed. After a change in the CSMS, make a
+fresh run:
 
 ```bash
 octane run scenarios/v16 --csms-endpoint ws://localhost:9210 --no-cache
@@ -110,7 +111,6 @@ Inspect the cache directly:
 
 ```bash
 octane cache info
-octane cache key boot_sequence_accepted
 ```
 
 ### "no match" for a step at preflight
