@@ -436,6 +436,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A connection of a station has its own HTTP transport. Before, `ws://`
   connections shared one with the rest of the program, and a dial failed now and
   then with "CloseIdleConnections called".
+- The client of the control contract has its own HTTP transport too. Before, an
+  operator step could fail in the same way.
 - `octane run` and `octane list` fail when two story files declare the same id,
   and name both files. Before, a run held only one of the two and said nothing.
 - The OCPP 2.0.1 story for a transaction profile is now

@@ -103,8 +103,8 @@ type Client struct {
 
 // New returns a client for the adapter at baseURL. When token is not empty,
 // every request carries it as "Authorization: Bearer <token>". When httpClient
-// is nil, the client uses [http.DefaultClient], which verifies TLS
-// certificates.
+// is nil, the client has an HTTP transport of its own, which verifies TLS
+// certificates and takes the proxy from the environment.
 func New(baseURL, token string, httpClient *http.Client) (*Client, error) {
 	base, err := url.Parse(baseURL)
 	if err != nil || base.Host == "" || (base.Scheme != "http" && base.Scheme != "https") {
@@ -112,7 +112,10 @@ func New(baseURL, token string, httpClient *http.Client) (*Client, error) {
 	}
 
 	if httpClient == nil {
-		httpClient = http.DefaultClient
+		// Never the shared [http.DefaultTransport]: other code can close its
+		// idle connections while a request takes one of them, and the request
+		// then fails.
+		httpClient = &http.Client{Transport: &http.Transport{Proxy: http.ProxyFromEnvironment}}
 	}
 
 	base.Path = strings.TrimRight(base.Path, "/")
