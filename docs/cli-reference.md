@@ -46,6 +46,7 @@ are searched recursively. When no paths are given, OCTANE searches the
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy instead of waiting. |
 | `--insecure-skip-verify` | bool | `false` | Disable TLS certificate verification. Emits a warning banner. Do not use in production. |
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
+| `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
 | `--fail-on` | string | `any` | Exit with code 1 when this threshold is reached. `any` (default) fails on the first failed story. `major` is reserved. |
 
 **Output**
@@ -63,7 +64,7 @@ passed=N failed=M skipped=K cache-hits=J
 | `0` | No story failed. Skipped stories do not change the code (ADR 0026). |
 | `1` | One or more stories failed. |
 | `64` | Configuration or flag error. |
-| `2` | I/O error (cache, file read, report write) or internal error (bug in OCTANE). |
+| `2` | I/O error (cache, file read, report write) or internal error (bug in OCTANE), or a run that was stopped with `Ctrl-C`. |
 
 ---
 

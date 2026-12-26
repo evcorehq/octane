@@ -17,14 +17,20 @@ type traceRecorder struct {
 	mu     sync.Mutex
 	hide   redactor
 	frames [][]byte
+	// events reports each frame, or is nil.
+	events *storyEvents
 }
 
-// record appends a copy of one frame as JSON text, without passwords.
-func (t *traceRecorder) record(text []byte) {
-	t.mu.Lock()
-	defer t.mu.Unlock()
+// record appends a copy of one frame as JSON text, without passwords, and
+// reports it. station sent it, or received it from the CSMS.
+func (t *traceRecorder) record(station string, isReceived bool, text []byte) {
+	text = t.hide.text(text)
 
-	t.frames = append(t.frames, t.hide.text(text))
+	t.mu.Lock()
+	t.frames = append(t.frames, text)
+	t.mu.Unlock()
+
+	t.events.message(station, isReceived, text)
 }
 
 // trace returns the frames recorded so far.
@@ -37,10 +43,10 @@ func (t *traceRecorder) trace() *Trace {
 
 // recordFrame records frame as JSON text. A frame that does not encode
 // is left out; the station itself reports that error.
-func (t *traceRecorder) recordFrame(frame []any) {
+func (t *traceRecorder) recordFrame(station string, isReceived bool, frame []any) {
 	text, err := json.Marshal(frame)
 	if err == nil {
-		t.record(text)
+		t.record(station, isReceived, text)
 	}
 }
 
@@ -50,14 +56,15 @@ func (t *traceRecorder) recordFrame(frame []any) {
 type tracedStation struct {
 	api.Station
 
-	trace *traceRecorder
+	handle string
+	trace  *traceRecorder
 }
 
 // Send sends frame and records it once the station accepted it.
 func (s tracedStation) Send(ctx context.Context, frame []any) error {
 	err := s.Station.Send(ctx, frame)
 	if err == nil {
-		s.trace.recordFrame(frame)
+		s.trace.recordFrame(s.handle, false, frame)
 	}
 
 	return err //nolint:wrapcheck // the wrapper must return the station's error unchanged
@@ -68,7 +75,7 @@ func (s tracedStation) Send(ctx context.Context, frame []any) error {
 func (s tracedStation) SendText(ctx context.Context, data []byte) error {
 	err := s.Station.SendText(ctx, data)
 	if err == nil {
-		s.trace.record(data)
+		s.trace.record(s.handle, false, data)
 	}
 
 	return err //nolint:wrapcheck // the wrapper must return the station's error unchanged
@@ -78,7 +85,7 @@ func (s tracedStation) SendText(ctx context.Context, data []byte) error {
 func (s tracedStation) Expect(ctx context.Context) ([]any, error) {
 	frame, err := s.Station.Expect(ctx)
 	if err == nil {
-		s.trace.recordFrame(frame)
+		s.trace.recordFrame(s.handle, true, frame)
 	}
 
 	return frame, err //nolint:wrapcheck // the wrapper must return the station's error unchanged
@@ -88,7 +95,7 @@ func (s tracedStation) Expect(ctx context.Context) ([]any, error) {
 func (s tracedStation) ExpectText(ctx context.Context) ([]byte, error) {
 	data, err := s.Station.ExpectText(ctx)
 	if err == nil {
-		s.trace.record(data)
+		s.trace.record(s.handle, true, data)
 	}
 
 	return data, err //nolint:wrapcheck // the wrapper must return the station's error unchanged

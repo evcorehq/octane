@@ -1,0 +1,367 @@
+// SPDX-License-Identifier: MIT
+
+package runner
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/registry"
+	"github.com/evcorehq/octane/pkg/story/ast"
+)
+
+// teardownLimit is the longest time that the Teardown of a story may take
+// after the run was canceled.
+const teardownLimit = 10 * time.Second
+
+// Names of the sections of a story, as events give them. A scenario has its
+// own name.
+const (
+	sectionBackground = "Background"
+	sectionSetup      = "Setup"
+	sectionTeardown   = "Teardown"
+)
+
+// storyRun executes one story and collects its findings.
+type storyRun struct {
+	state      *runnerState
+	storyIdx   storyIndex
+	version    api.OCPPVersion
+	parameters map[string]string
+	events     *storyEvents
+	findings   []Finding
+}
+
+// stepPlace says where a step is: in which section, and in which prerequisite
+// when it is not a step of the story itself.
+type stepPlace struct {
+	section      string
+	prerequisite string
+	// declared holds the parameters that the story of the step declares.
+	declared []string
+}
+
+// section is a list of steps that run one after another.
+type section struct {
+	name  string
+	steps []ast.Step
+}
+
+// executeStory invokes the resolved keyword functions for each step
+// in the story's Background, Setup, Scenarios, and Teardown sections.
+// It returns a StoryResult whose Status is StatusPassed, StatusFailed, or
+// StatusSkipped when a step cannot run against this CSMS (ADR 0026).
+//
+// The timing fields (StartedAt, FinishedAt) are set by the caller.
+func executeStory(ctx context.Context, params execParams) StoryResult {
+	cfg, node := params.cfg, params.storyNode
+
+	state := newRunnerState(params.clk, cfg.CSMSEndpoint, cfg.Control, cfg.Security, cfg.Values)
+	state.fleet = newStoryFleet(cfg.Fleet)
+
+	version := resolveOCPPVersion(node.story.Meta.Tags, cfg.OCPPVersion)
+	events := &storyEvents{
+		emitter: params.emitter,
+		story:   node.planned(cfg),
+		hide:    state.trace.hide,
+	}
+	state.trace.events = events
+
+	params.emitter.emit(Event{Kind: EventStoryStarted, Story: events.story})
+
+	run := &storyRun{
+		state:      state,
+		storyIdx:   params.storyIdx,
+		version:    parseOCPPVersion(version),
+		parameters: cfg.Parameters,
+		events:     events,
+		findings:   nil,
+	}
+	status := run.allSections(ctx, node.story).status()
+
+	// Close every connection the story left open, so the next story
+	// can connect with the same station identity. The CSMS may free the
+	// identity a little after the close handshake, so wait before the
+	// next story connects.
+	if state.closeStations() > emptyLen {
+		_ = params.clk.Sleep(ctx, stationReleaseDelay)
+	}
+
+	state.stopFleet(ctx)
+
+	result := StoryResult{
+		TestID:      node.story.Meta.ID,
+		ScopeKey:    node.scopeKey,
+		OCPPVersion: version,
+		Status:      status,
+		CacheStatus: CacheMiss,
+		Findings:    run.allFindings(),
+	}
+
+	if !cfg.NoTraceOnPass || result.Status != StatusPassed {
+		result.Trace = state.trace.trace()
+	}
+
+	return result
+}
+
+// allFindings returns the findings of the steps and the lines that keywords
+// logged, without passwords.
+func (r *storyRun) allFindings() []Finding {
+	findings := r.findings
+	for _, line := range r.state.logLines {
+		findings = append(findings, Finding{Message: line, Severity: severityInfo})
+	}
+
+	for index := range findings {
+		findings[index].Message = string(r.state.trace.hide.text([]byte(findings[index].Message)))
+	}
+
+	return findings
+}
+
+// allSections runs the prerequisites, Background, Setup, Scenarios, and
+// Teardown in order. Teardown always runs even when a prior section fails
+// (best-effort cleanup). A step that cannot run against this CSMS
+// (ADR 0026) stops the story and ends it as skipped.
+func (r *storyRun) allSections(ctx context.Context, storyAST *ast.Story) outcome {
+	// Run prerequisite stories' non-teardown steps inline so that dependent
+	// stories inherit runtime state (e.g., open WebSocket connections).
+	result := r.prerequisites(ctx, storyAST)
+	if result == outcomePassed {
+		result = r.mainSections(ctx, storyAST)
+	}
+
+	r.teardown(ctx, storyAST)
+
+	return result
+}
+
+// outcome is what running steps gives: every step passed, a step cannot
+// run against this CSMS (ADR 0026), or a step failed. The order matters:
+// a later value decides the story status over an earlier one.
+type outcome int
+
+const (
+	outcomePassed outcome = iota
+	outcomeNotSupported
+	outcomeFailed
+)
+
+// outcomeStatus maps each outcome to the story status: a step that cannot
+// run against this CSMS ends the story as skipped, not failed (ADR 0026).
+var outcomeStatus = [...]Status{
+	outcomePassed:       StatusPassed,
+	outcomeNotSupported: StatusSkipped,
+	outcomeFailed:       StatusFailed,
+}
+
+// status returns the story status for o.
+func (o outcome) status() Status {
+	return outcomeStatus[o]
+}
+
+// storySections returns the Background, Setup, and Scenario steps of
+// storyAST, one element per section, in run order.
+func storySections(storyAST *ast.Story) []section {
+	sections := make([]section, emptyLen, len(storyAST.Scenarios)+fixedSections)
+	sections = append(sections,
+		section{name: sectionBackground, steps: storyAST.Background},
+		section{name: sectionSetup, steps: storyAST.Setup},
+	)
+
+	for _, scenario := range storyAST.Scenarios {
+		sections = append(sections, section{name: scenario.Name, steps: scenario.Steps})
+	}
+
+	return sections
+}
+
+// mainSections runs the Background, Setup, and Scenario steps of
+// storyAST. Every section runs even when an earlier one fails, so the
+// report shows every failure. A step that cannot run against this CSMS
+// stops the story, because the steps after it depend on it.
+func (r *storyRun) mainSections(ctx context.Context, storyAST *ast.Story) outcome {
+	result := outcomePassed
+
+	for _, one := range storySections(storyAST) {
+		place := stepPlace{section: one.name, declared: storyAST.Meta.Parameters}
+
+		result = max(result, r.steps(ctx, one.steps, place))
+		if result == outcomeNotSupported {
+			break
+		}
+	}
+
+	return result
+}
+
+// teardown runs the Teardown steps of storyAST. Failures are recorded
+// in findings but do not change the story status (best-effort cleanup). It
+// also runs when the run was canceled, for a short time, so that a stopped
+// story leaves no open transaction at the CSMS.
+func (r *storyRun) teardown(ctx context.Context, storyAST *ast.Story) {
+	if ctx.Err() != nil {
+		var cancel context.CancelFunc
+
+		ctx, cancel = context.WithTimeout(context.WithoutCancel(ctx), teardownLimit)
+		defer cancel()
+	}
+
+	place := stepPlace{section: sectionTeardown, declared: storyAST.Meta.Parameters}
+	_ = r.steps(ctx, storyAST.Teardown, place)
+}
+
+// prerequisites runs the non-teardown steps of each prerequisite story
+// inline within the current story's execution context. This allows dependent
+// stories to inherit runtime state established by their prerequisites (e.g.,
+// open WebSocket connections from a "connect to CSMS" step).
+//
+// Prerequisites are processed depth-first: if A depends on B which depends on
+// C, running A inlines C then B then A (post-order). Teardown sections are NOT
+// run for prerequisites — only the outermost story's Teardown runs.
+//
+// It returns the first outcome that is not outcomePassed, in which case the
+// caller does not run the main story's own steps.
+func (r *storyRun) prerequisites(ctx context.Context, storyAST *ast.Story) outcome {
+	for _, dep := range storyAST.Meta.Depends {
+		result := r.prerequisite(ctx, dep.ID)
+		if result != outcomePassed {
+			return result
+		}
+	}
+
+	return outcomePassed
+}
+
+// prerequisite runs the prerequisites of the story depID, then its
+// Background, Setup, and Scenario steps. It stops at the first section
+// that does not pass.
+func (r *storyRun) prerequisite(ctx context.Context, depID string) outcome {
+	storyAST, ok := r.storyIdx[depID]
+	if !ok {
+		return outcomePassed
+	}
+
+	result := r.prerequisites(ctx, storyAST)
+	if result != outcomePassed {
+		return result
+	}
+
+	for _, one := range storySections(storyAST) {
+		place := stepPlace{section: one.name, prerequisite: depID, declared: storyAST.Meta.Parameters}
+
+		result = r.steps(ctx, one.steps, place)
+		if result != outcomePassed {
+			return result
+		}
+	}
+
+	return outcomePassed
+}
+
+// steps invokes the keyword function for each step in steps. A failed
+// step does not stop the others. A step that cannot run against this CSMS
+// (its error wraps [api.ErrNotSupported]) stops the run of steps.
+func (r *storyRun) steps(ctx context.Context, steps []ast.Step, place stepPlace) outcome {
+	result := outcomePassed
+
+	for _, step := range steps {
+		one := r.step(ctx, step, place)
+		if one == outcomeNotSupported {
+			return max(result, one)
+		}
+
+		result = max(result, one)
+
+		if ctx.Err() != nil {
+			break // the run was stopped: the other steps would only fail
+		}
+	}
+
+	return result
+}
+
+// step runs one step, and records and reports how it ended.
+func (r *storyRun) step(ctx context.Context, step ast.Step, place stepPlace) outcome {
+	text, err := bindStepParameters(step.Text, place.declared, r.parameters)
+	if err != nil {
+		text = step.Text
+	}
+
+	r.events.step(place, step, text, 0, nil)
+
+	if err == nil {
+		err = r.invoke(ctx, text)
+	}
+
+	result := outcomeOf(err)
+	r.record(text, result, err)
+	r.events.step(place, step, text, result.status(), err)
+
+	return result
+}
+
+// invoke resolves the keyword for text and calls it.
+func (r *storyRun) invoke(ctx context.Context, text string) error {
+	match, err := registry.Resolve(text, r.version)
+	if err != nil {
+		return err //nolint:wrapcheck // the finding names the step
+	}
+
+	return match.Keyword.Func(ctx, r.state, match.Args)
+}
+
+// outcomeOf returns the outcome of a step that ended with err.
+func outcomeOf(err error) outcome {
+	switch {
+	case err == nil:
+		return outcomePassed
+	case errors.Is(err, api.ErrNotSupported):
+		return outcomeNotSupported
+	default:
+		return outcomeFailed
+	}
+}
+
+// record adds a finding for a step that did not pass.
+func (r *storyRun) record(text string, result outcome, err error) {
+	finding := Finding{Message: fmt.Sprintf("step %q: %v", text, err), Severity: severityError}
+
+	if result == outcomeNotSupported {
+		finding.Message = fmt.Sprintf("step %q: %v: %v", text, api.ErrNotSupported, err)
+		finding.Severity = severityWarning
+	}
+
+	if result != outcomePassed {
+		r.findings = append(r.findings, finding)
+	}
+}
+
+func bindStepParameters(
+	stepText string,
+	declaredParams []string,
+	parameters map[string]string,
+) (string, error) {
+	bound := stepText
+
+	for _, name := range declaredParams {
+		placeholder := "{" + name + "}"
+		if !strings.Contains(bound, placeholder) {
+			continue
+		}
+
+		value, ok := parameters[name]
+		if !ok {
+			return emptyString, fmt.Errorf("missing story parameter %q", name)
+		}
+
+		bound = strings.ReplaceAll(bound, placeholder, value)
+	}
+
+	return bound, nil
+}

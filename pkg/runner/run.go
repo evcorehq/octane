@@ -19,7 +19,6 @@ import (
 	"github.com/evcorehq/octane/pkg/cache"
 	"github.com/evcorehq/octane/pkg/engine/clock"
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/registry"
 	"github.com/evcorehq/octane/pkg/runner/internal/dag"
 	"github.com/evcorehq/octane/pkg/story"
 	"github.com/evcorehq/octane/pkg/story/ast"
@@ -93,6 +92,9 @@ const severityError = "error"
 // severityWarning is the severity of the finding for a step that cannot
 // run against this CSMS (ADR 0026): it is not a conformance failure.
 const severityWarning = "warning"
+
+// severityInfo is the severity of a line that a keyword logged.
+const severityInfo = "info"
 
 // fixedSections is the number of sections every story has besides its
 // scenarios: Background and Setup.
@@ -199,7 +201,7 @@ func (rs *runnerState) RegisterStation(handle string, station api.Station) {
 	rs.mu.Lock()
 	defer rs.mu.Unlock()
 
-	rs.stations[handle] = tracedStation{Station: station, trace: rs.trace}
+	rs.stations[handle] = tracedStation{Station: station, handle: handle, trace: rs.trace}
 }
 
 // closeStations closes every registered station and forgets it. The
@@ -328,8 +330,15 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 		return nil, fmt.Errorf("runner: discover stories: %w", err)
 	}
 
+	events := &emitter{observe: cfg.Observe, clk: clk, runID: runID}
+
 	if len(stories) == emptyLen {
-		return emptyRunResult(runID, startedAt, clk.Now()), nil
+		events.emit(Event{Kind: EventRunStarted})
+
+		result := emptyRunResult(runID, startedAt, clk.Now())
+		events.emit(Event{Kind: EventRunFinished, Summary: &result.Summary})
+
+		return result, nil
 	}
 
 	dagResult, topoOrder, err := buildDAGAndSort(stories, runID)
@@ -341,7 +350,10 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 	lockDir := filepath.Join(cacheDir, "locks")
 	schedState := newSchedulerState(dagResult, topoOrder)
 
+	events.emit(Event{Kind: EventRunStarted, Planned: plannedStories(dagResult, topoOrder, cfg)})
+
 	results := runScheduler(ctx, runSchedulerArgs{
+		emitter:     events,
 		cfg:         cfg,
 		schedState:  schedState,
 		dagResult:   dagResult,
@@ -352,7 +364,29 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 		runID:       runID,
 	})
 
-	return buildRunResult(runID, startedAt, clk.Now(), topoOrder, results), nil
+	result := buildRunResult(runID, startedAt, clk.Now(), topoOrder, results)
+	events.emit(Event{Kind: EventRunFinished, Summary: &result.Summary})
+
+	return result, nil
+}
+
+// planned returns the name of the node for an event.
+func (n storyNode) planned(cfg Config) PlannedStory {
+	return PlannedStory{
+		TestID:      n.story.Meta.ID,
+		ScopeKey:    n.scopeKey,
+		OCPPVersion: resolveOCPPVersion(n.story.Meta.Tags, cfg.OCPPVersion),
+	}
+}
+
+// plannedStories returns the names of all nodes, in the order of topoOrder.
+func plannedStories(dagResult *buildDAGResult, topoOrder []string, cfg Config) []PlannedStory {
+	planned := make([]PlannedStory, len(topoOrder))
+	for index, nodeID := range topoOrder {
+		planned[index] = dagResult.nodes[dagResult.index[nodeID]].planned(cfg)
+	}
+
+	return planned
 }
 
 // openRunCache resolves the cache directory and opens the cache when enabled.
@@ -444,6 +478,7 @@ func resolveLockTimeout(cfg Config) time.Duration {
 // dispatchBatch and the completion loop can be extracted as methods instead of
 // capturing closures.
 type schedRunner struct {
+	emitter     *emitter
 	cfg         Config
 	schedState  *schedulerState
 	dagResult   *buildDAGResult
@@ -462,6 +497,7 @@ type schedRunner struct {
 // runSchedulerArgs bundles the arguments for [runScheduler] that
 // would otherwise exceed the 8-parameter limit.
 type runSchedulerArgs struct {
+	emitter     *emitter
 	cfg         Config
 	schedState  *schedulerState
 	dagResult   *buildDAGResult
@@ -484,6 +520,7 @@ func runScheduler(
 	}
 
 	sched := &schedRunner{
+		emitter:     args.emitter,
 		cfg:         args.cfg,
 		schedState:  args.schedState,
 		dagResult:   args.dagResult,
@@ -555,6 +592,7 @@ func (sr *schedRunner) submitNode(
 	sn := sr.dagResult.nodes[sr.dagResult.index[nodeID]]
 
 	execFn := makeExecFunc(execParams{
+		emitter:     sr.emitter,
 		nodeID:      nodeID,
 		storyNode:   sn,
 		cfg:         sr.cfg,
@@ -580,17 +618,25 @@ func (sr *schedRunner) submitNode(
 }
 
 // completionLoop drains completion events and drives the scheduler until no
-// nodes remain pending or running. pool.close() is deferred here so that
-// the channel is closed after the last result is delivered.
+// nodes remain pending or running. When ctx is canceled it starts no other
+// story, waits for the running ones, and keeps their results.
 func (sr *schedRunner) completionLoop(ctx context.Context) {
-	defer sr.pool.close()
-
 	sr.dispatchBatch(ctx)
 
 	for sr.schedState.pendingCount() > noPendingCount {
 		if done := sr.drainOneCompletion(ctx); done {
-			return
+			break
 		}
+	}
+
+	sr.pool.close()
+
+	for done := range sr.pool.completionCh {
+		sr.keep(done.nodeID, stoppedResult(done.result))
+	}
+
+	for _, nodeID := range cancelNodes(ctx, sr.schedState) {
+		sr.reportFinished(nodeID)
 	}
 }
 
@@ -599,8 +645,6 @@ func (sr *schedRunner) completionLoop(ctx context.Context) {
 func (sr *schedRunner) drainOneCompletion(ctx context.Context) bool {
 	select {
 	case <-ctx.Done():
-		cancelPendingNodes(ctx, sr.schedState)
-
 		return true
 
 	case done, ok := <-sr.pool.completionCh:
@@ -608,15 +652,21 @@ func (sr *schedRunner) drainOneCompletion(ctx context.Context) bool {
 			return true
 		}
 
-		sr.schedState.status[done.nodeID] = nodeDone
-		sr.schedState.result[done.nodeID] = done.result
-		sr.schedState.running--
+		if ctx.Err() != nil {
+			sr.keep(done.nodeID, stoppedResult(done.result))
+
+			return true
+		}
+
+		sr.keep(done.nodeID, done.result)
 
 		// A failed story, and a story skipped because a step cannot
 		// run against this CSMS (ADR 0026), never satisfy their
 		// dependents. A cached skip does (isPassingStatus).
 		if !isPassingStatus(done.result.Status, done.result.CacheStatus) {
-			sr.schedState.propagateFailures(done.nodeID, done.result)
+			for _, nodeID := range sr.schedState.propagateFailures(done.nodeID, done.result) {
+				sr.reportFinished(nodeID)
+			}
 		}
 
 		sr.dispatchBatch(ctx)
@@ -625,9 +675,46 @@ func (sr *schedRunner) drainOneCompletion(ctx context.Context) bool {
 	return false
 }
 
+// keep stores and reports the result of a node that ran.
+func (sr *schedRunner) keep(nodeID string, result StoryResult) {
+	sr.schedState.status[nodeID] = nodeDone
+	sr.schedState.result[nodeID] = result
+	sr.schedState.running--
+	sr.reportFinished(nodeID)
+}
+
+// reportFinished reports the result of a node.
+func (sr *schedRunner) reportFinished(nodeID string) {
+	result := sr.schedState.result[nodeID]
+
+	sr.emitter.emit(Event{
+		Kind:   EventStoryFinished,
+		Story:  sr.dagResult.nodes[sr.dagResult.index[nodeID]].planned(sr.cfg),
+		Result: &result,
+	})
+}
+
+// stoppedResult returns the result of a story that was running when the run
+// was canceled. Its steps failed because the run stopped, which says nothing
+// about the CSMS, so the story counts as skipped.
+func stoppedResult(result StoryResult) StoryResult {
+	if result.Status != StatusFailed {
+		return result
+	}
+
+	result.Status = StatusSkipped
+	result.Findings = append(result.Findings, Finding{
+		Message:  "skipped: the run was stopped while this story ran",
+		Severity: severityWarning,
+	})
+
+	return result
+}
+
 // execParams bundles the parameters needed to execute a single story node.
 // The struct is used to avoid exceeding the 8-argument function limit.
 type execParams struct {
+	emitter     *emitter
 	nodeID      string
 	storyNode   storyNode
 	cfg         Config
@@ -659,13 +746,7 @@ func execStoryNode(ctx context.Context, params execParams) StoryResult {
 	cacheKey, keyErr := buildCacheKey(params)
 
 	if params.cfg.NoCache || keyErr != nil {
-		result := executeStory(
-			ctx,
-			params.storyNode,
-			params.cfg,
-			params.clk,
-			params.storyIdx,
-		)
+		result := executeStory(ctx, params)
 		result.StartedAt = startedAt
 		result.FinishedAt = params.clk.Now()
 		result.CacheStatus = CacheBypassed
@@ -712,13 +793,7 @@ func execWithDedup(
 	}
 
 	// Cache miss even after the Once: execute fresh.
-	result := executeStory(
-		ctx,
-		params.storyNode,
-		params.cfg,
-		params.clk,
-		params.storyIdx,
-	)
+	result := executeStory(ctx, params)
 	result.StartedAt = startedAt
 	result.FinishedAt = params.clk.Now()
 
@@ -810,9 +885,7 @@ func executeWithLock(
 	}
 
 	// Step 4: execute the story.
-	result := executeStory(
-		ctx, params.storyNode, params.cfg, params.clk, params.storyIdx,
-	)
+	result := executeStory(ctx, params)
 	result.StartedAt = startedAt
 	result.FinishedAt = params.clk.Now()
 
@@ -886,363 +959,6 @@ func cacheHitResult(
 		Cause:       emptyCause,
 		CauseChain:  nil,
 	}
-}
-
-// executeStory invokes the resolved keyword functions for each step
-// in the story's Background, Setup, Scenarios, and Teardown sections.
-// It returns a StoryResult whose Status is StatusPassed, StatusFailed, or
-// StatusSkipped when a step cannot run against this CSMS (ADR 0026).
-//
-// The timing fields (StartedAt, FinishedAt) are set by the caller.
-func executeStory(
-	ctx context.Context,
-	storyNodeVal storyNode,
-	cfg Config,
-	clk clock.Clock,
-	storyIdx storyIndex,
-) StoryResult {
-	state := newRunnerState(clk, cfg.CSMSEndpoint, cfg.Control, cfg.Security, cfg.Values)
-	state.fleet = newStoryFleet(cfg.Fleet)
-
-	ocppVer := resolveOCPPVersion(storyNodeVal.story.Meta.Tags, cfg.OCPPVersion)
-
-	findings := make([]Finding, emptyLen, len(state.logLines))
-
-	result := executeAllSections(
-		ctx,
-		storyNodeVal.story,
-		storyIdx,
-		state,
-		ocppVer,
-		cfg.Parameters,
-		&findings,
-	)
-
-	// Close every connection the story left open, so the next story
-	// can connect with the same station identity. The CSMS may free the
-	// identity a little after the close handshake, so wait before the
-	// next story connects.
-	if state.closeStations() > emptyLen {
-		_ = clk.Sleep(ctx, stationReleaseDelay)
-	}
-
-	state.stopFleet(ctx)
-
-	// Merge any Logf lines from the runnerState as info findings.
-	for _, line := range state.logLines {
-		findings = append(findings, Finding{
-			Message:  line,
-			Severity: "info",
-		})
-	}
-
-	for index := range findings {
-		findings[index].Message = string(state.trace.hide.text([]byte(findings[index].Message)))
-	}
-
-	result.TestID = storyNodeVal.story.Meta.ID
-	result.ScopeKey = storyNodeVal.scopeKey
-	result.OCPPVersion = ocppVer
-	result.Findings = findings
-	result.CacheStatus = CacheMiss
-
-	if !cfg.NoTraceOnPass || result.Status != StatusPassed {
-		result.Trace = state.trace.trace()
-	}
-
-	return result
-}
-
-// executeAllSections runs Background, Setup, Scenarios, and Teardown
-// in order. Teardown always runs even when a prior section fails
-// (best-effort cleanup). A step that cannot run against this CSMS
-// (ADR 0026) stops the story and ends it as skipped.
-func executeAllSections(
-	ctx context.Context,
-	storyAST *ast.Story,
-	storyIdx storyIndex,
-	state api.State,
-	ocppVer string,
-	parameters map[string]string,
-	findings *[]Finding,
-) StoryResult {
-	// Run prerequisite stories' non-teardown steps inline so that dependent
-	// stories inherit runtime state (e.g., open WebSocket connections).
-	prereq := runPrereqSections(ctx, storyAST, storyIdx, state, ocppVer, parameters, findings)
-	if prereq != outcomePassed {
-		// Teardown always runs.
-		runTeardown(ctx, storyAST, parameters, state, ocppVer, findings)
-
-		return sectionsResult(prereq.status())
-	}
-
-	result := runMainSections(ctx, storyAST, parameters, state, ocppVer, findings)
-
-	// Teardown always runs (best-effort).
-	runTeardown(ctx, storyAST, parameters, state, ocppVer, findings)
-
-	return sectionsResult(result.status())
-}
-
-// outcome is what running steps gives: every step passed, a step cannot
-// run against this CSMS (ADR 0026), or a step failed. The order matters:
-// a later value decides the story status over an earlier one.
-type outcome int
-
-const (
-	outcomePassed outcome = iota
-	outcomeNotSupported
-	outcomeFailed
-)
-
-// outcomeStatus maps each outcome to the story status: a step that cannot
-// run against this CSMS ends the story as skipped, not failed (ADR 0026).
-var outcomeStatus = [...]Status{
-	outcomePassed:       StatusPassed,
-	outcomeNotSupported: StatusSkipped,
-	outcomeFailed:       StatusFailed,
-}
-
-// status returns the story status for o.
-func (o outcome) status() Status {
-	return outcomeStatus[o]
-}
-
-// storySections returns the Background, Setup, and Scenario steps of
-// storyAST, one slice per section, in run order.
-func storySections(storyAST *ast.Story) [][]ast.Step {
-	sections := make([][]ast.Step, emptyLen, len(storyAST.Scenarios)+fixedSections)
-	sections = append(sections, storyAST.Background, storyAST.Setup)
-
-	for _, scenario := range storyAST.Scenarios {
-		sections = append(sections, scenario.Steps)
-	}
-
-	return sections
-}
-
-// runMainSections runs the Background, Setup, and Scenario steps of
-// storyAST. Every section runs even when an earlier one fails, so the
-// report shows every failure. A step that cannot run against this CSMS
-// stops the story, because the steps after it depend on it.
-func runMainSections(
-	ctx context.Context,
-	storyAST *ast.Story,
-	parameters map[string]string,
-	state api.State,
-	ocppVer string,
-	findings *[]Finding,
-) outcome {
-	result := outcomePassed
-
-	for _, steps := range storySections(storyAST) {
-		result = max(result, runSteps(ctx, steps, storyAST.Meta.Parameters, parameters, state, ocppVer, findings))
-		if result == outcomeNotSupported {
-			break
-		}
-	}
-
-	return result
-}
-
-// runTeardown runs the Teardown steps of storyAST. Failures are recorded
-// in findings but do not change the story status (best-effort cleanup).
-func runTeardown(
-	ctx context.Context,
-	storyAST *ast.Story,
-	parameters map[string]string,
-	state api.State,
-	ocppVer string,
-	findings *[]Finding,
-) {
-	_ = runSteps(ctx, storyAST.Teardown, storyAST.Meta.Parameters, parameters, state, ocppVer, findings)
-}
-
-// sectionsResult returns the StoryResult produced by executeAllSections
-// for the given status. The caller fills in identity and timing fields.
-func sectionsResult(status Status) StoryResult {
-	return StoryResult{
-		Order:       emptyLen,
-		TestID:      emptyTestID,
-		ScopeKey:    emptyString,
-		OCPPVersion: ocppVersionEmpty,
-		Status:      status,
-		CacheStatus: CacheMiss,
-		StartedAt:   time.Time{},
-		FinishedAt:  time.Time{},
-		Findings:    nil,
-		Trace:       nil,
-		Cause:       emptyCause,
-		CauseChain:  nil,
-	}
-}
-
-// runPrereqSections runs the non-teardown steps of each prerequisite story
-// inline within the current story's execution context. This allows dependent
-// stories to inherit runtime state established by their prerequisites (e.g.,
-// open WebSocket connections from a "connect to CSMS" step).
-//
-// Prerequisites are processed depth-first: if A depends on B which depends on
-// C, running A inlines C then B then A (post-order). Teardown sections are NOT
-// run for prerequisites — only the outermost story's Teardown runs.
-//
-// It returns the first outcome that is not outcomePassed, in which case the
-// caller does not run the main story's own steps.
-func runPrereqSections(
-	ctx context.Context,
-	storyAST *ast.Story,
-	storyIdx storyIndex,
-	state api.State,
-	ocppVer string,
-	parameters map[string]string,
-	findings *[]Finding,
-) outcome {
-	for _, dep := range storyAST.Meta.Depends {
-		result := runPrereqSection(ctx, dep.ID, storyIdx, state, ocppVer, parameters, findings)
-		if result != outcomePassed {
-			return result
-		}
-	}
-
-	return outcomePassed
-}
-
-// runPrereqSection runs the prerequisites of the story depID, then its
-// Background, Setup, and Scenario steps. It stops at the first section
-// that does not pass.
-func runPrereqSection(
-	ctx context.Context,
-	depID string,
-	storyIdx storyIndex,
-	state api.State,
-	ocppVer string,
-	parameters map[string]string,
-	findings *[]Finding,
-) outcome {
-	prereqStory, ok := storyIdx[depID]
-	if !ok {
-		return outcomePassed
-	}
-
-	result := runPrereqSections(ctx, prereqStory, storyIdx, state, ocppVer, parameters, findings)
-	if result != outcomePassed {
-		return result
-	}
-
-	for _, steps := range storySections(prereqStory) {
-		result = runSteps(ctx, steps, prereqStory.Meta.Parameters, parameters, state, ocppVer, findings)
-		if result != outcomePassed {
-			return result
-		}
-	}
-
-	return outcomePassed
-}
-
-// runSteps invokes the keyword function for each step in steps. A failed
-// step does not stop the others. A step that cannot run against this CSMS
-// (its error wraps [api.ErrNotSupported]) stops the run of steps.
-func runSteps(
-	ctx context.Context,
-	steps []ast.Step,
-	declaredParams []string,
-	parameters map[string]string,
-	state api.State,
-	ocppVer string,
-	findings *[]Finding,
-) outcome {
-	result := outcomePassed
-
-	for _, step := range steps {
-		err := runStep(ctx, step, declaredParams, parameters, state, ocppVer, findings)
-
-		switch {
-		case err == nil:
-		case errors.Is(err, api.ErrNotSupported):
-			return max(result, outcomeNotSupported)
-		default:
-			result = outcomeFailed
-		}
-	}
-
-	return result
-}
-
-// runStep resolves the keyword for step and invokes it.
-func runStep(
-	ctx context.Context,
-	step ast.Step,
-	declaredParams []string,
-	parameters map[string]string,
-	state api.State,
-	ocppVer string,
-	findings *[]Finding,
-) error {
-	ver := parseOCPPVersion(ocppVer)
-
-	stepText, bindErr := bindStepParameters(step.Text, declaredParams, parameters)
-	if bindErr != nil {
-		recordStepFailure(findings, step.Text, bindErr)
-
-		return fmt.Errorf("runner: bind parameters: %w", bindErr)
-	}
-
-	match, err := registry.Resolve(stepText, ver)
-	if err != nil {
-		recordStepFailure(findings, stepText, err)
-
-		return fmt.Errorf("runner: resolve keyword: %w", err)
-	}
-
-	err = match.Keyword.Func(ctx, state, match.Args)
-	if errors.Is(err, api.ErrNotSupported) {
-		*findings = append(*findings, Finding{
-			Message:  fmt.Sprintf("step %q: %v: %v", stepText, api.ErrNotSupported, err),
-			Severity: severityWarning,
-		})
-
-		return fmt.Errorf("runner: execute keyword: %w", err)
-	}
-
-	if err != nil {
-		recordStepFailure(findings, stepText, err)
-
-		return fmt.Errorf("runner: execute keyword: %w", err)
-	}
-
-	return nil
-}
-
-// recordStepFailure appends an error finding for stepText to findings.
-func recordStepFailure(findings *[]Finding, stepText string, err error) {
-	*findings = append(*findings, Finding{
-		Message:  fmt.Sprintf("step %q: %v", stepText, err),
-		Severity: severityError,
-	})
-}
-
-func bindStepParameters(
-	stepText string,
-	declaredParams []string,
-	parameters map[string]string,
-) (string, error) {
-	bound := stepText
-
-	for _, name := range declaredParams {
-		placeholder := "{" + name + "}"
-		if !strings.Contains(bound, placeholder) {
-			continue
-		}
-
-		value, ok := parameters[name]
-		if !ok {
-			return emptyString, fmt.Errorf("missing story parameter %q", name)
-		}
-
-		bound = strings.ReplaceAll(bound, placeholder, value)
-	}
-
-	return bound, nil
 }
 
 // writeToCache serialises the StoryResult and writes it to the
@@ -1343,7 +1059,7 @@ func resolveNodeResult(
 			StartedAt:   time.Time{},
 			FinishedAt:  time.Time{},
 			Findings: []Finding{
-				{Message: "not executed", Severity: "info"},
+				{Message: "not executed", Severity: severityInfo},
 			},
 			Trace:      nil,
 			Cause:      emptyCause,

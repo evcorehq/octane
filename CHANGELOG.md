@@ -20,6 +20,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `--match` select stories, and `--failed-from` the ones that failed in an
   earlier report. The action has the same inputs. A filter that selects no story
   ends with exit code 64.
+- `octane run --progress text` prints a line when a story ends, and `json` an
+  event for each story, step and OCPP message (ADR 0033). The action has the
+  input `progress`. The runner gives the same events to `Config.Observe`.
+- `Ctrl-C` stops `octane run` in order: the story that runs does its Teardown,
+  and the report is written. The exit code is 2.
 - `octane list` prints the stories that these filters select, as a table or as
   JSON, and with `--tags` the tags. It runs nothing.
 - `--ocpp-version all` selects the stories of every version, also when

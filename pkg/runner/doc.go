@@ -41,6 +41,16 @@
 // (spec 005 OQ1). Prerequisites outside the shard are still
 // included and may produce cache hits from prior shard runs.
 //
+// # Events
+//
+// Config.Observe gets every event of a run while it happens: stories, steps
+// and OCPP messages (ADR 0033). An observer cannot change a result.
+//
+// # Cancellation
+//
+// When the context of [Run] is canceled, no other story starts. A story that
+// runs stops at its current step, does its Teardown and counts as skipped.
+//
 // # Non-responsibilities
 //
 // This package does NOT parse .story files (that is pkg/story),

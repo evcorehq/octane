@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -47,6 +48,7 @@ type runFlagsT struct {
 	insecureSkipVerify bool
 	failOn             string
 	reportDir          string
+	progress           string
 	noTraceOnPass      bool
 	csmsEndpoint       string
 	controlEndpoint    string
@@ -263,6 +265,14 @@ func registerRunOutputFlags(cmd *cobra.Command, flags *runFlagsT) {
 		"directory in which per-run report subdirectories are written",
 	)
 
+	cmdFlags.StringVar(
+		&flags.progress,
+		"progress",
+		emptyFlagValue,
+		`watch the run on stdout: "text" for a line when a story ends, `+
+			`"json" for one JSON object for each event, step and OCPP message`,
+	)
+
 	cmdFlags.BoolVar(
 		&flags.noTraceOnPass,
 		"no-trace-on-pass",
@@ -275,7 +285,7 @@ func registerRunOutputFlags(cmd *cobra.Command, flags *runFlagsT) {
 // configuration, resolves flags over the config, builds a
 // runner.Config, and delegates to runner.Run.
 func runStories(
-	_ *cobra.Command,
+	cmd *cobra.Command,
 	storyPaths []string,
 	globalFlags *globalFlagsT,
 	flags *runFlagsT,
@@ -303,12 +313,20 @@ func runStories(
 		CSMSEndpoint:       flags.csmsEndpoint,
 		Control:            newControlClient(flags.controlEndpoint),
 		Fleet:              newFleetClient(flags),
+		Observe:            newProgress(os.Stdout, flags.progress),
 		Security:           mustSecurity(flags),
 		Values:             mustValues(flags.valuesFile),
 		Parameters:         cfg.Parameters,
 	}
 
-	result, runErr := runner.Run(context.Background(), runnerCfg)
+	// The first Ctrl-C stops the run in order: the story that runs ends its
+	// Teardown, and the report is written. The second one kills the program.
+	ctx, restore := signal.NotifyContext(cmd.Context(), os.Interrupt)
+	defer restore()
+
+	context.AfterFunc(ctx, restore)
+
+	result, runErr := runner.Run(ctx, runnerCfg)
 	if errors.Is(runErr, runner.ErrNoStorySelected) {
 		dieErrf(exitcode.ConfigError, "octane: %s\n", noStoryMessage(storyPaths, cfg.OCPPVersion))
 	}
@@ -319,8 +337,12 @@ func runStories(
 		return nil
 	}
 
-	printRunSummary(result.Summary)
-	writeReports(result, flags)
+	reportDir := writeReports(result, flags)
+	printRunEnd(result, reportDir, flags.progress)
+
+	if ctx.Err() != nil {
+		dieErrf(exitcode.ToolError, "octane: the run was stopped before all stories ran\n")
+	}
 
 	if result.Summary.Failed > zeroIntDefault {
 		dieErrf(exitcode.TestFailed, emptyFlagValue)
@@ -382,11 +404,34 @@ func printRunSummary(summary runner.Summary) {
 	)
 }
 
-// writeReports writes JSON and Robot XML reports when a report dir is
-// configured.
-func writeReports(result *runner.RunResult, flags *runFlagsT) {
-	if flags.reportDir == emptyFlagValue {
+// printRunEnd writes the counts of the run and the directory of its reports
+// to stdout: as text, or as a last event for --progress json.
+func printRunEnd(result *runner.RunResult, reportDir, progress string) {
+	if progress != formatJSON {
+		printRunSummary(result.Summary)
+
+		if reportDir != emptyFlagValue {
+			_, _ = fmt.Fprintf(os.Stdout, "report-dir=%s\n", reportDir)
+		}
+
 		return
+	}
+
+	if reportDir != emptyFlagValue {
+		writeProgressEvent(os.Stdout, progressEvent{
+			Event:     "report-written",
+			Time:      result.FinishedAt,
+			RunID:     result.RunID,
+			ReportDir: reportDir,
+		})
+	}
+}
+
+// writeReports writes JSON and Robot XML reports when a report dir is
+// configured, and returns the directory of this run.
+func writeReports(result *runner.RunResult, flags *runFlagsT) string {
+	if flags.reportDir == emptyFlagValue {
+		return emptyFlagValue
 	}
 
 	reportPath := filepath.Join(flags.reportDir, result.RunID)
@@ -417,7 +462,7 @@ func writeReports(result *runner.RunResult, flags *runFlagsT) {
 		)
 	}
 
-	_, _ = fmt.Fprintf(os.Stdout, "report-dir=%s\n", reportPath)
+	return reportPath
 }
 
 // applyRunFlagOverrides builds a FlagOverrides from the run-specific

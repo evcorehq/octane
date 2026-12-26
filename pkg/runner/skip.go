@@ -4,49 +4,37 @@ package runner
 
 import "context"
 
-// cancelPendingNodes marks all remaining pending nodes in the
-// scheduler state as StatusSkipped with an appropriate finding.
-// This is called when ctx is cancelled so that the RunResult
-// reflects every story's final status.
-func cancelPendingNodes(
-	ctx context.Context,
-	state *schedulerState,
-) {
-	cancelMsg := "skipped: run cancelled"
-
-	ctxErr := ctx.Err()
-	if ctxErr != nil {
-		cancelMsg = "skipped: run cancelled: " + ctxErr.Error()
+// cancelNodes marks every node that has no result yet as skipped, because
+// the run was canceled, and returns their ids in the order of the run. It
+// does nothing when ctx is not canceled.
+func cancelNodes(ctx context.Context, state *schedulerState) []string {
+	if ctx.Err() == nil {
+		return nil
 	}
 
-	for nodeID, nodeState := range state.status {
-		if nodeState != nodePending {
+	var canceled []string
+
+	for _, nodeID := range state.order {
+		if state.status[nodeID] == nodeDone {
 			continue
 		}
 
-		nodeParts := splitNodeID(nodeID)
-		storyID := nodeParts.storyID
-		scopeKey := nodeParts.scopeKey
+		parts := splitNodeID(nodeID)
 
 		state.status[nodeID] = nodeDone
 		state.result[nodeID] = StoryResult{
-			Order:       zeroOrder,
-			TestID:      storyID,
-			ScopeKey:    scopeKey,
-			OCPPVersion: "",
+			TestID:      parts.storyID,
+			ScopeKey:    parts.scopeKey,
 			Status:      StatusSkipped,
 			CacheStatus: CacheMiss,
-			StartedAt:   state.result[nodeID].StartedAt,
-			FinishedAt:  state.result[nodeID].FinishedAt,
-			Findings: []Finding{
-				{
-					Message:  cancelMsg,
-					Severity: severityError,
-				},
-			},
-			Trace:      nil,
-			Cause:      "",
-			CauseChain: nil,
+			Findings: []Finding{{
+				Message:  "skipped: run cancelled: " + ctx.Err().Error(),
+				Severity: severityError,
+			}},
 		}
+
+		canceled = append(canceled, nodeID)
 	}
+
+	return canceled
 }

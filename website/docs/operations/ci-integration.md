@@ -105,6 +105,7 @@ The published action wraps the binary in a container:
 | `story`, `tag`, `spec`, `match` | `` | Select stories, as the [flags of `octane run`](../reference/cli.md#select-stories). Each takes a list, separated by spaces. |
 | `failed-from` | `` | Run only the stories that failed in the report of an earlier run. |
 | `shard` | `` | Shard index in `N/M` format. |
+| `progress` | `` | Watch the run in the log: `text` or `json`. |
 | `max-parallel` | `1` | Max stories run concurrently. |
 | `no-cache` | `false` | Bypass the result cache. |
 | `insecure-skip-verify` | `false` | Disable TLS verification (never in production). |

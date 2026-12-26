@@ -191,6 +191,7 @@ Useful `run` flags:
 | `--insecure-skip-verify` | Disable TLS certificate verification. |
 | `--param name=value` | Override a story parameter; may be repeated. |
 | `--report-dir` | Directory where per-run report subdirectories are written. |
+| `--progress` | Watch the run: `text` prints a line when a story ends, `json` every event for programs. |
 | `--no-trace-on-pass` | Omit wire traces from reports for passing stories. |
 
 Run `./bin/octane help <command>` for the authoritative command help.
