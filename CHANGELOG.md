@@ -39,6 +39,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `chargingstation_boot_triggered`, `evneeds_schedule_accepted`,
   `evneeds_renegotiated_ev` and `chargingstation_changeavailability_scheduled`
   no longer fail because of it.
+- Each station of OCPP 2.0.1 and 2.1 answers a `CostUpdatedRequest` that no step
+  expects. A CSMS sends it by itself while a transaction runs, and stories that
+  waited for another message failed. `basereport_configuration_accepted` allows
+  a `GetBaseReportRequest` that the CSMS sends by itself.
 - The story `chargingstation_tls_version_refused` tests that the CSMS refuses old
   TLS versions. It was a step of `chargingstation_tls_accepted`, which failed as
   a whole when a cipher suite was missing.

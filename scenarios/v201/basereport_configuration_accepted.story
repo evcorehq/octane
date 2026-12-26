@@ -18,6 +18,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   station "CP01" is ready to answer GetBaseReport {"status": "Rejected"}
 
 Scenario: Station sends the ConfigurationInventory report in two messages
     When  the operator asks the CSMS to send GetBaseReport
