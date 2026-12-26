@@ -33,6 +33,15 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - [docs/control-contract/openapi.yaml](docs/control-contract/openapi.yaml)
   describes the control contract in OpenAPI 3.1, for the author of a control
   adapter in any language (ADR 0035).
+- The step `station ... is ready to answer <action> <payload>` for OCPP 2.0.1 and
+  2.1: the station answers a request that no step expects. A CSMS may ask for
+  information at any moment, so the display message stories,
+  `chargingstation_boot_triggered`, `evneeds_schedule_accepted`,
+  `evneeds_renegotiated_ev` and `chargingstation_changeavailability_scheduled`
+  no longer fail because of it.
+- The story `chargingstation_tls_version_refused` tests that the CSMS refuses old
+  TLS versions. It was a step of `chargingstation_tls_accepted`, which failed as
+  a whole when a cipher suite was missing.
 - `octane.json` says why a story failed (ADR 0034): the new field `failure` is
   `wire` when the CSMS broke the specification, and `setup` when the test setup
   is wrong. The field `specRef` holds the `Spec-Ref` of the story. A skipped or

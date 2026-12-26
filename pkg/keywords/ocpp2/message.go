@@ -40,6 +40,7 @@ const (
 	pendingKey     = "ocpp2:pending"
 	counterKey     = "ocpp2:message_counter"
 	heldPrefix     = "ocpp2:held_calls:"
+	readyPrefix    = "ocpp2:ready_answer:"
 	csmsCallPrefix = "ocpp2:csms_call:"
 	valuePrefix    = "ocpp2:value:"
 )
@@ -49,6 +50,8 @@ func valueKey(name string) string { return valuePrefix + name }
 func heldKey(station string) string { return heldPrefix + station }
 
 func csmsCallKey(station, action string) string { return csmsCallPrefix + station + ":" + action }
+
+func readyKey(station, action string) string { return readyPrefix + station + ":" + action }
 
 // nextMessageID returns a new message id. A counter makes it, not a random
 // source, so the same story always sends the same ids (principle IV).
@@ -143,22 +146,8 @@ func (k keywords) receiveAnswer(
 
 // receiveCall returns the oldest CALL that receiveAnswer kept for station, or
 // else waits for the next one.
-func (k keywords) receiveCall(
-	ctx context.Context,
-	state api.State,
-	station string,
-	timeout time.Duration,
-) (Frame, error) {
-	if held := popHeld(state, station); len(held) > 0 {
-		state.Stash(heldKey(station), held[1:])
-
-		return held[0], nil
-	}
-
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-
-	message, err := k.receive(ctx, state, station)
+func (k keywords) receiveCall(ctx context.Context, state api.State, station string) (Frame, error) {
+	message, err := k.nextMessage(ctx, state, station)
 	if err != nil {
 		return Frame{}, err
 	}
@@ -168,6 +157,18 @@ func (k keywords) receiveCall(
 	}
 
 	return message, nil
+}
+
+// nextMessage returns the oldest CALL that receiveAnswer kept for station, or
+// else waits for the next message.
+func (k keywords) nextMessage(ctx context.Context, state api.State, station string) (Frame, error) {
+	if held := popHeld(state, station); len(held) > 0 {
+		state.Stash(heldKey(station), held[1:])
+
+		return held[0], nil
+	}
+
+	return k.receive(ctx, state, station)
 }
 
 func popHeld(state api.State, station string) []Frame {

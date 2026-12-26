@@ -16,7 +16,7 @@
     "parameters": null,
     "depends": null,
     "position": {
-      "line": 11,
+      "line": 10,
       "column": 1
     }
   },
@@ -25,7 +25,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 20,
+        "line": 19,
         "column": 5
       }
     },
@@ -33,7 +33,7 @@
       "kind": 4,
       "text": "the operator has registered station \"CP01\" with security profile 2",
       "position": {
-        "line": 21,
+        "line": 20,
         "column": 5
       }
     }
@@ -47,7 +47,7 @@
           "kind": 3,
           "text": "the CSMS presents a valid server certificate",
           "position": {
-            "line": 24,
+            "line": 23,
             "column": 5
           }
         },
@@ -55,7 +55,7 @@
           "kind": 4,
           "text": "the CSMS supports cipher suite \"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256\"",
           "position": {
-            "line": 25,
+            "line": 24,
             "column": 5
           }
         },
@@ -63,7 +63,7 @@
           "kind": 4,
           "text": "the CSMS supports cipher suite \"TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\"",
           "position": {
-            "line": 26,
+            "line": 25,
             "column": 5
           }
         },
@@ -71,7 +71,7 @@
           "kind": 4,
           "text": "the CSMS supports cipher suite \"TLS_RSA_WITH_AES_128_GCM_SHA256\"",
           "position": {
-            "line": 27,
+            "line": 26,
             "column": 5
           }
         },
@@ -79,15 +79,7 @@
           "kind": 4,
           "text": "the CSMS supports cipher suite \"TLS_RSA_WITH_AES_256_GCM_SHA384\"",
           "position": {
-            "line": 28,
-            "column": 5
-          }
-        },
-        {
-          "kind": 4,
-          "text": "the CSMS refuses TLS versions older than 1.2",
-          "position": {
-            "line": 29,
+            "line": 27,
             "column": 5
           }
         },
@@ -95,7 +87,7 @@
           "kind": 2,
           "text": "station \"CP01\" connects to the CSMS with security profile 2",
           "position": {
-            "line": 31,
+            "line": 29,
             "column": 5
           }
         },
@@ -103,7 +95,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 32,
+            "line": 30,
             "column": 5
           }
         },
@@ -111,7 +103,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the connected state",
           "position": {
-            "line": 33,
+            "line": 31,
             "column": 5
           }
         },
@@ -119,7 +111,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification {\"reason\": \"PowerUp\", \"chargingStation\": {\"model\": \"OCTANE\", \"vendorName\": \"EVCore\"}}",
           "position": {
-            "line": 35,
+            "line": 33,
             "column": 5
           }
         },
@@ -127,7 +119,7 @@
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
           "position": {
-            "line": 37,
+            "line": 35,
             "column": 5
           }
         },
@@ -135,7 +127,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 39,
+            "line": 37,
             "column": 5
           }
         },
@@ -143,7 +135,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 41,
+            "line": 39,
             "column": 5
           }
         },
@@ -151,7 +143,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 43,
+            "line": 41,
             "column": 5
           }
         },
@@ -159,13 +151,13 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 48,
+            "line": 46,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 23,
+        "line": 22,
         "column": 1
       }
     }
@@ -175,13 +167,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 51,
+        "line": 49,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 11,
+    "line": 10,
     "column": 1
   }
 }

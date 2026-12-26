@@ -17,6 +17,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   station "CP01" is ready to answer GetDisplayMessages {"status": "Unknown"}
 
 Scenario: Station has no messages
     When  the operator asks the CSMS to send GetDisplayMessages {"requestId": 960} to station "CP01"

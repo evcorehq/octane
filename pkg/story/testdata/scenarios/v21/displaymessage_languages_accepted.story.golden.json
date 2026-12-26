@@ -44,6 +44,14 @@
         "line": 19,
         "column": 5
       }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is ready to answer GetDisplayMessages {\"status\": \"Unknown\"}",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
     }
   ],
   "setup": null,
@@ -55,7 +63,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send SetDisplayMessage {\"message\": {\"id\": 2105, \"priority\": \"NormalCycle\", \"message\": {\"format\": \"UTF8\", \"language\": \"en\", \"content\": \"Welcome\"}, \"messageExtra\": [{\"format\": \"UTF8\", \"language\": \"nl\", \"content\": \"Welkom\"}]}} to station \"CP01\"",
           "position": {
-            "line": 22,
+            "line": 23,
             "column": 5
           }
         },
@@ -63,7 +71,7 @@
           "kind": 3,
           "text": "the CSMS sends SetDisplayMessage {\"message\": {\"id\": 2105, \"priority\": \"NormalCycle\", \"message\": {\"format\": \"UTF8\", \"language\": \"en\", \"content\": \"Welcome\"}, \"messageExtra\": [{\"format\": \"UTF8\", \"language\": \"nl\", \"content\": \"Welkom\"}]}} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 26,
+            "line": 27,
             "column": 5
           }
         },
@@ -71,13 +79,13 @@
           "kind": 2,
           "text": "station \"CP01\" answers SetDisplayMessage {\"status\": \"Accepted\"}",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 21,
+        "line": 22,
         "column": 1
       }
     }
@@ -87,7 +95,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 34,
+        "line": 35,
         "column": 5
       }
     }
