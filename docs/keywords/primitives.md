@@ -156,14 +156,12 @@ send raw bytes {bytes:string} on station {station:string}
 | `bytes`   | `string` | Hex-encoded byte string, e.g. `5b322c226964225d`        |
 | `station` | `string` | Handle name of the target station                        |
 
-Decodes the hex string to bytes, parses the bytes as a JSON array into a
-`[]any` value, and sends it via the station's `Send` method. Intended for
-negative-path conformance testing — constructing deliberately malformed or
-extension OCPP-J frames.
+Decodes the hex string and sends the bytes unchanged, as one text message. The
+bytes can be any text, also text that is no JSON. Use this step to test how the
+CSMS handles a malformed OCPP-J message.
 
 Returns an error if:
-- the hex string is invalid,
-- the decoded bytes do not parse as a JSON array, or
+- the hex string is invalid, or
 - the underlying send fails.
 
 **Example story step:**

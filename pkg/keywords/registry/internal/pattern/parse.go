@@ -20,6 +20,7 @@ package pattern
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -37,7 +38,8 @@ var (
 		"placeholder has an empty type; " +
 			"supported types: string, int, float, bool, duration, station, any",
 	)
-	errUnknownType = errors.New(
+	errDuplicateName = errors.New("another placeholder has the same name")
+	errUnknownType   = errors.New(
 		"placeholder declares unknown type; " +
 			"supported types: string, int, float, bool, duration, station, any",
 	)
@@ -163,6 +165,7 @@ type Token struct {
 //   - the name part is empty (i.e., "{:type}").
 //   - the type part is empty (i.e., "{name:}").
 //   - the type is not one of the seven supported values.
+//   - another placeholder has the same name.
 //   - a '{' is opened but never closed.
 //
 // Literal segments may contain any rune except '{' and '}'. A
@@ -199,6 +202,10 @@ func Parse(pattern string) ([]Token, error) {
 		tok, err := parsePlaceholder(inner, pattern)
 		if err != nil {
 			return nil, err
+		}
+
+		if slices.ContainsFunc(tokens, func(other Token) bool { return other.Name == tok.Name }) {
+			return nil, fmt.Errorf(fmtPlaceholderError, tok.Text, errDuplicateName, pattern)
 		}
 
 		tokens = append(tokens, tok)

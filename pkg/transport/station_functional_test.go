@@ -403,3 +403,36 @@ func TestStation_ExpectFrameTooLarge(t *testing.T) {
 		t.Errorf("Limit = %d, want %d", tooLarge.Limit, limit)
 	}
 }
+
+func TestStation_IsOpenAfterTheServerCloses(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{subprotocol}})
+		if err != nil {
+			return
+		}
+
+		_ = conn.Close(websocket.StatusGoingAway, "")
+	}))
+	t.Cleanup(srv.Close)
+
+	ctx := testContext(t)
+
+	sta, err := transport.Dial(ctx, "ws"+strings.TrimPrefix(srv.URL, "http"), transport.DialOptions{
+		Subprotocols: []string{subprotocol},
+	})
+	if err != nil {
+		t.Fatalf("Dial: %v", err)
+	}
+
+	t.Cleanup(func() { _ = sta.Close() })
+
+	if _, err := sta.Expect(ctx); err == nil {
+		t.Fatal("Expect returned a frame, want the end of the connection")
+	}
+
+	if sta.IsOpen() {
+		t.Error("IsOpen() = true after the server closed the connection")
+	}
+}

@@ -81,16 +81,12 @@ func sendRawFrame(
 //
 //	send raw bytes {bytes:string} on station {station:string}
 //
-// The bytes argument is a hex-encoded string (e.g. "deadbeef"). It is
-// decoded from hex, then parsed as a JSON array into a []any value, and
-// sent via [api.Station.Send]. This allows story authors to construct
-// deliberately malformed or extension OCPP-J frames for negative-path
-// conformance testing.
+// The bytes argument is a hex-encoded string (e.g. "deadbeef"). The bytes go
+// out unchanged, as one text message, with [api.Station.SendText]. So a story
+// can send a malformed OCPP-J message for negative-path conformance testing.
 //
-// An error is returned if:
-//   - the hex string is invalid,
-//   - the decoded bytes do not parse as a JSON array, or
-//   - the underlying send fails.
+// An error is returned if the hex string is invalid, or if the underlying send
+// fails.
 func sendRawBytes(
 	ctx context.Context,
 	state api.State,
@@ -109,18 +105,6 @@ func sendRawBytes(
 		)
 	}
 
-	var frame []any
-
-	jsonErr := json.Unmarshal(decoded, &frame)
-	if jsonErr != nil {
-		return fmt.Errorf(
-			"primitive: send raw bytes on station %q: "+
-				"decoded bytes are not a JSON array: %w",
-			handle,
-			jsonErr,
-		)
-	}
-
 	sta, stErr := state.Station(handle)
 	if stErr != nil {
 		return fmt.Errorf(
@@ -130,7 +114,7 @@ func sendRawBytes(
 		)
 	}
 
-	sendErr := sta.Send(ctx, frame)
+	sendErr := sta.SendText(ctx, decoded)
 	if sendErr != nil {
 		return fmt.Errorf(
 			"primitive: send raw bytes on station %q: %w",
@@ -139,12 +123,7 @@ func sendRawBytes(
 		)
 	}
 
-	state.Logf(
-		"station %q: sent raw bytes (%d bytes, %d frame elements)",
-		handle,
-		len(decoded),
-		len(frame),
-	)
+	state.Logf("station %q: sent %d raw bytes", handle, len(decoded))
 
 	return nil
 }

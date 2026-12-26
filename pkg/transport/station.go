@@ -28,6 +28,7 @@ type Handle struct {
 	inbound  chan inboundFrame
 	closed   chan struct{}
 	once     sync.Once
+	ended    atomic.Bool // the reader goroutine has stopped
 	readErr  atomic.Pointer[error]
 	maxBytes int64
 }
@@ -197,13 +198,14 @@ func (sta *Handle) Close() error {
 }
 
 // IsOpen reports whether the connection is currently open. It returns
-// false once [Close] has been called. IsOpen is safe for concurrent use.
+// false once [Close] has been called, and once the server has closed the
+// connection. IsOpen is safe for concurrent use.
 func (sta *Handle) IsOpen() bool {
 	select {
 	case <-sta.closed:
 		return false
 	default:
-		return true
+		return !sta.ended.Load()
 	}
 }
 
@@ -246,6 +248,7 @@ func (sta *Handle) closeError() error {
 // connection is already closed at that point).
 func (sta *Handle) readLoop(ctx context.Context) {
 	defer close(sta.inbound)
+	defer sta.ended.Store(true)
 
 	for {
 		msgType, data, err := sta.conn.Read(ctx)

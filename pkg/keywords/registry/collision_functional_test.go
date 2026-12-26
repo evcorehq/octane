@@ -100,3 +100,21 @@ func Test_registry_Register_differentLayerSamePatternDoesNotPanic(
 		)
 	}
 }
+
+// Test_registry_Register_panicsOnBadPattern verifies that a pattern that no
+// step can match stops the program at startup.
+func Test_registry_Register_panicsOnBadPattern(t *testing.T) {
+	for _, bad := range []string{"wait {d:nothing}", "from {a:int} to {a:int}", "wait {d:int"} {
+		resetGlobalRegistry(t)
+
+		func() {
+			defer func() {
+				if msg, ok := recover().(string); !ok || !strings.Contains(msg, "collision_functional_test.go:") {
+					t.Errorf("Register(%q): panic message %q, want one with the place", bad, msg)
+				}
+			}()
+
+			Register(api.Keyword{Pattern: bad, Layer: api.LayerPrimitive, Func: noopFunc})
+		}()
+	}
+}

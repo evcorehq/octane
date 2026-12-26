@@ -201,7 +201,7 @@ func stationSwitchesCertificate(_ context.Context, state api.State, args api.Arg
 
 // unknownCertificate returns a certificate with subject that its own key
 // signed, so that no CSMS trusts it.
-func unknownCertificate(subject pkix.Name) (*tls.Certificate, error) {
+func unknownCertificate(subject pkix.Name, now time.Time) (*tls.Certificate, error) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		return nil, fmt.Errorf("new key pair: %w", err)
@@ -210,8 +210,8 @@ func unknownCertificate(subject pkix.Name) (*tls.Certificate, error) {
 	template := &x509.Certificate{
 		SerialNumber: big.NewInt(1),
 		Subject:      subject,
-		NotBefore:    time.Now().Add(-time.Hour),
-		NotAfter:     time.Now().Add(time.Hour),
+		NotBefore:    now.Add(-time.Hour),
+		NotAfter:     now.Add(time.Hour),
 		KeyUsage:     x509.KeyUsageDigitalSignature,
 		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth},
 	}
