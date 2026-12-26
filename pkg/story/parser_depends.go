@@ -16,14 +16,10 @@ import (
 // raw scope string is not one of the three recognised literals.
 var errUnknownScope = errors.New("unknown scope value")
 
-// subIndentMinLen is the length threshold distinguishing a Depends
-// sub-indent from a top-level indent (4 spaces or one tab).
-const subIndentMinLen = 4
-
 // isSubIndent returns true when tok is an indent token whose literal
 // is longer than the standard four-space top-level indent.
 func isSubIndent(tok lex.Token) bool {
-	return tok.Kind == lex.TokenIndent && len(tok.Literal) > subIndentMinLen
+	return tok.Kind == lex.TokenIndent && len(tok.Literal) > indentSize
 }
 
 // parseDepends parses the indented YAML-style Depends block that follows a
@@ -67,10 +63,13 @@ func (p *parser) parseDepends(entry metaEntry) ([]ast.Dependency, error) {
 				return nil, err
 			}
 
-			cur = &dependsEntry{dep: ast.Dependency{
-				Scope:    ast.ScopePerStation,
-				Position: ast.Position{Line: keyTok.Line, Column: keyTok.Column},
-			}}
+			cur = &dependsEntry{
+				dep: ast.Dependency{
+					Scope:    ast.ScopePerStation,
+					Position: ast.Position{Line: keyTok.Line, Column: keyTok.Column},
+				},
+				seen: map[string]bool{},
+			}
 		}
 
 		if cur == nil {
@@ -100,8 +99,9 @@ func (p *parser) malformedEntry(entry metaEntry, reason string) error {
 
 // dependsEntry is the Depends bullet that is being parsed.
 type dependsEntry struct {
-	dep   ast.Dependency
-	hasID bool
+	dep ast.Dependency
+	// seen holds the fields that the entry has already.
+	seen map[string]bool
 }
 
 // appendEntry appends the dependency of a completed entry to deps. It does
@@ -111,7 +111,7 @@ func (p *parser) appendEntry(deps []ast.Dependency, entry *dependsEntry) ([]ast.
 		return deps, nil
 	}
 
-	if !entry.hasID {
+	if entry.dep.ID == "" {
 		return nil, &diag.MalformedDependsError{
 			File:       p.file,
 			Line:       entry.dep.Position.Line,
@@ -130,21 +130,30 @@ func (p *parser) appendEntry(deps []ast.Dependency, entry *dependsEntry) ([]ast.
 func (p *parser) applySubKey(entry *dependsEntry, subKey string, valTok lex.Token, entryIndex int) error {
 	val := strings.TrimSpace(valTok.Literal)
 
+	malformed := func(reason, suggestion string) error {
+		return &diag.MalformedDependsError{
+			File:       p.file,
+			Line:       valTok.Line,
+			Column:     valTok.Column,
+			EntryIndex: entryIndex,
+			Reason:     reason,
+			Suggestion: suggestion,
+		}
+	}
+
+	if entry.seen[subKey] {
+		return malformed("the field "+subKey+" twice", "start each dependency with '-'")
+	}
+
+	entry.seen[subKey] = true
+
 	switch subKey {
 	case "id":
 		entry.dep.ID = val
-		entry.hasID = true
 	case "scope":
 		scope, err := parseScope(val)
 		if err != nil {
-			return &diag.MalformedDependsError{
-				File:       p.file,
-				Line:       valTok.Line,
-				Column:     valTok.Column,
-				EntryIndex: entryIndex,
-				Reason:     err.Error(),
-				Suggestion: "scope must be per-station, per-run, or global",
-			}
+			return malformed(err.Error(), "scope must be per-station, per-run, or global")
 		}
 
 		entry.dep.Scope = scope

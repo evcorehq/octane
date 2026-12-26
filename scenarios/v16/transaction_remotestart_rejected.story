@@ -43,6 +43,7 @@ Scenario: CSMS asks for a remote start; station rejects it
     When  the CSMS sends RemoteStartTransaction with connectorId {connectorId}
           and idTag "{valid_idTag}" to station "CP01" within 30 seconds
     Then  station "CP01" responds to RemoteStartTransaction with status "Rejected"
+    And   the CSMS accepts the response without error within 5 seconds
 
 Teardown
     Disconnect station "CP01"

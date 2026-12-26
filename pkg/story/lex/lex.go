@@ -24,7 +24,7 @@ const (
 	// normalisation to LF).
 	TokenNewline
 
-	// TokenIndent represents leading whitespace (exactly four spaces)
+	// TokenIndent represents the leading spaces, four or more,
 	// at the start of an indented line.
 	TokenIndent
 

@@ -12,6 +12,8 @@
 package story
 
 import (
+	"bytes"
+
 	"github.com/evcorehq/octane/pkg/story/ast"
 	"github.com/evcorehq/octane/pkg/story/diag"
 	"github.com/evcorehq/octane/pkg/story/lex"
@@ -29,12 +31,34 @@ type parser struct {
 // The text of the error starts with the file, the line and the column. The error
 // has a type of pkg/story/diag when the grammar is right and the content is not.
 func Parse(file string, src []byte) (*ast.Story, error) {
+	if err := rejectTabs(file, src); err != nil {
+		return nil, err
+	}
+
 	p := &parser{
 		file: file,
 		lex:  lex.NewLexer(file, src),
 	}
 
 	return p.parseStory()
+}
+
+// rejectTabs returns an error for the first tab in src. A tab would look like
+// the spaces of the grammar, and mean something else.
+func rejectTabs(file string, src []byte) error {
+	before, _, found := bytes.Cut(src, []byte("\t"))
+	if !found {
+		return nil
+	}
+
+	return &diag.UnexpectedTokenError{
+		File:       file,
+		Line:       1 + bytes.Count(before, []byte("\n")),
+		Column:     len(before) - bytes.LastIndexByte(before, '\n'),
+		Got:        "tab",
+		Expected:   "spaces",
+		Suggestion: "write four spaces for each level of indentation",
+	}
 }
 
 // parseStory is the root production. It drives the top-level grammar:
@@ -132,26 +156,18 @@ func (p *parser) parseStorySections() (storySections, error) {
 	return sections, p.expectEOF()
 }
 
-// expectEOF consumes the next token and returns an error when it is not EOF.
+// expectEOF returns an error when the next token is not EOF.
 func (p *parser) expectEOF() error {
-	tok := p.lex.Next()
-	if tok.Kind == lex.TokenEOF {
+	if p.lex.Peek().Kind == lex.TokenEOF {
 		return nil
 	}
 
-	return &diag.UnexpectedTokenError{
-		File:     p.file,
-		Line:     tok.Line,
-		Column:   tok.Column,
-		Got:      tok.Kind.String(),
-		Expected: "EOF",
-		Suggestion: "remove or relocate content after the final section " +
-			"(Background, Scenario, Teardown)",
-	}
+	return p.unexpected("EOF", "remove or relocate content after the final section (Background, Scenario, Teardown)")
 }
 
 // parseAllScenarios parses one or more Scenario blocks. It returns
-// *diag.MissingSectionError when no Scenario is found.
+// *diag.MissingSectionError when the file ends before one, and
+// *diag.UnexpectedTokenError when something else is in its place.
 func (p *parser) parseAllScenarios() ([]ast.Scenario, error) {
 	var scenarios []ast.Scenario
 
@@ -166,6 +182,12 @@ func (p *parser) parseAllScenarios() ([]ast.Scenario, error) {
 
 	if len(scenarios) == 0 {
 		tok := p.lex.Peek()
+		if tok.Kind != lex.TokenEOF {
+			return nil, p.unexpected(
+				"Scenario",
+				"the sections are Meta, Background, Setup, Scenario and Teardown, in this order",
+			)
+		}
 
 		return nil, &diag.MissingSectionError{
 			File:       p.file,

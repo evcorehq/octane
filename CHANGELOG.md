@@ -138,6 +138,23 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - OCPP 2.x: a number that a story keeps is equal to one with the same value: 1.50 is 1.5.
 - OCPP 2.1: a station uploads a file only to the location that it got, and uses the proxy of
   the environment.
+- Stories: a section or a `Parallel` block without steps is an error. A story without steps
+  passed.
+- Stories: a tab is an error in the whole file, as the documentation says. So is a field of a
+  dependency that comes twice or an empty `id`. A section in the wrong place gets an error
+  that names it.
+- OCPP 2.1 stories: a CSMS can answer NotifyEVChargingNeeds with `Processing`, has 60 seconds
+  for the charging profile, can send up to three schedules, and chooses the setpoint. They
+  accepted one answer only.
+- OCPP 2.x stories: TriggerMessage for StatusNotification must have a connectorId
+  (F06.FR.13).
+- OCPP 1.6 stories: the CSMS can choose any heartbeat interval above zero, and must accept a
+  refused UnlockConnector or RemoteStartTransaction without an error.
+- OCPP 2.x: `"<none|a>"` in an expected payload is `a` or no field.
+- `octane compare` reads OCPP 2.0.1 and 2.1 messages. It took each CALLERROR with a code of
+  2.x, each SEND and each CALLRESULTERROR for an invalid frame.
+- `octane score --against` reports no share of wins for two equal scores.
+- octane.json has an empty list for a story without findings. It had `null`.
 
 ## [0.2.0] - 2026-12-26
 

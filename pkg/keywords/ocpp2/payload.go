@@ -396,6 +396,7 @@ func (m *matcher) object(path string, want map[string]any, got any) error {
 			if present {
 				return mismatch(field, "no field", value)
 			}
+		case !present && mayBeAbsent(want[name]):
 		case !present:
 			return fmt.Errorf("%w: %s is missing, want %v", errMismatch, field, want[name])
 		default:
@@ -406,6 +407,19 @@ func (m *matcher) object(path string, want map[string]any, got any) error {
 	}
 
 	return nil
+}
+
+// mayBeAbsent reports whether want is a choice with "none" in it, such as
+// "<none|ChargingOnly>".
+func mayBeAbsent(want any) bool {
+	text, ok := want.(string)
+	if !ok {
+		return false
+	}
+
+	name, _ := bracketed(text)
+
+	return strings.Contains(name, nameSeparator) && slices.Contains(strings.Split(name, nameSeparator), nameNone)
 }
 
 // list checks that each wanted element matches another element of got. The

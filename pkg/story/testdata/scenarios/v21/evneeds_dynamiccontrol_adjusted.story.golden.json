@@ -158,9 +158,10 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
+          "text": "the CSMS answers {\"status\": \"\u003cAccepted|Processing\u003e\"} within 10 seconds",
           "requirements": [
-            "K18.FR.03"
+            "K18.FR.03",
+            "K18.FR.05"
           ],
           "position": {
             "line": 55,
@@ -169,7 +170,7 @@
         },
         {
           "kind": 2,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [\"\u003cschedule\u003e\", \"\u003cnone\u003e\"]}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [\"\u003cschedule\u003e\"]}} to station \"CP01\" within 60 seconds",
           "requirements": [
             "K18.FR.07"
           ],
@@ -231,9 +232,10 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
+          "text": "the CSMS answers {\"status\": \"\u003cAccepted|Processing\u003e\"} within 10 seconds",
           "requirements": [
-            "K17.FR.03"
+            "K17.FR.03",
+            "K17.FR.05"
           ],
           "position": {
             "line": 77,
@@ -242,7 +244,7 @@
         },
         {
           "kind": 2,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingProfileKind\": \"Dynamic\", \"chargingSchedule\": [{\"id\": \"\u003cany\u003e\", \"chargingRateUnit\": \"\u003cany\u003e\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"setpoint\": \"\u003cany\u003e\"}]}]}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingProfileKind\": \"Dynamic\", \"chargingSchedule\": [{\"id\": \"\u003cany\u003e\", \"chargingRateUnit\": \"\u003cany\u003e\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"setpoint\": \"\u003cany\u003e\"}]}]}} to station \"CP01\" within 60 seconds",
           "requirements": [
             "K17.FR.19"
           ],
@@ -271,7 +273,7 @@
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
           "requirements": [
-            "K17.FR.11"
+            "K19"
           ],
           "position": {
             "line": 90,
@@ -288,9 +290,10 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
+          "text": "the CSMS answers {\"status\": \"\u003cAccepted|Processing\u003e\"} within 10 seconds",
           "requirements": [
-            "K17.FR.03"
+            "K17.FR.03",
+            "K17.FR.05"
           ],
           "position": {
             "line": 97,
@@ -299,9 +302,10 @@
         },
         {
           "kind": 2,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingProfileKind\": \"Dynamic\", \"chargingSchedule\": [{\"id\": \"\u003cany\u003e\", \"chargingRateUnit\": \"\u003cany\u003e\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"setpoint\": \"\u003cany\u003e\"}]}]}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingProfileKind\": \"Dynamic\", \"chargingSchedule\": [{\"id\": \"\u003cany\u003e\", \"chargingRateUnit\": \"\u003cany\u003e\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"setpoint\": \"\u003cany\u003e\"}]}]}} to station \"CP01\" within 60 seconds",
           "requirements": [
-            "K17.FR.19"
+            "K17.FR.19",
+            "K20.FR.03"
           ],
           "position": {
             "line": 99,
@@ -328,7 +332,7 @@
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
           "requirements": [
-            "K17.FR.11"
+            "K19"
           ],
           "position": {
             "line": 110,
@@ -345,9 +349,10 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
+          "text": "the CSMS answers {\"status\": \"\u003cAccepted|Processing\u003e\"} within 10 seconds",
           "requirements": [
-            "K17.FR.03"
+            "K17.FR.03",
+            "K17.FR.05"
           ],
           "position": {
             "line": 117,
@@ -356,9 +361,10 @@
         },
         {
           "kind": 2,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingProfileKind\": \"Dynamic\", \"chargingSchedule\": [{\"id\": \"\u003cany\u003e\", \"chargingRateUnit\": \"\u003cany\u003e\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"setpoint\": \"\u003cany\u003e\"}]}]}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingProfileKind\": \"Dynamic\", \"chargingSchedule\": [{\"id\": \"\u003cany\u003e\", \"chargingRateUnit\": \"\u003cany\u003e\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"setpoint\": \"\u003cany\u003e\"}]}]}} to station \"CP01\" within 60 seconds",
           "requirements": [
-            "K17.FR.19"
+            "K17.FR.19",
+            "K20.FR.03"
           ],
           "position": {
             "line": 119,
@@ -385,7 +391,7 @@
           "kind": 3,
           "text": "the CSMS answers {\"status\": \"Accepted\"} within 10 seconds",
           "requirements": [
-            "K17.FR.11"
+            "K19"
           ],
           "position": {
             "line": 130,

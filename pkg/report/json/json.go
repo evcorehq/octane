@@ -237,10 +237,6 @@ func jsonFrame(raw []byte) json.RawMessage {
 // buildJSONFindings converts a slice of model.Finding to a slice of
 // jsonFinding, the most severe first, then by message.
 func buildJSONFindings(src []model.Finding) []jsonFinding {
-	if len(src) == 0 {
-		return nil
-	}
-
 	out := make([]jsonFinding, len(src))
 
 	for idx, f := range src {

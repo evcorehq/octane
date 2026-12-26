@@ -68,6 +68,52 @@ func TestParse_mistakes(t *testing.T) {
 			validMeta + "    Depends:\n      - other\n" + validBody,
 			"s.story:7:",
 		},
+		"dependency with two ids": {
+			validMeta + "    Depends:\n      - id: one\n        id: two\n" + validBody,
+			"s.story:8:13: malformed Depends entry [0]: the field id twice",
+		},
+		"dependency with two scopes": {
+			validMeta + "    Depends:\n      - id: one\n        scope: global\n        scope: per-run\n" + validBody,
+			"s.story:9:16: malformed Depends entry [0]: the field scope twice",
+		},
+		"dependency with an empty id": {
+			validMeta + "    Depends:\n      - id:\n" + validBody,
+			"s.story:7:7: malformed Depends entry [0]: missing id field",
+		},
+		"scenario without steps": {
+			validMeta + "\nScenario: One\n", "s.story:8:1: unexpected EOF, expected a step in Scenario",
+		},
+		"scenario without steps before another one": {
+			validMeta + "\nScenario: One\n" + validBody, "s.story:9:1: unexpected Scenario, expected a step in Scenario",
+		},
+		"background without steps": {
+			validMeta + "\nBackground\n" + validBody, "s.story:9:1: unexpected Scenario, expected a step in Background",
+		},
+		"setup without steps": {
+			validMeta + "\nSetup\n" + validBody, "s.story:9:1: unexpected Scenario, expected a step in Setup",
+		},
+		"teardown without steps": {
+			validMeta + validBody + "\nTeardown\n", "s.story:12:1: unexpected EOF, expected a step in Teardown",
+		},
+		"parallel without steps": {
+			validMeta + validBody + "Parallel\nEnd-Parallel\n",
+			"s.story:11:1: unexpected EndParallel, expected a step in Parallel",
+		},
+		"section in the wrong place": {
+			validMeta + "\nTeardown\n    Disconnect\n" + validBody, "s.story:7:1: unexpected Teardown, expected Scenario",
+		},
+		"section that does not exist": {
+			validMeta + "\nScenarios: One\n    When one\n", "s.story:7:1: unexpected Illegal, expected Scenario",
+		},
+		"tab before a step": {
+			validMeta + "\nScenario: One\n\tWhen one\n", "s.story:8:1: unexpected tab, expected spaces",
+		},
+		"tab in a step": {
+			validMeta + "\nScenario: One\n    When\tone\n", "s.story:8:9: unexpected tab, expected spaces",
+		},
+		"tab in a comment": {
+			"# a\tcomment\n" + validMeta + validBody, "s.story:1:4: unexpected tab, expected spaces",
+		},
 		"parameter with a type": {
 			validMeta + "    Parameters: n\n\nScenario: One\n    When {n:int}\n",
 			"s.story:9:5: unbound parameter(s) {n:int}",
