@@ -26,11 +26,13 @@ type Data = {
   keywords: Keyword[];
   /** The parts of the example adapters, by language and name. */
   examples: Record<string, Record<string, string>>;
+  /** The newest released version, without the "v". */
+  release: string;
 };
 
 const data: Data = json;
 
-export const {storyFiles, versions, keywords, examples} = data;
+export const {storyFiles, versions, keywords, examples, release} = data;
 
 export function versionNamed(name: string): Version {
   const found = versions.find(({version}) => version === name);

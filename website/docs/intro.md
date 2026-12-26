@@ -64,17 +64,16 @@ report-dir=reports/18f4b5e72a48f21e
 :::info Project status
 OCTANE is in development, before v1.0.0: commands and report fields can still
 change. It has stories for OCPP 1.6, 2.0.1 and 2.1; see
-[OCPP coverage](./reference/ocpp-coverage.mdx). The latest release, `v0.1.1`,
-has OCPP 1.6 only. For everything on this site,
-[build from source](./installation.md#build-from-source).
+[OCPP coverage](./reference/ocpp-coverage.mdx). [Installation](./installation.md)
+says what the latest release has.
 :::
 
 ## Where to start
 
-- **[Getting started](./getting-started.md)** — go from clone to a green
+- **[Getting started](./getting-started.md)** — go from nothing to a green
   run in about five minutes.
-- **[Installation](./installation.md)** — build the CLI, enable shell
-  completion, read the man pages.
+- **[Installation](./installation.md)** — packages for Linux, macOS
+  and Windows, `go install`, and the source.
 - **[Wire conformance](./concepts/wire-conformance.md)** — the philosophy
   that shapes everything else.
 - **[Architecture](./concepts/architecture.md)** — the three-layer model

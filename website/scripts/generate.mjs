@@ -182,6 +182,15 @@ function examples() {
   return parts;
 }
 
+// The newest version in CHANGELOG.md, for the names of the release files.
+function latestRelease() {
+  const found = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').match(/^## \[(\d+\.\d+\.\d+)\]/m);
+  if (!found) {
+    throw new Error('CHANGELOG.md names no release');
+  }
+  return found[1];
+}
+
 try {
   run('go', ['build', '-o', binary, './cmd/octane']);
 
@@ -205,6 +214,7 @@ try {
       versions,
       keywords: keywordsOf(octane('keywords', 'list')),
       examples: examples(),
+      release: latestRelease(),
     }),
   );
 } finally {

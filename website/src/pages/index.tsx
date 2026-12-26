@@ -5,6 +5,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import {OperationTable} from '../components/Adapter';
+import {GetStories, Install, OutdatedRelease} from '../components/Install';
 import {storyFiles, versions} from '../components/data';
 import styles from './index.module.css';
 
@@ -75,7 +76,9 @@ function Hero(): ReactNode {
           </Link>
         </div>
         <p className={styles.installLine}>
-          <code>go install github.com/evcorehq/octane/cmd/octane@master</code>
+          <span>
+            Packages for Linux, macOS and Windows. <Link to="/docs/installation">Install</Link>
+          </span>
         </p>
         <div className={styles.heroShot}>
           <Window title="octane tui scenarios/v16">
@@ -407,10 +410,7 @@ function Score(): ReactNode {
   );
 }
 
-const TRY = `git clone ${REPO}
-cd octane
-go build ./cmd/octane
-./octane tui scenarios --ocpp-version all --csms-endpoint ws://localhost:9000`;
+const TRY = 'octane tui scenarios --ocpp-version all --csms-endpoint ws://localhost:9000';
 
 function TryIt(): ReactNode {
   return (
@@ -418,9 +418,13 @@ function TryIt(): ReactNode {
       <div className={styles.sectionInner}>
         <h2 className={styles.ctaTitle}>Try it now</h2>
         <p className={styles.ctaText}>
-          You need Go and the address of a CSMS. The stories are in the repository.
+          Install the package, then run the stories against your CSMS.
         </p>
-        <pre className={`${styles.code} ${styles.tryCode}`}>{TRY}</pre>
+        <div className={styles.tryCode}>
+          <OutdatedRelease />
+          <Install />
+          <GetStories then={TRY} />
+        </div>
         <div className={styles.ctaRow}>
           <Link className={styles.btnPrimary} to="/docs/getting-started">
             Get started
