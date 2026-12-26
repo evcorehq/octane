@@ -36,9 +36,13 @@ func isSubIndent(tok lex.Token) bool {
 //
 // Each bullet (lines whose MetaKey literal starts with "-") begins a new
 // Dependency entry. The scope field defaults to ScopePerStation when absent.
-// A line before the first bullet is ignored. On the first malformed entry
-// this function returns *diag.MalformedDependsError.
-func (p *parser) parseDepends() ([]ast.Dependency, error) {
+// On the first malformed entry this function returns
+// *diag.MalformedDependsError. So does a value on the line of the key, entry.
+func (p *parser) parseDepends(entry metaEntry) ([]ast.Dependency, error) {
+	if entry.value != "" {
+		return nil, p.malformedEntry(entry, "a value on the line of the key")
+	}
+
 	var (
 		deps []ast.Dependency
 		cur  *dependsEntry
@@ -70,7 +74,9 @@ func (p *parser) parseDepends() ([]ast.Dependency, error) {
 		}
 
 		if cur == nil {
-			continue
+			return nil, p.malformedEntry(
+				metaEntry{line: keyTok.Line, column: keyTok.Column}, "no '-' before the first field",
+			)
 		}
 
 		if err := p.applySubKey(cur, strings.TrimSpace(key), valTok, len(deps)); err != nil {
@@ -79,6 +85,17 @@ func (p *parser) parseDepends() ([]ast.Dependency, error) {
 	}
 
 	return p.appendEntry(deps, cur)
+}
+
+// malformedEntry returns the error for a line that starts no dependency.
+func (p *parser) malformedEntry(entry metaEntry, reason string) error {
+	return &diag.MalformedDependsError{
+		File:       p.file,
+		Line:       entry.line,
+		Column:     entry.column,
+		Reason:     reason,
+		Suggestion: "write '      - id: <story-id>' on the line below 'Depends:'",
+	}
 }
 
 // dependsEntry is the Depends bullet that is being parsed.

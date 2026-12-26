@@ -65,6 +65,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A run that stops takes no lock of the cache.
 - A station that connects with TLS uses the proxy of the environment, as it does without
   TLS.
+- Stories: a comment and a line of spaces can stand anywhere, as the documentation says.
+- Stories: these mistakes are errors now. Before, a part of the story did not run, without
+  a message: `Parallel` without `End-Parallel`, another line in a `Parallel` block,
+  `Depends: other` on one line, a dependency without its indent or its dash, an empty
+  `Name`, `Id` or `Spec-Ref`, a `Timeout` or `Cache-TTL` that is not above zero, a key twice
+  in `Meta`, and a parameter with a type, such as `{n:int}`.
+- Errors about a value in `Meta` show its column.
 - A keyword with a malformed pattern stops the program at startup, and "did you mean"
   suggests only steps of the OCPP version of the story.
 - The examples of the Action use `172.17.0.1`. `localhost` is the container of the action.

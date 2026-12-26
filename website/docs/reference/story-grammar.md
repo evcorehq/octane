@@ -15,7 +15,8 @@ see [Authoring your first story](../authoring/first-story.md).
   spaces.
 - **Tab characters are forbidden** anywhere in the file. The parser
   rejects them.
-- Lines beginning with `#` are comments.
+- A line whose first character after the spaces is `#` is a comment. A comment or an
+  empty line can stand between any two lines. No comment can follow text on a line.
 - The parser is a hand-written recursive-descent parser with no
   third-party dependency. On error it reports a line and column.
 
@@ -56,15 +57,17 @@ Meta
 
 | Key | Required | Notes |
 |---|---|---|
-| `Name` | yes | Display title. |
-| `Id` | yes | Used by dependencies, cache key, and reports. |
+| `Name` | yes | Display title. It cannot be empty. |
+| `Id` | yes | It cannot be empty. Used by dependencies, cache key, and reports. |
 | `Spec-Ref` | conditional | **Required** for conformance stories; **forbidden** for `helper` stories. |
-| `Tags` | no | Comma-separated; see [tags](#tags). |
-| `Stations` | no | Station handles allocated as `CP01`, `CP02`, …; defaults to 1. |
-| `Timeout` | no | Overall scenario budget (Go duration). |
-| `Parameters` | no | Names interpolated into steps as `{name}`. |
-| `Cache-TTL` | no | Time-based cache invalidation for this story. |
-| `Depends` | no | List of prerequisites, each an `id` + `scope`. |
+| `Tags` | yes | Comma-separated; see [tags](#tags). |
+| `Stations` | yes | Number of stations, from 1 to 10000. Their names are `CP01`, `CP02`, …. |
+| `Timeout` | no | A Go duration above zero. The parser checks it, but the runner does not use it yet: each step has its own time. |
+| `Parameters` | no | Names interpolated into steps as `{name}`, without a type. |
+| `Cache-TTL` | no | A Go duration above zero. Time-based cache invalidation for this story. |
+| `Depends` | no | List of prerequisites, each an `id` + `scope`, on the lines below the key. |
+
+A key can stand only once.
 
 ### The helper/conformance rule
 

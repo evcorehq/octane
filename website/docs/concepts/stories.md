@@ -71,7 +71,7 @@ a run.
 | `Spec-Ref` | The OCPP section this story asserts. **Required for conformance stories.** |
 | `Tags` | Comma-separated classification (see below). |
 | `Stations` | How many simulated stations the runner allocates (`CP01`, `CP02`, …). |
-| `Timeout` | Overall scenario budget (Go duration, e.g. `30s`, `90s`). |
+| `Timeout` | A Go duration, e.g. `30s`. The runner does not use it yet: each step has its own time. |
 | `Parameters` | Story inputs interpolated into steps as `{name}`. |
 | `Depends` | Prerequisite stories, each with an `id` and a `scope`. |
 | `Cache-TTL` | Optional time-based cache invalidation for this story. |

@@ -60,7 +60,8 @@ four spaces. Tabs are forbidden.
 	Integer >= 1. Pre-allocated station handles.
 
 *Timeout* (optional)
-	Time limit, such as *30s* or *2m*.
+	A duration above zero, such as *30s* or *2m*. The runner does not use
+	it yet: each step has its own time.
 
 *Parameters* (optional)
 	Comma-separated names of the values that the story takes from
@@ -117,8 +118,8 @@ End-Parallel
 
 # COMMENTS
 
-Lines starting with *#* are comments. Trailing comments are not
-permitted.
+A line whose first character after the spaces is *#* is a comment. It can
+stand between any two lines. Trailing comments are not permitted.
 
 # EXAMPLE
 
