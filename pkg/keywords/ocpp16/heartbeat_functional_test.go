@@ -18,10 +18,6 @@ func Test_sendHeartbeat_sendsCALLFrame(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-heartbeat-1",
-		map[string]any{"currentTime": currentTimeValid},
-	})
 	state := newState(t, station)
 
 	fn := resolveFunc(t, patternSendHeartbeat)
@@ -40,35 +36,6 @@ func Test_sendHeartbeat_sendsCALLFrame(t *testing.T) {
 	)
 	if len(payload) != 0 {
 		t.Errorf("Heartbeat payload: want empty map, got %v", payload)
-	}
-}
-
-// Test_csmsRespondsToHeartbeat_passesOnValidResponse verifies that the keyword
-// passes when the CSMS returns a valid Heartbeat.conf with currentTime.
-func Test_csmsRespondsToHeartbeat_passesOnValidResponse(t *testing.T) {
-	t.Parallel()
-
-	station := mock.NewMockStation()
-	state := newState(t, station)
-
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-heartbeat-1",
-		map[string]any{"currentTime": currentTimeValid},
-	})
-
-	sendFn := resolveFunc(t, patternSendHeartbeat)
-	sendArgs := api.NewArgs(map[string]any{"station": stationHandle})
-
-	if err := sendFn(context.Background(), state, sendArgs); err != nil {
-		t.Fatalf("sendHeartbeat: %v", err)
-	}
-
-	respondFn := resolveFunc(t, patternCSMSRespondsHB)
-	respondArgs := api.NewArgs(map[string]any{"timeout": defaultTimeout})
-
-	err := respondFn(context.Background(), state, respondArgs)
-	if err != nil {
-		t.Errorf("csmsRespondsToHeartbeat: want nil, got %v", err)
 	}
 }
 

@@ -2,8 +2,8 @@
 
 //go:build !unit && !integration
 
-// Partial cache: when 8 of 10 cache entries are deleted after a full
-// first run, the third run reports CacheHits >= 8 and re-executes the 2 misses.
+// Partial cache: when 2 of 10 cache entries are deleted after a full first
+// run, the next run has 8 cache hits and executes the other 2 stories again.
 
 package runner_test
 
@@ -34,8 +34,7 @@ Scenario: Leaf passes
 }
 
 // Test_runner_RunPartialCache asserts that a third run after two of ten
-// populated cache entries are deleted produces >= 8 cache hits and exactly
-// 2 cache misses.
+// populated cache entries are deleted has 8 cache hits.
 func Test_runner_RunPartialCache(t *testing.T) {
 	t.Parallel()
 
@@ -112,9 +111,9 @@ func assertPartialCacheThirdRun(
 		t.Fatalf("third runner.Run: %v", runErr)
 	}
 
-	if thirdResult.Summary.CacheHits < expectedHits {
+	if thirdResult.Summary.CacheHits != expectedHits {
 		t.Errorf(
-			"third run: Summary.CacheHits: want >= %d, got %d",
+			"third run: Summary.CacheHits: want %d, got %d",
 			expectedHits,
 			thirdResult.Summary.CacheHits,
 		)

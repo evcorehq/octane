@@ -33,9 +33,14 @@ func TestSubprotocolMismatch(t *testing.T) {
 
 	srv := httptest.NewServer(
 		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			_, _ = websocket.Accept(w, r, &websocket.AcceptOptions{
+			conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 				Subprotocols: []string{wrongSubprotocol},
 			})
+			if err != nil {
+				return
+			}
+
+			_, _, _ = conn.Read(r.Context())
 		}),
 	)
 	defer srv.Close()
@@ -54,7 +59,7 @@ func TestSubprotocolMismatch(t *testing.T) {
 
 	var mismatch *transport.SubprotocolMismatchError
 	if !errors.As(err, &mismatch) {
-		t.Errorf(
+		t.Fatalf(
 			"expected *transport.SubprotocolMismatchError, got %T: %v",
 			err,
 			err,

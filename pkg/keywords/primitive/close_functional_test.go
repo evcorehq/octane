@@ -6,15 +6,6 @@
 // against mock.MockState and mock.MockStation.
 // The close keyword's Func calls Close() on the station registered
 // under the given handle; a second IsOpen() call must return false.
-//
-// NOTE on "non-existent handle" path: mock.State.Station() panics (rather
-// than returning an error) when the handle is not registered, because an
-// unregistered handle is defined as a test-setup bug in the mock contract
-// (pkg/keywords/api/mock/mock.go).  The production closeStation function
-// wraps whatever error state.Station returns, but the mock cannot exercise
-// that branch without a real runtime State.  See the hand-off note at the
-// end of this file.
-
 package primitive_test
 
 import (
@@ -65,7 +56,7 @@ func Test_primitive_closeStation(t *testing.T) {
 	}
 }
 
-// Test_primitive_closeStation_AlreadyClosed verifies that closing a station
+// Test_primitive_closeStation_CloseError verifies that closing a station
 // whose underlying mock.Station returns an error from Close() propagates
 // that error from the keyword's Func.
 func Test_primitive_closeStation_CloseError(t *testing.T) {
@@ -194,22 +185,3 @@ func (*closeErrorStation) Close() error {
 func (s *closeErrorStation) IsOpen() bool {
 	return s.inner.IsOpen()
 }
-
-//
-// GAP IDENTIFIED:
-//
-// mock.State.Station() panics when a handle is not registered (see
-// pkg/keywords/api/mock/mock.go:70-81). The production closeStation (and
-// assertConnectionOpen / assertConnectionClosed) calls state.Station() and
-// wraps its error return with fmt.Errorf. However, the mock never returns an
-// error from Station() — it panics instead.
-//
-// This means the "close a non-existent station handle" code path in
-// closeStation cannot be unit-tested through mock.State. To test it, either:
-//   (a) mock.State.Station() should return an error on missing handles
-//       instead of panicking, or
-//   (b) a second mock variant (e.g., mock.NewMockStateStrict()) that returns
-//       an error should be provided.
-//
-// Until one of these is resolved, the error-from-missing-handle branch in
-// close.go and status.go are unreachable from black-box tests via mock.State.

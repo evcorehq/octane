@@ -17,13 +17,14 @@ func Test_redact_Text_credentials(t *testing.T) {
 
 	//nolint:gosec // invented credentials: the test looks for them
 	for text, want := range map[string]string{
-		`dial wss://CP01:pass@csms/ocpp: refused`:     `dial wss://<redacted>@csms/ocpp: refused`,
-		`header Authorization: Basic Q1AwMTpwYXNz`:    `header Authorization: Basic <redacted>`,
-		`sent Bearer abcdefgh1234`:                    `sent Bearer <redacted>`,
-		`step "sends {\"password\": \"secret\"}"`:     `step "sends {\"password\": \"<redacted>\"}"`,
-		`got {"idToken":{"idToken":"AA","type":"x"}}`: `got {"idToken":{"idToken":"<redacted>","type":"x"}}`,
-		`the bearer of a token`:                       `the bearer of a token`,
-		`mail a@b.example, 1:30`:                      `mail a@b.example, 1:30`,
+		`dial wss://CP01:pass@csms/ocpp: refused`:                    `dial wss://<redacted>@csms/ocpp: refused`,
+		`header Authorization: Basic Q1AwMTpwYXNz`:                   `header Authorization: Basic <redacted>`,
+		`sent Bearer abcdefgh1234`:                                   `sent Bearer <redacted>`,
+		`step "sends {\"password\": \"secret\"}"`:                    `step "sends {\"password\": \"<redacted>\"}"`,
+		`got {"idToken":{"idToken":"AA","type":"x"}}`:                `got {"idToken":{"idToken":"<redacted>","type":"x"}}`,
+		`token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.abc123 rejected`: `token <redacted> rejected`,
+		`the bearer of a token`:                                      `the bearer of a token`,
+		`mail a@b.example, 1:30`:                                     `mail a@b.example, 1:30`,
 	} {
 		if got := redact.Text(text); got != want {
 			t.Errorf("Text(%q) = %q, want %q", text, got, want)

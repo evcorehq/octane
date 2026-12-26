@@ -18,10 +18,6 @@ func Test_sendStopTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-stoptransaction-1",
-		map[string]any{},
-	})
 	state := newState(t, station)
 
 	fn := resolveFunc(t, patternSendStopTx)
@@ -147,5 +143,27 @@ func Test_sendStopTransaction_failsOnUnknownReason(t *testing.T) {
 
 	if sent := station.SentFrames(); len(sent) != 0 {
 		t.Errorf("sendStopTransaction: sent %d frames, want none", len(sent))
+	}
+}
+
+// Test_sendStopTransaction_usesTheRunningTransaction verifies that the id that
+// the CSMS gave to the running transaction replaces the one of the step.
+func Test_sendStopTransaction_usesTheRunningTransaction(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+	state.Stash("ocpp16:transaction_id", transactionIDPositive)
+
+	err := runKeyword(t, state, patternSendStopTx, map[string]any{
+		"station": stationHandle, "transactionId": 1, "meterStop": meterStopValue, "reason": stopReasonNormal,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	payload := requireSentCallPayload(t, station, "sendStopTransaction", actionStopTransaction)
+	if payload["transactionId"] != float64(transactionIDPositive) {
+		t.Errorf("transactionId = %v, want %d", payload["transactionId"], transactionIDPositive)
 	}
 }

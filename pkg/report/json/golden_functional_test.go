@@ -18,8 +18,6 @@ import (
 )
 
 // updateFlag controls whether the golden file is regenerated.
-//
-// registration
 var updateFlag = flag.Bool("update", false, "update golden files")
 
 // goldenFilePath is the path to the golden JSON file, relative to this
@@ -93,10 +91,7 @@ func goldenPassedStory() runner.StoryResult {
 		CacheStatus: runner.CacheHitPass,
 		StartedAt:   fixedTime(0),
 		FinishedAt:  fixedTime(startAt10),
-		Findings:    nil,
 		Trace:       passedTrace,
-		Cause:       "",
-		CauseChain:  nil,
 	}
 }
 
@@ -124,9 +119,6 @@ func goldenFailedStory() runner.StoryResult {
 				Severity: "warning",
 			},
 		},
-		Trace:      nil,
-		Cause:      "",
-		CauseChain: nil,
 	}
 }
 
@@ -142,8 +134,6 @@ func goldenSkippedStory() runner.StoryResult {
 		CacheStatus: runner.CacheBypassed,
 		StartedAt:   fixedTime(startAt20),
 		FinishedAt:  fixedTime(startAt20),
-		Findings:    nil,
-		Trace:       nil,
 		Cause:       "tc_heartbeat/CP01",
 		CauseChain:  []string{"tc_heartbeat/CP01"},
 	}

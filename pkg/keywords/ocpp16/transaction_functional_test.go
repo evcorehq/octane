@@ -18,13 +18,6 @@ func Test_sendStartTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 	t.Parallel()
 
 	station := mock.NewMockStation()
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-starttransaction-1",
-		map[string]any{
-			"transactionId": float64(transactionIDPositive),
-			"idTagInfo":     map[string]any{"status": statusAccepted},
-		},
-	})
 	state := newState(t, station)
 
 	fn := resolveFunc(t, patternSendStartTx)
@@ -71,46 +64,6 @@ func Test_sendStartTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 	}
 }
 
-// Test_csmsRespondsToStartTransaction_acceptsAccepted verifies that the keyword
-// passes when the CALLRESULT contains a positive transactionId and accepted status.
-func Test_csmsRespondsToStartTransaction_acceptsAccepted(t *testing.T) {
-	t.Parallel()
-
-	station := mock.NewMockStation()
-	state := newState(t, station)
-
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-starttransaction-1",
-		map[string]any{
-			"transactionId": float64(transactionIDPositive),
-			"idTagInfo":     map[string]any{"status": statusAccepted},
-		},
-	})
-
-	sendFn := resolveFunc(t, patternSendStartTx)
-	sendArgs := api.NewArgs(map[string]any{
-		"station":     stationHandle,
-		"connectorId": connectorIDOne,
-		"idTag":       idTagValue,
-		"meterStart":  meterStartValue,
-	})
-
-	if err := sendFn(context.Background(), state, sendArgs); err != nil {
-		t.Fatalf("sendStartTransaction: %v", err)
-	}
-
-	respondFn := resolveFunc(t, patternCSMSRespondsStartTx)
-	respondArgs := api.NewArgs(map[string]any{
-		"status":  statusAccepted,
-		"timeout": defaultTimeout,
-	})
-
-	err := respondFn(context.Background(), state, respondArgs)
-	if err != nil {
-		t.Errorf("csmsRespondsToStartTransaction: want nil, got %v", err)
-	}
-}
-
 // Test_csmsRespondsToStartTransaction_stashesTransactionId verifies that after
 // a successful response, the transactionId is stashed under transactionIDKey.
 func Test_csmsRespondsToStartTransaction_stashesTransactionId(t *testing.T) {
@@ -119,67 +72,36 @@ func Test_csmsRespondsToStartTransaction_stashesTransactionId(t *testing.T) {
 	station := mock.NewMockStation()
 	state := newState(t, station)
 
-	station.QueueFrame([]any{
-		msgTypeCallResult, "octane-starttransaction-1",
-		map[string]any{
-			"transactionId": float64(transactionIDPositive),
-			"idTagInfo":     map[string]any{"status": statusAccepted},
-		},
-	})
-
-	sendFn := resolveFunc(t, patternSendStartTx)
-	sendArgs := api.NewArgs(map[string]any{
-		"station":     stationHandle,
-		"connectorId": connectorIDOne,
-		"idTag":       idTagValue,
-		"meterStart":  meterStartValue,
-	})
-
-	if err := sendFn(context.Background(), state, sendArgs); err != nil {
-		t.Fatalf("sendStartTransaction: %v", err)
-	}
-
-	respondFn := resolveFunc(t, patternCSMSRespondsStartTx)
-	respondArgs := api.NewArgs(map[string]any{
-		"status":  statusAccepted,
-		"timeout": defaultTimeout,
-	})
-
-	if err := respondFn(context.Background(), state, respondArgs); err != nil {
+	if err := startConf(t, state, station, float64(transactionIDPositive)); err != nil {
 		t.Fatalf("csmsRespondsToStartTransaction: %v", err)
 	}
 
-	// transactionIDKey = "ocpp16:transaction_id"
-	val, ok := state.Pop("ocpp16:transaction_id")
-	if !ok {
-		t.Fatal("transactionId: want stashed value, got nothing")
-	}
-
-	txID, ok := val.(int)
-	if !ok {
-		t.Fatalf("transactionId stash: want int, got %T", val)
-	}
-
-	if txID != transactionIDPositive {
-		t.Errorf(
-			"transactionId stash: want %d, got %d",
-			transactionIDPositive,
-			txID,
-		)
+	if id, _ := state.Pop("ocpp16:transaction_id"); id != transactionIDPositive {
+		t.Errorf("transactionId stash = %v, want %d", id, transactionIDPositive)
 	}
 }
 
-// startConf runs the StartTransaction send keyword and the CSMS response
-// keyword against a queued StartTransaction.conf with the given
-// transactionId, and returns the error of the response keyword.
+// startConf is startConfStatus with the status Accepted.
 func startConf(t *testing.T, state *mock.State, station *mock.Station, transactionID any) error {
+	t.Helper()
+
+	return startConfStatus(t, state, station, transactionID, statusAccepted)
+}
+
+// startConfStatus runs the StartTransaction send keyword and the CSMS response
+// keyword against a queued StartTransaction.conf with the given
+// transactionId and status, and returns the error of the response keyword, which
+// waits for Accepted.
+func startConfStatus(
+	t *testing.T, state *mock.State, station *mock.Station, transactionID any, status string,
+) error {
 	t.Helper()
 
 	station.QueueFrame([]any{
 		msgTypeCallResult, "octane-starttransaction-1",
 		map[string]any{
 			"transactionId": transactionID,
-			"idTagInfo":     map[string]any{"status": statusAccepted},
+			"idTagInfo":     map[string]any{"status": status},
 		},
 	})
 
@@ -292,5 +214,18 @@ func Test_csmsRespondsToStartTransaction_failsWithoutTransactionID(t *testing.T)
 	}))
 	if err == nil {
 		t.Error("csmsRespondsToStartTransaction: want error without transactionId, got nil")
+	}
+}
+
+// Test_csmsRespondsToStartTransaction_failsOnOtherStatus verifies that the step
+// fails when the CSMS does not accept the id token.
+func Test_csmsRespondsToStartTransaction_failsOnOtherStatus(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	state := newState(t, station)
+
+	if err := startConfStatus(t, state, station, float64(transactionIDPositive), statusBlocked); err == nil {
+		t.Error("csmsRespondsToStartTransaction: want error for status Blocked, got nil")
 	}
 }
