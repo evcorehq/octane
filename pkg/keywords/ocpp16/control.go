@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // Keyword patterns for operator steps (ADR 0021).
@@ -30,8 +29,6 @@ func registerControlKeywords() {
 		{Pattern: patternOperatorAsksCommand, Func: operatorAsksCommand},
 		{Pattern: patternOperatorAsksCommandWithFields, Func: operatorAsksCommand},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -62,11 +59,7 @@ func operatorAsksCommand(ctx context.Context, state api.State, args api.Args) er
 		return fmt.Errorf("ocpp16: operator step: %s: %w", action, err)
 	}
 
-	return lifecycle.OperatorStep(
-		state,
-		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, payload),
-		func(control api.Controller) error { return control.SendCommand(ctx, station, action, payload) },
-	)
+	return operatorAsksPayload(ctx, state, station, action, payload)
 }
 
 // errInvalidFields is returned when the fields argument is not a list of

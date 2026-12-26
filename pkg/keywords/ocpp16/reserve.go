@@ -14,7 +14,7 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// csmsEnqueuesReserveNow implements:
+// csmsSendsReserveNow implements:
 //
 //	the CSMS sends ReserveNow with connectorId {connectorId:int} and idTag {idTag:string} to station {station:string} within {timeout:duration}
 //	the CSMS sends ReserveNow with connectorId {connectorId:int} and idTag {idTag:string} and parentIdTag {parentIdTag:string} to station {station:string} within {timeout:duration}
@@ -25,7 +25,7 @@ import (
 // and the request for the keywords for "the reservation". The idTags are
 // compared without regard to case: IdToken is a CiString20Type (sections
 // 2.2 and 7.28).
-func csmsEnqueuesReserveNow(
+func csmsSendsReserveNow(
 	ctx context.Context,
 	state api.State,
 	args api.Args,

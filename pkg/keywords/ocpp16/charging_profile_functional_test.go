@@ -457,7 +457,7 @@ func Test_remoteStartHasProfile(t *testing.T) {
 
 			startErr := runKeyword(t, state, patternRemoteStart, args)
 			if startErr != nil && !tc.wantErr {
-				t.Fatalf("csmsEnqueuesRemoteStart: %v", startErr)
+				t.Fatalf("csmsSendsRemoteStart: %v", startErr)
 			}
 
 			err := runKeyword(t, state, patternRemoteStartHasProfile, args)

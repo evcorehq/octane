@@ -45,7 +45,7 @@ func Test_csmsCallBeforeAnswer_isKeptForTheNextStep(t *testing.T) {
 		"timeout":   defaultTimeout,
 	})
 	if err != nil {
-		t.Fatalf("csmsEnqueuesReset: want the kept Reset CALL, got %v", err)
+		t.Fatalf("csmsSendsReset: want the kept Reset CALL, got %v", err)
 	}
 
 	requireStashedCall(t, state, "ocpp16:csms_call:"+stationHandle+":"+actionReset)

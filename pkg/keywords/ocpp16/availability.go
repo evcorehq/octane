@@ -13,14 +13,14 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// csmsEnqueuesChangeAvailability implements:
+// csmsSendsChangeAvailability implements:
 //
 //	the CSMS sends ChangeAvailability with connectorId {connectorId:int} and type {availType:string} to station {station:string} within {timeout:duration}
 //
 // It waits for a ChangeAvailability CALL, reads it as
 // ChangeAvailability.req (OCPP 1.6 section 6.7), checks connectorId and
 // type, and stashes the uniqueID for the subsequent response keyword.
-func csmsEnqueuesChangeAvailability(
+func csmsSendsChangeAvailability(
 	ctx context.Context,
 	state api.State,
 	args api.Args,
@@ -66,15 +66,12 @@ func stationRespondsToChangeAvailability(
 	state api.State,
 	args api.Args,
 ) error {
-	station := args.String("station")
-	status := args.String("status")
-
-	conf, err := changeavailability.NewConf(changeavailability.ConfFields{
-		Status: ocpp16types.AvailabilityStatus(status),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: ChangeAvailability.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionChangeAvailability, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionChangeAvailability,
+		func(status string) (changeavailability.Conf, error) {
+			return changeavailability.NewConf(
+				changeavailability.ConfFields{Status: ocpp16types.AvailabilityStatus(status)},
+			)
+		},
+	)
 }

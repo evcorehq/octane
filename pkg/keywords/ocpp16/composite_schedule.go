@@ -30,8 +30,6 @@ func registerCompositeScheduleKeywords() {
 			Func:    stationRespondsWithCompositeSchedule,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }

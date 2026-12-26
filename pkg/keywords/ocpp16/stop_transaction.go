@@ -43,17 +43,10 @@ func sendStopTransaction(
 		return fmt.Errorf("ocpp16: station %q: StopTransaction.req: %w", station, err)
 	}
 
-	msgID := nextMsgID(state, station, string(ocpp16json.ActionStopTransaction))
-
-	if err := sendRequest(ctx, state, station, msgID, ocpp16json.ActionStopTransaction, req); err != nil {
+	msgID, err := sendCall(ctx, state, station, ocpp16json.ActionStopTransaction, req)
+	if err != nil {
 		return err
 	}
-
-	state.Stash(pendingKey, &pendingInfo{
-		station: station,
-		msgID:   msgID,
-		action:  string(ocpp16json.ActionStopTransaction),
-	})
 
 	state.Logf(
 		"station %q sent StopTransaction (transactionId=%d, meterStop=%d, reason=%q, msgID=%s)",
@@ -117,17 +110,8 @@ func csmsAcceptsStopTransaction(
 	state api.State,
 	args api.Args,
 ) error {
-	timeout := args.Duration("timeout")
-
-	info, ok := popPending(state)
-	if !ok {
-		return api.MissingStepError(
-			"ocpp16: no pending StopTransaction; call sendStopTransaction first",
-		)
-	}
-
-	conf, err := expectConfirmation[stoptransaction.Conf](
-		ctx, state, info.station, info.msgID, ocpp16json.ActionStopTransaction, timeout,
+	info, conf, err := expectPending[stoptransaction.Conf](
+		ctx, state, ocpp16json.ActionStopTransaction, args.Duration("timeout"),
 	)
 	if err != nil {
 		return err

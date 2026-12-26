@@ -57,8 +57,6 @@ func registerSecurityLogKeywords() {
 			Func:    csmsAcknowledgesLogStatus,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -193,16 +191,7 @@ func csmsAcknowledgesLogStatus(ctx context.Context, state api.State, args api.Ar
 // lastRequestID returns the requestId that the status notification of action
 // repeats, and leaves it for the next notification.
 func lastRequestID(state api.State, station string, action ocpp16json.Action) (ocpp16types.Integer, error) {
-	key := requestIDKey(station, action)
-
-	value, ok := state.Pop(key)
-	if !ok {
-		return ocpp16types.Integer{}, fmt.Errorf("ocpp16: station %q: %s: %w", station, action, errNoRequestID)
-	}
-
-	state.Stash(key, value)
-
-	requestID, ok := value.(ocpp16types.Integer)
+	requestID, ok := peek[ocpp16types.Integer](state, requestIDKey(station, action))
 	if !ok {
 		return ocpp16types.Integer{}, fmt.Errorf("ocpp16: station %q: %s: %w", station, action, errNoRequestID)
 	}

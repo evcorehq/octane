@@ -67,8 +67,6 @@ func registerCertificateKeywords() {
 			Func:    stationRespondsToDeleteCertificate,
 		},
 	} {
-		keyword.Layer = api.LayerDomain
-		keyword.OCPPVersion = api.OCPP16
 		registerKeyword(keyword)
 	}
 }
@@ -143,16 +141,14 @@ func csmsSendsInstallCertificate(ctx context.Context, state api.State, args api.
 // status that is not a CertificateStatusEnumType (section 6.3) fails the
 // step before anything is sent.
 func stationRespondsToInstallCertificate(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
-
-	conf, err := installcertificate.NewConf(installcertificate.ConfFields{
-		Status: ocpp16types.CertificateStatusEnumType(args.String(fieldStatus)),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: InstallCertificate.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionInstallCertificate, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionInstallCertificate,
+		func(status string) (installcertificate.Conf, error) {
+			return installcertificate.NewConf(
+				installcertificate.ConfFields{Status: ocpp16types.CertificateStatusEnumType(status)},
+			)
+		},
+	)
 }
 
 // csmsSendsGetInstalledCertificateIDs implements:
@@ -273,14 +269,12 @@ func csmsSendsDeleteCertificate(ctx context.Context, state api.State, args api.A
 // status that is not a DeleteCertificateStatusEnumType (section 6.7) fails
 // the step before anything is sent.
 func stationRespondsToDeleteCertificate(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
-
-	conf, err := deletecertificate.NewConf(deletecertificate.ConfFields{
-		Status: ocpp16types.DeleteCertificateStatusEnumType(args.String(fieldStatus)),
-	})
-	if err != nil {
-		return fmt.Errorf("ocpp16: station %q: DeleteCertificate.conf: %w", station, err)
-	}
-
-	return answerCSMSRequest(ctx, state, station, ocpp16json.ActionDeleteCertificate, conf)
+	return answerWithStatus(
+		ctx, state, args, ocpp16json.ActionDeleteCertificate,
+		func(status string) (deletecertificate.Conf, error) {
+			return deletecertificate.NewConf(
+				deletecertificate.ConfFields{Status: ocpp16types.DeleteCertificateStatusEnumType(status)},
+			)
+		},
+	)
 }
