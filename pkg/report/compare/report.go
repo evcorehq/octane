@@ -11,6 +11,10 @@ import (
 // schemaVersion is the only octane.json schema version that Compare reads.
 const schemaVersion = 1
 
+// scopeRun is the scope of a story that runs once in each run, as the other
+// reports write it.
+const scopeRun = "run"
+
 // ErrSchemaVersion is returned when a report has a schema version that
 // Compare does not read.
 var ErrSchemaVersion = errors.New("unsupported report schema version")
@@ -21,6 +25,7 @@ var ErrDuplicateStory = errors.New("two results of one story")
 // report holds the parts of an octane.json report that Compare uses.
 type report struct {
 	SchemaVersion int     `json:"schemaVersion"`
+	RunID         string  `json:"runId"`
 	Stories       []story `json:"stories"`
 }
 
@@ -69,7 +74,15 @@ func parseReport(name string, data []byte) (report, error) {
 	// Two results of one story would hide one of them in the comparison.
 	seen := make(map[string]bool, len(rep.Stories))
 
-	for _, one := range rep.Stories {
+	for index := range rep.Stories {
+		one := &rep.Stories[index]
+
+		// The id of the run is the scope of a story that runs once in each
+		// run. It differs in every run, so it cannot name the story.
+		if rep.RunID != "" && one.ScopeKey == rep.RunID {
+			one.ScopeKey = scopeRun
+		}
+
 		if seen[one.key()] {
 			return report{}, fmt.Errorf("%s: %w: %s", name, ErrDuplicateStory, one.key())
 		}

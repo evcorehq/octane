@@ -79,15 +79,15 @@
       "durationMs": 10000,
       "findings": [
         {
-          "message": "response took 250ms",
-          "severity": "warning"
-        },
-        {
           "message": "heartbeat interval mismatch: got 600, want 300",
           "severity": "error",
           "requirements": [
             "OCPP 1.6 section 4.2"
           ]
+        },
+        {
+          "message": "response took 250ms",
+          "severity": "warning"
         }
       ],
       "tracePresent": false
