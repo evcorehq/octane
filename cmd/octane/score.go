@@ -63,6 +63,7 @@ than in a plain mean, and the essential use cases count double.
 
 A story that was skipped, or that failed because the test setup is wrong,
 proves nothing and adds 0. "Could reach" is the score when all of them pass.
+A story that a person decided to skip ("octane skip") counts as failed.
 An area whose stories were all skipped is out of scope and does not count.
 
 The range says where 95% of the scores are when the weights change by up to
@@ -238,6 +239,7 @@ func (s reportedStory) scored() score.Result {
 		SpecRef:     s.SpecRef,
 		Outcome:     score.NotProven,
 		Cached:      s.CacheStatus == runner.CacheHitPass.String() || s.CacheStatus == runner.CacheHitSkip.String(),
+		Skipped:     s.Skip != nil,
 	}
 
 	switch {
@@ -353,6 +355,11 @@ func printNotes(out io.Writer, version score.VersionScore, left []string) {
 
 	if len(version.NotProven) > zeroIntDefault {
 		_, _ = fmt.Fprintf(out, "  Not proven: %s\n", strings.Join(version.NotProven, ", "))
+	}
+
+	if len(version.Skipped) > zeroIntDefault {
+		_, _ = fmt.Fprintf(out, "  Skipped on purpose, which counts as failed: %s\n",
+			strings.Join(version.Skipped, ", "))
 	}
 
 	_, _ = fmt.Fprintf(out, "  From %d to %d when the weights change\n", version.Low, version.High)

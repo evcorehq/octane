@@ -53,6 +53,7 @@ Press ? for all keys. The keys of vim, the arrows and the mouse work.`,
 
 	registerFilterFlags(cmd, &flags.filter)
 	registerRunExecutionFlags(cmd, flags)
+	registerRunSkipFlags(cmd, flags)
 	registerRunConnectionFlag(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)

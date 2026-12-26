@@ -24,6 +24,10 @@ story run too. Use "octane list" with the same flags to see the selection.
 A filter that selects no story ends with exit code 64.
 
 .PP
+A story that "octane skip" marked does not run, and counts as failed. Give
+--ignore-skips to run it.
+
+.PP
 Sharding splits the story set across CI workers:
   --shard 1/4   run the first quarter of stories
   --shard 2/4   run the second quarter, etc.
@@ -86,6 +90,10 @@ Sharding splits the story set across CI workers:
 	help for run
 
 .PP
+\fB--ignore-skips\fP[=false]
+	run the stories with a recorded skip too
+
+.PP
 \fB--insecure-skip-verify\fP[=false]
 	disable TLS certificate verification (WARNING: insecure)
 
@@ -128,6 +136,10 @@ Sharding splits the story set across CI workers:
 .PP
 \fB--shard\fP=""
 	shard index in "N/M" format (e.g. "1/4" for the first of four shards)
+
+.PP
+\fB--skips\fP=""
+	file with the recorded skips of "octane skip" (default: beside the connection profile, or octane-skips.yaml)
 
 .PP
 \fB--spec\fP=[]

@@ -77,6 +77,9 @@ type Result struct {
 	Outcome Outcome
 	// Cached is true when the result comes from an earlier run.
 	Cached bool
+	// Skipped is true when a person decided not to run the story. The outcome
+	// is then [Failed].
+	Skipped bool
 }
 
 // Run holds the results of one run.
@@ -125,7 +128,10 @@ type VersionScore struct {
 	EssentialNotPassed []string `json:"essentialNotPassed"`
 	// NotProven holds the stories in the scope that at least one run could
 	// not prove.
-	NotProven    []string           `json:"notProven"`
+	NotProven []string `json:"notProven"`
+	// Skipped holds the stories in the scope that a person decided not to run
+	// in at least one run. They count as failed.
+	Skipped      []string           `json:"skipped,omitempty"`
 	Certificates []CertificateScore `json:"certificates,omitempty"`
 }
 
@@ -149,6 +155,7 @@ type tally struct {
 	unsure  int
 	failed  int
 	fresh   int
+	skipped int
 }
 
 // runs returns the number of results.
@@ -247,6 +254,7 @@ func mergeResults(run Run) map[Area]Result {
 		if other, ok := merged[key]; ok {
 			result.Outcome = max(result.Outcome, other.Outcome)
 			result.Cached = result.Cached || other.Cached
+			result.Skipped = result.Skipped || other.Skipped
 		}
 
 		merged[key] = result
@@ -271,6 +279,10 @@ func (t *tally) add(result Result) {
 
 	if !result.Cached {
 		t.fresh++
+	}
+
+	if result.Skipped {
+		t.skipped++
 	}
 }
 
@@ -392,6 +404,10 @@ func scoreVersion(version string, stories []tally, out map[string]bool) VersionS
 
 		if story.absent+story.unsure > 0 {
 			result.NotProven = append(result.NotProven, story.id)
+		}
+
+		if story.skipped > 0 {
+			result.Skipped = append(result.Skipped, story.id)
 		}
 	}
 

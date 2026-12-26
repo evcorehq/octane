@@ -74,8 +74,12 @@ type StoryReport struct {
 	Status string
 
 	// Failure says why the story failed, or why a failure kept it from
-	// running: "wire" or "setup" (ADR 0034). Empty otherwise.
+	// running: "wire", "setup" (ADR 0034) or "skip" (ADR 0038). Empty
+	// otherwise.
 	Failure string
+
+	// Skip is the decision not to run the story, or nil (ADR 0038).
+	Skip *Skip
 
 	// CacheStatus describes cache participation: "hit-pass", "hit-skip",
 	// "miss", or "bypassed".
@@ -106,6 +110,15 @@ type StoryReport struct {
 	// CauseChain is the transitive chain of prerequisite failures. Empty
 	// when Status is not "skipped".
 	CauseChain []string
+}
+
+// Skip is the decision of a person not to run a story.
+type Skip struct {
+	// Reason says why, and By who decided. Both may be empty.
+	Reason, By string
+
+	// At is when they decided. It may be zero.
+	At time.Time
 }
 
 // Finding is a single diagnostic message produced during story execution.

@@ -760,6 +760,10 @@ func makeExecFunc(params execParams) func(ctx context.Context) StoryResult {
 func execStoryNode(ctx context.Context, params execParams) StoryResult {
 	startedAt := params.clk.Now()
 
+	if skip, ok := params.cfg.Skips[params.storyNode.story.Meta.ID]; ok {
+		return recordedSkipResult(params, skip, startedAt)
+	}
+
 	// Without a key, the story runs as with --no-cache.
 	cacheKey, keyErr := buildCacheKey(params)
 

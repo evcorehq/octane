@@ -73,7 +73,23 @@ const (
 	// FailureSetup means that the test setup is wrong, or that the run was
 	// stopped. It says nothing about the CSMS.
 	FailureSetup Failure = "setup"
+
+	// FailureSkip means that a person decided not to run the story
+	// (ADR 0038). It counts as a failure of the CSMS.
+	FailureSkip Failure = "skip"
 )
+
+// Skip is the decision of a person not to run a story (ADR 0038).
+type Skip struct {
+	// Reason says why. It may be empty.
+	Reason string
+
+	// By names who decided. It may be empty.
+	By string
+
+	// At is when they decided. It may be zero.
+	At time.Time
+}
 
 // CacheStatus describes how the cache participated in a story's
 // execution. The four values were resolved in spec 005 OQ2 and
@@ -156,6 +172,11 @@ type Config struct {
 	// Filter selects the stories to run (ADR 0033). It applies before the
 	// shard. The prerequisites of a selected story always run.
 	Filter Filter
+
+	// Skips holds the stories that a person decided not to run, by story id
+	// (ADR 0038). They fail with [FailureSkip], and nothing goes to the CSMS.
+	// The stories that depend on them do not run either.
+	Skips map[string]Skip
 
 	// Observe gets every event of the run (ADR 0033), one at a time, in the
 	// order in which they happen. It must return soon, since the stories wait

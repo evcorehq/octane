@@ -231,10 +231,15 @@ func (ss *schedulerState) skipDependents(
 
 // originOutcome says what happened to the prerequisite whose result
 // starts a skip cascade: it failed, or it was skipped itself, for
-// example because a step cannot run against this CSMS (ADR 0026).
+// example because a step cannot run against this CSMS (ADR 0026), or a
+// person decided not to run it (ADR 0038).
 func originOutcome(originResult StoryResult) string {
 	if originResult.Status == StatusSkipped {
 		return "was skipped"
+	}
+
+	if originResult.Failure == FailureSkip {
+		return "was skipped on purpose"
 	}
 
 	return "failed"
