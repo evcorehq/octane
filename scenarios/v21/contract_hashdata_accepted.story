@@ -19,7 +19,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
-    And   the operator has provisioned id token "DEEVCC000000018" of type "eMAID" with status "Accepted"
+    And   the operator has provisioned id token "DEEVCC00000001C" of type "eMAID" with status "Accepted"
     And   the run has the value "contract-hash-data"
 
 Scenario: EV authorizes with its contract certificate
@@ -40,14 +40,14 @@ Scenario: EV authorizes with its contract certificate
           1, "connectorId": 1}}
     Then  the CSMS answers within 10 seconds
 
-    When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC000000018", "type": "eMAID"},
+    When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC00000001C", "type": "eMAID"},
           "iso15118CertificateHashData": "<contract-hash-data>"}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "certificateStatus": "Accepted"}
           within 30 seconds
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 1,
-          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "DEEVCC000000018",
+          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "DEEVCC00000001C",
           "type": "eMAID"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
 
@@ -58,7 +58,7 @@ Scenario: EV authorizes with its contract certificate
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 3,
-          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "DEEVCC000000018",
+          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "DEEVCC00000001C",
           "type": "eMAID"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds
 

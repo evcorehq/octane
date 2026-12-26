@@ -23,21 +23,21 @@ Scenario: EV gets three contract certificates, one after the other
     When  station "CP01" sends Get15118EVCertificate
           {"iso15118SchemaVersion": "urn:iso:std:iso:15118:-20:CommonMessages", "action": "Install",
           "exiRequest": "gJgCFA==", "maximumContractCertificateChains": 10, "prioritizedEMAIDs":
-          ["DEEVCC000000018", "DEEVCC000000026", "DEEVCC000000034"]}
+          ["DEEVCC00000001C", "DEEVCC000000029", "DEEVCC00000003E"]}
     Then  the CSMS answers {"status": "Accepted", "exiResponse": "<any>", "remainingContracts": 2}
           within 30 seconds
 
     When  station "CP01" sends Get15118EVCertificate
           {"iso15118SchemaVersion": "urn:iso:std:iso:15118:-20:CommonMessages", "action": "Install",
           "exiRequest": "gJgCFA==", "maximumContractCertificateChains": 10, "prioritizedEMAIDs":
-          ["DEEVCC000000018", "DEEVCC000000026", "DEEVCC000000034"]}
+          ["DEEVCC00000001C", "DEEVCC000000029", "DEEVCC00000003E"]}
     Then  the CSMS answers {"status": "Accepted", "exiResponse": "<any>", "remainingContracts": 1}
           within 30 seconds
 
     When  station "CP01" sends Get15118EVCertificate
           {"iso15118SchemaVersion": "urn:iso:std:iso:15118:-20:CommonMessages", "action": "Install",
           "exiRequest": "gJgCFA==", "maximumContractCertificateChains": 10, "prioritizedEMAIDs":
-          ["DEEVCC000000018", "DEEVCC000000026", "DEEVCC000000034"]}
+          ["DEEVCC00000001C", "DEEVCC000000029", "DEEVCC00000003E"]}
     Then  the CSMS answers {"status": "Accepted", "exiResponse": "<any>", "remainingContracts": 0}
           within 30 seconds
 
