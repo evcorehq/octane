@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{if .Target}}{{.Target}} - {{end}}OCTANE conformance report</title>
+<style>{{.Style}}</style>
+</head>
+<body>
+<header>
+<h1>OCTANE conformance report</h1>
+{{with .Target}}<p class="target">{{.}}</p>
+{{end -}}
+<p class="result">{{.Summary.Passed}} of {{.Summary.Total}} stories passed ({{printf "%.1f" .Summary.PassRate}}%)</p>
+</header>
+<main>
+{{if .Scores -}}
+<section>
+<h2>Score</h2>
+<p>From 0 to 1000, for the stories in this run only. It is no certification.</p>
+<ul class="scores">
+{{range .Scores -}}
+<li><span class="version">OCPP {{.OCPPVersion}}</span> <strong>{{.Score}}</strong> <span>grade {{.Grade}}, stories: {{.Stories}}</span></li>
+{{end -}}
+</ul>
+</section>
+{{end -}}
+<section>
+<h2>Stories</h2>
+{{if .Stories -}}
+<fieldset class="filter">
+<legend>Show</legend>
+<label><input type="radio" name="show" id="show-all" checked> All {{.Summary.Total}}</label>
+<label><input type="radio" name="show" id="show-failed"> Failed {{.Summary.Failures}}</label>
+<label><input type="radio" name="show" id="show-error"> Setup errors {{.Summary.Errors}}</label>
+<label><input type="radio" name="show" id="show-skipped"> Skipped {{.Summary.Skipped}}</label>
+<label><input type="radio" name="show" id="show-passed"> Passed {{.Summary.Passed}}</label>
+</fieldset>
+{{range .Groups -}}
+<details class="group"{{if lt .Summary.Passed .Summary.Total}} open{{end}}>
+<summary><h3>OCPP {{.OCPPVersion}} {{.Category}}</h3> <span class="count">{{.Summary.Passed}} of {{.Summary.Total}} passed</span></summary>
+{{range .Stories -}}
+{{$outcome := .Outcome -}}
+<details class="story {{$outcome}}">
+<summary><span class="outcome">{{if eq $outcome "error"}}setup error{{else}}{{$outcome}}{{end}}</span> <span class="label">{{.Label}}</span> <span class="time">{{.Duration}}</span>
+{{- with .Reason}}<span class="reason">{{.}}</span>{{end}}</summary>
+<dl>
+{{with .Name}}<dt>Name</dt><dd>{{.}}</dd>
+{{end}}{{with .SpecRef}}<dt>Specification</dt><dd>{{.}}</dd>
+{{end}}{{if .Requirements}}<dt>Requirements that the CSMS broke</dt><dd>{{range $index, $name := .Requirements}}{{if $index}}, {{end}}{{$name}}{{end}}</dd>
+{{end}}{{if .Tags}}<dt>Tags</dt><dd>{{range $index, $tag := .Tags}}{{if $index}}, {{end}}{{$tag}}{{end}}</dd>
+{{end}}{{with .Failure}}<dt>Failure class</dt><dd>{{.}}</dd>
+{{end}}{{with .Skip}}<dt>Skipped by a person</dt><dd>{{.By}}{{if not .At.IsZero}} on {{time .At}}{{end}}{{with .Reason}}: {{.}}{{end}}</dd>
+{{end}}{{if .CauseChain}}<dt>Prerequisites that did not pass</dt><dd>{{range $index, $id := .CauseChain}}{{if $index}}, {{end}}{{$id}}{{end}}</dd>
+{{end}}<dt>Started</dt><dd>{{time .StartedAt}}</dd>
+<dt>Finished</dt><dd>{{time .FinishedAt}}</dd>
+<dt>Cache</dt><dd>{{.CacheStatus}}</dd>
+</dl>
+{{if .Findings -}}
+<h4>Findings</h4>
+<ul class="findings">
+{{range .Findings}}<li><strong>{{.Severity}}</strong> <span>{{.Message}}</span></li>
+{{end -}}
+</ul>
+{{end -}}
+{{with .Trace}}{{if .Frames -}}
+<h4>OCPP messages</h4>
+<ol class="trace">
+{{range .Frames}}<li><code>{{text .Raw}}</code></li>
+{{end -}}
+</ol>
+{{end}}{{end -}}
+</details>
+{{end -}}
+</details>
+{{end -}}
+{{else -}}
+<p>No story ran.</p>
+{{end -}}
+</section>
+<section>
+<h2>Run</h2>
+<dl>
+<dt>Test suite</dt><dd>{{.Suite}}</dd>
+{{with .Shard}}<dt>Shard</dt><dd>{{.}}</dd>
+{{end}}<dt>OCTANE version</dt><dd>{{.OctaneVersion}}</dd>
+<dt>OCPP versions</dt><dd>{{range $index, $version := .OCPPVersions}}{{if $index}}, {{end}}{{$version}}{{end}}</dd>
+<dt>Run id</dt><dd>{{.RunID}}</dd>
+<dt>Started</dt><dd>{{time .StartedAt}}</dd>
+<dt>Finished</dt><dd>{{time .FinishedAt}}</dd>
+<dt>Duration</dt><dd>{{.Duration}}</dd>
+<dt>Cache</dt><dd>hits: {{.Summary.CacheHits}}, misses: {{.Summary.CacheMisses}}</dd>
+<dt>Report schema</dt><dd>{{.SchemaVersion}}</dd>
+</dl>
+</section>
+</main>
+</body>
+</html>

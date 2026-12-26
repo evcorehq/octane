@@ -192,6 +192,22 @@ set -e
 REPORT_DIR="${INPUT_REPORT_DIR:-reports/}"
 
 # ---------------------------------------------------------------------------
+# Show report.md in the summary of the job. The names of the run directories
+# sort by time, so the last one is that of this run.
+# ---------------------------------------------------------------------------
+
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" && "${OCTANE_EXIT}" -le 1 ]]; then
+    shopt -s nullglob
+    RUN_DIRS=("${REPORT_DIR%/}"/*/octane.json)
+    shopt -u nullglob
+
+    if [[ "${#RUN_DIRS[@]}" -gt 0 ]]; then
+        MARKDOWN="${RUN_DIRS[-1]%octane.json}report.md"
+        [[ ! -f "${MARKDOWN}" ]] || cat "${MARKDOWN}" >> "${GITHUB_STEP_SUMMARY}"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
 # Compare with a baseline report, when one is given
 # ---------------------------------------------------------------------------
 

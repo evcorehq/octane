@@ -129,6 +129,7 @@ principles in section 2.
 │  • octane.json     — OCTANE-native, byte-deterministic           │
 │  • output.xml      — Robot Framework 7.x format (ADR 0009)       │
 │  • junit.xml       — JUnit XML for CI systems (ADR 0043)         │
+│  • report.html, report.md, report.csv — on request (ADR 0043)    │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -630,6 +631,9 @@ Every run writes these files. `--report-format` selects them, and
 | `octane.json` | OCTANE-native JSON, byte-deterministic | Source of truth for certification                                           |
 | `output.xml`  | Robot Framework 7.x output schema      | Ecosystem reporting (Allure, ReportPortal, Jenkins, GitLab, GitHub Actions) |
 | `junit.xml`   | JUnit XML                              | Test results in CI (GitLab, Jenkins, Azure DevOps, GitHub Actions)          |
+| `report.html` | One HTML page, on request              | People: every story, with its messages                                      |
+| `report.md`   | Markdown, on request                   | The summary of a CI job, and pull requests                                  |
+| `report.csv`  | CSV, on request                        | Spreadsheets and other programs                                             |
 
 All files are written from one `model.Report` (`pkg/report/model`), so
 they agree by construction. The model also removes the credentials, once
@@ -922,7 +926,7 @@ Decisions that are implemented but not yet recorded as ADRs:
 | Keyword API, registry, primitive, lifecycle, 1.6 and 2.x keywords      | Done                                           |
 | Runner: dependency graph, sharding, parallelism, skip logic            | Done                                           |
 | Content-addressed cache and file locks                                 | Done                                           |
-| Reports: `octane.json`, Robot Framework `output.xml` and `junit.xml`   | Done                                           |
+| Reports: JSON, JUnit XML, Robot Framework XML, HTML, Markdown and CSV  | Done                                           |
 | CLI: `run`, `validate`, `keywords`, `cache`, `completion`              | Done                                           |
 | Man pages and bash/zsh completion                                      | Done                                           |
 | OCPP 1.6 stories in `scenarios/v16/`                                   | 82 stories                                     |

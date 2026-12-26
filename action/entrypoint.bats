@@ -72,6 +72,31 @@ EOF
   grep -q -- "--report-format junit,robot" args
 }
 
+@test "report.md of the last run goes to the summary of the job" {
+  mkdir -p reports/01A reports/01B
+  touch reports/01A/octane.json reports/01B/octane.json
+  echo "old report" > reports/01A/report.md
+
+  run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 0 ]
+  [ ! -e summary ]
+
+  echo "new report" > reports/01B/report.md
+  RUN_EXIT=1 run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 1 ]
+  [ "$(cat summary)" = "new report" ]
+}
+
+@test "a run that did not end has no report in the summary" {
+  mkdir -p reports/01A
+  touch reports/01A/octane.json
+  echo "old report" > reports/01A/report.md
+
+  RUN_EXIT=2 run bash "${ENTRYPOINT}"
+  [ "${status}" -eq 2 ]
+  [ ! -e summary ]
+}
+
 @test "the invalid station certificates go to the run" {
   INPUT_STATION_EXPIRED_CERT_FILE="expired.pem" INPUT_STATION_OTHER_CERT_FILE="other.pem" \
     run bash "${ENTRYPOINT}"

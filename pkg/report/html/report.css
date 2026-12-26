@@ -1,0 +1,112 @@
+:root {
+  color-scheme: light dark;
+  --text: #1c2024;
+  --muted: #5b636b;
+  --page: #ffffff;
+  --panel: #f4f6f8;
+  --line: #868e96;
+  --passed: #17693a;
+  --failed: #b3202a;
+  --error: #8a4b00;
+  --skipped: #4a5568;
+  --badge: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e8eaed;
+    --muted: #a6adb5;
+    --page: #15181b;
+    --panel: #202429;
+    --line: #747c85;
+    --passed: #6fd495;
+    --failed: #ff9b9b;
+    --error: #ffc069;
+    --skipped: #b8c0ca;
+    --badge: #15181b;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
+h2 { margin: 2.5rem 0 0.75rem; font-size: 1.25rem; }
+h3 { display: inline; font-size: 1.05rem; }
+h4 { margin: 1rem 0 0.25rem; font-size: 1rem; }
+p { margin: 0.25rem 0; }
+code { font: 0.85rem/1.5 ui-monospace, monospace; }
+dd, .label, .reason, .target, .findings, code { overflow-wrap: anywhere; }
+
+.target { color: var(--muted); }
+.result { margin-top: 0.75rem; font-size: 1.25rem; font-weight: 600; }
+.count, .time { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.scores { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.scores .version { display: block; font-weight: 600; }
+.scores strong { font-size: 1.75rem; line-height: 1.2; }
+
+.filter { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0 0 1rem; padding: 0; border: 0; }
+.filter legend { float: left; margin-right: 0.25rem; padding: 0.25rem 0; font-weight: 600; }
+.filter label { padding: 0.25rem 0; cursor: pointer; }
+
+summary { cursor: pointer; }
+.group { margin-top: 0.75rem; content-visibility: auto; contain-intrinsic-size: auto 2.5rem; }
+.group > summary { padding: 0.4rem 0; }
+.story { border-top: 1px solid var(--line); }
+.story > summary { padding: 0.5rem 0.75rem; }
+.story[open] { background: var(--panel); }
+.story[open] > :last-child { padding-bottom: 1rem; }
+.story > :not(summary) { margin-right: 0.75rem; margin-left: 1.75rem; }
+
+.outcome {
+  display: inline-block;
+  min-width: 6.5rem;
+  margin-right: 0.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.2rem;
+  background: var(--skipped);
+  color: var(--badge);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+.passed .outcome { background: var(--passed); }
+.failed .outcome { background: var(--failed); }
+.error .outcome { background: var(--error); }
+
+.label { margin-right: 0.5rem; }
+.reason { display: block; margin: 0.25rem 0 0 1.1rem; color: var(--muted); }
+
+dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.15rem 1.25rem; margin: 0.25rem 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+
+.findings { margin-top: 0; margin-bottom: 0; padding-left: 1.25rem; }
+.findings span { white-space: pre-wrap; }
+.trace { margin-top: 0; margin-bottom: 0; padding-left: 2.25rem; }
+
+/* The filter hides the other stories, and the groups that have none to show. */
+body:has(#show-passed:checked) :is(.story:not(.passed), .group:not(:has(.passed))),
+body:has(#show-failed:checked) :is(.story:not(.failed), .group:not(:has(.failed))),
+body:has(#show-error:checked) :is(.story:not(.error), .group:not(:has(.error))),
+body:has(#show-skipped:checked) :is(.story:not(.skipped), .group:not(:has(.skipped))) { display: none; }
+
+@media (max-width: 40rem) {
+  dl { grid-template-columns: 1fr; gap: 0; }
+  dd { margin-bottom: 0.4rem; }
+}
+
+@media print {
+  .filter { display: none; }
+  .group { content-visibility: visible; }
+}

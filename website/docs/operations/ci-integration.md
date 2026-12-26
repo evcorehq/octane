@@ -101,7 +101,7 @@ The published action wraps the binary in a container:
 | `config` | `octane.yml` | Path to the config file. |
 | `cache-dir` | `` | Cache directory override. |
 | `report-dir` | `reports/` | Output directory for reports. |
-| `report-formats` | `` | Reports to write, separated by commas: `json`, `junit`, `robot`, or `all`. Empty writes all three; `octane.json` is always written. |
+| `report-formats` | `` | Reports to write, separated by commas: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. Empty writes the first three; `octane.json` is always written. With `markdown`, the report is also in the summary of the job. |
 | `ocpp-version` | `` | Restrict to stories declaring this version, or `all`. |
 | `story`, `tag`, `spec`, `match` | `` | Select stories, as the [flags of `octane run`](../reference/cli.md#select-stories). Each takes a list, separated by spaces. |
 | `failed-from` | `` | Run only the stories that failed in the report of an earlier run. |
@@ -180,6 +180,17 @@ GitHub shows no JUnit files itself. An action does, for example
 ```
 
 The job needs the permission `checks: write` for it.
+
+The OCTANE action can also write a short report to the summary of the job:
+
+```yaml
+      - uses: evcorehq/octane/action@v0
+        with:
+          csms-endpoint: wss://csms.example.org/ocpp
+          report-formats: junit,html,markdown
+```
+
+`report.html` is in the artifact with the reports.
 
 ### Jenkins
 

@@ -15,8 +15,11 @@ import (
 	"slices"
 	"strings"
 
+	reportcsv "github.com/evcorehq/octane/pkg/report/csv"
+	"github.com/evcorehq/octane/pkg/report/html"
 	reportjson "github.com/evcorehq/octane/pkg/report/json"
 	"github.com/evcorehq/octane/pkg/report/junit"
+	"github.com/evcorehq/octane/pkg/report/markdown"
 	"github.com/evcorehq/octane/pkg/report/model"
 	"github.com/evcorehq/octane/pkg/report/robotxml"
 )
@@ -52,6 +55,9 @@ func Formats() []Format {
 		native,
 		{Name: "junit", File: "junit.xml", Write: junit.Write},
 		{Name: "robot", File: "output.xml", Write: robotxml.Write},
+		{Name: "html", File: "report.html", Write: html.Write},
+		{Name: "markdown", File: "report.md", Write: markdown.Write},
+		{Name: "csv", File: "report.csv", Write: reportcsv.Write},
 	}
 }
 

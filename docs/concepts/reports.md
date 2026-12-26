@@ -7,17 +7,23 @@ Every `octane run` writes its reports to a directory of its own:
   octane.json   the record of the run
   junit.xml     JUnit XML, for CI systems
   output.xml    Robot Framework 7.x output
+  report.html   one page for people          (--report-format html)
+  report.md     summary for a CI job         (--report-format markdown)
+  report.csv    one row for each story       (--report-format csv)
 ```
 
 All files are written from the same data, so they agree (ADR 0043). A run with
-failed stories has them too. `--report-format` selects the files:
+failed stories has them too. The first three are the
+default. `--report-format` selects the files:
 
 ```sh
-octane run --report-format junit    # junit.xml, and octane.json, which every run has
+octane run --report-format junit         # junit.xml, and octane.json, which every run has
+octane run --report-format html,markdown # report.html, report.md and octane.json
+octane run --report-format all           # every format
 ```
 
-The `run-id` is a [ULID](https://github.com/ulid/spec) generated at the start
-of each run, so successive runs never overwrite one another.
+The `run-id` is the start time of the run in nanoseconds, as a hexadecimal number. So
+a run never overwrites the reports of another, and the names sort by time.
 
 The parent directory is controlled by the `--report-dir` flag (default:
 `reports/`).
@@ -33,7 +39,7 @@ written with 2-space indentation and uses `schemaVersion: 1`.
 |-----------------|---------|---------------------------------------------------------------------------------|
 | `schemaVersion` | integer | Always `1`. New fields do not change it.                                        |
 | `octaneVersion` | string  | Version of the `octane` binary; `"dev"` in local builds.                        |
-| `runId`         | string  | ULID of this run.                                                               |
+| `runId`         | string  | Id of this run, unique, and later for a later run.                              |
 | `suite`         | string  | Name of the test suite.                                                         |
 | `connection`    | string  | Name of the connection profile; omitted without one.                            |
 | `target`        | string  | The CSMS: the connection profile, or the scheme and host of its address.        |
@@ -104,7 +110,7 @@ A run of two stories. One passed, and one failed.
 {
   "schemaVersion": 1,
   "octaneVersion": "0.3.1",
-  "runId": "01HZQVG7KXABCDEF1234567890",
+  "runId": "18aa2b5f1c0d4e00",
   "suite": "OCTANE Conformance",
   "target": "wss://csms.example.com",
   "ocppVersions": ["1.6"],
@@ -205,7 +211,8 @@ The class and the name of a story are the same in every run and in every shard, 
 a CI system can show the history of a story. The scope of a story that runs once
 in each run is `run`.
 
-The file has no wire traces. They are in `octane.json`.
+The file has no wire traces. They are in `octane.json`, `output.xml` and
+`report.html`.
 
 ## Robot Framework XML (`output.xml`)
 
@@ -234,6 +241,39 @@ OCTANE status values map to Robot Framework statuses as follows:
 
 For end-to-end usage with `rebot`, see
 [`docs/integrations/robot-framework.md`](../integrations/robot-framework.md).
+
+## HTML (`report.html`)
+
+One file that opens in a browser from a disk, a mail or the artifacts of a CI job. It
+runs no script and loads nothing. It has the score, a filter for the outcome, and the
+stories in groups: the OCPP version and the category. Each story opens to its facts,
+its findings and its OCPP messages. A group with a story that did not pass is open.
+
+Jenkins shows the page without its style, because of its Content Security Policy.
+Everything but the filter still works there.
+
+## Markdown (`report.md`)
+
+A short report for the summary of a CI job or a comment on a pull request: the
+counts for each category, and the stories that failed, that have a wrong setup and
+that were skipped. Each list has at most 25 stories, and says how many it leaves out.
+So the file fits in a GitHub comment. The OCTANE action adds it to the summary of the
+job.
+
+## CSV (`report.csv`)
+
+One row for each story, in UTF-8, with a header. The names of the columns are those of
+`octane.json`; the facts about the run have `run` in front where a story has the same
+name:
+
+`schemaVersion`, `octaneVersion`, `runId`, `suite`, `target`, `shard`, `runStartedAt`,
+`runFinishedAt`, `runDurationMs`, `ocppVersion`, `category`, `testId`, `scope`, `name`,
+`specRef`, `tags`, `status`, `failure`, `reason`, `startedAt`, `finishedAt`,
+`durationMs`, `cacheStatus`, `cause`, `causeChain`, `requirements`, `findings`.
+
+A list has `; ` between its values, and `findings` has one finding on each line. New
+columns go to the end. A cell that starts with `=`, `+`, `-` or `@` gets an apostrophe
+in front, so a spreadsheet does not run it as a formula.
 
 ## Suppressing traces on passing stories
 
