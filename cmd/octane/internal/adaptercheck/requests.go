@@ -2,16 +2,20 @@
 
 package adaptercheck
 
-import "net/http"
+import (
+	"net/http"
+	"time"
+)
 
 const (
 	// Station is the identity of the station that the check registers.
 	Station = "OCTANE-CHECK"
 
 	stationPath = "/v1/stations/" + Station
-	// cardPath holds the id token OCTANE/CHECK?%, with characters that an
-	// adapter has to decode.
-	cardPath    = "/v1/id-tokens/OCTANE%2FCHECK%3F%25"
+	cardPath    = "/v1/id-tokens/OCTANE-CHECK"
+	// oddCardPath holds the id token OCTANE/CHECK?%, with characters that an
+	// adapter has to decode and that a CSMS may not take.
+	oddCardPath = "/v1/id-tokens/OCTANE%2FCHECK%3F%25"
 	commandPath = stationPath + "/commands/ClearCache"
 	unknownPath = "/v1/stations/OCTANE-UNKNOWN/commands/ClearCache"
 
@@ -84,6 +88,8 @@ func requests() []request {
 	)
 
 	boot := stationPath + "/boot-notification"
+	// A near date, because a CSMS can store dates as 32-bit seconds, up to 2038.
+	expiry := time.Now().AddDate(1, 0, 0)
 
 	return []request{
 		put("Register a station of OCPP 1.6", stationPath, station16),
@@ -101,16 +107,17 @@ func requests() []request {
 		put("Provision an id token: Expired", cardPath, `{"status":"Expired"}`),
 		put("Provision an id token: Invalid", cardPath, `{"status":"Invalid"}`),
 		put("Give an id token an expiry date", cardPath,
-			`{"status":"Accepted","expiryDate":"2099-01-01T00:00:00Z"}`),
+			`{"status":"Accepted","expiryDate":"`+expiry.UTC().Format(time.RFC3339)+`"}`),
+		put("Provision an id token with special characters", oddCardPath, `{"status":"Accepted"}`),
 		put("Register a station of OCPP 2.0.1", stationPath, `{"ocppVersion":"2.0.1"}`),
 		put("Register a station of OCPP 2.1", stationPath, `{"ocppVersion":"2.1"}`),
 		put("Set a password (OCPP 2.1)", stationPath,
 			`{"ocppVersion":"2.1","securityProfile":1,"basicAuthPassword":"`+printable+`"}`),
 		put("Register it again without security", stationPath, `{"ocppVersion":"2.1"}`),
 		ask("Send a command (OCPP 2.1)", post, commandPath, `{}`, accepted),
-		put("Provision an id token with a type", "/v1/id-tokens/OCTANE-CHECK",
+		put("Provision an id token with a type", cardPath,
 			`{"status":"Accepted","type":"ISO14443"}`),
-		put("Give an id token an account", "/v1/id-tokens/OCTANE-CHECK",
+		put("Give an id token an account", cardPath,
 			`{"status":"Accepted","type":"ISO14443","account":{"balance":10}}`),
 		ask("Limit a transaction", http.MethodPut, stationPath+"/transaction-limit", `{"maxCost":5}`, done),
 		ask("Turn charging profiles off", http.MethodPut, stationPath+"/charging-profiles", `{"provide":false}`, done),

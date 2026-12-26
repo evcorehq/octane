@@ -247,7 +247,9 @@ Each request has one of these results:
 | `breaks the contract` | Any other answer. The detail says what was wrong. |
 
 The check uses the station `OCTANE-CHECK` and its own id tokens. The CSMS keeps
-them after the check. The bearer token comes from `OCTANE_CONTROL_TOKEN`.
+them after the check. One token, `OCTANE/CHECK?%`, has special characters: a CSMS
+that takes only letters and digits is right to refuse it, and the adapter then
+answers `501`. The bearer token comes from `OCTANE_CONTROL_TOKEN`.
 
 **Exit codes.** `0` the adapter keeps the contract · `1` an answer breaks it ·
 `64` wrong flag or address · `2` the check was stopped.
