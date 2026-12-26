@@ -2,10 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package integration_test — runner integration tests for Spec 005 Phase 6.
-//
-// Task: T-005-54
-// AC6: Per-run prereq runs exactly once regardless of how many dependents
+// Per-run prereq runs exactly once regardless of how many dependents
 // reference it. Three dependents sharing a per-run prereq produce exactly
 // one prereq StoryResult entry.
 

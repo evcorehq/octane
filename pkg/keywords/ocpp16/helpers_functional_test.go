@@ -13,8 +13,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
-// ── named constants ──────────────────────────────────────────────────────────
-
 const (
 	frameTypeIndex = 0
 	uniqueIDIndex  = 1
@@ -155,8 +153,6 @@ const (
 	actionRemoteStopTransaction = "RemoteStopTransaction"
 )
 
-// ── keyword pattern constants ─────────────────────────────────────────────────
-
 const (
 	patternSendBoot          = "station {station:string} sends BootNotification with reason {reason:string}"
 	patternCSMSResponds      = "the CSMS responds with status {status:string} within {timeout:duration}"
@@ -205,8 +201,6 @@ const (
 
 	patternOperatorProvisioned = "the operator has provisioned id token {idTag:string} with status {status:string}"
 )
-
-// ── helpers ──────────────────────────────────────────────────────────────────
 
 // resolveFunc returns the keyword Func registered for the given pattern.
 // It fails the test immediately if no matching keyword is found.

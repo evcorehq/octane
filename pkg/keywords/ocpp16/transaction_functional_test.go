@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── sendStartTransaction tests ────────────────────────────────────────────────
-
 // Test_sendStartTransaction_sendsCALLFrameWithAllFields verifies that the keyword
 // sends a CALL frame with action="StartTransaction" and all required payload fields.
 func Test_sendStartTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
@@ -72,8 +70,6 @@ func Test_sendStartTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 		t.Error("payload missing timestamp field")
 	}
 }
-
-// ── csmsRespondsToStartTransaction tests ──────────────────────────────────────
 
 // Test_csmsRespondsToStartTransaction_acceptsAccepted verifies that the keyword
 // passes when the CALLRESULT contains a positive transactionId and accepted status.
@@ -172,8 +168,6 @@ func Test_csmsRespondsToStartTransaction_stashesTransactionId(t *testing.T) {
 		)
 	}
 }
-
-// ── startTransactionAssignsPositiveTransactionID tests ───────────────────────
 
 // startConf runs the StartTransaction send keyword and the CSMS response
 // keyword against a queued StartTransaction.conf with the given

@@ -2,10 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package integration_test — runner integration tests for Spec 005 Phase 6.
-//
-// Task: T-005-57
-// AC10: Cache-TTL: the cache treats an entry with an expired TTL as a miss and
+// Cache-TTL: the cache treats an entry with an expired TTL as a miss and
 // causes the runner to re-execute the story.
 
 package runner_test

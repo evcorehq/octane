@@ -7,9 +7,7 @@ import (
 	"github.com/evcorehq/octane/pkg/story/diag"
 )
 
-// validateParameters implements T-001-25.
-//
-// It walks every step text across background, setup, all scenario steps, and
+// validateParameters walks every step text across background, setup, all scenario steps, and
 // teardown. For each step it extracts {placeholder} tokens using a linear
 // scan (no regex). If any placeholder name is not present in meta.Parameters
 // the function returns *diag.UnboundParameterError for the first offending

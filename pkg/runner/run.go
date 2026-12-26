@@ -25,7 +25,7 @@ import (
 )
 
 // defaultLockTimeout is the lock acquisition timeout used when
-// Config.LockTimeout is zero (spec 005 G6, ADR 0019 -"Lock timeout
+// Config.LockTimeout is zero (ADR 0019 -"Lock timeout
 // and fast-fail").
 const defaultLockTimeout = 60 * time.Second
 

@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── csmsEnqueuesUnlockConnector tests ─────────────────────────────────────────
-
 // Test_csmsEnqueuesUnlockConnector_stashesCallID verifies that the keyword
 // parses the inbound UnlockConnector CALL and stashes the uniqueID.
 func Test_csmsEnqueuesUnlockConnector_stashesCallID(t *testing.T) {
@@ -83,8 +81,6 @@ func Test_csmsEnqueuesUnlockConnector_errorOnWrongConnector(t *testing.T) {
 		)
 	}
 }
-
-// ── stationRespondsToUnlockConnector tests ────────────────────────────────────
 
 // Test_stationRespondsToUnlockConnector_sendsUnlocked verifies that the respond
 // keyword sends a CALLRESULT with status="Unlocked".

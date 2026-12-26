@@ -2,10 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package integration_test — runner integration tests for Spec 005 Phase 6.
-//
-// Task: T-005-52
-// AC4: Dependent story is skipped when its prerequisite fails. The Findings
+// Dependent story is skipped when its prerequisite fails. The Findings
 // field on the skipped story references the failing prerequisite's ID.
 
 package runner_test

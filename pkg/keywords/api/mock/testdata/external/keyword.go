@@ -13,10 +13,7 @@
 //	go run ./pkg/keywords/api/mock/testdata/external/keyword.go
 //
 // The program exercises mock.State and mock.Station without importing any
-// of pkg/runner/, pkg/transport/, or network-layer packages, satisfying
-// spec 003 AC8.
-//
-// Task: T-003-42
+// of pkg/runner/, pkg/transport/, or network-layer packages.
 package main
 
 import (

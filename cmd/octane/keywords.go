@@ -13,10 +13,9 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
-// ocppVersionAny is the zero value for api.OCPPVersion, meaning that
-// keyword resolution is not restricted to a particular OCPP version.
-// Primitive keywords (the only ones registered without a domain import)
-// are always eligible at this version value.
+// ocppVersionAny is the zero value for api.OCPPVersion, which finds
+// only the keywords that are not for one particular OCPP version, such as
+// the primitives.
 const ocppVersionAny api.OCPPVersion = 0
 
 // newKeywordsCmd constructs and returns the "octane keywords" subcommand
@@ -92,10 +91,6 @@ func keywordsList(_ *cobra.Command, _ []string) error {
 func keywordsResolve(_ *cobra.Command, args []string) error {
 	stepText := args[0]
 
-	// Resolve with ocppVersionAny; primitive keywords (the
-	// only ones registered without a domain import) are always
-	// eligible. Domain keywords require a version filter — pass
-	// ocppVersionAny to enumerate all version-agnostic primitives.
 	match, err := registry.Resolve(stepText, ocppVersionAny)
 	if err != nil {
 		var noMatch *registry.NoMatchError

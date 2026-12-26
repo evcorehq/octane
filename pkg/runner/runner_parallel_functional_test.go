@@ -2,10 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package integration_test — runner integration tests for Spec 005 Phase 6.
-//
-// Task: T-005-56
-// AC9: 16 leaf stories with no inter-dependencies all pass when MaxParallel:4.
+// 16 leaf stories with no inter-dependencies all pass when MaxParallel:4.
 
 package runner_test
 

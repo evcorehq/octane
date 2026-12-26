@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── sendMeterValues tests ─────────────────────────────────────────────────────
-
 // Test_sendMeterValues_sendsCALLFrameWithConnectorAndValue verifies that the
 // keyword sends a CALL frame with action="MeterValues", the correct connectorId,
 // and a non-empty meterValue array.
@@ -65,8 +63,6 @@ func Test_sendMeterValues_sendsCALLFrameWithConnectorAndValue(t *testing.T) {
 		t.Error("payload.meterValue: want at least one entry, got empty")
 	}
 }
-
-// ── csmsAcknowledgesMeterValues tests ─────────────────────────────────────────
 
 // Test_csmsAcknowledgesMeterValues_passesOnEmptyConf verifies that the keyword
 // passes when the CSMS returns an empty CALLRESULT (OCPP 1.6 §4.7).

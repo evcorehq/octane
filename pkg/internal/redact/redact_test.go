@@ -3,7 +3,6 @@
 //go:build !functional && !integration
 
 // Package redact_test contains unit tests for the redact package.
-// Task: T-007-12.
 package redact_test
 
 import (

@@ -4,8 +4,6 @@
 
 // Integration test (docs/testing.md section 1): it starts a container that
 // runs Robot Framework's rebot on the Robot XML that OCTANE writes.
-//
-// Task: T-007-33.
 package robotxml_test
 
 import (

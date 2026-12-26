@@ -327,8 +327,7 @@ func addDepEdges(
 ) error {
 	prereqStory, ok := idx[dep.ID]
 	if !ok {
-		// Prerequisite not in the loaded set; the validator catches
-		// this. Skip silently to avoid a nil-deref.
+		// The prerequisite is not in the loaded set.
 		return nil
 	}
 
@@ -421,7 +420,7 @@ func ensureNodeExists(
 // inShardFilter returns true when the story should be included in
 // the current shard, or when sharding is disabled (shardTotal == 0).
 //
-// The filter implements spec 005 -10 "Sharding contract":
+// A story belongs to the shard when:
 //
 //	binary.BigEndian.Uint64(sha256(test_id)[:8]) % shardTotal == shardIndex
 func inShardFilter(testID string, shardIndex, shardTotal int) bool {

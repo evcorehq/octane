@@ -26,7 +26,7 @@ import (
 //  3. Replace this stub with a call to windows.LockFileEx using
 //     LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY flags.
 //
-// This function is called by [Acquire] in acquire.go (T-005-32).
+// This function is called by [Acquire] in acquire.go.
 func lockFile(path string) (*os.File, error) {
 	//nolint:gosec // G304: path is derived from the cache root + key hash, not user input
 	fileHandle, err := os.OpenFile(
@@ -52,7 +52,7 @@ func lockFile(path string) (*os.File, error) {
 // acquire.go compiles on Windows without a build-tag guard on the
 // call sites.
 //
-// This function is called by [lockCloser.Close] in acquire.go (T-005-32).
+// This function is called by [lockCloser.Close] in acquire.go.
 func unlockFile(fileHandle *os.File) error {
 	err := fileHandle.Close()
 	if err != nil {

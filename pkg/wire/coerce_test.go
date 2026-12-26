@@ -3,7 +3,7 @@
 //go:build !functional && !integration
 
 // Package wire_test contains the JSON float64-as-int coercion tests for the
-// wire package (T-002-13).
+// wire package.
 //
 // When encoding/json decodes a JSON number into an any (interface{}) value it
 // always produces a float64, never an int. This test confirms that ParseCall,

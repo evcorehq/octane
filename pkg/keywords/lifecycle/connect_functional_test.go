@@ -24,8 +24,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
-// ── named constants ──────────────────────────────────────────────────────────
-
 const (
 	// stationHandle is the station handle used across lifecycle tests.
 	stationHandle = "CP01"
@@ -53,16 +51,12 @@ const (
 	handshakeTimeout = 5 * time.Second
 )
 
-// ── TestMain ─────────────────────────────────────────────────────────────────
-
 // TestMain registers all keyword packages once before any test runs.
 func TestMain(m *testing.M) {
 	primitive.Register()
 	lifecycle.Register()
 	m.Run()
 }
-
-// ── helpers ──────────────────────────────────────────────────────────────────
 
 // newOCPP16Server starts a local WebSocket test server that accepts the
 // "ocpp1.6" subprotocol. It returns the server and its ws:// base URL.
@@ -101,8 +95,6 @@ func resolveFunc(t *testing.T, stepPattern string) api.Func {
 
 	return nil
 }
-
-// ── connect keyword tests ─────────────────────────────────────────────────────
 
 // Test_lifecycle_connect_errorWhenNoEndpoint verifies that the connect keyword
 // returns an error when no CSMS endpoint is configured in the state.
@@ -228,8 +220,6 @@ func Test_lifecycle_connect_stashesHandleForHandshakeStep(t *testing.T) {
 	}
 }
 
-// ── handshake keyword tests ───────────────────────────────────────────────────
-
 // Test_lifecycle_handshake_errorWithoutPriorConnect verifies that the handshake
 // keyword returns a descriptive error when no station handle has been stashed
 // by a preceding connect step.
@@ -289,8 +279,6 @@ func Test_lifecycle_handshake_failsForClosedStation(t *testing.T) {
 		t.Fatal("handshake keyword: want error for closed station, got nil")
 	}
 }
-
-// ── connected-state keyword tests ─────────────────────────────────────────────
 
 // Test_lifecycle_status_errorForUnknownStation verifies that the
 // connected-state keyword panics (mock.State panics on unknown handle,

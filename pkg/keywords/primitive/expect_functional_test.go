@@ -3,12 +3,10 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the expect primitive keywords
-// (spec 004 -10, items 6–7) against mock.MockState and mock.MockStation.
-//
-// Task: T-004-14
-// AC3: "expect any frame on station {station:string} within {timeout:duration}"
+// against mock.MockState and mock.MockStation.
+// "expect any frame on station {station:string} within {timeout:duration}"
 // returns nil when a frame arrives within the timeout and stashes the frame.
-// AC4: When no frame arrives within the timeout the keyword returns
+// When no frame arrives within the timeout the keyword returns
 // *TimeoutError carrying the configured timeout and the deterministic-clock
 // deadline.
 
@@ -24,8 +22,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 	"github.com/evcorehq/octane/pkg/keywords/primitive" // exposes TimeoutError
 )
-
-// ── Named constants ──────────────────────────────────────────────────────────
 
 const (
 	// frozenYear is the year component of the deterministic clock value.
@@ -68,10 +64,8 @@ func frozenNow() time.Time {
 	)
 }
 
-// ── expectAnyFrame tests ─────────────────────────────────────────────────────
-
 // Test_primitive_expectAnyFrame_HappyPath verifies that when a frame is
-// pre-queued on the mock station the keyword returns nil (AC3).
+// pre-queued on the mock station the keyword returns nil.
 func Test_primitive_expectAnyFrame_HappyPath(t *testing.T) {
 	t.Parallel()
 
@@ -105,8 +99,7 @@ func Test_primitive_expectAnyFrame_HappyPath(t *testing.T) {
 }
 
 // Test_primitive_expectAnyFrame_Timeout verifies that when no frame is
-// available and the context deadline elapses the keyword returns *TimeoutError
-// (AC4).
+// available and the context deadline elapses the keyword returns *TimeoutError.
 func Test_primitive_expectAnyFrame_Timeout(t *testing.T) {
 	t.Parallel()
 
@@ -171,10 +164,8 @@ func Test_primitive_expectAnyFrame_Timeout(t *testing.T) {
 	}
 }
 
-// ── expectFrameOfType tests ──────────────────────────────────────────────────
-
 // Test_primitive_expectFrameOfType_HappyPath verifies that when a queued frame
-// has the correct message-type code at index 0 the keyword returns nil (AC3).
+// has the correct message-type code at index 0 the keyword returns nil.
 func Test_primitive_expectFrameOfType_HappyPath(t *testing.T) {
 	t.Parallel()
 
@@ -208,7 +199,7 @@ func Test_primitive_expectFrameOfType_HappyPath(t *testing.T) {
 
 // Test_primitive_expectFrameOfType_WrongTypeThenTimeout verifies that frames
 // with the wrong message-type code are silently skipped and an eventual timeout
-// produces *TimeoutError (AC4).
+// produces *TimeoutError.
 func Test_primitive_expectFrameOfType_WrongTypeThenTimeout(t *testing.T) {
 	t.Parallel()
 

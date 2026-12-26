@@ -2,7 +2,7 @@
 
 package exitcode
 
-// Process exit codes used by the octane CLI (spec 006 -10).
+// Process exit codes used by the octane CLI.
 //
 // OK (0) and TestFailed (1) follow universal CI convention.
 // Code 3 is reserved.
@@ -28,7 +28,7 @@ const (
 
 	// CacheLockTimeout is the exit code used when cache lock
 	// contention is not resolved within the duration specified by
-	// --lock-timeout. See spec 006 -10.
+	// --lock-timeout.
 	CacheLockTimeout = 9
 
 	// ConfigError is the exit code used when the configuration
@@ -39,14 +39,14 @@ const (
 	ConfigError = 64
 
 	// StoryParseError is the exit code used when a .story file
-	// cannot be parsed. See spec 001.
+	// cannot be parsed.
 	StoryParseError = 65
 
 	// KeywordError is the exit code used when keyword resolution
-	// fails. See spec 003.
+	// fails.
 	KeywordError = 66
 
 	// TransportError is the exit code used when the wire
-	// transport fails to connect or communicate. See spec 002.
+	// transport fails to connect or communicate.
 	TransportError = 70
 )

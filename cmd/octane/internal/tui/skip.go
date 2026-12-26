@@ -97,7 +97,7 @@ func (m *Model) isSkip(id string) bool {
 	return found
 }
 
-// skipCount returns how many stories of the list have a recorded skip.
+// skipCount returns how many stories have a recorded skip.
 func (m *Model) skipCount() int {
 	count := none
 

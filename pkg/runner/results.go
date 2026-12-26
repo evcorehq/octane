@@ -4,10 +4,6 @@ package runner
 
 import "time"
 
-// ---------------------------------------------------------------------------
-// Finding — a single diagnostic produced during story execution
-// ---------------------------------------------------------------------------
-
 // Finding is a single diagnostic message produced during story
 // execution. Findings capture assertion failures, runtime errors,
 // and informational notes. They appear in the run report under
@@ -32,12 +28,8 @@ type Finding struct {
 	Requirements []string
 }
 
-// ---------------------------------------------------------------------------
-// Trace — captured wire-level I/O for a single story execution
-// ---------------------------------------------------------------------------
-
 // Trace holds the raw wire-level I/O captured during a story's
-// execution. It is serialized to trace.json in the cache entry.
+// execution.
 // When the --no-trace-on-pass flag is active and the story
 // passes, Trace is nil in the StoryResult.
 type Trace struct {
@@ -51,16 +43,11 @@ type Trace struct {
 	Frames [][]byte
 }
 
-// ---------------------------------------------------------------------------
-// StoryResult — per-story outcome
-// ---------------------------------------------------------------------------
-
 // StoryResult captures the outcome of a single story execution.
 // The runner produces one StoryResult per story in the resolved
 // dependency graph. Results are sorted by the Order field in the
 // enclosing RunResult.Stories slice, reflecting the stable
-// topological execution order (spec 005 S10, constitution
-// principle IV).
+// topological execution order (constitution principle IV).
 type StoryResult struct {
 	// Order is the zero-based position of this story in the
 	// stable topological execution sequence. Ties within a
@@ -119,7 +106,7 @@ type StoryResult struct {
 
 	// Findings holds the diagnostic messages produced during
 	// execution. For a skipped story, it contains a single
-	// finding referencing the failing prerequisite (AC4).
+	// finding referencing the failing prerequisite.
 	Findings []Finding
 
 	// Trace holds the captured wire-level I/O. It is nil when
@@ -128,7 +115,7 @@ type StoryResult struct {
 	Trace *Trace
 
 	// Cause names the prerequisite whose failure triggered
-	// this story's skip. The format is "test_id/scope_key" of
+	// this story's skip. It is the test id of
 	// the failing prerequisite. Empty when Status is not
 	// StatusSkipped, and when the story was skipped because a step
 	// cannot run against this CSMS (ADR 0026).
@@ -142,10 +129,6 @@ type StoryResult struct {
 	// here for convenience.
 	CauseChain []string
 }
-
-// ---------------------------------------------------------------------------
-// Summary — aggregate pass/fail/skip counts
-// ---------------------------------------------------------------------------
 
 // Summary holds the aggregate counts for a completed run. It is
 // embedded in RunResult and provides the data for the one-line
@@ -172,17 +155,13 @@ type Summary struct {
 	CacheHits int
 }
 
-// ---------------------------------------------------------------------------
-// RunResult — top-level result returned by runner.Run
-// ---------------------------------------------------------------------------
-
 // RunResult is the top-level result returned by runner.Run. It
 // aggregates per-story outcomes and timing information. The
-// report emitter (spec 007) consumes this struct to produce
+// report emitter consumes this struct to produce
 // operator-facing output.
 type RunResult struct {
-	// RunID is a unique identifier for this run, generated as
-	// a ULID at the start of execution.
+	// RunID is a unique identifier for this run, made
+	// from the time at the start of execution.
 	RunID string
 
 	// StartedAt is the wall-clock time when the run began.

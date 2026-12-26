@@ -5,8 +5,8 @@
 //
 // Keyword authors use this package to unit-test their keyword functions
 // without importing pkg/runner/, pkg/transport/, or any network library.
-// The package depends solely on the Go standard library and on the api
-// package it is doubling.
+// The package depends only on the standard library, the api package that it
+// doubles and the clock of pkg/engine.
 //
 // Typical usage:
 //
@@ -19,11 +19,6 @@
 //
 //	err := myKeyword(context.Background(), state, args)
 //	// assert err, station.SentFrames(), state.Logs(), …
-//
-// Task: T-003-40
-// AC8: Given a mock State and Station from pkg/keywords/api/mock, when a
-// third-party keyword is unit-tested against them, then the test does not
-// require importing pkg/runner/, pkg/transport/, or any network library.
 package mock
 
 import (

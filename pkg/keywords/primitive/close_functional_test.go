@@ -3,10 +3,8 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the close primitive keyword
-// (spec 004 -10, item 3) against mock.MockState and mock.MockStation.
-//
-// Task: T-004-05
-// AC1: The close keyword's Func calls Close() on the station registered
+// against mock.MockState and mock.MockStation.
+// The close keyword's Func calls Close() on the station registered
 // under the given handle; a second IsOpen() call must return false.
 //
 // NOTE on "non-existent handle" path: mock.State.Station() panics (rather
@@ -30,8 +28,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── Named constants ──────────────────────────────────────────────────────────
-
 const (
 	// handleClose is the station handle name used across close tests.
 	handleClose = "CP02"
@@ -40,10 +36,8 @@ const (
 	patternClose = "close station {station:string}"
 )
 
-// ── tests ────────────────────────────────────────────────────────────────────
-
 // Test_primitive_closeStation verifies that calling the close keyword's Func
-// invokes Close() on the mock station so that IsOpen() returns false (AC1).
+// invokes Close() on the mock station so that IsOpen() returns false.
 func Test_primitive_closeStation(t *testing.T) {
 	t.Parallel()
 
@@ -148,8 +142,6 @@ func Test_primitive_closeStation_LogsCloseMessage(t *testing.T) {
 	}
 }
 
-// ── test-local helpers ───────────────────────────────────────────────────────
-
 // errCloseStub is the sentinel error returned by closeErrorStation.Close().
 var errCloseStub = errors.New("stub: Close failed")
 
@@ -203,9 +195,8 @@ func (s *closeErrorStation) IsOpen() bool {
 	return s.inner.IsOpen()
 }
 
-// ── Hand-off note to backend agent ───────────────────────────────────────────
 //
-// GAP IDENTIFIED (T-004-05 → backend):
+// GAP IDENTIFIED:
 //
 // mock.State.Station() panics when a handle is not registered (see
 // pkg/keywords/api/mock/mock.go:70-81). The production closeStation (and

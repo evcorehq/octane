@@ -25,7 +25,7 @@ const cacheFileMode = 0o600
 // -"Result file schema".
 //
 // The WrittenAt and TTLSeconds fields enable TTL invalidation
-// (spec 005 AC10) without storing a Go-specific duration type in
+// without storing a Go-specific duration type in
 // the file.
 type resultEnvelope struct {
 	// SchemaVersion is always [schemaVersion] (currently 1).
@@ -53,8 +53,7 @@ type resultEnvelope struct {
 // two-character fanout directory under <dir>/results/.
 //
 // FileCache is not safe for concurrent use without external
-// synchronisation. Phase 4 (T-005-30 through T-005-33) adds
-// flock-based locking on top of this struct.
+// synchronisation, such as the lock of [FileCache.AcquireLock].
 type FileCache struct {
 	// dir is the root of the cache directory tree, as received
 	// from [Open]. All paths are derived from this root.
@@ -71,13 +70,13 @@ type FileCache struct {
 // Get computes the key hash, reads
 // <dir>/results/<hash[:2]>/<hash>/result.json, unmarshals the
 // envelope, checks schema version, and then delegates to
-// [Entry.IsExpired] for TTL invalidation (spec 005 AC10).
+// [Entry.IsExpired] for TTL invalidation.
 //
 // It returns [ErrCacheMiss] when:
-//   - the result file does not exist (normal miss, AC8),
+//   - the result file does not exist (normal miss),
 //   - the JSON is malformed (treat corrupt entry as a miss),
 //   - the schema version is not supported,
-//   - the entry's TTL has expired (AC10).
+//   - the entry's TTL has expired.
 //
 // Any other I/O error is returned as-is.
 func (fc *FileCache) Get(
@@ -104,13 +103,12 @@ func (fc *FileCache) Get(
 		TTL:       time.Duration(env.TTLSeconds) * time.Second,
 	}
 
-	// TTL invalidation: spec 005 AC10.
 	if entry.IsExpired(fc.clk.Now()) {
 		return nil, ErrCacheMiss
 	}
 
 	// Read the optional trace file. A missing trace is non-fatal;
-	// a partially-restored cache (AC8) may be missing trace files
+	// a partially-restored cache may be missing trace files
 	// while result.json is intact.
 	if env.TracePresent {
 		entry.Trace = readOptionalTrace(fc.resultDir(hash))
@@ -149,7 +147,7 @@ func readResultEnvelope(resultPath string) (*resultEnvelope, error) {
 }
 
 // readOptionalTrace attempts to read trace.json from entryDir.
-// A missing or unreadable file returns nil (non-fatal per AC8).
+// A missing or unreadable file returns nil (non-fatal).
 func readOptionalTrace(entryDir string) []byte {
 	tracePath := filepath.Join(entryDir, "trace.json")
 
@@ -163,7 +161,7 @@ func readOptionalTrace(entryDir string) []byte {
 
 // Put writes a cache entry for the given key using the atomic
 // temp-file-and-rename protocol defined in ADR 0016 -"Atomic
-// writes" and spec 005 -10:
+// writes":
 //
 //  1. Write result.json.tmp (fsync).
 //  2. Rename to result.json (atomic on POSIX).
@@ -346,7 +344,7 @@ func atomicWriteFile(path string, data []byte) error {
 
 // fsyncDir opens dir and calls Sync() on it to flush the directory
 // entry to durable storage, completing the atomic-write protocol
-// for the directory itself (step 4 of spec 005 -10).
+// for the directory itself.
 //
 // On platforms where directory Sync is unsupported (e.g. Windows),
 // the error from Sync is silently ignored to preserve

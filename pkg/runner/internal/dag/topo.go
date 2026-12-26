@@ -20,7 +20,7 @@ import (
 // [*CycleError] whose Edges field lists every edge that participates in
 // the remaining subgraph. The partial result slice is nil on error.
 //
-// The algorithm is Kahn's (BFS variant). Time complexity is O(V + E).
+// The algorithm is Kahn's, with the ready nodes in order of their ids.
 func TopologicalOrder(grph *Graph) ([]Node, error) {
 	// Work with local copies of in-degree so the original graph is
 	// not mutated.

@@ -2,9 +2,9 @@
 
 //go:build !functional && !integration
 
-// Package primitive_test — domain-vs-primitive precedence tests (T-004-32).
+// Package primitive_test — domain-vs-primitive precedence tests.
 //
-// Validates spec 004 AC7: when a domain keyword and a primitive keyword share
+// When a domain keyword and a primitive keyword share
 // the same step pattern in a story declaring OCPP 1.6, the domain keyword
 // wins.
 //
@@ -24,8 +24,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
-// ── Named constants ──────────────────────────────────────────────────────────
-
 const (
 	// valueFixtureN is the int value bound to the {n:int} placeholder in the
 	// step text exercised by the precedence tests.
@@ -40,17 +38,15 @@ const (
 	msgResolveUnexpectedErr = "registry.Resolve: unexpected error: %v"
 )
 
-// ── Tests ────────────────────────────────────────────────────────────────────
-
 // Test_primitive_precedence_domainWinsForOCPP16 verifies that when the
 // resolver runs for OCPP 1.6 and both a domain keyword (OCPP16-scoped) and a
 // primitive keyword share the same step pattern, the domain keyword wins
-// (spec 004 AC7, ADR 0007).
+// (ADR 0007).
 func Test_primitive_precedence_domainWinsForOCPP16(t *testing.T) {
 	t.Parallel()
 
 	// Invariant: Resolve(OCPP16) selects the domain-layer keyword when both a
-	// domain keyword and a primitive keyword match the same step text (AC7).
+	// domain keyword and a primitive keyword match the same step text.
 	match, err := registry.Resolve(stepPrecedenceFixture, api.OCPP16)
 	if err != nil {
 		t.Fatalf(msgResolveUnexpectedErr, err)

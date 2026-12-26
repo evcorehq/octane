@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MIT
 
-// T-005-41: scope-aware traversal.
-//
 // This file implements the scheduler's eligibility computation and
 // the scope-aware deduplication logic described in ADR 0019 -
 // "Eligible-set computation". It operates on nodeID strings, not
@@ -152,8 +150,7 @@ func isPassingStatus(status Status, cacheStatus CacheStatus) bool {
 // StatusSkipped (recursively) and returns the list of newly-skipped
 // node IDs.
 //
-// The Cause and CauseChain fields are populated per spec 005 -10
-// "Failure propagation".
+// The Cause and CauseChain fields name the prerequisite that failed.
 func (ss *schedulerState) propagateFailures(
 	failedNodeID string,
 	failedResult StoryResult,

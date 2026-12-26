@@ -15,8 +15,6 @@ import (
 
 const sendBootNotificationFailure = "sendBootNotification: %v"
 
-// ── sendBootNotification tests ───────────────────────────────────────────────
-
 // Test_sendBootNotification_sendsCALLFrame verifies that the keyword sends a
 // CALL frame with action="BootNotification" and a payload containing "reason".
 func Test_sendBootNotification_sendsCALLFrame(t *testing.T) {
@@ -78,8 +76,6 @@ func Test_sendBootNotification_errorOnMissingStation(t *testing.T) {
 
 	_ = fn(context.Background(), state, args)
 }
-
-// ── csmsRespondsWithStatus tests ─────────────────────────────────────────────
 
 // Test_csmsRespondsWithStatus_acceptsMatchingStatus verifies that the keyword
 // passes when the CALLRESULT status matches the expected value.
@@ -181,8 +177,6 @@ func Test_csmsRespondsWithStatus_errorWithNoPending(t *testing.T) {
 	}
 }
 
-// ── stationIsInRegisteredState tests ─────────────────────────────────────────
-
 // Test_stationIsInRegisteredState_passesAfterAccepted verifies that the keyword
 // passes when the registered stash flag is present.
 func Test_stationIsInRegisteredState_passesAfterAccepted(t *testing.T) {
@@ -219,8 +213,6 @@ func Test_stationIsInRegisteredState_failsWhenNotRegistered(t *testing.T) {
 		)
 	}
 }
-
-// ── responseIncludesHeartbeatInterval tests ───────────────────────────────────
 
 // bootConf runs the BootNotification send keyword and the CSMS response
 // keyword against a queued CALLRESULT with the given payload, and returns
@@ -377,8 +369,6 @@ func Test_csmsRespondsWithStatus_failsOnFraction(t *testing.T) {
 		t.Error("csmsRespondsWithStatus: want error for a fractional interval, got nil")
 	}
 }
-
-// ── responseIncludesCurrentTime tests ────────────────────────────────────────
 
 // Test_responseIncludesCurrentTime_passesValidISO8601 verifies that the keyword
 // passes after a BootNotification.conf with a valid currentTime.

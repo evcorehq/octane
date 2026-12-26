@@ -2,10 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package integration_test — runner integration tests for Spec 005 Phase 6.
-//
-// Task: T-005-53
-// AC5: Per-station prereq runs once per station. With Stations:2 on the
+// Per-station prereq runs once per station. With Stations:2 on the
 // dependent, the prereq executes twice (one StoryResult per station handle).
 
 package runner_test

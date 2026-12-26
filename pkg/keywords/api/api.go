@@ -175,11 +175,6 @@ func (v OCPPVersion) Subprotocol() string {
 //
 // The surface is intentionally minimal per ADR 0007. New methods
 // require an ADR amendment and reviewer approval.
-//
-// NOTE(spec-003): Spec 003 -10 proposes StashPendingCallId and
-// PopPendingCallId methods for the request/response keyword
-// pairing pattern. ADR 0007 does not include them. If adopted,
-// an ADR amendment must land first. See spec 003 OQ discussion.
 type State interface {
 	// Station returns the [Station] handle identified by the
 	// given name. The name corresponds to the station handle
@@ -337,7 +332,7 @@ type Func func(ctx context.Context, state State, args Args) error
 // binds a human-readable [Pattern] to a [Func] and declares the
 // keyword's layer and optional OCPP version scope.
 //
-// Keywords are registered at package init() time via
+// Keywords are registered at program startup with
 // registry.Register. The registry validates that no two keywords
 // share the same (Layer, OCPPVersion, Pattern) tuple; a collision
 // causes a startup panic.

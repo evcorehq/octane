@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-// Package lifecycle provides OCPP 1.6 domain-layer keywords that manage
-// the WebSocket connection lifecycle between a simulated charging station
-// and the CSMS under test.
+// Package lifecycle provides the domain-layer keywords that OCPP 1.6, 2.0.1
+// and 2.1 share: the WebSocket connection between a simulated charging station
+// and the CSMS under test, its security, and the steps of the CSMS operator.
 //
 // These keywords implement the step patterns used in helper stories that
 // establish a known connection state before conformance test scenarios run:
@@ -31,6 +31,10 @@
 //   - the CSMS presents a valid server certificate
 //   - the CSMS supports cipher suite {suite:string}
 //   - the CSMS refuses TLS versions older than 1.2
+//
+// Other keywords take the part of the CSMS operator through the control
+// endpoint (ADR 0021), run a fleet of stations, check a precondition of a
+// story, and renew a password or a certificate.
 //
 // The CSMS WebSocket URL is sourced from [api.State.CSMSBaseURL]; run
 // with --csms-endpoint (or set csmsEndpoint in octane.yml) to configure it.

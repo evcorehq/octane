@@ -3,12 +3,11 @@
 //go:build !unit && !integration
 
 // Package lock_test contains cross-platform black-box tests for the
-// double-checked lock acquire pattern (T-005-32, T-005-33).
+// double-checked lock acquire pattern.
 //
 // These tests exercise [lock.Acquire] and [lock.TryAcquire] as an
 // external caller would: via the exported sentinel errors and the
-// returned [io.Closer]. The tests run on Linux, macOS, and Windows
-// (CI matrix per AC7).
+// returned [io.Closer]. The tests run on Linux, macOS, and Windows.
 package lock_test
 
 import (

@@ -117,7 +117,7 @@ func harmlessAnswers() map[ocpp16json.Action]harmlessAnswer {
 				getconfiguration.ConfFields{ConfigurationKey: nil, UnknownKey: req.Key()},
 			), nil
 		}),
-		// No file name: the station has no diagnostics (section 6.25).
+		// No file name: the station has no diagnostics (section 6.26).
 		ocpp16json.ActionGetDiagnostics: answer(func(getdiagnostics.Req) (getdiagnostics.Conf, error) {
 			return getdiagnostics.NewConf(getdiagnostics.ConfFields{FileName: nil}), nil
 		}),
@@ -186,7 +186,7 @@ func harmlessAnswers() map[ocpp16json.Action]harmlessAnswer {
 		ocpp16json.ActionUnlockConnector: answer(func(unlockconnector.Req) (unlockconnector.Conf, error) {
 			return unlockconnector.NewConf(unlockconnector.ConfFields{Status: ocpp16types.UnlockStatusUnlockFailed})
 		}),
-		// UpdateFirmware.conf has no field, so it cannot refuse (section 6.54).
+		// UpdateFirmware.conf has no field, so it cannot refuse (section 6.56).
 		ocpp16json.ActionUpdateFirmware: answer(func(updatefirmware.Req) (updatefirmware.Conf, error) {
 			return updatefirmware.NewConf(), nil
 		}),

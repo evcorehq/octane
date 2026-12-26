@@ -14,8 +14,6 @@ import (
 
 const sendAuthorizeFailure = "sendAuthorize: %v"
 
-// ── sendAuthorize tests ───────────────────────────────────────────────────────
-
 // Test_sendAuthorize_sendsCALLFrameWithIdTag verifies that the keyword sends a
 // CALL frame with action="Authorize" and the correct idTag payload field.
 func Test_sendAuthorize_sendsCALLFrameWithIdTag(t *testing.T) {
@@ -51,8 +49,6 @@ func Test_sendAuthorize_sendsCALLFrameWithIdTag(t *testing.T) {
 		t.Errorf("payload.idTag: want %q, got %v", idTagValue, payload["idTag"])
 	}
 }
-
-// ── csmsRespondsToAuthorize tests ─────────────────────────────────────────────
 
 // Test_csmsRespondsToAuthorize_acceptsMatchingStatus verifies that the keyword
 // passes when the CALLRESULT contains the expected idTagInfo.status.

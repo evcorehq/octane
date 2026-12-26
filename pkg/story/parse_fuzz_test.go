@@ -2,7 +2,7 @@
 
 //go:build !functional && !integration
 
-// Package story_test — fuzz test for the story parser (T-001-43).
+// Package story_test — fuzz test for the story parser.
 //
 // FuzzParse feeds random byte sequences to Parse and asserts that it returns a
 // story, or an error that names its line and column.

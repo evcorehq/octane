@@ -2,7 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package story_test — black-box tests for the story parser (T-001-31).
+// Package story_test — black-box tests for the story parser.
 
 package story_test
 
@@ -18,7 +18,7 @@ import (
 
 // TestDeterminism parses every .story file under scenarios/ 50 times and
 // asserts that the JSON-serialized AST is byte-identical on every iteration.
-// This covers AC5: the parser must produce the same output for the same input
+// The parser must produce the same output for the same input
 // regardless of invocation count or runtime state.
 func TestDeterminism(t *testing.T) {
 	t.Parallel()

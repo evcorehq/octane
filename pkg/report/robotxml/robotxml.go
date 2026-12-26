@@ -2,8 +2,6 @@
 
 // Package robotxml implements the Robot Framework output.xml emitter for
 // OCTANE run reports.
-//
-// Task: T-007-30.
 package robotxml
 
 import (
@@ -60,10 +58,6 @@ const (
 
 // findingSeparator joins the finding messages in the text of a test <status>.
 const findingSeparator = "\n"
-
-// ---------------------------------------------------------------------------
-// XML struct types
-// ---------------------------------------------------------------------------
 
 // xmlRobot is the root <robot> element.
 type xmlRobot struct {
@@ -163,10 +157,6 @@ type xmlStat struct {
 	Text string `xml:",chardata"`
 }
 
-// ---------------------------------------------------------------------------
-// Public entry point
-// ---------------------------------------------------------------------------
-
 // Write writes rep to out as a Robot Framework 7.x output.xml (schema version 5,
 // ADR 0024).
 func Write(out io.Writer, rep *model.Report) error {
@@ -182,10 +172,6 @@ func Write(out io.Writer, rep *model.Report) error {
 
 	return nil
 }
-
-// ---------------------------------------------------------------------------
-// Build helpers
-// ---------------------------------------------------------------------------
 
 // buildRobotXML constructs the xmlRobot document from a model.Report.
 func buildRobotXML(rep *model.Report) xmlRobot {

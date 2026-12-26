@@ -2,8 +2,7 @@
 
 //go:build !functional && !integration
 
-// Package wire_test contains black-box unit tests for wire frame parsing
-// (T-002-12).
+// Package wire_test contains black-box unit tests for wire frame parsing.
 
 package wire_test
 

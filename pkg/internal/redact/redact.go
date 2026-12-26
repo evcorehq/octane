@@ -5,8 +5,6 @@
 // auth block is considered a credential; every sensitive HTTP header
 // (Authorization, Cookie, Set-Cookie, X-Api-Key, Proxy-Authorization)
 // is replaced by [Placeholder].
-//
-// Task: T-007-10.
 package redact
 
 // Placeholder is the string that replaces any redacted value.

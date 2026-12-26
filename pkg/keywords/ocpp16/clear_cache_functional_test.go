@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── csmsEnqueuesClearCache tests ──────────────────────────────────────────────
-
 // Test_csmsEnqueuesClearCache_stashesCallID verifies that the keyword parses
 // the inbound ClearCache CALL and stashes the uniqueID.
 func Test_csmsEnqueuesClearCache_stashesCallID(t *testing.T) {
@@ -51,8 +49,6 @@ func Test_csmsEnqueuesClearCache_stashesCallID(t *testing.T) {
 		t.Errorf("stashed uniqueID: want %q, got %q", csmsUniqueID, uid)
 	}
 }
-
-// ── stationRespondsToClearCache tests ─────────────────────────────────────────
 
 // Test_stationRespondsToClearCache_sendsCALLRESULT verifies that the respond
 // keyword sends a CALLRESULT with status="Accepted".

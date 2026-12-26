@@ -17,8 +17,6 @@ const (
 	transactionIDOther = 99
 )
 
-// ── csmsEnqueuesRemoteStop tests ──────────────────────────────────────────────
-
 // Test_csmsEnqueuesRemoteStop_stashesCallID verifies that the keyword parses
 // the inbound RemoteStopTransaction CALL and stashes the uniqueID.
 func Test_csmsEnqueuesRemoteStop_stashesCallID(t *testing.T) {
@@ -86,8 +84,6 @@ func Test_csmsEnqueuesRemoteStop_errorOnWrongTransactionId(t *testing.T) {
 		)
 	}
 }
-
-// ── stationRespondsToRemoteStop tests ─────────────────────────────────────────
 
 // Test_stationRespondsToRemoteStop_sendsAccepted verifies that the respond
 // keyword sends a CALLRESULT with status="Accepted".

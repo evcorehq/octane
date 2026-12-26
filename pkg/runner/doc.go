@@ -3,7 +3,7 @@
 // Package runner orchestrates the execution of .story files by
 // walking the test dependency graph (ADR 0015), consulting the
 // content-addressed cache (ADR 0016), and returning structured
-// results that the report emitter (spec 007) consumes.
+// results that the report emitter consumes.
 //
 // # Entry point
 //
@@ -24,21 +24,20 @@
 // Stories declare prerequisite scope (per-station, per-run, global)
 // via the Depends: block. The runner expands scoped prerequisites
 // into distinct execution nodes before building the DAG so that
-// per-station prerequisites execute once per station handle (AC5)
-// and per-run prerequisites execute exactly once across the suite
-// (AC6).
+// per-station prerequisites execute once per station handle
+// and per-run prerequisites execute exactly once across the suite.
 //
 // # Failure propagation
 //
 // When a story fails, all of its dependents (and their transitive
 // dependents) are marked StatusSkipped. The Cause and CauseChain
-// fields on StoryResult identify the original failure (AC4).
+// fields on StoryResult identify the original failure.
 //
 // # Sharding
 //
 // When Config.ShardTotal > 0, only stories whose
-// sha256(test_id)[:8] mod ShardTotal == ShardIndex are executed
-// (spec 005 OQ1). Prerequisites outside the shard are still
+// sha256(test_id)[:8] mod ShardTotal == ShardIndex are executed.
+// Prerequisites outside the shard are still
 // included and may produce cache hits from prior shard runs.
 //
 // # Events
@@ -54,7 +53,7 @@
 // # Non-responsibilities
 //
 // This package does NOT parse .story files (that is pkg/story),
-// emit report artefacts (that is pkg/report, spec 007), manage
+// emit report artefacts (that is pkg/report), manage
 // WebSocket sessions (that is pkg/transport), or validate OCPP
 // payload fields (that is github.com/evcorehq/ocpp16messages).
 package runner

@@ -3,8 +3,6 @@
 //go:build !unit && !integration
 
 // Package report_test contains black-box tests for the report emitter layer.
-//
-// Task: T-007-40.
 package report_test
 
 import (
@@ -23,7 +21,7 @@ import (
 
 const (
 	// goroutineCount is the number of parallel writers exercised by the
-	// concurrent write test (AC10: each run uses a distinct run-id).
+	// concurrent write test. Each run uses a distinct run-id.
 	goroutineCount = 10
 
 	// concurrentTestYear is the year component of the fixed timestamp used
