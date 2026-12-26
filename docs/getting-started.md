@@ -6,17 +6,16 @@ You need a CSMS that accepts OCPP-J connections. For a CSMS in Docker, see
 
 ## 1. Install OCTANE
 
-With Go 1.26 or later, install the current version, and clone the repository for the
+With Go 1.26 or later, install the latest release, and clone the repository for the
 stories:
 
 ```bash
-go install github.com/evcorehq/octane/cmd/octane@master
-git clone https://github.com/evcorehq/octane
+go install github.com/evcorehq/octane/cmd/octane@latest
+git clone --branch v0.2.0 https://github.com/evcorehq/octane
 cd octane
 ```
 
-There are also [packages](../README.md#install) for Linux, macOS and Windows. The latest
-release, v0.1.1, has OCPP 1.6 only and lacks `octane adapter` and `--story`. No package
+There are also [packages](../README.md#install) for Linux, macOS and Windows. No package
 contains the stories.
 
 ## 2. Make a first run
