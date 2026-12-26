@@ -218,10 +218,25 @@ func buildJSONTrace(src *model.Trace) *jsonTrace {
 
 	frames := make([]json.RawMessage, len(src.Frames))
 	for index, frame := range src.Frames {
-		frames[index] = json.RawMessage(frame.Raw)
+		frames[index] = jsonFrame(frame.Raw)
 	}
 
 	return &jsonTrace{Frames: frames}
+}
+
+// jsonFrame returns a frame of a trace. Bytes that are no JSON become a JSON
+// string: one such frame must not cost the whole report.
+func jsonFrame(raw []byte) json.RawMessage {
+	if json.Valid(raw) {
+		return raw
+	}
+
+	text, err := json.Marshal(string(raw))
+	if err != nil {
+		return json.RawMessage("null")
+	}
+
+	return text
 }
 
 // buildJSONFindings converts a slice of model.Finding to a slice of
