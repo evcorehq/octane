@@ -5,6 +5,11 @@
 # return to service (use case R04). Then it asks for them: the default ones,
 # the others, one type that the station does not have, and one control by
 # its id. The station reports each control that it has.
+#
+# The parts of OCPP 2.1 contradict each other here. This story sends
+# EnterService with isDefault false, as the OCA test case for R04 does
+# (Part 6). R04.FR.14 (Part 2) forbids it: EnterService exists only as a
+# default control. So a CSMS that refuses this control follows Part 2.
 
 Meta
     Name:        DER control settings

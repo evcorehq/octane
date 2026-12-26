@@ -4,12 +4,15 @@
 # accepts it, with a cacheExpiryDateTime of now, so that the station does
 # not keep the answer in its cache. It gives the balance as the maximum cost
 # of the transaction (C17.FR.02).
+#
+# The operator first reads which limits the station supports, because the
+# CSMS sends no other limit (E16.FR.12).
 
 Meta
     Name:        Prepaid card with a balance
     Id:          prepaid_balance_accepted
     Spec-Ref:    OCPP 2.1 Part 2 -C17 Authorization with prepaid card
-    Tags:        ocpp2.1, authorization, prepaid, limit, wire-only
+    Tags:        ocpp2.1, authorization, prepaid, limit, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:
@@ -23,6 +26,16 @@ Background
           and account {"balance": 25}
 
 Scenario: CSMS accepts a prepaid card and limits the cost to its balance
+    When  the operator asks the CSMS to send GetVariables
+          {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}}]} to station "CP01"
+    Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+
+    When  station "CP01" answers GetVariables
+          {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}, "attributeStatus": "Accepted", "attributeValue": "maxCost"}]}
+
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Occupied", "evseId": 1, "connectorId": 1}
     Then  the CSMS answers within 10 seconds

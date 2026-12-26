@@ -4,6 +4,9 @@
 # (use case C25). The code has a one-time password, and a maximum energy.
 # The CSMS starts the transaction with an idToken of type DirectPayment
 # (C25.FR.23), and gives the limit to the station.
+#
+# The operator first reads which limits the station supports, because the
+# CSMS sends no other limit (E16.FR.12).
 
 Meta
     Name:        Payment with a QR code
@@ -21,6 +24,16 @@ Background
     And   station "CP01" is registered to the CSMS
 
 Scenario: Driver pays on the page of a QR code, and the CSMS starts the transaction
+    When  the operator asks the CSMS to send GetVariables
+          {"getVariableData": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}}]} to station "CP01"
+    Then  the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "TxCtrlr"},
+          "variable": {"name": "SupportedLimits"}}]} to station "CP01" within 30 seconds
+
+    When  station "CP01" answers GetVariables
+          {"getVariableResult": [{"component": {"name": "TxCtrlr"}, "variable": {"name":
+          "SupportedLimits"}, "attributeStatus": "Accepted", "attributeValue": "maxEnergy"}]}
+
     When  a driver scans the QR code of station "CP01" with
           {"evseId": 1, "maxEnergy": 20000}
 
