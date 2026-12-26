@@ -38,6 +38,9 @@ type storyRun struct {
 	failure Failure
 	// established holds the ids of the prerequisites whose steps ran.
 	established map[string]bool
+	// isStuck tells that a step could not run against this CSMS (ADR 0026), so
+	// the steps after it have no base.
+	isStuck bool
 }
 
 // stepPlace says where a step is: in which section, and in which prerequisite
@@ -200,7 +203,7 @@ func (r *storyRun) mainSections(ctx context.Context, storyAST *ast.Story) outcom
 		place := stepPlace{section: one.name, declared: storyAST.Meta.Parameters}
 
 		result = max(result, r.steps(ctx, one.steps, place))
-		if result == outcomeNotSupported {
+		if r.isStuck {
 			break
 		}
 	}
@@ -209,16 +212,14 @@ func (r *storyRun) mainSections(ctx context.Context, storyAST *ast.Story) outcom
 }
 
 // teardown runs the Teardown steps of storyAST. Failures are recorded
-// in findings but do not change the story status (best-effort cleanup). It
-// also runs when the run was canceled, for a short time, so that a stopped
-// story leaves no open transaction at the CSMS.
-func (r *storyRun) teardown(ctx context.Context, storyAST *ast.Story) {
-	if ctx.Err() != nil {
-		var cancel context.CancelFunc
+// in findings but do not change the story status (best-effort cleanup). When
+// the run is canceled, before or during the Teardown, it goes on for a short
+// time, so that a stopped story leaves no open transaction at the CSMS.
+func (r *storyRun) teardown(runCtx context.Context, storyAST *ast.Story) {
+	ctx, cancel := context.WithCancel(context.WithoutCancel(runCtx))
+	defer cancel()
 
-		ctx, cancel = context.WithTimeout(context.WithoutCancel(ctx), teardownLimit)
-		defer cancel()
-	}
+	context.AfterFunc(runCtx, func() { time.AfterFunc(teardownLimit, cancel) })
 
 	place := stepPlace{section: sectionTeardown, declared: storyAST.Meta.Parameters}
 	_ = r.steps(ctx, storyAST.Teardown, place)
@@ -276,20 +277,24 @@ func (r *storyRun) prerequisite(ctx context.Context, depID string) outcome {
 
 // steps invokes the keyword function for each step in steps. A failed
 // step does not stop the others. A step that cannot run against this CSMS
-// (its error wraps [api.ErrNotSupported]) stops the run of steps.
+// (its error wraps [api.ErrNotSupported]) stops the run of steps. So does the
+// end of the run: the steps that did not run prove nothing, so the outcome is
+// not a pass (see stoppedResult).
 func (r *storyRun) steps(ctx context.Context, steps []ast.Step, place stepPlace) outcome {
 	result := outcomePassed
 
 	for _, step := range steps {
-		one := r.step(ctx, step, place)
-		if one == outcomeNotSupported {
-			return max(result, one)
+		if ctx.Err() != nil {
+			return outcomeFailed
 		}
 
+		one := r.step(ctx, step, place)
 		result = max(result, one)
 
-		if ctx.Err() != nil {
-			break // the run was stopped: the other steps would only fail
+		if one == outcomeNotSupported {
+			r.isStuck = true
+
+			break
 		}
 	}
 

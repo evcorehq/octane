@@ -78,6 +78,7 @@ func (m *Model) goTo(target pane) {
 	case runPane:
 		m.side = target
 		m.isFollowing = m.session != nil
+		m.isReading = m.isReading && !m.isFollowing
 	case storiesPane:
 		m.side = target
 

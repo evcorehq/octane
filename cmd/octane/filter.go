@@ -23,8 +23,16 @@ const (
 	storyFlag      = "story"
 )
 
-// errNothingFailed is returned for a report in which no story failed.
-var errNothingFailed = errors.New("no failed story in the report")
+// reportSchema is the only version of octane.json.
+const reportSchema = 1
+
+var (
+	// errNothingFailed is returned for a report in which no story failed.
+	errNothingFailed = errors.New("no failed story in the report")
+
+	// errNotReport is returned for a JSON file that is not a report.
+	errNotReport = errors.New("not an octane.json with schemaVersion 1")
+)
 
 // filterFlagsT holds the flags that select stories (ADR 0033).
 type filterFlagsT struct {
@@ -100,6 +108,10 @@ func failedStories(path string) ([]string, error) {
 	report, err := parseReport(path)
 	if err != nil {
 		return nil, err
+	}
+
+	if report.Schema != reportSchema {
+		return nil, fmt.Errorf("%w: %s", errNotReport, path)
 	}
 
 	var failed []string

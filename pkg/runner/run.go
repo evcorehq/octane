@@ -475,7 +475,7 @@ func (sr *schedRunner) completionLoop(ctx context.Context) {
 		sr.keep(done.nodeID, stoppedResult(done.result))
 	}
 
-	for _, nodeID := range cancelNodes(ctx, sr.schedState) {
+	for _, nodeID := range cancelNodes(ctx, sr.schedState, sr.clk.Now()) {
 		sr.reportFinished(nodeID)
 	}
 }
@@ -944,6 +944,11 @@ func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 	if err != nil {
 		return nil, nil, err
 	}
+
+	// Two paths can name one file.
+	allParsed = slices.DeleteFunc(allParsed, func(storyAST *ast.Story) bool {
+		return allIndex[storyAST.Meta.ID] != storyAST
+	})
 
 	filtered := allParsed
 

@@ -139,6 +139,22 @@ action() {
   grep -q -- "--ignore-skips" calls
 }
 
+@test "max-parallel goes to the run when it is set, also as 1" {
+  run action
+  [[ "$(cat args)" != *"--max-parallel"* ]]
+
+  run action max-parallel=1
+  [[ "$(cat args)" == *"--max-parallel 1 "* ]]
+  grep -A 3 "^  max-parallel:" "${ACTION_YML}" | grep -q 'default: ""'
+}
+
+@test "a run that did not end has nothing to compare" {
+  RUN_EXIT=2 run action compare-to=base
+  [ "${status}" -eq 2 ]
+  [[ "$(cat calls)" != *"compare"* ]]
+  grep -qx "compare-exit-code=" output
+}
+
 @test "every input of action.yml reaches the script" {
   local input name inputs
 

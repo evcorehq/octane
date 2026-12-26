@@ -4,6 +4,7 @@ package tui
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"charm.land/bubbles/v2/help"
@@ -310,11 +311,9 @@ func (m *Model) toggleCache() tea.Cmd {
 // toggleMark marks the selected story, or takes the mark away, and goes to
 // the next one.
 func (m *Model) toggleMark() tea.Cmd {
-	if len(m.visible) == none {
+	if m.selected == "" {
 		return nil
 	}
-
-	m.goTo(storiesPane)
 
 	if m.marked[m.selected] {
 		delete(m.marked, m.selected)
@@ -322,8 +321,17 @@ func (m *Model) toggleMark() tea.Cmd {
 		m.marked[m.selected] = true
 	}
 
-	m.list.MoveDown(1)
-	m.chooseStory()
+	switch {
+	case m.focus == failuresPane:
+		m.failures.MoveDown(1)
+		m.chooseFailure()
+	case slices.Contains(m.visible, m.selected):
+		m.pointAtSelected()
+		m.goTo(storiesPane)
+		m.list.MoveDown(1)
+		m.chooseStory()
+	default: // the filter hides the story
+	}
 
 	return nil
 }

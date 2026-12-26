@@ -3,6 +3,7 @@
 package main
 
 import (
+	"cmp"
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
@@ -157,7 +158,7 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 	}
 
 	if err := security.Validate(); err != nil {
-		return api.Security{}, fmt.Errorf("%s: %w", stationPasswordEnv, err)
+		return api.Security{}, fmt.Errorf("%s: %w", cmp.Or(flags.stationPasswordEnv, stationPasswordEnv), err)
 	}
 
 	if err := checkEndpoint(security.BasicAuthURL, "ws", "wss"); err != nil {

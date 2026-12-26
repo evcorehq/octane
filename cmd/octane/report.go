@@ -13,6 +13,7 @@ import (
 
 // reportT is an octane.json, as the commands read it.
 type reportT struct {
+	Schema     int             `json:"schemaVersion"`
 	RunID      string          `json:"runId"`
 	Connection string          `json:"connection"`
 	StartedAt  time.Time       `json:"startedAt"`

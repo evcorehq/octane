@@ -123,16 +123,68 @@ for subcommand-specific documentation.`,
 func Execute() {
 	registerKeywords()
 
-	err := fang.Execute(
-		context.Background(),
-		newRootCmd(),
-		fang.WithoutVersion(),
-		fang.WithoutCompletions(),
-		fang.WithoutManpage(),
-		fang.WithErrorHandler(printError),
-	)
-	if err != nil {
-		dieErrf(exitcode.ToolError, "")
+	root := newRootCmd()
+
+	code := exitCode(root, func() error {
+		return fang.Execute(
+			context.Background(),
+			root,
+			fang.WithoutVersion(),
+			fang.WithoutCompletions(),
+			fang.WithoutManpage(),
+			fang.WithErrorHandler(printError),
+		)
+	})
+	if code != exitcode.OK {
+		dieErrf(code, "")
+	}
+}
+
+// exitCode returns the exit code of execute, which runs root. An error before a
+// command starts is a mistake on the command line.
+func exitCode(root *cobra.Command, execute func() error) int {
+	checkCommandNames(root)
+
+	hasRun := false
+	markRuns(root, &hasRun)
+
+	switch err := execute(); {
+	case err == nil:
+		return exitcode.OK
+	case hasRun:
+		return exitcode.ToolError
+	default:
+		return exitcode.ConfigError
+	}
+}
+
+// checkCommandNames makes each command that only holds others refuse a name
+// that it does not know. Cobra prints its help instead, as a success.
+func checkCommandNames(parent *cobra.Command) {
+	for _, cmd := range parent.Commands() {
+		checkCommandNames(cmd)
+
+		if cmd.HasSubCommands() && !cmd.Runnable() {
+			cmd.Args = cobra.NoArgs
+			cmd.DisableFlagsInUseLine = true
+			cmd.RunE = func(cmd *cobra.Command, _ []string) error { return cmd.Help() }
+		}
+	}
+}
+
+// markRuns makes each command below parent set hasRun when it starts, after
+// cobra has checked the names, the flags and the arguments.
+func markRuns(parent *cobra.Command, hasRun *bool) {
+	for _, cmd := range parent.Commands() {
+		markRuns(cmd, hasRun)
+
+		if runE := cmd.RunE; runE != nil {
+			cmd.RunE = func(cmd *cobra.Command, args []string) error {
+				*hasRun = true
+
+				return runE(cmd, args)
+			}
+		}
 	}
 }
 

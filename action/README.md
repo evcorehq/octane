@@ -70,7 +70,7 @@ A list has spaces or line ends between its values.
 | `ignore-skips`         | no       | `false`      | Set to `true` to run the stories with a recorded skip too. Not together with `skips`. |
 | `shard`                | no       | `""`         | Shard in `N/M` format, to split stories across parallel jobs.  |
 | `progress`             | no       | `""`         | Watch the run in the log: `text` or `json` (ADR 0033).         |
-| `max-parallel`         | no       | `1`          | Maximum number of stories run concurrently.                    |
+| `max-parallel`         | no       | `""`         | Maximum number of stories run concurrently. Empty takes `maxParallel` of `octane.yml`, or 1. |
 | `no-cache`             | no       | `false`      | Set to `true` to bypass the result cache.                      |
 | `insecure-skip-verify` | no       | `false`      | Set to `true` to disable TLS verification (never in production). |
 | `compare-to`           | no       | `""`         | Baseline `octane.json` or report directory. After the run, `octane compare` checks the new report against it; the step fails when they differ. |
@@ -84,7 +84,7 @@ Story parameters come from the `parameters` map in `octane.yml`.
 |---------------|----------------------------------------------|
 | `report-path` | Directory containing the generated reports.  |
 | `exit-code`   | Numeric exit code returned by `octane run`.  |
-| `compare-exit-code` | Exit code of `octane compare`; empty when `compare-to` is not set. |
+| `compare-exit-code` | Exit code of `octane compare`; empty when `compare-to` is not set, or when the run did not end. |
 | `score-path`  | Path of `score.json`; empty when `score` is not set, or when there is no score. |
 
 ## Pinning

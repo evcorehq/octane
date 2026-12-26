@@ -97,6 +97,26 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   after that character stayed in the text.
 - `octane tui`: a story that was skipped in one scope and passed in another shows as
   skipped.
+- A story that `Ctrl-C` or a timeout of the run stopped after steps that passed counts as
+  skipped, with its times. It counted as passed. Its Teardown gets time to end.
+- A step that cannot run against the CSMS ends the story also when a step before it failed.
+- Two paths that name the same story file run it once.
+- `--lock-timeout 0` does not wait for a lock. It waited 60 seconds.
+- `octane run` exits with 2 when it cannot write its reports and no story failed. It
+  exited with 0.
+- A mistake on the command line, such as an unknown command, flag or OCPP version, exits
+  with 64. It exited with 2, and with 0 for `octane validate scenarios`.
+- `--failed-from` refuses a JSON file that is not a report.
+- `octane skip remove --story` finds a skip whose story no longer exists.
+- `octane keywords resolve` answers for the other OCPP versions when a value has a wrong
+  type in one of them.
+- An error about the station password names the variable of the connection profile.
+- `octane tui`: `space` in the Failures pane marks the story of that pane, the Failures
+  pane opens on the selected story, the Run pane follows the steps again after you scrolled
+  them, a report shows the messages of a story in every scope, and the command to copy
+  names `--ocpp-version all`.
+- GitHub Action: `max-parallel: 1` wins over `octane.yml`, and `compare-to` compares nothing
+  when the run did not end.
 
 ## [0.2.0] - 2026-12-26
 

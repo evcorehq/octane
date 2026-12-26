@@ -71,6 +71,7 @@ func (m *Model) start(request Request) tea.Cmd {
 	m.last = summary{request: request, started: m.now()}
 	m.notice = notice{}
 	m.isFollowing = true
+	m.isReading = false
 
 	return tea.Batch(m.spinner.Tick, func() tea.Msg {
 		go func() {

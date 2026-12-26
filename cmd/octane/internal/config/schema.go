@@ -44,8 +44,8 @@ type Config struct {
 	OCPPVersion string `yaml:"ocppVersion"`
 
 	// LockTimeout is the maximum duration the runner waits when
-	// acquiring a per-cache-key flock. Defaults to 60 s; the
-	// runner uses that default for a zero value too.
+	// acquiring a per-cache-key flock. Defaults to 60 s;
+	// zero means no wait, as the flag --no-wait.
 	LockTimeout time.Duration `yaml:"lockTimeout"`
 
 	// InsecureSkipVerify disables TLS certificate verification for

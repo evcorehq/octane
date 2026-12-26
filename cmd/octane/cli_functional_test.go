@@ -98,9 +98,7 @@ func runOctane(t *testing.T, args ...string) cliResult {
 		root := newRootCmd()
 		root.SetArgs(args)
 
-		if err := root.Execute(); err != nil {
-			result.code = exitcode.ToolError
-		}
+		result.code = exitCode(root, root.Execute)
 	}()
 
 	result.stdout = stopStdout()
