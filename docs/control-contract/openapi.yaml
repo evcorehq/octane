@@ -1,0 +1,389 @@
+# The control contract of OCTANE, version 1 (ADR 0021, ADR 0031, ADR 0035).
+openapi: 3.1.0
+info:
+  title: OCTANE control contract
+  version: "1"
+  license:
+    name: MIT
+    identifier: MIT
+  description: |
+    The operator steps that OCTANE asks a control adapter to do before or during
+    a story. An adapter serves these operations for one CSMS, and does them with
+    the public API of that CSMS.
+
+    - The result of a story never comes from this contract. OCTANE decides it
+      from the OCPP messages on the wire.
+    - An adapter may leave out every operation that its CSMS has no API for: it
+      answers `501 not_supported`, and OCTANE skips the story.
+    - An adapter never ignores a member that it was sent. When the CSMS cannot
+      store it, the answer is `501 not_supported`.
+    - A member that this file does not name gets `400 invalid_request`.
+    - Each `PUT` replaces what an earlier one set. The same request twice leaves
+      the same state.
+    - An id in the path is percent-encoded (RFC 3986 section 3.3). An id token
+      may hold `/`, `?` or `%`.
+    - OCTANE ends a call after 10 seconds. In a story, the station answers a
+      command only after the call has ended, so do not wait for the station.
+servers:
+  - url: "{endpoint}"
+    description: The value of `--control-endpoint`.
+    variables:
+      endpoint:
+        default: http://localhost:8100
+security:
+  - {}
+  - bearer: []
+paths:
+  /v1/stations/{stationId}:
+    parameters:
+      - $ref: "#/components/parameters/stationId"
+    put:
+      operationId: registerStation
+      summary: Register a station
+      description: |
+        The CSMS knows the station and accepts its connection and its
+        BootNotification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Station"
+      responses:
+        "204":
+          description: The station is registered.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/stations/{stationId}/boot-notification:
+    parameters:
+      - $ref: "#/components/parameters/stationId"
+    put:
+      operationId: setBootNotification
+      summary: Set the BootNotification answer
+      description: How the CSMS answers the next BootNotification of the station.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BootNotification"
+      responses:
+        "204":
+          description: The answer is set.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/id-tokens/{idToken}:
+    parameters:
+      - name: idToken
+        in: path
+        required: true
+        description: |
+          The idTag of OCPP 1.6 (section 7.28), or the idToken of an IdTokenType
+          of OCPP 2.x.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+    put:
+      operationId: provisionIdToken
+      summary: Provision an id token
+      description: The CSMS knows the id token with the status of the request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdToken"
+      responses:
+        "204":
+          description: The id token is stored.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/stations/{stationId}/commands/{action}:
+    parameters:
+      - $ref: "#/components/parameters/stationId"
+      - name: action
+        in: path
+        required: true
+        description: |
+          The name of a message that the CSMS sends, for example
+          RemoteStartTransaction (OCPP 1.6) or RequestStartTransaction (OCPP
+          2.x).
+        schema:
+          type: string
+          minLength: 1
+    post:
+      operationId: sendCommand
+      summary: Ask the CSMS to send a command
+      description: |
+        The body is the payload of the request that the CSMS sends. A station
+        that refuses the command is no error of this call.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "202":
+          description: |
+            The CSMS was asked to send the command. This says nothing about what
+            it sends.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/stations/{stationId}/transaction-limit:
+    parameters:
+      - $ref: "#/components/parameters/stationId"
+    put:
+      operationId: limitTransaction
+      summary: Limit the transaction of the station (OCPP 2.1, E16)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionLimit"
+      responses:
+        "204":
+          description: The limit is set.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/stations/{stationId}/charging-profiles:
+    parameters:
+      - $ref: "#/components/parameters/stationId"
+    put:
+      operationId: provideChargingProfiles
+      summary: Give an EV a charging profile, or not (OCPP 2.1, K18 and K19)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChargingProfiles"
+      responses:
+        "204":
+          description: The choice is stored.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/stations/{stationId}/payments:
+    parameters:
+      - $ref: "#/components/parameters/stationId"
+    post:
+      operationId: pay
+      summary: Pay at a payment terminal (OCPP 2.1, C24)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Payment"
+      responses:
+        "202":
+          description: The payment was started.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/stations/{stationId}/qr-code-scans:
+    parameters:
+      - $ref: "#/components/parameters/stationId"
+    post:
+      operationId: scanQRCode
+      summary: Scan the QR code of an EVSE (OCPP 2.1, C25)
+      description: |
+        The adapter makes the URL of the code as C25 describes it, and does what
+        the web page behind it does.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QRCodeScan"
+      responses:
+        "202":
+          description: |
+            The code was scanned. This does not say that the page took the
+            payment.
+        default:
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: The value of `OCTANE_CONTROL_TOKEN`, when it is set.
+  parameters:
+    stationId:
+      name: stationId
+      in: path
+      required: true
+      description: |
+        The identity of the station, as in its WebSocket URL (OCPP-J 1.6 section
+        3.1.1).
+      schema:
+        type: string
+        minLength: 1
+  responses:
+    Error:
+      description: |
+        The adapter did not do the step.
+
+        | Status | `error` | When |
+        |---|---|---|
+        | 400 | `invalid_request` | the request breaks this contract or the spec |
+        | 401 | `unauthorized` | the bearer token is wrong or absent |
+        | 404 | `unknown_station` | the CSMS does not know the station |
+        | 501 | `not_supported` | the adapter cannot do this for this CSMS |
+        | 502 | `csms_refused` | the CSMS refused the request |
+        | 503 | `csms_unavailable` | the adapter cannot reach the CSMS |
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Station:
+      type: object
+      additionalProperties: false
+      required: [ocppVersion]
+      properties:
+        ocppVersion:
+          enum: ["1.6", "2.0.1", "2.1"]
+        securityProfile:
+          type: integer
+          minimum: 0
+          maximum: 3
+          default: 0
+        basicAuthPassword:
+          type: string
+          description: |
+            For security profiles 1 and 2. In OCPP 1.6, the hexadecimal form of
+            the password, as in the key AuthorizationKey. In OCPP 2.x, the
+            password.
+        serialNumber:
+          type: string
+          description: |
+            For security profile 3: the commonName of the client certificate.
+        organizationName:
+          type: string
+          description: |
+            For security profile 3: the organizationName of the client
+            certificate.
+    BootNotification:
+      type: object
+      additionalProperties: false
+      required: [status, interval]
+      properties:
+        status:
+          enum: [Accepted, Pending, Rejected]
+        interval:
+          type: integer
+          minimum: 0
+          description: In seconds, as in the BootNotification response.
+    IdToken:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          description: |
+            An AuthorizationStatus of OCPP 1.6 (section 7.2) or an
+            AuthorizationStatusEnumType of OCPP 2.x. ConcurrentTx is not one: it
+            comes from a transaction.
+          examples: [Accepted, Blocked, Expired, Invalid]
+        expiryDate:
+          type: string
+          format: date-time
+        parentIdTag:
+          type: string
+          maxLength: 20
+          description: OCPP 1.6 only.
+        type:
+          type: string
+          description: |
+            The type of the IdTokenType. Its presence makes the token one of
+            OCPP 2.x.
+          examples: [ISO14443, Central, eMAID]
+        groupId:
+          type: string
+          maxLength: 255
+          description: OCPP 2.x only. The idToken of the groupIdToken.
+        account:
+          $ref: "#/components/schemas/Account"
+    Account:
+      type: object
+      description: OCPP 2.1 only. What the CSMS knows about the driver.
+      properties:
+        balance:
+          type: number
+          description: The money on a prepaid card (C17).
+        tariff:
+          type: object
+          description: A TariffType without validFrom.
+        energyTransfer:
+          type: array
+          description: The EnergyTransferModeEnumType values that are allowed.
+          items:
+            type: string
+    TransactionLimit:
+      type: object
+      description: A TransactionLimitType.
+      properties:
+        maxCost:
+          type: number
+        maxEnergy:
+          type: number
+        maxTime:
+          type: integer
+        maxSoC:
+          type: integer
+    ChargingProfiles:
+      type: object
+      additionalProperties: false
+      required: [provide]
+      properties:
+        provide:
+          type: boolean
+    Payment:
+      type: object
+      required: [evseId]
+      properties:
+        evseId:
+          type: integer
+          minimum: 1
+        cardLast4Digits:
+          type: string
+        limit:
+          $ref: "#/components/schemas/TransactionLimit"
+    QRCodeScan:
+      type: object
+      additionalProperties: false
+      required: [evseId]
+      properties:
+        evseId:
+          type: integer
+          minimum: 1
+        maxEnergy:
+          type: number
+        maxCost:
+          type: number
+        maxTime:
+          type: integer
+        fault:
+          enum: [wrong-totp, no-station]
+          description: |
+            `wrong-totp` for a wrong one-time password, `no-station` for a code
+            without the id of the station.
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          enum:
+            - invalid_request
+            - unauthorized
+            - unknown_station
+            - not_supported
+            - csms_refused
+            - csms_unavailable
+        message:
+          type: string
+          description: Why, for a person. It is in the log of the story.
