@@ -3,10 +3,8 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the connection-status assertion keywords
-// (spec 004 -10, items 9–10) against mock.MockState and mock.MockStation.
-//
-// Task: T-004-05
-// AC1: "the connection on station {station} is open" passes when
+// against mock.MockState and mock.MockStation.
+// "the connection on station {station} is open" passes when
 // MockStation.IsOpen() returns true and fails when it returns false.
 // "the connection on station {station} is closed" behaves inversely.
 
@@ -20,8 +18,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── Named constants ──────────────────────────────────────────────────────────
-
 const (
 	// handleStatus is the station handle name used across status tests.
 	handleStatus = "CP03"
@@ -32,8 +28,6 @@ const (
 	// patternIsClosed is the step text for the is-closed assertion keyword.
 	patternIsClosed = "the connection on station {station:string} is closed"
 )
-
-// ── "is open" tests ──────────────────────────────────────────────────────────
 
 // Test_primitive_assertConnectionOpen_Passes verifies that the is-open keyword
 // returns nil when MockStation.IsOpen() is true.
@@ -86,8 +80,6 @@ func Test_primitive_assertConnectionOpen_Fails(t *testing.T) {
 		t.Error("assertConnectionOpen on closed station: want non-nil error")
 	}
 }
-
-// ── "is closed" tests ────────────────────────────────────────────────────────
 
 // Test_primitive_assertConnectionClosed_Passes verifies that the is-closed
 // keyword returns nil when MockStation.IsOpen() is false.

@@ -2,7 +2,7 @@
 
 //go:build !functional && !integration
 
-// Package clock_test covers the DeterministicClock implementation (AC5).
+// Package clock_test covers the DeterministicClock implementation.
 package clock_test
 
 import (

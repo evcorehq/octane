@@ -3,10 +3,9 @@
 // Package registry provides the global keyword registry for OCTANE's
 // story DSL.
 //
-// Keywords self-register at package init() time via [Register].
-// The registry is protected by a [sync.RWMutex] so that multiple
-// packages may call [Register] from their init() functions without
-// data races, and [All] may be called concurrently from test
+// Each keyword package has a Register function, which adds its keywords
+// with [Register]. The registry is protected by a [sync.RWMutex], so
+// several packages may call [Register] without data races, and [All] may be called concurrently from test
 // goroutines.
 //
 // Registration panics immediately on a collision: if two keywords
@@ -78,9 +77,8 @@ const callerSkip = 2
 // call sites of both the existing and the new registrant so that
 // keyword authors can locate the conflict quickly.
 //
-// Register is goroutine-safe. It is intended to be called from
-// package init() functions; calling it after program startup is
-// permitted but unusual.
+// Register is goroutine-safe. Programs call it at startup, before
+// they run a story.
 func Register(keyword api.Keyword) {
 	caller := callerLocation(
 		callerSkip,

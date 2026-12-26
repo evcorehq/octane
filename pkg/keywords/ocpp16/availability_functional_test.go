@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── csmsEnqueuesChangeAvailability tests ──────────────────────────────────────
-
 // Test_csmsEnqueuesChangeAvailability_stashesCallID verifies that the keyword
 // parses the inbound ChangeAvailability CALL and stashes the uniqueID.
 func Test_csmsEnqueuesChangeAvailability_stashesCallID(t *testing.T) {
@@ -91,8 +89,6 @@ func Test_csmsEnqueuesChangeAvailability_errorOnWrongConnector(t *testing.T) {
 		)
 	}
 }
-
-// ── stationRespondsToChangeAvailability tests ─────────────────────────────────
 
 // Test_stationRespondsToChangeAvailability_sendsCALLRESULT verifies that the
 // respond keyword sends a CALLRESULT frame with the given status.

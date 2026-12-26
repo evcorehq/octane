@@ -2,10 +2,10 @@
 
 //go:build !functional && !integration
 
-// Package dag_test contains property-based tests for the DAG package
-// (T-005-12). These tests verify that TopologicalOrder either returns
+// Package dag_test contains property-based tests for the DAG package.
+// These tests verify that TopologicalOrder either returns
 // a valid, deterministic topological order or returns *ErrCycle as
-// appropriate (AC1, AC3 from spec 005-dependency-cache).
+// appropriate.
 package dag_test
 
 import (
@@ -66,7 +66,7 @@ const independentLastIdx = independentNodeCount - 1
 // Test_dag_TopologicalOrder_validDAG is a property test that generates
 // random acyclic graphs (edges always run from lower to higher index,
 // guaranteeing acyclicity) and asserts the four invariants required by
-// AC1: no error, every node present exactly once, each edge respected
+// no error, every node present exactly once, each edge respected
 // in the order, and full determinism across two calls.
 func Test_dag_TopologicalOrder_validDAG(t *testing.T) {
 	t.Parallel()
@@ -100,7 +100,7 @@ func Test_dag_TopologicalOrder_validDAG(t *testing.T) {
 
 // Test_dag_TopologicalOrder_cycleReturnsErrCycle verifies that a graph
 // containing a three-node cycle (A→B→C→A) causes TopologicalOrder to
-// return an *ErrCycle value (AC3).
+// return an *ErrCycle value.
 func Test_dag_TopologicalOrder_cycleReturnsErrCycle(t *testing.T) {
 	t.Parallel()
 
@@ -140,8 +140,7 @@ func Test_dag_TopologicalOrder_cycleReturnsErrCycle(t *testing.T) {
 
 // Test_dag_TopologicalOrder_lexicographicIndependentNodes builds a
 // graph of independentNodeCount nodes with no edges and asserts that
-// TopologicalOrder returns them in strict lexicographic order (AC1,
-// determinism tie-breaking).
+// TopologicalOrder returns them in strict lexicographic order.
 func Test_dag_TopologicalOrder_lexicographicIndependentNodes(t *testing.T) {
 	t.Parallel()
 
@@ -189,10 +188,6 @@ func Test_dag_TopologicalOrder_emptyGraph(t *testing.T) {
 		t.Errorf("empty graph: expected empty slice, got %v", order)
 	}
 }
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 // maybeAddEdge attempts to add an edge from ids[from] to ids[toNode] with
 // a probability of edgeProbabilityNumerator/edgeProbabilityDenominator.

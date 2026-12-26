@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── csmsEnqueuesReset tests ───────────────────────────────────────────────────
-
 // Test_csmsEnqueuesReset_stashesCallID verifies that the keyword parses the
 // inbound Reset CALL and stashes the uniqueID for the response keyword.
 func Test_csmsEnqueuesReset_stashesCallID(t *testing.T) {
@@ -103,8 +101,6 @@ func Test_csmsEnqueuesReset_errorOnWrongType(t *testing.T) {
 		t.Error("csmsEnqueuesReset: want error for wrong reset type, got nil")
 	}
 }
-
-// ── stationRespondsToReset tests ──────────────────────────────────────────────
 
 // Test_stationRespondsToReset_sendsCALLRESULT verifies that after enqueuing
 // the Reset CALL, the respond keyword sends a CALLRESULT with the correct uniqueID

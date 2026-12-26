@@ -4,7 +4,7 @@
 
 // Package cache_test contains black-box contract tests for pkg/cache.
 //
-// These tests verify the atomic write protocol (spec 005 AC2, AC8, AC10)
+// These tests verify the atomic write protocol
 // and concurrent safety of the file-tree cache implementation.
 package cache_test
 
@@ -154,8 +154,7 @@ func Test_cache_TornWriteRejected(t *testing.T) {
 //
 // The entry is written with WrittenAt set 2 seconds in the past and a
 // TTL of 1 second, so it is already expired by the time Get is called.
-// This avoids any real sleep while exercising the TTL invalidation path
-// (spec 005 AC10).
+// This avoids any real sleep while exercising the TTL invalidation path.
 //
 // Note: Put stores TTL as whole seconds (int64(entry.TTL.Seconds())),
 // so the minimum effective TTL is 1 second.

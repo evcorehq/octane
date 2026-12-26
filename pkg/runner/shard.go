@@ -46,9 +46,7 @@ func applyShardFilter(
 // stories (roots + all transitive prerequisites). The allStories
 // index maps story ID → *ast.Story for prerequisite lookup.
 //
-// Stories whose IDs are not found in allStories are silently
-// skipped; the DAG builder will surface the missing-story error via
-// its own validation pass.
+// Stories whose IDs are not found in allStories are skipped.
 func collectPrerequisites(
 	roots []*ast.Story,
 	allStories map[string]*ast.Story,

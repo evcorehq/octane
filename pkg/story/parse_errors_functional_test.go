@@ -4,7 +4,7 @@
 
 // Package story_test — negative-case tests for the story parser.
 // Each test loads a fixture from testdata/negative/ and asserts that
-// the parser returns the correct typed error (AC2–AC7).
+// the parser returns the correct typed error.
 
 package story_test
 
@@ -37,7 +37,7 @@ func readFixture(t *testing.T, name string) []byte {
 	return src
 }
 
-// TestNegative_MissingName covers AC2: missing required Meta key "Name".
+// TestNegative_MissingName covers a missing required Meta key "Name".
 func TestNegative_MissingName(t *testing.T) {
 	t.Parallel()
 
@@ -58,7 +58,7 @@ func TestNegative_MissingName(t *testing.T) {
 	}
 }
 
-// TestNegative_MissingID covers AC2: missing required Meta key "Id".
+// TestNegative_MissingID covers a missing required Meta key "Id".
 func TestNegative_MissingID(t *testing.T) {
 	t.Parallel()
 
@@ -79,7 +79,7 @@ func TestNegative_MissingID(t *testing.T) {
 	}
 }
 
-// TestNegative_MissingStations covers AC2: missing required Meta key
+// TestNegative_MissingStations covers a missing required Meta key
 // "Stations".
 func TestNegative_MissingStations(t *testing.T) {
 	t.Parallel()
@@ -101,7 +101,7 @@ func TestNegative_MissingStations(t *testing.T) {
 	}
 }
 
-// TestNegative_SpecRefOnHelper covers AC4: helper story with Spec-Ref present.
+// TestNegative_SpecRefOnHelper covers a helper story with Spec-Ref present.
 func TestNegative_SpecRefOnHelper(t *testing.T) {
 	t.Parallel()
 
@@ -118,7 +118,7 @@ func TestNegative_SpecRefOnHelper(t *testing.T) {
 	}
 }
 
-// TestNegative_MissingSpecRef covers AC3: conformance story without Spec-Ref.
+// TestNegative_MissingSpecRef covers a conformance story without Spec-Ref.
 func TestNegative_MissingSpecRef(t *testing.T) {
 	t.Parallel()
 
@@ -135,7 +135,7 @@ func TestNegative_MissingSpecRef(t *testing.T) {
 	}
 }
 
-// TestNegative_MalformedDependsNoID covers AC6: Depends entry missing id field.
+// TestNegative_MalformedDependsNoID covers a Depends entry missing id field.
 func TestNegative_MalformedDependsNoID(t *testing.T) {
 	t.Parallel()
 
@@ -152,7 +152,7 @@ func TestNegative_MalformedDependsNoID(t *testing.T) {
 	}
 }
 
-// TestNegative_MalformedDependsBadScope covers AC6: Depends entry with
+// TestNegative_MalformedDependsBadScope covers a Depends entry with
 // unknown scope.
 func TestNegative_MalformedDependsBadScope(t *testing.T) {
 	t.Parallel()

@@ -13,10 +13,6 @@ import (
 // enum value has not been recognised (i.e. falls into the default branch).
 const statusUnknown = "unknown"
 
-// ---------------------------------------------------------------------------
-// Status enum — per-story execution outcome
-// ---------------------------------------------------------------------------
-
 // Status represents the execution outcome of a single story.
 // A story's status is one of passed, failed, or skipped. The
 // zero value is invalid; all valid statuses use iota+1.
@@ -57,10 +53,6 @@ func (s Status) String() string {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// CacheStatus enum — cache interaction outcome per OQ2
-// ---------------------------------------------------------------------------
-
 // Failure says why a story failed, or why a failure kept it from running
 // (ADR 0034). It is empty when no failure is involved.
 type Failure string
@@ -92,8 +84,7 @@ type Skip struct {
 }
 
 // CacheStatus describes how the cache participated in a story's
-// execution. The four values were resolved in spec 005 OQ2 and
-// appear in the report's per-entry cache_status field.
+// execution. The four values appear in the report's per-entry cache_status field.
 type CacheStatus int
 
 const (
@@ -109,8 +100,8 @@ const (
 
 	// CacheMiss indicates no valid cache entry existed for
 	// the story's cache key (either absent or expired). The
-	// story was executed and the result was written to the
-	// cache.
+	// story was executed. Only a result that passed is written
+	// to the cache.
 	CacheMiss
 
 	// CacheBypassed indicates the cache was intentionally not
@@ -122,7 +113,7 @@ const (
 
 // String returns the canonical hyphenated label for a
 // CacheStatus value. The labels match the report's
-// cache_status field format defined in spec 005 OQ2.
+// cache_status field.
 func (c CacheStatus) String() string {
 	switch c {
 	case CacheHitPass:
@@ -137,10 +128,6 @@ func (c CacheStatus) String() string {
 		return statusUnknown
 	}
 }
-
-// ---------------------------------------------------------------------------
-// Config — runner configuration
-// ---------------------------------------------------------------------------
 
 // Config holds the parameters for a single runner.Run invocation.
 // Both distribution surfaces (CLI and GitHub Action) construct a
@@ -160,13 +147,12 @@ type Config struct {
 
 	// LockTimeout is the maximum duration to wait when
 	// acquiring a per-cache-key flock. Defaults to 60s when
-	// zero. See spec 005 G6.
+	// zero.
 	LockTimeout time.Duration
 
 	// NoWait, when true, causes the runner to fail
 	// immediately if a cache-key flock cannot be acquired
-	// instead of blocking up to LockTimeout. See spec 005
-	// G6.
+	// instead of blocking up to LockTimeout.
 	NoWait bool
 
 	// Filter selects the stories to run (ADR 0033). It applies before the
@@ -186,17 +172,16 @@ type Config struct {
 	// ShardIndex is the zero-based index of this shard in a
 	// sharded CI fan-out. Only stories whose
 	// sha256(test_id)[:8] mod ShardTotal == ShardIndex are
-	// executed. Ignored when ShardTotal is zero. See spec 005
-	// OQ1.
+	// executed. Ignored when ShardTotal is zero.
 	ShardIndex int
 
 	// ShardTotal is the total number of shards. Zero disables
-	// sharding. See spec 005 OQ1.
+	// sharding.
 	ShardTotal int
 
 	// CacheDir is the root directory for the content-addressed
 	// cache tree. When empty, the runner uses
-	// $XDG_CACHE_HOME/octane/cache/ (falling back to
+	// $OCTANE_CACHE_DIR, or $XDG_CACHE_HOME/octane/cache/ (falling back to
 	// $HOME/.cache/octane/cache/ on POSIX systems). See
 	// ADR 0016.
 	CacheDir string
@@ -212,8 +197,8 @@ type Config struct {
 	OctaneVersion string
 
 	// NoTraceOnPass, when true, suppresses wire trace
-	// capture for stories that pass. This reduces cache
-	// entry size and report verbosity for green runs.
+	// capture for stories that pass. This makes the report of
+	// a green run shorter.
 	NoTraceOnPass bool
 
 	// OCPPVersion restricts the run to stories declaring this
@@ -223,7 +208,7 @@ type Config struct {
 	// InsecureSkipVerify disables TLS certificate verification for
 	// WebSocket connections. When true the runner threads this flag
 	// through to the wire transport and the report emitter injects
-	// a banner-level finding (spec 006 AC7, constitution principle X).
+	// a banner-level finding (constitution principle X).
 	InsecureSkipVerify bool
 
 	// CSMSEndpoint is the base WebSocket URL of the CSMS under test

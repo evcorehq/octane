@@ -199,8 +199,6 @@ func Test_lifecycle_security_missingSettings(t *testing.T) {
 	}
 }
 
-// ── TLS ──────────────────────────────────────────────────────────────────────
-
 // newCertificate returns a self-signed server certificate for localhost.
 func newCertificate(t *testing.T, subject pkix.Name, key crypto.Signer) (tls.Certificate, *x509.Certificate) {
 	t.Helper()

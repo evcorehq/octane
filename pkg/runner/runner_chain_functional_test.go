@@ -2,10 +2,7 @@
 
 //go:build !unit && !integration
 
-// Package integration_test — runner integration tests for Spec 005 Phase 6.
-//
-// Task: T-005-50
-// AC1: A 4-deep dependency chain runs in topological order; all stories pass.
+// A 4-deep dependency chain runs in topological order; all stories pass.
 
 package runner_test
 

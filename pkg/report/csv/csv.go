@@ -114,7 +114,7 @@ func findings(story model.StoryReport) string {
 	return strings.Join(lines, "\n")
 }
 
-// timestamp writes a time as octane.json does.
+// timestamp writes a time in UTC.
 func timestamp(value time.Time) string {
 	return value.UTC().Format(time.RFC3339)
 }

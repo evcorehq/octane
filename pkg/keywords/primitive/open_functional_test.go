@@ -3,11 +3,9 @@
 //go:build !unit && !integration
 
 // Package primitive_test exercises the connection-open primitive keywords
-// (spec 004 -10, items 1–2) against a local WebSocket server created with
+// against a local WebSocket server created with
 // net/http/httptest. These tests do not reach the public internet.
-//
-// Task: T-004-05
-// AC1: A registered Station handle appears in mock.State after the open
+// A registered Station handle appears in mock.State after the open
 // keyword's Func executes successfully.
 
 package primitive_test
@@ -26,8 +24,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 )
 
-// ── Named constants ──────────────────────────────────────────────────────────
-
 const (
 	// handleStation is the station handle name used across open tests.
 	handleStation = "CP01"
@@ -45,8 +41,6 @@ const (
 	// msgOpenUnexpectedErr is the format string for unexpected open errors.
 	msgOpenUnexpectedErr = "open keyword Func: unexpected error: %v"
 )
-
-// ── helpers ──────────────────────────────────────────────────────────────────
 
 // newEchoServer starts a local httptest WebSocket server that accepts any
 // connection with no subprotocol preference.  It returns the server and its
@@ -114,10 +108,8 @@ func resolveFunc(t *testing.T, pattern string) api.Func {
 	return nil
 }
 
-// ── tests ────────────────────────────────────────────────────────────────────
-
 // Test_primitive_openWebSocket verifies that calling the open keyword's Func
-// registers a station in MockState under the given handle name (AC1).
+// registers a station in MockState under the given handle name.
 func Test_primitive_openWebSocket(t *testing.T) {
 	t.Parallel()
 
@@ -213,7 +205,7 @@ func Test_primitive_openWebSocket_DialError(t *testing.T) {
 
 // Test_primitive_openWebSocketWithSubprotocol verifies that calling the
 // subprotocol-variant open keyword registers a station under the given handle
-// and that the connection negotiated the expected subprotocol (AC1).
+// and that the connection negotiated the expected subprotocol.
 func Test_primitive_openWebSocketWithSubprotocol(t *testing.T) {
 	t.Parallel()
 

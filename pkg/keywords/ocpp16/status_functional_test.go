@@ -12,8 +12,6 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// ── sendStatusNotification tests ─────────────────────────────────────────────
-
 // Test_sendStatusNotification_sendsCALLFrame verifies that the keyword sends a
 // CALL frame with action="StatusNotification" and the correct payload fields.
 func Test_sendStatusNotification_sendsCALLFrame(t *testing.T) {
@@ -69,8 +67,6 @@ func Test_sendStatusNotification_sendsCALLFrame(t *testing.T) {
 	}
 }
 
-// ── csmsAcknowledgesStatus tests ──────────────────────────────────────────────
-
 // Test_csmsAcknowledgesStatus_passesOnEmptyPayload verifies that the keyword
 // passes when the CSMS returns an empty CALLRESULT payload.
 func Test_csmsAcknowledgesStatus_passesOnEmptyPayload(t *testing.T) {
@@ -103,8 +99,6 @@ func Test_csmsAcknowledgesStatus_passesOnEmptyPayload(t *testing.T) {
 		t.Errorf("csmsAcknowledgesStatus: want nil, got %v", err)
 	}
 }
-
-// ── connectorIsInState tests ──────────────────────────────────────────────────
 
 // Test_connectorIsInState_passesWhenMatches verifies that the keyword passes
 // when the stashed connector status matches the expected value.

@@ -10,8 +10,8 @@ import "context"
 // whether the connection is still open.
 //
 // Station is an interface so that keyword unit tests can supply
-// a mock without importing pkg/transport/ or any network library
-// (spec 003 AC8). The runtime's concrete implementation wraps
+// a mock without importing pkg/transport/ or any network library.
+// The runtime's concrete implementation wraps
 // the WebSocket transport and is obtained via [State.Station].
 //
 // Frames are represented as []any — the decoded Go form of an

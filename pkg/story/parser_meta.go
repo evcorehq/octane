@@ -43,12 +43,6 @@ type metaEntry struct {
 	column int
 }
 
-// parseMeta implements T-001-20, T-001-21, T-001-23.
-//
-// It expects the token stream to begin with TokenMeta followed by one or
-// more indented meta-entry lines. After all entries are collected it
-// validates that required keys are present and that the Spec-Ref / helper
-// tag contract is respected.
 // zeroMeta is the zero-value ast.Meta returned on parse failure.
 func zeroMeta() ast.Meta {
 	return ast.Meta{

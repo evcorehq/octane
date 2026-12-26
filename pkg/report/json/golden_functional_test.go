@@ -3,7 +3,6 @@
 //go:build !unit && !integration
 
 // Package reportjson_test contains tests for the JSON emitter.
-// Task: T-007-23.
 package reportjson_test
 
 import (
@@ -215,7 +214,7 @@ func Test_json_Golden(t *testing.T) {
 
 	got := render(t, result, options)
 
-	// AC2: determinism — write a second time and compare bytes.
+	// determinism — write a second time and compare bytes.
 	got2 := render(t, result, options)
 
 	if !bytes.Equal(got, got2) {
