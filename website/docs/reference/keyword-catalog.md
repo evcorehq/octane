@@ -172,12 +172,17 @@ The steps of ADR 0031 are there for OCPP 2.0.1 too:
 
 ```text
 [domain] station {station:string} answers {action:string} with error {code:string}
+[domain] station {station:string} is ready to answer {action:string} {payload:any}
 [domain] the CSMS sends nothing to station {station:string} for {duration:duration}
 [domain] station {station:string} uploads a file to {location:string} and gets HTTP status {status:string}
 [domain] station {station:string} uploads a file to {location:string} without credentials and gets HTTP status {status:string}
 [domain] a driver of station {station:string} opens {location:string} and gets HTTP status {status:string}
 [domain] the run has the value {name:string}
 ```
+
+A CSMS may ask a station for information at any moment. When a story expects one
+message and the CSMS sends another one, the story fails, unless the station is
+ready to answer it. It then answers and waits for the next message.
 
 ## Domain layer — OCPP 2.1
 
