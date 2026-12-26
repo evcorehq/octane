@@ -72,6 +72,9 @@ type State struct {
 
 	// runValues is returned by [State.RunValue].
 	runValues map[string]json.RawMessage
+
+	// fleet is returned by [State.Fleet].
+	fleet api.FleetServer
 }
 
 // NewMockState returns a ready-to-use *[State] with an empty station map,
@@ -208,6 +211,17 @@ func (s *State) Control() api.Controller {
 // [Controller] to test keywords that stand for operator steps.
 func (s *State) SetControl(control api.Controller) {
 	s.control = control
+}
+
+// Fleet implements [api.State]. It returns the server set with
+// [State.SetFleet], or nil when none is set.
+func (s *State) Fleet() api.FleetServer {
+	return s.fleet
+}
+
+// SetFleet sets the server returned by [State.Fleet].
+func (s *State) SetFleet(fleet api.FleetServer) {
+	s.fleet = fleet
 }
 
 // Security implements [api.State]. It returns the settings set with

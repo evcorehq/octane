@@ -190,6 +190,12 @@ type Config struct {
 	// keywords log the step for a person instead.
 	Control api.Controller
 
+	// Fleet runs a fleet of virtual stations for a story that asks for one
+	// (ADR 0032). Nil means no fleet server: such a story is skipped. With a
+	// fleet server the run uses no cache, since the load on the CSMS is not
+	// part of a cache key.
+	Fleet api.FleetServer
+
 	// Security holds the settings for connections with an OCPP 1.6
 	// security profile (ADR 0027). The runner hides its passwords in
 	// every finding and trace.

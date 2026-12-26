@@ -52,6 +52,14 @@ Sharding splits the story set across CI workers:
 	exit with failure when reached: "any" (default) or "major"
 
 .PP
+\fB--fleet-csms-endpoint\fP=""
+	base WebSocket URL of the CSMS as the stations of a fleet see it, e.g. "ws://host.docker.internal:9210/" (default: --csms-endpoint)
+
+.PP
+\fB--fleet-endpoint\fP=""
+	host and port of a "vevse serve --backend docker" that runs fleets of stations (ADR 0032); turns the cache off
+
+.PP
 \fB-h\fP, \fB--help\fP[=false]
 	help for run
 

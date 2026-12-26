@@ -253,6 +253,11 @@ type State interface {
 	// RunValue returns the JSON value that the operator gives this run under
 	// name (ADR 0031), and false when there is none.
 	RunValue(name string) (json.RawMessage, bool)
+
+	// Fleet returns the server that runs a fleet of virtual stations (ADR
+	// 0032), or nil when none is configured. The runtime stops a fleet that
+	// the story started when the story ends.
+	Fleet() FleetServer
 }
 
 // Controller is the control contract of ADR 0021, as keywords see it.

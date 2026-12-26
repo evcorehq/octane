@@ -73,6 +73,7 @@ behavior you need.
 [domain] the operator asks the CSMS to send {action:string} to station {station:string}
 [domain] the operator asks the CSMS to send {action:string} to station {station:string} with fields {fields:string}
 [domain] Disconnect station {station:string}
+[domain] a fleet of {count:int} stations charges at the CSMS
 ```
 
 ## Domain layer — authorize, transactions & metering

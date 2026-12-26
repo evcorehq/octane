@@ -14,6 +14,7 @@ func Register() {
 	registerPreconditionKeywords()
 	registerConnectionLifecycleKeywords()
 	registerSubprotocolKeywords()
+	registerFleetKeywords()
 	registerIDTokenKeywords(api.OCPP201)
 	registerIDTokenKeywords(api.OCPP21)
 
