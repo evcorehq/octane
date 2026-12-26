@@ -118,7 +118,7 @@ test-bench: ## Run the benchmarks for BENCH_TIME (default 1s) into reports/bench
 .PHONY: test-e2e
 test-e2e: ## End-to-end: OCTANE against the pinned CitrineOS (*_e2e_test.go, -tags=e2e). Needs Docker.
 	@echo "Starting CitrineOS at the pinned version..."
-	cd test/reference && docker compose up -d --wait
+	cd test/reference && docker compose up -d --wait || { docker compose logs --tail=100; docker compose down -v; exit 1; }
 	$(GO) test -mod=readonly -race -count=1 -tags=e2e -timeout 600s ./test/e2e/...; \
 		status=$$?; cd test/reference && docker compose down -v; exit $$status
 

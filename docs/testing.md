@@ -241,10 +241,12 @@ CI runs the same commands. Run `make check` before pushing.
   `testdb`.
   It checks that rebot reads the report of a run with a failed story and
   counts its stories right (ADR 0024).
-- End-to-end tests: `test/e2e/*_e2e_test.go` (`//go:build e2e`) run OCTANE
-  against the CitrineOS version pinned in `test/reference/`
-  (`docker compose`). `make test-e2e` starts CitrineOS, runs them and
-  stops it. No CI workflow runs them yet.
+- End-to-end tests: `test/e2e/*_e2e_test.go` (`//go:build e2e`) build the `octane`
+  program and run it against the CitrineOS version pinned in `test/reference/`
+  (`docker compose`). Stories that CitrineOS is right about must pass, in each
+  OCPP version, and stories that ask for something wrong must fail.
+  `make test-e2e` starts CitrineOS, runs them and stops it. The CI job
+  "End-to-end" runs it for each pull request.
 - Fuzz targets: every parser and decoder of outside input has one, in a
   `*_fuzz_test.go` file beside it (`*_fuzz_functional_test.go` when it reads a file
   or uses a mock). Outside input is:
