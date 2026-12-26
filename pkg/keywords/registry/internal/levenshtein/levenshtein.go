@@ -11,118 +11,40 @@ package levenshtein
 
 import "strings"
 
-// zeroDistance is the edit distance between two identical strings.
-const zeroDistance = 0
-
-// zeroLen is the empty-string length sentinel used in base-case checks.
-const zeroLen = 0
-
-// matrixOffset is the +1 added to string lengths when sizing the DP matrix.
-const matrixOffset = 1
-
-// startIndex is the first non-base-case row/column in the DP matrix.
-const startIndex = 1
-
-// noCandidate flags an uninitialised best-distance (no candidates seen yet).
-const noCandidate = -1
-
-// emptyResult is the empty string returned when no candidates are provided.
-const emptyResult = ""
-
-// zeroCol is the base-case column index (converting to empty string).
-const zeroCol = 0
-
-// zeroRow is the base-case row index (converting from empty string).
-const zeroRow = 0
-
-// prevOffset is the index offset used to access the previous row/column.
-const prevOffset = 1
-
-// editCost is the unit cost of a single insertion, deletion, or substitution.
-const editCost = 1
-
 // Distance returns the Levenshtein edit distance between strings
 // src and tgt. The comparison is case-insensitive: both inputs are
 // lower-cased before the distance is computed, so "Hello" and
 // "hello" have distance zero.
 //
-// The implementation uses a standard O(m*n) dynamic-programming
-// matrix. For the short keyword patterns used in OCTANE (typically
-// fewer than 120 characters) this is well within acceptable bounds.
+// The implementation keeps one row of the standard O(m*n)
+// dynamic-programming matrix.
 func Distance(src, tgt string) int {
 	src = strings.ToLower(src)
 	tgt = strings.ToLower(tgt)
 
-	if d, ok := degenerateDistance(src, tgt); ok {
-		return d
+	// row[col] is the distance between the part of src read so far and the
+	// first col bytes of tgt.
+	row := make([]int, len(tgt)+1)
+	for col := range row {
+		row[col] = col
 	}
 
-	rows := len(src) + matrixOffset
-	cols := len(tgt) + matrixOffset
+	for read := range len(src) {
+		diagonal := row[0]
+		row[0] = read + 1
 
-	matrix := buildMatrix(rows, cols)
-
-	fillMatrix(matrix, src, tgt, rows, cols)
-
-	return matrix[rows-prevOffset][cols-prevOffset]
-}
-
-// degenerateDistance handles the degenerate cases for Distance: equal
-// strings, or one of the strings being empty. It returns (distance, true)
-// when a degenerate case applies, and (0, false) otherwise.
-func degenerateDistance(src, tgt string) (int, bool) {
-	if src == tgt {
-		return zeroDistance, true
-	}
-
-	if len(src) == zeroLen {
-		return len(tgt), true
-	}
-
-	if len(tgt) == zeroLen {
-		return len(src), true
-	}
-
-	return zeroDistance, false
-}
-
-// buildMatrix allocates and initialises the base-case rows and columns
-// of the Levenshtein DP matrix.
-func buildMatrix(rows, cols int) [][]int {
-	matrix := make([][]int, rows)
-	for row := range matrix {
-		matrix[row] = make([]int, cols)
-	}
-
-	// Base cases: converting to/from the empty string costs one
-	// operation per character.
-	for row := range rows {
-		matrix[row][zeroCol] = row
-	}
-
-	for col := range cols {
-		matrix[zeroRow][col] = col
-	}
-
-	return matrix
-}
-
-// fillMatrix populates the inner cells of the DP matrix using the
-// standard Levenshtein recurrence.
-func fillMatrix(matrix [][]int, src, tgt string, rows, cols int) {
-	for row := startIndex; row < rows; row++ {
-		for col := startIndex; col < cols; col++ {
-			if src[row-prevOffset] == tgt[col-prevOffset] {
-				matrix[row][col] = matrix[row-prevOffset][col-prevOffset]
-			} else {
-				matrix[row][col] = editCost + minOf3(
-					matrix[row-prevOffset][col],            // deletion
-					matrix[row][col-prevOffset],            // insertion
-					matrix[row-prevOffset][col-prevOffset], // substitution
-				)
+		for col := range len(tgt) {
+			substitution := diagonal
+			if src[read] != tgt[col] {
+				substitution++
 			}
+
+			diagonal = row[col+1]
+			row[col+1] = min(row[col+1]+1, row[col]+1, substitution)
 		}
 	}
+
+	return row[len(tgt)]
 }
 
 // Closest returns the element of candidates whose Levenshtein
@@ -133,40 +55,19 @@ func fillMatrix(matrix [][]int, src, tgt string, rows, cols int) {
 //
 // An empty string is returned when candidates is empty.
 func Closest(needle string, candidates []string) string {
-	if len(candidates) == zeroLen {
-		return emptyResult
-	}
+	var (
+		best     string
+		bestDist int
+	)
 
-	best := emptyResult
-	bestDist := noCandidate
-
-	for _, candidate := range candidates {
+	for idx, candidate := range candidates {
 		dist := Distance(needle, candidate)
 
-		switch {
-		case bestDist < zeroDistance || dist < bestDist:
-			best = candidate
-			bestDist = dist
-		case dist == bestDist &&
-			strings.ToLower(candidate) < strings.ToLower(best):
-			best = candidate
-		default:
-			// dist > bestDist: current candidate is further; skip.
+		if idx == 0 || dist < bestDist ||
+			(dist == bestDist && strings.ToLower(candidate) < strings.ToLower(best)) {
+			best, bestDist = candidate, dist
 		}
 	}
 
 	return best
-}
-
-// minOf3 returns the smallest of three integers.
-func minOf3(first, second, third int) int {
-	if first <= second && first <= third {
-		return first
-	}
-
-	if second <= third {
-		return second
-	}
-
-	return third
 }

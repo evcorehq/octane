@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Package story parses .story DSL files into an abstract syntax tree.
-// It is the public entry point for the OCTANE story parser (T-001-26).
+// It is the public entry point for the OCTANE story parser.
 //
 // The grammar is defined in ADR 0006:
 //
@@ -16,10 +16,6 @@ import (
 	"github.com/evcorehq/octane/pkg/story/diag"
 	"github.com/evcorehq/octane/pkg/story/lex"
 )
-
-// noScenarios is the zero-length sentinel used to detect a missing Scenario
-// section. Required by the add-constant linter rule.
-const noScenarios = 0
 
 // parser holds the per-file lexer and the source path used in diagnostics.
 type parser struct {
@@ -71,19 +67,14 @@ func (p *parser) parseStory() (*ast.Story, error) {
 		return nil, err
 	}
 
-	err = validateParameters(
-		p.file, meta,
-		sections.scenarios, sections.background,
-		sections.setup, sections.teardown,
-	)
+	groups := sections.stepGroups()
+
+	err = validateParameters(p.file, meta.Parameters, groups)
 	if err != nil {
 		return nil, err
 	}
 
-	err = validateRequirements(p.file, meta.Tags, buildStepGroups(
-		sections.scenarios, sections.background,
-		sections.setup, sections.teardown,
-	))
+	err = validateRequirements(p.file, meta.Tags, groups)
 	if err != nil {
 		return nil, err
 	}
@@ -110,6 +101,17 @@ type storySections struct {
 	teardown   []ast.Step
 }
 
+// stepGroups returns the steps of every section in grammar order.
+func (s *storySections) stepGroups() [][]ast.Step {
+	groups := [][]ast.Step{s.background, s.setup}
+
+	for _, scenario := range s.scenarios {
+		groups = append(groups, scenario.Steps)
+	}
+
+	return append(groups, s.teardown)
+}
+
 // parseStorySections parses Background?, Setup?, Scenario+, Teardown? and
 // validates that at least one Scenario is present.
 func (p *parser) parseStorySections() (storySections, error) {
@@ -118,12 +120,12 @@ func (p *parser) parseStorySections() (storySections, error) {
 		err      error
 	)
 
-	sections.background, err = p.parseOptionalBackground()
+	sections.background, err = p.parseOptionalSteps(lex.TokenBackground)
 	if err != nil {
 		return storySections{}, err
 	}
 
-	sections.setup, err = p.parseOptionalSetup()
+	sections.setup, err = p.parseOptionalSteps(lex.TokenSetup)
 	if err != nil {
 		return storySections{}, err
 	}
@@ -133,7 +135,7 @@ func (p *parser) parseStorySections() (storySections, error) {
 		return storySections{}, err
 	}
 
-	sections.teardown, err = p.parseOptionalTeardown()
+	sections.teardown, err = p.parseOptionalSteps(lex.TokenTeardown)
 	if err != nil {
 		return storySections{}, err
 	}
@@ -141,31 +143,16 @@ func (p *parser) parseStorySections() (storySections, error) {
 	return sections, p.expectEOF()
 }
 
-// parseOptionalBackground parses the Background section when present.
-func (p *parser) parseOptionalBackground() ([]ast.Step, error) {
-	if p.lex.Peek().Kind != lex.TokenBackground {
+// parseOptionalSteps parses the steps of the section that keyword starts, when
+// the section is present.
+func (p *parser) parseOptionalSteps(keyword lex.TokenKind) ([]ast.Step, error) {
+	if p.lex.Peek().Kind != keyword {
 		return nil, nil
 	}
 
-	return p.parseBackground()
-}
+	_ = p.lex.Next() // consume the keyword
 
-// parseOptionalSetup parses the Setup section when present.
-func (p *parser) parseOptionalSetup() ([]ast.Step, error) {
-	if p.lex.Peek().Kind != lex.TokenSetup {
-		return nil, nil
-	}
-
-	return p.parseSetup()
-}
-
-// parseOptionalTeardown parses the Teardown section when present.
-func (p *parser) parseOptionalTeardown() ([]ast.Step, error) {
-	if p.lex.Peek().Kind != lex.TokenTeardown {
-		return nil, nil
-	}
-
-	return p.parseTeardown()
+	return p.parseSteps()
 }
 
 // expectEOF consumes the next token and returns an error when it is not EOF.
@@ -200,7 +187,7 @@ func (p *parser) parseAllScenarios() ([]ast.Scenario, error) {
 		scenarios = append(scenarios, sc)
 	}
 
-	if len(scenarios) == noScenarios {
+	if len(scenarios) == 0 {
 		tok := p.lex.Peek()
 
 		return nil, &diag.MissingSectionError{
