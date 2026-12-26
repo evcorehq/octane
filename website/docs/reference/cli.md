@@ -72,6 +72,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
 | `--fail-on` | string | `any` | Exit non-zero when reached: `any` (default) or `major`. |
 | `--report-dir` | string | `reports/` | Directory for per-run report subdirectories. |
+| `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
 | `--no-trace-on-pass` | bool | `false` | Omit wire traces from reports for stories that passed. |
 
 **Output.** A one-line summary on stdout, followed by the report location:
@@ -82,7 +83,7 @@ report-dir=reports/<run-id>
 ```
 
 **Exit codes.** `0` all passed · `1` a story failed · `64` config/flag
-error · `2` I/O or internal error. See
+error · `2` I/O or internal error, or a run that was stopped. See
 [exit codes](./exit-codes.md).
 
 ```bash
@@ -91,6 +92,38 @@ octane run scenarios/v16/station_boot_accepted.story --csms-endpoint ws://localh
 octane run scenarios/v16/transaction_pluginfirst_accepted.story --param valid_idTag=AABBCC
 octane run scenarios/v16 --csms-endpoint ws://localhost:9210 --shard 1/4 --max-parallel 4
 ```
+
+### Watch a run
+
+`--progress text` prints a line for each story that ends, and the reason when
+it did not pass:
+
+```text
+[1/2] failed  authorize_idtag_blocked (OCPP 1.6, 1.24s)
+        step "...": ...
+[2/2] passed  boot_sequence_accepted (OCPP 1.6, 1.18s)
+```
+
+`--progress json` prints one JSON object on each line, for programs. Then
+stdout has nothing else: the summary and the report directory are events too.
+Every event has `event`, `time` and `runId`. An event of a story also has
+`testId`, `scopeKey` and `ocppVersion`.
+
+| `event` | Says | Field |
+|---|---|---|
+| `run-started` | The run starts. | `stories`: the stories, in order |
+| `story-started` | A story starts. A cached story, or one skipped because of another, never starts. | |
+| `step-started`, `step-finished` | A step starts or ended. | `step`: `kind`, `text`, `section`, `prerequisite`, `status`, `error` |
+| `message` | A station sent or received an OCPP message. | `message`: `station`, `direction` (`sent` or `received`), `text` |
+| `story-finished` | A story has a result. | `result`: `status`, `cacheStatus`, `durationMs`, `cause`, `findings` |
+| `run-finished` | The run ended. | `summary`: `total`, `passed`, `failed`, `skipped`, `cacheHits` |
+| `report-written` | The report files exist. | `reportDir` |
+
+Passwords and tokens are hidden, as in the reports.
+
+Press `Ctrl-C` to stop a run. The story that runs counts as skipped and still
+does its Teardown, the other stories are skipped, and the report is written. The
+exit code is `2`. A second `Ctrl-C` ends the program at once.
 
 ### Select stories
 

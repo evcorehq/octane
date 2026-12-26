@@ -26,7 +26,8 @@ internal bug. The canonical values are defined in
   failed. A skipped story, including one that cannot run against this
   CSMS (ADR 0026), does not change the code; read the summary line. The `--fail-on` flag selects the threshold (`any`, the default,
   fails on the first failed story; `major` is reserved). A bad config or
-  flag yields `64`; a cache/file/report I/O problem yields `2`.
+  flag yields `64`; a cache/file/report I/O problem, or a run that
+  you stop with `Ctrl-C`, yields `2`.
 - **`octane validate stories`** exits `0` when every file is valid and
   `64` when any file fails to parse.
 - **`octane compare`** exits `0` when the two reports match, `1` when

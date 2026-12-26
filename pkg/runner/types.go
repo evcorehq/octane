@@ -143,6 +143,11 @@ type Config struct {
 	// shard. The prerequisites of a selected story always run.
 	Filter Filter
 
+	// Observe gets every event of the run (ADR 0033), one at a time, in the
+	// order in which they happen. It must return soon, since the stories wait
+	// for it. It cannot change a result. Nil means nobody watches.
+	Observe func(Event)
+
 	// ShardIndex is the zero-based index of this shard in a
 	// sharded CI fan-out. Only stories whose
 	// sha256(test_id)[:8] mod ShardTotal == ShardIndex are

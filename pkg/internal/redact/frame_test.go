@@ -10,7 +10,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/evcorehq/octane/pkg/report/internal/redact"
+	"github.com/evcorehq/octane/pkg/internal/redact"
 )
 
 const (

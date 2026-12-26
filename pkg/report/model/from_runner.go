@@ -11,7 +11,7 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/evcorehq/octane/pkg/report/internal/redact"
+	"github.com/evcorehq/octane/pkg/internal/redact"
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
