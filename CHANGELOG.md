@@ -72,6 +72,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The website has a guide to the terminal interface, and pages about the score,
   about what OCTANE is not, and with questions and answers. Its lists of stories
   and keywords come from the code at each build.
+- CI runs the end-to-end tests for each pull request. They run the `octane` program
+  against the pinned CitrineOS. The old tests never ran in CI, and one of them no
+  longer worked.
 - `junit.xml`, JUnit XML for GitLab, Jenkins, Azure DevOps and GitHub Actions (ADR
   0043). Every run writes it. A setup error is an `error`, not a `failure`.
 - `octane run --report-format` selects the reports to write. The action has the
