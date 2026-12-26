@@ -9,6 +9,7 @@
 package model
 
 import (
+	"cmp"
 	"slices"
 	"time"
 
@@ -59,7 +60,7 @@ type Report struct {
 	// produced the report. Defaults to "dev" when not set.
 	OctaneVersion string
 
-	// RunID is the unique ULID identifier for this run.
+	// RunID is the unique identifier of this run.
 	RunID string
 
 	// Suite is the name of the test suite.
@@ -103,6 +104,40 @@ func (r *Report) Duration() time.Duration {
 	return max(r.FinishedAt.Sub(r.StartedAt), 0)
 }
 
+// Group holds the stories of one category in one OCPP version.
+type Group struct {
+	OCPPVersion string
+	Category    string
+	Summary     Summary
+	Stories     []StoryReport
+}
+
+// Groups returns the stories for each OCPP version and category, sorted.
+func (r *Report) Groups() []Group {
+	type key struct{ version, category string }
+
+	stories := make(map[key][]StoryReport)
+
+	for _, story := range r.Stories {
+		one := key{story.OCPPVersion, story.Category}
+		stories[one] = append(stories[one], story)
+	}
+
+	groups := make([]Group, 0, len(stories))
+
+	for one, members := range stories {
+		groups = append(groups, Group{
+			OCPPVersion: one.version, Category: one.category, Summary: summarize(members), Stories: members,
+		})
+	}
+
+	slices.SortFunc(groups, func(a, b Group) int {
+		return cmp.Or(cmp.Compare(a.OCPPVersion, b.OCPPVersion), cmp.Compare(a.Category, b.Category))
+	})
+
+	return groups
+}
+
 // Summary holds the aggregate counts for a completed run.
 type Summary struct {
 	// Total is the number of stories in the resolved dependency graph.
@@ -130,6 +165,12 @@ type Summary struct {
 	// PassRate is the percentage of all stories that passed, rounded down to
 	// one decimal. Only a run in which every story passed has 100.
 	PassRate float64
+}
+
+// Failures returns the number of stories that failed for another reason than the
+// test setup.
+func (s Summary) Failures() int {
+	return s.Failed - s.Errors
 }
 
 // StoryReport captures the report data for a single story execution.
@@ -211,6 +252,11 @@ func (s StoryReport) Label() string {
 	}
 
 	return s.TestID + " (" + s.Scope + ")"
+}
+
+// Duration returns how long the story took.
+func (s StoryReport) Duration() time.Duration {
+	return max(s.FinishedAt.Sub(s.StartedAt), 0)
 }
 
 // Outcome returns the status of the story, or [OutcomeError] when it failed

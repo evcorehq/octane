@@ -35,14 +35,18 @@ is decided, so a failed run has them too.
 
 ### 2. The formats
 
-| Name    | File          | For                                  |
-|---------|---------------|--------------------------------------|
-| `json`  | `octane.json` | The record of the run, and OCTANE    |
-| `junit` | `junit.xml`   | CI systems                           |
-| `robot` | `output.xml`  | Tools of the Robot Framework         |
+| Name       | File          | For                                          |
+|------------|---------------|----------------------------------------------|
+| `json`     | `octane.json` | The record of the run, and OCTANE            |
+| `junit`    | `junit.xml`   | CI systems                                   |
+| `robot`    | `output.xml`  | Tools of the Robot Framework                 |
+| `html`     | `report.html` | People: every story, with its messages       |
+| `markdown` | `report.md`   | The summary of a CI job, and pull requests   |
+| `csv`      | `report.csv`  | Spreadsheets and other programs              |
 
 `--report-format` selects them, and `all` stands for all. The action has the input
-`report-formats`. The default is the three files above. `octane.json` is always
+`report-formats`. The default is `json`, `junit` and
+`robot`. `octane.json` is always
 written, because `compare`, `score`, `trend` and `--failed-from` read it.
 
 `octane.json` keeps `schemaVersion` 1. This change only adds fields.
@@ -81,7 +85,24 @@ plugin, the strictest one in use. That schema has no properties in a `<testcase>
 So the facts about the run are properties of the suite, and those about a story are
 lines in its `<system-out>`.
 
-### 5. No credentials and no payloads in JUnit XML
+### 5. The formats for people
+
+`report.html` is one file. It runs no script, loads nothing, and forbids both with a
+Content Security Policy. The filter is CSS. Jenkins blocks the style of a page by
+default, and the page can be read without it.
+
+`report.md` lists the stories that did not pass, at most 25 for each outcome, and
+cuts long messages. So it fits in a GitHub comment, which may have 65,536
+characters. The action adds it to the summary of the job.
+
+`report.csv` has the facts about the run in each row, so the files of several shards
+can be put together.
+
+A message can hold text of the CSMS, which OCTANE does not trust. HTML escapes it.
+Markdown has it in a code span, where it makes no link and no mention. In CSV, a
+cell that a spreadsheet would run as a formula starts with an apostrophe.
+
+### 6. No credentials, and traces only where they help
 
 A finding can quote an address or a header. The model removes the user and the
 password of an address, the credentials of an `Authorization` header, JSON Web
@@ -93,8 +114,8 @@ The name of the CSMS in a report is the name of the connection profile. Without 
 profile it is the scheme and the host of the address, never the path, the query or
 the user.
 
-Wire traces are in `octane.json` and `output.xml`, as before. `junit.xml` has none,
-because CI systems show it to more people.
+Wire traces are in `octane.json`, `output.xml` and `report.html`. `junit.xml`,
+`report.md` and `report.csv` have none, because more people see them.
 
 ## Consequences
 
