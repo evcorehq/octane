@@ -34,6 +34,7 @@ const sidebars: SidebarsConfig = {
       label: 'Operations',
       items: [
         'operations/ci-integration',
+        'operations/other-csms',
         'operations/reports',
         'operations/troubleshooting',
       ],

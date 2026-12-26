@@ -85,5 +85,7 @@ simulated station, so `ws://localhost:9210` becomes `ws://localhost:9210/CP01`,
 ## Next
 
 - **[Getting started](../getting-started.md)** — point OCTANE at a CSMS.
+- **[Test another CSMS](../operations/other-csms.md)** — adapters for the operator
+  steps.
 - **[Configuration schema](../reference/config-schema.md)** — `octane.yml`
   fields and environment variables.
