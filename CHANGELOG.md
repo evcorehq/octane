@@ -40,6 +40,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- The website has a new home page. It shows the terminal interface, how to test
+  your own CSMS, and what OCTANE is and is not. A shared link has a picture.
 - The website has the section "Test your CSMS". Its main page builds a control
   adapter step by step, with a complete example in Python and in Go. CI runs
   `octane adapter check` against both examples (`website/examples/`).
