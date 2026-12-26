@@ -17,7 +17,7 @@ const patternStatusWithErrorCode = "station {station:string} sends StatusNotific
 	" {connectorId:int} with status {status:string} and errorCode {errorCode:string}"
 
 func registerStatusErrorKeywords() {
-	register(api.Keyword{
+	registerKeyword(api.Keyword{
 		Pattern:     patternStatusWithErrorCode,
 		Layer:       api.LayerDomain,
 		OCPPVersion: api.OCPP16,

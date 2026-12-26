@@ -40,6 +40,7 @@ func BrokenRequirements(err error) []string {
 		for _, one := range wrapper.Unwrap() {
 			requirements = append(requirements, BrokenRequirements(one)...)
 		}
+	default:
 	}
 
 	return requirements

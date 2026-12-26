@@ -32,10 +32,10 @@ const (
 // CSMS.
 const csmsPrefix = "the CSMS "
 
-// register adds keyword to the global registry. A keyword that checks a message
+// registerKeyword adds keyword to the global registry. A keyword that checks a message
 // of the CSMS gets the requirement of the operation in its pattern, unless it
 // names one itself.
-func register(keyword api.Keyword) {
+func registerKeyword(keyword api.Keyword) {
 	if what, ok := strings.CutPrefix(keyword.Pattern, csmsPrefix); ok && keyword.Requirement == "" {
 		keyword.Requirement = operationRequirement(strings.Fields(what))
 	}
@@ -115,9 +115,20 @@ const (
 		" SecurityEventNotification SignCertificate SignedFirmwareStatusNotification SignedUpdateFirmware"
 )
 
-// brokenMessage names the section that defines the message of action, because
-// err says that the message of the CSMS does not follow it.
-func brokenMessage(action ocpp16json.Action, isConfirmation bool, err error) error {
+// brokenRequest names the section that defines the request of action, because
+// err says that the request of the CSMS does not follow it.
+func brokenRequest(action ocpp16json.Action, err error) error {
+	return brokenMessage(action, 0, err)
+}
+
+// brokenConfirmation is like [brokenRequest], for the confirmation of action.
+func brokenConfirmation(action ocpp16json.Action, err error) error {
+	return brokenMessage(action, 1, err)
+}
+
+// brokenMessage names the section of a message of action: the one of its
+// request plus offset.
+func brokenMessage(action ocpp16json.Action, offset int, err error) error {
 	const messagesPerAction = 2
 
 	for chapter, messages := range map[string]string{
@@ -129,10 +140,7 @@ func brokenMessage(action ocpp16json.Action, isConfirmation bool, err error) err
 			continue
 		}
 
-		section := index*messagesPerAction + 1
-		if isConfirmation {
-			section++
-		}
+		section := index*messagesPerAction + 1 + offset
 
 		return &api.RequirementError{Requirement: fmt.Sprintf("%s.%d", chapter, section), Err: err}
 	}
