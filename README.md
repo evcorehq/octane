@@ -103,6 +103,9 @@ decides whether a story passes: OCTANE does, from the OCPP messages.
 | Another CSMS, adapter in another language | Implement the [OpenAPI file](./docs/control-contract/openapi.yaml) of the contract |
 | Another CSMS, written by a coding agent | Use the prompt and the steps in [Agentic](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md#agentic) |
 
+[Build an adapter](https://evcorehq.github.io/octane/docs/test-your-csms/build-an-adapter)
+is the full guide, with a complete example.
+
 You do not have to support every operation. OCTANE skips a story when your adapter
 answers that a step is not supported.
 
