@@ -147,6 +147,6 @@ suggestion for the closest registered keyword (Levenshtein distance
 *octane*(1), *octane-run*(1), *octane-validate*(1), *octane.yml*(5),
 *octane*(7)
 
-Authoring guide: <https://octane.dev/docs/authoring/first-story>.
+Authoring guide: <https://evcorehq.github.io/octane/docs/authoring/first-story>.
 
 The DSL grammar is defined in ADR 0006 of the OCTANE source tree.

@@ -39,7 +39,7 @@ function Terminal(): ReactNode {
           <span className={styles.cmd}>octane run scenarios/v16 --csms-endpoint ws://localhost:9210</span>
         </div>
         <div className={styles.termLine}>
-          <span className={styles.muted}>resolving dependency graph · 21 stories · topological order</span>
+          <span className={styles.muted}>resolving dependency graph · 82 stories · topological order</span>
         </div>
         {RESULTS.map((r) => (
           <div className={styles.termRow} key={r.name}>
@@ -50,12 +50,12 @@ function Terminal(): ReactNode {
           </div>
         ))}
         <div className={styles.termLine}>
-          <span className={styles.muted}>… 14 more stories</span>
+          <span className={styles.muted}>… 75 more stories</span>
         </div>
         <div className={styles.spacer} />
         <div className={styles.termLine}>
           <span className={styles.summary}>passed=</span>
-          <span className={styles.pass}>21</span>
+          <span className={styles.pass}>82</span>
           <span className={styles.summary}> failed=</span>
           <span className={styles.pass}>0</span>
           <span className={styles.summary}> skipped=</span>
@@ -79,7 +79,7 @@ function Hero(): ReactNode {
       <div className={styles.heroGrid} />
       <div className={styles.heroInner}>
         <div>
-          <span className={styles.eyebrow}>▸ OCPP 1.6J and 2.0.1 conformance</span>
+          <span className={styles.eyebrow}>▸ OCPP 1.6J, 2.0.1 and 2.1 conformance</span>
           <h1 className={styles.title}>
             Prove your CSMS speaks OCPP <span className={styles.titleAccent}>to the letter.</span>
           </h1>
@@ -117,7 +117,7 @@ const FEATURES: Feature[] = [
   {
     index: '01',
     title: 'Wire-level conformance',
-    body: 'OCTANE tests only what crosses the WebSocket. No admin APIs, no sidecar service, no changes to the CSMS under test. A deviation is a finding, never a tolerance.',
+    body: 'OCTANE tests only what crosses the WebSocket. No changes to the CSMS under test. An optional adapter does the operator steps; the verdict still comes from the wire. A deviation is a finding, never a tolerance.',
   },
   {
     index: '02',
@@ -141,8 +141,8 @@ const FEATURES: Feature[] = [
   },
   {
     index: '06',
-    title: '17 OCPP 1.6 message types',
-    body: 'Boot and heartbeat, transactions, remote control, configuration, availability, and reservations are covered today — with more on the way.',
+    title: 'OCPP 1.6, 2.0.1 and 2.1',
+    body: 'Transactions, smart charging, security, firmware, local lists, reservations, tariffs, ISO 15118 and more: 399 stories, each with the section of the specification that it checks.',
   },
 ];
 
@@ -182,7 +182,7 @@ const LAYERS: LayerDef[] = [
   {
     tag: 'Layer 2',
     name: 'Keywords',
-    desc: 'Typed Go functions that map step text to wire actions: domain keywords (OCPP 1.6 semantics) resolved over a primitive transport layer.',
+    desc: 'Typed Go functions that map step text to wire actions: domain keywords (OCPP semantics) resolved over a primitive transport layer.',
   },
   {
     tag: 'Layer 3',
@@ -304,8 +304,8 @@ function Showcase(): ReactNode {
 type Stat = {num: string; label: string};
 
 const STATS: Stat[] = [
-  {num: '17', label: 'OCPP 1.6 message types covered'},
-  {num: '21', label: 'conformance & helper stories'},
+  {num: '399', label: 'stories'},
+  {num: '3', label: 'OCPP versions: 1.6, 2.0.1 and 2.1'},
   {num: '2', label: 'report formats — JSON + Robot XML'},
   {num: '0', label: 'changes required to your CSMS'},
 ];
@@ -333,7 +333,7 @@ function FinalCta(): ReactNode {
       <h2 className={styles.ctaTitle}>Gate every commit on OCPP conformance.</h2>
       <p className={styles.ctaText}>
         Point OCTANE at a CSMS endpoint, run the suite locally or in CI, and read a
-        deterministic report. No mocks, no vendor adapters, no excuses.
+        deterministic report. The same stories for every CSMS.
       </p>
       <div className={`${styles.ctaRow} ${styles.ctaRowCenter}`}>
         <Link className={styles.btnPrimary} to="/docs/getting-started">
@@ -344,7 +344,7 @@ function FinalCta(): ReactNode {
         </Link>
       </div>
       <div>
-        <span className={styles.noteBadge}>pre-alpha · build from source · MIT</span>
+        <span className={styles.noteBadge}>open source · MIT</span>
       </div>
     </section>
   );
@@ -353,8 +353,8 @@ function FinalCta(): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="OCPP 1.6J and 2.0.1 conformance testing"
-      description="OCTANE is an open-source conformance harness for OCPP 1.6J and 2.0.1. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required."
+      title="OCPP 1.6J, 2.0.1 and 2.1 conformance testing"
+      description="OCTANE is an open-source conformance harness for OCPP 1.6J, 2.0.1 and 2.1. It impersonates charging stations over the wire and verifies your CSMS responds to spec — no CSMS changes required."
     >
       <div className={styles.page}>
         <Hero />

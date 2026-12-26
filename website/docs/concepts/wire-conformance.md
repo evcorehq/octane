@@ -91,7 +91,7 @@ connection metadata only and never conformance logic.
 OCTANE does not issue or imply formal conformance certification.
 Certification by an external authority is a separate process with its own
 scope and rules. OCTANE asserts only that observable wire behavior matches
-what the OCPP 1.6 specification requires for the scenarios it exercises —
+what the OCPP specification requires for the scenarios it exercises —
 a precise, automatable, and honest claim.
 
 ## Next

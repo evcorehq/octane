@@ -475,6 +475,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- The website, the man pages and the packages point to
+  <https://evcorehq.github.io/octane/>, where the website is. They named
+  `octane.dev`, which does not serve it, so search engines were sent there.
+- The website no longer says that OCTANE has 21 stories, OCPP 1.6 only and no
+  published packages. It says which features the latest release does not have.
 - `the CSMS refuses the connection` passes when the CSMS closes the connection of
   an invalid certificate in the middle of its HTTP answer. A00.FR.407 only wants
   the connection to end.

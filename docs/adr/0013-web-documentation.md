@@ -39,7 +39,7 @@ not an HTML render of the man pages.
   man page and the web page worse.
 - Cross-references work naturally between the two surfaces:
   - Web pages link to man pages via `man:octane(1)` style hints.
-  - Man pages cite the website as `https://octane.dev/docs/<topic>`.
+  - Man pages cite the website as `https://evcorehq.github.io/octane/docs/<topic>`.
 
 ### Site structure
 
@@ -95,7 +95,8 @@ Everything else is hand-written.
 
 ### Hosting and deployment
 
-- Hosted at `https://octane.dev` (or a chosen domain).
+- Hosted at `https://evcorehq.github.io/octane/`, on GitHub Pages. A domain of its own can
+  come later.
 - Built and deployed by GitHub Pages from a `gh-pages` branch.
 - Workflow `.github/workflows/docs.yml` runs on every push to `main`:
   - Generates the three pages.

@@ -4,16 +4,26 @@ sidebar_position: 3
 
 # Installation
 
-OCTANE is **pre-alpha**. Releases are published on
+Releases are published on
 [GitHub Releases](https://github.com/evcorehq/octane/releases) from
 `v0.1.1` onwards, as binaries, `.deb` and `.rpm` packages, and a container
 image. You can also install with `go install` or build from source.
+
+:::caution The latest release is older than this site
+`v0.1.1` runs OCPP 1.6 only, and has no `octane score`, `octane tui`,
+`octane trend`, `octane skip` or control adapters. Until the next release,
+[build from source](#build-from-source) to follow this site.
+:::
+
+The stories are files in the repository, not part of the packages. Clone the
+repository to get them, also when you install a package.
 
 ## Install a release
 
 ```bash
 # Go toolchain (Go 1.26 or newer)
-go install github.com/evcorehq/octane/cmd/octane@latest
+go install github.com/evcorehq/octane/cmd/octane@latest   # latest release
+go install github.com/evcorehq/octane/cmd/octane@master   # newest code
 
 # Container image (linux/amd64 and linux/arm64)
 docker pull ghcr.io/evcorehq/octane:v0
@@ -39,7 +49,7 @@ sha256sum --ignore-missing -c checksums.txt
 
 ## Requirements
 
-- **Go 1.26 or newer** (`go version`)
+- **Go 1.26 or newer** (`go version`), to build from source
 - A POSIX-like shell for the examples (Linux, macOS, or WSL on Windows)
 - Optionally **Docker**, to run the reference CSMS (CitrineOS)
 
