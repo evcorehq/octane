@@ -24,11 +24,12 @@ type keyMap struct {
 	left, right, numbers key.Binding
 	open, back           key.Binding
 	// move and panel stand for those keys in the help.
-	move, panel                      key.Binding
-	mark, markAll, words, filter     key.Binding
-	run, runAll, runFailed, stop     key.Binding
-	cache, copy, report, zoom, clear key.Binding
-	menu, quit, yes, no              key.Binding
+	move, panel                  key.Binding
+	mark, markAll, words, filter key.Binding
+	run, runAll, runFailed, stop key.Binding
+	cache, copy, report, score   key.Binding
+	zoom, clear                  key.Binding
+	menu, quit, yes, no          key.Binding
 }
 
 func newKeyMap() keyMap {
@@ -64,6 +65,7 @@ func newKeyMap() keyMap {
 		cache:     bind("C", "cache on or off", "C"),
 		copy:      bind("y", "copy the command", "y"),
 		report:    bind("o", "open an earlier report", "o"),
+		score:     bind("S", "show the score of the CSMS", "S"),
 		zoom:      bind("z", "zoom the pane", "z"),
 		menu:      bind("?", "all keys", "?", "x"),
 		quit:      bind("q", "quit", "q", interrupt),

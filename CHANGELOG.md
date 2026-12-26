@@ -17,6 +17,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   that the CSMS does not offer, `--certificates` shows how close it is to a
   certificate, and `--against` compares it with another CSMS. The package
   `pkg/score` holds the formula.
+- The key `S` of `octane tui` shows the score of the CSMS from the open report
+  (ADR 0034).
+- GitHub Action input `score` and output `score-path` (ADR 0034): rate the CSMS
+  after the run, print the score in the log and the job summary, and write it
+  to `score.json` in the report directory.
 - `octane.json` says why a story failed (ADR 0034): the new field `failure` is
   `wire` when the CSMS broke the specification, and `setup` when the test setup
   is wrong. The field `specRef` holds the `Spec-Ref` of the story. A skipped or

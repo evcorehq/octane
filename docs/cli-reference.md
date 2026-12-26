@@ -135,6 +135,7 @@ start. Without `--csms-endpoint` nothing can run.
 | `C` | Turn the cache off or on |
 | `y` | Copy the `octane run` command for the marked stories, or for the list |
 | `o` | Open an earlier report |
+| `S` | Show the score of the CSMS from the open report, as `octane score` gives it |
 | `z` | Zoom the pane |
 | `?` | All keys |
 | `q` | Quit |
