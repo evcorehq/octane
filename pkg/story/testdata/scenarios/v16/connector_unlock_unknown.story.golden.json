@@ -5,6 +5,7 @@
     "id": "connector_unlock_unknown",
     "specRef": "OCPP-J 1.6 -5.18 UnlockConnector, -7.46 UnlockStatus",
     "tags": [
+      "ocpp1.6",
       "connector",
       "csms-initiated",
       "wire-only"

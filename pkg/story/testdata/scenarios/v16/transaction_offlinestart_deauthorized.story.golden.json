@@ -5,6 +5,7 @@
     "id": "transaction_offlinestart_deauthorized",
     "specRef": "OCPP-J 1.6 -3.5.4 Unknown Offline Authorization, -3.7 Transaction-related messages, -4.8 StartTransaction, -4.10 StopTransaction",
     "tags": [
+      "ocpp1.6",
       "transaction",
       "charging",
       "offline",

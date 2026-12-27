@@ -5,6 +5,7 @@
     "id": "firmware_signed_update_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -5.21 SignedUpdateFirmware, -5.19 SignedFirmwareStatusNotification, -5.15 SecurityEventNotification",
     "tags": [
+      "ocpp1.6",
       "security",
       "firmware",
       "csms-initiated",

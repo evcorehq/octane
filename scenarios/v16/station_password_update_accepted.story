@@ -17,7 +17,7 @@ Meta
     Name:        Station password update accepted
     Id:          station_password_update_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -2.6 A01 Update Charge Point Password for HTTP Basic Authentication
-    Tags:        security, station, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, station, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
 

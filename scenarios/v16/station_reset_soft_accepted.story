@@ -22,7 +22,7 @@ Meta
     Name:        Station reset soft accepted
     Id:          station_reset_soft_accepted
     Spec-Ref:    OCPP-J 1.6 -5.14 Reset, -4.2 BootNotification, -4.9 StatusNotification
-    Tags:        station, csms-initiated, wire-only
+    Tags:        ocpp1.6, station, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  connectorId

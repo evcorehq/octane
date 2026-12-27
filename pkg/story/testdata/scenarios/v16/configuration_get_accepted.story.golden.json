@@ -5,6 +5,7 @@
     "id": "configuration_get_accepted",
     "specRef": "OCPP-J 1.6 -5.8 GetConfiguration",
     "tags": [
+      "ocpp1.6",
       "configuration",
       "csms-initiated",
       "wire-only"

@@ -17,7 +17,7 @@ Meta
     Name:        Station certificate renewal rejected
     Id:          certificate_renew_rejected
     Spec-Ref:    OCPP 1.6 Security Whitepaper -3 A02 Update Charge Point Certificate, A02.FR.07
-    Tags:        security, certificate, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     240s
 

@@ -18,7 +18,7 @@ Meta
     Name:        Station client certificate accepted
     Id:          station_clientcertificate_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -2.5 TLS with Client Side Certificates Profile
-    Tags:        security, station, connection, wire-only
+    Tags:        ocpp1.6, security, station, connection, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  connectorId

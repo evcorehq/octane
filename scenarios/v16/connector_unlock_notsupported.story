@@ -14,7 +14,7 @@ Meta
     Name:        Connector unlock not supported
     Id:          connector_unlock_notsupported
     Spec-Ref:    OCPP-J 1.6 -5.18 UnlockConnector
-    Tags:        connector, csms-initiated, wire-only
+    Tags:        ocpp1.6, connector, csms-initiated, wire-only
     Stations:    1
     Timeout:     90s
     Parameters:  connectorId

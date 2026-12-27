@@ -14,7 +14,7 @@ Meta
     Name:        Authorize with an blocked idTag blocked
     Id:          authorize_idtag_blocked
     Spec-Ref:    OCPP-J 1.6 -4.1 Authorize, -7.2 AuthorizationStatus
-    Tags:        authorize, wire-only
+    Tags:        ocpp1.6, authorize, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  blocked_idTag

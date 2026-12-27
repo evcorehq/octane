@@ -5,6 +5,7 @@
     "id": "trigger_message_rejected",
     "specRef": "OCPP-J 1.6 -5.17 TriggerMessage",
     "tags": [
+      "ocpp1.6",
       "trigger",
       "csms-initiated",
       "wire-only"

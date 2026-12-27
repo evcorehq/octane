@@ -5,6 +5,7 @@
     "id": "connector_reservation_occupied",
     "specRef": "OCPP-J 1.6 -5.13 ReserveNow, -4.9 StatusNotification",
     "tags": [
+      "ocpp1.6",
       "reservation",
       "csms-initiated",
       "wire-only"
@@ -47,6 +48,14 @@
         "line": 23,
         "column": 5
       }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 24,
+        "column": 5
+      }
     }
   ],
   "setup": null,
@@ -58,7 +67,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Preparing\"",
           "position": {
-            "line": 26,
+            "line": 27,
             "column": 5
           }
         },
@@ -66,7 +75,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 27,
+            "line": 28,
             "column": 5
           }
         },
@@ -74,7 +83,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to reserve connector {connectorId} of station \"CP01\" for idTag \"{valid_idTag}\" with reservationId {reservationId} for 10 minutes",
           "position": {
-            "line": 29,
+            "line": 30,
             "column": 5
           }
         },
@@ -82,7 +91,7 @@
           "kind": 2,
           "text": "the CSMS sends ReserveNow with connectorId {connectorId} and idTag \"{valid_idTag}\" to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         },
@@ -90,7 +99,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds with ReserveNow.conf status \"Occupied\"",
           "position": {
-            "line": 33,
+            "line": 34,
             "column": 5
           }
         },
@@ -98,13 +107,13 @@
           "kind": 4,
           "text": "the CSMS accepts the response without error within 5 seconds",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 25,
+        "line": 26,
         "column": 1
       }
     }
@@ -114,7 +123,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 37,
+        "line": 38,
         "column": 5
       }
     }

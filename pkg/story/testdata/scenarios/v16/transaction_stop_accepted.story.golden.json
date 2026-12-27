@@ -5,6 +5,7 @@
     "id": "transaction_stop_accepted",
     "specRef": "OCPP-J 1.6 -4.10 StopTransaction",
     "tags": [
+      "ocpp1.6",
       "transaction",
       "charging",
       "wire-only"

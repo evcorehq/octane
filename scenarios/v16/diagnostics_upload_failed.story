@@ -9,7 +9,7 @@ Meta
     Name:        Diagnostics upload failed
     Id:          diagnostics_upload_failed
     Spec-Ref:    OCPP-J 1.6 -5.9 GetDiagnostics, -4.4 DiagnosticsStatusNotification
-    Tags:        diagnostics, csms-initiated, wire-only
+    Tags:        ocpp1.6, diagnostics, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  diagnostics_location

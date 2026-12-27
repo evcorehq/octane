@@ -5,6 +5,9 @@
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** IV (Determinism) — kept; XI (Conformance
   Is Verified On the Wire) — kept; XII (Scenarios Are Declarative) — kept
+- **Amended:** 2026-12-27 — a station checks each command when it comes, also while
+  a step waits for an answer. A command whose message id the CSMS used before for
+  another one fails the step
 - **Amends:** the meaning of the steps `the CSMS sends ...` in every OCPP version
 
 ## Context
@@ -49,7 +52,11 @@ can give another answer with `station ... is ready to answer ...`.
   came instead.
 - The expected command comes with a wrong payload.
 - Any command breaks its message definition, or is one that only a station
-  sends.
+  sends. This holds too for a command that comes before the answer to a message
+  of the station: perhaps no later step reads it.
+- A command has the message id of an earlier one (OCPP-J 1.6 section 4.1.4, and
+  Part 4 section 4.1.4 of OCPP 2.0.1 and 2.1). In OCPP 2.x a retried message may
+  have the same id, so the same action with the same payload is no failure.
 - `the CSMS sends nothing to station ...` sees a command. Only the four questions
   that stations of OCPP 2.0.1 and 2.1 answered before do not count:
   `CostUpdated`, `GetBaseReport`, `GetChargingProfiles` and `GetDisplayMessages`.

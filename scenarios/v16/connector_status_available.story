@@ -11,7 +11,7 @@
 Meta
     Name:      Connector reported as Available
     Id:        connector_status_available
-    Tags:      helper, lifecycle, wire-only
+    Tags:      ocpp1.6, helper, lifecycle, wire-only
     Stations:  1
     Timeout:   90s
     Depends:

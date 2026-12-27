@@ -115,8 +115,9 @@ func newStartTransactionReq(
 // It waits for the CALLRESULT to the pending StartTransaction CALL, reads
 // it as StartTransaction.conf (OCPP 1.6 section 6.46), checks
 // idTagInfo.status, and stashes the confirmation for subsequent assertion
-// steps (the transactionId check). A positive transactionId is also
-// stashed for the StopTransaction keyword.
+// steps (the transactionId check). The transactionId is also stashed for the
+// StopTransaction keyword: zero and negative numbers are possible (errata v4.0,
+// item 3.54).
 func csmsRespondsToStartTransaction(
 	ctx context.Context,
 	state api.State,
@@ -143,9 +144,7 @@ func csmsRespondsToStartTransaction(
 		)
 	}
 
-	if txID := int(conf.TransactionId().Value()); txID > 0 {
-		state.Stash(transactionIDKey(info.station), txID)
-	}
+	state.Stash(transactionIDKey(info.station), int(conf.TransactionId().Value()))
 
 	state.Logf(
 		"station %q received StartTransaction.conf idTagInfo.status=%q",
@@ -160,7 +159,8 @@ func csmsRespondsToStartTransaction(
 //	the StartTransaction response assigns a positive transactionId
 //
 // It reads the transactionId of the stashed StartTransaction.conf and
-// checks that it is positive.
+// checks that it is positive. OCPP 1.6 only recommends that (errata v4.0, item
+// 3.54), so the stories of OCTANE do not use the step.
 func startTransactionAssignsPositiveTransactionID(
 	_ context.Context,
 	state api.State,

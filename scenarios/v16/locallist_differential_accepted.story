@@ -22,7 +22,7 @@ Meta
     Name:        Differential local list accepted
     Id:          locallist_differential_accepted
     Spec-Ref:    OCPP-J 1.6 -5.15 SendLocalList, -7.1 AuthorizationData
-    Tags:        locallist, csms-initiated, wire-only
+    Tags:        ocpp1.6, locallist, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  valid_idTag, member_idTag

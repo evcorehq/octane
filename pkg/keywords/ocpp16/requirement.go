@@ -17,6 +17,7 @@ import (
 const (
 	sectionMessageID = "OCPP-J 1.6 section 4.1.4"
 	sectionFrame     = "OCPP-J 1.6 section 4.2"
+	sectionCallError = "OCPP-J 1.6 section 4.2.3"
 )
 
 // The sections about an operation that more than one keyword checks.

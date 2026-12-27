@@ -128,6 +128,9 @@ func TestClient_FollowsTheOpenAPIFile(t *testing.T) {
 				Status: "Accepted", Type: "Central", GroupID: "G1", Account: json.RawMessage(`{"balance":1}`),
 			})
 		}, http.StatusNoContent},
+		"id token of 1.6": {func(client *control.Client) error {
+			return client.ProvisionIDToken(t.Context(), "A1", api.IDToken{Status: "Accepted", ParentIDTag: "P1"})
+		}, http.StatusNoContent},
 		"command": {func(client *control.Client) error {
 			return client.SendCommand(t.Context(), "CP01", "Reset", json.RawMessage(`{}`))
 		}, http.StatusAccepted},

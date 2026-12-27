@@ -5,6 +5,7 @@
     "id": "authorize_idtag_blocked",
     "specRef": "OCPP-J 1.6 -4.1 Authorize, -7.2 AuthorizationStatus",
     "tags": [
+      "ocpp1.6",
       "authorize",
       "wire-only"
     ],

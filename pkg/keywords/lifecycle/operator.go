@@ -22,6 +22,7 @@ const (
 	patternProvisionTyped   = provisionIDToken + ofType + withStatus
 	patternProvisionGrouped = provisionIDToken + ofType + inGroup + withStatus
 	patternProvisionAccount = patternProvisionTyped + andAccount
+	patternProvisionMember  = provisionIDToken + " with parentIdTag {parentIdTag:string} and status {status:string}"
 	patternRegisterStation  = "the operator has registered station {station:string}"
 	patternRegisterSecure   = patternRegisterStation + " with security profile {profile:int}"
 	patternSetBootAnswer    = "the operator has set the BootNotification answer for station {station:string}" +
@@ -29,6 +30,16 @@ const (
 )
 
 func registerOperatorKeywords(version api.OCPPVersion) {
+	// The 2.x tokens have a group in place of a parentIdTag.
+	if version == api.OCPP16 {
+		registry.Register(api.Keyword{
+			Pattern:     patternProvisionMember,
+			Layer:       api.LayerDomain,
+			OCPPVersion: version,
+			Func:        operatorProvisionedIDTag,
+		})
+	}
+
 	for pattern, keyword := range map[string]api.Func{
 		patternProvisionIDToken: operatorProvisionedIDTag,
 		patternRegisterStation:  operatorRegistersStation(version),
@@ -65,6 +76,7 @@ func registerIDTokenKeywords(version api.OCPPVersion) {
 // operatorProvisionedIDTag implements:
 //
 //	the operator has provisioned id token {idTag:string} with status {status:string}
+//	the operator has provisioned id token {idTag:string} with parentIdTag {parentIdTag:string} and status {status:string}
 //	the operator has provisioned id token {idTag:string} of type {type:string} with status {status:string}
 //	the operator has provisioned id token {idTag:string} of type {type:string} in group {group:string} with status {status:string}
 //	the operator has provisioned id token {idTag:string} of type {type:string} with status {status:string} and account {account:any}
@@ -87,6 +99,11 @@ func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Arg
 	if args.Has("group") {
 		token.GroupID = args.String("group")
 		what += fmt.Sprintf(", in group %q", token.GroupID)
+	}
+
+	if args.Has("parentIdTag") {
+		token.ParentIDTag = args.String("parentIdTag")
+		what += fmt.Sprintf(", with parentIdTag %q", token.ParentIDTag)
 	}
 
 	if args.Has("account") {

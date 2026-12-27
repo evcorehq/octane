@@ -5,6 +5,7 @@
     "id": "station_reset_soft_accepted",
     "specRef": "OCPP-J 1.6 -5.14 Reset, -4.2 BootNotification, -4.9 StatusNotification",
     "tags": [
+      "ocpp1.6",
       "station",
       "csms-initiated",
       "wire-only"

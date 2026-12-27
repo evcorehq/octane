@@ -46,7 +46,7 @@ func reservedStation(t *testing.T, station *mock.Station) *mock.State {
 	t.Helper()
 
 	station.QueueFrame([]any{
-		msgTypeCall, csmsUniqueID, actionReserveNowTest,
+		msgTypeCall, newCSMSID(), actionReserveNowTest,
 		reserveNowPayload(connectorIDOne, idTagValue),
 	})
 

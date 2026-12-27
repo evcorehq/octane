@@ -5,6 +5,7 @@
     "id": "configuration_change_rejected",
     "specRef": "OCPP-J 1.6 -5.3 ChangeConfiguration",
     "tags": [
+      "ocpp1.6",
       "configuration",
       "csms-initiated",
       "wire-only"

@@ -5,6 +5,7 @@
     "id": "station_subprotocol_negotiated",
     "specRef": "OCPP-J 1.6 -3.1.2 OCPP version, -3.2 Server response",
     "tags": [
+      "ocpp1.6",
       "station",
       "connection",
       "wire-only"
