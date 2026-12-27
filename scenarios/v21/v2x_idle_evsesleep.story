@@ -54,25 +54,25 @@ Scenario: CSMS lets the EVSE sleep to save energy
           {"maxChargePower": 1234, "maxDischargePower": 0}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [Q01.FR.07]
 
-    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
-          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": "<any>"}} to station "CP01" within
-          60 seconds [K18.FR.07]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"id": "<profile>", "stackLevel":
+          "<level>", "chargingProfilePurpose": "TxProfile", "transactionId": "<transaction>",
+          "chargingSchedule": "<any>"}} to station "CP01" within 60 seconds [K18.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
-    When  the operator asks the CSMS to send SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": 1000001, "stackLevel": 0, "chargingProfilePurpose":
-          "TxProfile", "chargingProfileKind": "Absolute", "transactionId": "<transaction>", "chargingSchedule":
-          [{"id": 1, "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode":
-          "Idle", "evseSleep": false}], "startSchedule": "<now>", "duration": 3600}]}} to station "CP01"
-    Then  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": 1000001, "stackLevel": 0, "chargingProfilePurpose":
-          "TxProfile", "chargingProfileKind": "Absolute", "transactionId": "<transaction>", "chargingSchedule":
-          [{"id": 1, "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode":
-          "Idle", "evseSleep": false, "limit": "<none>", "limit_L2": "<none>", "limit_L3": "<none>",
-          "dischargeLimit": "<none>", "dischargeLimit_L2": "<none>", "dischargeLimit_L3": "<none>", "setpoint":
-          "<none>", "setpoint_L2": "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>",
-          "setpointReactive_L2": "<none>", "setpointReactive_L3": "<none>"}], "startSchedule": "<any>",
-          "duration": 3600}]}} to station "CP01" within 30 seconds [Q10.FR.01, K01.FR.03]
+    When  the operator asks the CSMS to send SetChargingProfile {"evseId": 1, "chargingProfile": {"id":
+          "<profile>", "stackLevel": "<level>", "chargingProfilePurpose": "TxProfile", "chargingProfileKind":
+          "Absolute", "transactionId": "<transaction>", "chargingSchedule": [{"id": 1, "chargingRateUnit":
+          "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "Idle", "evseSleep": false}],
+          "startSchedule": "<now>", "duration": 3600}]}} to station "CP01"
+    Then  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"id": "<profile>", "stackLevel":
+          "<level>", "chargingProfilePurpose": "TxProfile", "chargingProfileKind": "Absolute",
+          "transactionId": "<transaction>", "chargingSchedule": [{"id": 1, "chargingRateUnit": "W",
+          "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "Idle", "evseSleep": false, "limit":
+          "<none>", "limit_L2": "<none>", "limit_L3": "<none>", "dischargeLimit": "<none>",
+          "dischargeLimit_L2": "<none>", "dischargeLimit_L3": "<none>", "setpoint": "<none>", "setpoint_L2":
+          "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>", "setpointReactive_L2": "<none>",
+          "setpointReactive_L3": "<none>"}], "startSchedule": "<any>", "duration": 3600}]}} to station "CP01"
+          within 30 seconds [Q10.FR.01, K01.FR.03]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
@@ -81,20 +81,20 @@ Scenario: CSMS lets the EVSE sleep to save energy
           "transactionInfo": {"transactionId": "<transaction>", "operationMode": "Idle"}, "evseSleep": false}
     Then  the CSMS answers within 10 seconds
 
-    When  the operator asks the CSMS to send SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": 1000001, "stackLevel": 0, "chargingProfilePurpose":
-          "TxProfile", "chargingProfileKind": "Absolute", "transactionId": "<transaction>", "chargingSchedule":
-          [{"id": 1, "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode":
-          "Idle", "evseSleep": true}], "startSchedule": "<now>", "duration": 3600}]}} to station "CP01"
-    Then  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": 1000001, "stackLevel": 0, "chargingProfilePurpose":
-          "TxProfile", "chargingProfileKind": "Absolute", "transactionId": "<transaction>", "chargingSchedule":
-          [{"id": 1, "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode":
-          "Idle", "evseSleep": true, "limit": "<none>", "limit_L2": "<none>", "limit_L3": "<none>",
-          "dischargeLimit": "<none>", "dischargeLimit_L2": "<none>", "dischargeLimit_L3": "<none>", "setpoint":
-          "<none>", "setpoint_L2": "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>",
-          "setpointReactive_L2": "<none>", "setpointReactive_L3": "<none>"}], "startSchedule": "<any>",
-          "duration": 3600}]}} to station "CP01" within 30 seconds [Q10.FR.01, K01.FR.03]
+    When  the operator asks the CSMS to send SetChargingProfile {"evseId": 1, "chargingProfile": {"id":
+          "<profile>", "stackLevel": "<level>", "chargingProfilePurpose": "TxProfile", "chargingProfileKind":
+          "Absolute", "transactionId": "<transaction>", "chargingSchedule": [{"id": 1, "chargingRateUnit":
+          "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "Idle", "evseSleep": true}],
+          "startSchedule": "<now>", "duration": 3600}]}} to station "CP01"
+    Then  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"id": "<profile>", "stackLevel":
+          "<level>", "chargingProfilePurpose": "TxProfile", "chargingProfileKind": "Absolute",
+          "transactionId": "<transaction>", "chargingSchedule": [{"id": 1, "chargingRateUnit": "W",
+          "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "Idle", "evseSleep": true, "limit":
+          "<none>", "limit_L2": "<none>", "limit_L3": "<none>", "dischargeLimit": "<none>",
+          "dischargeLimit_L2": "<none>", "dischargeLimit_L3": "<none>", "setpoint": "<none>", "setpoint_L2":
+          "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>", "setpointReactive_L2": "<none>",
+          "setpointReactive_L3": "<none>"}], "startSchedule": "<any>", "duration": 3600}]}} to station "CP01"
+          within 30 seconds [Q10.FR.01, K01.FR.03]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 

@@ -23,15 +23,15 @@ Scenario: Station uploads the log of its data collector
     When  the operator asks the CSMS to send GetLog
           {"logType": "DataCollectorLog", "requestId": 2101, "log": {"remoteLocation":
           "ftp://files.example.com/logs/"}} to station "CP01"
-    Then  the CSMS sends GetLog {"logType": "DataCollectorLog", "requestId": 2101, "log":
+    Then  the CSMS sends GetLog {"logType": "DataCollectorLog", "requestId": "<log-request>", "log":
           {"remoteLocation": "ftp://files.example.com/logs/"}} to station "CP01" within 30 seconds [N01]
 
     When  station "CP01" answers GetLog {"status": "Accepted", "filename": "collector.log"}
 
-    When  station "CP01" sends LogStatusNotification {"status": "Uploading", "requestId": 2101}
+    When  station "CP01" sends LogStatusNotification {"status": "Uploading", "requestId": "<log-request>"}
     Then  the CSMS answers within 10 seconds
 
-    When  station "CP01" sends LogStatusNotification {"status": "Uploaded", "requestId": 2101}
+    When  station "CP01" sends LogStatusNotification {"status": "Uploaded", "requestId": "<log-request>"}
     Then  the CSMS answers within 10 seconds
 
 Teardown

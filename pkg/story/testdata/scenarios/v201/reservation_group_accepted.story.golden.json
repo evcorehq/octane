@@ -48,9 +48,17 @@
     },
     {
       "kind": 4,
-      "text": "the operator has provisioned id token \"04A1B2C3\" of type \"ISO14443\" with status \"Accepted\"",
+      "text": "the operator has provisioned id token \"GROUP01\" of type \"Central\" with status \"Accepted\"",
       "position": {
         "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"04AAAA01\" of type \"ISO14443\" in group \"GROUP01\" with status \"Accepted\"",
+      "position": {
+        "line": 21,
         "column": 5
       }
     }
@@ -62,20 +70,20 @@
       "steps": [
         {
           "kind": 2,
-          "text": "the operator asks the CSMS to send ReserveNow {\"id\": 801, \"expiryDateTime\": \"\u003cnow+300s\u003e\", \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"evseId\": 1, \"groupIdToken\": {\"idToken\": \"GROUP01\", \"type\": \"Central\"}} to station \"CP01\"",
+          "text": "the operator asks the CSMS to send ReserveNow {\"id\": 801, \"expiryDateTime\": \"\u003cnow+300s\u003e\", \"idToken\": {\"idToken\": \"04AAAA01\", \"type\": \"ISO14443\"}, \"evseId\": 1, \"groupIdToken\": {\"idToken\": \"GROUP01\", \"type\": \"Central\"}} to station \"CP01\"",
           "position": {
-            "line": 23,
+            "line": 24,
             "column": 5
           }
         },
         {
           "kind": 3,
-          "text": "the CSMS sends ReserveNow {\"id\": \"\u003creservation\u003e\", \"expiryDateTime\": \"\u003cany\u003e\", \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"evseId\": 1, \"groupIdToken\": {\"idToken\": \"GROUP01\", \"type\": \"Central\"}, \"connectorType\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends ReserveNow {\"id\": \"\u003creservation\u003e\", \"expiryDateTime\": \"\u003cany\u003e\", \"idToken\": {\"idToken\": \"04AAAA01\", \"type\": \"ISO14443\"}, \"evseId\": 1, \"groupIdToken\": {\"idToken\": \"GROUP01\", \"type\": \"Central\"}, \"connectorType\": \"\u003cnone\u003e\"} to station \"CP01\" within 30 seconds",
           "requirements": [
             "H01"
           ],
           "position": {
-            "line": 26,
+            "line": 27,
             "column": 5
           }
         },
@@ -83,7 +91,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers ReserveNow {\"status\": \"Accepted\"}",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         },
@@ -91,7 +99,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Reserved\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
@@ -99,7 +107,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         },
@@ -107,7 +115,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Reserved\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 36,
+            "line": 37,
             "column": 5
           }
         },
@@ -115,7 +123,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -123,7 +131,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send CancelReservation {\"reservationId\": 801} to station \"CP01\"",
           "position": {
-            "line": 43,
+            "line": 44,
             "column": 5
           }
         },
@@ -134,7 +142,7 @@
             "H02"
           ],
           "position": {
-            "line": 44,
+            "line": 45,
             "column": 5
           }
         },
@@ -142,7 +150,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers CancelReservation {\"status\": \"Accepted\"}",
           "position": {
-            "line": 47,
+            "line": 48,
             "column": 5
           }
         },
@@ -150,7 +158,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 49,
+            "line": 50,
             "column": 5
           }
         },
@@ -158,7 +166,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 51,
+            "line": 52,
             "column": 5
           }
         },
@@ -166,7 +174,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 2, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 53,
+            "line": 54,
             "column": 5
           }
         },
@@ -174,13 +182,13 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 58,
+            "line": 59,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 22,
+        "line": 23,
         "column": 1
       }
     }
@@ -190,7 +198,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 61,
+        "line": 62,
         "column": 5
       }
     }

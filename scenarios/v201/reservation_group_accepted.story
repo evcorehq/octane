@@ -17,14 +17,15 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
-    And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
+    And   the operator has provisioned id token "GROUP01" of type "Central" with status "Accepted"
+    And   the operator has provisioned id token "04AAAA01" of type "ISO14443" in group "GROUP01" with status "Accepted"
 
 Scenario: CSMS reserves an EVSE for a group
     When  the operator asks the CSMS to send ReserveNow
-          {"id": 801, "expiryDateTime": "<now+300s>", "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"},
+          {"id": 801, "expiryDateTime": "<now+300s>", "idToken": {"idToken": "04AAAA01", "type": "ISO14443"},
           "evseId": 1, "groupIdToken": {"idToken": "GROUP01", "type": "Central"}} to station "CP01"
     Then  the CSMS sends ReserveNow {"id": "<reservation>", "expiryDateTime": "<any>", "idToken":
-          {"idToken": "04A1B2C3", "type": "ISO14443"}, "evseId": 1, "groupIdToken": {"idToken": "GROUP01",
+          {"idToken": "04AAAA01", "type": "ISO14443"}, "evseId": 1, "groupIdToken": {"idToken": "GROUP01",
           "type": "Central"}, "connectorType": "<none>"} to station "CP01" within 30 seconds [H01]
 
     When  station "CP01" answers ReserveNow {"status": "Accepted"}

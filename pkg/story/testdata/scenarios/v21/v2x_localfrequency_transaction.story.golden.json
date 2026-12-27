@@ -163,7 +163,7 @@
         },
         {
           "kind": 2,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": \"\u003cany\u003e\"}} to station \"CP01\" within 60 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": \"\u003cany\u003e\"}} to station \"CP01\" within 60 seconds",
           "requirements": [
             "K19.FR.07"
           ],
@@ -182,7 +182,7 @@
         },
         {
           "kind": 2,
-          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"LocalFrequency\", \"v2xBaseline\": 7000, \"v2xFreqWattCurve\": [{\"frequency\": 49.5, \"power\": -1000}, {\"frequency\": 50.0, \"power\": 0}, {\"frequency\": 50.5, \"power\": 1000}]}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 3600}]}} to station \"CP01\"",
+          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"LocalFrequency\", \"v2xBaseline\": 7000, \"v2xFreqWattCurve\": [{\"frequency\": 49.5, \"power\": -1000}, {\"frequency\": 50.0, \"power\": 0}, {\"frequency\": 50.5, \"power\": 1000}]}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 3600}]}} to station \"CP01\"",
           "position": {
             "line": 61,
             "column": 5
@@ -190,7 +190,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"LocalFrequency\", \"v2xBaseline\": 7000, \"v2xFreqWattCurve\": [{\"frequency\": 49.5, \"power\": -1000}, {\"frequency\": 50.0, \"power\": 0}, {\"frequency\": 50.5, \"power\": 1000}], \"limit\": \"\u003cnone\u003e\", \"limit_L2\": \"\u003cnone\u003e\", \"limit_L3\": \"\u003cnone\u003e\", \"dischargeLimit\": \"\u003cnone\u003e\", \"dischargeLimit_L2\": \"\u003cnone\u003e\", \"dischargeLimit_L3\": \"\u003cnone\u003e\", \"setpoint\": \"\u003cnone\u003e\", \"setpoint_L2\": \"\u003cnone\u003e\", \"setpoint_L3\": \"\u003cnone\u003e\", \"setpointReactive\": \"\u003cnone\u003e\", \"setpointReactive_L2\": \"\u003cnone\u003e\", \"setpointReactive_L3\": \"\u003cnone\u003e\"}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"LocalFrequency\", \"v2xBaseline\": 7000, \"v2xFreqWattCurve\": [{\"frequency\": 49.5, \"power\": -1000}, {\"frequency\": 50.0, \"power\": 0}, {\"frequency\": 50.5, \"power\": 1000}], \"limit\": \"\u003cnone\u003e\", \"limit_L2\": \"\u003cnone\u003e\", \"limit_L3\": \"\u003cnone\u003e\", \"dischargeLimit\": \"\u003cnone\u003e\", \"dischargeLimit_L2\": \"\u003cnone\u003e\", \"dischargeLimit_L3\": \"\u003cnone\u003e\", \"setpoint\": \"\u003cnone\u003e\", \"setpoint_L2\": \"\u003cnone\u003e\", \"setpoint_L3\": \"\u003cnone\u003e\", \"setpointReactive\": \"\u003cnone\u003e\", \"setpointReactive_L2\": \"\u003cnone\u003e\", \"setpointReactive_L3\": \"\u003cnone\u003e\"}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
           "requirements": [
             "Q08",
             "K01.FR.03"

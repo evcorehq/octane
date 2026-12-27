@@ -4,6 +4,7 @@ package ocpp2
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -36,6 +37,11 @@ const (
 	nameSeparator         = "|"
 	// endOfList is the last element of a list that must have no more.
 	endOfList = "<" + nameNone + ">"
+	// eachOf is the first element of a list whose elements all match the next one.
+	eachOf = "<each>"
+	// otherThan comes before the name of a value that must be another one:
+	// "<second!first>" keeps a value as second that is not the one of first.
+	otherThan = "!"
 )
 
 var (
@@ -46,6 +52,8 @@ var (
 	errExpectationOnly = errors.New("only an expected payload can hold this value")
 	errSentOnly        = errors.New("only a payload that a step sends can hold this value")
 	errNoneInList      = errors.New(`a list can hold "<none>" only at the end`)
+	errEachInList      = errors.New(`"<each>" is only for the start of a list and must have one element after it`)
+	errNotKept         = errors.New("the story keeps no value")
 	errMismatch        = errors.New("the payload does not match")
 )
 
@@ -194,7 +202,8 @@ func buildText(state api.State, station, text string) (any, error) {
 
 // isExpectation reports whether only an expected payload can hold name.
 func isExpectation(name string) bool {
-	return name == nameAny || name == nameNone || name == nameSignedCertificate || name == nameEXIMessage ||
+	return name == nameAny || name == nameNone || "<"+name+">" == eachOf ||
+		strings.Contains(name, otherThan) || name == nameSignedCertificate || name == nameEXIMessage ||
 		strings.HasPrefix(name, prefixOCSPResponse) || strings.Contains(name, nameSeparator)
 }
 
@@ -300,6 +309,10 @@ func checkWanted(value any) error {
 	case []any:
 		return checkWantedList(value)
 	case string:
+		if value == eachOf {
+			return errEachInList
+		}
+
 		name, _ := bracketed(value)
 		if _, isTime := shiftOf(name); isTime && name != nameNow {
 			return fmt.Errorf("%w: %q", errSentOnly, value)
@@ -313,6 +326,10 @@ func checkWanted(value any) error {
 func checkWantedList(list []any) error {
 	if last := slices.Index(list, any(endOfList)); last >= 0 && last < len(list)-1 {
 		return errNoneInList
+	}
+
+	if len(list) == 2 && list[0] == eachOf {
+		return checkWanted(list[1])
 	}
 
 	for _, item := range list {
@@ -467,6 +484,10 @@ func (m *matcher) list(path string, want []any, got any) error {
 		return mismatch(path, "a list", got)
 	}
 
+	if len(want) > 0 && want[0] == eachOf {
+		return m.each(path, want[1], list)
+	}
+
 	if last := len(want) - 1; last >= 0 && want[last] == endOfList {
 		want = want[:last]
 
@@ -490,6 +511,21 @@ func (m *matcher) list(path string, want []any, got any) error {
 	)
 }
 
+// each checks that list has elements and that all of them match want.
+func (m *matcher) each(path string, want any, list []any) error {
+	if len(list) == 0 {
+		return fmt.Errorf("%w: %s is an empty list", errMismatch, path)
+	}
+
+	for _, item := range list {
+		if err := m.value(path, want, item); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (m *matcher) text(path, want string, got any) error {
 	name, ok := bracketed(want)
 
@@ -506,6 +542,10 @@ func (m *matcher) text(path, want string, got any) error {
 		}
 
 		return nil
+	case strings.Contains(name, otherThan):
+		name, other, _ := strings.Cut(name, otherThan)
+
+		return cmp.Or(m.differs(path, other, got), m.kept(path, name, got))
 	case strings.HasPrefix(name, prefixOCSPResponse):
 		hashData, _ := keptValue(m.state, strings.TrimPrefix(name, prefixOCSPResponse))
 
@@ -544,6 +584,30 @@ func (m *matcher) named(path, name string, got any) error {
 	}
 }
 
+// differs checks that got is not the value that the story keeps under name.
+func (m *matcher) differs(path, name string, got any) error {
+	kept, ok := m.known(name)
+	if !ok {
+		return storyMistake(fmt.Errorf("%w: <%s>", errNotKept, name))
+	}
+
+	if equalValues(path, kept, got) {
+		return mismatch(path, "a value other than <"+name+">", got)
+	}
+
+	return nil
+}
+
+// known returns the value that the story keeps under name, also when it comes
+// from this Payload.
+func (m *matcher) known(name string) (any, bool) {
+	if value, ok := m.fresh[name]; ok {
+		return value, true
+	}
+
+	return keptValue(m.state, name)
+}
+
 // checkNow checks that got is the current time of the CSMS.
 func checkNow(state api.State, got any) error {
 	moment, err := time.Parse(time.RFC3339, fmt.Sprint(got))
@@ -557,11 +621,7 @@ func checkNow(state api.State, got any) error {
 // kept compares got with the value that the story keeps under name, or keeps
 // got when there is none yet.
 func (m *matcher) kept(path, name string, got any) error {
-	want, ok := m.fresh[name]
-	if !ok {
-		want, ok = keptValue(m.state, name)
-	}
-
+	want, ok := m.known(name)
 	if !ok {
 		m.fresh[name] = got
 

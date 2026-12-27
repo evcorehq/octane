@@ -48,6 +48,12 @@ report directory is unwritable. Check permissions and that
 writable. If they do, it is a bug in OCTANE: open an issue with the
 command and its output.
 
+### A local list story passes once, and then `csms_refused`
+
+The stories about the local authorization list use fixed version numbers. A
+CSMS may refuse a version that is not higher than the last one that it sent.
+For such a CSMS, reset the list version of the station between two runs.
+
 ### Connection refused / handshake never completes
 
 - Confirm the CSMS is up and listening.

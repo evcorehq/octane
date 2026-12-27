@@ -53,10 +53,9 @@ Scenario: EV sends its needs again after a new profile
           230}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [K15.FR.03, K15.FR.05]
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>", "chargingSchedule": ["<schedule>"]}} to station "CP01" within 60 seconds
-          [K15.FR.07]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"id": "<profile>", "stackLevel":
+          "<level>", "chargingProfilePurpose": "TxProfile", "transactionId": "<transaction>",
+          "chargingSchedule": ["<schedule>"]}} to station "CP01" within 60 seconds [K15.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends NotifyEVChargingSchedule
@@ -68,16 +67,16 @@ Scenario: EV sends its needs again after a new profile
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}}
     Then  the CSMS answers within 10 seconds
 
-    When  the operator asks the CSMS to send SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": 1000001, "stackLevel": 0, "chargingProfilePurpose":
-          "TxProfile", "chargingProfileKind": "Absolute", "transactionId": "<transaction>", "chargingSchedule":
-          [{"id": 1, "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 10.0}],
-          "startSchedule": "<now>", "duration": 3600}]}} to station "CP01"
-    Then  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": 1000001, "stackLevel": 0, "chargingProfilePurpose":
-          "TxProfile", "chargingProfileKind": "Absolute", "transactionId": "<transaction>", "chargingSchedule":
-          [{"id": 1, "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 10.0}],
-          "startSchedule": "<any>", "duration": 3600}]}} to station "CP01" within 30 seconds [K16, K01.FR.03]
+    When  the operator asks the CSMS to send SetChargingProfile {"evseId": 1, "chargingProfile": {"id":
+          "<profile>", "stackLevel": "<level>", "chargingProfilePurpose": "TxProfile", "chargingProfileKind":
+          "Absolute", "transactionId": "<transaction>", "chargingSchedule": [{"id": 1, "chargingRateUnit":
+          "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 10.0}], "startSchedule": "<now>",
+          "duration": 3600}]}} to station "CP01"
+    Then  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"id": "<profile>", "stackLevel":
+          "<level>", "chargingProfilePurpose": "TxProfile", "chargingProfileKind": "Absolute",
+          "transactionId": "<transaction>", "chargingSchedule": [{"id": 1, "chargingRateUnit": "A",
+          "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 10.0}], "startSchedule": "<any>", "duration":
+          3600}]}} to station "CP01" within 30 seconds [K16, K01.FR.03]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 

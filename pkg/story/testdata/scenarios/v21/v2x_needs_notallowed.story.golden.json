@@ -111,7 +111,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}, \"certificateStatus\": \"Accepted\", \"allowedEnergyTransfer\": [\"AC_three_phase\"]} within 30 seconds",
+          "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}, \"certificateStatus\": \"Accepted\", \"allowedEnergyTransfer\": [\"AC_three_phase\", \"\u003cnone\u003e\"]} within 30 seconds",
           "requirements": [
             "C07.FR.14",
             "Q01.FR.01"

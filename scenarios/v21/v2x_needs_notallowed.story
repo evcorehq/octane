@@ -37,7 +37,7 @@ Scenario: CSMS refuses an energy transfer mode that it did not allow
     When  station "CP01" sends Authorize {"idToken": {"idToken": "DEEVCC00000001C", "type": "eMAID"},
           "iso15118CertificateHashData": "<contract-hash-data>"}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "certificateStatus": "Accepted",
-          "allowedEnergyTransfer": ["AC_three_phase"]} within 30 seconds [C07.FR.14, Q01.FR.01]
+          "allowedEnergyTransfer": ["AC_three_phase", "<none>"]} within 30 seconds [C07.FR.14, Q01.FR.01]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "Authorized", "seqNo": 0,

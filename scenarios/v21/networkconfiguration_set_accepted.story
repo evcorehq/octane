@@ -42,27 +42,33 @@ Scenario: CSMS sets the variables of a network configuration
           "instance": "2"}, "variable": {"name": "ApnPassword"}, "attributeValue": "octane"}, {"component":
           {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name": "ApnAuthentication"},
           "attributeValue": "AUTO"}]} to station "CP01"
-    Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name":
-          "NetworkConfiguration", "instance": "2"}, "variable": {"name": "OcppCsmsUrl"}, "attributeValue":
-          "wss://csms.example.com/ocpp"}, {"component": {"name": "NetworkConfiguration", "instance": "2"},
-          "variable": {"name": "OcppInterface"}, "attributeValue": "Wireless0"}, {"component": {"name":
-          "NetworkConfiguration", "instance": "2"}, "variable": {"name": "OcppTransport"}, "attributeValue":
-          "JSON"}, {"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name":
-          "OcppVersion"}, "attributeValue": "OCPP21"}, {"component": {"name": "NetworkConfiguration",
-          "instance": "2"}, "variable": {"name": "MessageTimeout"}, "attributeValue": "30"}, {"component":
-          {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name": "SecurityProfile"},
-          "attributeValue": "2"}, {"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable":
-          {"name": "Identity"}, "attributeValue": "CP01"}, {"component": {"name": "NetworkConfiguration",
-          "instance": "2"}, "variable": {"name": "BasicAuthPassword"}, "attributeValue": "<new-password>"},
+    Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "NetworkConfiguration",
+          "instance": "2"}, "variable": {"name": "OcppCsmsUrl"}, "attributeType": "<none|Actual>",
+          "attributeValue": "wss://csms.example.com/ocpp"}, {"component": {"name": "NetworkConfiguration",
+          "instance": "2"}, "variable": {"name": "OcppInterface"}, "attributeType": "<none|Actual>",
+          "attributeValue": "Wireless0"}, {"component": {"name": "NetworkConfiguration", "instance": "2"},
+          "variable": {"name": "OcppTransport"}, "attributeType": "<none|Actual>", "attributeValue": "JSON"},
+          {"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name":
+          "OcppVersion"}, "attributeType": "<none|Actual>", "attributeValue": "OCPP21"}, {"component":
+          {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name": "MessageTimeout"},
+          "attributeType": "<none|Actual>", "attributeValue": "30"}, {"component": {"name":
+          "NetworkConfiguration", "instance": "2"}, "variable": {"name": "SecurityProfile"}, "attributeType":
+          "<none|Actual>", "attributeValue": "2"}, {"component": {"name": "NetworkConfiguration", "instance":
+          "2"}, "variable": {"name": "Identity"}, "attributeType": "<none|Actual>", "attributeValue": "CP01"},
+          {"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name":
+          "BasicAuthPassword"}, "attributeType": "<none|Actual>", "attributeValue": "<new-password>"},
           {"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name": "VpnEnabled"},
-          "attributeValue": "false"}, {"component": {"name": "NetworkConfiguration", "instance": "2"},
-          "variable": {"name": "ApnEnabled"}, "attributeValue": "true"}, {"component": {"name":
-          "NetworkConfiguration", "instance": "2"}, "variable": {"name": "Apn"}, "attributeValue":
-          "internet.example.com"}, {"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable":
-          {"name": "ApnUserName"}, "attributeValue": "octane"}, {"component": {"name": "NetworkConfiguration",
-          "instance": "2"}, "variable": {"name": "ApnPassword"}, "attributeValue": "octane"}, {"component":
+          "attributeType": "<none|Actual>", "attributeValue": "false"}, {"component": {"name":
+          "NetworkConfiguration", "instance": "2"}, "variable": {"name": "ApnEnabled"}, "attributeType":
+          "<none|Actual>", "attributeValue": "true"}, {"component": {"name": "NetworkConfiguration",
+          "instance": "2"}, "variable": {"name": "Apn"}, "attributeType": "<none|Actual>", "attributeValue":
+          "internet.example.com"}, {"component": {"name": "NetworkConfiguration", "instance": "2"},
+          "variable": {"name": "ApnUserName"}, "attributeType": "<none|Actual>", "attributeValue": "octane"},
+          {"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name":
+          "ApnPassword"}, "attributeType": "<none|Actual>", "attributeValue": "octane"}, {"component":
           {"name": "NetworkConfiguration", "instance": "2"}, "variable": {"name": "ApnAuthentication"},
-          "attributeValue": "AUTO"}]} to station "CP01" within 30 seconds [A01.FR.02]
+          "attributeType": "<none|Actual>", "attributeValue": "AUTO"}]} to station "CP01" within 30 seconds
+          [A01.FR.02]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "NetworkConfiguration", "instance": "2"}, "variable":
