@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-04-26
+- **Amended:** 2026-12-27 — not built: no command has dynamic completion.
+  Completion covers the subcommands and the flags
 - **Deciders:** Project maintainer, DevOps, Security reviewer
 - **Constitution principles touched:** II (Two Distribution Surfaces),
   X (Security and Compliance)

@@ -488,3 +488,31 @@ func TestNew_SharesNoConnection(t *testing.T) {
 		}
 	}
 }
+
+// A redirect would give the token and the password of the station to another
+// address.
+func TestClient_FollowsNoRedirect(t *testing.T) {
+	t.Parallel()
+
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("the other address got a request")
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(other.Close)
+
+	for _, status := range []int{http.StatusFound, http.StatusTemporaryRedirect} {
+		adapter := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, other.URL, status)
+		}))
+		t.Cleanup(adapter.Close)
+
+		client, err := control.New(adapter.URL, "token", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := client.RegisterStation(t.Context(), "CP01", version16()); !errors.Is(err, api.ErrSetup) {
+			t.Errorf("HTTP %d: error %v, want ErrSetup", status, err)
+		}
+	}
+}

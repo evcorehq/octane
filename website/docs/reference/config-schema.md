@@ -43,8 +43,6 @@ lockTimeout: 60s
 # Disable TLS certificate verification. Never use in production.
 insecureSkipVerify: false
 
-# Exit threshold for the run command: "any" (default) or "major".
-
 # Runtime values for placeholders declared in story Meta Parameters.
 parameters:
   connectorId: "1"

@@ -101,3 +101,36 @@ func TestRun_NoFleetServer(t *testing.T) {
 		t.Errorf("status %v, want skipped", got)
 	}
 }
+
+// A fleet server runs one fleet at a time, so the stories of such a run do not
+// overlap (ADR 0032).
+func TestRun_FleetStoriesRunInTurn(t *testing.T) {
+	t.Parallel()
+
+	storyDir := t.TempDir()
+	for _, id := range []string{"one", "two", "three"} {
+		dependentStory(t, storyDir, id, "wait 5ms", 1)
+	}
+
+	running, most := 0, 0
+	cfg := noopCfg(storyDir)
+	cfg.Fleet, cfg.MaxParallel = &mock.Fleet{}, 3
+	cfg.Observe = func(event runner.Event) {
+		if event.Kind == runner.EventStoryStarted {
+			running++
+			most = max(most, running)
+		}
+
+		if event.Kind == runner.EventStoryFinished {
+			running--
+		}
+	}
+
+	if _, err := runner.Run(t.Context(), cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	if most != 1 {
+		t.Errorf("%d stories ran at a time, want 1", most)
+	}
+}

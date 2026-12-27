@@ -141,3 +141,25 @@ func TestSelect_filePathTwice(t *testing.T) {
 		t.Errorf("got %d stories, %v, want 1", len(stories), err)
 	}
 }
+
+// A stop does not hide what the CSMS did wrong before it.
+func Test_runner_StopKeepsFailureOfTheCSMS(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct{ sections, stopAt string }{
+		"in a later step": {"Scenario: One\n    When  " + failsOnWire + "\n    Then  wait 1h\n", "wait 1h"},
+		"in the Teardown": {"Scenario: One\n    When  " + failsOnWire + "\n\nTeardown\n    Then  wait 1ms\n", "wait 1ms"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			result, _ := runAndStop(t, test.sections, test.stopAt)
+			for _, story := range result.Stories {
+				isFailure := story.Status == runner.StatusFailed && story.Failure == runner.FailureWire
+				if want := story.TestID == "stopped"; isFailure != want {
+					t.Errorf("%s: %v, %q", story.TestID, story.Status, story.Failure)
+				}
+			}
+		})
+	}
+}

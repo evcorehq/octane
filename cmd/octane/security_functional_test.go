@@ -126,6 +126,7 @@ func TestRunCommand_SecurityErrors(t *testing.T) {
 	unnamed, named := stationFiles(t, ""), stationFiles(t, "SN-0001")
 
 	for name, args := range map[string][]string{
+		"CSMS endpoint without ws": {"--csms-endpoint", "localhost:9210"},
 		"TLS endpoint without TLS": {"--csms-tls-endpoint", "ws://csms:8443"},
 		"ECDSA endpoint":           {"--csms-tls-ecdsa-endpoint", "ws://csms:8445"},
 		"Basic auth endpoint":      {"--csms-basic-auth-endpoint", "http://csms"},

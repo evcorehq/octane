@@ -74,7 +74,7 @@ out, unless the filter selects them too.
 Exit codes: 0, also when no story matches; 2 when a story cannot be read;
 64 for a wrong flag or configuration.`,
 		Example: `  octane list --tag reservation
-  octane list --spec K01 --ocpp-version 2.1
+  octane list scenarios --spec K01 --ocpp-version 2.1
   octane list --match "firmware update" --format json
   octane list --tags`,
 		RunE: func(cmd *cobra.Command, args []string) error {

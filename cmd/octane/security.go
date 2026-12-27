@@ -161,6 +161,10 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		return api.Security{}, fmt.Errorf("%s: %w", cmp.Or(flags.stationPasswordEnv, stationPasswordEnv), err)
 	}
 
+	if err := checkEndpoint(flags.csmsEndpoint, "ws", "wss", "http", "https"); err != nil {
+		return api.Security{}, fmt.Errorf("--%s: %w", flagCSMSEndpoint, err)
+	}
+
 	if err := checkEndpoint(security.BasicAuthURL, "ws", "wss"); err != nil {
 		return api.Security{}, fmt.Errorf("--%s: %w", flagBasicAuthEndpoint, err)
 	}

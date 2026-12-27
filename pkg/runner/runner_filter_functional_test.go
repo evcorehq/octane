@@ -6,6 +6,7 @@ package runner_test
 
 import (
 	"errors"
+	"os"
 	"path"
 	"path/filepath"
 	"testing"
@@ -67,6 +68,11 @@ func Test_runner_FilterWithoutMatch(t *testing.T) {
 		t.Errorf("Run: %v, want ErrNoStorySelected", err)
 	}
 
+	// The same without a filter: a run that tests nothing must not look like a pass.
+	if _, err := runner.Run(t.Context(), noopCfg(t.TempDir())); !errors.Is(err, runner.ErrNoStorySelected) {
+		t.Errorf("empty folder: %v, want ErrNoStorySelected", err)
+	}
+
 	selected, err := runner.Select(cfg)
 	if err != nil || len(selected) != 0 {
 		t.Errorf("Select = %v, %v, want nothing", selected, err)
@@ -81,5 +87,23 @@ func Test_runner_FilterWithBrokenPattern(t *testing.T) {
 	_, err := runner.Select(cfg)
 	if !errors.Is(err, path.ErrBadPattern) {
 		t.Errorf("Select: %v, want ErrBadPattern", err)
+	}
+}
+
+// A path can be a link to a folder. The stories keep the path that the user gave.
+func Test_runner_LinkToFolder(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	dependentStory(t, dir, "one", "wait 0s", 1)
+
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(dir, link); err != nil {
+		t.Fatal(err)
+	}
+
+	stories, err := runner.Select(runner.Config{StoryPaths: []string{link}})
+	if err != nil || len(stories) != 1 || stories[0].Path != filepath.Join(link, "one.story") {
+		t.Errorf("Select = %+v, %v, want one.story in the link", stories, err)
 	}
 }

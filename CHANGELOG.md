@@ -21,6 +21,15 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `octane run` and `octane validate stories` exit with 64 when they find no story. Before, a
+  wrong path gave a green job.
+- `--csms-endpoint` must start with `ws://`, `wss://`, `http://` or `https://`. Another address
+  exits with 64 before the first story.
+- `octane compare` exits with 64 when both reports are the same run.
+- `octane adapter check` exits with 2 when no adapter answers at the address.
+- `octane score` names the stories whose `Spec-Ref` has no known section, and does not count
+  them. An unknown `ocppVersion` in a certificates file is an error.
+- A run that has a story with a fleet runs one story at a time.
 - OCPP 2.0.1 and 2.1: a CSMS that uses a message id again for another message fails the story
   (Part 4 section 4.1.4). A command that breaks its message definition fails it when it comes.
 - OCPP 2.0.1 and 2.1: `the CSMS sends nothing ...` does not count questions, such as
@@ -54,6 +63,19 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- The live output, the reports and the cache no longer show a password that is in an error
+  message or in the reason of a skip.
+- The client of the control adapter follows no redirect, so its token stays with the adapter.
+- A run that is stopped keeps the failure that a story already had.
+- `Timeout` no longer cuts the Teardown of a story.
+- A fleet that cannot start is a mistake in the setup, not a failure of the CSMS.
+- The end of a story closes each connection of its stations, also one that a reconnect
+  replaced.
+- A story without a version tag, and its prerequisites, run in the version of
+  `--ocpp-version`.
+- A story path can be a link to a folder.
+- The documentation: the exit codes, the cache, stories with more than one station, steps with
+  quoted values, and examples with steps that do not exist.
 - OCPP 2.0.1 and 2.1: the message ids of Octane differ in each story and run (Part 4 section
   4.1.4). A CSMS could take the message of a second story for a retry.
 - OCPP 2.0.1 and 2.1: a mistake in a story, such as an invalid payload, has the class `setup`

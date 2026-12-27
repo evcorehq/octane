@@ -13,7 +13,7 @@ internal bug. The canonical values are defined in
 |---|---|---|
 | `0` | `OK` | No story failed (skipped stories do not change the code, ADR 0026), or a read-only command completed without error. |
 | `1` | `TestFailed` | One or more stories failed execution. |
-| `64` | `ConfigError` | Error on the command line or in the configuration — an unknown command or flag, malformed YAML, an unparseable value, or a missing required input. |
+| `64` | `ConfigError` | Error on the command line or in the configuration — an unknown command or flag, malformed YAML, an unparseable value, a missing required input, or no story found. |
 | `2` | `ToolError` | I/O failure — cache directory inaccessible, story file unreadable, or report unwritable — or an internal failure that indicates a bug in OCTANE. |
 
 ## Notes by command
@@ -21,13 +21,13 @@ internal bug. The canonical values are defined in
 - **`octane run`** exits `0` when no story failed and `1` when any story
   failed. A skipped story, including one that cannot run against this
   CSMS (ADR 0026), does not change the code; read the summary line. A bad config or
-  flag yields `64`; a cache/file/report I/O problem when no story failed, or a run that
+  flag, or paths and filters that give no story, yield `64`; a cache/file/report I/O problem when no story failed, or a run that
   you stop with `Ctrl-C`, yields `2`.
 - **`octane validate stories`** exits `0` when every file is valid and
-  `64` when any file fails to parse.
+  `64` when any file fails to parse or no story is found.
 - **`octane compare`** exits `0` when the two reports match, `1` when
-  they differ, and `64` when a report cannot be read or is not an
-  `octane.json` report.
+  they differ, and `64` when a report cannot be read, is not an
+  `octane.json` report, or when both are the same run.
 - **`octane skip`** exits `0` when the file is written or read, and `64`
   when `add` finds no story, or for a wrong flag or file. A story with a
   recorded skip counts as failed, so `octane run` exits `1`.
@@ -37,7 +37,7 @@ internal bug. The canonical values are defined in
   report or flag.
 - **`octane adapter check`** exits `0` when the adapter keeps the control
   contract, `1` when an answer breaks it, `64` for a wrong flag or address,
-  and `2` when the check was stopped.
+  and `2` when no adapter answers at the address, or the check was stopped.
 - **`octane keywords list` / `resolve`** exit `0`. A "no match" from
   `resolve` is reported in the output, not via a non-zero code.
 - **`octane cache …`** exits `0` on success and `2` on I/O error.

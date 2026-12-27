@@ -21,12 +21,14 @@ Meta
     Stations: 2
 ```
 
-When the story starts, the runner allocates handles `CP01`, `CP02`, … and connects
-each to its own WebSocket (the endpoint with a per-station path appended;
-see [connection profiles](./profiles.md)). Steps then reference stations
-by handle:
+The handles are `CP01`, `CP02`, … The runner connects no station by itself. A step
+or a prerequisite connects each one to its own WebSocket (the endpoint with a
+per-station path appended; see [connection profiles](./profiles.md)). Steps then
+reference stations by handle:
 
 ```text
+Given station "CP01" connects to the CSMS
+And   station "CP02" connects to the CSMS
 When  station "CP01" sends BootNotification with reason "PowerUp"
 When  station "CP02" sends BootNotification with reason "PowerUp"
 ```
@@ -53,9 +55,9 @@ other. To put load on a CSMS, use a fleet of virtual stations: the step
 ## Per-station prerequisites
 
 The default `per-station` dependency scope means a prerequisite runs once
-for **each** station handle. A story with `Stations: 2` that depends on
-`station_boot_accepted` (per-station) boots both `CP01` and `CP02` before
-the scenario body runs. Use `per-run` for setup shared across all stations
+for **each** station handle. Its steps still name the stations themselves:
+`station_boot_accepted` connects and boots `CP01` each time. The story connects
+and boots `CP02` in its own steps. Use `per-run` for setup shared across all stations
 and `global` for setup shared across the cache window — see
 [dependency graph & caching](./dependency-graph.md).
 

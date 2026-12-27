@@ -17,7 +17,7 @@ Your CSMS needs no change and no test code.
 
 ![The OCTANE terminal interface filters the stories, runs two of them, and shows an OCPP message](./docs/assets/tui.gif)
 
-- **399 stories** for OCPP 1.6J, 2.0.1 and 2.1. Each one cites the specification.
+- **400 stories** for OCPP 1.6J, 2.0.1 and 2.1. Each one cites the specification.
 - **Verdicts from the wire only.** A failed step names the requirement that your
   CSMS broke.
 - **Any CSMS.** A small [control adapter](#test-your-csms) connects OCTANE to the

@@ -36,8 +36,8 @@ OCPP version of the story. It does the following:
    most 5 minutes.
 
 The stations charge until the story ends. The runner then stops them, also when
-the story failed. A server runs one fleet at a time, so stories with a fleet do
-not run in parallel.
+the story failed. A server runs one fleet at a time, so a run
+with a fleet runs one story at a time.
 
 ### 2. A fleet never decides a story
 

@@ -101,6 +101,11 @@ type Client struct {
 	http  *http.Client
 }
 
+// NoRedirect is the redirect policy of a client for an adapter: it follows none.
+// A redirect would send the token and the password of a station to another
+// address, and could turn a PUT into a GET.
+func NoRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
 // New returns a client for the adapter at baseURL. When token is not empty,
 // every request carries it as "Authorization: Bearer <token>". When httpClient
 // is nil, the client has an HTTP transport of its own, which verifies TLS
@@ -115,7 +120,10 @@ func New(baseURL, token string, httpClient *http.Client) (*Client, error) {
 		// Never the shared [http.DefaultTransport]: other code can close its
 		// idle connections while a request takes one of them, and the request
 		// then fails.
-		httpClient = &http.Client{Transport: &http.Transport{Proxy: http.ProxyFromEnvironment}}
+		httpClient = &http.Client{
+			Transport:     &http.Transport{Proxy: http.ProxyFromEnvironment},
+			CheckRedirect: NoRedirect,
+		}
 	}
 
 	base.Path = strings.TrimRight(base.Path, "/")

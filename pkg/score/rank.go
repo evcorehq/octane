@@ -66,12 +66,12 @@ type Ranking struct {
 // second, for each OCPP version that both have. The areas that declared holds
 // are out of the scope of the first one.
 func Rank(first, second []Run, declared []Area) ([]Ranking, error) {
-	firsts, err := tallies(first)
+	firsts, _, err := tallies(first)
 	if err != nil {
 		return nil, err
 	}
 
-	seconds, err := tallies(second)
+	seconds, _, err := tallies(second)
 	if err != nil {
 		return nil, err
 	}

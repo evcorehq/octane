@@ -2,6 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-26
+- **Amended:** 2026-12-27 — a story whose `Spec-Ref` names no known section
+  does not count, and the score names it (section 3). A certificate with an
+  unknown OCPP version is an error (section 6)
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** II (Two Surfaces, One Engine) — kept;
   IV (Determinism) — kept, see section 7; V (Stdlib-Heavy) — kept, no new
@@ -95,6 +98,10 @@ A skipped story and a setup failure prove nothing. They add 0 to the score. A
 second number, "could reach", is the score when each of them passes. A CSMS
 cannot raise its score by leaving stories out.
 
+A story whose `Spec-Ref` names no known section or use case has no area and no
+weight, so it does not count. The score names it as "not rated". When every
+story is such a story, the command ends with an error.
+
 ### 4. Scope
 
 An area that a CSMS does not have at all is not wrong behaviour. It leaves the
@@ -150,6 +157,10 @@ Each certificate then gets a score with the same formula over its own stories,
 the number of mandatory cases that passed, and "ready" when all of them did. A
 case passes when each of its stories passed in every run. A story that no
 report has did not pass.
+
+An `ocppVersion` that OCTANE does not know is an error. A certificate for a
+version that the reports do not have is left out, so one file can serve all
+versions.
 
 The two answers can differ: a CSMS without reservations keeps its score, and is
 not ready for a certificate that requires them.

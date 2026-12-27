@@ -177,6 +177,12 @@ func TestRun_Breaks(t *testing.T) {
 		"no answer": {
 			func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) }, register, "no answer",
 		},
+		"redirect": {
+			func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Location", "http://127.0.0.1:1/")
+				w.WriteHeader(http.StatusTemporaryRedirect)
+			}, register, "HTTP 307, want 204",
+		},
 		"half an answer": {
 			func(w http.ResponseWriter, _ *http.Request) {
 				w.Header().Set("Content-Length", "10")
@@ -202,6 +208,11 @@ func TestRun_Errors(t *testing.T) {
 		if _, err := adaptercheck.Run(t.Context(), address, ""); !errors.Is(err, adaptercheck.ErrAddress) {
 			t.Errorf("Run(%q) = %v, want %v", address, err, adaptercheck.ErrAddress)
 		}
+	}
+
+	// Nothing listens there, so there is no answer to judge.
+	if results, err := adaptercheck.Run(t.Context(), "http://127.0.0.1:1", ""); err == nil {
+		t.Errorf("Run = %+v, want an error for an adapter that does not run", results)
 	}
 
 	ctx, cancel := context.WithCancel(t.Context())

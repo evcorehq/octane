@@ -90,8 +90,7 @@ type StoryResult struct {
 	Skip *Skip
 
 	// CacheStatus describes whether the cache was consulted
-	// and whether it held a valid entry. See the CacheStatus
-	// enum for the four possible values.
+	// and whether it held a valid entry.
 	CacheStatus CacheStatus
 
 	// StartedAt is the wall-clock time when execution of this

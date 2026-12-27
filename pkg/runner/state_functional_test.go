@@ -38,14 +38,20 @@ func TestCloseStations_ClosesAndForgetsEveryStation(t *testing.T) {
 	t.Parallel()
 
 	state := newRunnerState(clock.Real(), "ws://localhost:9210", nil, api.Security{}, nil)
+	replaced := &fakeStation{closed: false}
 	first := &fakeStation{closed: false}
 	second := &fakeStation{closed: false}
 
+	state.RegisterStation("CP01", replaced)
 	state.RegisterStation("CP01", first)
 	state.RegisterStation("CP02", second)
 
 	if got := state.closeStations(); got != 2 {
 		t.Errorf("closeStations: closed %d stations, want 2", got)
+	}
+
+	if !replaced.closed {
+		t.Error("the first connection of CP01 is still open")
 	}
 
 	if !first.closed || !second.closed {

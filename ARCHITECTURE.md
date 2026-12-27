@@ -437,18 +437,16 @@ To make the dependency graph efficient, OCTANE caches test results
 across `octane run` invocations. The cache is a **content-addressed
 file tree** at `$XDG_CACHE_HOME/octane/cache/` (overridable via
 `OCTANE_CACHE_DIR`). Each cache entry is two JSON files: a small
-`result.json` and an optional sibling `trace.json` with the wire
-frames.
+`result.json`.
 
 ```text
 $XDG_CACHE_HOME/octane/cache/
 ├── results/
 │   ├── ab/ab12cd34.../
-│   │   ├── result.json    # status, timing, findings (1–2 KB)
-│   │   └── trace.json     # OCPP-J wire frames (0–MBs)
+│   │   └── result.json    # status, timing, findings (1–2 KB)
 │   └── ...
 ├── locks/                 # POSIX flock targets, one per cache key
-└── meta/                  # plain-text version stamp
+└── version.json           # version stamp
 ```
 
 The two-character fanout matches the convention used by Bazel,
@@ -463,11 +461,11 @@ Each cache entry is keyed by the SHA-256 of the tuple:
 |---------------------|----------------------------------------------------------------------------|
 | `test_id`           | story `Id` Meta key                                                        |
 | `scope_key`         | station handle for `per-station`, run ID for `per-run`, empty for `global` |
-| `csms_endpoint_sha` | SHA-256 of (URL + subprotocol + auth-mode)                                 |
+| `csms_endpoint_sha` | SHA-256 of the CSMS addresses, client certificate, TLS check, control use  |
 | `octane_version`    | from build info                                                            |
 | `ocpp_version`      | from story Meta or config                                                  |
 | `story_content_sha` | SHA-256 of story file + transitively all prerequisites' content            |
-| `parameter_sha`     | SHA-256 of bound parameters                                                |
+| `parameter_sha`     | SHA-256 of the parameters and the values of the run                        |
 
 A cached result is valid only if all fields match the current
 invocation. Editing any file in the dependency chain, upgrading
@@ -478,21 +476,18 @@ path; old paths become unreachable and are pruned by age.
 A per-test `Cache-TTL: <duration>` Meta key adds time-based
 invalidation. Without it, an entry has no time limit.
 
-### Wire trace splitting
+### Wire traces
 
-Wire traces are written as a sibling `trace.json` next to
-`result.json`. Reports that only need pass/fail status read
-`result.json` (fast); reports that need wire-level detail read
-both. Failed tests always write traces; passing tests write traces
-by default, suppressible with `--no-trace-on-pass` to reduce CI
-cache size.
+The wire frames of a story are in the report, not in the cache. A
+report has no trace for a story that comes from the cache. Failed
+stories always have their trace; `--no-trace-on-pass` leaves out the
+trace of stories that passed.
 
 ### Atomic writes
 
 Every cache write uses temp-file-and-rename:
 
-1. Write `result.json.tmp` (and/or `trace.json.tmp`) into the
-   target directory.
+1. Write a temporary file into the target directory.
 2. `fsync` the temp file.
 3. `rename` to its final name (atomic on POSIX).
 4. `fsync` the directory entry.
@@ -505,7 +500,7 @@ torn write.
 Cross-process safety on a single machine uses POSIX advisory locks
 on `locks/<key_hash>.lock` files separate from the result files:
 
-- **In-process:** `sync.Map[CacheKey]*sync.Once` per cache key.
+- **In-process:** no lock. The scheduler starts each node once.
 - **Linux/macOS:** `syscall.Flock(LOCK_EX)`.
 - **Windows:** `LockFileEx`.
 
@@ -718,9 +713,9 @@ A separate Docusaurus website in `website/` (ADR 0013), deployed to
 GitHub Pages by `.github/workflows/docs.yml`, covers tutorials,
 conceptual narrative, and the keyword catalog.
 It is **not** an HTML render of the man pages — different reading
-modes deserve different content shapes. Three of its reference pages
-are mechanically generated (CLI, config schema, keyword catalog); the
-rest is hand-written.
+modes deserve different content shapes. Its lists of stories, areas,
+operations and keywords are mechanically generated; the rest is
+hand-written.
 
 ## 13. Design history
 
@@ -800,15 +795,15 @@ octane/
 │   ├── runner/                      # dependency graph, sharding, execution
 │   ├── score/                       # score of a CSMS (ADR 0034)
 │   ├── story/                       # .story lexer, parser, AST, diagnostics
-│   ├── transport/                   # WebSocket dialing and station connections
-│   └── wire/                        # OCPP-J frame parsing and encoding
+│   └── transport/                   # WebSocket dialing and station connections
 ├── scenarios/v16/                   # OCPP 1.6 conformance and helper stories
 ├── scenarios/v201/                  # OCPP 2.0.1 conformance and helper stories
 ├── scenarios/v21/                   # stories that only OCPP 2.1 has
 ├── scripts/                         # man page, completion and CI helper scripts
 ├── test/
 │   ├── e2e/                         # end-to-end tests against the pinned CitrineOS
-│   └── reference/                   # Docker Compose CitrineOS reference target
+│   ├── reference/                   # Docker Compose CitrineOS reference target
+│   └── strictness/                  # each story must pass a correct CSMS and fail a wrong one
 ├── website/                         # Docusaurus site
 ├── AGENTS.md                        # cross-tool agent contract
 ├── ARCHITECTURE.md                  # this document

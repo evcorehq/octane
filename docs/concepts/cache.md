@@ -28,8 +28,8 @@ CSMS endpoint, or an OCTANE upgrade automatically invalidates relevant entries.
 Old unreachable entries are removed by `Prune`.
 
 OCTANE stores only a story that passed. A story that failed or was skipped runs
-again. The entry has the result as `result.json` and, optionally, the OCPP-J wire
-trace as `trace.json`.
+again. The entry is the result, `result.json`. It has no wire trace, so a report has
+no trace for a story that comes from the cache.
 
 ## Cache location
 
@@ -53,7 +53,6 @@ directory that matches the first two hex characters of the key hash:
 
 ```txt
 <cache-dir>/results/<ab>/<abcdef...>/result.json
-<cache-dir>/results/<ab>/<abcdef...>/trace.json   # when trace is present
 ```
 
 This layout matches the pattern used by Bazel, ccache, and Go's build cache,

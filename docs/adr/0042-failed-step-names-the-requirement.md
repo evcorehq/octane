@@ -25,7 +25,7 @@ The requirements stand in square brackets at the end of the step:
 
 ```story
 Then the CSMS answers {"status": "Rejected"} within 10 seconds [Q01.FR.04]
-And  the CSMS sends nothing for 5 seconds [E05.FR.09, E05.FR.10]
+And  the CSMS sends nothing to station "CP01" for 5 seconds [E05.FR.09, E05.FR.10]
 ```
 
 They are not part of the text that a keyword gets.
