@@ -49,8 +49,9 @@ Scenario: Driver pays at a stand-alone terminal, and the CSMS starts the transac
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging", "remoteStartId":
           "<remote-start>"}, "evse": {"id": 1, "connectorId": 1}, "idToken": {"idToken": "<payment>", "type":
           "DirectPayment", "additionalInfo": [{"additionalIdToken": "1234", "type": "CardLast4Digits"}]}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxCost":
-          50}} within 10 seconds [E01.FR.12, C24.FR.02]
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxCost": 50,
+          "maxEnergy": "<none>", "maxTime": "<none>", "maxSoC": "<none>"}} within 10 seconds [E01.FR.12,
+          C24.FR.02, E16.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "LimitSet", "seqNo": 1,

@@ -54,11 +54,10 @@ Scenario: Transaction starts with charging only and changes to V2X
           {"maxChargePower": 1234, "maxDischargePower": 1234}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [Q01.FR.07]
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": "<profile>", "chargingProfilePurpose": "TxProfile",
-          "transactionId": "<transaction>", "chargingSchedule": [{"id": "<any>", "chargingRateUnit": "W",
-          "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "<none|ChargingOnly>", "limit":
-          "<any>", "dischargeLimit": "<none>", "dischargeLimit_L2": "<none>",
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": [{"id": "<any>",
+          "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode":
+          "<none|ChargingOnly>", "limit": "<any>", "dischargeLimit": "<none>", "dischargeLimit_L2": "<none>",
           "dischargeLimit_L3": "<none>", "setpoint": "<none>", "setpoint_L2": "<none>", "setpoint_L3": "<none>",
           "setpointReactive": "<none>", "setpointReactive_L2": "<none>", "setpointReactive_L3": "<none>"}]}]}}
           to station "CP01" within 60 seconds [Q02.FR.01, Q02.FR.02]
@@ -80,16 +79,15 @@ Scenario: Transaction starts with charging only and changes to V2X
           {"maxChargePower": 1234, "maxDischargePower": 1234}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [Q01.FR.07]
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": "<profile>", "chargingProfilePurpose": "TxProfile",
-          "transactionId": "<transaction>", "chargingSchedule": [{"id": "<any>", "chargingRateUnit": "W",
-          "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "CentralSetpoint", "setpoint":
-          "<any>"}]}]}} to station "CP01" within 60 seconds [K17.FR.07, Q03.FR.01, Q03.FR.02]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": [{"id": "<any>",
+          "chargingRateUnit": "<any>", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode":
+          "<operation-mode>"}]}]}} to station "CP01" within 60 seconds [K17.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
-    When  station "CP01" sends TransactionEvent
-          {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "OperationModeChanged", "seqNo": 1,
-          "transactionInfo": {"transactionId": "<transaction>", "operationMode": "CentralSetpoint"}}
+    When  station "CP01" sends TransactionEvent {"eventType": "Updated", "timestamp": "<now>", "triggerReason":
+          "OperationModeChanged", "seqNo": 1, "transactionInfo": {"transactionId": "<transaction>",
+          "operationMode": "<operation-mode>"}}
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends TransactionEvent

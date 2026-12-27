@@ -76,17 +76,13 @@ Scenario: EV changes its departure time and its energy
           "maxDischargePower": 5000, "evTargetEnergyRequest": 1000}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [K17.FR.03, K17.FR.05]
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>", "chargingProfileKind": "Dynamic", "chargingSchedule": [{"id": "<any>",
-          "chargingRateUnit": "<any>", "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": "<any>"}]}]}}
-          to station "CP01" within 60 seconds [K17.FR.19]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": ["<second-schedule>", "<none>"]}} to station
+          "CP01" within 60 seconds [K17.FR.19]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
-    When  station "CP01" sends NotifyEVChargingSchedule
-          {"timeBase": "<now>", "evseId": 1, "chargingSchedule": {"id": 1, "chargingRateUnit": "W",
-          "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": 5000.0, "operationMode": "CentralSetpoint",
-          "limit": 5000.0}]}}
+    When  station "CP01" sends NotifyEVChargingSchedule {"timeBase": "<now>", "evseId": 1, "chargingSchedule":
+          "<second-schedule>"}
     Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K19]
 
     When  station "CP01" sends NotifyEVChargingNeeds
@@ -96,17 +92,13 @@ Scenario: EV changes its departure time and its energy
           "maxDischargePower": 5000, "evTargetEnergyRequest": 1000}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [K17.FR.03, K17.FR.05]
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>", "chargingProfileKind": "Dynamic", "chargingSchedule": [{"id": "<any>",
-          "chargingRateUnit": "<any>", "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": "<any>"}]}]}}
-          to station "CP01" within 60 seconds [K17.FR.19, K20.FR.03]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": ["<third-schedule>", "<none>"]}} to station
+          "CP01" within 60 seconds [K17.FR.19, K20.FR.03]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
-    When  station "CP01" sends NotifyEVChargingSchedule
-          {"timeBase": "<now>", "evseId": 1, "chargingSchedule": {"id": 1, "chargingRateUnit": "W",
-          "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": 5000.0, "operationMode": "CentralSetpoint",
-          "limit": 5000.0}]}}
+    When  station "CP01" sends NotifyEVChargingSchedule {"timeBase": "<now>", "evseId": 1, "chargingSchedule":
+          "<third-schedule>"}
     Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K19]
 
     When  station "CP01" sends NotifyEVChargingNeeds
@@ -116,17 +108,13 @@ Scenario: EV changes its departure time and its energy
           "maxDischargePower": 5000, "evTargetEnergyRequest": 3000}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [K17.FR.03, K17.FR.05]
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>", "chargingProfileKind": "Dynamic", "chargingSchedule": [{"id": "<any>",
-          "chargingRateUnit": "<any>", "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": "<any>"}]}]}}
-          to station "CP01" within 60 seconds [K17.FR.19, K20.FR.03]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": ["<fourth-schedule>", "<none>"]}} to station
+          "CP01" within 60 seconds [K17.FR.19, K20.FR.03]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
-    When  station "CP01" sends NotifyEVChargingSchedule
-          {"timeBase": "<now>", "evseId": 1, "chargingSchedule": {"id": 1, "chargingRateUnit": "W",
-          "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": 5000.0, "operationMode": "CentralSetpoint",
-          "limit": 5000.0}]}}
+    When  station "CP01" sends NotifyEVChargingSchedule {"timeBase": "<now>", "evseId": 1, "chargingSchedule":
+          "<fourth-schedule>"}
     Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K19]
 
     When  station "CP01" sends TransactionEvent

@@ -12,6 +12,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"math/big"
 	"net/http"
@@ -21,6 +22,7 @@ import (
 
 	"golang.org/x/crypto/ocsp"
 
+	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
@@ -213,5 +215,10 @@ func Test_csmsAskedResponder(t *testing.T) {
 	s.fail(t, asked, "http or https")
 	withLocation(t, s, "http://127.0.0.1:1/")
 	s.fail(t, asked, "send the request")
+
+	if err := s.step(t, asked); !errors.Is(err, api.ErrSetup) {
+		t.Errorf("error %v, want ErrSetup: the list comes from the lab", err)
+	}
+
 	s.fail(t, `the CSMS has asked the OCSP responder of "<location>" about "<any>"`, "only an expected payload")
 }

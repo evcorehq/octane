@@ -52,8 +52,9 @@ Scenario: Driver pays at a stand-alone terminal, and the CSMS starts the transac
           "meterValue": [{"timestamp": "<now>", "sampledValue": [{"value": 10000, "context":
           "Transaction.Begin", "measurand": "Energy.Active.Import.Register", "unitOfMeasure": {"unit":
           "Wh"}}]}]}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxCost":
-          50}} within 10 seconds [E01.FR.12, C24.FR.02]
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxCost": 50,
+          "maxEnergy": "<none>", "maxTime": "<none>", "maxSoC": "<none>"}} within 10 seconds [E01.FR.12,
+          C24.FR.02, E16.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "LimitSet", "seqNo": 1,

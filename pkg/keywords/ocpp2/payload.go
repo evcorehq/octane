@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/evcorehq/octane/pkg/internal/redact"
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
@@ -40,6 +41,7 @@ const (
 
 var (
 	errUnknownAction   = errors.New("the OCPP version has no such message")
+	errNoResponse      = errors.New("the message has no response")
 	errInvalidPayload  = errors.New("the payload of the step must be a JSON object")
 	errTrailingText    = errors.New("more text comes after the JSON value")
 	errExpectationOnly = errors.New("only an expected payload can hold this value")
@@ -446,7 +448,7 @@ func (m *matcher) list(path string, want []any, got any) error {
 
 	shown := ""
 	if !m.secret {
-		shown = fmt.Sprintf(": %v", got)
+		shown = ": " + shownValue(got)
 	}
 
 	return fmt.Errorf(
@@ -537,7 +539,24 @@ func because(path string, err error) error {
 }
 
 func mismatch(path string, want, got any) error {
-	return fmt.Errorf("%w: %s is %v, want %v", errMismatch, path, got, want)
+	return fmt.Errorf("%w: %s is %s, want %v", errMismatch, path, shownValue(got), want)
+}
+
+// shownValue returns a value that the CSMS sent for an error. The fields around a
+// credential say what it is, so an object and a list lose theirs here: later the
+// text does not show it.
+func shownValue(got any) string {
+	switch got.(type) {
+	case map[string]any, []any:
+		data, err := json.Marshal(got)
+		if err != nil {
+			return "a value that is no JSON"
+		}
+
+		return string(redact.Frame(data))
+	default:
+		return fmt.Sprint(got)
+	}
 }
 
 // keptValue returns the value that the story keeps under name.

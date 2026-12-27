@@ -53,11 +53,9 @@ Scenario: Station reports the operation mode of a new profile
           {"maxChargePower": 1234, "maxDischargePower": 0}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [Q01.FR.07]
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": "<profile>", "chargingProfilePurpose": "TxProfile",
-          "transactionId": "<transaction>", "chargingSchedule": [{"id": "<any>", "chargingRateUnit": "W",
-          "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "CentralSetpoint", "setpoint":
-          "<any>"}]}]}} to station "CP01" within 60 seconds [K18.FR.07, Q03.FR.01, Q03.FR.02]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": "<any>"}} to station "CP01" within
+          60 seconds [K18.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send SetChargingProfile

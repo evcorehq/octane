@@ -7,7 +7,9 @@ package ocpp2_test
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
@@ -15,7 +17,7 @@ import (
 
 const (
 	sendHeartbeat = `station "CP01" sends Heartbeat`
-	answerTime    = `[3,"octane-heartbeat-1",{"currentTime":"2026-01-02T03:04:05Z"}]`
+	answerTime    = `[3,"octane-heartbeat-hegozy2b7k-1",{"currentTime":"2026-01-02T03:04:05Z"}]`
 	expectReset   = `the CSMS sends Reset {"type": "OnIdle"} to station "CP01" within 1 second`
 	callReset     = `[2,"c1","Reset",{"type":"OnIdle"}]`
 )
@@ -29,13 +31,13 @@ func Test_stationSends_andCSMSAnswers(t *testing.T) {
 	s.pass(t, `station "CP01" sends StatusNotification
 		{"timestamp": "<now-5s>", "connectorStatus": "Available", "evseId": 1, "connectorId": 2}`)
 
-	want := `[2,"octane-statusnotification-1","StatusNotification",` +
+	want := `[2,"octane-statusnotific-hegozy2b7k-1","StatusNotification",` +
 		`{"connectorId":2,"connectorStatus":"Available","evseId":1,"timestamp":"2026-01-02T03:04:00Z"}]`
 	if got := s.sent(t); got != want {
 		t.Errorf("sent %s, want %s", got, want)
 	}
 
-	s.csms(t, `[3,"octane-statusnotification-1",{}]`)
+	s.csms(t, `[3,"octane-statusnotific-hegozy2b7k-1",{}]`)
 	s.pass(t, `the CSMS answers within 1 second`)
 	s.fail(t, `the CSMS answers within 1 second`, "send one first")
 }
@@ -70,11 +72,11 @@ func Test_csmsAnswers_fails(t *testing.T) {
 
 	for name, test := range map[string]struct{ message, step, want string }{
 		"other id":     {`[3,"x",{"currentTime":"2026-01-02T03:04:05Z"}]`, anyAnswer, "another message id"},
-		"bad payload":  {`[3,"octane-heartbeat-1",{}]`, anyAnswer, "currentTime"},
-		"error":        {`[4,"octane-heartbeat-1","InternalError","broken",{}]`, anyAnswer, "InternalError: broken"},
-		"other error":  {`[4,"octane-heartbeat-1","InternalError","",{}]`, anyError, "want SecurityError"},
+		"bad payload":  {`[3,"octane-heartbeat-hegozy2b7k-1",{}]`, anyAnswer, "currentTime"},
+		"error":        {`[4,"octane-heartbeat-hegozy2b7k-1","InternalError","broken",{}]`, anyAnswer, "InternalError: broken"},
+		"other error":  {`[4,"octane-heartbeat-hegozy2b7k-1","InternalError","",{}]`, anyError, "want SecurityError"},
 		"no error":     {answerTime, anyError, "want a CALLERROR"},
-		"no message":   {`[9,"octane-heartbeat-1"]`, anyAnswer, "parse"},
+		"no message":   {`[9,"octane-heartbeat-hegozy2b7k-1"]`, anyAnswer, "parse"},
 		"wrong value":  {answerTime, `the CSMS answers {"currentTime": "x"} within 1 second`, "currentTime is"},
 		"no object":    {answerTime, `the CSMS answers [] within 1 second`, "JSON object"},
 		"no such word": {answerTime, `the CSMS answers {"interval": 1} within 1 second`, "interval is missing"},
@@ -92,7 +94,7 @@ func Test_csmsAnswersWithError(t *testing.T) {
 
 	s := newScript()
 	s.pass(t, sendHeartbeat)
-	s.csms(t, `[4,"octane-heartbeat-1","SecurityError","",{}]`)
+	s.csms(t, `[4,"octane-heartbeat-hegozy2b7k-1","SecurityError","",{}]`)
 	s.pass(t, `the CSMS answers with error "SecurityError" within 1 second`)
 }
 
@@ -162,12 +164,18 @@ func Test_storyMistakes_areSetup(t *testing.T) {
 		"an invalid message":     `station "CP01" sends Heartbeat {"other": 1}`,
 		"an invalid answer":      `station "CP01" is ready to answer Reset {"status": "Maybe"}`,
 		"an invalid operation":   `the operator asks the CSMS to send Reset {"type": "Now"} to station "CP01"`,
+		"an answer to a SEND":    `station "CP01" is ready to answer NotifyPeriodicEventStream {"id": 1}`,
+		"an unknown message":     `station "CP01" sends Reboot`,
+		"an unknown command":     `the CSMS sends Reboot to station "CP01" within 1 second`,
+		"an unknown operation":   `the operator asks the CSMS to send Reboot to station "CP01"`,
+		"an upload to nowhere":   `station "CP01" uploads a file to "ftp://x" and gets HTTP status 200`,
+		"an expected location":   `station "CP01" uploads a file to "<any>" and gets HTTP status 200`,
 		"an expectation to send": `station "CP01" sends Authorize {"idToken": {"idToken": "<any>", "type": "Central"}}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			s := newScript()
+			s := newScript21()
 			s.csms(t, callReset)
 
 			if err := s.step(t, step); !errors.Is(err, api.ErrSetup) {
@@ -194,6 +202,81 @@ func Test_csmsSends_fails(t *testing.T) {
 	s := newScript()
 	s.csms(t, `[2,"c1","Reboot",{}]`)
 	s.fail(t, `the CSMS sends Reboot to station "CP01" within 1 second`, "no such message")
+}
+
+// A CALL that breaks OCPP fails the step that waits for an answer: perhaps no
+// later step reads the CALL.
+func Test_csmsAnswers_afterAWrongCall(t *testing.T) {
+	t.Parallel()
+
+	for call, want := range map[string]string{
+		`"Reset",{"type":"Nonsense"}`: "Part 4 section 4.1.7",
+		`"Heartbeat",{}`:              "Part 4 section 4.1.7",
+		`"Reboot",{}`:                 "Part 4 section 4.2",
+	} {
+		s := newScript()
+		s.pass(t, sendHeartbeat)
+		s.csms(t, `[2,"c1",`+call+`]`)
+		s.csms(t, answerTime)
+
+		var broken *api.RequirementError
+
+		err := s.step(t, `the CSMS answers within 1 second`)
+		if !errors.As(err, &broken) || broken.Requirement != want {
+			t.Errorf("%s: error %v, want a breach of %s", call, err, want)
+		}
+	}
+}
+
+// A message id stands for one message, on each connection of the station. The CSMS
+// may send that message again.
+func Test_csmsSends_repeatedMessageID(t *testing.T) {
+	t.Parallel()
+
+	const answer = `station "CP01" answers Reset {"status": "Accepted"}`
+
+	s := newScript()
+	s.csms(t, callReset)
+	s.pass(t, expectReset, answer)
+
+	again := mock.NewMockStation()
+	s.state.RegisterStation("CP01", again)
+	s.station = again
+	s.csms(t, callReset)
+	s.pass(t, expectReset, answer)
+
+	s.csms(t, strings.Replace(callReset, "OnIdle", "Immediate", 1))
+	s.fail(t, expectReset, "used the message id for another message")
+}
+
+// Two runs of a story give a message two ids (Part 4, section 4.1.4).
+func Test_stationSends_newMessageIDs(t *testing.T) {
+	t.Parallel()
+
+	first, second := newScript(), newScript()
+	second.state.SetNow(second.state.Now().Add(time.Second))
+
+	first.pass(t, sendHeartbeat)
+	second.pass(t, sendHeartbeat)
+
+	if first.sent(t) == second.sent(t) {
+		t.Errorf("both runs sent %s", first.sent(t))
+	}
+}
+
+// The error about a list of the CSMS holds no password.
+func Test_csmsSends_hidesCredentials(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.csms(t, `[2,"c1","SetVariables",{"setVariableData":[{"attributeValue":"Chosen_Secret1",`+
+		`"component":{"name":"SecurityCtrlr"},"variable":{"name":"BasicAuthPassword"}}]}]`)
+
+	err := s.step(t, `the CSMS sends SetVariables {"setVariableData": [{"attributeValue": "300"}]}`+
+		` to station "CP01" within 1 second`)
+	if err == nil || strings.Contains(err.Error(), "Chosen_Secret1") {
+		t.Errorf("error %v, want one without the password", err)
+	}
 }
 
 // A connection that fails, or none at all, fails the step.

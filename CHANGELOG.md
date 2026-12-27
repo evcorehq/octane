@@ -21,6 +21,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- OCPP 2.0.1 and 2.1: a CSMS that uses a message id again for another message fails the story
+  (Part 4 section 4.1.4). A command that breaks its message definition fails it when it comes.
+- OCPP 2.0.1 and 2.1: `the CSMS sends nothing ...` does not count questions, such as
+  `GetVariables`. Before, only three of them did not count.
 - The OCPP 1.6 stories have the tag `ocpp1.6`. `--ocpp-version 2.0.1` or `2.1` no longer
   selects them.
 - OCPP 1.6: a CSMS that uses a message id twice on one connection fails the story (OCPP-J
@@ -50,6 +54,17 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- OCPP 2.0.1 and 2.1: the message ids of Octane differ in each story and run (Part 4 section
+  4.1.4). A CSMS could take the message of a second story for a retry.
+- OCPP 2.0.1 and 2.1: a mistake in a story, such as an invalid payload, has the class `setup`
+  and not `wire`.
+- OCPP 2.1: 19 stories find more mistakes of a CSMS: a transaction limit that the station does
+  not support, a default DER control with a time, another profile after a resume, a dynamic
+  profile with two periods, and a driver tariff with `validFrom`.
+- OCPP 2.0.1 and 2.1: eight stories accept each answer that the specification allows: any
+  charging profile in the dynamic control mode, a first V2X profile without a setpoint, two
+  schedules after a refused one, and split requests in any order.
+- A message of the CSMS that is no JSON shows no password in the errors and in the log.
 - OCPP 1.6: `connector_unlock_failed`, `connector_unlock_notsupported` and
   `transaction_remotestart_rejected` failed with every CSMS. Their last step worked only
   after a ReserveNow.

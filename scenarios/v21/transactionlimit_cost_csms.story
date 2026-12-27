@@ -58,8 +58,8 @@ Scenario: CSMS calculates the cost and limits it
           "connectorId": 1}, "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}, "meterValue":
           [{"timestamp": "<now>", "sampledValue": [{"value": 1000, "context": "Transaction.Begin", "measurand":
           "Energy.Active.Import.Register", "unitOfMeasure": {"unit": "Wh"}}]}]}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "totalCost": "<any>",
-          "transactionLimit": {"maxCost": 10, "maxEnergy": "<none>", "maxTime": "<none>"}} within 10 seconds
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "totalCost": "<any>", "transactionLimit":
+          {"maxCost": 10, "maxEnergy": "<none>", "maxTime": "<none>", "maxSoC": "<none>"}} within 10 seconds
           [E01.FR.12, E16.FR.02, E16.FR.12, E16.FR.11]
 
     When  station "CP01" sends TransactionEvent

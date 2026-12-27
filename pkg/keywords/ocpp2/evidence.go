@@ -125,12 +125,12 @@ func csmsAskedResponder(ctx context.Context, state api.State, args api.Args) err
 
 	data, err := buildText(state, "", name)
 	if err != nil {
-		return fmt.Errorf("the certificates %q: %w", name, err)
+		return fmt.Errorf("the certificates %q: %w", name, storyMistake(err))
 	}
 
 	wanted, err := serialNumbers(data)
 	if err != nil {
-		return fmt.Errorf("the certificates %q: %w", name, err)
+		return fmt.Errorf("the certificates %q: %w", name, storyMistake(err))
 	}
 
 	location, err := locationOf(state, "", args.String("location"))
@@ -138,8 +138,11 @@ func csmsAskedResponder(ctx context.Context, state api.State, args api.Args) err
 		return fmt.Errorf("the OCSP requests: %w", err)
 	}
 
+	// The list comes from the lab, not from the CSMS.
 	asked, err := askedSerials(ctx, state, location)
 	if err != nil {
+		err = storyMistake(err)
+
 		return fmt.Errorf("the OCSP requests of %s: %w", location.Redacted(), err)
 	}
 

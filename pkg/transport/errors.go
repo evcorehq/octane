@@ -5,6 +5,8 @@ package transport
 import (
 	"fmt"
 	"net/http"
+
+	"github.com/evcorehq/octane/pkg/internal/redact"
 )
 
 // unknownActualSize is the sentinel value stored in FrameTooLargeError.Actual
@@ -136,9 +138,10 @@ type InvalidMessageError struct {
 	Data []byte
 }
 
-// Error implements the error interface. It shows the start of the message.
+// Error implements the error interface. It shows the start of the message,
+// without the credentials that it can find.
 func (e *InvalidMessageError) Error() string {
-	shown, more := e.Data, ""
+	shown, more := redact.Frame(e.Data), ""
 	if len(shown) > maxShownBytes {
 		shown, more = shown[:maxShownBytes], "..."
 	}

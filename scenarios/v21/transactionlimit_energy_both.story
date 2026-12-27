@@ -80,7 +80,8 @@ Scenario: CSMS replaces the energy limit of the station
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}, "meterValue":
           [{"timestamp": "<now>", "sampledValue": [{"value": 2000, "context": "Sample.Periodic", "measurand":
           "Energy.Active.Import.Register", "unitOfMeasure": {"unit": "Wh"}}]}]}
-    Then  the CSMS answers {"transactionLimit": {"maxEnergy": 10000}} within 10 seconds [E16.FR.02]
+    Then  the CSMS answers {"transactionLimit": {"maxEnergy": 10000, "maxCost": "<none>", "maxTime": "<none>",
+          "maxSoC": "<none>"}} within 10 seconds [E16.FR.02, E16.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "LimitSet", "seqNo": 5,

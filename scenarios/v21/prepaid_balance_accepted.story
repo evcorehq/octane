@@ -3,7 +3,7 @@
 # A driver presents a prepaid card with a balance (use case C17). The CSMS
 # accepts it, with a cacheExpiryDateTime of now, so that the station does
 # not keep the answer in its cache. It gives the balance as the maximum cost
-# of the transaction (C17.FR.03).
+# of the transaction (C17.FR.03). The story checks only that the time is there.
 #
 # The operator first reads which limits the station supports, because the
 # CSMS sends no other limit (E16.FR.12).
@@ -56,7 +56,8 @@ Scenario: CSMS accepts a prepaid card and limits the cost to its balance
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}, "evse": {"id": 1,
           "connectorId": 1}, "idToken": {"idToken": "04C0C0C0", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted", "cacheExpiryDateTime": "<any>"},
-          "transactionLimit": {"maxCost": 25}} within 10 seconds [E01.FR.12, C17.FR.03]
+          "transactionLimit": {"maxCost": 25, "maxEnergy": "<none>", "maxTime": "<none>", "maxSoC": "<none>"}}
+          within 10 seconds [E01.FR.12, C17.FR.03, E16.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,

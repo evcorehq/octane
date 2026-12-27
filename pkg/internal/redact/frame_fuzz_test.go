@@ -32,8 +32,8 @@ func FuzzFrame(f *testing.F) {
 		got := redact.Frame(bytes.Clone(raw))
 
 		if !json.Valid(raw) {
-			if !bytes.Equal(got, raw) {
-				t.Fatalf("Frame(%q) = %q, want it unchanged", raw, got)
+			if want := redact.Text(string(raw)); string(got) != want {
+				t.Fatalf("Frame(%q) = %q, want %q", raw, got, want)
 			}
 
 			return

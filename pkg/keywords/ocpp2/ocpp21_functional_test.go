@@ -27,7 +27,7 @@ func Test_stationSends_aSend(t *testing.T) {
 	s := newScript21()
 	s.pass(t, sendStream)
 
-	want := `[6,"octane-notifyperiodiceventstrea-1","NotifyPeriodicEventStream",` +
+	want := `[6,"octane-notifyperiodi-hegozy2b7k-1","NotifyPeriodicEventStream",` +
 		`{"basetime":"2026-01-02T03:04:05Z","data":[{"t":0,"v":"230"}],"id":1,"pending":0}]`
 	if got := s.sent(t); got != want {
 		t.Errorf("sent %s, want %s", got, want)

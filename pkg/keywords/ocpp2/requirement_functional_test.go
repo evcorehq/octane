@@ -76,23 +76,23 @@ func Test_csmsAnswers_requirement(t *testing.T) {
 		"rule of the message": {
 			api.OCPP201, `station "CP01" sends MeterValues {"evseId": 1, "meterValue": [` +
 				`{"timestamp": "2026-01-02T03:04:05Z", "sampledValue": [{"value": 1}]}]}`,
-			`[4,"octane-metervalues-1",` + refusal, `the CSMS answers within 1 second`,
+			`[4,"octane-metervalues-hegozy2b7k-1",` + refusal, `the CSMS answers within 1 second`,
 			[]string{"J01.FR.18"},
 		},
 		"no rule of the message": {
-			api.OCPP201, sendHeartbeat, `[4,"octane-heartbeat-1",` + refusal,
+			api.OCPP201, sendHeartbeat, `[4,"octane-heartbeat-hegozy2b7k-1",` + refusal,
 			`the CSMS answers within 1 second`, nil,
 		},
 		"answer that is not valid": {
 			api.OCPP201, `station "CP01" sends MeterValues {"evseId": 1, "meterValue": [` +
 				`{"timestamp": "2026-01-02T03:04:05Z", "sampledValue": [{"value": 1}]}]}`,
-			`[3,"octane-metervalues-1",{"customData":1}]`, `the CSMS answers within 1 second`,
+			`[3,"octane-metervalues-hegozy2b7k-1",{"customData":1}]`, `the CSMS answers within 1 second`,
 			[]string{"Part 4 section 4.1.7"},
 		},
 		"value of the step": {
 			api.OCPP201, `station "CP01" sends MeterValues {"evseId": 1, "meterValue": [` +
 				`{"timestamp": "2026-01-02T03:04:05Z", "sampledValue": [{"value": 1}]}]}`,
-			`[4,"octane-metervalues-1",` + refusal, `the CSMS answers {} within 1 second`, nil,
+			`[4,"octane-metervalues-hegozy2b7k-1",` + refusal, `the CSMS answers {} within 1 second`, nil,
 		},
 	} {
 		s := newScript()

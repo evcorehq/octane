@@ -55,8 +55,9 @@ Scenario: CSMS limits the energy of a transaction
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 0,
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}, "evse": {"id": 1,
           "connectorId": 1}, "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxEnergy":
-          10000}} within 10 seconds [E01.FR.12, E16.FR.02]
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxEnergy": 10000,
+          "maxCost": "<none>", "maxTime": "<none>", "maxSoC": "<none>"}} within 10 seconds [E01.FR.12,
+          E16.FR.02, E16.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "LimitSet", "seqNo": 1,

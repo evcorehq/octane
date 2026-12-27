@@ -100,9 +100,10 @@ Scenario: CSMS sends the charging profile again after a reset
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}}
     Then  the CSMS answers within 10 seconds
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>"}} to station "CP01" within 30 seconds [E17.FR.15]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"id": 5301, "stackLevel": 0,
+          "chargingProfilePurpose": "TxProfile", "chargingProfileKind": "Relative", "transactionId":
+          "<transaction>", "chargingSchedule": [{"id": 1, "chargingRateUnit": "A", "chargingSchedulePeriod":
+          [{"startPeriod": 0, "limit": 8.0}]}]}} to station "CP01" within 30 seconds [E17.FR.15]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends TransactionEvent
