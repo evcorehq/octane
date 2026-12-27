@@ -181,7 +181,7 @@ func Test_unexpectedCall_notAllowed(t *testing.T) {
 
 	for call, want := range map[string]string{
 		`"SetVariables",{}`: "answer to SetVariables: the CSMS sent a message that is not valid",
-		`"Heartbeat",{}`:    "the CSMS sent another message: Heartbeat",
+		`"Heartbeat",{}`:    "only a station sends Heartbeat",
 		`"Reboot",{}`:       "Reboot",
 	} {
 		s := newScript()

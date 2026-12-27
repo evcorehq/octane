@@ -19,6 +19,9 @@ import (
 const (
 	// uploadedFile is the content of the file that a station uploads.
 	uploadedFile = "OCTANE test log\n"
+	// uploadedName is the name of that file, as in the GetLogResponse of the
+	// stories.
+	uploadedName = "diagnostics.log"
 	// anySuccess is the status of a step that takes each status from 200 to
 	// 299.
 	anySuccess = "2xx"
@@ -37,7 +40,7 @@ var (
 //	station {station:string} uploads a file to {location:string} without credentials and gets HTTP status {status:string}
 //
 // The station sends a small file with HTTP POST, as for a GetLogRequest (OCPP
-// 2.1 Part 2, N01.FR.26 to N01.FR.28). It uses the userinfo of the location for
+// 2.1 Part 2, N01.FR.19, N01.FR.21 and N01.FR.26 to N01.FR.28). It uses the userinfo of the location for
 // HTTP Basic authentication. The status is a number, or 2xx for each success.
 func stationUploads(setUser func(*url.URL)) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
@@ -49,6 +52,10 @@ func stationUploads(setUser func(*url.URL)) api.Func {
 		}
 
 		setUser(location)
+
+		if strings.HasSuffix(location.String(), "/") {
+			location = location.JoinPath(uploadedName)
+		}
 
 		got, err := request(ctx, state, http.MethodPost, location, uploadedFile)
 		if err != nil {
@@ -153,6 +160,8 @@ func exchange(
 
 	// A station uploads a file to the location that it got, and to no other one.
 	if method != http.MethodGet {
+		request.Header.Set("Content-Disposition", `form-data; name="uploadedfile"; filename="`+uploadedName+`"`)
+
 		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	}
 

@@ -79,6 +79,11 @@ func Frame(raw []byte) []byte {
 	return bytes.TrimSuffix(out.Bytes(), []byte("\n"))
 }
 
+// Value returns value, which stands in the JSON field name, as [Frame] scrubs it.
+func Value(name string, value any) any {
+	return scrubObject(map[string]any{name: value})[name]
+}
+
 // scrubValue recursively scrubs JSON values. Objects have credential keys
 // replaced; arrays have each element scrubbed; strings are scrubbed
 // as free text; other primitives are returned as-is.

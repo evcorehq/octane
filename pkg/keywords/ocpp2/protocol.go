@@ -57,6 +57,8 @@ type Protocol struct {
 	Parse func(data []byte) (Frame, error)
 	// Write returns the JSON text of a Call, a CallResult or a Send.
 	Write func(frame Frame) ([]byte, error)
+	// CheckErrorCode returns an error for a code that no CALLERROR can have.
+	CheckErrorCode func(code string) error
 	// Messages holds every Action of the version.
 	Messages map[string]Message
 }

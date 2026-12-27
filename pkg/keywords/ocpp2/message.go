@@ -27,6 +27,7 @@ const (
 var (
 	errWrongAnswer  = errors.New("the answer is for another message id")
 	errCallError    = errors.New("the CSMS answered with a CALLERROR")
+	errRefused      = errors.New("the CSMS refused an answer of the station with a CALLRESULTERROR")
 	errNoCall       = errors.New("want a CALL of the CSMS")
 	errWrongAction  = errors.New("the CSMS sent another message")
 	errNoPending    = api.MissingStepError("no message of a station waits for an answer; send one first")
@@ -102,6 +103,7 @@ const (
 	readyPrefix    = "ocpp2:ready_answer:"
 	csmsCallPrefix = "ocpp2:csms_call:"
 	valuePrefix    = "ocpp2:value:"
+	ongoingPrefix  = "ocpp2:ongoing:"
 )
 
 func valueKey(name string) string { return valuePrefix + name }
@@ -109,6 +111,11 @@ func valueKey(name string) string { return valuePrefix + name }
 func usedIDsKey(station string) string { return usedIDsPrefix + station }
 
 func heldKey(station string) string { return heldPrefix + station }
+
+// ongoingKey ignores the case of a transaction id, which is an identifierString.
+func ongoingKey(station, transaction string) string {
+	return ongoingPrefix + station + ":" + strings.ToLower(transaction)
+}
 
 func csmsCallKey(station, action string) string { return csmsCallPrefix + station + ":" + action }
 
@@ -210,7 +217,7 @@ func checkNewID(state api.State, station string, call Frame) error {
 func (k keywords) checkCommand(call Frame) error {
 	known, err := k.message(call.Action)
 	if err != nil {
-		return breaks(sectionFrame, err)
+		return breaks(sectionValidity, err)
 	}
 
 	if _, err := known.Request(call.Payload); err != nil {
@@ -258,6 +265,12 @@ func (k keywords) receiveAnswer(
 			)
 
 			continue
+		}
+
+		// It has the id of the answer that it refuses (OCPP 2.1 Part 4, section
+		// 4.1.4).
+		if message.Type == CallResultError {
+			return Frame{}, fmt.Errorf("%w: %s: %s", errRefused, message.ErrorCode, message.ErrorDescription)
 		}
 
 		if message.ID != call.messageID {

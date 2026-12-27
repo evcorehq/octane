@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // isQuestion reports whether action only tells a station something or asks for
@@ -106,6 +108,45 @@ func harmlessAnswer(action string, request json.RawMessage) (json.RawMessage, er
 	}
 
 	return nil, nil
+}
+
+// keepTransaction remembers whether the transaction of event, the payload of a
+// TransactionEvent of station, is ongoing.
+func keepTransaction(state api.State, station string, event json.RawMessage) {
+	fields, err := readObject(event)
+	if err != nil {
+		return // the message is valid, so this does not happen
+	}
+
+	if info, ok := fields["transactionInfo"].(map[string]any); ok {
+		state.Stash(ongoingKey(station, fmt.Sprint(info["transactionId"])), fields["eventType"] != "Ended")
+	}
+}
+
+// transactionStatus returns the answer of station to a GetTransactionStatus. It
+// says whether the transaction is ongoing when request names one (Part 2,
+// E14.FR.01 to E14.FR.06).
+func transactionStatus(state api.State, station string, request json.RawMessage) (json.RawMessage, error) {
+	var fields struct {
+		TransactionID string `json:"transactionId"`
+	}
+
+	if err := json.Unmarshal(request, &fields); err != nil {
+		return nil, fmt.Errorf("read the request: %w", err)
+	}
+
+	status := map[string]bool{"messagesInQueue": false}
+
+	if fields.TransactionID != "" {
+		key := ongoingKey(station, fields.TransactionID)
+		value, _ := state.Pop(key)
+		state.Stash(key, value)
+
+		ongoing, isKnown := value.(bool)
+		status["ongoingIndicator"] = isKnown && ongoing
+	}
+
+	return json.Marshal(status) //nolint:wrapcheck // the callers name the message
 }
 
 // answerEach returns a response with one result in the field to for each item in

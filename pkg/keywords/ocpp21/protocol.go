@@ -20,9 +20,14 @@ var errFrameType = errors.New("the keywords do not use this message type")
 // before any story runs.
 func Register() {
 	ocpp2.Register(ocpp2.Protocol{
-		Version:  api.OCPP21,
-		Parse:    parse,
-		Write:    write,
+		Version: api.OCPP21,
+		Parse:   parse,
+		Write:   write,
+		CheckErrorCode: func(code string) error {
+			_, err := ocpp21json.ParseErrorCode(code)
+
+			return err //nolint:wrapcheck // the caller names the step
+		},
 		Messages: messages(),
 	})
 }

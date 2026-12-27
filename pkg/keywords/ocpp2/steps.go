@@ -38,6 +38,10 @@ func (k keywords) stationSends(ctx context.Context, state api.State, args api.Ar
 		state.Stash(pendingKey, call)
 	}
 
+	if action == "TransactionEvent" {
+		keepTransaction(state, station, message.Payload)
+	}
+
 	state.Logf("station %q sent %s (message id %s)", station, action, call.messageID)
 
 	return nil
@@ -122,6 +126,11 @@ func checkPayload(state api.State, args api.Args, station string, valid Check, p
 		return breaks(sectionValidity, err)
 	}
 
+	// JSON allows null for no payload (Part 4, section 4.1.5).
+	if string(payload) == "null" {
+		payload = []byte("{}")
+	}
+
 	got, err := readObject(payload)
 	if err != nil {
 		return err
@@ -137,6 +146,11 @@ func checkPayload(state api.State, args api.Args, station string, valid Check, p
 // It passes when the CSMS answers the last CALL of a station with a CALLERROR
 // that has the error code (Part 4, section 4.3).
 func (k keywords) csmsAnswersWithError(ctx context.Context, state api.State, args api.Args) error {
+	want := args.String("code")
+	if err := k.protocol.CheckErrorCode(want); err != nil {
+		return storyMistake(err)
+	}
+
 	call, err := popPending(state)
 	if err != nil {
 		return err
@@ -154,7 +168,7 @@ func (k keywords) csmsAnswersWithError(ctx context.Context, state api.State, arg
 		)
 	}
 
-	if want := args.String("code"); message.ErrorCode != want {
+	if message.ErrorCode != want {
 		return fmt.Errorf(
 			"station %q: answer to %s: %w: %s, want %s",
 			call.station, call.action, errNotCallError, message.ErrorCode, want,
@@ -307,24 +321,24 @@ func (k keywords) unexpectedAnswer(
 		state.Stash(key, ready)
 	}
 
-	if !isReady && (call.Action == expected || (expected == "" && !isQuestion(call.Action))) {
+	if !isReady && call.Action == expected {
 		return nil, nil
 	}
 
-	known, err := k.message(call.Action)
-	if err != nil {
+	if err := k.checkCommand(call); err != nil {
 		return nil, err
 	}
 
-	if _, err := known.Request(call.Payload); err != nil {
-		return nil, breaks(sectionValidity, fmt.Errorf("the CSMS sent a message that is not valid: %w", err))
-	}
-
-	if isReady {
+	switch {
+	case isReady:
 		return ready, nil
+	case expected == "" && !isQuestion(call.Action):
+		return nil, nil
+	case call.Action == "GetTransactionStatus":
+		return transactionStatus(state, station, call.Payload)
+	default:
+		return harmlessAnswer(call.Action, call.Payload)
 	}
-
-	return harmlessAnswer(call.Action, call.Payload)
 }
 
 func (k keywords) checkCall(state api.State, args api.Args, action string, call Frame) error {
@@ -428,6 +442,10 @@ func (k keywords) answerPayload(state api.State, args api.Args, action string) (
 // CALLERROR that has the error code (Part 4, section 4.3).
 func (k keywords) stationAnswersWithError(ctx context.Context, state api.State, args api.Args) error {
 	station, action, code := args.String("station"), args.String("action"), args.String("code")
+
+	if err := k.protocol.CheckErrorCode(code); err != nil {
+		return fmt.Errorf("station %q: answer to %s: %w", station, action, storyMistake(err))
+	}
 
 	call, err := popCSMSCall(state, station, action)
 	if err == nil {

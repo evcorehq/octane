@@ -88,7 +88,7 @@ func decodeText(got any) ([]byte, error) {
 func checkOCSPResponse(got, hashData any) error {
 	wanted, err := serialNumbers(hashData)
 	if err != nil {
-		return err
+		return storyMistake(err)
 	}
 
 	encoded, err := decodeText(got)
