@@ -27,7 +27,8 @@ var errNotTLSEndpoint = errors.New("transport: want a wss URL with a host")
 // cfg says what the client offers: TLS versions, cipher suites, and the CAs
 // it trusts. Unlike [Dial], ProbeTLS keeps the lowest TLS version of cfg,
 // so a caller can check that a server refuses an old version. A nil cfg
-// means the defaults of crypto/tls. A failed handshake returns
+// means the defaults of crypto/tls. It verifies the certificate as [Dial] does.
+// A failed handshake returns
 // [*TLSValidationError].
 func ProbeTLS(ctx context.Context, rawURL string, cfg *tls.Config) (tls.ConnectionState, error) {
 	none := tls.ConnectionState{}
@@ -49,7 +50,14 @@ func ProbeTLS(ctx context.Context, rawURL string, cfg *tls.Config) (tls.Connecti
 	ctx, cancel := context.WithTimeout(ctx, defaultHandshakeTimeout)
 	defer cancel()
 
-	dialer := &tls.Dialer{Config: cfg}
+	config := cfg.Clone()
+	if config == nil {
+		config = new(tls.Config)
+	}
+
+	verifyServer(config, parsed.Hostname())
+
+	dialer := &tls.Dialer{Config: config}
 
 	conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(parsed.Hostname(), port))
 	if err != nil {

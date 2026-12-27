@@ -4,6 +4,7 @@ package primitive
 
 import (
 	"context"
+	"crypto/tls"
 	"fmt"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -61,6 +62,8 @@ func dial(
 	handle string,
 	opts transport.DialOptions,
 ) error {
+	opts.TLSConfig = &tls.Config{RootCAs: state.Security().RootCAs, MinVersion: tls.VersionTLS12}
+
 	sta, err := transport.Dial(ctx, rawURL, opts)
 	if err != nil {
 		return fmt.Errorf(

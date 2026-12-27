@@ -5,7 +5,7 @@
 - **Amended:** 2026-12-26 — only a passed story is stored, so `status` is
   always `passed`. A failed story runs again in the next run. The hash of the
   endpoint covers every CSMS address of the run, the client certificate, the
-  TLS check, and whether there is a control endpoint. The hash of the
+  CA file, and whether there is a control endpoint. The hash of the
   parameters also covers the values of the run (ADR 0031)
 - **Amended:** 2026-12-26 — `octane cache prune` takes the lock of an entry
   before it deletes it, skips an entry in use, and keeps the fanout

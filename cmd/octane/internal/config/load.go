@@ -3,8 +3,10 @@
 package config
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -18,7 +20,8 @@ import (
 // an error: a missing config file is not an error — the caller
 // proceeds with built-in defaults.
 //
-// If the file exists but its YAML is malformed, Load returns the
+// If the file exists but its YAML is malformed, or has a key that [Config]
+// does not have, Load returns the
 // zero [Config] and a non-nil error. The caller should map this
 // condition to [exitcode.ConfigError] (exit 64).
 func Load(path string) (Config, error) {
@@ -33,8 +36,12 @@ func Load(path string) (Config, error) {
 
 	cfg := Default()
 
-	err = yaml.Unmarshal(data, &cfg)
-	if err != nil {
+	decoder := yaml.NewDecoder(bytes.NewReader(data))
+	decoder.KnownFields(true)
+
+	// An empty file has no document: the decoder returns io.EOF.
+	err = decoder.Decode(&cfg)
+	if err != nil && !errors.Is(err, io.EOF) {
 		return Config{}, fmt.Errorf("config: parse %q: %w", path, err)
 	}
 

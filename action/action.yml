@@ -51,7 +51,7 @@ inputs:
     required: false
     default: ""
   csms-ca-file:
-    description: "Path to a PEM file with the CAs that stations trust for security profiles 2 and 3. Empty means the CAs of the system."
+    description: "Path to a PEM file with the CAs that stations trust on TLS connections. Empty means the CAs of the system."
     required: false
     default: ""
   csms-client-certificate-endpoint:

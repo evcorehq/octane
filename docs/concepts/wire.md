@@ -122,7 +122,8 @@ when the right answer comes after it.
 ### TLS
 
 `Dial` verifies the certificate of the CSMS on every `wss` connection. No option
-turns this off. `DialOptions.TLSConfig` names the CAs to trust.
+turns this off. `DialOptions.TLSConfig` names the CAs to trust. The name of the CSMS stands in the
+subjectAltName or, without one, in the commonName (ADR 0044).
 
 ### Subprotocol negotiation
 

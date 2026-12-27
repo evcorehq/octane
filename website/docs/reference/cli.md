@@ -59,7 +59,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--fleet-csms-endpoint` | string | `` | Base WebSocket URL of the CSMS as the stations of a fleet see it, e.g. `ws://host.docker.internal:9210/`. Default: `--csms-endpoint`. |
 | `--csms-basic-auth-endpoint` | string | `` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | string | `` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
-| `--csms-ca-file` | string | `` | PEM file with the CAs that stations trust for security profiles 2 and 3. Default: the CAs of the system. |
+| `--csms-ca-file` | string | `` | PEM file with the CAs that stations trust on TLS connections. Default: the CAs of the system. |
 | `--csms-client-certificate-endpoint` | string | `` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
 | `--csms-tls-ecdsa-endpoint` | string | `` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-tls-endpoint`. |
 | `--csms-client-certificate-ecdsa-endpoint` | string | `` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |

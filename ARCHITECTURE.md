@@ -12,7 +12,7 @@
 >
 > **Audience:** engineers, certification reviewers, and contributors.
 >
-> **Scope:** OCTANE v0. Decisions tracked through ADR 0043.
+> **Scope:** OCTANE v0. Decisions tracked through ADR 0044.
 > **Last reviewed:** 2026-12-26
 
 ---
@@ -461,7 +461,7 @@ Each cache entry is keyed by the SHA-256 of the tuple:
 |---------------------|----------------------------------------------------------------------------|
 | `test_id`           | story `Id` Meta key                                                        |
 | `scope_key`         | station handle for `per-station`, run ID for `per-run`, empty for `global` |
-| `csms_endpoint_sha` | SHA-256 of the CSMS addresses, client certificate, TLS check, control use  |
+| `csms_endpoint_sha` | SHA-256 of the CSMS addresses, client certificate, CA file, control use    |
 | `octane_version`    | from build info                                                            |
 | `ocpp_version`      | from story Meta or config                                                  |
 | `story_content_sha` | SHA-256 of story file + transitively all prerequisites' content            |
@@ -820,7 +820,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0043. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0044. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -868,6 +868,7 @@ are Accepted.
 | 0041 | Invalid Station Certificates From the Operator                                 |
 | 0042 | A Failed Step Names the Requirement It Enforces                                |
 | 0043 | Every Report Format Is Written From One Model                                  |
+| 0044 | The Name of the CSMS Can Stand in the commonName                               |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

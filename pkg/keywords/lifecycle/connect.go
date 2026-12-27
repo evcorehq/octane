@@ -4,6 +4,7 @@ package lifecycle
 
 import (
 	"context"
+	"crypto/tls"
 	"fmt"
 	"net/url"
 	"strings"
@@ -57,6 +58,7 @@ func connectToCSMS(version api.OCPPVersion) api.Func {
 
 		sta, err := transport.Dial(ctx, address, transport.DialOptions{
 			Subprotocols: []string{version.Subprotocol()},
+			TLSConfig:    &tls.Config{RootCAs: state.Security().RootCAs, MinVersion: tls.VersionTLS12},
 		})
 		if err != nil {
 			return fmt.Errorf(

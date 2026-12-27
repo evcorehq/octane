@@ -205,12 +205,25 @@ func Test_lifecycle_security_missingSettings(t *testing.T) {
 func newCertificate(t *testing.T, subject pkix.Name, key crypto.Signer) (tls.Certificate, *x509.Certificate) {
 	t.Helper()
 
+	return newNamedCertificate(t, subject, key, serverHost)
+}
+
+// newNamedCertificate is newCertificate with names in the subjectAltName. Without
+// names the certificate has none.
+func newNamedCertificate(
+	t *testing.T,
+	subject pkix.Name,
+	key crypto.Signer,
+	names ...string,
+) (tls.Certificate, *x509.Certificate) {
+	t.Helper()
+
 	template := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
 		Subject:               subject,
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(time.Hour),
-		DNSNames:              []string{serverHost},
+		DNSNames:              names,
 		IsCA:                  true,
 		BasicConstraintsValid: true,
 	}

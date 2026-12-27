@@ -11,6 +11,7 @@ import (
 
 	"github.com/evcorehq/octane/cmd/octane/internal/adaptercheck"
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // newAdapterCmd constructs and returns the "octane adapter" subcommand group.
@@ -83,6 +84,11 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 			flagConnection)
 	}
 
+	var trusted api.Security
+	if err := loadRoots(&trusted, flags.csmsCAFile); err != nil {
+		dieErrf(exitcode.ConfigError, "octane: --%s: %v\n", flagCAFile, err)
+	}
+
 	controller := newControlClient(flags)
 
 	results, err := adaptercheck.Run(ctx, flags.controlEndpoint, secret(flags.controlTokenEnv, controlTokenEnv))
@@ -91,7 +97,7 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 	}
 
 	if flags.csmsEndpoint != "" {
-		results = append(results, adaptercheck.RunCommand(ctx, flags.csmsEndpoint, controller))
+		results = append(results, adaptercheck.RunCommand(ctx, flags.csmsEndpoint, trusted.RootCAs, controller))
 	}
 
 	if err := printChecks(out, results, format); err != nil {

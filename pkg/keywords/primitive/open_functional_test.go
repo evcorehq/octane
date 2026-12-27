@@ -12,6 +12,7 @@ package primitive_test
 
 import (
 	"context"
+	"crypto/x509"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -250,5 +251,30 @@ func Test_primitive_openWebSocketWithSubprotocol_Mismatch(t *testing.T) {
 			"open-with-subprotocol keyword Func: want error on subprotocol " +
 				"mismatch, got nil",
 		)
+	}
+}
+
+// The station trusts the CAs of the run.
+func Test_primitive_open_privateCA(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if conn, err := websocket.Accept(w, r, nil); err == nil {
+			conn.CloseRead(context.Background())
+		}
+	}))
+	defer server.Close()
+
+	roots := x509.NewCertPool()
+	roots.AddCert(server.Certificate())
+
+	state := mock.NewMockState()
+	state.SetSecurity(api.Security{RootCAs: roots})
+
+	args := api.NewArgs(map[string]any{
+		"url": strings.Replace(server.URL, "https", "wss", 1), "station": handleStation,
+	})
+	if err := resolveFunc(t, patternOpen)(t.Context(), state, args); err != nil {
+		t.Errorf("open: %v", err)
 	}
 }
