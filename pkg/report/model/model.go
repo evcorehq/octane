@@ -268,7 +268,13 @@ func (s StoryReport) Reason() string {
 		return ""
 	}
 
-	for _, severity := range []string{SeverityError, SeverityWarning, SeverityInfo} {
+	severities := []string{SeverityError, SeverityWarning, SeverityInfo}
+	if s.Status == StatusSkipped {
+		// An error is then one of the Teardown, which runs for a skipped story too.
+		severities = []string{SeverityWarning, SeverityError, SeverityInfo}
+	}
+
+	for _, severity := range severities {
 		for _, finding := range s.Findings {
 			if finding.Severity == severity {
 				return finding.Message

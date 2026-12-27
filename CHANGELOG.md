@@ -21,6 +21,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- A control adapter that answers `502` without `csms_refused`, as a proxy does when the
+  adapter is down, is a failure of the setup, not of the CSMS. So is a step whose earlier
+  step did not run, and an empty value for the control contract.
+- `octane adapter check` checks the address in `--csms-endpoint` (exit code 64), and exits
+  with 2 when the station cannot connect to the CSMS. It has the flag `--csms-ca-file`.
 - A key that Octane does not know in `octane.yml`, such as a removed or misspelled one, is an
   error with exit code 64. Before, Octane ignored it.
 - `octane run` and `octane validate stories` exit with 64 when they find no story. Before, a
@@ -69,6 +74,19 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- `the CSMS presents a valid server certificate` accepted a wildcard certificate when its
+  commonName was a wildcard too.
+- A station connects again through an https proxy that has an IP address.
+- An error about a wrong address no longer shows the password in it. A password in a broken
+  `ChangeConfiguration` or `SetVariables` no longer stays in the reports.
+- `compare`, `score` and `--failed-from` with a report directory use the run that started
+  last, also when somebody gave the directory of a run another name.
+- The GitHub Action rates and compares the report of its own run, never an earlier one.
+- The reports give the right reason for a skipped story whose Teardown failed too.
+- `octane trend` leaves out a story whose `Spec-Ref` has no known section. `octane score`
+  also names such a story when no other story has its OCPP version.
+- The filter by version in `octane tui` shows the stories without a version, which it runs.
+- The man pages show the arguments, such as `<report>`.
 - A CSMS certificate that has its name only in the commonName, as OCPP asks for
   (A00.FR.309), is valid (ADR 0044). Before, every TLS story failed.
 - `the CSMS presents a valid server certificate` accepts the certificate of a CSMS with more

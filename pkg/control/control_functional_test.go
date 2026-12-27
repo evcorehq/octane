@@ -411,8 +411,8 @@ func TestClientInvalidArguments(t *testing.T) {
 	}
 
 	for name, call := range calls {
-		if err := call(); !errors.Is(err, control.ErrInvalidArgument) {
-			t.Errorf("%s: error = %v, want ErrInvalidArgument", name, err)
+		if err := call(); !errors.Is(err, control.ErrInvalidArgument) || !errors.Is(err, api.ErrSetup) {
+			t.Errorf("%s: error = %v, want ErrInvalidArgument, a wrong setup", name, err)
 		}
 	}
 
@@ -437,19 +437,28 @@ func TestNewInvalidEndpoint(t *testing.T) {
 func TestErrorMeaning(t *testing.T) {
 	t.Parallel()
 
-	for status, want := range map[int]error{
-		http.StatusNotImplemented:     api.ErrNotSupported,
-		http.StatusBadGateway:         nil,
-		http.StatusBadRequest:         api.ErrSetup,
-		http.StatusUnauthorized:       api.ErrSetup,
-		http.StatusNotFound:           api.ErrSetup,
-		http.StatusServiceUnavailable: api.ErrSetup,
+	type answer struct {
+		status int
+		code   string
+	}
+
+	for answer, want := range map[answer]error{
+		{http.StatusNotImplemented, "not_supported"}: api.ErrNotSupported,
+		{http.StatusBadGateway, "csms_refused"}:      nil,
+		// The answer of a proxy whose adapter does not run.
+		{http.StatusBadGateway, ""}:         api.ErrSetup,
+		{http.StatusBadRequest, ""}:         api.ErrSetup,
+		{http.StatusUnauthorized, ""}:       api.ErrSetup,
+		{http.StatusNotFound, ""}:           api.ErrSetup,
+		{http.StatusServiceUnavailable, ""}: api.ErrSetup,
 	} {
-		err := fmt.Errorf("operator step: %w", &control.Error{Operation: control.OpSendCommand, StatusCode: status})
+		err := fmt.Errorf("operator step: %w", &control.Error{
+			Operation: control.OpSendCommand, StatusCode: answer.status, Code: answer.code,
+		})
 
 		for _, meaning := range []error{api.ErrNotSupported, api.ErrSetup} {
 			if got := errors.Is(err, meaning); got != errors.Is(want, meaning) {
-				t.Errorf("HTTP %d: errors.Is(err, %q) = %v", status, meaning, got)
+				t.Errorf("HTTP %d %s: errors.Is(err, %q) = %v", answer.status, answer.code, meaning, got)
 			}
 		}
 	}

@@ -54,7 +54,7 @@ type Result struct {
 // for it.
 func Run(ctx context.Context, address, token string) ([]Result, error) {
 	if !isHTTPAddress(address) {
-		return nil, fmt.Errorf("%w: %q", ErrAddress, address)
+		return nil, ErrAddress // without the address, which can hold a password
 	}
 
 	// Never the shared [http.DefaultTransport]: other code can close its idle

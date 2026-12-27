@@ -15,6 +15,10 @@ const credentialNames = `password|passphrase|privatekey|clientcertificate|bearer
 	`idtoken|accesstoken|clientsecret|sharedsecret|apikey|secretkey|` +
 	`authorization|credential|basicauthpassword|apnpassword`
 
+// credentialKeys holds the names of the configuration keys and of the variables
+// whose value is a credential, as alternatives of a regular expression.
+const credentialKeys = `authorizationkey|basicauthpassword|apnpassword|vpnpassword|vpnkey`
+
 // credentialFieldRE matches JSON object keys that are likely to carry
 // credentials in OCPP-J payloads and similar structures.
 // The pattern is case-insensitive and requires an exact key match.
@@ -26,7 +30,7 @@ var credentialFieldRE = regexp.MustCompile(
 // OCPP 2.x whose value is a credential. A message names them in one field and has
 // the value in another.
 var credentialKeyRE = regexp.MustCompile(
-	`(?i)^(authorizationkey|basicauthpassword|apnpassword|vpnpassword|vpnkey)$`,
+	`(?i)^(` + credentialKeys + `)$`,
 )
 
 // jwtRE matches strings that look like Base64url-encoded JWT tokens
@@ -176,6 +180,18 @@ var (
 	// deepFieldRE matches such a field in a text that is quoted more than once.
 	deepFieldRE = regexp.MustCompile(`(?i)(\\{2,}"(?:` + credentialNames + `)\\+"\s*:\s*\\+")[^"\\]+`)
 
+	// namedCredentialRE matches the name of a credential in a text, which can have
+	// quotes with backslashes. The credential is then in one of the valueREs.
+	namedCredentialRE = regexp.MustCompile(`(?i)"(?:` + credentialKeys + `)\\*"`)
+
+	// valueREs match the value of a configuration key or of a variable: without
+	// backslashes, quoted once, and quoted more than once.
+	valueREs = []*regexp.Regexp{
+		regexp.MustCompile(`("(?:value|attributeValue)"\s*:\s*")(?:[^"\\]|\\.)+`),
+		regexp.MustCompile(`(\\"(?:value|attributeValue)\\"\s*:\s*\\")(?:[^"\\]|\\\\(?:\\.|[^\\]))+`),
+		regexp.MustCompile(`(\\{2,}"(?:value|attributeValue)\\+"\s*:\s*\\+")[^"\\]+`),
+	}
+
 	// userInfoRE matches the user and the password of a URL.
 	userInfoRE = regexp.MustCompile(`(?i)([a-z][a-z0-9+.-]*://)[^\s/?#"]+@`)
 
@@ -192,7 +208,12 @@ func Text(text string) string {
 	text = userInfoRE.ReplaceAllString(text, "${1}"+Placeholder+"@")
 	text = authSchemeRE.ReplaceAllString(text, "${1} "+Placeholder)
 
-	for _, field := range []*regexp.Regexp{fieldRE, quotedFieldRE, deepFieldRE} {
+	fields := []*regexp.Regexp{fieldRE, quotedFieldRE, deepFieldRE}
+	if namedCredentialRE.MatchString(text) {
+		fields = append(fields, valueREs...)
+	}
+
+	for _, field := range fields {
 		text = field.ReplaceAllString(text, "${1}"+Placeholder)
 	}
 

@@ -109,6 +109,21 @@ func TestStoryReport(t *testing.T) {
 	}
 }
 
+// The Teardown of a skipped story can fail too, but that is not why the story did
+// not run.
+func TestStoryReport_ReasonOfSkipped(t *testing.T) {
+	t.Parallel()
+
+	story := model.StoryReport{Status: model.StatusSkipped, Findings: []model.Finding{
+		{Severity: model.SeverityError, Message: "not connected"},
+		{Severity: model.SeverityWarning, Message: "no password"},
+	}}
+
+	if got := story.Reason(); got != "no password" {
+		t.Errorf("reason of a skipped story = %q, want the one of the skip", got)
+	}
+}
+
 // The clock can go back during a story.
 func TestFromRunner_DurationNotNegative(t *testing.T) {
 	t.Parallel()

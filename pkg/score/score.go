@@ -119,6 +119,9 @@ type Options struct {
 type Report struct {
 	FormulaVersion int            `json:"formulaVersion"`
 	Versions       []VersionScore `json:"versions"`
+	// NotRated holds the version and the id of the stories that do not count, as
+	// in [VersionScore], when their version has no score.
+	NotRated []string `json:"notRated,omitempty"`
 }
 
 // VersionScore is the score for one OCPP version.
@@ -219,12 +222,30 @@ func Calculate(runs []Run, options Options) (Report, error) {
 		report.Versions = append(report.Versions, one)
 	}
 
+	for _, version := range slices.Sorted(maps.Keys(notRated)) {
+		if versions[version] != nil {
+			continue
+		}
+
+		for _, id := range notRated[version] {
+			report.NotRated = append(report.NotRated, version+" "+id)
+		}
+	}
+
 	err = checkVersions(options.OutOfScope, versions)
 	if err != nil {
 		return Report{}, err
 	}
 
 	return report, nil
+}
+
+// IsRated reports whether the Spec-Ref of result names a section or a use case
+// that the score knows. Another story does not count.
+func IsRated(result Result) bool {
+	_, err := classify(result.OCPPVersion, result.SpecRef)
+
+	return err == nil
 }
 
 // storyKey names a story of one OCPP version.

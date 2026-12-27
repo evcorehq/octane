@@ -68,6 +68,8 @@ func Test_lifecycle_serverName(t *testing.T) {
 		"two addresses":                   {"csms.example.com", []string{"csms.example.com", serverHost}, true},
 		"commonName that no address has":  {"csms.example.com", []string{serverHost}, false},
 		"right commonName, other address": {serverHost, []string{"csms.example.com"}, false},
+		"wildcard in both":                {"*.example.com", []string{"*.example.com", serverHost}, false},
+		"wildcard for the commonName":     {"csms.example.com", []string{"*.example.com", serverHost}, false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

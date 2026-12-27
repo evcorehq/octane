@@ -3,6 +3,8 @@
 package main
 
 import (
+	"cmp"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -10,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -150,8 +153,6 @@ func reportFile(path string) (string, error) {
 		return direct, nil
 	}
 
-	// A run id starts with the time of the run, so the last name is the last
-	// run.
 	runs, err := reportsBelow(path)
 	if err != nil {
 		return "", err
@@ -161,7 +162,29 @@ func reportFile(path string) (string, error) {
 		return direct, nil
 	}
 
-	return slices.Max(runs), nil
+	return lastRun(runs), nil
+}
+
+// lastRun returns the report of the run that started last. A person can give the
+// directory of a run another name, so the names do not tell. A file that is no
+// report comes first.
+func lastRun(files []string) string {
+	started := make(map[string]time.Time, len(files))
+
+	for _, file := range files {
+		var report struct {
+			StartedAt time.Time `json:"startedAt"`
+		}
+
+		data, err := os.ReadFile(filepath.Clean(file))
+		if err == nil && json.Unmarshal(data, &report) == nil {
+			started[file] = report.StartedAt
+		}
+	}
+
+	return slices.MaxFunc(files, func(a, b string) int {
+		return cmp.Or(started[a].Compare(started[b]), cmp.Compare(a, b))
+	})
 }
 
 // reportsBelow returns the octane.json of each run in the directory dir.

@@ -384,8 +384,8 @@ from the messages of the story:
 
 | What you see | Who is wrong |
 |---|---|
-| `adapter answered HTTP 4xx` or `503` | The adapter, or the test setup |
-| `adapter answered HTTP 502` | Your CSMS refused the step. The message says why. |
+| `adapter answered HTTP 4xx` or `503`, or `502` without `csms_refused` | The adapter, a proxy before it, or the test setup |
+| `adapter answered HTTP 502 csms_refused` | Your CSMS refused the step. The message says why. |
 | The command never arrives | Your CSMS, or an adapter that said `202` too early. Send the same command by hand. |
 | The command arrives with another payload than the step asks for | The adapter changed it, or your API did |
 | The command is right, and the answer of the CSMS is not | **Your CSMS.** Read the requirement that the step names. |

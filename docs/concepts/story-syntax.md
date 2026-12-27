@@ -207,7 +207,7 @@ Meta
 
 Scenario: CSMS handles a Faulted reservation response
     When  the CSMS sends ReserveNow with connectorId {connectorId}
-          and idTag "{idTag}" to station "CP01"
+          and idTag "{idTag}" to station "CP01" within 30 seconds
     Then  station "CP01" responds with ReserveNow.conf status "Faulted"
 ```
 

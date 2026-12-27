@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 #
 # Tests of entrypoint.sh. A small script stands for octane: it writes the
-# arguments of a run to the file args, its run ends with RUN_EXIT, and its score
-# with SCORE_EXIT.
+# arguments of a run to the file args and the report reports/02B, unless NO_REPORT
+# is set. Its run ends with RUN_EXIT, and its score with SCORE_EXIT.
 
 bats_require_minimum_version 1.5.0
 
@@ -15,9 +15,17 @@ setup() {
 #!/usr/bin/env bash
 echo "$*" >> calls
 case "$*" in
-  *" run "* | "run "*) echo "$*" > args; exit "${RUN_EXIT:-0}" ;;
-  "score --format json reports/") echo '{"formulaVersion":1}' ;;
-  "score reports/") echo "OCPP 1.6   677"; exit "${SCORE_EXIT:-0}" ;;
+  *" run "* | "run "*)
+    echo "$*" > args
+    if [ -z "${NO_REPORT:-}" ] && [ "${RUN_EXIT:-0}" -le 1 ]; then
+      mkdir -p reports/02B
+      touch reports/02B/octane.json
+      [ ! -e new.md ] || cp new.md reports/02B/report.md
+    fi
+    exit "${RUN_EXIT:-0}" ;;
+  "compare base reports/02B") echo "differs"; exit 1 ;;
+  "score --format json reports/02B") echo '{"formulaVersion":1}' ;;
+  "score reports/02B") echo "OCPP 1.6   677"; exit "${SCORE_EXIT:-0}" ;;
   *) echo "unexpected: $*" >&2; exit 99 ;;
 esac
 EOF
@@ -86,16 +94,17 @@ action() {
   grep -q -- "--report-format junit,robot" args
 }
 
-@test "report.md of the last run goes to the summary of the job" {
-  mkdir -p reports/01A reports/01B
-  touch reports/01A/octane.json reports/01B/octane.json
-  echo "old report" > reports/01A/report.md
+@test "report.md of this run goes to the summary of the job" {
+  mkdir -p reports/01A reports/baseline
+  touch reports/01A/octane.json reports/baseline/octane.json
+  echo "old report" | tee reports/01A/report.md > reports/baseline/report.md
 
   run action
   [ "${status}" -eq 0 ]
   [ ! -e summary ]
 
-  echo "new report" > reports/01B/report.md
+  rm -r reports/02B
+  echo "new report" > new.md
   RUN_EXIT=1 run action
   [ "${status}" -eq 1 ]
   [ "$(cat summary)" = "new report" ]
@@ -146,6 +155,30 @@ action() {
   run action max-parallel=1
   [[ "$(cat args)" == *"--max-parallel 1 "* ]]
   grep -A 3 "^  max-parallel:" "${ACTION_YML}" | grep -q 'default: ""'
+}
+
+@test "the report of this run is compared, not the one with the last name" {
+  mkdir -p reports/baseline
+  touch reports/baseline/octane.json
+
+  run action compare-to=base score=true
+  [ "${status}" -eq 1 ]
+  grep -qx "compare base reports/02B" calls
+  grep -qx "compare-exit-code=1" output
+  grep -q "OCPP 1.6   677" summary
+}
+
+@test "without a story to run, an earlier report is not used" {
+  mkdir -p reports/01A
+  touch reports/01A/octane.json
+  echo "old report" > reports/01A/report.md
+
+  NO_REPORT=1 run action compare-to=base score=true failed-from=reports
+  [ "${status}" -eq 0 ]
+  [[ "$(cat calls)" != *"compare"* ]]
+  grep -qx "compare-exit-code=" output
+  grep -qx "score-path=" output
+  [ ! -e summary ]
 }
 
 @test "a run that did not end has nothing to compare" {

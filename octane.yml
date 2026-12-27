@@ -1,4 +1,4 @@
-# OCTANE configuration — adjust csmsEndpoint before running.
+# OCTANE configuration. The address of the CSMS is a flag or a connection profile.
 # Run: go run ./cmd/octane run --csms-endpoint ws://localhost:9210
 
 storiesDir:  scenarios/v16

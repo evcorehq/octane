@@ -294,6 +294,7 @@ octane adapter check [address] [flags]
 |---|---|---|---|
 | `--connection` | string | `` | [Connection profile](../concepts/profiles.md) with the address of the adapter and of the CSMS. |
 | `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS. With it, the check also connects a station over OCPP 1.6 and checks that a command arrives. |
+| `--csms-ca-file` | string | `` | PEM file with the CAs that the station trusts on a TLS connection. Default: the CAs of the system. |
 | `--format` | string | `text` | `text` or `json`. |
 
 Each request has one of these results:
@@ -311,7 +312,8 @@ answers `501`. The bearer token comes from `OCTANE_CONTROL_TOKEN`.
 
 **Exit codes.** `0` the adapter keeps the contract · `1` an answer breaks it ·
 `64` wrong flag or address · `2` no adapter
-answers at the address, or the check was stopped.
+answers at the address, the station cannot connect to the CSMS, or the check was
+stopped.
 
 ```bash
 octane adapter check http://localhost:8100
@@ -335,7 +337,7 @@ ERROR: scenarios/v16/broken.story: <message>
 ```
 
 **Exit codes.** `0` when every file is valid; `64` when any file fails to
-parse.
+parse, or no story is found.
 
 ## `octane compare`
 
@@ -355,7 +357,7 @@ so a later message must carry the same `transactionId`. One line is printed per 
 `reports match`. Run both without `--no-trace-on-pass`.
 
 **Exit codes.** `0` when the reports match; `1` when they differ; `64`
-when a report cannot be read or is not a report.
+when a report cannot be read or is not a report, or when both are the same run.
 
 ## `octane score`
 

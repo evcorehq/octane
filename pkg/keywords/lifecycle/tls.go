@@ -120,9 +120,18 @@ func checkCertificate(certificate *x509.Certificate, host string) error {
 
 // namesBoth reports whether the subjectAltName of certificate holds name and
 // host. A CSMS with more than one address may present such a certificate (note at
-// A00.FR.511).
+// A00.FR.511). A wildcard is no address, so it matches nothing here.
 func namesBoth(certificate *x509.Certificate, name, host string) bool {
-	return certificate.VerifyHostname(name) == nil && certificate.VerifyHostname(host) == nil
+	names := slices.Clone(certificate.DNSNames)
+	for _, address := range certificate.IPAddresses {
+		names = append(names, address.String())
+	}
+
+	holds := func(wanted string) bool {
+		return slices.ContainsFunc(names, func(one string) bool { return strings.EqualFold(one, wanted) })
+	}
+
+	return !strings.Contains(name, "*") && holds(name) && holds(host)
 }
 
 // breaks returns err with the requirement that the CSMS broke.

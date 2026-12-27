@@ -50,8 +50,11 @@ func Test_octane_ManGolden(t *testing.T) {
 	date := time.Date(2026, time.June, 29, 0, 0, 0, 0, time.UTC)
 	header := &doc.GenManHeader{Title: "OCTANE", Section: "1", Date: &date}
 
+	root := newRootCmd()
+	escapeAngles(root)
+
 	dir := t.TempDir()
-	if err := doc.GenManTree(newRootCmd(), header, dir); err != nil {
+	if err := doc.GenManTree(root, header, dir); err != nil {
 		t.Fatalf("GenManTree: %v", err)
 	}
 

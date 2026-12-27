@@ -4,7 +4,9 @@
 - **Date:** 2026-12-26
 - **Amended:** 2026-12-27 — a story whose `Spec-Ref` names no known section
   does not count, and the score names it (section 3). A certificate with an
-  unknown OCPP version is an error (section 6)
+  unknown OCPP version is an error (section 6). A `502` without `csms_refused`,
+  a value that the control contract does not take, and a step that finds no
+  earlier step are setup failures (section 2)
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** II (Two Surfaces, One Engine) — kept;
   IV (Determinism) — kept, see section 7; V (Stdlib-Heavy) — kept, no new
@@ -73,8 +75,9 @@ Each failed story in `octane.json` gets the field `failure`:
 
 The first failure decides, since the later ones often follow from it. These are
 setup failures: the control adapter cannot be reached, or answers with an error
-other than `501` and `502`; no keyword matches the step, or a parameter of it is
-missing.
+other than `501` and `502 csms_refused`; no keyword matches the step, or a
+parameter of it is missing or empty; the step needs an earlier step that the run
+does not have, as when one file runs without its prerequisites.
 
 `502 csms_refused` is no setup failure. The adapter passed on a valid request
 and the CSMS refused it, so the message that the specification requires never

@@ -224,10 +224,10 @@ changelog:
   sort: asc
   groups:
     - title: Features
-      regexp: "^.*feat[(\\w)]*:+.*$"
+      regexp: "^.*?feat(\\([^)]*\\))?!?:.+$"
       order: 0
     - title: Fixes
-      regexp: "^.*fix[(\\w)]*:+.*$"
+      regexp: "^.*?fix(\\([^)]*\\))?!?:.+$"
       order: 1
     - title: Other
       order: 999

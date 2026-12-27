@@ -63,9 +63,8 @@ and `global` for setup shared across the cache window — see
 
 ## Reporting and determinism
 
-Per-station state, per-step latencies, and wire traces are recorded for
-**every** station, so a report shows exactly what each handle sent and
-received.
+A report has the OCPP messages of **all** stations of a story, in their order,
+and the time that the story took.
 
 ## Next
 

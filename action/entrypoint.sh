@@ -123,43 +123,53 @@ STORY_PATHS=(${INPUT_STORIES:-scenarios/})
 # Execute octane — temporarily disable errexit so we can capture exit code
 # ---------------------------------------------------------------------------
 
+REPORT_DIR="${INPUT_REPORT_DIR:-reports/}"
+
+# reports lists the report of each run in the report directory.
+reports() {
+    (shopt -s nullglob; printf '%s\n' "${REPORT_DIR%/}"/*/octane.json)
+}
+
+REPORTS_BEFORE="$(reports)"
+
 set +e
 "${OCTANE_BIN}" "${GLOBAL_ARGS[@]}" run "${RUN_ARGS[@]}" "${STORY_PATHS[@]}"
 OCTANE_EXIT=$?
 set -e
 
 # ---------------------------------------------------------------------------
-# Write outputs to GITHUB_OUTPUT
+# Find the report of this run. The directory can hold reports of earlier runs.
+# Exit codes 0 and 1 are those of a run that ended. It leaves no new report when
+# input failed-from names a report without a failed story: then nothing ran.
 # ---------------------------------------------------------------------------
 
-REPORT_DIR="${INPUT_REPORT_DIR:-reports/}"
+RUN_DIR=""
 
-# ---------------------------------------------------------------------------
-# Show report.md in the summary of the job. The names of the run directories
-# sort by time, so the last one is that of this run.
-# ---------------------------------------------------------------------------
-
-if [[ -n "${GITHUB_STEP_SUMMARY:-}" && "${OCTANE_EXIT}" -le 1 ]]; then
-    shopt -s nullglob
-    RUN_DIRS=("${REPORT_DIR%/}"/*/octane.json)
-    shopt -u nullglob
-
-    if [[ "${#RUN_DIRS[@]}" -gt 0 ]]; then
-        MARKDOWN="${RUN_DIRS[-1]%octane.json}report.md"
-        [[ ! -f "${MARKDOWN}" ]] || cat "${MARKDOWN}" >> "${GITHUB_STEP_SUMMARY}"
-    fi
+if [[ "${OCTANE_EXIT}" -le 1 ]]; then
+    while IFS= read -r REPORT; do
+        if [[ -n "${REPORT}" && $'\n'"${REPORTS_BEFORE}"$'\n' != *$'\n'"${REPORT}"$'\n'* ]]; then
+            RUN_DIR="${REPORT%/octane.json}"
+        fi
+    done < <(reports)
 fi
 
 # ---------------------------------------------------------------------------
-# Compare with a baseline report, when one is given. Exit codes 0 and 1 are
-# those of a run that ended: any other one leaves no new report to use.
+# Show report.md in the summary of the job.
+# ---------------------------------------------------------------------------
+
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" && -n "${RUN_DIR}" && -f "${RUN_DIR}/report.md" ]]; then
+    cat "${RUN_DIR}/report.md" >> "${GITHUB_STEP_SUMMARY}"
+fi
+
+# ---------------------------------------------------------------------------
+# Compare with a baseline report, when one is given.
 # ---------------------------------------------------------------------------
 
 COMPARE_EXIT=""
 
-if [[ -n "${INPUT_COMPARE_TO:-}" && "${OCTANE_EXIT}" -le 1 ]]; then
+if [[ -n "${INPUT_COMPARE_TO:-}" && -n "${RUN_DIR}" ]]; then
     set +e
-    "${OCTANE_BIN}" compare "${INPUT_COMPARE_TO}" "${REPORT_DIR}"
+    "${OCTANE_BIN}" compare "${INPUT_COMPARE_TO}" "${RUN_DIR}"
     COMPARE_EXIT=$?
     set -e
 fi
@@ -170,10 +180,10 @@ fi
 
 SCORE_PATH=""
 
-if [[ "${INPUT_SCORE:-false}" == "true" && "${OCTANE_EXIT}" -le 1 ]]; then
-    if SCORE_TEXT="$("${OCTANE_BIN}" score "${REPORT_DIR}")"; then
+if [[ "${INPUT_SCORE:-false}" == "true" && -n "${RUN_DIR}" ]]; then
+    if SCORE_TEXT="$("${OCTANE_BIN}" score "${RUN_DIR}")"; then
         SCORE_PATH="${REPORT_DIR%/}/score.json"
-        "${OCTANE_BIN}" score --format json "${REPORT_DIR}" > "${SCORE_PATH}"
+        "${OCTANE_BIN}" score --format json "${RUN_DIR}" > "${SCORE_PATH}"
         printf '%s\n' "${SCORE_TEXT}"
 
         if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
@@ -183,6 +193,10 @@ if [[ "${INPUT_SCORE:-false}" == "true" && "${OCTANE_EXIT}" -le 1 ]]; then
         echo "octane-action: this run has no score" >&2
     fi
 fi
+
+# ---------------------------------------------------------------------------
+# Write outputs to GITHUB_OUTPUT
+# ---------------------------------------------------------------------------
 
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     printf 'exit-code=%d\n' "${OCTANE_EXIT}" >> "${GITHUB_OUTPUT}"

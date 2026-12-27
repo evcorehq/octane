@@ -851,6 +851,10 @@ type SelectedStory struct {
 
 	// OCPPVersion is the version that the story runs in.
 	OCPPVersion string
+
+	// AnyVersion reports whether no tag of the story names an OCPP version. The
+	// story then runs in the version of the run.
+	AnyVersion bool
 }
 
 // Select returns the stories that [Run] runs for cfg, in the order of their
@@ -867,6 +871,7 @@ func Select(cfg Config) ([]SelectedStory, error) {
 		selected[index] = SelectedStory{
 			Story:       storyAST,
 			OCPPVersion: resolveOCPPVersion(storyAST.Meta.Tags, cfg.OCPPVersion),
+			AnyVersion:  len(declaredVersions(storyAST.Meta.Tags)) == 0,
 		}
 	}
 
