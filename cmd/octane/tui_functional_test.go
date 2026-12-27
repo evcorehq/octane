@@ -35,16 +35,6 @@ func TestTUICommand_NeedsTerminal(t *testing.T) {
 func TestRunCommand_ForTUI(t *testing.T) {
 	t.Parallel()
 
-	cmd := newTUICmd(&globalFlagsT{})
-
-	err := cmd.ParseFlags([]string{
-		"--csms-endpoint", "ws://localhost:9210", "--param", "idTag=a b", "--param", "x=1", "--no-wait",
-		"--tag", "old", "--report", "reports", "--ocpp-version", "1.6",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	for _, test := range []struct {
 		name    string
 		request tui.Request
@@ -66,6 +56,16 @@ func TestRunCommand_ForTUI(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
+
+			cmd := newTUICmd(&globalFlagsT{})
+
+			err := cmd.ParseFlags([]string{
+				"--csms-endpoint", "ws://localhost:9210", "--param", "idTag=a b", "--param", "x=1", "--no-wait",
+				"--tag", "old", "--report", "reports", "--ocpp-version", "1.6",
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
 
 			want := "octane run scenarios --csms-endpoint ws://localhost:9210 --no-wait=true" +
 				" --param 'idTag=a b' --param x=1" + test.want
