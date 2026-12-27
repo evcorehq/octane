@@ -369,6 +369,29 @@ func TestModel_ClearFilterKeepsStory(t *testing.T) {
 	}
 }
 
+// A story without a version runs in the version of the filter, so the list of each
+// version has it.
+func TestModel_FilterKeepsStoryOfAnyVersion(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t, play)
+	h.model.cfg.Stories[1].AnyVersion = true
+	h.model.request.OCPPVersion = "2.1"
+	h.model.refilter()
+	h.send(tea.FocusMsg{})
+	h.shows("2 of 3: 2.1", "reset_hard", "reserve_now")
+
+	h.press("r")
+
+	if got := h.requests[0]; got.OCPPVersion != "2.1" || !slices.Equal(got.Filter.IDs, []string{"reset_hard"}) {
+		t.Errorf("request %+v, want reset_hard in OCPP 2.1", got)
+	}
+
+	if got := h.model.only([]string{"boot_accepted"}).OCPPVersion; got != allVersions {
+		t.Errorf("version %q for a story of OCPP 1.6, want none", got)
+	}
+}
+
 // New colors do not move the cursor.
 func TestModel_ColorsKeepStory(t *testing.T) {
 	t.Parallel()

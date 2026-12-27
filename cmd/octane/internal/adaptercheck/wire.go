@@ -32,16 +32,23 @@ const (
 )
 
 var (
-	errBoot   = errors.New("the CSMS did not accept the BootNotification")
-	errAbsent = errors.New("the command did not arrive")
+	errBoot    = errors.New("the CSMS did not accept the BootNotification")
+	errAbsent  = errors.New("the command did not arrive")
+	errConnect = errors.New("connect the station")
 )
 
 // RunCommand connects the station of the check to the CSMS at endpoint, asks
 // the adapter for ClearCache, and checks that it arrives on the wire. A CSMS
 // may send other requests to a new station, such as its own configuration: the
 // station answers them with NotImplemented. The station trusts roots, or the CAs
-// of the system when it is nil.
-func RunCommand(ctx context.Context, endpoint string, roots *x509.CertPool, adapter api.Controller) Result {
+// of the system when it is nil. RunCommand returns an error when the station
+// cannot connect, because the adapter is not to blame for that.
+func RunCommand(
+	ctx context.Context,
+	endpoint string,
+	roots *x509.CertPool,
+	adapter api.Controller,
+) (Result, error) {
 	result := Result{Name: "A command arrives at the station (OCPP 1.6)", Status: Works}
 
 	ctx, cancel := context.WithTimeout(ctx, wireTimeout)
@@ -50,6 +57,8 @@ func RunCommand(ctx context.Context, endpoint string, roots *x509.CertPool, adap
 	err := commandArrives(ctx, endpoint, roots, adapter)
 
 	switch {
+	case errors.Is(err, errConnect):
+		return Result{}, err
 	case errors.Is(err, api.ErrNotSupported):
 		result.Status, result.Detail = NotSupported, err.Error()
 	case err != nil:
@@ -57,7 +66,7 @@ func RunCommand(ctx context.Context, endpoint string, roots *x509.CertPool, adap
 	default:
 	}
 
-	return result
+	return result, nil
 }
 
 func commandArrives(ctx context.Context, endpoint string, roots *x509.CertPool, adapter api.Controller) error {
@@ -67,7 +76,7 @@ func commandArrives(ctx context.Context, endpoint string, roots *x509.CertPool, 
 
 	address, err := url.JoinPath(endpoint, Station)
 	if err != nil {
-		return fmt.Errorf("address of the CSMS: %w", err)
+		return fmt.Errorf("%w: wrong address of the CSMS", errConnect)
 	}
 
 	conn, err := transport.Dial(ctx, address, transport.DialOptions{
@@ -75,7 +84,7 @@ func commandArrives(ctx context.Context, endpoint string, roots *x509.CertPool, 
 		TLSConfig:    &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12},
 	})
 	if err != nil {
-		return fmt.Errorf("connect the station: %w", err)
+		return fmt.Errorf("%w: %w", errConnect, err)
 	}
 
 	defer func() { _ = conn.Close() }()

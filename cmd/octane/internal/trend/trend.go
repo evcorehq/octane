@@ -119,14 +119,14 @@ func Calculate(runs []Run, last int) ([]Version, error) {
 	return versions, nil
 }
 
-// merge returns one result for each story with a Spec-Ref, by OCPP version and
+// merge returns one result for each story that the score rates, by OCPP version and
 // story id. The worst one decides when a story ran for more than one station,
 // as in the score.
 func merge(results []score.Result) map[string]map[string]score.Result {
 	merged := map[string]map[string]score.Result{}
 
 	for _, result := range results {
-		if result.SpecRef == "" {
+		if !score.IsRated(result) {
 			continue
 		}
 

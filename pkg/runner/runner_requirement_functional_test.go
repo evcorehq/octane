@@ -95,6 +95,11 @@ func Test_runner_Requirements(t *testing.T) {
 
 	stories := storyResultsByTestID(result.Stories)
 
+	// Nobody can blame the CSMS for a step that had nothing to check.
+	if got := stories["missing_step"].Failure; got != runner.FailureSetup {
+		t.Errorf("failure of a step without an earlier step = %q, want %q", got, runner.FailureSetup)
+	}
+
 	for id, test := range tests {
 		if !slices.Equal(inEvents[id], test.want) {
 			t.Errorf("%s: event names %q, want %q", id, inEvents[id], test.want)

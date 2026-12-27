@@ -83,6 +83,27 @@ func TestCalculate(t *testing.T) {
 	}
 }
 
+// The score does not rate a story whose Spec-Ref names no known section. The
+// trend leaves it out too, also when its version has no other story.
+func TestCalculate_NotRated(t *testing.T) {
+	t.Parallel()
+
+	own := run(1, passed, failed)
+	own.Results[1].SpecRef = "our rule 7"
+
+	alone := run(2, failed)
+	alone.Results[0].SpecRef, alone.Results[0].OCPPVersion = "our rule 7", "2.0.1"
+
+	versions, err := trend.Calculate([]trend.Run{own, alone}, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(versions) != 1 || versions[0].OCPPVersion != "1.6" || versions[0].Stories != 1 {
+		t.Errorf("got %+v, want one story of OCPP 1.6", versions)
+	}
+}
+
 func TestCalculate_NoRun(t *testing.T) {
 	t.Parallel()
 

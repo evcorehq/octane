@@ -37,6 +37,10 @@ run; 64 for a wrong flag or address.
 	connection profile: a YAML file with the addresses of the CSMS and its control adapter (ADR 0035), by path or by name in "connections/"; other flags win over it
 
 .PP
+\fB--csms-ca-file\fP=""
+	PEM file with the CAs that stations trust on TLS connections (default: the CAs of the system)
+
+.PP
 \fB--csms-endpoint\fP=""
 	base WebSocket URL of the CSMS, to check that a command arrives at a station
 

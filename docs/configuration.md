@@ -20,7 +20,7 @@ sources in the list override earlier ones:
 A field absent from `octane.yml` falls back to the built-in default.
 An environment variable set to a non-empty string overrides the YAML
 value and the default. A CLI flag that is explicitly set wins over
-everything. OCTANE ignores fields that it does not know.
+everything. A field that OCTANE does not know is an error.
 
 ## octane.yml Schema
 

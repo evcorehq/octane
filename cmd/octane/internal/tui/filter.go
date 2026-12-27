@@ -31,7 +31,7 @@ type form struct {
 func (m *Model) matches(story *runner.SelectedStory) bool {
 	version := m.request.OCPPVersion
 
-	return (version == allVersions || version == story.OCPPVersion) &&
+	return (version == allVersions || story.AnyVersion || version == story.OCPPVersion) &&
 		m.request.Filter.Match(story.Story)
 }
 

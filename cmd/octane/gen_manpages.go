@@ -9,9 +9,11 @@ package main
 import (
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/cobra/doc"
+	"github.com/spf13/pflag"
 
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
 )
@@ -78,8 +80,25 @@ func writeManPages(root *cobra.Command, outDir string, section int) {
 
 	header := &doc.GenManHeader{Title: "OCTANE", Section: strconv.Itoa(section)}
 
+	escapeAngles(root)
+
 	err = doc.GenManTree(root, header, outDir)
 	if err != nil {
 		dieErrf(exitcode.ToolError, "octane: gen-manpages: %v\n", err)
+	}
+}
+
+// escapeAngles escapes the angle brackets in the texts of cmd and its subcommands.
+// GenManTree reads the texts as Markdown, which leaves out <name> as if it were
+// HTML.
+func escapeAngles(cmd *cobra.Command) {
+	escape := strings.NewReplacer("<", `\<`, ">", `\>`).Replace
+
+	cmd.Use, cmd.Short, cmd.Long = escape(cmd.Use), escape(cmd.Short), escape(cmd.Long)
+
+	cmd.LocalFlags().VisitAll(func(flag *pflag.Flag) { flag.Usage = escape(flag.Usage) })
+
+	for _, child := range cmd.Commands() {
+		escapeAngles(child)
 	}
 }

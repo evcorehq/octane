@@ -434,7 +434,10 @@ func (r *storyRun) record(text string, result outcome, err error, broken []strin
 
 	if r.failure == "" {
 		r.failure = FailureWire
-		if errors.Is(err, api.ErrSetup) {
+
+		// No step failed before this one, so an earlier step is not there.
+		_, isMissing := errors.AsType[api.MissingStepError](err)
+		if isMissing || errors.Is(err, api.ErrSetup) {
 			r.failure = FailureSetup
 		}
 	}

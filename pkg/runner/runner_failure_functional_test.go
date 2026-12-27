@@ -31,7 +31,7 @@ var errWire = errors.New("want Accepted, got Rejected")
 func registerFailureFixtures() {
 	for pattern, failure := range map[string]error{
 		failsOnWire:  errWire,
-		failsRefused: &control.Error{Operation: control.OpSendCommand, StatusCode: http.StatusBadGateway},
+		failsRefused: &control.Error{Operation: control.OpSendCommand, StatusCode: http.StatusBadGateway, Code: "csms_refused"},
 		failsOnSetup: &control.Error{Operation: control.OpSendCommand, StatusCode: http.StatusServiceUnavailable},
 	} {
 		registry.Register(api.Keyword{

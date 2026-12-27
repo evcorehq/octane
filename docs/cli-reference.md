@@ -245,6 +245,7 @@ CSMS keeps them after the check. The bearer token comes from `OCTANE_CONTROL_TOK
 |---|---|---|---|
 | `--connection` | string | `` | Connection profile with the addresses of the CSMS and its control adapter. |
 | `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS. With it, the check also connects a station over OCPP 1.6 and sees whether a command arrives. |
+| `--csms-ca-file` | string | `` | PEM file with the CAs that the station trusts on a TLS connection. Default: the CAs of the system. |
 | `--format` | string | `text` | `text` or `json`. |
 
 **Examples**
@@ -260,7 +261,7 @@ octane adapter check --connection my-csms --format json
 |---|---|
 | `0` | No answer breaks the contract. |
 | `1` | An answer breaks the contract. |
-| `2` | The check cannot run: no adapter answers at the address, or it was stopped. |
+| `2` | The check cannot run: no adapter answers at the address, the station cannot connect to the CSMS, or the check was stopped. |
 | `64` | Wrong flag or address. |
 
 ---
