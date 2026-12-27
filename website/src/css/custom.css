@@ -160,3 +160,13 @@ code {
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 8px;
 }
+
+/* A button that looks like the links beside it in the footer. */
+.cookie-settings {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: 2;
+  cursor: pointer;
+}

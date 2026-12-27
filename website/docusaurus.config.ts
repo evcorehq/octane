@@ -46,6 +46,8 @@ const config: Config = {
     'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap',
   ],
 
+  clientModules: ['./src/analytics/events.ts'],
+
   presets: [
     [
       'classic',
@@ -181,6 +183,10 @@ const config: Config = {
             {
               label: 'Open Charge Alliance',
               href: 'https://openchargealliance.org/',
+            },
+            { label: 'Privacy', to: '/privacy' },
+            {
+              html: '<button type="button" class="footer__link-item cookie-settings" data-cookie-settings>Cookie settings</button>',
             },
           ],
         },
