@@ -94,7 +94,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"AuthCtrlr\"}, \"variable\": {\"name\": \"MasterPassGroupId\"}, \"attributeValue\": \"MASTERPASS01\"}]} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"AuthCtrlr\"}, \"variable\": {\"name\": \"MasterPassGroupId\"}, \"attributeType\": \"\u003cnone|Actual\u003e\", \"attributeValue\": \"MASTERPASS01\"}]} to station \"CP01\" within 30 seconds",
           "requirements": [
             "C16"
           ],

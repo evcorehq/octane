@@ -50,7 +50,8 @@
 // object may have more fields than the story names. Each element of a list
 // that the story names must match another element of the list on the wire, in
 // any order. When the last element that the story names is "<none>", the list on
-// the wire has no other elements.
+// the wire has no other elements. In ["<each>", {...}] every element of the list
+// on the wire must match the one element after "<each>".
 //
 // # Values
 //
@@ -75,6 +76,8 @@
 //	"<ocsp-response:name>"  only in an expected Payload: an OCSP response, in
 //	                DER and base64, about a certificate of the value name
 //	"<other name>"  a value that the story keeps under this name
+//	"<second!first>"  only in an expected Payload: a value that the story keeps
+//	                as second, and that is not the one that it keeps as first
 //
 // A kept value gets its value where the story names it first. In a Payload
 // that the station sends it is then a new identifier, for example of a

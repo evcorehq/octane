@@ -63,7 +63,8 @@ Scenario: CSMS accepts a prepaid card and limits the cost to its balance
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,
           "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04C0C0C0", "type":
           "ISO14443"}}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": "<none>"} within 10
+          seconds [E01.FR.12, C17.FR.03]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 2,

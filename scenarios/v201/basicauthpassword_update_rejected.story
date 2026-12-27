@@ -28,8 +28,8 @@ Scenario: Station keeps its password
           {"setVariableData": [{"component": {"name": "SecurityCtrlr"}, "variable": {"name":
           "BasicAuthPassword"}, "attributeValue": "<new-password>"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "SecurityCtrlr"},
-          "variable": {"name": "BasicAuthPassword"}, "attributeValue": "<new-password>"}]} to station "CP01"
-          within 30 seconds [A01.FR.02]
+          "variable": {"name": "BasicAuthPassword"}, "attributeType": "<none|Actual>", "attributeValue":
+          "<new-password>"}]} to station "CP01" within 30 seconds [A01.FR.02]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "SecurityCtrlr"}, "variable": {"name":

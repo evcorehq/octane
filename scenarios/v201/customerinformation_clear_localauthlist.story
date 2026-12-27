@@ -49,8 +49,8 @@ Scenario: CSMS clears a customer and updates the list
           {"versionNumber": 5, "updateType": "Differential", "localAuthorizationList": [{"idToken": {"idToken":
           "04A1B2C3", "type": "ISO14443"}}]} to station "CP01"
     Then  the CSMS sends SendLocalList {"versionNumber": 5, "updateType": "Differential",
-          "localAuthorizationList": [{"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}]} to station
-          "CP01" within 30 seconds [N10.FR.02]
+          "localAuthorizationList": [{"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}, "idTokenInfo":
+          "<none>"}]} to station "CP01" within 30 seconds [N10.FR.02]
 
     When  station "CP01" answers SendLocalList {"status": "Accepted"}
 

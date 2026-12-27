@@ -53,6 +53,8 @@ the story expects names only what matters:
 - an object may have more fields than the story names;
 - each element that the story names must match another element of the list,
   in any order;
+- `["<each>", {…}]` wants a list that is not empty, and each of its elements
+  must match the one after `"<each>"`;
 - numbers are equal when their values are.
 
 ### 3. Names in angle brackets stand for values
@@ -68,6 +70,7 @@ the story expects names only what matters:
 | `"<certificate-signing-request>"` | a Certificate Signing Request for a new key pair of the station, in PEM form (ADR 0028, section 4; payload of the station only) |
 | `"<signed-certificate>"` | the certificate for the last Certificate Signing Request, checked as in ADR 0028, section 4 (expected payload only) |
 | `"<name>"` | a value that the story keeps under this name |
+| `"<name!other>"` | a value that the story keeps as `name`, and that is not the one it keeps as `other` (expected payload only) |
 
 A kept value starts where the story names it first. In a payload that the
 station sends, it is a new identifier. In an expected payload, it is what the

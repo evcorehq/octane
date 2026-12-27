@@ -55,12 +55,12 @@ Scenario: Transaction starts with charging only and changes to V2X
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [Q01.FR.07]
 
     When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
-          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": [{"id": "<any>",
-          "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode":
-          "<none|ChargingOnly>", "limit": "<any>", "dischargeLimit": "<none>", "dischargeLimit_L2": "<none>",
-          "dischargeLimit_L3": "<none>", "setpoint": "<none>", "setpoint_L2": "<none>", "setpoint_L3": "<none>",
-          "setpointReactive": "<none>", "setpointReactive_L2": "<none>", "setpointReactive_L3": "<none>"}]}]}}
-          to station "CP01" within 60 seconds [Q02.FR.01, Q02.FR.02]
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": ["<each>", {"id": "<any>",
+          "chargingRateUnit": "W", "chargingSchedulePeriod": ["<each>", {"startPeriod": "<any>",
+          "operationMode": "<none|ChargingOnly>", "limit": "<any>", "dischargeLimit": "<none>",
+          "dischargeLimit_L2": "<none>", "dischargeLimit_L3": "<none>", "setpoint": "<none>", "setpoint_L2":
+          "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>", "setpointReactive_L2": "<none>",
+          "setpointReactive_L3": "<none>"}]}]}} to station "CP01" within 60 seconds [Q02.FR.01, Q02.FR.02]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  the operator asks the CSMS to send NotifyAllowedEnergyTransfer

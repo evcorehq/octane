@@ -30,14 +30,16 @@ Scenario: CSMS sets the thresholds and the operation mode
           "instance": "UpperOffset"}, "attributeValue": "200"}, {"component": {"name": "V2XChargingCtrlr",
           "evse": {"id": 1}}, "variable": {"name": "V2XLocalLoadBalancing", "instance": "LowerOffset"},
           "attributeValue": "0"}]} to station "CP01"
-    Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "V2XChargingCtrlr",
-          "evse": {"id": 1}}, "variable": {"name": "V2XLocalLoadBalancing", "instance": "UpperThreshold"},
-          "attributeValue": "2000"}, {"component": {"name": "V2XChargingCtrlr", "evse": {"id": 1}}, "variable":
-          {"name": "V2XLocalLoadBalancing", "instance": "LowerThreshold"}, "attributeValue": "-1000"},
-          {"component": {"name": "V2XChargingCtrlr", "evse": {"id": 1}}, "variable": {"name":
-          "V2XLocalLoadBalancing", "instance": "UpperOffset"}, "attributeValue": "200"}, {"component": {"name":
+    Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "V2XChargingCtrlr", "evse":
+          {"id": 1}}, "variable": {"name": "V2XLocalLoadBalancing", "instance": "UpperThreshold"},
+          "attributeType": "<none|Actual>", "attributeValue": "2000"}, {"component": {"name":
           "V2XChargingCtrlr", "evse": {"id": 1}}, "variable": {"name": "V2XLocalLoadBalancing", "instance":
-          "LowerOffset"}, "attributeValue": "0"}]} to station "CP01" within 30 seconds [Q09]
+          "LowerThreshold"}, "attributeType": "<none|Actual>", "attributeValue": "-1000"}, {"component":
+          {"name": "V2XChargingCtrlr", "evse": {"id": 1}}, "variable": {"name": "V2XLocalLoadBalancing",
+          "instance": "UpperOffset"}, "attributeType": "<none|Actual>", "attributeValue": "200"},
+          {"component": {"name": "V2XChargingCtrlr", "evse": {"id": 1}}, "variable": {"name":
+          "V2XLocalLoadBalancing", "instance": "LowerOffset"}, "attributeType": "<none|Actual>",
+          "attributeValue": "0"}]} to station "CP01" within 30 seconds [Q09]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "V2XChargingCtrlr", "evse": {"id": 1}}, "variable":

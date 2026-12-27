@@ -95,6 +95,8 @@ var ownValues = map[string]string{
 	"fourth-schedule": schedule,
 	"operation-mode":  `"CentralSetpoint"`,
 	"remote-start":    "1",
+	"profile":         "2100000007",
+	"level":           "0",
 }
 
 // play runs the steps of a story that send a message.
@@ -164,7 +166,7 @@ func (s script) csmsObeys(t *testing.T, action, step string) bool {
 			switch {
 			case strings.Contains(step, `["<first>"`):
 				payload = `{"id": [71]}`
-			case strings.Contains(step, `["<second>"`):
+			case strings.Contains(step, `["<second!first>"`):
 				payload = `{"id": [72]}`
 			default:
 			}

@@ -71,7 +71,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends GetLog {\"logType\": \"DiagnosticsLog\", \"requestId\": 2103, \"log\": {\"remoteLocation\": \"\u003chttps-log-location\u003e\"}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends GetLog {\"logType\": \"DiagnosticsLog\", \"requestId\": \"\u003clog-request\u003e\", \"log\": {\"remoteLocation\": \"\u003chttps-log-location\u003e\"}} to station \"CP01\" within 30 seconds",
           "requirements": [
             "N01"
           ],
@@ -112,7 +112,7 @@
         },
         {
           "kind": 2,
-          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploading\", \"requestId\": 2103}",
+          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploading\", \"requestId\": \"\u003clog-request\u003e\"}",
           "position": {
             "line": 35,
             "column": 5
@@ -128,7 +128,7 @@
         },
         {
           "kind": 2,
-          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploaded\", \"requestId\": 2103}",
+          "text": "station \"CP01\" sends LogStatusNotification {\"status\": \"Uploaded\", \"requestId\": \"\u003clog-request\u003e\"}",
           "position": {
             "line": 38,
             "column": 5

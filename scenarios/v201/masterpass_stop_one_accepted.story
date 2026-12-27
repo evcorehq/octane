@@ -28,9 +28,9 @@ Scenario: A master pass stops one of two transactions
     When  the operator asks the CSMS to send SetVariables
           {"setVariableData": [{"component": {"name": "AuthCtrlr"}, "variable": {"name": "MasterPassGroupId"},
           "attributeValue": "MASTERPASS01"}]} to station "CP01"
-    Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "AuthCtrlr"},
-          "variable": {"name": "MasterPassGroupId"}, "attributeValue": "MASTERPASS01"}]} to station "CP01"
-          within 30 seconds [C16]
+    Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "AuthCtrlr"}, "variable":
+          {"name": "MasterPassGroupId"}, "attributeType": "<none|Actual>", "attributeValue": "MASTERPASS01"}]}
+          to station "CP01" within 30 seconds [C16]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "AuthCtrlr"}, "variable": {"name": "MasterPassGroupId"},

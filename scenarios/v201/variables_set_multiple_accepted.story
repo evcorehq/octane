@@ -24,9 +24,10 @@ Scenario: CSMS sets two variables of the station
           "OfflineThreshold"}, "attributeValue": "123"}, {"component": {"name": "AuthCtrlr"}, "variable":
           {"name": "AuthorizeRemoteStart"}, "attributeValue": "false"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "OCPPCommCtrlr"},
-          "variable": {"name": "OfflineThreshold"}, "attributeValue": "123"}, {"component": {"name":
-          "AuthCtrlr"}, "variable": {"name": "AuthorizeRemoteStart"}, "attributeValue": "false"}]} to station
-          "CP01" within 30 seconds [B05]
+          "variable": {"name": "OfflineThreshold"}, "attributeType": "<none|Actual>", "attributeValue":
+          "123"}, {"component": {"name": "AuthCtrlr"}, "variable": {"name": "AuthorizeRemoteStart"},
+          "attributeType": "<none|Actual>", "attributeValue": "false"}]} to station "CP01" within 30 seconds
+          [B05]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "OCPPCommCtrlr"}, "variable": {"name":
