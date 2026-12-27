@@ -4,11 +4,13 @@ package ocpp16
 
 import (
 	"context"
+	"fmt"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
 	"github.com/evcorehq/ocpp16messages/heartbeat"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // sendHeartbeat implements:
@@ -62,9 +64,9 @@ func csmsRespondsToHeartbeat(
 //
 //	the Heartbeat response includes a currentTime in ISO-8601 format
 //
-// It checks that a Heartbeat.conf is stashed. Its currentTime is a
-// required dateTime (OCPP 1.6 section 6.30), and ocpp16json.DecodePayload has
-// already checked that it is in ISO 8601 notation (section 3.15).
+// It checks that the currentTime of the last Heartbeat.conf is the current time
+// (OCPP 1.6 section 4.6). ocpp16json.DecodePayload has already checked that it is
+// in ISO 8601 notation (section 3.15).
 func heartbeatResponseIncludesCurrentTime(
 	_ context.Context,
 	state api.State,
@@ -78,6 +80,10 @@ func heartbeatResponseIncludesCurrentTime(
 	}
 
 	state.Logf("Heartbeat.conf currentTime=%s", conf.CurrentTime())
+
+	if err := lifecycle.CheckCurrentTime(state, conf.CurrentTime().Value()); err != nil {
+		return fmt.Errorf("ocpp16: Heartbeat.conf currentTime: %w", err)
+	}
 
 	return nil
 }

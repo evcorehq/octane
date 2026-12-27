@@ -86,12 +86,8 @@ func operatorGivesNewPassword(ctx context.Context, state api.State, args api.Arg
 		return fmt.Errorf("ocpp16: operator step: encode ChangeConfiguration.req: %w", err)
 	}
 
-	return lifecycle.OperatorStep(
-		state,
-		fmt.Sprintf("send ChangeConfiguration to station %q with a new %s", station, authorizationKey),
-		func(control api.Controller) error {
-			return control.SendCommand(ctx, station, string(ocpp16json.ActionChangeConfiguration), payload)
-		},
+	return askCommand(
+		ctx, state, station, ocpp16json.ActionChangeConfiguration, payload, "a new "+authorizationKey,
 	)
 }
 

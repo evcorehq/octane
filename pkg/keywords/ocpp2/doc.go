@@ -58,7 +58,8 @@
 // value:
 //
 //	"<now>"         the time of the clock of the run; "<now+60s>" and
-//	                "<now-60s>" are later and earlier
+//	                "<now-60s>" are later and earlier; in an expected Payload
+//	                "<now>" is a time at most five minutes from it
 //	"<any>"         only in an expected Payload: the field is there
 //	"<none>"        only in an expected Payload: the field is not there
 //	"<a|b>"         only in an expected Payload: one of the strings a and b;
@@ -82,5 +83,6 @@
 //
 // A CALL of the CSMS that arrives while a step waits for the answer to the
 // station's own CALL is kept for the next step that expects a CALL of the CSMS
-// (Part 4, section 4.1.1).
+// (Part 4, section 4.1.1). When an operator asks for a command, the station first
+// answers the CALLs that it kept (ADR 0036).
 package ocpp2

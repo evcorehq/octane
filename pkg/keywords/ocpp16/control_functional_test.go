@@ -95,6 +95,7 @@ func Test_operatorSteps_callControl(t *testing.T) {
 
 			controller := &mock.Controller{}
 			state := mock.NewMockState()
+			state.RegisterStation("CP01", mock.NewMockStation())
 			state.SetControl(controller)
 
 			err := resolveFunc(t, tc.pattern)(context.Background(), state, api.NewArgs(tc.args))
@@ -125,6 +126,7 @@ func Test_operatorSteps_withoutControlLogForAPerson(t *testing.T) {
 			t.Parallel()
 
 			state := mock.NewMockState()
+			state.RegisterStation("CP01", mock.NewMockStation())
 
 			err := resolveFunc(t, tc.pattern)(context.Background(), state, api.NewArgs(tc.args))
 			if err != nil {
@@ -149,6 +151,7 @@ func Test_operatorSteps_controlErrorFails(t *testing.T) {
 			t.Parallel()
 
 			state := mock.NewMockState()
+			state.RegisterStation("CP01", mock.NewMockStation())
 			state.SetControl(&mock.Controller{Err: errAdapterDown})
 
 			err := resolveFunc(t, tc.pattern)(context.Background(), state, api.NewArgs(tc.args))
@@ -171,6 +174,7 @@ func Test_operatorAsksCommand_rejectsInvalidFields(t *testing.T) {
 	for _, fields := range []string{"idTag", "=1", "idTag=ABC", "connectorId=1,connectorId=2", "connectorId=1,"} {
 		controller := &mock.Controller{}
 		state := mock.NewMockState()
+		state.RegisterStation("CP01", mock.NewMockStation())
 		state.SetControl(controller)
 
 		args := api.NewArgs(map[string]any{"action": "Reset", "station": "CP01", "fields": fields})
@@ -206,6 +210,7 @@ func Test_operatorRegistersSecureStation(t *testing.T) {
 	} {
 		controller := &mock.Controller{}
 		state := mock.NewMockState()
+		state.RegisterStation("CP01", mock.NewMockStation())
 		state.SetControl(controller)
 		state.SetSecurity(api.Security{StationPassword: password, StationCertificate: certificate})
 

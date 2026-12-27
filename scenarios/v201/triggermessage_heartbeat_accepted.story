@@ -26,7 +26,7 @@ Scenario: CSMS asks for a Heartbeat
     When  station "CP01" answers TriggerMessage {"status": "Accepted"}
 
     When  station "CP01" sends Heartbeat
-    Then  the CSMS answers {"currentTime": "<any>"} within 10 seconds [G02.FR.03]
+    Then  the CSMS answers {"currentTime": "<now>"} within 10 seconds [G02.FR.03]
 
 Teardown
     Disconnect station "CP01"

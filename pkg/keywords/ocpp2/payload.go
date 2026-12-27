@@ -301,7 +301,7 @@ func checkWanted(value any) error {
 		return checkWantedList(value)
 	case string:
 		name, _ := bracketed(value)
-		if _, isTime := shiftOf(name); isTime {
+		if _, isTime := shiftOf(name); isTime && name != nameNow {
 			return fmt.Errorf("%w: %q", errSentOnly, value)
 		}
 	default:
@@ -520,6 +520,8 @@ func (m *matcher) named(path, name string, got any) error {
 	switch name {
 	case nameAny:
 		return nil
+	case nameNow:
+		return because(path, checkNow(m.state, got))
 	case nameCertificate:
 		return because(path, checkCertificate(m.state, got))
 	case nameEXIMessage:
@@ -540,6 +542,16 @@ func (m *matcher) named(path, name string, got any) error {
 	default:
 		return m.kept(path, name, got)
 	}
+}
+
+// checkNow checks that got is the current time of the CSMS.
+func checkNow(state api.State, got any) error {
+	moment, err := time.Parse(time.RFC3339, fmt.Sprint(got))
+	if err != nil {
+		return fmt.Errorf("want a dateTime: %w", err)
+	}
+
+	return lifecycle.CheckCurrentTime(state, moment) //nolint:wrapcheck // the caller names the field
 }
 
 // kept compares got with the value that the story keeps under name, or keeps

@@ -103,6 +103,7 @@ const (
 	readyPrefix    = "ocpp2:ready_answer:"
 	csmsCallPrefix = "ocpp2:csms_call:"
 	valuePrefix    = "ocpp2:value:"
+	askedPrefix    = "ocpp2:asked:"
 	ongoingPrefix  = "ocpp2:ongoing:"
 )
 
@@ -116,6 +117,8 @@ func heldKey(station string) string { return heldPrefix + station }
 func ongoingKey(station, transaction string) string {
 	return ongoingPrefix + station + ":" + strings.ToLower(transaction)
 }
+
+func askedKey(station, action string) string { return askedPrefix + station + ":" + action }
 
 func csmsCallKey(station, action string) string { return csmsCallPrefix + station + ":" + action }
 
@@ -267,10 +270,8 @@ func (k keywords) receiveAnswer(
 			continue
 		}
 
-		// It has the id of the answer that it refuses (OCPP 2.1 Part 4, section
-		// 4.1.4).
 		if message.Type == CallResultError {
-			return Frame{}, fmt.Errorf("%w: %s: %s", errRefused, message.ErrorCode, message.ErrorDescription)
+			return Frame{}, unexpectedAnswer(message)
 		}
 
 		if message.ID != call.messageID {
@@ -292,10 +293,22 @@ func (k keywords) receiveCall(ctx context.Context, state api.State, station stri
 	}
 
 	if message.Type != Call {
-		return Frame{}, fmt.Errorf("%w, got a %s", errNoCall, message.Type)
+		return Frame{}, unexpectedAnswer(message)
 	}
 
 	return message, nil
+}
+
+// unexpectedAnswer returns the error for message, which is no CALL and which
+// answers no CALL of a station.
+func unexpectedAnswer(message Frame) error {
+	// It has the id of the answer that it refuses (OCPP 2.1 Part 4, section
+	// 4.1.4).
+	if message.Type == CallResultError {
+		return fmt.Errorf("%w: %s: %s", errRefused, message.ErrorCode, message.ErrorDescription)
+	}
+
+	return breaks(sectionMessageID, fmt.Errorf("%w, got a %s", errNoCall, message.Type))
 }
 
 // nextMessage returns the oldest CALL that receiveAnswer kept for station, or

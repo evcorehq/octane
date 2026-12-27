@@ -210,31 +210,40 @@ func answer[Q, S ocpp16json.Payload](newConf func(Q) (S, error)) harmlessAnswer 
 	}
 }
 
-// answerUnexpected answers call, which no step expects. It reports false for an
-// Action that a CSMS does not send to a station.
-func answerUnexpected(ctx context.Context, state api.State, station string, call ocpp16json.Call) (bool, error) {
-	harmless, ok := harmlessAnswers()[call.Action()]
-	if !ok {
-		return false, nil
-	}
-
-	payload, err := harmless(call.Payload())
-	if err == nil {
-		err = sendResult(ctx, state, station, call.UniqueId(), call.Action(), payload)
-	}
-
+// answerUnexpected answers call, which no step expects. It returns an error for a
+// Call that breaks its message definition, or that a CSMS does not send.
+func answerUnexpected(ctx context.Context, state api.State, station string, call ocpp16json.Call) error {
+	payload, err := harmlessPayload(station, call)
 	if err != nil {
-		return false, fmt.Errorf(
-			"ocpp16: station %q: answer to %s, which no step expects: %w",
-			station,
-			call.Action(),
-			err,
-		)
+		return err
+	}
+
+	if err := sendResult(ctx, state, station, call.UniqueId(), call.Action(), payload); err != nil {
+		return fmt.Errorf("answer to %s, which no step expects: %w", call.Action(), err)
 	}
 
 	state.Logf("station %q answered %s, which no step expected, with %s", station, call.Action(), payload)
 
-	return true, nil
+	return nil
+}
+
+// harmlessPayload returns the Payload of the answer to call.
+func harmlessPayload(station string, call ocpp16json.Call) (json.RawMessage, error) {
+	harmless, ok := harmlessAnswers()[call.Action()]
+	if !ok {
+		return nil, &api.RequirementError{Requirement: sectionFrame, Err: fmt.Errorf(
+			"ocpp16: station %q: the CSMS sent %q, which a CSMS does not send", station, call.Action(),
+		)}
+	}
+
+	payload, err := harmless(call.Payload())
+	if err != nil {
+		return nil, brokenRequest(
+			call.Action(), fmt.Errorf("ocpp16: station %q: %s.req: %w", station, call.Action(), err),
+		)
+	}
+
+	return payload, nil
 }
 
 // nameAnswered adds to err the Calls that the station answered while it waited.
