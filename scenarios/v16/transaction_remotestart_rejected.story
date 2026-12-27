@@ -14,13 +14,14 @@ Meta
     Name:        Transaction remote start rejected
     Id:          transaction_remotestart_rejected
     Spec-Ref:    OCPP-J 1.6 -5.11 RemoteStartTransaction
-    Tags:        transaction, csms-initiated, wire-only
+    Tags:        ocpp1.6, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     90s
     Parameters:  connectorId, valid_idTag
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
     And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: CSMS asks for a remote start; station rejects it

@@ -5,6 +5,7 @@
     "id": "station_reservation_accepted",
     "specRef": "OCPP-J 1.6 -5.13 ReserveNow, -4.8 StartTransaction, -4.1 Authorize, -4.9 StatusNotification",
     "tags": [
+      "ocpp1.6",
       "reservation",
       "transaction",
       "csms-initiated",
@@ -154,18 +155,10 @@
           }
         },
         {
-          "kind": 4,
-          "text": "the StartTransaction response assigns a positive transactionId",
-          "position": {
-            "line": 54,
-            "column": 5
-          }
-        },
-        {
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Charging\"",
           "position": {
-            "line": 56,
+            "line": 55,
             "column": 5
           }
         },
@@ -173,7 +166,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 57,
+            "line": 56,
             "column": 5
           }
         }
@@ -189,7 +182,7 @@
       "kind": 2,
       "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
       "position": {
-        "line": 60,
+        "line": 59,
         "column": 5
       }
     },
@@ -197,7 +190,7 @@
       "kind": 3,
       "text": "the CSMS accepts StopTransaction within 30 seconds",
       "position": {
-        "line": 61,
+        "line": 60,
         "column": 5
       }
     },
@@ -205,7 +198,7 @@
       "kind": 4,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 62,
+        "line": 61,
         "column": 5
       }
     }

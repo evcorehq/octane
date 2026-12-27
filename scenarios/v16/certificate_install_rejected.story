@@ -16,7 +16,7 @@ Meta
     Name:        Root certificate installation rejected
     Id:          certificate_install_rejected
     Spec-Ref:    OCPP 1.6 Security Whitepaper -5.11 InstallCertificate, -5.15 SecurityEventNotification
-    Tags:        security, certificate, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     90s
     Depends:

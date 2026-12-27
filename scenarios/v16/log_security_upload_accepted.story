@@ -15,7 +15,7 @@ Meta
     Name:        Security log upload accepted
     Id:          log_security_upload_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -5.9 GetLog, -5.13 LogStatusNotification
-    Tags:        security, diagnostics, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, diagnostics, csms-initiated, wire-only
     Stations:    1
     Timeout:     150s
     Parameters:  log_location

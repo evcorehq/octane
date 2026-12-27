@@ -15,7 +15,7 @@ Meta
     Name:        Full local list not supported
     Id:          locallist_full_notsupported
     Spec-Ref:    OCPP-J 1.6 -5.15 SendLocalList, -7.1 AuthorizationData
-    Tags:        locallist, csms-initiated, wire-only
+    Tags:        ocpp1.6, locallist, csms-initiated, wire-only
     Stations:    1
     Timeout:     150s
     Parameters:  valid_idTag
@@ -26,6 +26,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: CSMS sends a full list; the station does not support lists
     Given the operator asks the CSMS to send SendLocalList to station "CP01" with listVersion 5

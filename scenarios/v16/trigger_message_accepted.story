@@ -19,7 +19,7 @@ Meta
     Name:        Trigger message accepted
     Id:          trigger_message_accepted
     Spec-Ref:    OCPP-J 1.6 -5.17 TriggerMessage, -4.4 DiagnosticsStatusNotification, -4.5 FirmwareStatusNotification
-    Tags:        trigger, csms-initiated, wire-only
+    Tags:        ocpp1.6, trigger, csms-initiated, wire-only
     Stations:    1
     Timeout:     330s
     Parameters:  connectorId, meterValue

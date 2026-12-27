@@ -21,7 +21,7 @@ Meta
     Name:        Transaction remote stop accepted
     Id:          transaction_remotestop_accepted
     Spec-Ref:    OCPP-J 1.6 -5.12 RemoteStopTransaction, -4.10 StopTransaction, -4.9 StatusNotification
-    Tags:        transaction, csms-initiated, wire-only
+    Tags:        ocpp1.6, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     270s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop

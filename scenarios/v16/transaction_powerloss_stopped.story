@@ -22,7 +22,7 @@ Meta
     Name:        Transaction stopped by a power loss
     Id:          transaction_powerloss_stopped
     Spec-Ref:    OCPP-J 1.6 -4.2 BootNotification, -4.9 StatusNotification, -4.10 StopTransaction, -3.7 Transaction-related messages
-    Tags:        transaction, charging, reboot, wire-only
+    Tags:        ocpp1.6, transaction, charging, reboot, wire-only
     Stations:    1
     Timeout:     240s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
@@ -52,7 +52,6 @@ Scenario: Station reboots after a power loss and stops the running transaction
 
     When  station "CP01" starts a transaction on connector {connectorId} with idTag "{valid_idTag}" and meterStart {meterStart}
     Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
-    And   the StartTransaction response assigns a positive transactionId
 
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds

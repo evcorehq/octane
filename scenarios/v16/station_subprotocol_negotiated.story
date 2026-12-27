@@ -20,7 +20,7 @@ Meta
     Name:        Station subprotocol negotiation
     Id:          station_subprotocol_negotiated
     Spec-Ref:    OCPP-J 1.6 -3.1.2 OCPP version, -3.2 Server response
-    Tags:        station, connection, wire-only
+    Tags:        ocpp1.6, station, connection, wire-only
     Stations:    1
     Timeout:     60s
 

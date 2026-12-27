@@ -16,7 +16,7 @@ Meta
     Name:        Station TLS connection accepted
     Id:          station_tls_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -2.4 TLS with Basic Authentication Profile, -2.6.1 Certificate Properties
-    Tags:        security, station, connection, wire-only
+    Tags:        ocpp1.6, security, station, connection, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  connectorId

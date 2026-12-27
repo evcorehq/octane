@@ -9,7 +9,7 @@ Meta
     Name:        Unlock of an unknown connector
     Id:          connector_unlock_unknown
     Spec-Ref:    OCPP-J 1.6 -5.18 UnlockConnector, -7.46 UnlockStatus
-    Tags:        connector, csms-initiated, wire-only
+    Tags:        ocpp1.6, connector, csms-initiated, wire-only
     Stations:    1
     Timeout:     150s
     Parameters:  unknown_connectorId

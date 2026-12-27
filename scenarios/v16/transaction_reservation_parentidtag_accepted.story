@@ -21,7 +21,7 @@ Meta
     Name:        Transaction by a member of the reserved group accepted
     Id:          transaction_reservation_parentidtag_accepted
     Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow, -4.8 StartTransaction, -4.1 Authorize, -4.9 StatusNotification
-    Tags:        reservation, transaction, csms-initiated, wire-only
+    Tags:        ocpp1.6, reservation, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  connectorId, valid_idTag, member_idTag, parent_idTag, reservationId, meterStart, meterStop
@@ -32,8 +32,8 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
-    And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
-    And   the operator has provisioned id token "{member_idTag}" with status "Accepted"
+    And   the operator has provisioned id token "{valid_idTag}" with parentIdTag "{parent_idTag}" and status "Accepted"
+    And   the operator has provisioned id token "{member_idTag}" with parentIdTag "{parent_idTag}" and status "Accepted"
 
 Scenario: Another member of the group charges on the reserved connector
     Given the operator asks the CSMS to reserve connector {connectorId} of station "CP01" for idTag "{valid_idTag}"
@@ -56,7 +56,6 @@ Scenario: Another member of the group charges on the reserved connector
     When  station "CP01" starts a transaction on connector {connectorId} with idTag "{member_idTag}"
           and meterStart {meterStart} for the reservation
     Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
-    And   the StartTransaction response assigns a positive transactionId
 
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds

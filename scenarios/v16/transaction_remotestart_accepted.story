@@ -14,7 +14,7 @@ Meta
     Name:        Transaction remote start accepted
     Id:          transaction_remotestart_accepted
     Spec-Ref:    OCPP-J 1.6 -5.11 RemoteStartTransaction
-    Tags:        transaction, csms-initiated, wire-only
+    Tags:        ocpp1.6, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  connectorId, idTag
@@ -25,6 +25,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "{idTag}" with status "Accepted"
 
 Scenario: CSMS initiates a remote start; station accepts
     Given the operator asks the CSMS to send RemoteStartTransaction to station "CP01"

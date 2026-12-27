@@ -16,7 +16,7 @@ Meta
     Name:        Certificate deletion accepted
     Id:          certificate_delete_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -5.3 DeleteCertificate, -5.7 GetInstalledCertificateIds, -6.1 CertificateHashDataType
-    Tags:        security, certificate, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     360s
     Depends:

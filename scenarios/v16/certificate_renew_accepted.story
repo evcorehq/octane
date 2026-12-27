@@ -15,7 +15,7 @@ Meta
     Name:        Station certificate renewal accepted
     Id:          certificate_renew_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -3 A02 Update Charge Point Certificate by request of Central System
-    Tags:        security, certificate, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
 

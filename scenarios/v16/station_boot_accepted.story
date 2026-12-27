@@ -15,7 +15,7 @@
 Meta
     Name:      Station boot accepted
     Id:        station_boot_accepted
-    Tags:      helper, lifecycle, wire-only
+    Tags:      ocpp1.6, helper, lifecycle, wire-only
     Stations:  1
     Timeout:   90s
     Depends:

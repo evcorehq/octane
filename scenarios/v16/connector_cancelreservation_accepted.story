@@ -15,7 +15,7 @@ Meta
     Name:        Connector cancel reservation accepted
     Id:          connector_cancelreservation_accepted
     Spec-Ref:    OCPP-J 1.6 -5.1 CancelReservation, -5.13 ReserveNow, -4.9 StatusNotification
-    Tags:        reservation, csms-initiated, wire-only
+    Tags:        ocpp1.6, reservation, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  connectorId, valid_idTag, reservationId
@@ -26,6 +26,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: CSMS cancels a reservation; station accepts
     Given the operator asks the CSMS to reserve connector {connectorId} of station "CP01" for idTag "{valid_idTag}"

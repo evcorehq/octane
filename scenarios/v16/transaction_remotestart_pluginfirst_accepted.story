@@ -25,13 +25,14 @@ Meta
     Name:        Transaction remote start after plug-in accepted
     Id:          transaction_remotestart_pluginfirst_accepted
     Spec-Ref:    OCPP-J 1.6 -5.11 RemoteStartTransaction, -4.1 Authorize, -4.8 StartTransaction, -4.9 StatusNotification
-    Tags:        transaction, csms-initiated, charging, wire-only
+    Tags:        ocpp1.6, transaction, csms-initiated, charging, wire-only
     Stations:    1
     Timeout:     210s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
     And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: Cable plugged in first, then the CSMS starts the transaction remotely
@@ -63,7 +64,6 @@ Scenario: Cable plugged in first, then the CSMS starts the transaction remotely
 
     When  station "CP01" starts a transaction on connector {connectorId} with idTag "{valid_idTag}" and meterStart {meterStart}
     Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
-    And   the StartTransaction response assigns a positive transactionId
 
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds

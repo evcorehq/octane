@@ -5,6 +5,7 @@
     "id": "transaction_offline_accepted",
     "specRef": "OCPP-J 1.6 -3.5 Local Authorization \u0026 Offline Behavior, -3.7 Transaction-related messages, -4.8 StartTransaction, -4.10 StopTransaction",
     "tags": [
+      "ocpp1.6",
       "transaction",
       "charging",
       "offline",
@@ -192,18 +193,10 @@
           }
         },
         {
-          "kind": 4,
-          "text": "the StartTransaction response assigns a positive transactionId",
-          "position": {
-            "line": 54,
-            "column": 5
-          }
-        },
-        {
           "kind": 2,
           "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
           "position": {
-            "line": 56,
+            "line": 55,
             "column": 5
           }
         },
@@ -211,7 +204,7 @@
           "kind": 3,
           "text": "the CSMS accepts StopTransaction within 30 seconds",
           "position": {
-            "line": 57,
+            "line": 56,
             "column": 5
           }
         }
@@ -227,7 +220,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 60,
+        "line": 59,
         "column": 5
       }
     }

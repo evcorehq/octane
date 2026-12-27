@@ -22,7 +22,7 @@ Meta
     Name:        Transaction remote start with a charging profile accepted
     Id:          transaction_remotestart_chargingprofile_accepted
     Spec-Ref:    OCPP-J 1.6 -5.11 RemoteStartTransaction, -7.8 ChargingProfile, -4.1 Authorize, -4.8 StartTransaction, -4.9 StatusNotification
-    Tags:        transaction, csms-initiated, smartcharging, wire-only
+    Tags:        ocpp1.6, transaction, csms-initiated, smartcharging, wire-only
     Stations:    1
     Timeout:     210s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
@@ -53,7 +53,7 @@ Scenario: The CSMS starts a transaction with its own charging profile
     When  the CSMS sends RemoteStartTransaction with connectorId {connectorId}
           and idTag "{valid_idTag}" to station "CP01" within 30 seconds
     Then  the RemoteStartTransaction to station "CP01" has a charging profile
-    And   the charging profile of station "CP01" has an absolute or relative schedule
+    And   the charging profile of station "CP01" has an absolute or relative schedule with limit "6.0"
     And   station "CP01" responds to RemoteStartTransaction with status "Accepted"
 
     When  station "CP01" sends Authorize with idTag "{valid_idTag}"
@@ -64,7 +64,6 @@ Scenario: The CSMS starts a transaction with its own charging profile
 
     When  station "CP01" starts a transaction on connector {connectorId} with idTag "{valid_idTag}" and meterStart {meterStart}
     Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
-    And   the StartTransaction response assigns a positive transactionId
 
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds

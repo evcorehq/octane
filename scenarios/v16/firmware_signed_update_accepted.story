@@ -17,7 +17,7 @@ Meta
     Name:        Signed firmware update accepted
     Id:          firmware_signed_update_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -5.21 SignedUpdateFirmware, -5.19 SignedFirmwareStatusNotification, -5.15 SecurityEventNotification
-    Tags:        security, firmware, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, firmware, csms-initiated, wire-only
     Stations:    1
     Timeout:     240s
     Parameters:  connectorId, firmware_location, firmware_signature

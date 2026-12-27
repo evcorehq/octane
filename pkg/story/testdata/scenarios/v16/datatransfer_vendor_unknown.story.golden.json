@@ -5,6 +5,7 @@
     "id": "datatransfer_vendor_unknown",
     "specRef": "OCPP-J 1.6 -4.3 DataTransfer, -7.23 DataTransferStatus",
     "tags": [
+      "ocpp1.6",
       "datatransfer",
       "wire-only"
     ],

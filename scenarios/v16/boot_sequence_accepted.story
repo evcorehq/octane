@@ -28,7 +28,7 @@ Meta
     Name:        Cold boot sequence accepted
     Id:          boot_sequence_accepted
     Spec-Ref:    OCPP-J 1.6 -4.2 BootNotification, -4.9 StatusNotification, -4.6 Heartbeat
-    Tags:        boot, lifecycle, wire-only
+    Tags:        ocpp1.6, boot, lifecycle, wire-only
     Stations:    1
     Timeout:     90s
     Depends:

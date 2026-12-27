@@ -5,6 +5,7 @@
     "id": "transaction_remotestart_accepted",
     "specRef": "OCPP-J 1.6 -5.11 RemoteStartTransaction",
     "tags": [
+      "ocpp1.6",
       "transaction",
       "csms-initiated",
       "wire-only"
@@ -46,6 +47,14 @@
         "line": 27,
         "column": 5
       }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 28,
+        "column": 5
+      }
     }
   ],
   "setup": null,
@@ -57,7 +66,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send RemoteStartTransaction to station \"CP01\" with fields connectorId={connectorId},idTag=\"{idTag}\"",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         },
@@ -65,7 +74,7 @@
           "kind": 2,
           "text": "the CSMS sends RemoteStartTransaction with connectorId {connectorId} and idTag \"{idTag}\" to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
@@ -73,13 +82,13 @@
           "kind": 3,
           "text": "station \"CP01\" responds to RemoteStartTransaction with status \"Accepted\"",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 29,
+        "line": 30,
         "column": 1
       }
     }
@@ -89,7 +98,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 37,
+        "line": 38,
         "column": 5
       }
     }

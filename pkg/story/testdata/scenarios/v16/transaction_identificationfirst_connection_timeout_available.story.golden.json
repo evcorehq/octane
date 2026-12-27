@@ -5,6 +5,7 @@
     "id": "transaction_identificationfirst_connection_timeout_available",
     "specRef": "OCPP-J 1.6 -4.9 StatusNotification, -4.1 Authorize",
     "tags": [
+      "ocpp1.6",
       "transaction",
       "charging",
       "timeout",

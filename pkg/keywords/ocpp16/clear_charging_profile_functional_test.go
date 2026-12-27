@@ -95,7 +95,9 @@ func Test_csmsClearsProfiles(t *testing.T) {
 					t.Fatalf("csmsSendsSetChargingProfile: %v", err)
 				}
 
-				station.QueueFrame([]any{msgTypeCall, csmsUniqueID, actionClearChargingProfile, tc.payload})
+				// The answer below repeats the id of the first CALL.
+				state.Pop("ocpp16:csms_ids:" + stationHandle)
+				station.QueueFrame([]any{msgTypeCall, nextIDOf(state), actionClearChargingProfile, tc.payload})
 
 				err = runKeyword(t, state, pattern, map[string]any{
 					"purpose": purposeDefault, "stackLevel": stackLevelLowest,
@@ -126,9 +128,9 @@ func Test_getCompositeSchedule_roundTrip(t *testing.T) {
 		t.Error("stationRespondsWithCompositeSchedule: want error without a CALL, got nil")
 	}
 
-	for _, unit := range []any{"W", nil, "A"} {
+	for id, unit := range []any{"W", nil, "A"} {
 		station.QueueFrame([]any{
-			msgTypeCall, csmsUniqueID, actionGetCompositeSchedule,
+			msgTypeCall, []string{"csms-003", "csms-002", csmsUniqueID}[id], actionGetCompositeSchedule,
 			changed(map[string]any{
 				"connectorId": float64(connectorIDOne), "duration": float64(compositeSeconds),
 			}, map[string]any{"chargingRateUnit": unit}),

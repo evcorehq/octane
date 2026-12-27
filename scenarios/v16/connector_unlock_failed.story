@@ -13,7 +13,7 @@ Meta
     Name:        Connector unlock failed
     Id:          connector_unlock_failed
     Spec-Ref:    OCPP-J 1.6 -5.18 UnlockConnector
-    Tags:        connector, csms-initiated, wire-only
+    Tags:        ocpp1.6, connector, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  connectorId

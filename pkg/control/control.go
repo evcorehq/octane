@@ -185,9 +185,10 @@ func (c *Client) ProvisionIDToken(ctx context.Context, idTag string, token api.I
 		Status  string `json:"status"`
 		Type    string `json:"type,omitempty"`
 		GroupID string `json:"groupId,omitempty"`
+		Parent  string `json:"parentIdTag,omitempty"`
 		// Account is a JSON object of OCPP 2.1 (ADR 0031).
 		Account json.RawMessage `json:"account,omitempty"`
-	}{Status: token.Status, Type: token.Type, GroupID: token.GroupID, Account: token.Account}
+	}{Status: token.Status, Type: token.Type, GroupID: token.GroupID, Parent: token.ParentIDTag, Account: token.Account}
 
 	return c.do(ctx, OpProvisionIDToken, http.MethodPut, http.StatusNoContent, body, "id-tokens", idTag)
 }

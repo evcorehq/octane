@@ -18,7 +18,7 @@ Meta
     Name:        Connector lock failure reported faulted
     Id:          connector_lock_faulted
     Spec-Ref:    OCPP-J 1.6 -4.1 Authorize, -4.9 StatusNotification, -7.6 ChargePointErrorCode
-    Tags:        connector, status, error, wire-only
+    Tags:        ocpp1.6, connector, status, error, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  connectorId, valid_idTag

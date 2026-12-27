@@ -77,7 +77,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--ignore-skips` | bool | `false` | Run the stories with a recorded skip too. Not together with `--skips`. |
 | `--max-parallel` | int | `1` | Maximum stories to run at the same time. Keep `1` for one CSMS: the shipped stories share the station `CP01`. |
 | `--shard` | string | `` | Shard index in `N/M` format (e.g. `1/4`); selects a subset by `sha256(test_id) % M`. |
-| `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`), or `all`, which overrides `octane.yml`. `2.1` selects the shipped OCPP 1.6 stories too when the path contains them, so give `scenarios/v201 scenarios/v21`. |
+| `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`), or `all`, which overrides `octane.yml`. A story that declares no version runs in each one. |
 | `--lock-timeout` | duration | `60s` | Max wait to acquire a per-cache-key lock. `0` does not wait, as `--no-wait`. |
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy. |
 | `--insecure-skip-verify` | bool | `false` | Disable TLS verification. Emits a warning; never use in production. |

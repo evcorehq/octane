@@ -5,6 +5,7 @@
     "id": "chargingprofile_clear_accepted",
     "specRef": "OCPP-J 1.6 -5.5 ClearChargingProfile, -5.16 SetChargingProfile, -6.13 ClearChargingProfile.req",
     "tags": [
+      "ocpp1.6",
       "smartcharging",
       "transaction",
       "csms-initiated",
@@ -82,9 +83,17 @@
         },
         {
           "kind": 4,
-          "text": "station \"CP01\" responds to SetChargingProfile with status \"Accepted\"",
+          "text": "the charging profile of station \"CP01\" has an absolute or relative schedule with limit \"6.0\"",
           "position": {
             "line": 40,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "station \"CP01\" responds to SetChargingProfile with status \"Accepted\"",
+          "position": {
+            "line": 41,
             "column": 5
           }
         },
@@ -92,7 +101,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send SetChargingProfile 2 with purpose \"TxDefaultProfile\" and stackLevel 0 and limit \"6.0\" for connector {connectorId} to station \"CP01\" for 3600 seconds",
           "position": {
-            "line": 42,
+            "line": 43,
             "column": 5
           }
         },
@@ -100,7 +109,7 @@
           "kind": 2,
           "text": "the CSMS sends SetChargingProfile with purpose \"TxDefaultProfile\" and stackLevel 0 for connector {connectorId} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 44,
+            "line": 45,
             "column": 5
           }
         },
@@ -108,7 +117,15 @@
           "kind": 3,
           "text": "the charging profile of station \"CP01\" has a chargingProfileId of its own",
           "position": {
-            "line": 46,
+            "line": 47,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "the charging profile of station \"CP01\" has an absolute or relative schedule with limit \"6.0\"",
+          "position": {
+            "line": 48,
             "column": 5
           }
         },
@@ -116,7 +133,7 @@
           "kind": 4,
           "text": "station \"CP01\" responds to SetChargingProfile with status \"Accepted\"",
           "position": {
-            "line": 47,
+            "line": 49,
             "column": 5
           }
         },
@@ -124,7 +141,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send SetChargingProfile 3 with purpose \"TxProfile\" and stackLevel 0 and limit \"6.0\" for connector {connectorId} to station \"CP01\" for 3600 seconds",
           "position": {
-            "line": 49,
+            "line": 51,
             "column": 5
           }
         },
@@ -132,7 +149,7 @@
           "kind": 2,
           "text": "the CSMS sends SetChargingProfile with purpose \"TxProfile\" and stackLevel 0 for connector {connectorId} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 51,
+            "line": 53,
             "column": 5
           }
         },
@@ -140,7 +157,15 @@
           "kind": 3,
           "text": "the charging profile of station \"CP01\" has a chargingProfileId of its own",
           "position": {
-            "line": 53,
+            "line": 55,
+            "column": 5
+          }
+        },
+        {
+          "kind": 4,
+          "text": "the charging profile of station \"CP01\" has an absolute or relative schedule with limit \"6.0\"",
+          "position": {
+            "line": 56,
             "column": 5
           }
         },
@@ -148,7 +173,7 @@
           "kind": 4,
           "text": "station \"CP01\" responds to SetChargingProfile with status \"Accepted\"",
           "position": {
-            "line": 54,
+            "line": 57,
             "column": 5
           }
         },
@@ -156,7 +181,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send ClearChargingProfile for the charging profile with purpose \"ChargePointMaxProfile\" to station \"CP01\"",
           "position": {
-            "line": 56,
+            "line": 59,
             "column": 5
           }
         },
@@ -164,7 +189,7 @@
           "kind": 2,
           "text": "the CSMS sends ClearChargingProfile for the charging profile with purpose \"ChargePointMaxProfile\" to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 58,
+            "line": 61,
             "column": 5
           }
         },
@@ -172,7 +197,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to ClearChargingProfile with status \"Accepted\"",
           "position": {
-            "line": 60,
+            "line": 63,
             "column": 5
           }
         },
@@ -180,7 +205,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send ClearChargingProfile to station \"CP01\" with fields connectorId={connectorId},chargingProfilePurpose=\"TxDefaultProfile\",stackLevel=0",
           "position": {
-            "line": 62,
+            "line": 65,
             "column": 5
           }
         },
@@ -188,7 +213,7 @@
           "kind": 2,
           "text": "the CSMS sends ClearChargingProfile with purpose \"TxDefaultProfile\" and stackLevel 0 for connector {connectorId} to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 64,
+            "line": 67,
             "column": 5
           }
         },
@@ -196,7 +221,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to ClearChargingProfile with status \"Accepted\"",
           "position": {
-            "line": 66,
+            "line": 69,
             "column": 5
           }
         },
@@ -204,7 +229,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send ClearChargingProfile to station \"CP01\"",
           "position": {
-            "line": 68,
+            "line": 71,
             "column": 5
           }
         },
@@ -212,7 +237,7 @@
           "kind": 2,
           "text": "the CSMS sends ClearChargingProfile for all charging profiles to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 69,
+            "line": 72,
             "column": 5
           }
         },
@@ -220,7 +245,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to ClearChargingProfile with status \"Accepted\"",
           "position": {
-            "line": 71,
+            "line": 74,
             "column": 5
           }
         },
@@ -228,7 +253,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends Heartbeat",
           "position": {
-            "line": 73,
+            "line": 76,
             "column": 5
           }
         },
@@ -236,7 +261,7 @@
           "kind": 3,
           "text": "the CSMS responds to the Heartbeat within 30 seconds",
           "position": {
-            "line": 74,
+            "line": 77,
             "column": 5
           }
         }
@@ -252,7 +277,7 @@
       "kind": 2,
       "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
       "position": {
-        "line": 77,
+        "line": 80,
         "column": 5
       }
     },
@@ -260,7 +285,7 @@
       "kind": 3,
       "text": "the CSMS accepts StopTransaction within 30 seconds",
       "position": {
-        "line": 78,
+        "line": 81,
         "column": 5
       }
     },
@@ -268,7 +293,7 @@
       "kind": 4,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 79,
+        "line": 82,
         "column": 5
       }
     }

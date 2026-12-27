@@ -5,6 +5,7 @@
     "id": "station_tls_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -2.4 TLS with Basic Authentication Profile, -2.6.1 Certificate Properties",
     "tags": [
+      "ocpp1.6",
       "security",
       "station",
       "connection",

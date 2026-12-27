@@ -5,6 +5,7 @@
     "id": "station_heartbeat_after_idle",
     "specRef": "OCPP-J 1.6 -4.6 Heartbeat",
     "tags": [
+      "ocpp1.6",
       "station",
       "connection",
       "heartbeat",

@@ -11,7 +11,7 @@ Meta
     Name:        Connector reservation unavailable
     Id:          connector_reservation_unavailable
     Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow, -5.2 ChangeAvailability, -4.9 StatusNotification
-    Tags:        reservation, availability, csms-initiated, wire-only
+    Tags:        ocpp1.6, reservation, availability, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  connectorId, valid_idTag, reservationId
@@ -22,6 +22,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: CSMS asks to reserve a connector out of service; station answers Unavailable
     Given the operator asks the CSMS to send ChangeAvailability to station "CP01"

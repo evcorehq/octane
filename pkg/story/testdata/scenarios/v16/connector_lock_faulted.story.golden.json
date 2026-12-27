@@ -5,6 +5,7 @@
     "id": "connector_lock_faulted",
     "specRef": "OCPP-J 1.6 -4.1 Authorize, -4.9 StatusNotification, -7.6 ChargePointErrorCode",
     "tags": [
+      "ocpp1.6",
       "connector",
       "status",
       "error",

@@ -23,13 +23,12 @@ type pendingInfo struct {
 	connectorID int
 }
 
-// reserveWaiting holds the station handle and ReserveNow CALL unique ID
-// stashed by the ReserveNow.conf send keyword so that
-// "the CSMS accepts the response without error" knows which station to
-// call Expect on and which unique ID to watch for CALLERROR.
-type reserveWaiting struct {
+// lastAnswer names the last CALL of the CSMS that a step answered, so that "the
+// CSMS accepts the response without error" knows which CALLERROR to look for.
+type lastAnswer struct {
 	station  string
 	uniqueID string
+	action   ocpp16json.Action
 }
 
 const (
@@ -43,10 +42,9 @@ const (
 	// specific fields.
 	lastPayloadKey = "ocpp16:last_payload"
 
-	// reserveWaitingKey is the stash key holding *reserveWaiting set
-	// after the station sends its ReserveNow.conf CALLRESULT. Popped
-	// by "the CSMS accepts the response without error".
-	reserveWaitingKey = "ocpp16:reserve_waiting"
+	// lastAnswerKey is the stash key holding the [lastAnswer]. Popped by
+	// "the CSMS accepts the response without error".
+	lastAnswerKey = "ocpp16:last_answer"
 )
 
 // transactionIDKey returns the per-station stash key holding the
@@ -129,6 +127,18 @@ type heldCalls struct {
 // an answer. Set by expectConfirmation; consumed by receiveCSMSRequest.
 func heldCallsKey(station string) string {
 	return "ocpp16:held_calls:" + station
+}
+
+// usedIDs holds the UniqueIds of the Calls that the CSMS sent on one connection of
+// a station, with the Action of each.
+type usedIDs struct {
+	connection api.StationValue
+	ids        map[string]ocpp16json.Action
+}
+
+// csmsIDsKey returns the per-station stash key holding the [usedIDs].
+func csmsIDsKey(station string) string {
+	return "ocpp16:csms_ids:" + station
 }
 
 // popCSMSCallID retrieves and removes the uniqueID stashed by a

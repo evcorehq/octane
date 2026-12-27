@@ -10,7 +10,7 @@ Meta
     Name:        Local list version without local list support
     Id:          locallist_version_notsupported
     Spec-Ref:    OCPP-J 1.6 -5.10 GetLocalListVersion
-    Tags:        locallist, csms-initiated, wire-only
+    Tags:        ocpp1.6, locallist, csms-initiated, wire-only
     Stations:    1
     Timeout:     150s
     Depends:

@@ -24,7 +24,7 @@ Meta
     Name:        Transaction started offline with an unknown idTag deauthorized
     Id:          transaction_offlinestart_deauthorized
     Spec-Ref:    OCPP-J 1.6 -3.5.4 Unknown Offline Authorization, -3.7 Transaction-related messages, -4.8 StartTransaction, -4.10 StopTransaction
-    Tags:        transaction, charging, offline, wire-only
+    Tags:        ocpp1.6, transaction, charging, offline, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  connectorId, unknown_idTag, meterStart, meterStop
