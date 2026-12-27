@@ -484,7 +484,7 @@ func (m *matcher) list(path string, want []any, got any) error {
 		return mismatch(path, "a list", got)
 	}
 
-	if len(want) > 0 && want[0] == eachOf {
+	if len(want) == 2 && want[0] == eachOf {
 		return m.each(path, want[1], list)
 	}
 
