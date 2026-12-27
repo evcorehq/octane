@@ -29,6 +29,10 @@ func Test_redact_Text_credentials(t *testing.T) {
 		`got {"idToken":{"idToken":"AA","type":"x"}}`:                `got {"idToken":{"idToken":"<redacted>","type":"x"}}`,
 		`token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.abc123 rejected`: `token <redacted> rejected`,
 		`the bearer of a token`:                                      `the bearer of a token`,
+		`{"key":"AuthorizationKey","value":"s3cret"`:                 `{"key":"AuthorizationKey","value":"<redacted>"`,
+		`got "{\"value\":\"s3cret\",\"key\":\"AuthorizationKey\""`:   `got "{\"value\":\"<redacted>\",\"key\":\"AuthorizationKey\""`,
+		`{"attributeValue":"s","name":"BasicAuthPassword"`:           `{"attributeValue":"<redacted>","name":"BasicAuthPassword"`,
+		`{"key":"HeartbeatInterval","value":"300"`:                   `{"key":"HeartbeatInterval","value":"300"`,
 		`mail a@b.example, 1:30`:                                     `mail a@b.example, 1:30`,
 	} {
 		if got := redact.Text(text); got != want {

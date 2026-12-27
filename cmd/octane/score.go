@@ -251,6 +251,9 @@ func (s reportedStory) scored() score.Result {
 	}
 }
 
+// notRatedText introduces the stories that a score leaves out.
+const notRatedText = "Not rated, because the Spec-Ref names no known section"
+
 // printScore writes the result as text to out.
 func printScore(out io.Writer, result scoreResult) error {
 	for _, version := range result.Versions {
@@ -258,6 +261,10 @@ func printScore(out io.Writer, result scoreResult) error {
 		if err != nil {
 			return err
 		}
+	}
+
+	if len(result.NotRated) > 0 {
+		_, _ = fmt.Fprintf(out, "%s: %s\n\n", notRatedText, strings.Join(result.NotRated, ", "))
 	}
 
 	if result.Rankings != nil {
@@ -359,7 +366,7 @@ func printNotes(out io.Writer, version score.VersionScore, left []string) {
 	}
 
 	if len(version.NotRated) > 0 {
-		_, _ = fmt.Fprintf(out, "  Not rated, because the Spec-Ref names no known section: %s\n",
+		_, _ = fmt.Fprintf(out, "  %s: %s\n", notRatedText,
 			strings.Join(version.NotRated, ", "))
 	}
 

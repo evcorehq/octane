@@ -11,8 +11,8 @@ octane.yml - configuration file for the *octane*(1) conformance harness
 # DESCRIPTION
 
 *octane.yml* holds the settings of *octane*(1) in YAML. Every setting has a
-default, so the file may be missing. OCTANE ignores fields that it does not
-know.
+default, so the file may be missing. A field that OCTANE does not know is an
+error, with exit code 64.
 
 Each source overrides the ones before it:
 

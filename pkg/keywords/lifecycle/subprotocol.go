@@ -23,7 +23,7 @@ var (
 	errNoSubprotocolOffer = api.MissingStepError(
 		"no subprotocol offer; call 'station {station} offers subprotocols {subprotocols} to the CSMS' first",
 	)
-	errEmptySubprotocolList = errors.New("the subprotocol list is empty")
+	errEmptySubprotocolList = fmt.Errorf("%w: the subprotocol list is empty", api.ErrSetup)
 )
 
 // subprotocolOffer is the outcome of one opening handshake.

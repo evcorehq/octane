@@ -371,9 +371,19 @@ func (m *Model) chosenIDs() []string {
 	return ids
 }
 
-// only returns the request for some stories.
+// only returns the request for some stories. The version of the filter counts for
+// stories of any version, unless a story of another version is among them.
 func (m *Model) only(ids []string) Request {
-	return Request{Filter: runner.Filter{IDs: ids}, NoCache: m.request.NoCache}
+	version := m.request.OCPPVersion
+
+	for index := range m.cfg.Stories {
+		story := &m.cfg.Stories[index]
+		if slices.Contains(ids, story.Meta.ID) && !story.AnyVersion && story.OCPPVersion != version {
+			version = allVersions
+		}
+	}
+
+	return Request{Filter: runner.Filter{IDs: ids}, OCPPVersion: version, NoCache: m.request.NoCache}
 }
 
 func (m *Model) runChosen() tea.Cmd {

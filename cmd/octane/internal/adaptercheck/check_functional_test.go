@@ -378,9 +378,9 @@ func TestRunCommand(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			got := adaptercheck.RunCommand(t.Context(), strings.Replace(server.URL, "http", "ws", 1), nil, client)
-			if got.Status != tc.want || !strings.Contains(got.Detail, tc.detail) {
-				t.Errorf("RunCommand = %+v, want %q and %q", got, tc.want, tc.detail)
+			got, err := adaptercheck.RunCommand(t.Context(), strings.Replace(server.URL, "http", "ws", 1), nil, client)
+			if err != nil || got.Status != tc.want || !strings.Contains(got.Detail, tc.detail) {
+				t.Errorf("RunCommand = %+v, %v, want %q and %q", got, err, tc.want, tc.detail)
 			}
 		})
 	}
@@ -405,11 +405,12 @@ func TestRunCommand_PrivateCA(t *testing.T) {
 
 	endpoint := strings.Replace(server.URL, "http", "ws", 1)
 
-	if got := adaptercheck.RunCommand(t.Context(), endpoint, roots, client); got.Status != adaptercheck.Works {
-		t.Errorf("RunCommand with the CA = %+v, want it to work", got)
+	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, roots, client); err != nil ||
+		got.Status != adaptercheck.Works {
+		t.Errorf("RunCommand with the CA = %+v, %v, want it to work", got, err)
 	}
 
-	if got := adaptercheck.RunCommand(t.Context(), endpoint, nil, client); got.Status != adaptercheck.Breaks {
+	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, nil, client); err == nil {
 		t.Errorf("RunCommand without the CA = %+v, want an error", got)
 	}
 }
@@ -426,8 +427,8 @@ func TestRunCommand_NoCSMS(t *testing.T) {
 	}
 
 	for _, endpoint := range []string{"ws://127.0.0.1:1", "ws://[::1"} {
-		if got := adaptercheck.RunCommand(t.Context(), endpoint, nil, client); got.Status != adaptercheck.Breaks {
-			t.Errorf("RunCommand(%q) = %+v", endpoint, got)
+		if got, err := adaptercheck.RunCommand(t.Context(), endpoint, nil, client); err == nil {
+			t.Errorf("RunCommand(%q) = %+v, want an error, since the adapter did nothing wrong", endpoint, got)
 		}
 	}
 }

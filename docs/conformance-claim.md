@@ -19,8 +19,8 @@ The supporting evidence is in the report:
 
 - Every conformance story carries a `Spec-Ref` citing the OCPP
   specification section it derives from.
-- Every step's wire trace (request bytes, response bytes,
-  timestamps, observed status) is captured.
+- The OCPP messages of each story are captured, in their order and
+  without credentials. A story from the cache has none.
 - The report is byte-deterministic given the same inputs (modulo
   timestamps).
 

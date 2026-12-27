@@ -3,7 +3,6 @@
 package transport
 
 import (
-	"cmp"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
@@ -27,9 +26,7 @@ var errNoCertificate = errors.New("tls: the server presented no certificate")
 func verifyServer(cfg *tls.Config, host string) {
 	cfg.InsecureSkipVerify = true // VerifyConnection verifies the chain and the name
 	cfg.VerifyConnection = func(state tls.ConnectionState) error {
-		// ServerName is empty when the station connects to an IP address, and
-		// is the name of the proxy for the connection to an https proxy.
-		return verifyCertificate(state.PeerCertificates, cfg.RootCAs, cmp.Or(state.ServerName, host))
+		return verifyCertificate(state.PeerCertificates, cfg.RootCAs, host)
 	}
 }
 

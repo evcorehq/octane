@@ -37,7 +37,7 @@
 // story, and renew a password or a certificate.
 //
 // The CSMS WebSocket URL is sourced from [api.State.CSMSBaseURL]; run
-// with --csms-endpoint (or set csmsEndpoint in octane.yml) to configure it.
+// with --csms-endpoint, or with a connection profile, to configure it.
 // Per-station URLs are constructed as baseURL + "/" + stationHandle.
 //
 // Register this package's keywords by calling [Register] before

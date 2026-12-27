@@ -35,6 +35,10 @@ const (
 	OpScanQRCode                  = "scan QR code"
 )
 
+// codeRefused is the "error" field of an answer for a request that the CSMS
+// refused.
+const codeRefused = "csms_refused"
+
 var (
 	// ErrInvalidEndpoint is returned by [New] when the base URL is not an
 	// absolute http or https URL.
@@ -42,7 +46,7 @@ var (
 
 	// ErrInvalidArgument is returned when an argument is empty or a command
 	// payload is not a JSON object. No request is sent.
-	ErrInvalidArgument = errors.New("control: invalid argument")
+	ErrInvalidArgument = fmt.Errorf("%w: control: invalid argument", api.ErrSetup)
 )
 
 // Error is the error a control call returns when the adapter answers with
@@ -82,13 +86,14 @@ func (e *Error) Error() string {
 //     operation, this value or this OCPP version for the CSMS under test
 //     (ADR 0026).
 //   - "502 csms_refused" is neither: the CSMS refused a valid request.
-//   - Any other answer is [api.ErrSetup] (ADR 0034).
+//   - Any other answer is [api.ErrSetup] (ADR 0034). So is a 502 without that
+//     code: a proxy gives it when the adapter behind it does not run.
 func (e *Error) Is(target error) bool {
 	switch e.StatusCode {
 	case http.StatusNotImplemented:
 		return target == api.ErrNotSupported
 	case http.StatusBadGateway:
-		return false
+		return target == api.ErrSetup && e.Code != codeRefused
 	default:
 		return target == api.ErrSetup
 	}
@@ -113,7 +118,8 @@ func NoRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastRe
 func New(baseURL, token string, httpClient *http.Client) (*Client, error) {
 	base, err := url.Parse(baseURL)
 	if err != nil || base.Host == "" || (base.Scheme != "http" && base.Scheme != "https") {
-		return nil, fmt.Errorf("%w: %q", ErrInvalidEndpoint, baseURL)
+		// Without baseURL, which can hold a password.
+		return nil, ErrInvalidEndpoint
 	}
 
 	if httpClient == nil {

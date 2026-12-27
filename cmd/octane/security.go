@@ -25,6 +25,9 @@ import (
 // AuthorizationKey (ADR 0027).
 const stationPasswordEnv = "OCTANE_STATION_PASSWORD"
 
+// usageCAFile is the help of --csms-ca-file.
+const usageCAFile = "PEM file with the CAs that stations trust on TLS connections (default: the CAs of the system)"
+
 // Names of the flags for security profiles (ADR 0027, ADR 0028,
 // ADR 0037, ADR 0041).
 const (
@@ -73,7 +76,7 @@ func registerRunSecurityFlags(cmd *cobra.Command, flags *runFlagsT) {
 		&flags.csmsCAFile,
 		flagCAFile,
 		"",
-		"PEM file with the CAs that stations trust on TLS connections (default: the CAs of the system)",
+		usageCAFile,
 	)
 }
 
@@ -162,7 +165,7 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		return api.Security{}, fmt.Errorf("%s: %w", cmp.Or(flags.stationPasswordEnv, stationPasswordEnv), err)
 	}
 
-	if err := checkEndpoint(flags.csmsEndpoint, "ws", "wss", "http", "https"); err != nil {
+	if err := checkEndpoint(flags.csmsEndpoint, csmsSchemes()...); err != nil {
 		return api.Security{}, fmt.Errorf("--%s: %w", flagCSMSEndpoint, err)
 	}
 
@@ -245,6 +248,9 @@ func loadCertificate(certFile, keyFile string) (*tls.Certificate, error) {
 	return &certificate, nil
 }
 
+// csmsSchemes returns the schemes of the address of the CSMS.
+func csmsSchemes() []string { return []string{"ws", "wss", "http", "https"} }
+
 // checkEndpoint checks that endpoint is empty or a URL with one of schemes
 // and a host.
 func checkEndpoint(endpoint string, schemes ...string) error {
@@ -254,6 +260,11 @@ func checkEndpoint(endpoint string, schemes ...string) error {
 
 	parsed, err := url.Parse(endpoint)
 	if err != nil {
+		// Only the reason: the error has the whole URL, with its password.
+		if invalid, ok := errors.AsType[*url.Error](err); ok {
+			err = invalid.Err
+		}
+
 		return fmt.Errorf("invalid URL: %w", err)
 	}
 

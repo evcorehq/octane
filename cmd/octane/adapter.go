@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"crypto/x509"
 	"fmt"
 	"io"
 
@@ -68,6 +69,7 @@ run; 64 for a wrong flag or address.`,
 	registerRunConnectionFlag(cmd, flags)
 	cmd.Flags().StringVar(&flags.csmsEndpoint, flagCSMSEndpoint, "",
 		"base WebSocket URL of the CSMS, to check that a command arrives at a station")
+	cmd.Flags().StringVar(&flags.csmsCAFile, flagCAFile, "", usageCAFile)
 	cmd.Flags().StringVar(&format, "format", formatText, `output format: "text" or "json"`)
 
 	return cmd
@@ -84,11 +86,7 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 			flagConnection)
 	}
 
-	var trusted api.Security
-	if err := loadRoots(&trusted, flags.csmsCAFile); err != nil {
-		dieErrf(exitcode.ConfigError, "octane: --%s: %v\n", flagCAFile, err)
-	}
-
+	roots := mustStationRoots(flags)
 	controller := newControlClient(flags)
 
 	results, err := adaptercheck.Run(ctx, flags.controlEndpoint, secret(flags.controlTokenEnv, controlTokenEnv))
@@ -97,7 +95,12 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 	}
 
 	if flags.csmsEndpoint != "" {
-		results = append(results, adaptercheck.RunCommand(ctx, flags.csmsEndpoint, trusted.RootCAs, controller))
+		result, err := adaptercheck.RunCommand(ctx, flags.csmsEndpoint, roots, controller)
+		if err != nil {
+			return fmt.Errorf("adapter check: %w", err)
+		}
+
+		results = append(results, result)
 	}
 
 	if err := printChecks(out, results, format); err != nil {
@@ -111,6 +114,21 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 	}
 
 	return nil
+}
+
+// mustStationRoots checks the address of the CSMS, and returns the CAs that the
+// station of the check trusts. It exits with code 64 when one of them is wrong.
+func mustStationRoots(flags *runFlagsT) *x509.CertPool {
+	if err := checkEndpoint(flags.csmsEndpoint, csmsSchemes()...); err != nil {
+		dieErrf(exitcode.ConfigError, "octane: --%s: %v\n", flagCSMSEndpoint, err)
+	}
+
+	var trusted api.Security
+	if err := loadRoots(&trusted, flags.csmsCAFile); err != nil {
+		dieErrf(exitcode.ConfigError, "octane: --%s: %v\n", flagCAFile, err)
+	}
+
+	return trusted.RootCAs
 }
 
 // printChecks writes the results in the format.

@@ -75,9 +75,8 @@ shared setup. See [dependency graph & caching](../concepts/dependency-graph.md).
 
 ## Reading multi-station reports
 
-Per-station state, latencies, and wire traces are captured for every
-handle, so a report shows exactly what `CP01` and `CP02` each sent and
-received. See [Reports](../operations/reports.md).
+A report has the OCPP messages of `CP01` and `CP02` in one list, in their order,
+and the time that the story took. See [Reports](../operations/reports.md).
 
 ## Next
 

@@ -308,6 +308,14 @@ func TestCalculate_NotRated(t *testing.T) {
 	if got.Score != 1000 || got.Stories != 1 || !slices.Equal(got.NotRated, []string{"own"}) {
 		t.Errorf("score %d of %d stories, not rated %v; want 1000 of 1, own", got.Score, got.Stories, got.NotRated)
 	}
+
+	// The report names it too when no other story has its version.
+	own.OCPPVersion = "2.1"
+
+	report, err := score.Calculate([]score.Run{{own, boot}}, score.Options{})
+	if err != nil || !slices.Equal(report.NotRated, []string{"2.1 own"}) || len(report.Versions) != 1 {
+		t.Errorf("report %+v, error %v; want 2.1 own as not rated", report, err)
+	}
 }
 
 // A mistyped version would leave a certificate out without a word.

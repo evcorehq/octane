@@ -50,8 +50,8 @@ jobs:
 
       # Bring up the CSMS under test. Adapt this step to your stack:
       # for a Helm-deployed CSMS, replace with `helm install ...`;
-      # for an external endpoint, skip and configure octane.yml to
-      # point at it.
+      # for an external endpoint, skip this step and change the address
+      # of --csms-endpoint.
       - name: Start CSMS
         run: |
           cd test/reference

@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/url"
 	"slices"
@@ -107,7 +108,7 @@ func dialWebSocket(
 	defer cancel()
 
 	wsOpts := &websocket.DialOptions{
-		HTTPClient:      buildHTTPClient(buildTLSConfig(opts.TLSConfig, address.Hostname())),
+		HTTPClient:      buildHTTPClient(opts.TLSConfig, address.Hostname()),
 		HTTPHeader:      buildHeader(opts.BasicAuth),
 		Subprotocols:    opts.Subprotocols,
 		CompressionMode: websocket.CompressionDisabled,
@@ -193,14 +194,27 @@ func buildTLSConfig(given *tls.Config, host string) *tls.Config {
 }
 
 // buildHTTPClient returns an *http.Client with a transport of its own, which
-// uses tlsCfg when it is not nil. The transport is never the shared
+// connects to host with the TLS config given. The transport is never the shared
 // [http.DefaultTransport]: other code can close its idle connections while
 // this dial takes one of them, and the dial then fails.
-func buildHTTPClient(tlsCfg *tls.Config) *http.Client {
+func buildHTTPClient(given *tls.Config, host string) *http.Client {
 	return &http.Client{
 		Transport: &http.Transport{
-			Proxy:           http.ProxyFromEnvironment,
-			TLSClientConfig: tlsCfg,
+			Proxy: http.ProxyFromEnvironment,
+			// This config is for the connection to host through a proxy.
+			TLSClientConfig: buildTLSConfig(given, host),
+			// The first connection goes to host or to an https proxy, which has its
+			// own name in its certificate.
+			DialTLSContext: func(ctx context.Context, network, address string) (net.Conn, error) {
+				peer, _, err := net.SplitHostPort(address)
+				if err != nil {
+					return nil, fmt.Errorf("transport: address %q: %w", address, err)
+				}
+
+				dialer := tls.Dialer{Config: buildTLSConfig(given, peer)}
+
+				return dialer.DialContext(ctx, network, address)
+			},
 		},
 		// A redirect is an answer other than 101. A station that followed it
 		// could send its password to another host, or without TLS.

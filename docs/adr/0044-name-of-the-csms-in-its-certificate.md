@@ -48,7 +48,8 @@ No option turns the check off.
 
 The step `the CSMS presents a valid server certificate` wants the host of the
 endpoint in the commonName (A00.FR.510). It also accepts another commonName when the
-subjectAltName holds both that name and the host. Such a certificate is the
+subjectAltName holds both that name and the host. A wildcard does not count, neither
+as the commonName nor in the subjectAltName. Such a certificate is the
 exception in the note at A00.FR.511.
 
 ### 3. The CAs of the run count on every connection
