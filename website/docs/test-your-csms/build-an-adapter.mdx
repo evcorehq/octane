@@ -421,10 +421,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The stories and their values.
+      # The stories and their values, from the release that the action runs.
       - uses: actions/checkout@v7
         with:
           repository: evcorehq/octane
+          ref: v0
           path: octane
 
       - name: Start the CSMS and the adapter

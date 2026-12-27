@@ -109,7 +109,7 @@ A run of two stories. One passed, and one failed.
 ```json
 {
   "schemaVersion": 1,
-  "octaneVersion": "0.3.1",
+  "octaneVersion": "0.2.0",
   "runId": "18aa2b5f1c0d4e00",
   "suite": "OCTANE Conformance",
   "target": "wss://csms.example.com",

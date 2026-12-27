@@ -14,7 +14,7 @@ it.
 
 | Exit code | Category | Where to look |
 |---|---|---|
-| `0` | All stories passed | — |
+| `0` | No story failed | the summary line, for skipped stories |
 | `1` | A story failed | `octane.json` → failing story → step + wire trace |
 | `64` | Config / flag error | the message on stderr; your `octane.yml` and flags |
 | `2` | I/O error or internal error (bug) | cache dir, story file, and report dir permissions; if they are fine, open an issue with the command and output |

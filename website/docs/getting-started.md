@@ -108,7 +108,8 @@ Press `r` to run a story, `R` to run all, and `?` for the other keys.
 
 ## 7. Read the result summary
 
-On completion OCTANE prints a one-line summary and the report location:
+On completion OCTANE prints a one-line summary and the report location. For a CSMS that
+passes every story, with an adapter:
 
 ```text
 passed=82 failed=0 skipped=0 cache-hits=0
