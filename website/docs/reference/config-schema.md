@@ -49,6 +49,8 @@ parameters:
 
 ### Field reference
 
+A key that is not in this table is an error with exit code `64`.
+
 | Field                | Type     | Default          | Environment override          |
 |----------------------|----------|------------------|-------------------------------|
 | `storiesDir`         | string   | `scenarios`      | —                             |

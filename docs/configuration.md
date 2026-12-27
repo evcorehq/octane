@@ -52,6 +52,8 @@ parameters:
   meterStart: "0"
 ```
 
+A key that is not in this table is an error with exit code 64.
+
 **Field reference**
 
 | Field | Type | Default | env var override |

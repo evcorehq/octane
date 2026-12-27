@@ -7,6 +7,7 @@ package config_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -100,6 +101,19 @@ func TestLoad_MalformedYAML(t *testing.T) {
 	_, err := config.Load(path)
 	if err == nil {
 		t.Fatal("Load: want an error for malformed YAML, got nil")
+	}
+}
+
+// TestLoad_UnknownKeyIsAnError asserts that a key that Octane does not know, such
+// as a removed or misspelled one, is an error that names the key.
+func TestLoad_UnknownKeyIsAnError(t *testing.T) {
+	t.Parallel()
+
+	for _, key := range []string{"failOn", "max_parallel"} {
+		_, err := config.Load(writeConfig(t, key+": 4\n"))
+		if err == nil || !strings.Contains(err.Error(), key) {
+			t.Errorf("Load with the key %s = %v, want an error that names it", key, err)
+		}
 	}
 }
 

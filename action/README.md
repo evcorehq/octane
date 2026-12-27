@@ -45,7 +45,7 @@ A list has spaces or line ends between its values.
 | `control-endpoint`     | no       | `""`         | Base URL of the control adapter for operator steps (ADR 0021). Set the token in `OCTANE_CONTROL_TOKEN`. |
 | `csms-basic-auth-endpoint` | no   | `""`         | Base WebSocket URL for security profile 1 (ADR 0027). Empty means `csms-endpoint`. Set the station password in `OCTANE_STATION_PASSWORD`. |
 | `csms-tls-endpoint`    | no       | `""`         | Base `wss` URL for security profile 2. Empty skips the stories that need it. |
-| `csms-ca-file`         | no       | `""`         | PEM file with the CAs that stations trust for security profiles 2 and 3. Empty means the CAs of the system. |
+| `csms-ca-file`         | no       | `""`         | PEM file with the CAs that stations trust on TLS connections. Empty means the CAs of the system. |
 | `csms-client-certificate-endpoint` | no | `""` | Base `wss` URL for security profile 3 (ADR 0028). Empty means `csms-tls-endpoint`. |
 | `csms-tls-ecdsa-endpoint` | no | `""` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Empty means `csms-tls-endpoint`. |
 | `csms-client-certificate-ecdsa-endpoint` | no | `""` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Empty means `csms-client-certificate-endpoint`, or `csms-tls-ecdsa-endpoint` without it. |

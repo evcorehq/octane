@@ -20,7 +20,7 @@ Each story execution produces a cache entry keyed by the SHA-256 of:
 | `story_content_sha` | SHA-256 of the story file and all transitive prerequisites |
 | `parameter_sha`     | SHA-256 of bound parameter values                          |
 
-`csms_endpoint_sha` covers the CSMS addresses, the client certificate, the TLS check, and
+`csms_endpoint_sha` covers the CSMS addresses, the client certificate, the CA file, and
 whether there is a control endpoint.
 
 Any change to any field produces a different key, so a modified story, a new

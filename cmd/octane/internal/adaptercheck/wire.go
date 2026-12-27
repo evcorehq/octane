@@ -4,6 +4,8 @@ package adaptercheck
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -37,14 +39,15 @@ var (
 // RunCommand connects the station of the check to the CSMS at endpoint, asks
 // the adapter for ClearCache, and checks that it arrives on the wire. A CSMS
 // may send other requests to a new station, such as its own configuration: the
-// station answers them with NotImplemented.
-func RunCommand(ctx context.Context, endpoint string, adapter api.Controller) Result {
+// station answers them with NotImplemented. The station trusts roots, or the CAs
+// of the system when it is nil.
+func RunCommand(ctx context.Context, endpoint string, roots *x509.CertPool, adapter api.Controller) Result {
 	result := Result{Name: "A command arrives at the station (OCPP 1.6)", Status: Works}
 
 	ctx, cancel := context.WithTimeout(ctx, wireTimeout)
 	defer cancel()
 
-	err := commandArrives(ctx, endpoint, adapter)
+	err := commandArrives(ctx, endpoint, roots, adapter)
 
 	switch {
 	case errors.Is(err, api.ErrNotSupported):
@@ -57,7 +60,7 @@ func RunCommand(ctx context.Context, endpoint string, adapter api.Controller) Re
 	return result
 }
 
-func commandArrives(ctx context.Context, endpoint string, adapter api.Controller) error {
+func commandArrives(ctx context.Context, endpoint string, roots *x509.CertPool, adapter api.Controller) error {
 	if err := adapter.RegisterStation(ctx, Station, api.StationRegistration{OCPPVersion: "1.6"}); err != nil {
 		return fmt.Errorf("register the station: %w", err)
 	}
@@ -67,7 +70,10 @@ func commandArrives(ctx context.Context, endpoint string, adapter api.Controller
 		return fmt.Errorf("address of the CSMS: %w", err)
 	}
 
-	conn, err := transport.Dial(ctx, address, transport.DialOptions{Subprotocols: []string{subprotocol}})
+	conn, err := transport.Dial(ctx, address, transport.DialOptions{
+		Subprotocols: []string{subprotocol},
+		TLSConfig:    &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12},
+	})
 	if err != nil {
 		return fmt.Errorf("connect the station: %w", err)
 	}

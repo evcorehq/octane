@@ -28,9 +28,9 @@ table.
 
 Common causes:
 
-- **Wrong YAML key case.** `octane.yml` keys are **camelCase**
+- **Unknown YAML key.** `octane.yml` keys are **camelCase**
   (`storiesDir`, `maxParallel`, `ocppVersion`, `lockTimeout`).
-  `snake_case` keys are silently ignored and defaults apply.
+  Any other key is an error, and the message names it.
 - **Unparseable flag value**, e.g. a bad duration.
 - **Invalid `--shard`.** It must be `N/M` with `1 ≤ N ≤ M`.
 
@@ -70,6 +70,9 @@ or a self-signed certificate, name the CA in a PEM file:
 ```bash
 octane run scenarios/v16 --csms-endpoint wss://localhost:9210 --csms-ca-file ca.pem
 ```
+
+The certificate must name the host of the address: in the subjectAltName or, when
+it has none, in the commonName, as OCPP asks for (A00.FR.309).
 
 ### Everything is `skipped`
 
