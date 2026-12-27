@@ -108,8 +108,7 @@ octane completion zsh > "${fpath[1]}/_octane"
 octane completion bash | sudo tee /etc/bash_completion.d/octane > /dev/null
 ```
 
-Completion is both static (subcommands and flags) and dynamic (story file
-paths and registered keywords).
+Completion covers the subcommands and the flags.
 
 ## Man pages
 

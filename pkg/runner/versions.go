@@ -15,7 +15,9 @@ import (
 // version after it, for example "station_boot_accepted@2.1".
 //
 // A prerequisite of a story is the one for the same version, when there is one.
-func expandVersions(stories []*ast.Story) []*ast.Story {
+//
+// A story that declares no version runs in runVersion, the one of the run.
+func expandVersions(stories []*ast.Story, runVersion string) []*ast.Story {
 	expanded := make([]*ast.Story, 0, len(stories))
 	ids := map[versionedID]string{}
 
@@ -39,7 +41,7 @@ func expandVersions(stories []*ast.Story) []*ast.Story {
 	}
 
 	for _, storyAST := range expanded {
-		version, ok := declaredVersion(storyAST.Meta.Tags)
+		version, ok := api.ParseOCPPVersion(resolveOCPPVersion(storyAST.Meta.Tags, runVersion))
 		if ok {
 			storyAST.Meta.Depends = dependsFor(storyAST.Meta.Depends, version, ids)
 		}

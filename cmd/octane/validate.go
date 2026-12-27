@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -19,7 +20,7 @@ import (
 func newValidateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "validate",
-		Short: "Validate story files and configuration",
+		Short: "Validate story files",
 	}
 
 	cmd.AddCommand(newValidateStoriesCmd())
@@ -68,6 +69,10 @@ func validateStories(storyPaths []string) {
 		files = append(files, found...)
 	}
 
+	if len(files) == 0 {
+		dieErrf(exitcode.ConfigError, "octane: no .story file in %s\n", strings.Join(storyPaths, " "))
+	}
+
 	anyFailed := false
 
 	for _, path := range files {
@@ -114,7 +119,7 @@ func collectStoryFiles(root string) ([]string, error) {
 	var files []string
 
 	err = filepath.WalkDir(
-		root,
+		root+string(filepath.Separator), // follows a link to a folder
 		func(path string, dirEntry fs.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				return walkErr

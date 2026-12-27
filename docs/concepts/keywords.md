@@ -86,8 +86,14 @@ regardless of registration order.
 
 A pattern match succeeds when every literal segment of the pattern appears in
 the step text (case-insensitively, with flexible whitespace) and every
-`{name:type}` placeholder captures exactly one whitespace-delimited token from
-the step text that can be coerced to the declared type.
+`{name:type}` placeholder captures one token of the step text that can be
+coerced to the declared type. A token is a word, or one of these, which can have
+spaces:
+
+- a value in double quotes, such as `"Out of order"`; the quotes are not part of
+  the value
+- a duration in words, such as `30 seconds`
+- for `any`, a JSON object or array, such as `{"status": "Accepted"}`
 
 ---
 
@@ -103,13 +109,13 @@ station {station:station} sends BootNotification with reason {reason:string}
 
 | Type       | Go type         | Accepts in step text                                                                             |
 |------------|-----------------|--------------------------------------------------------------------------------------------------|
-| `string`   | `string`        | any whitespace-delimited token                                                                   |
+| `string`   | `string`        | a word, or a value in double quotes                                                              |
 | `int`      | `int`           | base-10 integer (no fraction)                                                                    |
 | `float`    | `float64`       | decimal number                                                                                   |
 | `bool`     | `bool`          | `true` or `false` (case-insensitive)                                                             |
-| `duration` | `time.Duration` | Go duration string: `30s`, `1m30s`, `500ms`                                                      |
+| `duration` | `time.Duration` | Go duration string (`30s`, `1m30s`) or words (`30 seconds`, `1 minute`)                          |
 | `station`  | `string`        | station handle; semantically distinct from `string` — the resolver can validate handle existence |
-| `any`      | `string`        | any token, stored as a raw string without further coercion                                       |
+| `any`      | `string`        | a word, a value in double quotes, or a JSON object or array, as text                             |
 
 ### Rules
 

@@ -296,6 +296,32 @@ func TestCalculate_WrongInput(t *testing.T) {
 	}
 }
 
+// A story of a user can name something that OCTANE does not know. The other
+// stories still get their score.
+func TestCalculate_NotRated(t *testing.T) {
+	t.Parallel()
+
+	own := story("own", "our rule 7", score.Failed)
+	boot := story(bootStory, refBoot, score.Passed)
+
+	got := calculate(t, score.Options{}, score.Run{own, boot}, score.Run{boot, own})
+	if got.Score != 1000 || got.Stories != 1 || !slices.Equal(got.NotRated, []string{"own"}) {
+		t.Errorf("score %d of %d stories, not rated %v; want 1000 of 1, own", got.Score, got.Stories, got.NotRated)
+	}
+}
+
+// A mistyped version would leave a certificate out without a word.
+func TestCalculate_CertificateOfUnknownVersion(t *testing.T) {
+	t.Parallel()
+
+	options := score.Options{Certificates: []score.Certificate{{OCPPVersion: "2.01", Name: "Core"}}}
+
+	_, err := score.Calculate([]score.Run{{story(bootStory, refBoot, score.Passed)}}, options)
+	if !errors.Is(err, score.ErrCertificate) {
+		t.Errorf("error %v, want %v", err, score.ErrCertificate)
+	}
+}
+
 // A certificate counts only its own stories, and an absent area still keeps
 // the CSMS from being ready.
 func TestCalculate_Certificates(t *testing.T) {

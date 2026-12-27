@@ -118,10 +118,12 @@ func TestRun_prerequisiteOfTheSameVersion(t *testing.T) {
 		storyWithTag("charge", "ocpp2.0.1, ocpp2.1"), "\nScenario", depends("boot"), 1))
 	writeFile(t, storyDir+"/tariff.story", strings.Replace(
 		storyWithTag("tariff", "ocpp2.1"), "\nScenario", depends("charge"), 1))
+	writeFile(t, storyDir+"/untagged.story", strings.Replace(
+		storyWithTag("untagged", "helper"), "\nScenario", depends("boot"), 1))
 
 	for version, want := range map[string][]string{
-		"2.0.1": {"boot", "charge"},
-		"2.1":   {"boot@2.1", "charge@2.1", "tariff"},
+		"2.0.1": {"boot", "charge", "untagged"},
+		"2.1":   {"boot@2.1", "charge@2.1", "tariff", "untagged"},
 	} {
 		cfg := noopCfg(storyDir)
 		cfg.OCPPVersion = version

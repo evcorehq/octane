@@ -160,6 +160,20 @@ func TestValidateStories(t *testing.T) {
 		t.Errorf("stderr = %q, want an ERROR line for bad.story", got.stderr)
 	}
 
+	got = runOctane(t, "validate", "stories", t.TempDir())
+	if got.code != exitcode.ConfigError || !strings.Contains(got.stderr, "no .story file") {
+		t.Errorf("no story: exit code %d, stderr %q", got.code, got.stderr)
+	}
+
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(dir, link); err != nil {
+		t.Fatal(err)
+	}
+
+	if got = runOctane(t, "validate", "stories", link); !strings.Contains(got.stdout, filepath.Join(link, "ok.story")) {
+		t.Errorf("link to a folder: stdout %q", got.stdout)
+	}
+
 	got = runOctane(t, "validate", "stories", filepath.Join(dir, "missing"))
 	if got.code != exitcode.ToolError {
 		t.Errorf("missing path: exit code = %d, want %d", got.code, exitcode.ToolError)
@@ -447,6 +461,7 @@ func TestRunCommand_ConfigErrors(t *testing.T) {
 			"--config", writeFile(t, dir, "ok.yml", "ocppVersion: \"1.6\"\n"),
 			"run", "--shard", "2/1",
 		}},
+		{name: "no story", args: []string{"--config", filepath.Join(dir, "ok.yml"), "run", t.TempDir()}},
 		{name: "bad param", args: []string{"--config", filepath.Join(dir, "ok.yml"), "run", "--param", "novalue"}},
 		{name: "bad report format", args: []string{
 			"--config", filepath.Join(dir, "ok.yml"), "run", "--report-format", "junit,pdf",

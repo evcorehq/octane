@@ -104,7 +104,8 @@ The `Stations: N` Meta key on a story controls how many per-station nodes the
 runner creates for that story. When a conformance story declares `Stations: 2`
 and depends on a helper with `per-station` scope, the runner instantiates
 `helper/CP01` and `helper/CP02` as prerequisites for `test/CP01` and
-`test/CP02` respectively.
+`test/CP02` respectively. The steps of the helper name their stations
+themselves: a helper that boots `CP01` boots `CP01` in each node.
 
 ## Examples
 

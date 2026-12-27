@@ -119,7 +119,7 @@ func (ss *schedulerState) allPrereqsPassed(nodeID string) bool {
 }
 
 // isPassing reports whether result satisfies the dependents of its story: the
-// story passed, or the cache holds a skip.
+// story passed.
 func isPassing(result StoryResult) bool {
 	return result.Status == StatusPassed
 }

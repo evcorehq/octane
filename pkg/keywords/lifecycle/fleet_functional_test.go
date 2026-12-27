@@ -78,7 +78,9 @@ func Test_lifecycle_fleetCharges_errors(t *testing.T) {
 	}
 
 	refused := &mock.Fleet{Err: errRefused}
-	if err := run(t, fleetState(refused), patternFleet, twoStations()); !errors.Is(err, errRefused) {
+
+	err := run(t, fleetState(refused), patternFleet, twoStations())
+	if !errors.Is(err, errRefused) || !errors.Is(err, api.ErrSetup) {
 		t.Errorf("a refused start: %v", err)
 	}
 }

@@ -50,6 +50,13 @@ func TestRunCompare(t *testing.T) {
 			wantOut:  "reports match\n",
 		},
 		{
+			name:     "one run",
+			base:     reportDir,
+			other:    filepath.Join(compareFixtures, "base.json"),
+			wantCode: exitcode.ConfigError,
+			wantErr:  true,
+		},
+		{
 			name:     "differ",
 			base:     filepath.Join(compareFixtures, "base.json"),
 			other:    filepath.Join(compareFixtures, "differs.json"),

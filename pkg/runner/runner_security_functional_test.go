@@ -6,6 +6,7 @@ package runner_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"testing"
@@ -89,5 +90,34 @@ func TestRun_HidesPasswords(t *testing.T) {
 
 	if !strings.Contains(text, "passwords *** and ***") || strings.Contains(text, securityPassword) {
 		t.Errorf("findings show a password: %s", text)
+	}
+}
+
+// The address of a CSMS can hold a password. No event and no result shows it.
+func TestRun_HidesPasswordOfURL(t *testing.T) {
+	t.Parallel()
+
+	const secret = "s3cret"
+
+	storyDir := t.TempDir()
+	writeFile(t, storyDir+"/url.story", failureStory("url", "", "connect to ws://user:"+secret+"@csms/"))
+	writeFile(t, storyDir+"/skipped.story", failureStory("skipped", "", "wait 0s"))
+
+	cfg := noopCfg(storyDir)
+	cfg.Skips = map[string]runner.Skip{"skipped": {Reason: "see https://user:" + secret + "@issues/1"}}
+	cfg.Observe = func(event runner.Event) {
+		text, err := json.Marshal(event)
+		if err != nil || strings.Contains(string(text), secret) {
+			t.Errorf("event %s, %v: shows the password", text, err)
+		}
+	}
+
+	result, err := runner.Run(t.Context(), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if text, err := json.Marshal(result); err != nil || strings.Contains(string(text), secret) {
+		t.Errorf("result %s, %v: shows the password", text, err)
 	}
 }

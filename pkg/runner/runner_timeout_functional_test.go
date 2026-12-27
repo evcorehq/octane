@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
 
 	"github.com/evcorehq/octane/pkg/runner"
 )
@@ -91,6 +92,27 @@ func Test_runner_StoryTimeout(t *testing.T) {
 			}
 		})
 	}
+}
+
+// The Teardown is not part of the Timeout. Only the end of the run limits it.
+//
+//nolint:paralleltest // synctest has a clock of its own
+func Test_runner_StoryTimeoutSparesTeardown(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		dir := t.TempDir()
+		writeFile(t, filepath.Join(dir, "a.story"), "Meta\n    Name: Slow\n    Id: slow\n    Tags: helper\n"+
+			"    Stations: 1\n    Timeout: 1s\n\nScenario: One\n    When  wait 0s\n\nTeardown\n    When  wait 1m\n")
+
+		result, err := runner.Run(t.Context(), runner.Config{StoryPaths: []string{dir}, NoCache: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if story := result.Stories[0]; story.Status != runner.StatusPassed ||
+			!findingsContain(story.Findings, "waited 1m0s") {
+			t.Errorf("%v, findings %+v, want a pass and the whole wait", story.Status, story.Findings)
+		}
+	})
 }
 
 // The Timeout of a story holds for its prerequisites too, which run in it. The

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"slices"
@@ -52,8 +53,7 @@ type Result struct {
 // not empty, it sends it as the bearer token, and checks that the adapter asks
 // for it.
 func Run(ctx context.Context, address, token string) ([]Result, error) {
-	base, err := url.Parse(address)
-	if err != nil || base.Host == "" || (base.Scheme != "http" && base.Scheme != "https") {
+	if !isHTTPAddress(address) {
 		return nil, fmt.Errorf("%w: %q", ErrAddress, address)
 	}
 
@@ -65,7 +65,7 @@ func Run(ctx context.Context, address, token string) ([]Result, error) {
 	check := checker{
 		base:   strings.TrimRight(address, "/"),
 		token:  token,
-		client: &http.Client{Timeout: control.Timeout, Transport: transport},
+		client: &http.Client{Timeout: control.Timeout, Transport: transport, CheckRedirect: control.NoRedirect},
 	}
 	all := slices.Concat(requests(), wrongRequests())
 	results := make([]Result, 0, len(all))
@@ -75,14 +75,33 @@ func Run(ctx context.Context, address, token string) ([]Result, error) {
 			continue
 		}
 
-		results = append(results, check.send(ctx, req))
-
+		result, err := check.send(ctx, req)
 		if ctx.Err() != nil {
 			return nil, fmt.Errorf("check: %w", ctx.Err())
 		}
+
+		if len(results) == 0 && isDialError(err) {
+			return nil, fmt.Errorf("the adapter does not run: %w", err)
+		}
+
+		results = append(results, result)
 	}
 
 	return results, nil
+}
+
+// isHTTPAddress says whether address is an http or https URL with a host.
+func isHTTPAddress(address string) bool {
+	base, err := url.Parse(address)
+
+	return err == nil && base.Host != "" && (base.Scheme == "http" || base.Scheme == "https")
+}
+
+// isDialError says whether err means that nothing listens at the address.
+func isDialError(err error) bool {
+	dial, ok := errors.AsType[*net.OpError](err)
+
+	return ok && dial.Op == "dial"
 }
 
 type checker struct {
@@ -90,15 +109,16 @@ type checker struct {
 	base, token string
 }
 
-// send sends one request and judges the answer.
-func (c checker) send(ctx context.Context, want request) Result {
+// send sends one request and judges the answer. The error is not nil when the
+// adapter gave none.
+func (c checker) send(ctx context.Context, want request) (Result, error) {
 	result := Result{Name: want.name, Request: want.method + " " + want.path, Status: Breaks}
 
 	req, err := http.NewRequestWithContext(ctx, want.method, c.base+want.path, strings.NewReader(want.body))
 	if err != nil {
 		result.Detail = err.Error()
 
-		return result
+		return result, nil
 	}
 
 	req.Header.Set("Content-Type", "application/json")
@@ -111,7 +131,7 @@ func (c checker) send(ctx context.Context, want request) Result {
 	if err != nil {
 		result.Detail = "no answer: " + err.Error()
 
-		return result
+		return result, err
 	}
 
 	defer func() { _ = resp.Body.Close() }()
@@ -120,12 +140,12 @@ func (c checker) send(ctx context.Context, want request) Result {
 	if err != nil {
 		result.Detail = "no whole answer: " + err.Error()
 
-		return result
+		return result, nil
 	}
 
 	result.Status, result.Detail = judge(want, resp.StatusCode, body)
 
-	return result
+	return result, nil
 }
 
 // judge compares an answer with the contract.

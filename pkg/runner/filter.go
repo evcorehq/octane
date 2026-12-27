@@ -13,8 +13,9 @@ import (
 	"github.com/evcorehq/octane/pkg/story/ast"
 )
 
-// ErrNoStorySelected is returned when a [Filter] selects no story.
-var ErrNoStorySelected = errors.New("no story matches the filter")
+// ErrNoStorySelected is returned when the paths, the OCPP version and the
+// [Filter] of a run leave no story.
+var ErrNoStorySelected = errors.New("no story found")
 
 // ErrDuplicateStory is the error of a run whose story files declare one id
 // twice.

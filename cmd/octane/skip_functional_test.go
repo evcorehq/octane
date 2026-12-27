@@ -47,7 +47,7 @@ func TestSkipCommand(t *testing.T) {
 		want string
 	}{
 		{"no filter", []string{"skip", "add"}, exitcode.ConfigError, "name the stories with --story"},
-		{"no match", []string{"skip", "add", "--story", "typo"}, exitcode.ConfigError, "no story matches"},
+		{"no match", []string{"skip", "add", "--story", "typo"}, exitcode.ConfigError, "no story found"},
 		{"empty", []string{"skip", "list"}, exitcode.OK, "no skip in octane-skips.yaml"},
 		{
 			"add",

@@ -5,6 +5,8 @@ package runner
 import (
 	"context"
 	"time"
+
+	"github.com/evcorehq/octane/pkg/internal/redact"
 )
 
 // cancelNodes marks every node that has no result yet as skipped, because
@@ -48,6 +50,8 @@ func cancelNodes(ctx context.Context, state *schedulerState, now time.Time) []st
 // recordedSkipResult returns the result of a story that a person decided not
 // to run (ADR 0038): a failure without a run.
 func recordedSkipResult(params execParams, skip Skip, startedAt time.Time) StoryResult {
+	skip.Reason = redact.Text(skip.Reason)
+
 	message := "skipped on purpose"
 	if skip.By != "" {
 		message += " by " + skip.By

@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-26
+- **Amended:** 2026-12-27 — paths without a story also end `octane run` with
+  exit code 64 (section 2)
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** II (Two Surfaces, One Engine) — kept,
   with the interpretation in section 1; IV (Determinism) — kept; V
@@ -55,7 +57,8 @@ A story must match every flag. The filters apply before the shard. A
 prerequisite of a selected story always runs, also when it does not match, as
 for a shard (ADR 0019).
 
-A filter that selects no story ends `octane run` with exit code 64. Otherwise a
+A filter that selects no story, or a path without one, ends `octane run` with
+exit code 64. Otherwise a
 typing error in a tag would give a green job that tested nothing. A
 `--failed-from` report without failures is no error: the command says so and
 exits with 0.

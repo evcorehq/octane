@@ -181,9 +181,9 @@ count.
 - Common preludes are written once and referenced as dependencies.
   A 50-story suite with 6 lines of common prelude ships as a few
   small helper stories instead of 300 duplicated lines.
-- The dependency graph is inspectable. `octane deps show
-  connector_reservation_faulted` prints the chain before any wire
-  activity happens.
+- The dependency graph is inspectable. `octane list --format json`
+  prints the `depends` of each story before any wire activity
+  happens.
 - The cache (per ADR 0016) makes re-running the same suite cheap.
   A helper that ran successfully five minutes ago is reused, not
   re-executed, when its content has not changed.

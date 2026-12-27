@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/evcorehq/octane/pkg/internal/redact"
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/registry"
 	"github.com/evcorehq/octane/pkg/story/ast"
@@ -128,7 +129,7 @@ func (r *storyRun) allFindings() []Finding {
 	}
 
 	for index := range findings {
-		findings[index].Message = string(r.state.trace.hide.text([]byte(findings[index].Message)))
+		findings[index].Message = redact.Text(string(r.state.trace.hide.text([]byte(findings[index].Message))))
 	}
 
 	return findings
@@ -142,15 +143,15 @@ func (r *storyRun) allFindings() []Finding {
 func (r *storyRun) allSections(ctx context.Context, storyAST *ast.Story) outcome {
 	// Run prerequisite stories' non-teardown steps inline so that dependent
 	// stories inherit runtime state (e.g., open WebSocket connections).
-	ctx, cancel := withStoryTimeout(ctx, storyAST.Meta.Timeout)
+	limited, cancel := withStoryTimeout(ctx, storyAST.Meta.Timeout)
 	defer cancel()
 
-	result := r.prerequisites(ctx, storyAST)
+	result := r.prerequisites(limited, storyAST)
 	if result == outcomePassed {
-		result = r.mainSections(ctx, storyAST)
+		result = r.mainSections(limited, storyAST)
 	}
 
-	if err := storyTimeout(ctx); err != nil {
+	if err := storyTimeout(limited); err != nil {
 		result = outcomeFailed
 		r.failure = cmp.Or(r.failure, FailureSetup)
 		r.findings = append(r.findings, Finding{Message: err.Error(), Severity: severityError})
@@ -260,7 +261,8 @@ func (r *storyRun) teardown(runCtx context.Context, storyAST *ast.Story) {
 	ctx, cancel := context.WithCancel(context.WithoutCancel(runCtx))
 	defer cancel()
 
-	context.AfterFunc(runCtx, func() { time.AfterFunc(teardownLimit, cancel) })
+	stop := context.AfterFunc(runCtx, func() { time.AfterFunc(teardownLimit, cancel) })
+	defer stop()
 
 	place := stepPlace{section: sectionTeardown, declared: storyAST.Meta.Parameters}
 	_ = r.steps(ctx, storyAST.Teardown, place)
@@ -356,8 +358,8 @@ func (r *storyRun) step(ctx context.Context, step ast.Step, place stepPlace) out
 		enforced, err = r.invoke(ctx, text, step.Requirements)
 	}
 
-	if err != nil && storyTimeout(ctx) != nil {
-		// The story ended the step, so the error says nothing about the CSMS.
+	if err != nil && ctx.Err() != nil {
+		// The Timeout or the end of the run ended the step, so the error says nothing about the CSMS.
 		err = fmt.Errorf("%w: %w", api.ErrSetup, err)
 	}
 
