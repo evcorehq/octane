@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-04-26
+- **Amended:** 2026-12-27 — the site loads Google Tag Manager after consent, and has a privacy notice
 - **Deciders:** Project maintainer, Docs
 - **Constitution principles touched:** II (Two Distribution Surfaces)
 
@@ -116,8 +117,35 @@ plugin provides client-side search.
 - Default Docusaurus theme with a custom logo and a single accent
   colour aligned with the OCTANE brand (decision deferred to a
   brand sub-issue).
-- No analytics in v1. If added later, a privacy notice will be
-  required and an ADR amendment opened.
+
+### Analytics
+
+- The site loads one Google Tag Manager container, `GTM-TNFVD8R9`, and only after the
+  visitor accepts it. Nothing goes to Tag Manager or Google Analytics before that, or after
+  a refusal. So a visitor who refuses is not counted.
+- "Refuse" is as easy as "Accept", and "Cookie settings" in the footer changes the choice,
+  as the cookie guide of the Spanish data protection agency (AEPD) asks. The site asks
+  again after 12 months.
+- Consent mode v2 states the choice to the Google tags. Consent for advertising is always
+  `denied`.
+- `website/src/analytics/` does this without the Tag Manager plugin of Docusaurus, because
+  the plugin loads the container before the visitor can choose.
+- The tags are set in Tag Manager. The site puts these events in `dataLayer`:
+
+  | Event | Parameters | When |
+  | ----- | ---------- | ---- |
+  | `copy_code` | `code_language`, `code_text` (first line, 100 characters) | the copy button of a code block |
+  | `select_tab` | `tab_label` | a tab of a system or a language |
+  | `search` | `search_term` (100 characters) | the visitor stops typing in the search field |
+  | `read_section` | `section_id` | a section heading stays on the screen for a second, once per page view |
+  | `video_start`, `video_complete` | `video_title` | a video of the site |
+
+- Enhanced measurement in Google Analytics counts pages, scrolls, downloads and links to
+  other sites. The site does not send events for those. Leave "Page changes based on browser
+  history events" on, because the site changes pages without a new load.
+- `website/src/pages/privacy.md` is the privacy notice. Update it when a tag or an event
+  changes what the site collects.
+- The first version of this ADR had no analytics.
 
 ### Build dependencies
 

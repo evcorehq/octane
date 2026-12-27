@@ -12,6 +12,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 ### Added
 
 - The website has a page that shows how to set the URLs of a CSMS, with a video.
+- The website measures its visits with Google Tag Manager if the visitor accepts it, and
+  has a privacy notice.
+  The `octane` program is not affected.
 
 ## [0.3.0] - 2026-12-27
 
