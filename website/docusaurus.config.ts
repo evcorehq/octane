@@ -150,6 +150,7 @@ const config: Config = {
             { label: 'Build an adapter', to: '/docs/test-your-csms/build-an-adapter' },
             { label: 'Introduction', to: '/docs/intro' },
             { label: 'Getting started', to: '/docs/getting-started' },
+            { label: 'Set the URLs', to: '/docs/set-the-urls' },
             { label: 'Terminal interface', to: '/docs/operations/tui' },
             { label: 'Authoring stories', to: '/docs/authoring/first-story' },
             { label: 'CLI reference', to: '/docs/reference/cli' },

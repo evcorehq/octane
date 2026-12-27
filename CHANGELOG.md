@@ -9,6 +9,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Added
+
+- The website has a page that shows how to set the URLs of a CSMS, with a video.
+
 ## [0.3.0] - 2026-12-27
 
 The GitHub Action reads its inputs again, and many corrections make the stories

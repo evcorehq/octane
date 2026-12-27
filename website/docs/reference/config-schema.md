@@ -63,7 +63,8 @@ A key that is not in this table is an error with exit code `64`.
 :::note The CSMS endpoint is not a config field
 There is no endpoint key in `octane.yml`. The endpoint typically differs
 between environments, so it is supplied with the `--csms-endpoint` flag at
-run time. See [connection profiles](../concepts/profiles.md).
+run time, or comes from a [connection profile](../concepts/profiles.md). See
+[Set the URLs of your CSMS](../set-the-urls.mdx).
 :::
 
 ## Environment variables
