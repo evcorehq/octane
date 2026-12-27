@@ -24,7 +24,8 @@ Google then receives:
 Do not write personal data in the search field.
 
 Google Analytics keeps cookies whose names start with `_ga`. They hold a random number that
-tells it that two visits come from the same browser. They do not hold your name. We do not
+tells it that two visits come from the same browser. They do not hold your name. Google
+Analytics deletes the data that belongs to this number 14 months after your last visit. We do not
 allow the data to be used for advertising. Google describes
 [how it uses this data](https://policies.google.com/technologies/partner-sites).
 
