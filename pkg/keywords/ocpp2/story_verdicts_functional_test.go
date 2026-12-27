@@ -104,7 +104,7 @@ func Test_stories_verdicts(t *testing.T) {
 		"dynamic control mode, two periods":   {"v21/evneeds_dynamiccontrol_accepted", `[K19.FR.07]`, setProfile, profileHead + `"Absolute","chargingSchedule":[` + twoPeriods + `]}}`, ""},
 		"dynamic control mode, two schedules": {"v21/evneeds_dynamiccontrol_accepted", `[K19.FR.07]`, setProfile, profileHead + `"Absolute","chargingSchedule":[` + watts + `,` + twoPeriods + `]}}`, "chargingSchedule"},
 		"first profile without a setpoint":    {"v21/v2x_centralsetpoint_accepted", `[K18.FR.07]`, setProfile, profileHead + `"Absolute","chargingSchedule":[` + watts + `]}}`, ""},
-		"new profile with two schedules":      {"v21/evschedule_exceeding_renegotiated", `[K15.FR.13]`, setProfile, profileHead + `"Absolute","chargingSchedule":[` + watts + `,` + twoPeriods + `]}}`, ""},
+		"new profile with two schedules":      {"v201/evschedule_exceeding_renegotiated", `[K15.FR.13]`, setProfile, profileHead + `"Absolute","chargingSchedule":[` + watts + `,` + twoPeriods + `]}}`, ""},
 		"one monitor, the last one first":     {"v201/variablemonitor_clear_split", `"<first>", "<none>"`, clearMonitors, `{"id":[72]}`, ""},
 		"both monitors in one request":        {"v201/variablemonitor_clear_split", `"<first>", "<none>"`, clearMonitors, `{"id":[71,72]}`, "id"},
 		"id token removed":                    {"v201/localauthlist_differential_removed", `[D01]`, sendList, removedToken(8, ``), ""},
@@ -177,15 +177,16 @@ func Test_stories_changeTheProfileOfTheCSMS(t *testing.T) {
 	const operator = "the operator asks the CSMS to send SetChargingProfile"
 
 	for _, story := range []string{
-		"evneeds_renegotiated_again", "evschedule_renegotiated_csms", "evschedule_renegotiated_csms_iso20",
-		"v2x_centralsetpoint_accepted", "v2x_idle_evsesleep", "v2x_localfrequency_transaction",
+		"v201/evneeds_renegotiated_again", "v201/evschedule_renegotiated_csms",
+		"v21/evschedule_renegotiated_csms_iso20", "v21/v2x_centralsetpoint_accepted",
+		"v21/v2x_idle_evsesleep", "v21/v2x_localfrequency_transaction",
 	} {
 		s := newScript21()
 		s.setRunValue(t, "transaction", `"tx"`)
 
 		changes := 0
 
-		for _, step := range steps(parseStory(t, "../../../scenarios/v21/"+story+".story")) {
+		for _, step := range steps(parseStory(t, "../../../scenarios/"+story+".story")) {
 			if changes == 0 && strings.HasPrefix(step.Text, "the CSMS sends SetChargingProfile") {
 				s.csms(
 					t,
