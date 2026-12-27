@@ -59,21 +59,21 @@ export function loadTagManager(): void {
   if (process.env.NODE_ENV !== 'production') {
     return;
   }
-  window.dataLayer!.push({'gtm.start': Date.now(), event: 'gtm.js'});
+  gtag('js', new Date());
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtm.js?id=${CONTAINER}`;
   document.head.append(script);
 }
 
-/** Sends an event to Tag Manager, if the visitor accepted. */
+/** Sends an event to Google Analytics, if the visitor accepted. */
 export function track(event: string, parameters: Record<string, string>): void {
   if (loaded) {
-    window.dataLayer!.push({event, ...parameters});
+    gtag('event', event, parameters);
   }
 }
 
-// Tag Manager reads a consent command only as an `arguments` object, not as an array.
+// Tag Manager reads a command only as an `arguments` object, not as an array.
 function gtag(..._command: unknown[]): void {
   window.dataLayer ??= [];
   window.dataLayer.push(arguments);

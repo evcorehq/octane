@@ -130,7 +130,9 @@ plugin provides client-side search.
   `denied`.
 - `website/src/analytics/` does this without the Tag Manager plugin of Docusaurus, because
   the plugin loads the container before the visitor can choose.
-- The tags are set in Tag Manager. The site puts these events in `dataLayer`:
+- The container holds the Google Analytics property `G-DGHSR5KEY5`. It forwards an event
+  that the site sends with `gtag('event', ...)`, and needs no tag for it. It ignores a
+  plain `dataLayer.push({event: ...})`. The site sends these events:
 
   | Event | Parameters | When |
   | ----- | ---------- | ---- |
