@@ -15,6 +15,18 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The website measures its visits with Google Tag Manager if the visitor accepts it, and
   has a privacy notice.
   The `octane` program is not affected.
+- 18 stories test ISO 15118 for OCPP 2.0.1: contract certificates (C07), the V2G certificate
+  of a station (A02), certificates for an EV (M01 and M02), CA certificates (M03 and M05), the
+  OCSP status of a certificate (M06), charging schedules of an EV (K15 to K17) and customer
+  data of a certificate (N10). 17 of them were stories for OCPP 2.1 only, and now test both
+  versions: they moved from `scenarios/v21` to `scenarios/v201`.
+
+### Changed
+
+- The story for the V2G certificate of a station in OCPP 2.1, with a `requestId`, has the new id
+  `v2gcertificate_renew_accepted_ocpp21`. The id `v2gcertificate_renew_accepted` is the story
+  for OCPP 2.0.1, which has no `requestId`.
+- A CSMS for OCPP 2.0.1 that does not support ISO 15118 gets a lower score, as in OCPP 2.1.
 
 ## [0.3.0] - 2026-12-27
 
