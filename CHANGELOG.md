@@ -9,12 +9,19 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
+The GitHub Action reads its inputs again, and many corrections make the stories
+accept a correct CSMS and refuse a wrong one. Results can differ from those of v0.2.0.
+
+This release can break a script: some flags and exit codes are gone, and a key that Octane
+does not know in `octane.yml` is an error. See Changed and Removed.
+
 ### Added
 
 - In an expected payload of OCPP 2.x, `["<each>", {...}]` checks every element of a list, and `"<second!first>"` keeps a value that is not the one of `first`.
 - The guide "Build an adapter" has a complete example in TypeScript, Java, C# and
   Rust too, next to Python and Go. CI runs `octane adapter check` against all six.
-
 - The step `the operator has provisioned id token ... with parentIdTag ... and status ...`
   for OCPP 1.6. The control contract had the field already.
 - The step `the charging profile of station ... has an absolute or relative schedule with
