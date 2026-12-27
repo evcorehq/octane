@@ -159,7 +159,7 @@ func Test_storyMistakes_areSetup(t *testing.T) {
 
 	for name, step := range map[string]string{
 		"no JSON":                `the CSMS sends Reset {"type": } to station "CP01" within 1 second`,
-		"a time to expect":       `the CSMS sends Reset {"type": "<now>"} to station "CP01" within 1 second`,
+		"a time to expect":       `the CSMS sends Reset {"type": "<now+60s>"} to station "CP01" within 1 second`,
 		"an end inside a list":   `the CSMS sends Reset {"type": ["<none>", "x"]} to station "CP01" within 1 second`,
 		"an invalid message":     `station "CP01" sends Heartbeat {"other": 1}`,
 		"an invalid answer":      `station "CP01" is ready to answer Reset {"status": "Maybe"}`,

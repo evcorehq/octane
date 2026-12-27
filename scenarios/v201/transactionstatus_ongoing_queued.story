@@ -59,7 +59,7 @@ Scenario: Station has messages of the active transaction in its queue
     Then  the OCPP-J handshake completes within 5 seconds
 
     When  station "CP01" sends Heartbeat
-    Then  the CSMS answers {"currentTime": "<any>"} within 10 seconds [G02.FR.03]
+    Then  the CSMS answers {"currentTime": "<now>"} within 10 seconds [G02.FR.03]
 
     When  the operator asks the CSMS to send GetTransactionStatus
           {"transactionId": "<transaction>"} to station "CP01"

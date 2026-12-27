@@ -13,7 +13,6 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
-	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // The helpers in this file move OCPP 1.6 messages between a keyword and the
@@ -363,30 +362,28 @@ func expectCall(
 
 		call, ok := message.(ocpp16json.Call)
 		if !ok {
-			return ocpp16json.Call{}, fmt.Errorf(
-				"ocpp16: station %q: want a %s CALL, got a %s",
-				station, action, message.MessageType(),
-			)
+			return ocpp16json.Call{}, fmt.Errorf("want a %s CALL: %w", action, unexpectedAnswer(station, message))
 		}
 
 		if call.Action() == action {
 			return call, nil
 		}
 
-		ok, err = answerUnexpected(ctx, state, station, call)
-		if err != nil {
-			return ocpp16json.Call{}, err
-		}
-
-		if !ok {
-			return ocpp16json.Call{}, fmt.Errorf(
-				"ocpp16: station %q: expected %s CALL, got action %q",
-				station, action, call.Action(),
-			)
+		if err := answerUnexpected(ctx, state, station, call); err != nil {
+			return ocpp16json.Call{}, fmt.Errorf("want a %s CALL: %w", action, err)
 		}
 
 		answered = append(answered, string(call.Action()))
 	}
+}
+
+// unexpectedAnswer returns the error for message, which is no Call and which
+// answers no Call of the station.
+func unexpectedAnswer(station string, message ocpp16json.Message) error {
+	return &api.RequirementError{Requirement: sectionMessageID, Err: fmt.Errorf(
+		"ocpp16: station %q: got a %s with the message id %q, which answers no CALL of the station",
+		station, message.MessageType(), message.UniqueId(),
+	)}
 }
 
 // nextCSMSMessage returns the Call that expectConfirmation kept for the
@@ -408,15 +405,8 @@ func nextCSMSMessage(ctx context.Context, state api.State, station string) (ocpp
 // step reads it, so it returns an error for a Call that breaks its message
 // definition, or that a CSMS does not send (ADR 0036).
 func holdCall(state api.State, station string, call ocpp16json.Call) error {
-	harmless, ok := harmlessAnswers()[call.Action()]
-	if !ok {
-		return &api.RequirementError{Requirement: sectionFrame, Err: fmt.Errorf(
-			"ocpp16: station %q: the CSMS sent %q, which a CSMS does not send", station, call.Action(),
-		)}
-	}
-
-	if _, err := harmless(call.Payload()); err != nil {
-		return brokenRequest(call.Action(), fmt.Errorf("ocpp16: station %q: %s.req: %w", station, call.Action(), err))
+	if _, err := harmlessPayload(station, call); err != nil {
+		return err
 	}
 
 	held := popHeldCalls(state, station)
@@ -487,6 +477,7 @@ func receiveCSMSRequest[P ocpp16json.Payload](
 
 	uniqueID := call.UniqueId().String()
 
+	state.Pop(askedKey(station, action))
 	state.Stash(csmsCallIDKey(station, string(action)), uniqueID)
 	state.Logf("station %q received %s CALL (uniqueID=%s)", station, action, uniqueID)
 
@@ -550,22 +541,7 @@ func operatorAsksRequest[P ocpp16json.Payload](
 		return fmt.Errorf("ocpp16: operator step: encode %s.req: %w", action, err)
 	}
 
-	return operatorAsksPayload(ctx, state, station, string(action), payload)
-}
-
-// operatorAsksPayload is [operatorAsksRequest] for a payload that is JSON
-// already.
-func operatorAsksPayload(
-	ctx context.Context,
-	state api.State,
-	station, action string,
-	payload json.RawMessage,
-) error {
-	return lifecycle.OperatorStep(
-		state,
-		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, payload),
-		func(control api.Controller) error { return control.SendCommand(ctx, station, action, payload) },
-	)
+	return askCommand(ctx, state, station, action, payload, string(payload))
 }
 
 // newIDToken builds the IdToken (OCPP 1.6 section 7.28) of an idTag given

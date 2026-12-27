@@ -25,6 +25,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/evcorehq/octane/pkg/engine/clock"
@@ -268,8 +269,15 @@ func (s *State) Logs() []string {
 // both appear in the same file, qualify the interface as [api.Station]
 // and this concrete type as [mock.Station] to avoid confusion.
 //
-// The zero value is not usable; create instances via [NewMockStation].
+// The zero value is not usable; create instances via [NewMockStation]. A Station
+// is safe for concurrent use.
 type Station struct {
+	// mu guards the fields below.
+	mu sync.Mutex
+
+	// arrived is closed when the next frame is queued.
+	arrived chan struct{}
+
 	// sentFrames accumulates every frame passed to Send.
 	sentFrames [][]any
 
@@ -292,6 +300,8 @@ type Station struct {
 // until [Station.Close] is called).
 func NewMockStation() *Station {
 	return &Station{
+		mu:            sync.Mutex{},
+		arrived:       make(chan struct{}),
 		sentFrames:    nil,
 		pendingFrames: nil,
 		sendErr:       nil,
@@ -312,6 +322,9 @@ func (st *Station) Send(ctx context.Context, frame []any) error {
 	if err != nil {
 		return fmt.Errorf("mock: send context: %w", err)
 	}
+
+	st.mu.Lock()
+	defer st.mu.Unlock()
 
 	if st.sendErr != nil {
 		return st.sendErr
@@ -359,29 +372,49 @@ func (st *Station) ExpectText(ctx context.Context) ([]byte, error) {
 // Expect dequeues and returns the next frame from the pre-queued buffer.
 // If a non-nil expect error has been configured via [Station.SetExpectError],
 // it is returned immediately without consuming the queue. If the queue is
-// empty and no error is configured, Expect blocks until the context expires
-// and returns ctx.Err().
+// empty and no error is configured, Expect blocks until a frame is queued, or
+// until the context expires and then returns ctx.Err().
 func (st *Station) Expect(ctx context.Context) ([]any, error) {
+	for {
+		frame, arrived, err := st.dequeue()
+		if frame != nil || err != nil {
+			return frame, err
+		}
+
+		select {
+		case <-arrived:
+		case <-ctx.Done():
+			return nil, fmt.Errorf("mock: expect context: %w", ctx.Err())
+		}
+	}
+}
+
+// dequeue returns the next frame, or a channel that is closed when one comes.
+func (st *Station) dequeue() ([]any, <-chan struct{}, error) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+
 	if st.expectErr != nil {
-		return nil, st.expectErr
+		return nil, nil, st.expectErr
 	}
 
-	if len(st.pendingFrames) > 0 {
-		frame := st.pendingFrames[0]
-		st.pendingFrames = st.pendingFrames[1:]
-
-		return frame, nil
+	if len(st.pendingFrames) == 0 {
+		return nil, st.arrived, nil
 	}
 
-	<-ctx.Done()
+	frame := st.pendingFrames[0]
+	st.pendingFrames = st.pendingFrames[1:]
 
-	return nil, fmt.Errorf("mock: expect context: %w", ctx.Err())
+	return frame, nil, nil
 }
 
 // SentFrames returns a copy of every frame recorded by [Station.Send] in
 // the order they were sent. The returned slice is a snapshot; subsequent
 // Send calls do not affect it.
 func (st *Station) SentFrames() [][]any {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+
 	result := make([][]any, len(st.sentFrames))
 
 	for idx, frame := range st.sentFrames {
@@ -403,12 +436,21 @@ func (st *Station) QueueFrame(frame []any) {
 
 	copy(clone, frame)
 
+	st.mu.Lock()
+	defer st.mu.Unlock()
+
 	st.pendingFrames = append(st.pendingFrames, clone)
+
+	close(st.arrived)
+	st.arrived = make(chan struct{})
 }
 
 // SetSendError configures the error that [Station.Send] returns on every
 // subsequent call. Pass nil to clear a previously set error.
 func (st *Station) SetSendError(err error) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+
 	st.sendErr = err
 }
 
@@ -416,12 +458,18 @@ func (st *Station) SetSendError(err error) {
 // every subsequent call, regardless of the pending-frames queue.
 // Pass nil to clear a previously set error.
 func (st *Station) SetExpectError(err error) {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+
 	st.expectErr = err
 }
 
 // Close marks the station as closed. Subsequent calls to [Station.IsOpen]
 // return false. Close is idempotent and always returns nil.
 func (st *Station) Close() error {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+
 	st.open = false
 
 	return nil
@@ -430,5 +478,8 @@ func (st *Station) Close() error {
 // IsOpen reports whether the station has not yet been closed.
 // It returns true from construction until [Station.Close] is called.
 func (st *Station) IsOpen() bool {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+
 	return st.open
 }

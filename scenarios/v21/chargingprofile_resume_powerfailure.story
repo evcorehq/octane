@@ -73,7 +73,7 @@ Scenario: CSMS sends the profile of the transaction again
 
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
-    Then  the CSMS answers {"status": "Accepted", "currentTime": "<any>", "interval": "<any>"} within 30 seconds
+    Then  the CSMS answers {"status": "Accepted", "currentTime": "<now>", "interval": "<any>"} within 30 seconds
           [B01.FR.02]
 
     When  station "CP01" sends NotifyEvent

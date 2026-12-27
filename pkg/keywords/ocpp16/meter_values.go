@@ -29,7 +29,7 @@ func sendMeterValues(
 	connectorID := args.Int("connectorId")
 	value := args.String("value")
 
-	req, err := newMeterValuesReq(state, connectorID, value)
+	req, err := newMeterValuesReq(state, station, connectorID, value)
 	if err != nil {
 		return fmt.Errorf("ocpp16: station %q: MeterValues.req: %w", station, err)
 	}
@@ -47,8 +47,10 @@ func sendMeterValues(
 	return nil
 }
 
-// newMeterValuesReq builds the MeterValues.req that OCTANE sends.
-func newMeterValuesReq(state api.State, connectorID int, value string) (metervalues.Req, error) {
+// newMeterValuesReq builds the MeterValues.req that OCTANE sends. It names the
+// transaction that runs, unless the values are those of the main meter, connector 0
+// (OCPP 1.6 section 4.7).
+func newMeterValuesReq(state api.State, station string, connectorID int, value string) (metervalues.Req, error) {
 	connector, err := newInteger(fieldConnectorID, connectorID)
 	if err != nil {
 		return metervalues.Req{}, err
@@ -57,6 +59,17 @@ func newMeterValuesReq(state api.State, connectorID int, value string) (meterval
 	timestamp, err := now(state)
 	if err != nil {
 		return metervalues.Req{}, err
+	}
+
+	var transaction *ocpp16types.Integer
+
+	if running, ok := runningTransactionID(state, station); ok && connectorID != 0 {
+		id, err := newInteger("transactionId", running)
+		if err != nil {
+			return metervalues.Req{}, err
+		}
+
+		transaction = &id
 	}
 
 	unit := ocpp16types.UnitOfMeasureWh
@@ -84,7 +97,7 @@ func newMeterValuesReq(state api.State, connectorID int, value string) (meterval
 
 	req, err := metervalues.NewReq(metervalues.ReqFields{
 		ConnectorId:   connector,
-		TransactionId: nil,
+		TransactionId: transaction,
 		MeterValue:    []ocpp16types.MeterValue{meterValue},
 	})
 	if err != nil {

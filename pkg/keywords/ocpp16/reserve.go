@@ -114,9 +114,9 @@ func stationRespondsWithReserveNow(
 //	the CSMS accepts the response without error within {timeout:duration}
 //
 // It waits for the whole duration to confirm that no CALLERROR for the last
-// answer of a station arrives from the CSMS: one with the uniqueID of that
-// answer is a failure. A CSMS CALL that arrives meanwhile is kept for the next
-// CSMS step.
+// answer of a station arrives from the CSMS. The station has no CALL open, so each
+// other CALLRESULT or CALLERROR is a failure too (OCPP-J 1.6 section 4.1.4). A CSMS
+// CALL that arrives meanwhile is kept for the next CSMS step.
 func csmsAcceptsAnswer(
 	ctx context.Context,
 	state api.State,
@@ -147,6 +147,11 @@ func csmsAcceptsAnswer(
 			if err := holdCall(state, answer.station, call); err != nil {
 				return err
 			}
+
+			state.Logf("station %q: the CSMS sent %s after %s.conf; kept for the next CSMS step",
+				answer.station, call.Action(), answer.action)
+
+			continue
 		}
 
 		if refusal, ok := message.(ocpp16json.CallError); ok && refusal.UniqueId().String() == answer.uniqueID {
@@ -156,10 +161,7 @@ func csmsAcceptsAnswer(
 			)
 		}
 
-		state.Logf(
-			"station %q: received a %s after %s.conf, not a CALLERROR for it",
-			answer.station, message.MessageType(), answer.action,
-		)
+		return unexpectedAnswer(answer.station, message)
 	}
 }
 

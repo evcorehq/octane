@@ -74,6 +74,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- When an operator step asks for a command, the station first answers the commands that the CSMS sent on its own, and answers while the operator asks. A CSMS that sends no command while its own one has no answer (OCPP-J section 4.1.1) no longer fails almost each such story (ADR 0036).
+- The steps about `currentTime`, and `"<now>"` in an expected payload, fail when the CSMS gives a time more than five minutes from the clock of OCTANE (OCPP 1.6 sections 4.2 and 4.6, OCPP 2.x G02.FR.03). The OCPP 2.x stories use it.
+- OCPP 1.6: `MeterValues` names the transaction that runs (section 4.7).
+- OCPP 1.6: `the CSMS accepts the response without error` fails on each answer that answers no message of the station (OCPP-J section 4.1.4).
+- OCPP 1.6: a command that only a station sends breaks OCPP-J section 4.2, and not the requirement of the step.
 - OCPP 2.x: a CSMS may send `null` in place of an empty payload (Part 4, section 4.1.5), and may write an identifier, such as an idToken, in another case (Part 2, section 2.1.4).
 - OCPP 2.x: a CALL with an unknown action, or one that only a station sends, breaks Part 4, section 4.1.7, and not the requirement of the step.
 - OCPP 2.x: an error does not show a credential that stands alone in a field, or that the story kept.

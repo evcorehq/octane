@@ -7,7 +7,9 @@
   Is Verified On the Wire) — kept; XII (Scenarios Are Declarative) — kept
 - **Amended:** 2026-12-27 — a station checks each command when it comes, also while
   a step waits for an answer. A command whose message id the CSMS used before for
-  another one fails the step. No question breaks a silence, not only four of them
+  another one fails the step. No question breaks a silence, not only four of them.
+  The station also answers while an operator asks for a command (section 1). The
+  answer to `GetTransactionStatus` says whether the transaction is ongoing
 - **Amends:** the meaning of the steps `the CSMS sends ...` in every OCPP version
 
 ## Context
@@ -32,6 +34,27 @@ While a step waits for one command, the station answers each other command that
 OCPP lets a CSMS send. The step then waits on, until its command comes or its
 time ends. This holds for OCPP 1.6, 2.0.1 and 2.1.
 
+The station also answers when an operator step asks for a command through the
+control contract. A CSMS sends no command while an earlier one has no answer
+(OCPP-J 1.6 section 4.1.1, and Part 4 section 4.1.1 of OCPP 2.0.1 and 2.1), so a
+CSMS that reads the configuration after a boot would refuse the operator.
+
+- Before the operator asks, the station answers the commands that it kept.
+- While the operator asks, the station reads on and answers.
+- When the CSMS refuses, the operator asks again, at most three times in all. The
+  CSMS may have refused before it read the answer of the station.
+- The station keeps a command that an operator asked for, in this step or in an
+  earlier one, for the step that expects it.
+- When a message of the station waits for its answer, or without a control
+  endpoint, the station does not read in this step.
+
+A story must therefore expect a command of the CSMS before it asks for another
+one, unless an operator asked for the first one too.
+
+The station does not answer during a step `wait`. OCTANE cannot know whether a
+later step expects the command, and OCPP gives no limit for the time of an
+answer.
+
 ### 2. The answer changes nothing
 
 The station refuses a command and has nothing to tell to a question. The
@@ -40,6 +63,8 @@ answers are in one table for each version:
 - a command gets `Rejected`, or the value nearest to it, such as `Failed` for a
   local list;
 - a question gets `NotFound`, `NoProfiles`, an empty report or an unknown key;
+- `GetTransactionStatus` with a transaction id gets the truth about that
+  transaction (E14.FR.01 to E14.FR.03);
 - `UpdateFirmware.conf` of OCPP 1.6 has no status, so it cannot refuse. The
   station answers and does nothing.
 
@@ -51,6 +76,8 @@ can give another answer with `station ... is ready to answer ...`.
 - The expected command does not come in time. The error names the commands that
   came instead.
 - The expected command comes with a wrong payload.
+- An answer comes that answers no message of the station (section 4.1.4 of
+  OCPP-J 1.6 and of Part 4).
 - Any command breaks its message definition, or is one that only a station
   sends. This holds too for a command that comes before the answer to a message
   of the station: perhaps no later step reads it.
