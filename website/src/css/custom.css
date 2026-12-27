@@ -116,6 +116,14 @@ code {
   color: var(--ifm-color-emphasis-700);
 }
 
+/* On a phone a wide table scrolls on its own, and the page does not. */
+@media (max-width: 996px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
 /* Admonitions: squared, engineering feel. */
 .theme-admonition {
   border-radius: 8px;

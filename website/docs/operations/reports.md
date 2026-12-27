@@ -35,7 +35,7 @@ story:
 ```json
 {
   "schemaVersion": 1,
-  "octaneVersion": "0.3.1",
+  "octaneVersion": "0.2.0",
   "runId": "18aa2b5f1c0d4e00",
   "target": "wss://csms.example.com",
   "summary": { "total": 21, "passed": 21, "failed": 0, "errors": 0, "skipped": 0,

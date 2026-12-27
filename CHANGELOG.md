@@ -123,6 +123,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A story without a version tag, and its prerequisites, run in the version of
   `--ocpp-version`.
 - A story path can be a link to a folder.
+- The website: wide tables scroll on a phone, and the page does not. The complete story
+  example asks for the reservation that it checks. The CI example of the adapter guide takes
+  the stories of the release that the action runs.
 - The documentation: the exit codes, the cache, stories with more than one station, steps with
   quoted values, and examples with steps that do not exist.
 - OCPP 2.0.1 and 2.1: the message ids of Octane differ in each story and run (Part 4 section
