@@ -891,8 +891,8 @@ Decisions that are implemented but not yet recorded as ADRs:
 | CLI: `run`, `list`, `tui`, `skip`, `adapter`, `compare`, `score`, `trend`, `validate`, `keywords`, `cache`, `completion` | Done |
 | Man pages and bash/zsh completion                                      | Done                                           |
 | OCPP 1.6 stories in `scenarios/v16/`                                   | 82 stories                                     |
-| OCPP 2.0.1 stories in `scenarios/v201/`                                | 209 stories, 198 of them for OCPP 2.1 too      |
-| OCPP 2.1 stories in `scenarios/v21/`                                   | 109 stories                                    |
+| OCPP 2.0.1 stories in `scenarios/v201/`                                | 227 stories, 215 of them for OCPP 2.1 too      |
+| OCPP 2.1 stories in `scenarios/v21/`                                   | 92 stories                                     |
 | CI: lint, tests, CodeQL, website deployment                            | Done                                           |
 | Releases (`.goreleaser.yaml`)                                            | Published from `v0.1.1`; no Homebrew tap yet   |
 | GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |

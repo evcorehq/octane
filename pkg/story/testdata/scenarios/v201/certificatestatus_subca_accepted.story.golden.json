@@ -1,0 +1,106 @@
+{
+  "path": "../../scenarios/v201/certificatestatus_subca_accepted.story",
+  "meta": {
+    "name": "Certificate status of a sub CA",
+    "id": "certificatestatus_subca_accepted",
+    "specRef": "OCPP 2.0.1 and 2.1 Part 2 -M06 Get V2G Charging Station Certificate status",
+    "tags": [
+      "ocpp2.0.1",
+      "ocpp2.1",
+      "certificate",
+      "iso15118",
+      "wire-only"
+    ],
+    "stations": 1,
+    "timeout": 120000000000,
+    "parameters": null,
+    "depends": [
+      {
+        "id": "chargingstation_boot_accepted",
+        "scope": 1,
+        "position": {
+          "line": 16,
+          "column": 7
+        }
+      }
+    ],
+    "position": {
+      "line": 8,
+      "column": 1
+    }
+  },
+  "background": [
+    {
+      "kind": 1,
+      "text": "the CSMS is reachable",
+      "position": {
+        "line": 20,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is registered to the CSMS",
+      "position": {
+        "line": 21,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the run has the value \"sub-ca-hash-data\"",
+      "position": {
+        "line": 22,
+        "column": 5
+      }
+    }
+  ],
+  "setup": null,
+  "scenarios": [
+    {
+      "name": "CSMS gives the OCSP response for a sub CA",
+      "steps": [
+        {
+          "kind": 2,
+          "text": "station \"CP01\" sends GetCertificateStatus {\"ocspRequestData\": \"\u003csub-ca-hash-data\u003e\"}",
+          "position": {
+            "line": 25,
+            "column": 5
+          }
+        },
+        {
+          "kind": 3,
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"ocspResult\": \"\u003cocsp-response:sub-ca-hash-data\u003e\"} within 30 seconds",
+          "requirements": [
+            "M06.FR.02",
+            "M06.FR.03",
+            "M06.FR.08",
+            "M06.FR.09"
+          ],
+          "position": {
+            "line": 26,
+            "column": 5
+          }
+        }
+      ],
+      "position": {
+        "line": 24,
+        "column": 1
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "kind": 6,
+      "text": "Disconnect station \"CP01\"",
+      "position": {
+        "line": 30,
+        "column": 5
+      }
+    }
+  ],
+  "position": {
+    "line": 8,
+    "column": 1
+  }
+}
