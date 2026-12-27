@@ -5,9 +5,7 @@
 // a single [Station] interface that keyword authors call without
 // coupling to a specific WebSocket implementation.
 //
-// TLS verification is on by default. Disabling it via
-// [DialOptions.InsecureSkipVerify] emits a banner-level finding in
-// every report (constitution principle X).
+// TLS verification is always on (constitution principle X).
 //
 // All randomness and clocks consumed by callers of this package must be
 // injected via the engine primitives in pkg/engine/clock and pkg/engine/rand
@@ -82,17 +80,7 @@ type DialOptions struct {
 
 	// TLSConfig overrides the default TLS configuration. Nil means use
 	// the system default (full chain verification enabled).
-	//
-	// When [InsecureSkipVerify] is true, the implementor sets
-	// InsecureSkipVerify on this config; callers need not set it directly.
 	TLSConfig *tls.Config
-
-	// InsecureSkipVerify disables TLS certificate verification when true.
-	// Setting this to true emits a banner-level finding in every report.
-	// It must never be set without an explicit operator opt-in.
-	//
-	// When true, the engine logs a WARNING to stderr before dialling.
-	InsecureSkipVerify bool
 
 	// BasicAuth, when not nil, sends an Authorization header with the
 	// upgrade request (OCPP 1.6 Security Whitepaper, section 2.3).

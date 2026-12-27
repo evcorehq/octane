@@ -116,7 +116,6 @@ A list has spaces or line ends between its values.
 | `progress` | `` | Watch the run in the log: `text` or `json`. |
 | `max-parallel` | `` | Max stories run concurrently. Empty takes `maxParallel` of `octane.yml`, or 1. Keep `1` for one CSMS. |
 | `no-cache` | `false` | Bypass the result cache. |
-| `insecure-skip-verify` | `false` | Disable TLS verification (never in production). |
 | `score` | `false` | Rate the CSMS after the run with [`octane score`](../reference/cli.md). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
 
 The addresses, certificates and values of [`octane run`](../reference/cli.md) are

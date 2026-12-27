@@ -72,7 +72,6 @@ func endpointSHA(cfg Config) (string, error) {
 		cfg.Security.TLSECDSAURL,
 		cfg.Security.ClientCertificateECDSAURL,
 		certificates,
-		cfg.InsecureSkipVerify,
 		cfg.Control != nil,
 	})
 }

@@ -15,8 +15,8 @@ OCTANE must take exactly one third-party dependency to cover this gap.
 Constraints:
 
 - Constitutional principle V allows precisely one WebSocket dependency.
-- Constitutional principle X requires TLS verification on by default and
-  controlled disabling via `--insecure`.
+- Constitutional principle X requires TLS verification. (The first text also asked for an
+  option that turns it off. ADR 0027 removed it on 2026-12-27.)
 - The library must support both client (CSMS-as-server) and server
   (charging-station-as-server) modes, since OCPP scenarios include
   both directions.

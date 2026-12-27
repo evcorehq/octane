@@ -75,7 +75,6 @@ func Test_runner_CacheMissWhenSettingsChange(t *testing.T) {
 		{"certificate of another station", func(cfg *runner.Config) {
 			cfg.Security.OtherCertificate = &tls.Certificate{Certificate: [][]byte{[]byte("other")}}
 		}},
-		{"TLS check", func(cfg *runner.Config) { cfg.InsecureSkipVerify = true }},
 		{"parameter", func(cfg *runner.Config) { cfg.Parameters = map[string]string{"idTag": "B"} }},
 		{"value", func(cfg *runner.Config) {
 			cfg.Values = map[string]json.RawMessage{"tariff": json.RawMessage(`1`)}

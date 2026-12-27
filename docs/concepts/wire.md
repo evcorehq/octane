@@ -121,9 +121,8 @@ when the right answer comes after it.
 
 ### TLS
 
-TLS verification is on by default. Setting `DialOptions.InsecureSkipVerify`
-to `true` disables certificate validation. `octane run` then prints a warning on
-stderr. Do not set it without an explicit operator opt-in.
+`Dial` verifies the certificate of the CSMS on every `wss` connection. No option
+turns this off. `DialOptions.TLSConfig` names the CAs to trust.
 
 ### Subprotocol negotiation
 

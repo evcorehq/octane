@@ -111,10 +111,6 @@ add_flag --progress "${INPUT_PROGRESS:-}"
 add_flag --shard "${INPUT_SHARD:-}"
 add_flag --max-parallel "${INPUT_MAX_PARALLEL:-}"
 
-if [[ "${INPUT_INSECURE_SKIP_VERIFY:-false}" == "true" ]]; then
-    RUN_ARGS+=(--insecure-skip-verify)
-fi
-
 # ---------------------------------------------------------------------------
 # Resolve story paths. Without quotes, the shell splits them at spaces and line
 # ends, and expands the patterns.
