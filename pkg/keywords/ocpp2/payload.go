@@ -10,7 +10,6 @@ import (
 	"io"
 	"maps"
 	"math/big"
-	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -335,7 +334,7 @@ func (m *matcher) value(path string, want, got any) error {
 	case string:
 		return m.text(path, want, got)
 	case json.Number:
-		if number, ok := got.(json.Number); !ok || !equalNumbers(want, number) {
+		if !equalValues(path, want, got) {
 			return mismatch(path, want, got)
 		}
 
@@ -362,10 +361,14 @@ func equalNumbers(a, b json.Number) bool {
 	return okLeft && okRight && left.Cmp(right) == 0
 }
 
-// equalValues reports whether two JSON values are the same. Their numbers can
-// have another form.
-func equalValues(a, b any) bool {
+// equalValues reports whether two JSON values at path are the same. Their numbers
+// can have another form, and their identifiers another case.
+func equalValues(path string, a, b any) bool {
 	switch left := a.(type) {
+	case string:
+		right, isText := b.(string)
+
+		return isText && equalTexts(path, left, right)
 	case json.Number:
 		right, isNumber := b.(json.Number)
 
@@ -373,13 +376,44 @@ func equalValues(a, b any) bool {
 	case map[string]any:
 		right, isObject := b.(map[string]any)
 
-		return isObject && maps.EqualFunc(left, right, equalValues)
+		return isObject && equalObjects(path, left, right)
 	case []any:
 		right, isList := b.([]any)
 
-		return isList && slices.EqualFunc(left, right, equalValues)
+		return isList && slices.EqualFunc(left, right, func(a, b any) bool { return equalValues(path, a, b) })
 	default:
-		return reflect.DeepEqual(a, b)
+		return a == b
+	}
+}
+
+func equalTexts(path, a, b string) bool {
+	return a == b || hasNoCase(path) && strings.EqualFold(a, b)
+}
+
+func equalObjects(path string, a, b map[string]any) bool {
+	for name, value := range a {
+		other, present := b[name]
+		if !present || !equalValues(path+"."+name, value, other) {
+			return false
+		}
+	}
+
+	return len(a) == len(b)
+}
+
+// hasNoCase reports whether the field at path is an identifierString, which has
+// no case (Part 2, section 2.1.4).
+func hasNoCase(path string) bool {
+	fields := strings.Split(path, ".")
+
+	switch last := len(fields) - 1; fields[last] {
+	case "additionalIdToken", "checksum", "controlId", "id", "idToken", "idTokens", "issuerNameHash",
+		"prioritizedEMAIDs", "pspRef", fieldSerialNumber, "supersededIds", "transactionId":
+		return true
+	case "name", "instance":
+		return last > 0 && (fields[last-1] == "component" || fields[last-1] == "variable")
+	default:
+		return false
 	}
 }
 
@@ -448,7 +482,7 @@ func (m *matcher) list(path string, want []any, got any) error {
 
 	shown := ""
 	if !m.secret {
-		shown = ": " + shownValue(got)
+		shown = ": " + shownValue(path, got)
 	}
 
 	return fmt.Errorf(
@@ -461,7 +495,7 @@ func (m *matcher) text(path, want string, got any) error {
 
 	switch {
 	case !ok:
-		if want != got {
+		if !equalValues(path, want, got) {
 			return mismatch(path, want, got)
 		}
 
@@ -522,8 +556,8 @@ func (m *matcher) kept(path, name string, got any) error {
 		return nil
 	}
 
-	if !equalValues(want, got) {
-		return mismatch(path, want, got)
+	if !equalValues(path, want, got) {
+		return mismatch(path, shownValue(path, want), got)
 	}
 
 	return nil
@@ -539,23 +573,24 @@ func because(path string, err error) error {
 }
 
 func mismatch(path string, want, got any) error {
-	return fmt.Errorf("%w: %s is %s, want %v", errMismatch, path, shownValue(got), want)
+	return fmt.Errorf("%w: %s is %s, want %v", errMismatch, path, shownValue(path, got), want)
 }
 
-// shownValue returns a value that the CSMS sent for an error. The fields around a
-// credential say what it is, so an object and a list lose theirs here: later the
-// text does not show it.
-func shownValue(got any) string {
-	switch got.(type) {
+// shownValue returns the value at path for an error, without its credentials: the
+// name of the field says what is one, and later the text does not show it.
+func shownValue(path string, value any) string {
+	value = redact.Value(path[strings.LastIndex(path, ".")+1:], value)
+
+	switch value.(type) {
 	case map[string]any, []any:
-		data, err := json.Marshal(got)
+		data, err := json.Marshal(value)
 		if err != nil {
 			return "a value that is no JSON"
 		}
 
 		return string(redact.Frame(data))
 	default:
-		return fmt.Sprint(got)
+		return fmt.Sprint(value)
 	}
 }
 

@@ -74,6 +74,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- OCPP 2.x: a CSMS may send `null` in place of an empty payload (Part 4, section 4.1.5), and may write an identifier, such as an idToken, in another case (Part 2, section 2.1.4).
+- OCPP 2.x: a CALL with an unknown action, or one that only a station sends, breaks Part 4, section 4.1.7, and not the requirement of the step.
+- OCPP 2.x: an error does not show a credential that stands alone in a field, or that the story kept.
+- OCPP 2.x: the answer to a GetTransactionStatus that no step expects says whether the transaction is ongoing (E14.FR.01 to E14.FR.03).
+- OCPP 2.x: an error code that OCPP does not have is a mistake of the story, and not of the CSMS.
+- OCPP 2.1: the station names the file that it uploads, and adds the name to a location that ends with a slash (N01.FR.19 and N01.FR.21).
+- OCPP 2.1: a step that gets a CALLRESULTERROR in place of an answer reports its error code.
 - `the CSMS presents a valid server certificate` accepted a wildcard certificate when its
   commonName was a wildcard too.
 - A station connects again through an https proxy that has an IP address.
