@@ -97,16 +97,24 @@ func driverOpens(ctx context.Context, state api.State, args api.Args) error {
 }
 
 // locationOf returns the URL that text holds, or that the story keeps under
-// the name in text.
+// the name in text. Only a value that the story kept can be one of the CSMS, so
+// everything else that is wrong is a mistake of the story.
 func locationOf(state api.State, station, text string) (*url.URL, error) {
+	name, _ := bracketed(text)
+	_, isKept := keptValue(state, name)
+
 	value, err := buildText(state, station, text)
 	if err != nil {
-		return nil, err
+		return nil, storyMistake(err)
 	}
 
 	// The text of an URL that does not parse can hold a password.
 	location, err := url.Parse(fmt.Sprint(value))
 	if err != nil || location.Host == "" || !strings.HasPrefix(location.Scheme, "http") {
+		if !isKept {
+			return nil, storyMistake(errNoLocation)
+		}
+
 		return nil, errNoLocation
 	}
 

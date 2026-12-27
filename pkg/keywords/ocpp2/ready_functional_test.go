@@ -93,15 +93,15 @@ func Test_stationReadyToAnswer_usual(t *testing.T) {
 		{`"GetDisplayMessages",{"requestId":1}`, `{"status":"Unknown"}`},
 	} {
 		s := newScript()
-		s.csms(t, `[2,"c1",`+test.call+`]`)
+		s.csms(t, `[2,"c0",`+test.call+`]`)
 		s.csms(t, callReset)
 		s.pass(t, expectReset)
-		s.csms(t, `[2,"c1",`+test.call+`]`)
+		s.csms(t, `[2,"c3",`+test.call+`]`)
 		s.pass(t, quietStation)
 
-		answer := `[3,"c1",` + test.answer + `]`
-		if got := sentTexts(t, s); !slices.Equal(got, []string{answer, answer}) {
-			t.Errorf("sent %v, want %s twice", got, answer)
+		want := []string{`[3,"c0",` + test.answer + `]`, `[3,"c3",` + test.answer + `]`}
+		if got := sentTexts(t, s); !slices.Equal(got, want) {
+			t.Errorf("sent %v, want %v", got, want)
 		}
 	}
 }

@@ -2,7 +2,8 @@
 #
 # A driver presents a prepaid card with nothing on it (use case C17). The
 # CSMS answers NoCredit, with a cacheExpiryDateTime of now, so that the
-# station asks again the next time (C17.FR.02).
+# station asks again the next time (C17.FR.02). The story checks only that the
+# time is there.
 
 Meta
     Name:        Prepaid card without credit

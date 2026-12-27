@@ -128,7 +128,7 @@ func signed(t *testing.T, s script, ca authority, key crypto.PublicKey) {
 		t.Fatal(err)
 	}
 
-	s.csms(t, `[2,"c1","CertificateSigned",{"certificateChain":`+string(chain)+`}]`)
+	s.csms(t, `[2,"`+rand.Text()+`","CertificateSigned",{"certificateChain":`+string(chain)+`}]`)
 }
 
 // The station asks for a certificate, gets it and switches to it (use case

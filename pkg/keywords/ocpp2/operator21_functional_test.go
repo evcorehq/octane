@@ -102,7 +102,7 @@ func Test_runHasValue(t *testing.T) {
 	s.state.SetRunValue("token", []byte(`{"idToken": "A1", "type": "Central"}`))
 	s.pass(t, asks, `station "CP01" sends Authorize {"idToken": "<token>"}`)
 
-	want := `[2,"octane-authorize-1","Authorize",{"idToken":{"idToken":"A1","type":"Central"}}]`
+	want := `[2,"octane-authorize-hegozy2b7k-1","Authorize",{"idToken":{"idToken":"A1","type":"Central"}}]`
 	if got := s.sent(t); got != want {
 		t.Errorf("sent %s, want %s", got, want)
 	}
@@ -125,6 +125,12 @@ func Test_csmsSendsNothing(t *testing.T) {
 	s.csms(t, answerTime)
 	s.pass(t, `the CSMS answers within 1 second`)
 	s.fail(t, silent, "Reset")
+
+	// A question changes nothing at the station (ADR 0036).
+	s.csms(t, `[2,"q1","GetVariables",{"getVariableData":[{"component":{"name":"C"},"variable":{"name":"V"}}]}]`)
+	s.pass(t, silent)
+	s.csms(t, `[2,"q2","GetLog",{"logType":"SecurityLog","requestId":1,"log":{"remoteLocation":"https://x"}}]`)
+	s.fail(t, silent, "GetLog")
 
 	s.station.SetExpectError(errDown)
 	s.fail(t, silent, errDown.Error())

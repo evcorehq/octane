@@ -26,15 +26,15 @@ Scenario: Station asks for new values of a dynamic profile
           "TxDefaultProfile", "chargingProfileKind": "Dynamic", "dynUpdateTime": "<now>", "dynUpdateInterval":
           15, "chargingSchedule": [{"id": 1, "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod":
           0, "operationMode": "CentralSetpoint", "setpoint": 4000.0}]}]}} to station "CP01"
-    Then  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": 5311, "stackLevel": 0, "chargingProfilePurpose":
-          "TxDefaultProfile", "chargingProfileKind": "Dynamic", "dynUpdateTime": "<any>", "dynUpdateInterval":
-          15, "chargingSchedule": [{"id": 1, "chargingRateUnit": "W", "chargingSchedulePeriod": [{"startPeriod":
-          0, "operationMode": "CentralSetpoint", "setpoint": 4000.0, "limit": "<none>", "limit_L2": "<none>",
-          "limit_L3": "<none>", "dischargeLimit": "<none>", "dischargeLimit_L2": "<none>", "dischargeLimit_L3":
-          "<none>", "setpoint_L2": "<none>", "setpoint_L3": "<none>", "setpointReactive": "<none>",
-          "setpointReactive_L2": "<none>", "setpointReactive_L3": "<none>"}]}]}} to station "CP01" within 30
-          seconds [Q03.FR.01, Q03.FR.02, K28]
+    Then  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"id": 5311, "stackLevel": 0,
+          "chargingProfilePurpose": "TxDefaultProfile", "chargingProfileKind": "Dynamic", "dynUpdateTime":
+          "<any>", "dynUpdateInterval": 15, "chargingSchedule": [{"id": 1, "chargingRateUnit": "W",
+          "chargingSchedulePeriod": [{"startPeriod": 0, "operationMode": "CentralSetpoint", "setpoint":
+          4000.0, "limit": "<none>", "limit_L2": "<none>", "limit_L3": "<none>", "dischargeLimit": "<none>",
+          "dischargeLimit_L2": "<none>", "dischargeLimit_L3": "<none>", "setpoint_L2": "<none>",
+          "setpoint_L3": "<none>", "setpointReactive": "<none>", "setpointReactive_L2": "<none>",
+          "setpointReactive_L3": "<none>"}, "<none>"]}, "<none>"]}} to station "CP01" within 30 seconds
+          [Q03.FR.01, Q03.FR.02, K28.FR.01]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 

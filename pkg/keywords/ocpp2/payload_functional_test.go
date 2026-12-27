@@ -84,7 +84,7 @@ func Test_keptValues(t *testing.T) {
 
 	s.pass(t, event)
 
-	if second := s.sent(t); strings.ReplaceAll(second, "event-2", "event-1") != first {
+	if second := s.sent(t); strings.ReplaceAll(second, "-hegozy2b7k-2", "-hegozy2b7k-1") != first {
 		t.Errorf("sent %s, want the transactionId of %s", second, first)
 	}
 
@@ -112,7 +112,7 @@ func Test_keptValues_numbers(t *testing.T) {
 	s := newScript()
 
 	for _, cost := range []string{"1.50", "1.5", "2"} {
-		s.csms(t, `[2,"c1","CostUpdated",{"totalCost":`+cost+`,"transactionId":"T1"}]`)
+		s.csms(t, `[2,"`+cost+`","CostUpdated",{"totalCost":`+cost+`,"transactionId":"T1"}]`)
 	}
 
 	const expect = `the CSMS sends CostUpdated {"totalCost": "<cost>"} to station "CP01" within 1 second`

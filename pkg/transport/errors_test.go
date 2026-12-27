@@ -71,6 +71,11 @@ func TestInvalidMessageError_Error(t *testing.T) {
 	requireErrorText(t, binary,
 		`transport: the CSMS sent a binary message, which is no OCPP-J message: 1 bytes: "\x01"`)
 
+	secret := &transport.InvalidMessageError{Data: []byte(`get ftp://user:s3cret@files/log`)}
+	if text := secret.Error(); strings.Contains(text, "s3cret") {
+		t.Errorf("Error() = %q, want no password", text)
+	}
+
 	long := &transport.InvalidMessageError{Data: []byte(strings.Repeat("a", 300))}
 	requireErrorText(t, long,
 		"transport: the CSMS sent a text message that is not a JSON array, which is no OCPP-J message: 300 bytes: \""+

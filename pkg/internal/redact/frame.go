@@ -39,11 +39,11 @@ var jwtRE = regexp.MustCompile(
 // Frame scrubs a raw OCPP-J wire frame (a JSON byte slice) by replacing
 // the values of credential-bearing fields with [Placeholder] and scrubbing the
 // string values as [Text] does. The frame is parsed as JSON, scrubbed
-// recursively, and re-serialized. If parsing fails the original bytes are
-// returned unchanged (the frame is treated as opaque data).
+// recursively, and re-serialized. If parsing fails, the frame is scrubbed as free
+// text.
 func Frame(raw []byte) []byte {
 	if !json.Valid(raw) {
-		return raw
+		return []byte(Text(string(raw)))
 	}
 
 	// Numbers keep their text: a float64 would change the digits of a large one,
@@ -177,7 +177,7 @@ var (
 	deepFieldRE = regexp.MustCompile(`(?i)(\\{2,}"(?:` + credentialNames + `)\\+"\s*:\s*\\+")[^"\\]+`)
 
 	// userInfoRE matches the user and the password of a URL.
-	userInfoRE = regexp.MustCompile(`(?i)([a-z][a-z0-9+.-]*://)[^\s/?#"']+@`)
+	userInfoRE = regexp.MustCompile(`(?i)([a-z][a-z0-9+.-]*://)[^\s/?#"]+@`)
 
 	// authSchemeRE matches the credentials of an Authorization header.
 	authSchemeRE = regexp.MustCompile(`(?i)\b(authorization:\s*(?:basic|bearer)|bearer)\s+[a-z0-9._~+/=-]{8,}`)

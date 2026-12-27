@@ -26,11 +26,11 @@ Scenario: Station asks for the new values of a dynamic profile
           "TxDefaultProfile", "chargingProfileKind": "Dynamic", "dynUpdateInterval": 30, "dynUpdateTime":
           "<now>", "chargingSchedule": [{"id": 1, "chargingRateUnit": "A", "chargingSchedulePeriod":
           [{"startPeriod": 0, "limit": 10.0}]}]}} to station "CP01"
-    Then  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"id": 5114, "stackLevel": 0, "chargingProfilePurpose":
-          "TxDefaultProfile", "chargingProfileKind": "Dynamic", "dynUpdateInterval": 30, "dynUpdateTime":
-          "<any>", "chargingSchedule": [{"id": 1, "chargingRateUnit": "A", "chargingSchedulePeriod":
-          [{"startPeriod": 0, "limit": 10.0}]}]}} to station "CP01" within 30 seconds [K28]
+    Then  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"id": 5114, "stackLevel": 0,
+          "chargingProfilePurpose": "TxDefaultProfile", "chargingProfileKind": "Dynamic",
+          "dynUpdateInterval": 30, "dynUpdateTime": "<any>", "chargingSchedule": [{"id": 1,
+          "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 10.0}, "<none>"]},
+          "<none>"]}} to station "CP01" within 30 seconds [K28.FR.01]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 

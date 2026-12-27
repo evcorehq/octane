@@ -45,7 +45,7 @@ func (k keywords) stationSends(ctx context.Context, state api.State, args api.Ar
 
 // request returns the CALL or the SEND of call, with the payload of the step.
 func (k keywords) request(state api.State, args api.Args, call *pending) (Frame, error) {
-	known, err := k.message(call.action)
+	known, err := k.storyMessage(call.action)
 	if err != nil {
 		return Frame{}, err
 	}
@@ -97,7 +97,7 @@ func (k keywords) checkAnswer(ctx context.Context, state api.State, args api.Arg
 
 	switch message.Type { //nolint:exhaustive // the others are no answer
 	case CallResult:
-		known, err := k.message(call.action)
+		known, err := k.storyMessage(call.action)
 		if err != nil {
 			return err
 		}
@@ -175,7 +175,7 @@ func (k keywords) csmsAnswersWithError(ctx context.Context, state api.State, arg
 func (k keywords) operatorAsks(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 
-	known, err := k.message(action)
+	known, err := k.storyMessage(action)
 	if err != nil {
 		return fmt.Errorf("operator step: %w", err)
 	}
@@ -215,6 +215,10 @@ func shown(state api.State, payload []byte) string {
 // itself (ADR 0036).
 func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
+
+	if _, err := k.storyMessage(action); err != nil {
+		return fmt.Errorf("station %q: %w", station, err)
+	}
 
 	ctx, cancel := context.WithTimeout(ctx, args.Duration("timeout"))
 	defer cancel()
@@ -328,7 +332,7 @@ func (k keywords) checkCall(state api.State, args api.Args, action string, call 
 		return fmt.Errorf("%w: %s", errWrongAction, call.Action)
 	}
 
-	known, err := k.message(action)
+	known, err := k.storyMessage(action)
 	if err != nil {
 		return err
 	}
@@ -404,9 +408,13 @@ func (k keywords) sendAnswer(ctx context.Context, state api.State, args api.Args
 
 // answerPayload returns the payload of the step as a valid response to action.
 func (k keywords) answerPayload(state api.State, args api.Args, action string) (json.RawMessage, error) {
-	known, err := k.message(action)
+	known, err := k.storyMessage(action)
 	if err != nil {
 		return nil, err
+	}
+
+	if known.Response == nil {
+		return nil, storyMistake(fmt.Errorf("%w: %s", errNoResponse, action))
 	}
 
 	return validPayload(state, args, known.Response)

@@ -26,8 +26,8 @@ Scenario: CSMS gives the tariff of the driver with the authorization
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "tariff": {"tariffId": "driver-1",
           "currency": "EUR", "energy": {"prices": [{"priceKwh": 0.25}], "taxRates": [{"type": "VAT", "tax":
           20}]}, "idleTime": {"prices": [{"priceMinute": 0.1}], "taxRates": [{"type": "VAT", "tax": 20}]},
-          "fixedFee": {"prices": [{"priceFixed": 0.5}], "taxRates": [{"type": "VAT", "tax": 20}]}}} within 10
-          seconds [I08.FR.01]
+          "fixedFee": {"prices": [{"priceFixed": 0.5}], "taxRates": [{"type": "VAT", "tax": 20}]}, "validFrom":
+          "<none>"}} within 10 seconds [I08.FR.01, I08.FR.09]
 
 Teardown
     Disconnect station "CP01"

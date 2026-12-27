@@ -41,7 +41,10 @@ Scenario: CSMS sets, reads and clears the DER controls
           station "CP01"
     Then  the CSMS sends SetDERControl {"isDefault": true, "controlId": "freqdroop_1", "controlType":
           "FreqDroop", "freqDroop": {"priority": 6, "overFreq": 50.5, "underFreq": 49.5, "overDroop": 0.05,
-          "underDroop": 0.05, "responseTime": 10}} to station "CP01" within 30 seconds [R04.FR.12, R04.FR.16]
+          "underDroop": 0.05, "responseTime": 10, "startTime": "<none>", "duration": "<none>"}, "curve":
+          "<none>", "enterService": "<none>", "fixedPFAbsorb": "<none>", "fixedPFInject": "<none>", "fixedVar":
+          "<none>", "gradient": "<none>", "limitMaxDischarge": "<none>"} to station "CP01" within 30 seconds
+          [R04.FR.12, R04.FR.16]
 
     When  station "CP01" answers SetDERControl {"status": "Accepted"}
 
@@ -51,8 +54,10 @@ Scenario: CSMS sets, reads and clears the DER controls
           "yUnit": "PctMaxW", "startTime": "<now>", "duration": 900}} to station "CP01"
     Then  the CSMS sends SetDERControl {"isDefault": false, "controlId": "freqwatt_1", "controlType":
           "FreqWatt", "curve": {"curveData": [{"x": 49, "y": 75}, {"x": 49.5, "y": 90}, {"x": 50.5, "y": 100},
-          {"x": 51, "y": 100}], "priority": 4, "yUnit": "PctMaxW", "startTime": "<any>", "duration": 900}} to
-          station "CP01" within 30 seconds [R04.FR.14, R04.FR.16]
+          {"x": 51, "y": 100}], "priority": 4, "yUnit": "PctMaxW", "startTime": "<any>", "duration": 900},
+          "freqDroop": "<none>", "enterService": "<none>", "fixedPFAbsorb": "<none>", "fixedPFInject": "<none>",
+          "fixedVar": "<none>", "gradient": "<none>", "limitMaxDischarge": "<none>"} to station "CP01" within 30
+          seconds [R04.FR.16]
 
     When  station "CP01" answers SetDERControl {"status": "Accepted"}
 
@@ -60,9 +65,11 @@ Scenario: CSMS sets, reads and clears the DER controls
           {"isDefault": true, "controlId": "enterservice_1", "controlType": "EnterService", "enterService":
           {"priority": 1, "highVoltage": 250, "lowVoltage": 210, "highFreq": 50.5, "lowFreq": 49.5}} to station
           "CP01"
-    Then  the CSMS sends SetDERControl {"isDefault": true, "controlId": "enterservice_1",
-          "controlType": "EnterService", "enterService": {"priority": 1, "highVoltage": 250, "lowVoltage": 210,
-          "highFreq": 50.5, "lowFreq": 49.5}} to station "CP01" within 30 seconds [R04.FR.12, R04.FR.16]
+    Then  the CSMS sends SetDERControl {"isDefault": true, "controlId": "enterservice_1", "controlType":
+          "EnterService", "enterService": {"priority": 1, "highVoltage": 250, "lowVoltage": 210, "highFreq":
+          50.5, "lowFreq": 49.5}, "curve": "<none>", "freqDroop": "<none>", "fixedPFAbsorb": "<none>",
+          "fixedPFInject": "<none>", "fixedVar": "<none>", "gradient": "<none>", "limitMaxDischarge": "<none>"}
+          to station "CP01" within 30 seconds [R04.FR.14, R04.FR.16]
 
     When  station "CP01" answers SetDERControl {"status": "Accepted"}
 
