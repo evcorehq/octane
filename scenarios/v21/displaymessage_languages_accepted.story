@@ -24,10 +24,9 @@ Scenario: Station accepts a message in two languages
           {"message": {"id": 2105, "priority": "NormalCycle", "message": {"format": "UTF8", "language": "en",
           "content": "Welcome"}, "messageExtra": [{"format": "UTF8", "language": "nl", "content": "Welkom"}]}}
           to station "CP01"
-    Then  the CSMS sends SetDisplayMessage
-          {"message": {"id": 2105, "priority": "NormalCycle", "message": {"format": "UTF8", "language": "en",
-          "content": "Welcome"}, "messageExtra": [{"format": "UTF8", "language": "nl", "content": "Welkom"}]}}
-          to station "CP01" within 30 seconds [O01]
+    Then  the CSMS sends SetDisplayMessage {"message": {"id": "<message>", "priority": "NormalCycle",
+          "message": {"format": "UTF8", "language": "en", "content": "Welcome"}, "messageExtra": [{"format":
+          "UTF8", "language": "nl", "content": "Welkom"}]}} to station "CP01" within 30 seconds [O01]
 
     When  station "CP01" answers SetDisplayMessage {"status": "Accepted"}
 

@@ -41,15 +41,16 @@ Scenario: CSMS moves the station from security profile 1 to 2
           {"setVariableData": [{"component": {"name": "OCPPCommCtrlr"}, "variable": {"name":
           "NetworkConfigurationPriority"}, "attributeValue": "2,1"}]} to station "CP01"
     Then  the CSMS sends SetVariables {"setVariableData": [{"component": {"name": "OCPPCommCtrlr"},
-          "variable": {"name": "NetworkConfigurationPriority"}, "attributeValue": "2,1"}]} to station "CP01"
-          within 30 seconds [B10]
+          "variable": {"name": "NetworkConfigurationPriority"}, "attributeType": "<none|Actual>",
+          "attributeValue": "2,1"}]} to station "CP01" within 30 seconds [B10]
 
     When  station "CP01" answers SetVariables
           {"setVariableResult": [{"component": {"name": "OCPPCommCtrlr"}, "variable": {"name":
           "NetworkConfigurationPriority"}, "attributeStatus": "Accepted"}]}
 
     When  the operator asks the CSMS to send Reset {"type": "OnIdle"} to station "CP01"
-    Then  the CSMS sends Reset {"type": "<OnIdle|Immediate>"} to station "CP01" within 30 seconds [B11]
+    Then  the CSMS sends Reset {"type": "<OnIdle|Immediate>", "evseId": "<none>"} to station "CP01" within 30
+          seconds [B11]
 
     When  station "CP01" answers Reset {"status": "Accepted"}
 

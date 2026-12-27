@@ -199,7 +199,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends CostUpdated {\"totalCost\": 0.5, \"transactionId\": \"\u003ctransaction\u003e\"} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends CostUpdated {\"totalCost\": \"\u003cany\u003e\", \"transactionId\": \"\u003ctransaction\u003e\"} to station \"CP01\" within 30 seconds",
           "requirements": [
             "I02.FR.01"
           ],

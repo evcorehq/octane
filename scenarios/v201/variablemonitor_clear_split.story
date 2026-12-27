@@ -40,11 +40,11 @@ Scenario: CSMS clears more monitors than one request may have
     When  station "CP01" answers ClearVariableMonitoring {"clearMonitoringResult": [{"id": "<first>", "status":
           "Accepted"}]}
 
-    Then  the CSMS sends ClearVariableMonitoring {"id": ["<second>", "<none>"]} to station "CP01" within 30
+    Then  the CSMS sends ClearVariableMonitoring {"id": ["<second!first>", "<none>"]} to station "CP01" within 30
           seconds [N06.FR.04]
 
-    When  station "CP01" answers ClearVariableMonitoring {"clearMonitoringResult": [{"id": "<second>", "status":
-          "Accepted"}]}
+    When  station "CP01" answers ClearVariableMonitoring {"clearMonitoringResult": [{"id": "<second>",
+          "status": "Accepted"}]}
 
 Teardown
     Disconnect station "CP01"

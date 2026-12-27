@@ -162,7 +162,7 @@
         },
         {
           "kind": 2,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": \"\u003cany\u003e\"}} to station \"CP01\" within 60 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": \"\u003cany\u003e\"}} to station \"CP01\" within 60 seconds",
           "requirements": [
             "K18.FR.07"
           ],
@@ -181,7 +181,7 @@
         },
         {
           "kind": 2,
-          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"Idle\", \"evseSleep\": false}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 3600}]}} to station \"CP01\"",
+          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"Idle\", \"evseSleep\": false}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 3600}]}} to station \"CP01\"",
           "position": {
             "line": 62,
             "column": 5
@@ -189,7 +189,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"Idle\", \"evseSleep\": false, \"limit\": \"\u003cnone\u003e\", \"limit_L2\": \"\u003cnone\u003e\", \"limit_L3\": \"\u003cnone\u003e\", \"dischargeLimit\": \"\u003cnone\u003e\", \"dischargeLimit_L2\": \"\u003cnone\u003e\", \"dischargeLimit_L3\": \"\u003cnone\u003e\", \"setpoint\": \"\u003cnone\u003e\", \"setpoint_L2\": \"\u003cnone\u003e\", \"setpoint_L3\": \"\u003cnone\u003e\", \"setpointReactive\": \"\u003cnone\u003e\", \"setpointReactive_L2\": \"\u003cnone\u003e\", \"setpointReactive_L3\": \"\u003cnone\u003e\"}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"Idle\", \"evseSleep\": false, \"limit\": \"\u003cnone\u003e\", \"limit_L2\": \"\u003cnone\u003e\", \"limit_L3\": \"\u003cnone\u003e\", \"dischargeLimit\": \"\u003cnone\u003e\", \"dischargeLimit_L2\": \"\u003cnone\u003e\", \"dischargeLimit_L3\": \"\u003cnone\u003e\", \"setpoint\": \"\u003cnone\u003e\", \"setpoint_L2\": \"\u003cnone\u003e\", \"setpoint_L3\": \"\u003cnone\u003e\", \"setpointReactive\": \"\u003cnone\u003e\", \"setpointReactive_L2\": \"\u003cnone\u003e\", \"setpointReactive_L3\": \"\u003cnone\u003e\"}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
           "requirements": [
             "Q10.FR.01",
             "K01.FR.03"
@@ -225,7 +225,7 @@
         },
         {
           "kind": 2,
-          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"Idle\", \"evseSleep\": true}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 3600}]}} to station \"CP01\"",
+          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"Idle\", \"evseSleep\": true}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 3600}]}} to station \"CP01\"",
           "position": {
             "line": 84,
             "column": 5
@@ -233,7 +233,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"Idle\", \"evseSleep\": true, \"limit\": \"\u003cnone\u003e\", \"limit_L2\": \"\u003cnone\u003e\", \"limit_L3\": \"\u003cnone\u003e\", \"dischargeLimit\": \"\u003cnone\u003e\", \"dischargeLimit_L2\": \"\u003cnone\u003e\", \"dischargeLimit_L3\": \"\u003cnone\u003e\", \"setpoint\": \"\u003cnone\u003e\", \"setpoint_L2\": \"\u003cnone\u003e\", \"setpoint_L3\": \"\u003cnone\u003e\", \"setpointReactive\": \"\u003cnone\u003e\", \"setpointReactive_L2\": \"\u003cnone\u003e\", \"setpointReactive_L3\": \"\u003cnone\u003e\"}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"W\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"operationMode\": \"Idle\", \"evseSleep\": true, \"limit\": \"\u003cnone\u003e\", \"limit_L2\": \"\u003cnone\u003e\", \"limit_L3\": \"\u003cnone\u003e\", \"dischargeLimit\": \"\u003cnone\u003e\", \"dischargeLimit_L2\": \"\u003cnone\u003e\", \"dischargeLimit_L3\": \"\u003cnone\u003e\", \"setpoint\": \"\u003cnone\u003e\", \"setpoint_L2\": \"\u003cnone\u003e\", \"setpoint_L3\": \"\u003cnone\u003e\", \"setpointReactive\": \"\u003cnone\u003e\", \"setpointReactive_L2\": \"\u003cnone\u003e\", \"setpointReactive_L3\": \"\u003cnone\u003e\"}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
           "requirements": [
             "Q10.FR.01",
             "K01.FR.03"

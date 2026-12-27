@@ -62,7 +62,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"OCPPCommCtrlr\"}, \"variable\": {\"name\": \"OfflineThreshold\"}, \"attributeValue\": \"123\"}]} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetVariables {\"setVariableData\": [{\"component\": {\"name\": \"OCPPCommCtrlr\"}, \"variable\": {\"name\": \"OfflineThreshold\"}, \"attributeType\": \"\u003cnone|Actual\u003e\", \"attributeValue\": \"123\"}]} to station \"CP01\" within 30 seconds",
           "requirements": [
             "B05"
           ],

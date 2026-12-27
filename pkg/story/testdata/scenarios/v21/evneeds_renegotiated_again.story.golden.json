@@ -169,7 +169,7 @@
         },
         {
           "kind": 2,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [\"\u003cschedule\u003e\"]}} to station \"CP01\" within 60 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [\"\u003cschedule\u003e\"]}} to station \"CP01\" within 60 seconds",
           "requirements": [
             "K15.FR.07"
           ],
@@ -182,7 +182,7 @@
           "kind": 3,
           "text": "station \"CP01\" answers SetChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 60,
+            "line": 59,
             "column": 5
           }
         },
@@ -190,7 +190,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEVChargingSchedule {\"timeBase\": \"\u003cnow\u003e\", \"evseId\": 1, \"chargingSchedule\": \"\u003cschedule\u003e\"}",
           "position": {
-            "line": 62,
+            "line": 61,
             "column": 5
           }
         },
@@ -201,7 +201,7 @@
             "K15.FR.11"
           ],
           "position": {
-            "line": 64,
+            "line": 63,
             "column": 5
           }
         },
@@ -209,7 +209,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"ChargingStateChanged\", \"seqNo\": 2, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"Charging\"}}",
           "position": {
-            "line": 66,
+            "line": 65,
             "column": 5
           }
         },
@@ -217,27 +217,27 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 69,
+            "line": 68,
             "column": 5
           }
         },
         {
           "kind": 2,
-          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 10.0}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 3600}]}} to station \"CP01\"",
+          "text": "the operator asks the CSMS to send SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 10.0}], \"startSchedule\": \"\u003cnow\u003e\", \"duration\": 3600}]}} to station \"CP01\"",
           "position": {
-            "line": 71,
+            "line": 70,
             "column": 5
           }
         },
         {
           "kind": 3,
-          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": 1000001, \"stackLevel\": 0, \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 10.0}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetChargingProfile {\"evseId\": 1, \"chargingProfile\": {\"id\": \"\u003cprofile\u003e\", \"stackLevel\": \"\u003clevel\u003e\", \"chargingProfilePurpose\": \"TxProfile\", \"chargingProfileKind\": \"Absolute\", \"transactionId\": \"\u003ctransaction\u003e\", \"chargingSchedule\": [{\"id\": 1, \"chargingRateUnit\": \"A\", \"chargingSchedulePeriod\": [{\"startPeriod\": 0, \"limit\": 10.0}], \"startSchedule\": \"\u003cany\u003e\", \"duration\": 3600}]}} to station \"CP01\" within 30 seconds",
           "requirements": [
             "K16",
             "K01.FR.03"
           ],
           "position": {
-            "line": 76,
+            "line": 75,
             "column": 5
           }
         },
@@ -245,7 +245,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers SetChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 82,
+            "line": 81,
             "column": 5
           }
         },
@@ -253,7 +253,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEVChargingNeeds {\"evseId\": 1, \"maxScheduleTuples\": 2, \"chargingNeeds\": {\"requestedEnergyTransfer\": \"AC_three_phase\", \"acChargingParameters\": {\"energyAmount\": 50000, \"evMinCurrent\": 0, \"evMaxCurrent\": 32, \"evMaxVoltage\": 230}}}",
           "position": {
-            "line": 84,
+            "line": 83,
             "column": 5
           }
         },
@@ -265,7 +265,7 @@
             "K15.FR.05"
           ],
           "position": {
-            "line": 88,
+            "line": 87,
             "column": 5
           }
         },
@@ -276,7 +276,7 @@
             "K16.FR.12"
           ],
           "position": {
-            "line": 90,
+            "line": 89,
             "column": 5
           }
         },
@@ -284,7 +284,7 @@
           "kind": 3,
           "text": "station \"CP01\" answers SetChargingProfile {\"status\": \"Accepted\"}",
           "position": {
-            "line": 94,
+            "line": 93,
             "column": 5
           }
         },
@@ -292,7 +292,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEVChargingSchedule {\"timeBase\": \"\u003cnow\u003e\", \"evseId\": 1, \"chargingSchedule\": \"\u003csecond-schedule\u003e\"}",
           "position": {
-            "line": 96,
+            "line": 95,
             "column": 5
           }
         },
@@ -303,7 +303,7 @@
             "K16.FR.06"
           ],
           "position": {
-            "line": 98,
+            "line": 97,
             "column": 5
           }
         },
@@ -311,7 +311,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"StopAuthorized\", \"seqNo\": 3, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\"}, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}}",
           "position": {
-            "line": 100,
+            "line": 99,
             "column": 5
           }
         },
@@ -322,7 +322,7 @@
             "E01.FR.12"
           ],
           "position": {
-            "line": 104,
+            "line": 103,
             "column": 5
           }
         },
@@ -330,7 +330,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"ChargingStateChanged\", \"seqNo\": 4, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"EVConnected\"}}",
           "position": {
-            "line": 106,
+            "line": 105,
             "column": 5
           }
         },
@@ -338,7 +338,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 109,
+            "line": 108,
             "column": 5
           }
         },
@@ -346,7 +346,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 111,
+            "line": 110,
             "column": 5
           }
         },
@@ -354,7 +354,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 113,
+            "line": 112,
             "column": 5
           }
         },
@@ -362,7 +362,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 2, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 115,
+            "line": 114,
             "column": 5
           }
         },
@@ -370,7 +370,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 120,
+            "line": 119,
             "column": 5
           }
         },
@@ -378,7 +378,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Ended\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"EVCommunicationLost\", \"seqNo\": 5, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"Idle\", \"stoppedReason\": \"EVDisconnected\"}}",
           "position": {
-            "line": 122,
+            "line": 121,
             "column": 5
           }
         },
@@ -386,7 +386,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 126,
+            "line": 125,
             "column": 5
           }
         }
@@ -402,7 +402,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 129,
+        "line": 128,
         "column": 5
       }
     }

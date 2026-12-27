@@ -69,7 +69,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS sends SetDisplayMessage {\"message\": {\"id\": 2104, \"priority\": \"NormalCycle\", \"message\": {\"format\": \"UTF8\", \"language\": \"nl\", \"content\": \"Welkom\"}}} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends SetDisplayMessage {\"message\": {\"id\": \"\u003cmessage\u003e\", \"priority\": \"NormalCycle\", \"message\": {\"format\": \"UTF8\", \"language\": \"nl\", \"content\": \"Welkom\"}}} to station \"CP01\" within 30 seconds",
           "requirements": [
             "O01"
           ],

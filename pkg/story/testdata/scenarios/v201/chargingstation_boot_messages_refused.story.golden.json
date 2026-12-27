@@ -16,7 +16,7 @@
     "parameters": null,
     "depends": null,
     "position": {
-      "line": 9,
+      "line": 10,
       "column": 1
     }
   },
@@ -25,7 +25,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 18,
+        "line": 19,
         "column": 5
       }
     },
@@ -33,7 +33,7 @@
       "kind": 4,
       "text": "the operator has registered station \"CP01\"",
       "position": {
-        "line": 19,
+        "line": 20,
         "column": 5
       }
     },
@@ -41,7 +41,7 @@
       "kind": 4,
       "text": "the operator has set the BootNotification answer for station \"CP01\" to status \"Pending\" with interval 5",
       "position": {
-        "line": 20,
+        "line": 21,
         "column": 5
       }
     }
@@ -55,7 +55,7 @@
           "kind": 2,
           "text": "station \"CP01\" connects to the CSMS",
           "position": {
-            "line": 23,
+            "line": 24,
             "column": 5
           }
         },
@@ -63,7 +63,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 24,
+            "line": 25,
             "column": 5
           }
         },
@@ -71,7 +71,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification {\"reason\": \"PowerUp\", \"chargingStation\": {\"model\": \"OCTANE\", \"vendorName\": \"EVCore\"}}",
           "position": {
-            "line": 26,
+            "line": 27,
             "column": 5
           }
         },
@@ -82,7 +82,7 @@
             "B01.FR.02"
           ],
           "position": {
-            "line": 28,
+            "line": 29,
             "column": 5
           }
         },
@@ -90,7 +90,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 30,
+            "line": 31,
             "column": 5
           }
         },
@@ -101,7 +101,7 @@
             "B02.FR.09"
           ],
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
@@ -109,7 +109,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         },
@@ -120,7 +120,7 @@
             "B02.FR.09"
           ],
           "position": {
-            "line": 39,
+            "line": 40,
             "column": 5
           }
         },
@@ -128,7 +128,7 @@
           "kind": 1,
           "text": "the operator has set the BootNotification answer for station \"CP01\" to status \"Rejected\" with interval 5",
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -136,7 +136,7 @@
           "kind": 4,
           "text": "wait 5 seconds",
           "position": {
-            "line": 42,
+            "line": 43,
             "column": 5
           }
         },
@@ -144,7 +144,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification {\"reason\": \"PowerUp\", \"chargingStation\": {\"model\": \"OCTANE\", \"vendorName\": \"EVCore\"}}",
           "position": {
-            "line": 44,
+            "line": 45,
             "column": 5
           }
         },
@@ -155,51 +155,13 @@
             "B01.FR.02"
           ],
           "position": {
-            "line": 46,
-            "column": 5
-          }
-        },
-        {
-          "kind": 2,
-          "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
-          "position": {
-            "line": 48,
-            "column": 5
-          }
-        },
-        {
-          "kind": 3,
-          "text": "the CSMS answers with error \"SecurityError\" within 10 seconds",
-          "requirements": [
-            "B03.FR.07"
-          ],
-          "position": {
-            "line": 50,
-            "column": 5
-          }
-        },
-        {
-          "kind": 2,
-          "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 1, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
-          "position": {
-            "line": 52,
-            "column": 5
-          }
-        },
-        {
-          "kind": 3,
-          "text": "the CSMS answers with error \"SecurityError\" within 10 seconds",
-          "requirements": [
-            "B03.FR.07"
-          ],
-          "position": {
-            "line": 57,
+            "line": 47,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 22,
+        "line": 23,
         "column": 1
       }
     }
@@ -209,7 +171,7 @@
       "kind": 1,
       "text": "the operator has set the BootNotification answer for station \"CP01\" to status \"Accepted\" with interval 60",
       "position": {
-        "line": 60,
+        "line": 50,
         "column": 5
       }
     },
@@ -217,13 +179,13 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 61,
+        "line": 51,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 9,
+    "line": 10,
     "column": 1
   }
 }

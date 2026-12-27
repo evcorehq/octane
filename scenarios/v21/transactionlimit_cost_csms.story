@@ -71,7 +71,7 @@ Scenario: CSMS calculates the cost and limits it
 
     When  the operator asks the CSMS to send CostUpdated
           {"totalCost": 0.5, "transactionId": "<transaction>"} to station "CP01"
-    Then  the CSMS sends CostUpdated {"totalCost": 0.5, "transactionId": "<transaction>"} to station
+    Then  the CSMS sends CostUpdated {"totalCost": "<any>", "transactionId": "<transaction>"} to station
           "CP01" within 30 seconds [I02.FR.01]
 
     When  station "CP01" answers CostUpdated {}

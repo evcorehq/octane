@@ -11,6 +11,7 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- In an expected payload of OCPP 2.x, `["<each>", {...}]` checks every element of a list, and `"<second!first>"` keeps a value that is not the one of `first`.
 - The guide "Build an adapter" has a complete example in TypeScript, Java, C# and
   Rust too, next to Python and Go. CI runs `octane adapter check` against all six.
 
@@ -74,6 +75,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- Stories of OCPP 2.1: after its own first charging profile, the CSMS changes that profile and does not need an id that the operator chose (K01.FR.39, K02.FR.03).
+- Stories of OCPP 2.x: the CSMS chooses the ids of its log requests and messages, and the running cost of a transaction. The stories provision each id token that the operator uses.
+- Stories of OCPP 2.x: `chargingprofile_externalconstraints_id` sets a low maximum at its end, so that the next profiles of the CSMS can have low ids.
+- Stories of OCPP 2.x: `chargingstation_boot_messages_refused` sends nothing after the answer Rejected. The CSMS may then close the connection (B03).
+- Stories of OCPP 2.x: a CSMS that keeps an id token which it must remove, sets another attribute than Actual, clears the same monitor twice, gives a priority profile a duration, offers more energy transfer modes than the account has, or resets one EVSE in place of the station now fails.
 - When an operator step asks for a command, the station first answers the commands that the CSMS sent on its own, and answers while the operator asks. A CSMS that sends no command while its own one has no answer (OCPP-J section 4.1.1) no longer fails almost each such story (ADR 0036).
 - The steps about `currentTime`, and `"<now>"` in an expected payload, fail when the CSMS gives a time more than five minutes from the clock of OCTANE (OCPP 1.6 sections 4.2 and 4.6, OCPP 2.x G02.FR.03). The OCPP 2.x stories use it.
 - OCPP 1.6: `MeterValues` names the transaction that runs (section 4.7).
