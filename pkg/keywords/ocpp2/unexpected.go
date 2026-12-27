@@ -10,14 +10,10 @@ import (
 
 // isQuestion reports whether action only tells a station something or asks for
 // it: the cost of a running transaction, or a question about the station. A CSMS
-// that sends nothing else is silent.
+// that sends nothing else is silent. GetLog is a command: the station uploads a
+// file.
 func isQuestion(action string) bool {
-	switch action {
-	case "CostUpdated", "GetBaseReport", "GetChargingProfiles", "GetDisplayMessages":
-		return true
-	default:
-		return false
-	}
+	return action == "CostUpdated" || strings.HasPrefix(action, "Get") && action != "GetLog"
 }
 
 // fixedAnswers returns the answer to each action that a CSMS can send to a

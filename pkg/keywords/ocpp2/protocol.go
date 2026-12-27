@@ -66,6 +66,13 @@ type keywords struct {
 	protocol Protocol
 }
 
+// storyMessage is [keywords.message] for an action that the story names.
+func (k keywords) storyMessage(action string) (Message, error) {
+	found, err := k.message(action)
+
+	return found, storyMistake(err)
+}
+
 // message returns the checks of action.
 func (k keywords) message(action string) (Message, error) {
 	found, ok := k.protocol.Messages[action]

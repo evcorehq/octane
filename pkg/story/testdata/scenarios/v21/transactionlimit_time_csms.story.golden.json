@@ -156,10 +156,11 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}, \"transactionLimit\": {\"maxTime\": 120}} within 10 seconds",
+          "text": "the CSMS answers {\"idTokenInfo\": {\"status\": \"Accepted\"}, \"transactionLimit\": {\"maxTime\": 120, \"maxCost\": \"\u003cnone\u003e\", \"maxEnergy\": \"\u003cnone\u003e\", \"maxSoC\": \"\u003cnone\u003e\"}} within 10 seconds",
           "requirements": [
             "E01.FR.12",
-            "E16.FR.02"
+            "E16.FR.02",
+            "E16.FR.12"
           ],
           "position": {
             "line": 58,
@@ -170,7 +171,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"LimitSet\", \"seqNo\": 1, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"Charging\", \"transactionLimit\": {\"maxTime\": 120}}}",
           "position": {
-            "line": 61,
+            "line": 62,
             "column": 5
           }
         },
@@ -181,7 +182,7 @@
             "E16.FR.02"
           ],
           "position": {
-            "line": 65,
+            "line": 66,
             "column": 5
           }
         },
@@ -189,7 +190,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"StopAuthorized\", \"seqNo\": 2, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\"}, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}}",
           "position": {
-            "line": 67,
+            "line": 68,
             "column": 5
           }
         },
@@ -200,7 +201,7 @@
             "E01.FR.12"
           ],
           "position": {
-            "line": 71,
+            "line": 72,
             "column": 5
           }
         },
@@ -208,7 +209,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Updated\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"ChargingStateChanged\", \"seqNo\": 3, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"EVConnected\"}}",
           "position": {
-            "line": 73,
+            "line": 74,
             "column": 5
           }
         },
@@ -216,7 +217,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 76,
+            "line": 77,
             "column": 5
           }
         },
@@ -224,7 +225,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification {\"timestamp\": \"\u003cnow\u003e\", \"connectorStatus\": \"Available\", \"evseId\": 1, \"connectorId\": 1}",
           "position": {
-            "line": 78,
+            "line": 79,
             "column": 5
           }
         },
@@ -232,7 +233,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 80,
+            "line": 81,
             "column": 5
           }
         },
@@ -240,7 +241,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyEvent {\"generatedAt\": \"\u003cnow\u003e\", \"seqNo\": 0, \"eventData\": [{\"eventId\": 2, \"timestamp\": \"\u003cnow\u003e\", \"trigger\": \"Delta\", \"actualValue\": \"Available\", \"eventNotificationType\": \"HardWiredNotification\", \"component\": {\"name\": \"Connector\", \"evse\": {\"id\": 1, \"connectorId\": 1}}, \"variable\": {\"name\": \"AvailabilityState\"}}]}",
           "position": {
-            "line": 82,
+            "line": 83,
             "column": 5
           }
         },
@@ -248,7 +249,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 87,
+            "line": 88,
             "column": 5
           }
         },
@@ -256,7 +257,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends TransactionEvent {\"eventType\": \"Ended\", \"timestamp\": \"\u003cnow\u003e\", \"triggerReason\": \"EVCommunicationLost\", \"seqNo\": 4, \"transactionInfo\": {\"transactionId\": \"\u003ctransaction\u003e\", \"chargingState\": \"Idle\", \"stoppedReason\": \"EVDisconnected\"}}",
           "position": {
-            "line": 89,
+            "line": 90,
             "column": 5
           }
         },
@@ -264,7 +265,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 93,
+            "line": 94,
             "column": 5
           }
         }
@@ -280,7 +281,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 96,
+        "line": 97,
         "column": 5
       }
     }

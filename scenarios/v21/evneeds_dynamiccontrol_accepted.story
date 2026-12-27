@@ -2,7 +2,8 @@
 #
 # An EV that can charge and discharge gives its needs in the dynamic control
 # mode of ISO 15118-20 (use case K19). The CSMS accepts them, and sends a
-# dynamic charging profile with one setpoint.
+# charging profile with one schedule (K19.FR.07). The station uses that schedule
+# (K19.FR.10).
 
 Meta
     Name:        Charging needs in the dynamic control mode
@@ -54,17 +55,13 @@ Scenario: CSMS sends a dynamic profile with a setpoint
           "DynamicControl", "v2xChargingParameters": {"maxChargePower": 5000, "maxDischargePower": 5000}}}
     Then  the CSMS answers {"status": "<Accepted|Processing>"} within 10 seconds [K19.FR.03, K19.FR.05]
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>", "chargingProfileKind": "Dynamic", "chargingSchedule": [{"id": "<any>",
-          "chargingRateUnit": "<any>", "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": "<any>"}]}]}}
-          to station "CP01" within 60 seconds [K19.FR.07]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": ["<schedule>", "<none>"]}} to
+          station "CP01" within 60 seconds [K19.FR.07]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
-    When  station "CP01" sends NotifyEVChargingSchedule
-          {"timeBase": "<now>", "evseId": 1, "chargingSchedule": {"id": 1, "chargingRateUnit": "W",
-          "chargingSchedulePeriod": [{"startPeriod": 0, "setpoint": 5000.0, "operationMode": "CentralSetpoint",
-          "limit": 5000.0}]}}
+    When  station "CP01" sends NotifyEVChargingSchedule {"timeBase": "<now>", "evseId": 1, "chargingSchedule":
+          "<schedule>"}
     Then  the CSMS answers {"status": "Accepted"} within 10 seconds [K19]
 
     When  station "CP01" sends TransactionEvent

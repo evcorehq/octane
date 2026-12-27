@@ -49,8 +49,9 @@ Scenario: Driver pays on the page of a QR code, and the CSMS starts the transact
           "DirectPayment"}, "meterValue": [{"timestamp": "<now>", "sampledValue": [{"value": 10000, "context":
           "Transaction.Begin", "measurand": "Energy.Active.Import.Register", "unitOfMeasure": {"unit":
           "Wh"}}]}]}
-    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxEnergy":
-          20000}} within 10 seconds [E01.FR.12, C25.FR.24]
+    Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "transactionLimit": {"maxEnergy": 20000,
+          "maxCost": "<none>", "maxTime": "<none>", "maxSoC": "<none>"}} within 10 seconds [E01.FR.12,
+          C25.FR.24, E16.FR.12]
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Ended", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 1,

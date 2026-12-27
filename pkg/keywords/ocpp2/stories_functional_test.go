@@ -5,6 +5,7 @@
 package ocpp2_test
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -90,6 +91,9 @@ var runValues = map[string]string{
 var ownValues = map[string]string{
 	"schedule":        schedule,
 	"second-schedule": schedule,
+	"third-schedule":  schedule,
+	"fourth-schedule": schedule,
+	"operation-mode":  `"CentralSetpoint"`,
 	"remote-start":    "1",
 }
 
@@ -122,7 +126,7 @@ func play(t *testing.T, parsed *ast.Story, version api.OCPPVersion) {
 		switch pattern := match.Keyword.Pattern; {
 		case strings.HasPrefix(pattern, "the CSMS sends {action"):
 			action := match.Args.String("action")
-			if sent[action] = s.csmsObeys(t, action); !sent[action] {
+			if sent[action] = s.csmsObeys(t, action, step.Text); !sent[action] {
 				s.keepOwnValues(t, step.Text)
 
 				continue
@@ -145,14 +149,27 @@ func play(t *testing.T, parsed *ast.Story, version api.OCPPVersion) {
 	}
 }
 
-// csmsObeys queues the CALL of action that the operator asked for. It reports
-// false when the operator did not ask for it.
-func (s script) csmsObeys(t *testing.T, action string) bool {
+// csmsObeys queues the CALL of action that the operator asked for, and that step
+// expects. It reports false when the operator did not ask for it.
+func (s script) csmsObeys(t *testing.T, action, step string) bool {
 	t.Helper()
+
+	id := rand.Text()
 
 	for _, call := range slices.Backward(s.control.Calls()) {
 		if call.Operation == "SendCommand" && call.Args[1] == action {
-			s.csms(t, `[2,"c1","`+action+`",`+call.Args[2]+`]`)
+			payload := call.Args[2]
+
+			// The operator asks to clear both monitors, and the station takes one at a time.
+			switch {
+			case strings.Contains(step, `["<first>"`):
+				payload = `{"id": [71]}`
+			case strings.Contains(step, `["<second>"`):
+				payload = `{"id": [72]}`
+			default:
+			}
+
+			s.csms(t, `[2,"`+id+`","`+action+`",`+payload+`]`)
 
 			return true
 		}

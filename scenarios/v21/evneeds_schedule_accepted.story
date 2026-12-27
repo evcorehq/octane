@@ -2,7 +2,8 @@
 #
 # An EV says how much energy it needs (use case K15). The CSMS accepts, and
 # sends a charging profile for the transaction (K15.FR.07). The EV chooses a
-# schedule within its limits, and the CSMS accepts it.
+# schedule within its limits, and the CSMS accepts it. The story does not
+# compare the number of periods with maxScheduleTuples.
 
 Meta
     Name:        Charging needs of an EV

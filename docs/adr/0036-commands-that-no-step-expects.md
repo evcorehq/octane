@@ -7,7 +7,7 @@
   Is Verified On the Wire) — kept; XII (Scenarios Are Declarative) — kept
 - **Amended:** 2026-12-27 — a station checks each command when it comes, also while
   a step waits for an answer. A command whose message id the CSMS used before for
-  another one fails the step
+  another one fails the step. No question breaks a silence, not only four of them
 - **Amends:** the meaning of the steps `the CSMS sends ...` in every OCPP version
 
 ## Context
@@ -57,9 +57,10 @@ can give another answer with `station ... is ready to answer ...`.
 - A command has the message id of an earlier one (OCPP-J 1.6 section 4.1.4, and
   Part 4 section 4.1.4 of OCPP 2.0.1 and 2.1). In OCPP 2.x a retried message may
   have the same id, so the same action with the same payload is no failure.
-- `the CSMS sends nothing to station ...` sees a command. Only the four questions
-  that stations of OCPP 2.0.1 and 2.1 answered before do not count:
-  `CostUpdated`, `GetBaseReport`, `GetChargingProfiles` and `GetDisplayMessages`.
+- `the CSMS sends nothing to station ...` sees a command. `CostUpdated` and each
+  question, such as `GetVariables` or `GetBaseReport`, do not count: a CSMS may ask
+  a station for its state at any moment. `GetLog` counts, because the station
+  uploads a file.
 
 The log of the story shows each answer to a command that no step expected.
 

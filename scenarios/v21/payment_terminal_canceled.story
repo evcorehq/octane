@@ -2,7 +2,7 @@
 #
 # A driver pays at the payment terminal of the station, and stops at once
 # (use case C20). The transaction costs nothing. The station cancels the
-# authorization of the payment and tells the CSMS (C20.FR.03).
+# authorization of the payment and tells the CSMS (C20.FR.04, C20.FR.05).
 
 Meta
     Name:        Payment canceled after the start

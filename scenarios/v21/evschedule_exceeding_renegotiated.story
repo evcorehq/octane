@@ -70,10 +70,9 @@ Scenario: CSMS refuses a schedule above the limits and sends a profile again
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}}
     Then  the CSMS answers within 10 seconds
 
-    When  the CSMS sends SetChargingProfile
-          {"evseId": 1, "chargingProfile": {"chargingProfilePurpose": "TxProfile", "transactionId":
-          "<transaction>", "chargingSchedule": ["<second-schedule>", "<none>"]}} to station "CP01" within 30
-          seconds [K15.FR.13]
+    When  the CSMS sends SetChargingProfile {"evseId": 1, "chargingProfile": {"chargingProfilePurpose":
+          "TxProfile", "transactionId": "<transaction>", "chargingSchedule": ["<second-schedule>"]}} to station
+          "CP01" within 30 seconds [K15.FR.13]
     Then  station "CP01" answers SetChargingProfile {"status": "Accepted"}
 
     When  station "CP01" sends NotifyEVChargingSchedule

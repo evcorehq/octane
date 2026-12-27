@@ -18,6 +18,7 @@ func Test_redact_Text_credentials(t *testing.T) {
 	//nolint:gosec // invented credentials: the test looks for them
 	for text, want := range map[string]string{
 		`dial wss://CP01:pass@csms/ocpp: refused`:                    `dial wss://<redacted>@csms/ocpp: refused`,
+		`dial wss://CP01:pa'ss@csms/ocpp: refused`:                   `dial wss://<redacted>@csms/ocpp: refused`,
 		`dial wss://CP01:p@ss@csms/ocpp: refused`:                    `dial wss://<redacted>@csms/ocpp: refused`,
 		`got {"password":"a\"b\\c","type":"x"}`:                      `got {"password":"<redacted>","type":"x"}`,
 		`step "sends {\"password\": \"a\\\"b\\\\\", \"n\": 1}"`:      `step "sends {\"password\": \"<redacted>\", \"n\": 1}"`,
