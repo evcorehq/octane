@@ -93,7 +93,7 @@ passed=N failed=M skipped=K cache-hits=J
 report-dir=reports/<run-id>
 ```
 
-**Exit codes.** `0` all passed · `1` a story failed · `64` config/flag
+**Exit codes.** `0` no story failed · `1` a story failed · `64` config/flag
 error · `2` I/O or internal error, or a run that was stopped. See
 [exit codes](./exit-codes.md).
 

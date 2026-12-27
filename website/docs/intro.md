@@ -18,13 +18,17 @@ call an optional [control contract](./test-your-csms/build-an-adapter.mdx)
 (ADR 0021) that a third-party adapter implements outside the CSMS.
 
 ```bash
-octane run scenarios/v16 --csms-endpoint ws://localhost:9210
+octane run scenarios/v16 --csms-endpoint ws://localhost:9210 \
+  --control-endpoint http://127.0.0.1:8100
 ```
 
 ```text
 passed=82 failed=0 skipped=0 cache-hits=0
 report-dir=reports/18f4b5e72a48f21e
 ```
+
+This is the summary of a CSMS that passes every story of OCPP 1.6, with a control
+adapter for the operator steps.
 
 ## What OCTANE does
 
@@ -64,8 +68,9 @@ report-dir=reports/18f4b5e72a48f21e
 :::info Project status
 OCTANE is in development, before v1.0.0: commands and report fields can still
 change. It has stories for OCPP 1.6, 2.0.1 and 2.1; see
-[OCPP coverage](./reference/ocpp-coverage.mdx). [Installation](./installation.md)
-says what the latest release has.
+[OCPP coverage](./reference/ocpp-coverage.mdx). The
+[changelog](https://github.com/evcorehq/octane/blob/main/CHANGELOG.md) says what each
+release has, and what comes in the next one.
 :::
 
 ## Where to start

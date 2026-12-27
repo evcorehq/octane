@@ -32,7 +32,7 @@ Background
 Scenario: Station completes the cold-boot registration sequence
     When  station "CP01" sends BootNotification with reason "PowerUp"
     Then  the CSMS responds with status "Accepted" within 30 seconds
-    And   the response includes a heartbeatInterval between 30 and 86400
+    And   the response includes a heartbeatInterval between 1 and 2147483647
     And   the response includes a currentTime in ISO-8601 format
     When  station "CP01" sends Heartbeat
     Then  the CSMS responds to the Heartbeat within 10 seconds
@@ -102,6 +102,7 @@ Meta
     Timeout:   10s
 
 Scenario: Station opens an OCPP-J WebSocket to the CSMS
+    Given the operator has registered station "CP01"
     When  station "CP01" connects to the CSMS
     Then  the OCPP-J handshake completes within 5 seconds
     And   station "CP01" is in the connected state

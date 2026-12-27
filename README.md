@@ -254,7 +254,7 @@ The [GitHub Action](./action/README.md) runs the released image. The stories and
 `octane.yml` come from your repository:
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 
 - uses: evcorehq/octane/action@v0
   with:
@@ -274,9 +274,9 @@ A story is a text file that reads like the specification:
 Meta
     Name:      Station boot accepted
     Id:        station_boot_accepted
-    Tags:      helper, lifecycle, wire-only
+    Tags:      ocpp1.6, helper, lifecycle, wire-only
     Stations:  1
-    Timeout:   30s
+    Timeout:   90s
     Depends:
       - id:    station_connection_established
         scope: per-station
