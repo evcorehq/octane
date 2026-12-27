@@ -86,7 +86,7 @@ passed=N failed=M skipped=K cache-hits=J
 |---|---|
 | `0` | No story failed. Skipped stories do not change the code (ADR 0026). |
 | `1` | One or more stories failed. |
-| `64` | Configuration or flag error. |
+| `64` | Configuration or flag error, or no story found. |
 | `2` | I/O error (cache, file read, report write) or internal error (bug in OCTANE), or a run that was stopped with `Ctrl-C`. |
 
 ---
@@ -261,7 +261,7 @@ octane adapter check --connection my-csms --format json
 |---|---|
 | `0` | No answer breaks the contract. |
 | `1` | An answer breaks the contract. |
-| `2` | The check cannot run. |
+| `2` | The check cannot run: no adapter answers at the address, or it was stopped. |
 | `64` | Wrong flag or address. |
 
 ---
@@ -291,7 +291,7 @@ ERROR: <path>: <message>
 ```
 
 **Exit codes:** `0` when all files are valid; `64` when any file fails to
-parse.
+parse, or no story is found.
 
 ---
 
@@ -332,7 +332,8 @@ boot_notification_accepted/CP01: frame 2: CALLRESULT BootNotification: payload.s
 ```
 
 **Exit codes:** `0` when the reports match; `1` when they differ; `64`
-when a report cannot be read or is not an `octane.json` report.
+when a report cannot be read, is not an `octane.json` report, or when both are
+the same run.
 
 ---
 
@@ -385,6 +386,7 @@ Formula version 1. The score is no certification.
 | Could reach | The score when every story that is not proven passes. |
 | Skipped on purpose | Stories with a recorded skip (`octane skip`). They count as failed. |
 | Not proven | Stories that were skipped, or that failed because the test setup is wrong. They add 0. |
+| Not rated | Stories whose `Spec-Ref` names no known section. They do not count. |
 | Out of scope | Areas that do not count, because every story of them was skipped or `--out-of-scope` names them. |
 | From ... to ... | 95% of the scores that other weights give, up to 50% higher or lower. |
 | Set | A short hash of the story ids. Compare two scores only when it is the same. |

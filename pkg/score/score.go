@@ -146,7 +146,10 @@ type VersionScore struct {
 	NotProven []string `json:"notProven"`
 	// Skipped holds the stories in the scope that a person decided not to run
 	// in at least one run. They count as failed.
-	Skipped      []string           `json:"skipped,omitempty"`
+	Skipped []string `json:"skipped,omitempty"`
+	// NotRated holds the stories whose Spec-Ref names no known section or use
+	// case. They do not count.
+	NotRated     []string           `json:"notRated,omitempty"`
 	Certificates []CertificateScore `json:"certificates,omitempty"`
 }
 
@@ -190,7 +193,12 @@ func (t tally) high() float64 {
 
 // Calculate returns the score of the CSMS that gave these runs.
 func Calculate(runs []Run, options Options) (Report, error) {
-	versions, err := tallies(runs)
+	versions, notRated, err := tallies(runs)
+	if err != nil {
+		return Report{}, err
+	}
+
+	err = checkCertificates(options.Certificates)
 	if err != nil {
 		return Report{}, err
 	}
@@ -206,6 +214,7 @@ func Calculate(runs []Run, options Options) (Report, error) {
 		}
 
 		one := scoreVersion(version, stories, out)
+		one.NotRated = notRated[version]
 		one.Certificates = scoreCertificates(version, stories, out, options.Certificates)
 		report.Versions = append(report.Versions, one)
 	}
@@ -221,9 +230,11 @@ func Calculate(runs []Run, options Options) (Report, error) {
 // storyKey names a story of one OCPP version.
 type storyKey struct{ version, id string }
 
-// tallies counts the results of each story, sorted by id, for each version.
-func tallies(runs []Run) (map[string][]tally, error) {
+// tallies counts the results of each story, sorted by id, for each version. It
+// also returns the ids of the stories that name no known section or use case.
+func tallies(runs []Run) (map[string][]tally, map[string][]string, error) {
 	counts := map[storyKey]*tally{}
+	unknown := map[storyKey]error{}
 
 	for _, run := range runs {
 		for key, result := range mergeResults(run) {
@@ -231,7 +242,9 @@ func tallies(runs []Run) (map[string][]tally, error) {
 			if count == nil {
 				named, err := classify(result.OCPPVersion, result.SpecRef)
 				if err != nil {
-					return nil, fmt.Errorf("story %s: %w", result.ID, err)
+					unknown[key] = fmt.Errorf("story %s: %w", result.ID, err)
+
+					continue
 				}
 
 				count = &tally{id: result.ID, useCase: named}
@@ -243,7 +256,11 @@ func tallies(runs []Run) (map[string][]tally, error) {
 	}
 
 	if len(counts) == 0 {
-		return nil, ErrNoStory
+		errs := slices.SortedFunc(maps.Values(unknown), func(a, b error) int {
+			return cmp.Compare(a.Error(), b.Error())
+		})
+
+		return nil, nil, cmp.Or(errors.Join(errs...), ErrNoStory)
 	}
 
 	versions := map[string][]tally{}
@@ -255,7 +272,25 @@ func tallies(runs []Run) (map[string][]tally, error) {
 		slices.SortFunc(stories, func(a, b tally) int { return cmp.Compare(a.id, b.id) })
 	}
 
-	return versions, nil
+	return versions, notRated(unknown, counts), nil
+}
+
+// notRated returns the sorted ids of the stories of each version that no run
+// gave a known section or use case.
+func notRated(unknown map[storyKey]error, counts map[storyKey]*tally) map[string][]string {
+	versions := map[string][]string{}
+
+	for key := range unknown {
+		if counts[key] == nil {
+			versions[key.version] = append(versions[key.version], key.id)
+		}
+	}
+
+	for _, ids := range versions {
+		slices.Sort(ids)
+	}
+
+	return versions
 }
 
 // mergeResults returns the result of each story that counts. The worst result

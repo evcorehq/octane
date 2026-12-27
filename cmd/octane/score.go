@@ -358,6 +358,11 @@ func printNotes(out io.Writer, version score.VersionScore, left []string) {
 			strings.Join(version.Skipped, ", "))
 	}
 
+	if len(version.NotRated) > 0 {
+		_, _ = fmt.Fprintf(out, "  Not rated, because the Spec-Ref names no known section: %s\n",
+			strings.Join(version.NotRated, ", "))
+	}
+
 	_, _ = fmt.Fprintf(out, "  From %d to %d when the weights change\n", version.Low, version.High)
 	_, _ = fmt.Fprintf(out, "  Runs: %d. Stories: %d, set %s\n", version.Runs, version.Stories, version.StorySet)
 

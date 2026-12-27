@@ -12,8 +12,8 @@ them.
 
 ## Declaring and addressing stations
 
-Set the count in `Meta`; the runner allocates `CP01`, `CP02`, …, and steps
-address each by handle.
+Set the count in `Meta`. The handles are `CP01`, `CP02`, … Steps address each
+station by its handle, and connect it first.
 
 ```text
 Meta
@@ -26,8 +26,8 @@ Meta
         scope: per-station
 ```
 
-Because the dependency is `per-station`, `station_boot_accepted` runs once
-for `CP01` and once for `CP02` before the scenario body.
+`station_boot_accepted` connects and boots `CP01`, because its steps name `CP01`.
+The story connects `CP02` itself, as in the next recipe.
 
 ## Pattern: sequential coordination
 
@@ -36,6 +36,7 @@ must precede another's.
 
 ```text
 Scenario: Two stations register and report status in turn
+    Given station "CP02" connects to the CSMS
     When  station "CP01" sends BootNotification with reason "PowerUp"
     Then  the CSMS responds with status "Accepted" within 30 seconds
     When  station "CP02" sends BootNotification with reason "PowerUp"

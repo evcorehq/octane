@@ -3,6 +3,7 @@
 package runner
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -68,6 +69,9 @@ type runnerState struct {
 
 	// stations maps station handle → api.Station instance.
 	stations map[string]api.Station
+
+	// replaced holds the connections whose station connected again.
+	replaced []api.Station
 
 	// clk is the deterministic clock injected by the runner.
 	clk clock.Clock
@@ -143,10 +147,16 @@ func (rs *runnerState) Station(handle string) (api.StationValue, error) {
 }
 
 // RegisterStation implements api.State. The runner records every frame
-// that the story sends or reads on the station, for the story's trace.
+// that the story sends or reads on the station, for the story's trace. An
+// earlier connection of the station stays open until the story ends, because the
+// story can test what the CSMS does with it.
 func (rs *runnerState) RegisterStation(handle string, station api.Station) {
 	rs.mu.Lock()
 	defer rs.mu.Unlock()
+
+	if earlier, ok := rs.stations[handle]; ok {
+		rs.replaced = append(rs.replaced, earlier)
+	}
 
 	rs.stations[handle] = tracedStation{Station: station, handle: handle, trace: rs.trace}
 }
@@ -162,6 +172,12 @@ func (rs *runnerState) closeStations() int {
 	defer rs.mu.Unlock()
 
 	closed := len(rs.stations)
+
+	for _, station := range rs.replaced {
+		_ = station.Close()
+	}
+
+	rs.replaced = nil
 
 	for handle, station := range rs.stations {
 		_ = station.Close()
@@ -265,6 +281,7 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 
 	if cfg.Fleet != nil {
 		cfg.NoCache = true // see Config.Fleet
+		cfg.MaxParallel = 1
 	}
 
 	cacheDir, storyCache, err := openRunCache(cfg)
@@ -491,7 +508,7 @@ func (sr *schedRunner) complete(ctx context.Context, done completionItem) {
 
 	// A failed story, and a story skipped because a step cannot
 	// run against this CSMS (ADR 0026), never satisfy their
-	// dependents. A cached skip does (isPassing).
+	// dependents.
 	if !isPassing(done.result) {
 		for _, nodeID := range sr.schedState.propagateFailures(done.nodeID, done.result) {
 			sr.reportFinished(nodeID)
@@ -522,10 +539,10 @@ func (sr *schedRunner) reportFinished(nodeID string) {
 }
 
 // stoppedResult returns the result of a story that was running when the run
-// was canceled. Its steps failed because the run stopped, which says nothing
-// about the CSMS, so the story counts as skipped.
+// was canceled. When its steps failed only because the run stopped, that says
+// nothing about the CSMS, so the story counts as skipped.
 func stoppedResult(result StoryResult) StoryResult {
-	if result.Status != StatusFailed {
+	if result.Status != StatusFailed || cmp.Or(result.Failure, FailureSetup) != FailureSetup {
 		return result
 	}
 
@@ -858,7 +875,7 @@ func Select(cfg Config) ([]SelectedStory, error) {
 
 // selectStories returns the stories that match the OCPP version, the filter
 // and the shard of cfg, and an index of all stories by id. It returns
-// [ErrNoStorySelected] when the filter matches none, and [ErrDuplicateStory]
+// [ErrNoStorySelected] when none is left before the shard, and [ErrDuplicateStory]
 // when two files declare one id.
 func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 	err := cfg.Filter.validate()
@@ -883,7 +900,7 @@ func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 		allParsed = append(allParsed, found...)
 	}
 
-	allParsed = expandVersions(allParsed)
+	allParsed = expandVersions(allParsed, cfg.OCPPVersion)
 
 	allIndex, err := indexStories(allParsed)
 	if err != nil {
@@ -906,10 +923,10 @@ func selectStories(cfg Config) ([]*ast.Story, storyIndex, error) {
 		filtered = slices.DeleteFunc(slices.Clone(filtered), func(storyAST *ast.Story) bool {
 			return !cfg.Filter.Match(storyAST)
 		})
+	}
 
-		if len(filtered) == 0 {
-			return nil, nil, ErrNoStorySelected
-		}
+	if len(filtered) == 0 {
+		return nil, nil, ErrNoStorySelected
 	}
 
 	return applyShardFilter(filtered, cfg.ShardIndex, cfg.ShardTotal), allIndex, nil
@@ -938,6 +955,11 @@ func indexStories(stories []*ast.Story) (storyIndex, error) {
 // under root.
 func walkStoryFiles(root string) ([]*ast.Story, error) {
 	var stories []*ast.Story
+
+	// WalkDir follows a link to a folder only when the path ends with a separator.
+	if info, err := os.Stat(root); err == nil && info.IsDir() {
+		root += string(filepath.Separator)
+	}
 
 	err := filepath.WalkDir(root, func(path string, dirEntry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {

@@ -132,7 +132,7 @@ func TestRunCommand_Filter(t *testing.T) {
 		code int
 		want string
 	}{
-		{"no match", []string{"--tag", "typo"}, exitcode.ConfigError, "no story matches"},
+		{"no match", []string{"--tag", "typo"}, exitcode.ConfigError, "no story found"},
 		{"one story", []string{"--story", "wait_accepted"}, exitcode.OK, "passed=1 failed=0"},
 		{"nothing failed", []string{"--failed-from", reports}, exitcode.OK, "no failed story"},
 		{"all", nil, exitcode.TestFailed, "passed=1 failed=1"},

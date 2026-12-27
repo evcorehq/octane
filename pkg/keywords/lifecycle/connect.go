@@ -4,7 +4,6 @@ package lifecycle
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -15,8 +14,8 @@ import (
 )
 
 // errNoCSMSEndpoint is returned when state.CSMSBaseURL() is empty.
-var errNoCSMSEndpoint = errors.New(
-	"no CSMS endpoint configured; run with --csms-endpoint",
+var errNoCSMSEndpoint = fmt.Errorf(
+	"%w: no CSMS endpoint configured; run with --csms-endpoint", api.ErrSetup,
 )
 
 // connectingStationKey is the stash key used to pass the station handle

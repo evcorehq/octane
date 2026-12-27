@@ -311,7 +311,8 @@ that takes only letters and digits is right to refuse it, and the adapter then
 answers `501`. The bearer token comes from `OCTANE_CONTROL_TOKEN`.
 
 **Exit codes.** `0` the adapter keeps the contract · `1` an answer breaks it ·
-`64` wrong flag or address · `2` the check was stopped.
+`64` wrong flag or address · `2` no adapter
+answers at the address, or the check was stopped.
 
 ```bash
 octane adapter check http://localhost:8100
@@ -406,6 +407,7 @@ Formula version 1. The score is no certification.
 | Could reach | The score when every story that is not proven passes. |
 | Skipped on purpose | Stories with a recorded skip (`octane skip`). They count as failed. |
 | Not proven | Stories that were skipped, or that failed because the test setup is wrong. They add 0. |
+| Not rated | Stories whose `Spec-Ref` names no known section. They do not count. |
 | Out of scope | Areas that do not count, because every story of them was skipped or `--out-of-scope` names them. |
 | From ... to ... | 95% of the scores that other weights give, up to 50% higher or lower. |
 | Set | A short hash of the story ids. Compare two scores only when it is the same. |

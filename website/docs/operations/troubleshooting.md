@@ -34,7 +34,7 @@ Common causes:
 - **Unparseable flag value**, e.g. a bad duration.
 - **Invalid `--shard`.** It must be `N/M` with `1 ≤ N ≤ M`.
 
-Fix the config or flag and re-run. Validate config and stories up front:
+Fix the config or flag and re-run. Check the stories up front:
 
 ```bash
 octane validate stories scenarios/v16

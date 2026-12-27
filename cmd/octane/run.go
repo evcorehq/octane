@@ -128,7 +128,7 @@ func newRunCmd(globalFlags *globalFlagsT) *cobra.Command {
 		Long: `Run discovers and executes .story files against a CSMS endpoint.
 
 Story paths may be files or directories. When no paths are given,
-octane searches the stories_dir configured in octane.yml (default:
+octane searches the storiesDir configured in octane.yml (default:
 "scenarios").
 
 The filter flags --story, --tag, --spec, --match and --failed-from select

@@ -63,7 +63,7 @@ func fleetCharges(ctx context.Context, state api.State, args api.Args) error {
 	}
 
 	if err := server.StartFleet(ctx, count); err != nil {
-		return fmt.Errorf("lifecycle: %w", err)
+		return fmt.Errorf("lifecycle: %w: %w", api.ErrSetup, err)
 	}
 
 	return awaitFleet(ctx, state, server, count)
@@ -99,7 +99,7 @@ func awaitFleet(ctx context.Context, state api.State, server api.FleetServer, co
 
 		switch {
 		case err != nil:
-			return fmt.Errorf("lifecycle: %w", err)
+			return fmt.Errorf("lifecycle: %w: %w", api.ErrSetup, err)
 		case now.Down > 0:
 			return fmt.Errorf("lifecycle: %w: %s", errFleetDown, now.Reason)
 		case now.Transactions >= count:

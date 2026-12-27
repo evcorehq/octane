@@ -4,9 +4,14 @@ package compare
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"slices"
 )
+
+// ErrSameRun is returned by [Compare] for two reports of one run, which always
+// match. A directory of reports stands for its last run.
+var ErrSameRun = errors.New("the two reports are of the same run")
 
 // Options changes what Compare treats as a free value.
 type Options struct {
@@ -56,6 +61,10 @@ func Compare(base, other []byte, opts Options) ([]Difference, error) {
 	otherReport, err := parseReport("other", other)
 	if err != nil {
 		return nil, err
+	}
+
+	if baseReport.RunID != "" && baseReport.RunID == otherReport.RunID {
+		return nil, fmt.Errorf("%w: %s", ErrSameRun, baseReport.RunID)
 	}
 
 	free := freeFields(opts)

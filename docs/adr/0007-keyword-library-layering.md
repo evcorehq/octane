@@ -99,7 +99,7 @@ keywords compose them.
 2. Otherwise, the runner consults the primitive library.
 3. Otherwise, the run fails preflight with a clear diagnostic
    citing the step text and the layers that were searched, plus
-   the closest registered patterns by Levenshtein distance ≤ 4.
+   the closest registered patterns by Levenshtein distance ≤ 5.
 
 ### Pattern syntax
 

@@ -176,7 +176,7 @@ the step fails, the report names them (ADR 0042):
 
 ```story
     Then  the CSMS answers {"status": "Rejected"} within 10 seconds [Q01.FR.04]
-    And   the CSMS sends nothing for 5 seconds [E05.FR.09, E05.FR.10]
+    And   the CSMS sends nothing to station "CP01" for 5 seconds [E05.FR.09, E05.FR.10]
 ```
 
 A requirement is an id of the specification, such as `M01.FR.07`, a use case, such
@@ -223,13 +223,15 @@ not a placeholder.
 
 The `Parallel` / `End-Parallel` keyword pair is reserved for future
 concurrent multi-station orchestration. Steps inside a Parallel block are
-currently flattened into the enclosing scenario's step list.
+currently flattened into the enclosing scenario's step list. Both keywords
+stand at the start of a line, and the steps between them have four spaces.
 
 ```story
 Scenario: Concurrent authorization
-    When  station "CP01" starts a transaction
-    Parallel
-        When  station "CP02" sends Authorize
-    End-Parallel
-    Then  the CSMS rejects "CP02" with status "ConcurrentTx"
+    Given station "CP02" connects to the CSMS
+Parallel
+    When  station "CP01" sends Authorize with idTag "{idTag}"
+    And   station "CP02" sends Authorize with idTag "{idTag}"
+End-Parallel
+    Then  the CSMS responds to Authorize with idTagInfo.status "Accepted" within 30 seconds
 ```

@@ -2,7 +2,11 @@
 
 package score
 
-import "slices"
+import (
+	"errors"
+	"fmt"
+	"slices"
+)
 
 // Certificate lists what a certificate asks of a CSMS. The names and ids mean
 // nothing to this package.
@@ -35,6 +39,22 @@ type CertificateScore struct {
 	Ready bool `json:"ready"`
 	// Missing holds the ids of the mandatory cases that did not pass.
 	Missing []string `json:"missing"`
+}
+
+// ErrCertificate is returned for a certificate of an OCPP version that does not
+// exist.
+var ErrCertificate = errors.New("the certificate has an unknown OCPP version")
+
+// checkCertificates returns an error for a mistyped version. A known version that
+// no run has is no mistake: one file can hold the certificates of all versions.
+func checkCertificates(certificates []Certificate) error {
+	for _, one := range certificates {
+		if !slices.Contains([]string{ocpp16, ocpp201, ocpp21}, one.OCPPVersion) {
+			return fmt.Errorf("%w: %s has %q", ErrCertificate, one.Name, one.OCPPVersion)
+		}
+	}
+
+	return nil
 }
 
 // scoreCertificates returns the score for each certificate of a version.

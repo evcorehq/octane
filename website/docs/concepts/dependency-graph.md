@@ -73,10 +73,9 @@ summary).
 $XDG_CACHE_HOME/octane/cache/
 ├── results/
 │   └── ab/ab12cd34…/
-│       ├── result.json    # status, timing, findings (~1–2 KB)
-│       └── trace.json     # OCPP-J wire frames (0–MBs, optional)
+│       └── result.json    # status, timing, findings (~1–2 KB)
 ├── locks/                 # one advisory-lock target per cache key
-└── meta/                  # version stamp
+└── version.json           # version stamp
 ```
 
 The two-character fan-out matches the convention used by Bazel, ccache,
@@ -111,12 +110,11 @@ again next time.
 The key does not know the version of the CSMS. After you change the CSMS at
 the same address, run with `--no-cache` or clear the cache.
 
-### Wire-trace splitting
+### No wire traces in the cache
 
-`result.json` holds status, timing, and findings; the optional sibling
-`trace.json` holds the OCPP-J frames. The cache holds only stories that
-passed, and they write traces by default. Pass `--no-trace-on-pass` to omit
-them and shrink CI cache size.
+`result.json` holds status, timing, and findings. The cache has no OCPP-J
+frames, so a report has no trace for a story that comes from the cache. Run
+with `--no-cache` to get it.
 
 ### Atomic writes and locking
 

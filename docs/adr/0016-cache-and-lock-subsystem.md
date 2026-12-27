@@ -12,7 +12,10 @@
   directories. A temporary file has a name of its own
 - **Amended:** 2026-12-27 — there is no lock in the process: the scheduler
   (ADR 0019) starts each node once, and the lock file covers the rest. A lock
-  that is not free in time fails the story, and the exit code is 1
+  that is not free in time fails the story, and the exit code is 1. `prune`
+  removes entries older than 24 hours by default. An entry has no wire trace,
+  the version stamp is the file `version.json`, and there is no `cache show` or
+  `cache trace`: read the file that `cache key` names
 - **Deciders:** Project maintainer, Architect, Backend
 - **Constitution principles touched:** II (Two Distribution Surfaces,
   One Engine), IV (Determinism), V (Stdlib-Heavy), X (Security)
@@ -257,13 +260,11 @@ for CI scripts that don't expect concurrent local runs).
 
 ```text
 octane cache info     # cache directory
-octane cache prune    # remove entries older than --max-age (default 30d)
+octane cache prune    # remove entries older than --max-age (default 24h)
                       # or with TTL exceeded
 octane cache clear    # remove all cache content
 octane cache key <story> [--scope STATION]  # print the resolved
                                              # cache key + path
-octane cache show <key>                      # print result.json
-octane cache trace <key>                     # print trace.json
 ```
 
 `octane cache prune` is implemented as a filesystem walk: any
