@@ -236,11 +236,10 @@ func writeFile(t *testing.T, path, content string) {
 // their zero values, pointed at storyDir.
 func noopCfg(storyDir string) runner.Config {
 	return runner.Config{
-		StoryPaths:         []string{storyDir},
-		NoWait:             false,
-		NoCache:            true,
-		NoTraceOnPass:      false,
-		InsecureSkipVerify: false,
+		StoryPaths:    []string{storyDir},
+		NoWait:        false,
+		NoCache:       true,
+		NoTraceOnPass: false,
 	}
 }
 
@@ -248,11 +247,10 @@ func noopCfg(storyDir string) runner.Config {
 // and cacheDir, with all other fields at their zero values.
 func cachedCfg(storyDir, cacheDir string) runner.Config {
 	return runner.Config{
-		StoryPaths:         []string{storyDir},
-		NoWait:             false,
-		CacheDir:           cacheDir,
-		NoCache:            false,
-		NoTraceOnPass:      false,
-		InsecureSkipVerify: false,
+		StoryPaths:    []string{storyDir},
+		NoWait:        false,
+		CacheDir:      cacheDir,
+		NoCache:       false,
+		NoTraceOnPass: false,
 	}
 }

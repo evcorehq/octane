@@ -40,9 +40,6 @@ ocppVersion: "1.6"
 # Maximum wait when acquiring a per-cache-key lock (Go duration).
 lockTimeout: 60s
 
-# Disable TLS certificate verification. Never use in production.
-insecureSkipVerify: false
-
 # Runtime values for placeholders declared in story Meta Parameters.
 parameters:
   connectorId: "1"
@@ -59,7 +56,6 @@ parameters:
 | `maxParallel`        | int      | `1`              | `OCTANE_MAX_PARALLEL`         |
 | `ocppVersion`        | string   | ``               | `OCTANE_OCPP_VERSION`         |
 | `lockTimeout`        | duration | `60s`            | `OCTANE_LOCK_TIMEOUT`         |
-| `insecureSkipVerify` | bool     | `false`          | `OCTANE_INSECURE_SKIP_VERIFY` |
 | `parameters`         | map      | `{}`             | `--param name=value`          |
 
 :::note The CSMS endpoint is not a config field
@@ -76,7 +72,6 @@ run time. See [connection profiles](../concepts/profiles.md).
 | `OCTANE_MAX_PARALLEL`         | int      | `maxParallel` / `--max-parallel`                | Max concurrent stories. Keep `1` for one CSMS. |
 | `OCTANE_OCPP_VERSION`         | string   | `ocppVersion` / `--ocpp-version`                | Restrict to this OCPP version.        |
 | `OCTANE_LOCK_TIMEOUT`         | duration | `lockTimeout` / `--lock-timeout`                | Cache-lock acquisition timeout.       |
-| `OCTANE_INSECURE_SKIP_VERIFY` | bool     | `insecureSkipVerify` / `--insecure-skip-verify` | `true` or `1`; `false` or `0` turns it off. |
 | `OCTANE_CONTROL_TOKEN`        | string   | —                                               | Bearer token for the control adapter. |
 | `OCTANE_STATION_PASSWORD`     | string   | —                                               | Station password for security profiles 1 and 2, 16 to 20 bytes in hexadecimal form. Never written to a report. |
 

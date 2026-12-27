@@ -48,12 +48,6 @@ type Config struct {
 	// zero means no wait, as the flag --no-wait.
 	LockTimeout time.Duration `yaml:"lockTimeout"`
 
-	// InsecureSkipVerify disables TLS certificate verification for
-	// WebSocket connections. Setting this to true causes the CLI to
-	// emit a warning banner before executing any stories. It should
-	// never be used in production environments.
-	InsecureSkipVerify bool `yaml:"insecureSkipVerify"`
-
 	// Parameters supplies runtime values for placeholders declared by
 	// story Meta Parameters. Values are strings at the config boundary;
 	// keyword pattern matching performs the final type coercion.
@@ -65,12 +59,11 @@ type Config struct {
 // [Load].
 func Default() Config {
 	return Config{
-		StoriesDir:         "scenarios",
-		CacheDir:           "",
-		MaxParallel:        defaultMaxParallel,
-		OCPPVersion:        "",
-		LockTimeout:        defaultLockTimeoutSeconds * time.Second,
-		InsecureSkipVerify: false,
-		Parameters:         map[string]string{},
+		StoriesDir:  "scenarios",
+		CacheDir:    "",
+		MaxParallel: defaultMaxParallel,
+		OCPPVersion: "",
+		LockTimeout: defaultLockTimeoutSeconds * time.Second,
+		Parameters:  map[string]string{},
 	}
 }

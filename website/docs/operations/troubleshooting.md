@@ -64,18 +64,12 @@ octane run scenarios/v16/station_connection_established.story \
 
 ### TLS certificate errors
 
-By default OCTANE verifies TLS certificates. For a dev CSMS with a
-self-signed certificate you can disable verification — **never in
-production**:
+OCTANE always verifies the certificate of the CSMS. For a CSMS with a private CA
+or a self-signed certificate, name the CA in a PEM file:
 
 ```bash
-octane run scenarios/v16 --csms-endpoint wss://localhost:9210 --insecure-skip-verify
-# or, for headless CI that cannot pass flags:
-OCTANE_INSECURE_SKIP_VERIFY=true octane run scenarios/v16 ...
+octane run scenarios/v16 --csms-endpoint wss://localhost:9210 --csms-ca-file ca.pem
 ```
-
-OCTANE prints a warning banner to stderr whenever verification is
-disabled.
 
 ### Everything is `skipped`
 

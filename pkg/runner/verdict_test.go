@@ -93,7 +93,6 @@ func TestEndpointSHA(t *testing.T) {
 	for index, cfg := range []Config{
 		{},
 		{CSMSEndpoint: "ws://a"},
-		{InsecureSkipVerify: true},
 		{Security: api.Security{BasicAuthURL: "ws://a"}},
 		{Security: api.Security{TLSURL: "ws://a"}},
 		{Security: api.Security{StationCertificate: one}},

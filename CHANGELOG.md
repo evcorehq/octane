@@ -50,6 +50,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Removed
 
+- `--insecure-skip-verify`, `insecureSkipVerify` in `octane.yml`, `OCTANE_INSECURE_SKIP_VERIFY`
+  and the input `insecure-skip-verify` of the GitHub Action. They changed nothing: Octane
+  always verified the certificate of the CSMS. Name a private CA with `--csms-ca-file`. A
+  command that still gives the flag stops with exit code 64.
 - The flags and settings that did nothing: `--verbose`, `--fail-on`, `failOn` in
   `octane.yml`, `OCTANE_FAIL_ON` and the input `fail-on` of the GitHub Action. A command
   that still gives one of the two flags stops with exit code 64. Remove them from your

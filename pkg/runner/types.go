@@ -198,12 +198,6 @@ type Config struct {
 	// OCPP version. When empty, all versions are included.
 	OCPPVersion string
 
-	// InsecureSkipVerify disables TLS certificate verification for
-	// WebSocket connections. When true the runner threads this flag
-	// through to the wire transport and the report emitter injects
-	// a banner-level finding (constitution principle X).
-	InsecureSkipVerify bool
-
 	// CSMSEndpoint is the base WebSocket URL of the CSMS under test
 	// (e.g. "ws://localhost:9210"). Lifecycle domain keywords append
 	// "/" + stationHandle to construct per-station URLs. An empty string

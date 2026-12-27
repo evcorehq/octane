@@ -45,10 +45,6 @@ in a connection profile with *--connection*.
 	How long to wait for the lock of a cache entry, such as *60s* or *5m*.
 	Default: *60s*.
 
-*insecureSkipVerify*
-	*true* disables the TLS verification of the CSMS. Never use it in
-	production. Default: *false*.
-
 *parameters*
 	Values for the names in the *Parameters* key of the stories. The flag
 	*--param* _name=value_ overrides one of them.
@@ -101,7 +97,7 @@ controlEndpoint: http://localhost:8100
 
 # ENVIRONMENT
 
-*OCTANE_CACHE_DIR*, *OCTANE_MAX_PARALLEL*, *OCTANE_OCPP_VERSION*, *OCTANE_LOCK_TIMEOUT*, *OCTANE_INSECURE_SKIP_VERIFY*
+*OCTANE_CACHE_DIR*, *OCTANE_MAX_PARALLEL*, *OCTANE_OCPP_VERSION*, *OCTANE_LOCK_TIMEOUT*
 	Override the field with the same name.
 
 *OCTANE_CONTROL_TOKEN*
