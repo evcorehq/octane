@@ -424,6 +424,10 @@ function TryIt(): ReactNode {
           <Install />
           <GetStories then={TRY} />
         </div>
+        <p className={styles.ctaText}>
+          Replace <code>ws://localhost:9000</code> with the address of your CSMS, without
+          the station id. <Link to="/docs/set-the-urls">Set the URLs of your CSMS</Link>
+        </p>
         <div className={styles.ctaRow}>
           <Link className={styles.btnPrimary} to="/docs/getting-started">
             Get started

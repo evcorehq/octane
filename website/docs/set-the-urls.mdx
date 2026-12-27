@@ -1,0 +1,95 @@
+---
+title: Set the URLs of Your CSMS
+description: Tell OCTANE where your CSMS and its control adapter are, for octane run and octane tui.
+---
+
+import SetUrlsVideo from '@site/src/components/SetUrlsVideo';
+
+# Set the URLs of Your CSMS
+
+You give OCTANE the URLs **when you start it**: as flags, or in a file that you write
+once. Both ways are the same for `octane run` and `octane tui`.
+
+:::important The terminal interface has no screen for the URLs
+Set them in the command that opens `octane tui`. To change them, press `q` and start it
+again.
+:::
+
+<SetUrlsVideo />
+
+## The two URLs
+
+| URL | Example | Needed |
+|---|---|---|
+| **CSMS**: where your charging stations connect | `ws://localhost:9000` | Always |
+| **Control adapter**: the program that does the operator steps | `http://localhost:8100` | For the stories with operator steps. [What an adapter is](./test-your-csms/index.mdx) |
+
+Write the URL of the CSMS **without the station id**. OCTANE adds it:
+
+| Your station connects to | Give OCTANE |
+|---|---|
+| `ws://localhost:9000/CP01` | `ws://localhost:9000` |
+| `wss://csms.example.org/ocpp/CP01` | `wss://csms.example.org/ocpp` |
+
+## Way 1: flags
+
+Good for a first try. Replace the two addresses with yours:
+
+```bash
+octane tui scenarios/v16 \
+  --csms-endpoint ws://localhost:9000 \
+  --control-endpoint http://localhost:8100
+```
+
+Without an adapter, leave out `--control-endpoint`.
+
+## Way 2: a connection profile
+
+Good for every day: write the URLs once, then use a short name.
+
+1. In the directory where you run OCTANE, create the file `connections/my-csms.yaml`:
+
+   ```yaml title="connections/my-csms.yaml"
+   csmsEndpoint: ws://localhost:9000
+   controlEndpoint: http://localhost:8100
+   ```
+
+2. Give its name, without `.yaml`:
+
+   ```bash
+   octane tui scenarios/v16 --connection my-csms
+   octane run scenarios/v16 --connection my-csms
+   ```
+
+Make one file for each CSMS, such as `local.yaml` and `staging.yaml`. A flag wins over the
+file. [Connection profiles](./concepts/profiles.md) has every field, such as those for TLS,
+and the other directories where the file can be.
+
+## Check that it works
+
+The top right corner of `octane tui` shows the URL of the CSMS. Then run one story:
+
+```bash
+octane run scenarios/v16 --connection my-csms \
+  --story station_connection_established
+```
+
+It passes when your CSMS accepts the connection of the station `CP01`. If your CSMS
+accepts only the stations that it knows, register `CP01` first. To check the adapter, use
+[`octane adapter check`](./reference/cli.md#octane-adapter-check).
+
+## If it does not work
+
+| You see | Do this |
+|---|---|
+| `no CSMS, only reading` in the top right corner | You started `octane tui` without a URL. Press `q`, and start it with `--csms-endpoint` or `--connection`. |
+| `nothing can run: start octane tui with --csms-endpoint` | The same. |
+| `wrong URL scheme or no host` | Start the URL with `ws://` or `wss://`. |
+| `no such connection profile` | Run OCTANE in the directory that holds `connections/`, or give the path: `--connection ./my-csms.yaml`. |
+| `field csmsEndpoint not found in type config.Config` | The URL is in `octane.yml`. Move it to a connection profile. |
+| The connection story fails | See [connection refused](./operations/troubleshooting.md#connection-refused--handshake-never-completes). |
+
+## Next
+
+- **[The terminal interface](./operations/tui.md)** — choose the stories and run them.
+- **[Test your CSMS](./test-your-csms/index.mdx)** — add an adapter, and run every story.
