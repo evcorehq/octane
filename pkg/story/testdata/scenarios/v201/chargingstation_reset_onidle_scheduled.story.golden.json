@@ -315,7 +315,7 @@
         },
         {
           "kind": 3,
-          "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cany\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
+          "text": "the CSMS answers {\"status\": \"Accepted\", \"currentTime\": \"\u003cnow\u003e\", \"interval\": \"\u003cany\u003e\"} within 30 seconds",
           "requirements": [
             "B01.FR.02"
           ],

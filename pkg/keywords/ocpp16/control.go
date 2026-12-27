@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"strings"
 
+	ocpp16json "github.com/evcorehq/ocpp16j"
+
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
@@ -59,7 +61,7 @@ func operatorAsksCommand(ctx context.Context, state api.State, args api.Args) er
 		return fmt.Errorf("ocpp16: operator step: %s: %w", action, err)
 	}
 
-	return operatorAsksPayload(ctx, state, station, action, payload)
+	return askCommand(ctx, state, station, ocpp16json.Action(action), payload, string(payload))
 }
 
 // errInvalidFields is returned when the fields argument is not a list of

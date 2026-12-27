@@ -34,13 +34,16 @@ const (
 // rightCSMS is a CSMS that does what OCPP 1.6 asks for, in the ways that differ
 // most from one CSMS to the next: it knows only the stations and id tokens that
 // the operator gave it, and it numbers transactions with negative numbers, which
-// the specification allows.
+// the specification allows. After each boot it reads the configuration of the
+// station, and it sends no command while its own CALL has no answer (OCPP-J 1.6,
+// section 4.1.1).
 type rightCSMS struct {
 	mu          sync.Mutex
 	conns       map[string]*websocket.Conn
 	tokens      map[string]token
 	charging    map[string]bool
 	boot        map[string]string
+	unanswered  map[string]string
 	transaction int
 	commands    int
 }
@@ -59,6 +62,7 @@ func startRightCSMS(t *testing.T) (string, *control.Client) {
 	csms := &rightCSMS{
 		conns: map[string]*websocket.Conn{}, tokens: map[string]token{},
 		charging: map[string]bool{}, boot: map[string]string{},
+		unanswered: map[string]string{},
 	}
 
 	adapter := http.NewServeMux()
@@ -120,7 +124,12 @@ func (c *rightCSMS) command(w http.ResponseWriter, r *http.Request) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	if err := c.checkTokens(payload); err != nil {
+	err := c.checkTokens(payload)
+	if id := c.unanswered[r.PathValue("station")]; id != "" {
+		err = fmt.Errorf("%w: the station did not answer %s", os.ErrDeadlineExceeded, id)
+	}
+
+	if err != nil {
 		w.WriteHeader(http.StatusBadGateway)
 		_, _ = fmt.Fprintf(w, `{"error":"csms_refused","message":%q}`, err)
 
@@ -200,6 +209,7 @@ func (c *rightCSMS) serve(w http.ResponseWriter, r *http.Request) {
 
 	c.mu.Lock()
 	c.conns[station] = conn
+	delete(c.unanswered, station)
 	c.mu.Unlock()
 
 	for {
@@ -210,6 +220,8 @@ func (c *rightCSMS) serve(w http.ResponseWriter, r *http.Request) {
 
 		got, ok := readCall(station, data)
 		if !ok {
+			c.answered(station, data)
+
 			continue
 		}
 
@@ -221,6 +233,34 @@ func (c *rightCSMS) serve(w http.ResponseWriter, r *http.Request) {
 		if err := conn.Write(r.Context(), websocket.MessageText, []byte(answer)); err != nil {
 			return
 		}
+
+		if got.action == actionBoot {
+			if err := conn.Write(r.Context(), websocket.MessageText, c.question(station)); err != nil {
+				return
+			}
+		}
+	}
+}
+
+// question returns a CALL of the CSMS that no operator asked for.
+func (c *rightCSMS) question(station string) []byte {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	c.commands++
+	c.unanswered[station] = fmt.Sprintf("right-%d", c.commands)
+
+	return fmt.Appendf(nil, `[2,%q,"GetConfiguration",{}]`, c.unanswered[station])
+}
+
+// answered notes that data, a message of the station that is no CALL, answers the
+// question.
+func (c *rightCSMS) answered(station string, data []byte) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if id := c.unanswered[station]; id != "" && strings.Contains(string(data), `"`+id+`"`) {
+		delete(c.unanswered, station)
 	}
 }
 

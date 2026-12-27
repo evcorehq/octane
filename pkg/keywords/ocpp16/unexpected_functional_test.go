@@ -138,7 +138,7 @@ func Test_unexpectedCall_notAllowed(t *testing.T) {
 
 	for action, want := range map[string]string{
 		"ChangeConfiguration": "the request is not valid",
-		"Heartbeat":           `got action "Heartbeat"`,
+		"Heartbeat":           `sent "Heartbeat", which a CSMS does not send`,
 	} {
 		station := mock.NewMockStation()
 		queueCall(t, station, action, `{}`)

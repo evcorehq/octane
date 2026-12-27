@@ -248,3 +248,27 @@ func Test_csmsAnswers_aCallResultError(t *testing.T) {
 		t.Errorf("requirements %v, want none", got)
 	}
 }
+
+// The CSMS gives its current time (G02.FR.03 and the BootNotificationResponse). The
+// clock of the test is at 03:04:05.
+func Test_match_currentTime(t *testing.T) {
+	t.Parallel()
+
+	for currentTime, want := range map[string]string{
+		"2026-01-02T03:00:00Z":      "",
+		"2026-01-02T04:09:00+01:00": "",
+		"2026-01-02T02:59:00Z":      "more than 5m0s",
+		"2001-01-01T00:00:00Z":      "more than 5m0s",
+	} {
+		s := newScript()
+		s.pass(t, sendHeartbeat)
+		s.answer(t, `{"currentTime":"`+currentTime+`"}`)
+
+		const step = `the CSMS answers {"currentTime": "<now>"} within 1 second`
+		if want == "" {
+			s.pass(t, step)
+		} else {
+			s.fail(t, step, want)
+		}
+	}
+}

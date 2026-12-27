@@ -36,7 +36,8 @@ func Test_match(t *testing.T) {
 		{`{"a": "<none|A>"}`, `{"a": "A"}`, ""},
 		{`{"a": "<none|A>"}`, `{"a": "B"}`, "one of none|A"},
 		{`{"a": "<A|B>"}`, `{}`, "a is missing"},
-		{`"<now>"`, `"1999-01-01T00:00:00Z"`, "only a payload that a step sends"},
+		{`"<now>"`, `"1999-01-01T00:00:00Z"`, "did not give its current time"},
+		{`"<now>"`, `7`, "want a dateTime"},
 		{`[{"at": "<now-60s>"}]`, `[{"at": "1999-01-01T00:00:00Z"}]`, "only a payload that a step sends"},
 	} {
 		want, err := readObject([]byte(`{"value": ` + test.want + `}`))

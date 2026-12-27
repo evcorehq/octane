@@ -43,7 +43,7 @@ func Test_csmsSends_aCallResultError(t *testing.T) {
 
 	s := newScript21()
 	s.csms(t, `[5,"c1","FormatViolation","",{}]`)
-	s.fail(t, expectReset, "want a CALL of the CSMS, got a CALLRESULTERROR")
+	s.fail(t, expectReset, "with a CALLRESULTERROR: FormatViolation")
 }
 
 // Each version has its own messages.

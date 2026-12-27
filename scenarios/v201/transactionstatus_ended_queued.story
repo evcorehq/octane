@@ -60,7 +60,7 @@ Scenario: Station still has messages of an ended transaction in its queue
     Then  the OCPP-J handshake completes within 5 seconds
 
     When  station "CP01" sends Heartbeat
-    Then  the CSMS answers {"currentTime": "<any>"} within 10 seconds [G02.FR.03]
+    Then  the CSMS answers {"currentTime": "<now>"} within 10 seconds [G02.FR.03]
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}

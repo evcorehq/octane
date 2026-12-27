@@ -59,7 +59,7 @@ the story expects names only what matters:
 
 | Value | Meaning |
 | --- | --- |
-| `"<now>"`, `"<now+60s>"`, `"<now-60s>"` | the time of the run's clock, or a time before or after it |
+| `"<now>"`, `"<now+60s>"`, `"<now-60s>"` | the time of the run's clock, or a time before or after it. In a message of the CSMS only `"<now>"`: a time at most five minutes from it |
 | `"<any>"` | the field is there (expected payload only) |
 | `"<none>"` | the field is not there (expected payload only) |
 | `"<a\|b>"` | one of the strings; `"<none\|a>"` is `a` or no field (expected payload only) |

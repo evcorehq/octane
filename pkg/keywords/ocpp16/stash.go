@@ -81,6 +81,13 @@ func csmsCallIDKey(station, action string) string {
 	return fmt.Sprintf("ocpp16:csms_call:%s:%s", station, action)
 }
 
+// askedKey returns the per-station, per-action stash key that records that an
+// operator asked the CSMS for a CALL. Set by askCommand; consumed by
+// receiveCSMSRequest.
+func askedKey(station string, action ocpp16json.Action) string {
+	return fmt.Sprintf("ocpp16:asked:%s:%s", station, action)
+}
+
 // reservationKey returns the per-station stash key holding the last
 // reservenow.Req that the station received. Set by csmsSendsReserveNow;
 // read (peek) by the keywords for "the reservation".

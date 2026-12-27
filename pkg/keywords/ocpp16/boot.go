@@ -12,6 +12,7 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // The fixed identity that OCTANE gives in BootNotification.req. Both are
@@ -208,9 +209,9 @@ func responseIncludesHeartbeatInterval(
 //
 //	the response includes a currentTime in ISO-8601 format
 //
-// It checks that a BootNotification.conf is stashed. Its currentTime is a
-// required dateTime (OCPP 1.6 section 6.4), and ocpp16json.DecodePayload has
-// already checked that it is in ISO 8601 notation (section 3.15).
+// It checks that the currentTime of the last BootNotification.conf is the current
+// time (OCPP 1.6 section 4.2). ocpp16json.DecodePayload has already checked that it
+// is in ISO 8601 notation (section 3.15).
 func responseIncludesCurrentTime(
 	_ context.Context,
 	state api.State,
@@ -222,6 +223,10 @@ func responseIncludesCurrentTime(
 	}
 
 	state.Logf("BootNotification.conf currentTime=%s", conf.CurrentTime())
+
+	if err := lifecycle.CheckCurrentTime(state, conf.CurrentTime().Value()); err != nil {
+		return fmt.Errorf("ocpp16: BootNotification.conf currentTime: %w", err)
+	}
 
 	return nil
 }

@@ -14,10 +14,10 @@ import (
 )
 
 // errNoRunningTransaction is returned by the "running transaction"
-// keywords when no StartTransaction.conf with a positive transactionId was
-// received in this scenario.
+// keywords when no StartTransaction.conf with a transactionId was received in
+// this scenario.
 var errNoRunningTransaction = api.MissingStepError(
-	"ocpp16: no running transaction: no StartTransaction.conf with a positive transactionId was received",
+	"ocpp16: no running transaction: no StartTransaction.conf with a transactionId was received",
 )
 
 // csmsSendsRemoteStop implements:

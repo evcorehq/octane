@@ -199,11 +199,20 @@ func (k keywords) operatorAsks(ctx context.Context, state api.State, args api.Ar
 		return fmt.Errorf("operator step: %s: %w", action, err)
 	}
 
-	return lifecycle.OperatorStep( //nolint:wrapcheck // the error names the step
-		state,
-		fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", action, station, shown(state, payload)),
-		func(control api.Controller) error { return control.SendCommand(ctx, station, action, payload) },
-	)
+	err = lifecycle.AskCommand(ctx, state, lifecycle.Command{
+		Station: station,
+		Action:  action,
+		Payload: payload,
+		Shown:   shown(state, payload),
+		Reader:  k.callReader(state, station, action),
+	})
+	if err != nil {
+		return err //nolint:wrapcheck // the error names the step
+	}
+
+	state.Stash(askedKey(station, action), true)
+
+	return nil
 }
 
 // shown returns payload for the log, without the new password of the run.
@@ -247,6 +256,7 @@ func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args)
 
 		wrong := k.checkCall(state, args, action, call)
 		if wrong == nil {
+			state.Pop(askedKey(station, action))
 			state.Stash(csmsCallKey(station, action), call)
 			state.Logf("station %q received %s (message id %s)", station, action, call.ID)
 
@@ -294,26 +304,52 @@ func (k keywords) stationReadyToAnswer(_ context.Context, state api.State, args 
 func (k keywords) answerReady(
 	ctx context.Context, state api.State, station, expected string, call Frame,
 ) (bool, error) {
-	payload, err := k.unexpectedAnswer(state, station, expected, call)
-	if payload == nil || err != nil {
+	_, isReady := readyAnswer(state, station, call.Action)
+	if !isReady && call.Action == expected {
+		return false, nil
+	}
+
+	if err := k.checkCommand(call); err != nil {
 		return false, err
 	}
 
-	err = k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: call.Action, Payload: payload})
+	if !isReady && expected == "" && !isQuestion(call.Action) {
+		return false, nil
+	}
+
+	return true, k.answerUnexpected(ctx, state, station, call)
+}
+
+// answerUnexpected answers call, a valid one that no step expects.
+func (k keywords) answerUnexpected(ctx context.Context, state api.State, station string, call Frame) error {
+	payload, isReady := readyAnswer(state, station, call.Action)
+
+	var err error
+
+	switch {
+	case isReady:
+	case call.Action == "GetTransactionStatus":
+		payload, err = transactionStatus(state, station, call.Payload)
+	default:
+		payload, err = harmlessAnswer(call.Action, call.Payload)
+	}
+
+	if err == nil {
+		err = k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: call.Action, Payload: payload})
+	}
+
 	if err != nil {
-		return false, err
+		return err
 	}
 
 	state.Logf("station %q answered %s, which no step expected, with %s", station, call.Action, payload)
 
-	return true, nil
+	return nil
 }
 
-// unexpectedAnswer returns the answer to call, or nil when the step has to fail.
-func (k keywords) unexpectedAnswer(
-	state api.State, station, expected string, call Frame,
-) (json.RawMessage, error) {
-	key := readyKey(station, call.Action)
+// readyAnswer returns the answer that the story gave station for action.
+func readyAnswer(state api.State, station, action string) (json.RawMessage, bool) {
+	key := readyKey(station, action)
 	value, _ := state.Pop(key)
 
 	ready, isReady := value.(json.RawMessage)
@@ -321,24 +357,7 @@ func (k keywords) unexpectedAnswer(
 		state.Stash(key, ready)
 	}
 
-	if !isReady && call.Action == expected {
-		return nil, nil
-	}
-
-	if err := k.checkCommand(call); err != nil {
-		return nil, err
-	}
-
-	switch {
-	case isReady:
-		return ready, nil
-	case expected == "" && !isQuestion(call.Action):
-		return nil, nil
-	case call.Action == "GetTransactionStatus":
-		return transactionStatus(state, station, call.Payload)
-	default:
-		return harmlessAnswer(call.Action, call.Payload)
-	}
+	return ready, isReady
 }
 
 func (k keywords) checkCall(state api.State, args api.Args, action string, call Frame) error {
