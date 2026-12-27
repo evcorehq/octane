@@ -79,6 +79,8 @@ release has, and what comes in the next one.
   run in about five minutes.
 - **[Installation](./installation.md)** — packages for Linux, macOS
   and Windows, `go install`, and the source.
+- **[Set the URLs of your CSMS](./set-the-urls.mdx)** — tell OCTANE where your
+  CSMS and its adapter are.
 - **[Wire conformance](./concepts/wire-conformance.md)** — the philosophy
   that shapes everything else.
 - **[Architecture](./concepts/architecture.md)** — the three-layer model

@@ -14,16 +14,38 @@ It runs the stories as `octane run` does and writes the same reports. Everything
 that it does is also a command, so what you try here you can put in a script: `y`
 copies the command.
 
-## Open it
+## Open it with the URLs of your CSMS
+
+You set the URLs in the command. There is no screen for them: to change one, press `q`
+and start again.
 
 ```bash
-octane tui scenarios --ocpp-version all --csms-endpoint ws://localhost:9210
+octane tui scenarios --ocpp-version all \
+  --csms-endpoint ws://localhost:9000 \
+  --control-endpoint http://localhost:8100
 ```
 
-The terminal needs 80 columns and 24 lines. It takes the flags of
-[`octane run`](../reference/cli.md#octane-tui), such as `--connection`,
-`--control-endpoint` and the filters. Without `--csms-endpoint` it shows the
-stories and earlier reports, and runs nothing.
+`--csms-endpoint` is the address of your CSMS, without the station id.
+`--control-endpoint` is the address of your
+[control adapter](../test-your-csms/index.mdx); leave it out if you have none.
+
+Or write them once in `connections/my-csms.yaml`:
+
+```yaml title="connections/my-csms.yaml"
+csmsEndpoint: ws://localhost:9000
+controlEndpoint: http://localhost:8100
+```
+
+```bash
+octane tui scenarios --ocpp-version all --connection my-csms
+```
+
+The top right corner shows the address of the CSMS. If it shows `no CSMS, only reading`,
+you gave none: you can read the stories and earlier reports, but nothing runs.
+[Set the URLs of your CSMS](../set-the-urls.mdx) has a video and the usual mistakes.
+
+The terminal needs 80 columns and 24 lines. `octane tui` also takes the filters and the
+other flags of [`octane run`](../reference/cli.md#octane-tui).
 
 ## Choose the stories
 

@@ -25,6 +25,9 @@ A connection profile **never** contains:
 It is network metadata, full stop. Conformance logic lives in
 [stories](./stories.md) and the keyword library; profiles stay out of it.
 
+[Set the URLs of your CSMS](../set-the-urls.mdx) is the short guide. This page has every
+detail.
+
 ## Use a profile
 
 ```bash

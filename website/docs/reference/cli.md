@@ -238,7 +238,8 @@ octane tui --report reports/        # the last report, without a CSMS
 It takes the flags of `octane run`, except `--progress` and
 `--ignore-skips`. The
 filter flags set the filter at the start. `--report` shows a report at the
-start. Without `--csms-endpoint` nothing can run.
+start. Without `--csms-endpoint` or `--connection` nothing can run:
+[set the URLs](../set-the-urls.mdx) in the command, since no screen asks for them.
 
 | Pane | Shows |
 |---|---|

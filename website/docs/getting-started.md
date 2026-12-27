@@ -43,6 +43,12 @@ docker compose up -d --wait
 The base WebSocket URL is the endpoint **without** a station path —
 OCTANE appends `/CP01`, `/CP02`, … per simulated station automatically.
 
+:::tip Your own CSMS
+The commands below use `ws://localhost:9210`, the address of CitrineOS. Replace it with
+the address of your CSMS. [Set the URLs of your CSMS](./set-the-urls.mdx) shows how, and
+how to write it only once.
+:::
+
 ## 3. Look at `octane.yml`
 
 The repository has an `octane.yml`, and OCTANE reads it from the directory that you
@@ -60,7 +66,7 @@ parameters:
 
 If you write your own file, keep `parameters`. A story without its values fails.
 The address of the CSMS is not in the file, because it changes from one environment
-to the next.
+to the next. You give it [as a flag or in a connection profile](./set-the-urls.mdx).
 
 See the [configuration reference](./reference/config-schema.md) for every
 field, its default, and the matching environment variable.
