@@ -212,7 +212,7 @@ func Test_csmsAnswers_afterAWrongCall(t *testing.T) {
 	for call, want := range map[string]string{
 		`"Reset",{"type":"Nonsense"}`: "Part 4 section 4.1.7",
 		`"Heartbeat",{}`:              "Part 4 section 4.1.7",
-		`"Reboot",{}`:                 "Part 4 section 4.2",
+		`"Reboot",{}`:                 "Part 4 section 4.1.7",
 	} {
 		s := newScript()
 		s.pass(t, sendHeartbeat)
