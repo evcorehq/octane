@@ -12,7 +12,7 @@ Meta
     Name:        Authorization cache clear accepted
     Id:          cache_clear_accepted
     Spec-Ref:    OCPP-J 1.6 -5.4 ClearCache
-    Tags:        cache, csms-initiated, wire-only
+    Tags:        ocpp1.6, cache, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

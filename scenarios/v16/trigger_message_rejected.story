@@ -9,7 +9,7 @@ Meta
     Name:        Trigger message rejected
     Id:          trigger_message_rejected
     Spec-Ref:    OCPP-J 1.6 -5.17 TriggerMessage
-    Tags:        trigger, csms-initiated, wire-only
+    Tags:        ocpp1.6, trigger, csms-initiated, wire-only
     Stations:    1
     Timeout:     150s
     Parameters:  connectorId

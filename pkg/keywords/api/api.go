@@ -308,6 +308,9 @@ type IDToken struct {
 	Type string
 	// GroupID is the group of an OCPP 2.0.1 id token (groupIdToken), or empty.
 	GroupID string
+	// ParentIDTag is the parentIdTag of an OCPP 1.6 idTag (section 7.27), or
+	// empty.
+	ParentIDTag string
 	// Account is a JSON object with what else the CSMS knows about the driver
 	// in OCPP 2.1, such as the money on a prepaid card (ADR 0031), or nil.
 	Account json.RawMessage

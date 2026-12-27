@@ -5,6 +5,7 @@
     "id": "certificate_delete_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -5.3 DeleteCertificate, -5.7 GetInstalledCertificateIds, -6.1 CertificateHashDataType",
     "tags": [
+      "ocpp1.6",
       "security",
       "certificate",
       "csms-initiated",

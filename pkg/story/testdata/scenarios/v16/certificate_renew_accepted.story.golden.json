@@ -5,6 +5,7 @@
     "id": "certificate_renew_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -3 A02 Update Charge Point Certificate by request of Central System",
     "tags": [
+      "ocpp1.6",
       "security",
       "certificate",
       "csms-initiated",

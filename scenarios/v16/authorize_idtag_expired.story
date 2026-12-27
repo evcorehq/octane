@@ -14,7 +14,7 @@ Meta
     Name:        Authorize with an expired idTag expired
     Id:          authorize_idtag_expired
     Spec-Ref:    OCPP-J 1.6 -4.1 Authorize, -7.2 AuthorizationStatus
-    Tags:        authorize, wire-only
+    Tags:        ocpp1.6, authorize, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  expired_idTag

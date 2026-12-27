@@ -16,7 +16,7 @@ Meta
     Name:        Transaction stop accepted
     Id:          transaction_stop_accepted
     Spec-Ref:    OCPP-J 1.6 -4.10 StopTransaction
-    Tags:        transaction, charging, wire-only
+    Tags:        ocpp1.6, transaction, charging, wire-only
     Stations:    1
     Timeout:     210s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop

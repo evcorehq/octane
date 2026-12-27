@@ -12,7 +12,7 @@ Meta
     Name:        Composite schedule accepted
     Id:          chargingprofile_composite_accepted
     Spec-Ref:    OCPP-J 1.6 -5.7 GetCompositeSchedule, -6.22 GetCompositeSchedule.conf, -7.13 ChargingSchedule
-    Tags:        smartcharging, csms-initiated, wire-only
+    Tags:        ocpp1.6, smartcharging, csms-initiated, wire-only
     Stations:    1
     Timeout:     150s
     Parameters:  connectorId

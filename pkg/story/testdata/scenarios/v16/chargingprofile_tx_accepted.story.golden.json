@@ -5,6 +5,7 @@
     "id": "chargingprofile_tx_accepted",
     "specRef": "OCPP-J 1.6 -5.16 SetChargingProfile, -7.8 ChargingProfile, -3.13.1 Charging profile purposes",
     "tags": [
+      "ocpp1.6",
       "smartcharging",
       "transaction",
       "csms-initiated",
@@ -74,7 +75,7 @@
         },
         {
           "kind": 3,
-          "text": "the charging profile of station \"CP01\" has an absolute or relative schedule",
+          "text": "the charging profile of station \"CP01\" has an absolute or relative schedule with limit \"6.0\"",
           "position": {
             "line": 34,
             "column": 5

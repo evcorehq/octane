@@ -17,7 +17,7 @@ Meta
     Name:        Station security profile upgrade accepted
     Id:          station_securityprofile_upgrade_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -2.6 A05 Upgrade Charge Point Security Profile
-    Tags:        security, station, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, station, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  connectorId

@@ -5,6 +5,7 @@
     "id": "certificate_install_rejected",
     "specRef": "OCPP 1.6 Security Whitepaper -5.11 InstallCertificate, -5.15 SecurityEventNotification",
     "tags": [
+      "ocpp1.6",
       "security",
       "certificate",
       "csms-initiated",

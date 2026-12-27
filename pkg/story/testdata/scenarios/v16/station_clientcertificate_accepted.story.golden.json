@@ -5,6 +5,7 @@
     "id": "station_clientcertificate_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -2.5 TLS with Client Side Certificates Profile",
     "tags": [
+      "ocpp1.6",
       "security",
       "station",
       "connection",

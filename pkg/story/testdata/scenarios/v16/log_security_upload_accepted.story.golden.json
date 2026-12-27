@@ -5,6 +5,7 @@
     "id": "log_security_upload_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -5.9 GetLog, -5.13 LogStatusNotification",
     "tags": [
+      "ocpp1.6",
       "security",
       "diagnostics",
       "csms-initiated",

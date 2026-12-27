@@ -10,7 +10,7 @@ Meta
     Name:        Connector reservation occupied
     Id:          connector_reservation_occupied
     Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow, -4.9 StatusNotification
-    Tags:        reservation, csms-initiated, wire-only
+    Tags:        ocpp1.6, reservation, csms-initiated, wire-only
     Stations:    1
     Timeout:     90s
     Parameters:  connectorId, valid_idTag, reservationId
@@ -21,6 +21,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: CSMS asks to reserve a connector in use; station answers Occupied
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Preparing"

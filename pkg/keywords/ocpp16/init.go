@@ -163,8 +163,8 @@ func registerReserveKeywords() {
 
 	registerKeyword(api.Keyword{
 		Pattern:     "the CSMS accepts the response without error within {timeout:duration}",
-		Func:        csmsAcceptsReserveResponse,
-		Requirement: requirementReserve,
+		Func:        csmsAcceptsAnswer,
+		Requirement: sectionCallError,
 	})
 }
 

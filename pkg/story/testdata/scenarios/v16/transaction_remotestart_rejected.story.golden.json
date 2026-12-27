@@ -5,6 +5,7 @@
     "id": "transaction_remotestart_rejected",
     "specRef": "OCPP-J 1.6 -5.11 RemoteStartTransaction",
     "tags": [
+      "ocpp1.6",
       "transaction",
       "csms-initiated",
       "wire-only"
@@ -32,9 +33,17 @@
     },
     {
       "kind": 4,
-      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "text": "the operator has registered station \"CP01\"",
       "position": {
         "line": 24,
+        "column": 5
+      }
+    },
+    {
+      "kind": 4,
+      "text": "the operator has provisioned id token \"{valid_idTag}\" with status \"Accepted\"",
+      "position": {
+        "line": 25,
         "column": 5
       }
     }
@@ -48,7 +57,7 @@
           "kind": 2,
           "text": "station \"CP01\" connects to the CSMS",
           "position": {
-            "line": 27,
+            "line": 28,
             "column": 5
           }
         },
@@ -56,7 +65,7 @@
           "kind": 3,
           "text": "the OCPP-J handshake completes within 5 seconds",
           "position": {
-            "line": 28,
+            "line": 29,
             "column": 5
           }
         },
@@ -64,7 +73,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the connected state",
           "position": {
-            "line": 29,
+            "line": 30,
             "column": 5
           }
         },
@@ -72,7 +81,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends BootNotification with reason \"PowerUp\"",
           "position": {
-            "line": 31,
+            "line": 32,
             "column": 5
           }
         },
@@ -80,7 +89,7 @@
           "kind": 3,
           "text": "the CSMS responds with status \"Accepted\" within 30 seconds",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
@@ -88,7 +97,7 @@
           "kind": 4,
           "text": "station \"CP01\" is in the registered state",
           "position": {
-            "line": 33,
+            "line": 34,
             "column": 5
           }
         },
@@ -96,7 +105,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector 0 with status \"Available\"",
           "position": {
-            "line": 35,
+            "line": 36,
             "column": 5
           }
         },
@@ -104,7 +113,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 36,
+            "line": 37,
             "column": 5
           }
         },
@@ -112,7 +121,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Available\"",
           "position": {
-            "line": 38,
+            "line": 39,
             "column": 5
           }
         },
@@ -120,7 +129,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 39,
+            "line": 40,
             "column": 5
           }
         },
@@ -128,7 +137,7 @@
           "kind": 1,
           "text": "the operator asks the CSMS to send RemoteStartTransaction to station \"CP01\" with fields connectorId={connectorId},idTag=\"{valid_idTag}\"",
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -136,7 +145,7 @@
           "kind": 2,
           "text": "the CSMS sends RemoteStartTransaction with connectorId {connectorId} and idTag \"{valid_idTag}\" to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 43,
+            "line": 44,
             "column": 5
           }
         },
@@ -144,7 +153,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to RemoteStartTransaction with status \"Rejected\"",
           "position": {
-            "line": 45,
+            "line": 46,
             "column": 5
           }
         },
@@ -152,13 +161,13 @@
           "kind": 4,
           "text": "the CSMS accepts the response without error within 5 seconds",
           "position": {
-            "line": 46,
+            "line": 47,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 26,
+        "line": 27,
         "column": 1
       }
     }
@@ -168,7 +177,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 49,
+        "line": 50,
         "column": 5
       }
     }

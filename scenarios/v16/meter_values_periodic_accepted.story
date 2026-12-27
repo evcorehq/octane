@@ -21,7 +21,7 @@ Meta
     Name:        Meter values periodic accepted
     Id:          meter_values_periodic_accepted
     Spec-Ref:    OCPP-J 1.6 -4.7 MeterValues
-    Tags:        metering, wire-only
+    Tags:        ocpp1.6, metering, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  connectorId, valid_idTag, meterStart, meterValue, meterStop

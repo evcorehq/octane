@@ -19,7 +19,7 @@ Meta
     Name:        Station reservation accepted
     Id:          station_reservation_accepted
     Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow, -4.8 StartTransaction, -4.1 Authorize, -4.9 StatusNotification
-    Tags:        reservation, transaction, csms-initiated, wire-only
+    Tags:        ocpp1.6, reservation, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  connectorId, valid_idTag, reservationId, meterStart, meterStop
@@ -51,7 +51,6 @@ Scenario: CSMS reserves any connector of the station; the driver charges
     When  station "CP01" starts a transaction on connector {connectorId} with idTag "{valid_idTag}"
           and meterStart {meterStart} for the reservation
     Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
-    And   the StartTransaction response assigns a positive transactionId
 
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds

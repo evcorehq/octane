@@ -103,7 +103,7 @@ func receiveProfile(
 	t.Helper()
 
 	station.QueueFrame([]any{
-		msgTypeCall, csmsUniqueID, actionSetChargingProfile,
+		msgTypeCall, nextIDOf(state), actionSetChargingProfile,
 		map[string]any{"connectorId": float64(connectorIDOne), "csChargingProfiles": profile},
 	})
 
@@ -307,9 +307,17 @@ func Test_chargingProfileSchedule(t *testing.T) {
 				t.Errorf("absolute: err = %v, want pass %v", err, tc.wantAbsolute)
 			}
 
-			err = runKeyword(t, state, patternProfileSchedule, args)
+			err = runKeyword(t, state, patternProfileSchedule, map[string]any{"station": stationHandle})
 			if (err == nil) != tc.wantEither {
 				t.Errorf("absolute or relative: err = %v, want pass %v", err, tc.wantEither)
+			}
+
+			// A profile that has an absolute schedule but fails above has another limit.
+			wantLimit := tc.wantAbsolute || tc.name == "relative"
+
+			err = runKeyword(t, state, patternProfileSchedule+" with limit {limit:string}", args)
+			if (err == nil) != wantLimit {
+				t.Errorf("absolute or relative with limit: err = %v, want pass %v", err, wantLimit)
 			}
 		})
 	}

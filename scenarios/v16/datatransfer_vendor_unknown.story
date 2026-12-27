@@ -15,7 +15,7 @@ Meta
     Name:        DataTransfer for an unknown vendor
     Id:          datatransfer_vendor_unknown
     Spec-Ref:    OCPP-J 1.6 -4.3 DataTransfer, -7.23 DataTransferStatus
-    Tags:        datatransfer, wire-only
+    Tags:        ocpp1.6, datatransfer, wire-only
     Stations:    1
     Timeout:     120s
 

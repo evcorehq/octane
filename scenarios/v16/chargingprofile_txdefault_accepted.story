@@ -13,7 +13,7 @@ Meta
     Name:        Default charging profile accepted
     Id:          chargingprofile_txdefault_accepted
     Spec-Ref:    OCPP-J 1.6 -5.16 SetChargingProfile, -7.8 ChargingProfile, -7.13 ChargingSchedule
-    Tags:        smartcharging, csms-initiated, wire-only
+    Tags:        ocpp1.6, smartcharging, csms-initiated, wire-only
     Stations:    1
     Timeout:     150s
     Parameters:  connectorId

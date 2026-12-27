@@ -14,7 +14,7 @@ Meta
     Name:        Charging profile for a running transaction accepted
     Id:          chargingprofile_tx_accepted
     Spec-Ref:    OCPP-J 1.6 -5.16 SetChargingProfile, -7.8 ChargingProfile, -3.13.1 Charging profile purposes
-    Tags:        smartcharging, transaction, csms-initiated, wire-only
+    Tags:        ocpp1.6, smartcharging, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     240s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
@@ -31,7 +31,7 @@ Scenario: CSMS sets a profile for the running transaction; the station accepts i
           and stackLevel 0 and limit "6.0" for connector {connectorId} to station "CP01" for 3600 seconds
     When  the CSMS sends SetChargingProfile with purpose "TxProfile" and stackLevel 0
           for connector {connectorId} to station "CP01" within 30 seconds
-    Then  the charging profile of station "CP01" has an absolute or relative schedule
+    Then  the charging profile of station "CP01" has an absolute or relative schedule with limit "6.0"
     And   station "CP01" responds to SetChargingProfile with status "Accepted"
 
     When  station "CP01" sends Heartbeat

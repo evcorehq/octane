@@ -6,11 +6,13 @@ package ocpp16_test
 
 import (
 	"encoding/json"
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
@@ -28,13 +30,24 @@ const (
 // queueCall queues a CSMS CALL with the message id csmsUniqueID.
 func queueCall(t *testing.T, station *mock.Station, action, request string) {
 	t.Helper()
+	queueCallWithID(t, station, csmsUniqueID, action, request)
+}
+
+// queueNextCall is [queueCall] with a message id of its own.
+func queueNextCall(t *testing.T, station *mock.Station, action, request string) {
+	t.Helper()
+	queueCallWithID(t, station, newCSMSID(), action, request)
+}
+
+func queueCallWithID(t *testing.T, station *mock.Station, id, action, request string) {
+	t.Helper()
 
 	var payload map[string]any
 	if err := json.Unmarshal([]byte(request), &payload); err != nil {
 		t.Fatalf("request %s: %v", request, err)
 	}
 
-	station.QueueFrame([]any{msgTypeCall, csmsUniqueID, action, payload})
+	station.QueueFrame([]any{msgTypeCall, id, action, payload})
 }
 
 // Test_unexpectedCall_answered verifies that the station answers every CALL that
@@ -78,7 +91,7 @@ func Test_unexpectedCall_answered(t *testing.T) {
 
 			station := mock.NewMockStation()
 			queueCall(t, station, call.action, call.request)
-			queueCall(t, station, actionReset, `{"type":"Soft"}`)
+			queueNextCall(t, station, actionReset, `{"type":"Soft"}`)
 
 			if err := expectSoftReset(t, station, defaultTimeout); err != nil {
 				t.Fatal(err)
@@ -91,7 +104,7 @@ func Test_unexpectedCall_answered(t *testing.T) {
 	// Reset itself, while the step waits for another CALL.
 	station := mock.NewMockStation()
 	queueCall(t, station, actionReset, `{"type":"Hard"}`)
-	queueCall(t, station, "ClearCache", `{}`)
+	queueNextCall(t, station, "ClearCache", `{}`)
 
 	err := runKeyword(t, newState(t, station), patternCSMSSendClearCache, map[string]any{
 		"station": stationHandle, "timeout": defaultTimeout,
@@ -110,7 +123,7 @@ func Test_unexpectedCall_namedInError(t *testing.T) {
 
 	station := mock.NewMockStation()
 	queueCall(t, station, "ClearCache", `{}`)
-	queueCall(t, station, "GetConfiguration", `{}`)
+	queueNextCall(t, station, "GetConfiguration", `{}`)
 
 	err := expectSoftReset(t, station, 10*time.Millisecond)
 	if err == nil || !strings.Contains(err.Error(), "the CSMS sent only: ClearCache, GetConfiguration") {
@@ -184,5 +197,49 @@ func requireSent(t *testing.T, station *mock.Station, payload string) {
 
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("sent %v, want %v", got, want)
+	}
+}
+
+// Test_repeatedMessageID verifies that a CALL with the message id of an earlier
+// one on the same connection fails the step (OCPP-J 1.6 section 4.1.4).
+func Test_repeatedMessageID(t *testing.T) {
+	t.Parallel()
+
+	station := mock.NewMockStation()
+	queueCall(t, station, "ClearCache", `{}`)
+	queueCall(t, station, actionReset, `{"type":"Soft"}`)
+
+	var broken *api.RequirementError
+
+	err := expectSoftReset(t, station, defaultTimeout)
+	if !errors.As(err, &broken) || broken.Requirement != "OCPP-J 1.6 section 4.1.4" {
+		t.Errorf("error = %v, want a breach of section 4.1.4", err)
+	}
+}
+
+// Test_heldCall_notAllowed verifies that a CALL that breaks OCPP fails the step
+// that waits for an answer: perhaps no later step reads the CALL.
+func Test_heldCall_notAllowed(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct{ action, request, want string }{
+		{"GetConfiguration", `{"keys":1}`, "OCPP 1.6 section 6.23"},
+		{"Heartbeat", `{}`, "OCPP-J 1.6 section 4.2"},
+	} {
+		station := mock.NewMockStation()
+		state := newState(t, station)
+
+		if err := runKeyword(t, state, patternSendHeartbeat, map[string]any{"station": stationHandle}); err != nil {
+			t.Fatal(err)
+		}
+
+		queueCall(t, station, test.action, test.request)
+
+		var broken *api.RequirementError
+
+		err := runKeyword(t, state, patternCSMSRespondsHB, map[string]any{"timeout": defaultTimeout})
+		if !errors.As(err, &broken) || broken.Requirement != test.want {
+			t.Errorf("%s: error = %v, want a breach of %s", test.action, err, test.want)
+		}
 	}
 }

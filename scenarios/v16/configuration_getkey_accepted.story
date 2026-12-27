@@ -10,7 +10,7 @@ Meta
     Name:        Configuration get one key accepted
     Id:          configuration_getkey_accepted
     Spec-Ref:    OCPP-J 1.6 -5.8 GetConfiguration
-    Tags:        configuration, csms-initiated, wire-only
+    Tags:        ocpp1.6, configuration, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

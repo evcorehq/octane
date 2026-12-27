@@ -13,7 +13,7 @@ Meta
     Name:        Manufacturer root certificate installation accepted
     Id:          certificate_install_manufacturer_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -5.11 InstallCertificate, -5.7 GetInstalledCertificateIds
-    Tags:        security, certificate, csms-initiated, wire-only
+    Tags:        ocpp1.6, security, certificate, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Depends:

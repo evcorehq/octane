@@ -5,6 +5,7 @@
     "id": "chargingprofile_composite_accepted",
     "specRef": "OCPP-J 1.6 -5.7 GetCompositeSchedule, -6.22 GetCompositeSchedule.conf, -7.13 ChargingSchedule",
     "tags": [
+      "ocpp1.6",
       "smartcharging",
       "csms-initiated",
       "wire-only"

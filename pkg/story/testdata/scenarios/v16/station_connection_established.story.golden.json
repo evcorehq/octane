@@ -4,6 +4,7 @@
     "name": "Station connection established",
     "id": "station_connection_established",
     "tags": [
+      "ocpp1.6",
       "helper",
       "lifecycle",
       "wire-only"

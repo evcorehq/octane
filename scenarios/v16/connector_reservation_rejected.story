@@ -9,7 +9,7 @@ Meta
     Name:        Connector reservation rejected
     Id:          connector_reservation_rejected
     Spec-Ref:    OCPP-J 1.6 -5.13 ReserveNow
-    Tags:        reservation, csms-initiated, wire-only
+    Tags:        ocpp1.6, reservation, csms-initiated, wire-only
     Stations:    1
     Timeout:     90s
     Parameters:  connectorId, valid_idTag, reservationId
@@ -20,6 +20,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
+    And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: CSMS handles a Rejected reservation response
     Given the operator asks the CSMS to reserve connector {connectorId} of station "CP01" for idTag "{valid_idTag}"

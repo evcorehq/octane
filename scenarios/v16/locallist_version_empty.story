@@ -11,7 +11,7 @@ Meta
     Name:        Local list version of an empty list
     Id:          locallist_version_empty
     Spec-Ref:    OCPP-J 1.6 -5.10 GetLocalListVersion
-    Tags:        locallist, csms-initiated, wire-only
+    Tags:        ocpp1.6, locallist, csms-initiated, wire-only
     Stations:    1
     Timeout:     150s
     Depends:

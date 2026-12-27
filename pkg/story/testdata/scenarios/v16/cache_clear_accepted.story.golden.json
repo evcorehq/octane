@@ -5,6 +5,7 @@
     "id": "cache_clear_accepted",
     "specRef": "OCPP-J 1.6 -5.4 ClearCache",
     "tags": [
+      "ocpp1.6",
       "cache",
       "csms-initiated",
       "wire-only"

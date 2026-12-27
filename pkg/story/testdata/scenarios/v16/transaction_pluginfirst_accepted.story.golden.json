@@ -5,6 +5,7 @@
     "id": "transaction_pluginfirst_accepted",
     "specRef": "OCPP-J 1.6 -4.9 StatusNotification, -4.1 Authorize, -4.8 StartTransaction",
     "tags": [
+      "ocpp1.6",
       "transaction",
       "charging",
       "wire-only"
@@ -191,18 +192,10 @@
           }
         },
         {
-          "kind": 4,
-          "text": "the StartTransaction response assigns a positive transactionId",
-          "position": {
-            "line": 76,
-            "column": 5
-          }
-        },
-        {
           "kind": 2,
           "text": "station \"CP01\" sends StatusNotification for connector {connectorId} with status \"Charging\"",
           "position": {
-            "line": 78,
+            "line": 77,
             "column": 5
           }
         },
@@ -210,7 +203,7 @@
           "kind": 3,
           "text": "the CSMS acknowledges the status within 10 seconds",
           "position": {
-            "line": 79,
+            "line": 78,
             "column": 5
           }
         }
@@ -226,7 +219,7 @@
       "kind": 2,
       "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
       "position": {
-        "line": 82,
+        "line": 81,
         "column": 5
       }
     },
@@ -234,7 +227,7 @@
       "kind": 3,
       "text": "the CSMS accepts StopTransaction within 30 seconds",
       "position": {
-        "line": 83,
+        "line": 82,
         "column": 5
       }
     },
@@ -242,7 +235,7 @@
       "kind": 4,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 84,
+        "line": 83,
         "column": 5
       }
     }

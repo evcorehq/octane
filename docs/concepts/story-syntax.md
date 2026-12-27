@@ -90,7 +90,7 @@ indented with exactly four spaces and uses the form `Key: value`.
 ### OCPP version tags
 
 The tags `ocpp1.6`, `ocpp2.0.1` and `ocpp2.1` declare the OCPP version of a
-story. A story with more than one of them runs once in each version. The run for
+story. A story without one runs in the version of `--ocpp-version`, or in OCPP 1.6. A story with more than one of them runs once in each version. The run for
 the first one keeps the `Id`. The others have the version after it in the report,
 for example `chargingstation_boot_accepted@2.1`
 ([ADR 0030](../adr/0030-ocpp-2-1-stories.md)).
@@ -101,7 +101,7 @@ Meta
     Name:      Cold boot sequence accepted
     Id:        boot_sequence_accepted
     Spec-Ref:  OCPP-J 1.6 -4.2 BootNotification
-    Tags:      boot, lifecycle, wire-only
+    Tags:      ocpp1.6, boot, lifecycle, wire-only
     Stations:  1
     Timeout:   30s
 ```

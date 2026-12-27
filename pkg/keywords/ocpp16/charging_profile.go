@@ -74,6 +74,11 @@ func registerChargingProfileKeywords() {
 			Requirement: requirementProfile,
 		},
 		{
+			Pattern:     profile + " has an absolute or relative schedule with limit {limit:string}",
+			Func:        profileIsAbsoluteOrRelative,
+			Requirement: requirementProfile,
+		},
+		{
 			Pattern:     profile + " has a chargingProfileId of its own",
 			Func:        profileIDIsUnique,
 			Requirement: requirementProfile,
@@ -364,7 +369,13 @@ func profileIsAbsolute(_ context.Context, state api.State, args api.Args) error 
 		return fmt.Errorf("ocpp16: station %q: charging profile: %w", station, err)
 	}
 
-	want, err := ocpp16types.NewDecimal(args.String(fieldLimit))
+	return checkLimit(station, profile, args.String(fieldLimit))
+}
+
+// checkLimit checks that the limit of every period of profile is limit, in
+// amperes.
+func checkLimit(station string, profile ocpp16types.ChargingProfile, limit string) error {
+	want, err := ocpp16types.NewDecimal(limit)
 	if err != nil {
 		return fmt.Errorf("ocpp16: %s: %w", fieldLimit, err)
 	}
@@ -387,11 +398,12 @@ func profileIsAbsolute(_ context.Context, state api.State, args api.Args) error 
 // profileIsAbsoluteOrRelative implements:
 //
 //	the charging profile of station {station:string} has an absolute or relative schedule
+//	the charging profile of station {station:string} has an absolute or relative schedule with limit {limit:string}
 //
 // It checks the last profile that the station received. An absolute one has
 // validFrom, validTo, startSchedule and duration; a relative one has no
 // startSchedule, because it starts with the transaction (OCPP 1.6 sections
-// 7.9 and 7.13).
+// 7.9 and 7.13). The limit is in amperes, as the operator asks for it.
 func profileIsAbsoluteOrRelative(_ context.Context, state api.State, args api.Args) error {
 	station := args.String("station")
 
@@ -404,7 +416,11 @@ func profileIsAbsoluteOrRelative(_ context.Context, state api.State, args api.Ar
 		return fmt.Errorf("ocpp16: station %q: charging profile: %w", station, err)
 	}
 
-	return nil
+	if !args.Has(fieldLimit) {
+		return nil
+	}
+
+	return checkLimit(station, profile, args.String(fieldLimit))
 }
 
 // checkSchedule checks the fields that an absolute and a relative profile

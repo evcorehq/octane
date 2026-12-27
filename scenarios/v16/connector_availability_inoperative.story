@@ -12,7 +12,7 @@ Meta
     Name:        Connector availability inoperative
     Id:          connector_availability_inoperative
     Spec-Ref:    OCPP-J 1.6 -5.2 ChangeAvailability
-    Tags:        connector, csms-initiated, wire-only
+    Tags:        ocpp1.6, connector, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  connectorId

@@ -14,8 +14,19 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The guide "Build an adapter" has a complete example in TypeScript, Java, C# and
   Rust too, next to Python and Go. CI runs `octane adapter check` against all six.
 
+- The step `the operator has provisioned id token ... with parentIdTag ... and status ...`
+  for OCPP 1.6. The control contract had the field already.
+- The step `the charging profile of station ... has an absolute or relative schedule with
+  limit ...` for OCPP 1.6. Three more stories check the limit that the operator asked for.
+
 ### Changed
 
+- The OCPP 1.6 stories have the tag `ocpp1.6`. `--ocpp-version 2.0.1` or `2.1` no longer
+  selects them.
+- OCPP 1.6: a CSMS that uses a message id twice on one connection fails the story (OCPP-J
+  1.6 section 4.1.4).
+- OCPP 1.6: a command that breaks its message definition fails the story, also when it comes
+  while a step waits for an answer.
 - `octane run scenarios/v21` runs alone. Its stories depended on a story of
   `scenarios/v201`.
 - `Timeout` in the Meta section of a story works. It is the longest time for the story and
@@ -39,6 +50,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- OCPP 1.6: `connector_unlock_failed`, `connector_unlock_notsupported` and
+  `transaction_remotestart_rejected` failed with every CSMS. Their last step worked only
+  after a ReserveNow.
+- OCPP 1.6: a CSMS that numbers transactions with zero or negative numbers passes. The
+  specification allows them.
+- OCPP 1.6: sixteen stories run alone against a CSMS that knows no station and no idTag.
+  Four did not register the station, and twelve did not provision the idTag.
 - "Did you mean" also finds the keyword for a step with values. The values counted as
   mistakes, so a step such as `station "CP01" send Heartbeat` got no suggestion.
 - The GitHub Action read no input with a hyphen in its name, such as `csms-endpoint`,

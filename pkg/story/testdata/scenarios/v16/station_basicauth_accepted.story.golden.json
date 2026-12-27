@@ -5,6 +5,7 @@
     "id": "station_basicauth_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -2.3 Unsecured Transport with Basic Authentication Profile",
     "tags": [
+      "ocpp1.6",
       "security",
       "station",
       "connection",

@@ -5,6 +5,7 @@
     "id": "locallist_differential_accepted",
     "specRef": "OCPP-J 1.6 -5.15 SendLocalList, -7.1 AuthorizationData",
     "tags": [
+      "ocpp1.6",
       "locallist",
       "csms-initiated",
       "wire-only"

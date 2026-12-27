@@ -15,7 +15,7 @@ Meta
     Name:        Station basic authentication accepted
     Id:          station_basicauth_accepted
     Spec-Ref:    OCPP 1.6 Security Whitepaper -2.3 Unsecured Transport with Basic Authentication Profile
-    Tags:        security, station, connection, wire-only
+    Tags:        ocpp1.6, security, station, connection, wire-only
     Stations:    1
     Timeout:     90s
     Parameters:  connectorId

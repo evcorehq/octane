@@ -5,6 +5,7 @@
     "id": "station_securityprofile_upgrade_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -2.6 A05 Upgrade Charge Point Security Profile",
     "tags": [
+      "ocpp1.6",
       "security",
       "station",
       "csms-initiated",

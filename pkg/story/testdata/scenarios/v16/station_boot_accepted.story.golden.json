@@ -4,6 +4,7 @@
     "name": "Station boot accepted",
     "id": "station_boot_accepted",
     "tags": [
+      "ocpp1.6",
       "helper",
       "lifecycle",
       "wire-only"

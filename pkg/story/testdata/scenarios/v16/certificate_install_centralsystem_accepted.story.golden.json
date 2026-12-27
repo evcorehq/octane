@@ -5,6 +5,7 @@
     "id": "certificate_install_centralsystem_accepted",
     "specRef": "OCPP 1.6 Security Whitepaper -5.11 InstallCertificate, -5.7 GetInstalledCertificateIds",
     "tags": [
+      "ocpp1.6",
       "security",
       "certificate",
       "csms-initiated",

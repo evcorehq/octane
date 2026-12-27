@@ -21,7 +21,7 @@ Meta
     Name:        Heartbeat after an idle minute
     Id:          station_heartbeat_after_idle
     Spec-Ref:    OCPP-J 1.6 -4.6 Heartbeat
-    Tags:        station, connection, heartbeat, wire-only
+    Tags:        ocpp1.6, station, connection, heartbeat, wire-only
     Stations:    1
     Timeout:     180s
     Depends:

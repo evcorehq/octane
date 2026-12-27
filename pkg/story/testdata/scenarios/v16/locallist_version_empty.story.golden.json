@@ -5,6 +5,7 @@
     "id": "locallist_version_empty",
     "specRef": "OCPP-J 1.6 -5.10 GetLocalListVersion",
     "tags": [
+      "ocpp1.6",
       "locallist",
       "csms-initiated",
       "wire-only"

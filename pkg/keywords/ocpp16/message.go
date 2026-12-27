@@ -129,7 +129,8 @@ func expectAcknowledgment[P ocpp16json.Payload](
 }
 
 // sendConfirmation sends conf as the Payload of a CallResult that answers
-// the CSMS's Call with the given UniqueId (OCPP-J 1.6 section 4.1.4).
+// the CSMS's Call with the given UniqueId (OCPP-J 1.6 section 4.1.4). It
+// stashes the answer for "the CSMS accepts the response without error".
 func sendConfirmation[P ocpp16json.Payload](
 	ctx context.Context,
 	state api.State,
@@ -147,7 +148,13 @@ func sendConfirmation[P ocpp16json.Payload](
 		return fmt.Errorf("ocpp16: station %q: %s message id: %w", station, action, err)
 	}
 
-	return sendResult(ctx, state, station, callID, action, payload)
+	if err := sendResult(ctx, state, station, callID, action, payload); err != nil {
+		return err
+	}
+
+	state.Stash(lastAnswerKey, lastAnswer{station: station, uniqueID: uniqueID, action: action})
+
+	return nil
 }
 
 // sendResult sends payload in the CallResult that answers the CSMS's Call of
@@ -195,7 +202,15 @@ func sendMessage(
 
 // readMessage waits for the next frame on the station's connection until
 // ctx ends, and parses it with ocpp16json.Parse.
-func readMessage(ctx context.Context, sv api.StationValue, station string) (ocpp16json.Message, error) {
+//
+// A Call with the UniqueId of an earlier one on the same connection breaks
+// OCPP-J 1.6 section 4.1.4.
+func readMessage(
+	ctx context.Context,
+	state api.State,
+	sv api.StationValue,
+	station string,
+) (ocpp16json.Message, error) {
 	data, err := sv.ExpectText(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("ocpp16: station %q: expect frame: %w", station, err)
@@ -209,7 +224,39 @@ func readMessage(ctx context.Context, sv api.StationValue, station string) (ocpp
 		}
 	}
 
+	if call, ok := message.(ocpp16json.Call); ok {
+		if err := checkNewID(state, sv, station, call); err != nil {
+			return nil, err
+		}
+	}
+
 	return message, nil
+}
+
+// checkNewID returns an error when the CSMS used the UniqueId of call before on
+// the connection.
+func checkNewID(state api.State, connection api.StationValue, station string, call ocpp16json.Call) error {
+	key := csmsIDsKey(station)
+
+	used, _ := pop[usedIDs](state, key)
+	if used.connection != connection {
+		used = usedIDs{connection: connection, ids: map[string]ocpp16json.Action{}}
+	}
+
+	uniqueID := call.UniqueId().String()
+	earlier, repeated := used.ids[uniqueID]
+	used.ids[uniqueID] = call.Action()
+
+	state.Stash(key, used)
+
+	if repeated {
+		return &api.RequirementError{Requirement: sectionMessageID, Err: fmt.Errorf(
+			"ocpp16: station %q: %s has the message id %q, which the CSMS used for %s on this connection",
+			station, call.Action(), uniqueID, earlier,
+		)}
+	}
+
+	return nil
 }
 
 // expectConfirmation waits for the CallResult that answers the station's
@@ -238,7 +285,7 @@ func expectConfirmation[P ocpp16json.Payload](
 	defer cancel()
 
 	for {
-		message, err := readMessage(subCtx, sv, station)
+		message, err := readMessage(subCtx, state, sv, station)
 		if err != nil {
 			return none, err
 		}
@@ -248,7 +295,10 @@ func expectConfirmation[P ocpp16json.Payload](
 			return readConfirmation[P](message, station, msgID, action)
 		}
 
-		holdCall(state, station, call)
+		if err := holdCall(state, station, call); err != nil {
+			return none, err
+		}
+
 		state.Logf(
 			"station %q: the CSMS sent a %s CALL (uniqueID=%s) before it answered %s; kept for the next CSMS step",
 			station, call.Action(), call.UniqueId(), action,
@@ -351,14 +401,29 @@ func nextCSMSMessage(ctx context.Context, state api.State, station string) (ocpp
 		return nil, fmt.Errorf(stationNotConnectedFormat, station, err)
 	}
 
-	return readMessage(ctx, sv, station)
+	return readMessage(ctx, state, sv, station)
 }
 
-// holdCall appends call to the CSMS Calls kept for the station.
-func holdCall(state api.State, station string, call ocpp16json.Call) {
+// holdCall appends call to the CSMS Calls kept for the station. Perhaps no later
+// step reads it, so it returns an error for a Call that breaks its message
+// definition, or that a CSMS does not send (ADR 0036).
+func holdCall(state api.State, station string, call ocpp16json.Call) error {
+	harmless, ok := harmlessAnswers()[call.Action()]
+	if !ok {
+		return &api.RequirementError{Requirement: sectionFrame, Err: fmt.Errorf(
+			"ocpp16: station %q: the CSMS sent %q, which a CSMS does not send", station, call.Action(),
+		)}
+	}
+
+	if _, err := harmless(call.Payload()); err != nil {
+		return brokenRequest(call.Action(), fmt.Errorf("ocpp16: station %q: %s.req: %w", station, call.Action(), err))
+	}
+
 	held := popHeldCalls(state, station)
 	held.calls = append(held.calls, call)
 	state.Stash(heldCallsKey(station), held)
+
+	return nil
 }
 
 // takeHeldCall removes and returns the oldest CSMS Call kept for the

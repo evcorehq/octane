@@ -16,7 +16,7 @@ Meta
     Name:        Transaction identification-first timeout returns connector available
     Id:          transaction_identificationfirst_connection_timeout_available
     Spec-Ref:    OCPP-J 1.6 -4.9 StatusNotification, -4.1 Authorize
-    Tags:        transaction, charging, timeout, wire-only
+    Tags:        ocpp1.6, transaction, charging, timeout, wire-only
     Stations:    1
     Timeout:     600s
     Parameters:  connectorId, valid_idTag, connectionTimeOut

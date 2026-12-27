@@ -5,6 +5,7 @@
     "id": "boot_sequence_accepted",
     "specRef": "OCPP-J 1.6 -4.2 BootNotification, -4.9 StatusNotification, -4.6 Heartbeat",
     "tags": [
+      "ocpp1.6",
       "boot",
       "lifecycle",
       "wire-only"

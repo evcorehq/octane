@@ -13,7 +13,7 @@ Meta
     Name:        Configuration change accepted
     Id:          configuration_change_accepted
     Spec-Ref:    OCPP-J 1.6 -5.3 ChangeConfiguration
-    Tags:        configuration, csms-initiated, wire-only
+    Tags:        ocpp1.6, configuration, csms-initiated, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  key, value

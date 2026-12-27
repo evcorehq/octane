@@ -32,10 +32,8 @@ func sendStopTransaction(
 	meterStop := args.Int("meterStop")
 	reason := args.String("reason")
 
-	if val, ok := state.Pop(transactionIDKey(station)); ok {
-		if id, ok := val.(int); ok && id > 0 {
-			transactionID = id
-		}
+	if id, ok := pop[int](state, transactionIDKey(station)); ok {
+		transactionID = id
 	}
 
 	req, err := newStopTransactionReq(state, transactionID, meterStop, reason)

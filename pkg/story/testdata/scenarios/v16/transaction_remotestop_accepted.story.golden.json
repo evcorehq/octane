@@ -5,6 +5,7 @@
     "id": "transaction_remotestop_accepted",
     "specRef": "OCPP-J 1.6 -5.12 RemoteStopTransaction, -4.10 StopTransaction, -4.9 StatusNotification",
     "tags": [
+      "ocpp1.6",
       "transaction",
       "csms-initiated",
       "wire-only"

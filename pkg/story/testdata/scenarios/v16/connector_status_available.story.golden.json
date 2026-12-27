@@ -4,6 +4,7 @@
     "name": "Connector reported as Available",
     "id": "connector_status_available",
     "tags": [
+      "ocpp1.6",
       "helper",
       "lifecycle",
       "wire-only"

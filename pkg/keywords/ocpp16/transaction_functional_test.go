@@ -69,15 +69,18 @@ func Test_sendStartTransaction_sendsCALLFrameWithAllFields(t *testing.T) {
 func Test_csmsRespondsToStartTransaction_stashesTransactionId(t *testing.T) {
 	t.Parallel()
 
-	station := mock.NewMockStation()
-	state := newState(t, station)
+	// Zero and negative numbers are possible (errata v4.0, item 3.54).
+	for _, want := range []int{transactionIDPositive, 0, -1} {
+		station := mock.NewMockStation()
+		state := newState(t, station)
 
-	if err := startConf(t, state, station, float64(transactionIDPositive)); err != nil {
-		t.Fatalf("csmsRespondsToStartTransaction: %v", err)
-	}
+		if err := startConf(t, state, station, float64(want)); err != nil {
+			t.Fatalf("csmsRespondsToStartTransaction: %v", err)
+		}
 
-	if id, _ := state.Pop(transactionStashKey); id != transactionIDPositive {
-		t.Errorf("transactionId stash = %v, want %d", id, transactionIDPositive)
+		if id, _ := state.Pop(transactionStashKey); id != want {
+			t.Errorf("transactionId stash = %v, want %d", id, want)
+		}
 	}
 }
 

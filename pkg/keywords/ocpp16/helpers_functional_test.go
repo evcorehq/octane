@@ -5,6 +5,8 @@
 package ocpp16_test
 
 import (
+	"fmt"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -307,4 +309,27 @@ func requireSentCallResultPayload(
 	}
 
 	return payload
+}
+
+// csmsIDs counts the message ids of [newCSMSID].
+var csmsIDs atomic.Int64 //nolint:gochecknoglobals // the ids of all tests differ
+
+// newCSMSID returns a message id that no other CALL of the CSMS has.
+func newCSMSID() string {
+	return fmt.Sprintf("csms-next-%d", csmsIDs.Add(1))
+}
+
+// nextIDOf returns csmsUniqueID for the first CALL of the CSMS to the station, and
+// then other message ids.
+func nextIDOf(state *mock.State) string {
+	const key = "ocpp16:csms_ids:" + stationHandle
+
+	used, ok := state.Pop(key)
+	if !ok {
+		return csmsUniqueID
+	}
+
+	state.Stash(key, used)
+
+	return newCSMSID()
 }

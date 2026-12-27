@@ -21,13 +21,14 @@ Meta
     Name:        Transaction remote start connection timeout returns connector available
     Id:          transaction_remotestart_connection_timeout_available
     Spec-Ref:    OCPP-J 1.6 -5.11 RemoteStartTransaction, -4.1 Authorize, -4.9 StatusNotification
-    Tags:        transaction, csms-initiated, timeout, wire-only
+    Tags:        ocpp1.6, transaction, csms-initiated, timeout, wire-only
     Stations:    1
     Timeout:     600s
     Parameters:  connectorId, valid_idTag, connectionTimeOut
 
 Background
     Given the CSMS is reachable
+    And   the operator has registered station "CP01"
     And   the operator has provisioned id token "{valid_idTag}" with status "Accepted"
 
 Scenario: The CSMS starts a transaction remotely; no cable before the timeout

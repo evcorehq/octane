@@ -17,7 +17,7 @@
 Meta
     Name:      Station connection established
     Id:        station_connection_established
-    Tags:      helper, lifecycle, wire-only
+    Tags:      ocpp1.6, helper, lifecycle, wire-only
     Stations:  1
     Timeout:   10s
 

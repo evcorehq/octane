@@ -56,7 +56,7 @@ func receiveLocalList(
 	t.Helper()
 
 	station.QueueFrame([]any{
-		msgTypeCall, csmsUniqueID, actionSendLocalList,
+		msgTypeCall, nextIDOf(state), actionSendLocalList,
 		map[string]any{
 			"listVersion":            float64(listVersion),
 			"localAuthorizationList": entries,

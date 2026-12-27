@@ -13,7 +13,7 @@ Meta
     Name:        Authorize with an unknown idTag invalid
     Id:          authorize_idtag_invalid
     Spec-Ref:    OCPP-J 1.6 -4.1 Authorize, -7.2 AuthorizationStatus
-    Tags:        authorize, wire-only
+    Tags:        ocpp1.6, authorize, wire-only
     Stations:    1
     Timeout:     120s
     Parameters:  unknown_idTag

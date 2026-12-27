@@ -19,7 +19,7 @@ Meta
     Name:        Charging profiles set and cleared
     Id:          chargingprofile_clear_accepted
     Spec-Ref:    OCPP-J 1.6 -5.5 ClearChargingProfile, -5.16 SetChargingProfile, -6.13 ClearChargingProfile.req
-    Tags:        smartcharging, transaction, csms-initiated, wire-only
+    Tags:        ocpp1.6, smartcharging, transaction, csms-initiated, wire-only
     Stations:    1
     Timeout:     390s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
@@ -37,6 +37,7 @@ Scenario: CSMS sets three profiles and clears them in three ways
     When  the CSMS sends SetChargingProfile with purpose "ChargePointMaxProfile" and stackLevel 0
           for connector 0 to station "CP01" within 30 seconds
     Then  the charging profile of station "CP01" has a chargingProfileId of its own
+    And   the charging profile of station "CP01" has an absolute or relative schedule with limit "6.0"
     And   station "CP01" responds to SetChargingProfile with status "Accepted"
 
     Given the operator asks the CSMS to send SetChargingProfile 2 with purpose "TxDefaultProfile"
@@ -44,6 +45,7 @@ Scenario: CSMS sets three profiles and clears them in three ways
     When  the CSMS sends SetChargingProfile with purpose "TxDefaultProfile" and stackLevel 0
           for connector {connectorId} to station "CP01" within 30 seconds
     Then  the charging profile of station "CP01" has a chargingProfileId of its own
+    And   the charging profile of station "CP01" has an absolute or relative schedule with limit "6.0"
     And   station "CP01" responds to SetChargingProfile with status "Accepted"
 
     Given the operator asks the CSMS to send SetChargingProfile 3 with purpose "TxProfile"
@@ -51,6 +53,7 @@ Scenario: CSMS sets three profiles and clears them in three ways
     When  the CSMS sends SetChargingProfile with purpose "TxProfile" and stackLevel 0
           for connector {connectorId} to station "CP01" within 30 seconds
     Then  the charging profile of station "CP01" has a chargingProfileId of its own
+    And   the charging profile of station "CP01" has an absolute or relative schedule with limit "6.0"
     And   station "CP01" responds to SetChargingProfile with status "Accepted"
 
     Given the operator asks the CSMS to send ClearChargingProfile

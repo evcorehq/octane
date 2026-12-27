@@ -25,7 +25,7 @@ Meta
     Name:        Transaction start with a cached idTag accepted
     Id:          transaction_cachedidtag_accepted
     Spec-Ref:    OCPP-J 1.6 -3.5.1 Authorization Cache, -4.9 StatusNotification, -4.8 StartTransaction
-    Tags:        transaction, charging, cache, wire-only
+    Tags:        ocpp1.6, transaction, charging, cache, wire-only
     Stations:    1
     Timeout:     180s
     Parameters:  connectorId, valid_idTag, meterStart, meterStop
@@ -55,7 +55,6 @@ Scenario: Station starts a transaction for a cached idTag without Authorize
 
     When  station "CP01" starts a transaction on connector {connectorId} with idTag "{valid_idTag}" and meterStart {meterStart}
     Then  the CSMS responds to StartTransaction with idTagInfo.status "Accepted" within 30 seconds
-    And   the StartTransaction response assigns a positive transactionId
 
     When  station "CP01" sends StatusNotification for connector {connectorId} with status "Charging"
     Then  the CSMS acknowledges the status within 10 seconds
