@@ -92,7 +92,7 @@ only if **all** components match the current invocation:
 |---|---|
 | `test_id` | the story's `Id` |
 | `scope_key` | station handle (`per-station`), run ID (`per-run`), or empty (`global`) |
-| `csms_endpoint_sha` | hash of the CSMS addresses, the client certificate, the TLS check, and whether there is a control endpoint |
+| `csms_endpoint_sha` | hash of the CSMS addresses, the client certificate, the CA file, and whether there is a control endpoint |
 | `octane_version` | the binary's build info |
 | `ocpp_version` | from the story or config |
 | `story_content_sha` | the story file **plus all of its prerequisites' content** |

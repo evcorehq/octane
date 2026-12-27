@@ -104,9 +104,13 @@ type Security struct {
 	// or TLSECDSAURL when that is empty too.
 	ClientCertificateECDSAURL string
 
-	// RootCAs are the CAs that the station trusts for profiles 2 and 3. Nil
+	// RootCAs are the CAs that the station trusts on each TLS connection. Nil
 	// means the CAs of the system.
 	RootCAs *x509.CertPool
+
+	// RootCAsHash names the content of RootCAs in the cache key, because a
+	// [x509.CertPool] does not give its certificates back. Empty without RootCAs.
+	RootCAsHash string
 
 	// StationPassword is the password of every station, in the form of
 	// the configuration key AuthorizationKey: 16 to 20 bytes in

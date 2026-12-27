@@ -5,7 +5,7 @@
 - **Amended:** 2026-12-25 — by ADR 0028: security profile 3
 - **Amended:** 2026-12-27 — the option `--insecure-skip-verify` is gone. OCTANE
   verifies the certificate of the CSMS on every TLS connection, and trusts the
-  CAs of `--csms-ca-file` on each of them
+  CAs of `--csms-ca-file` on each of them. ADR 0044 says how it checks the name
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** IV (Determinism) — kept; X
   (Security) — kept; XI (Conformance Is Verified On the Wire) — kept;

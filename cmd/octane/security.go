@@ -4,6 +4,7 @@ package main
 
 import (
 	"cmp"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
@@ -72,7 +73,7 @@ func registerRunSecurityFlags(cmd *cobra.Command, flags *runFlagsT) {
 		&flags.csmsCAFile,
 		flagCAFile,
 		"",
-		"PEM file with the CAs that stations trust for security profiles 2 and 3 (default: the CAs of the system)",
+		"PEM file with the CAs that stations trust on TLS connections (default: the CAs of the system)",
 	)
 }
 
@@ -180,12 +181,9 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		}
 	}
 
-	roots, err := loadRoots(flags.csmsCAFile)
-	if err != nil {
+	if err := loadRoots(&security, flags.csmsCAFile); err != nil {
 		return api.Security{}, fmt.Errorf("--%s: %w", flagCAFile, err)
 	}
-
-	security.RootCAs = roots
 
 	if err := loadStationCertificates(&security, flags); err != nil {
 		return api.Security{}, err
@@ -266,22 +264,25 @@ func checkEndpoint(endpoint string, schemes ...string) error {
 	return nil
 }
 
-// loadRoots reads the CAs of a PEM file. It returns nil, which means the CAs
-// of the system, when path is empty.
-func loadRoots(path string) (*x509.CertPool, error) {
+// loadRoots adds the CAs of a PEM file to security. Without a path the stations
+// trust the CAs of the system.
+func loadRoots(security *api.Security, path string) error {
 	if path == "" {
-		return nil, nil //nolint:nilnil // nil means the CAs of the system, as in crypto/tls
+		return nil
 	}
 
 	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
-		return nil, fmt.Errorf("read: %w", err)
+		return fmt.Errorf("read: %w", err)
 	}
 
 	roots := x509.NewCertPool()
 	if !roots.AppendCertsFromPEM(data) {
-		return nil, fmt.Errorf("%w: %q", errNoCertificate, path)
+		return fmt.Errorf("%w: %q", errNoCertificate, path)
 	}
 
-	return roots, nil
+	security.RootCAs = roots
+	security.RootCAsHash = fmt.Sprintf("%x", sha256.Sum256(data))
+
+	return nil
 }

@@ -47,7 +47,8 @@ var errUnsupportedScheme = errors.New(
 // [*SubprotocolMismatchError]. If the server answers the upgrade request with
 // a status other than 101, Dial returns [*UpgradeRefusedError].
 //
-// Dial always verifies the certificate of the server.
+// Dial always verifies the certificate of the server. The name of the server is
+// in the subjectAltName or, without one, in the commonName (ADR 0044).
 //
 // The context passed to Dial governs the WebSocket upgrade only. The returned
 // [Station] uses its own internal context for the reader goroutine; cancelling
@@ -70,9 +71,7 @@ func Dial(
 		)
 	}
 
-	safeURL := sanitizeURL(parsed)
-
-	conn, maxBytes, err := dialWebSocket(ctx, rawURL, safeURL, opts)
+	conn, maxBytes, err := dialWebSocket(ctx, parsed, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -89,10 +88,11 @@ func Dial(
 // limit, or an error.
 func dialWebSocket(
 	ctx context.Context,
-	rawURL string,
-	safeURL string,
+	address *url.URL,
 	opts DialOptions,
 ) (*websocket.Conn, int64, error) {
+	safeURL := sanitizeURL(address)
+
 	maxBytes := opts.MaxFrameBytes
 	if maxBytes <= 0 {
 		maxBytes = defaultMaxFrameBytes
@@ -107,7 +107,7 @@ func dialWebSocket(
 	defer cancel()
 
 	wsOpts := &websocket.DialOptions{
-		HTTPClient:      buildHTTPClient(buildTLSConfig(opts.TLSConfig)),
+		HTTPClient:      buildHTTPClient(buildTLSConfig(opts.TLSConfig, address.Hostname())),
 		HTTPHeader:      buildHeader(opts.BasicAuth),
 		Subprotocols:    opts.Subprotocols,
 		CompressionMode: websocket.CompressionDisabled,
@@ -117,7 +117,7 @@ func dialWebSocket(
 	// station is not idle, so it stays open.
 	defer wsOpts.HTTPClient.CloseIdleConnections()
 
-	conn, resp, err := websocket.Dial(dialCtx, rawURL, wsOpts)
+	conn, resp, err := websocket.Dial(dialCtx, address.String(), wsOpts)
 	if resp != nil && resp.Body != nil {
 		_ = resp.Body.Close()
 	}
@@ -173,18 +173,21 @@ func validateSubprotocol(
 // a config with a lower MinVersion, it is raised to tls.VersionTLS12 per NIST
 // SP 800-52 Rev. 2 and the OCA Security Profile for OCPP 1.6.
 //
-// The original config is cloned to avoid mutating a value shared by the caller.
-func buildTLSConfig(given *tls.Config) *tls.Config {
-	if given == nil {
-		return nil // nil → system defaults, always TLS 1.2+ in modern Go
-	}
-
+// The config verifies that the certificate of the server names host. given is
+// cloned to avoid mutating a value shared by the caller. Nil means the defaults
+// of crypto/tls.
+func buildTLSConfig(given *tls.Config, host string) *tls.Config {
 	cfg := given.Clone()
+	if cfg == nil {
+		cfg = new(tls.Config)
+	}
 
 	// Enforce TLS 1.2 floor regardless of caller-supplied value.
 	if cfg.MinVersion < tls.VersionTLS12 {
 		cfg.MinVersion = tls.VersionTLS12
 	}
+
+	verifyServer(cfg, host)
 
 	return cfg
 }

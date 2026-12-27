@@ -215,11 +215,11 @@ func profileDial(
 		return "", none, errNoCSMSEndpoint
 	}
 
-	options := transport.DialOptions{Subprotocols: []string{version.Subprotocol()}}
-	if profile >= api.SecurityProfileTLS {
-		options.TLSConfig = &tls.Config{
+	options := transport.DialOptions{
+		Subprotocols: []string{version.Subprotocol()},
+		TLSConfig: &tls.Config{
 			RootCAs: security.RootCAs, MinVersion: tls.VersionTLS12, CipherSuites: stationSuites(),
-		}
+		},
 	}
 
 	if err := prove(state, version, station, profile, proof, &options); err != nil {

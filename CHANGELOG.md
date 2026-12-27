@@ -21,6 +21,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- A key that Octane does not know in `octane.yml`, such as a removed or misspelled one, is an
+  error with exit code 64. Before, Octane ignored it.
 - `octane run` and `octane validate stories` exit with 64 when they find no story. Before, a
   wrong path gave a green job.
 - `--csms-endpoint` must start with `ws://`, `wss://`, `http://` or `https://`. Another address
@@ -67,6 +69,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- A CSMS certificate that has its name only in the commonName, as OCPP asks for
+  (A00.FR.309), is valid (ADR 0044). Before, every TLS story failed.
+- `the CSMS presents a valid server certificate` accepts the certificate of a CSMS with more
+  than one address: the subjectAltName has the commonName and the host (A00.FR.511).
+- `--csms-ca-file` applies to every TLS connection. A `wss` address in `--csms-endpoint` and
+  `octane adapter check` did not use it.
+- A run with another `--csms-ca-file` no longer takes a result from the cache.
 - The live output, the reports and the cache no longer show a password that is in an error
   message or in the reason of a skip.
 - The client of the control adapter follows no redirect, so its token stays with the adapter.

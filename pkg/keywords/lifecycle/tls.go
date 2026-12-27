@@ -35,7 +35,8 @@ const (
 // 2.6): a CA that the station trusts signed it (A00.FR.307), its key is long
 // enough (A00.FR.502, A00.FR.503), it has a serial number (A00.FR.508), and
 // its subject names the organization (A00.FR.509) and the domain name of the
-// server (A00.FR.510).
+// server (A00.FR.510), or another address of the CSMS that is in the
+// subjectAltName next to it (note at A00.FR.511).
 func csmsPresentsValidCertificate(ctx context.Context, state api.State, _ api.Args) error {
 	endpoints, err := tlsEndpoints(state.Security(), api.SecurityProfileTLS)
 	if err != nil {
@@ -110,11 +111,18 @@ func checkCertificate(certificate *x509.Certificate, host string) error {
 		broken = append(broken, breaks("A00.FR.509", errors.New("the subject has no organizationName")))
 	}
 
-	if name := certificate.Subject.CommonName; !strings.EqualFold(name, host) {
+	if name := certificate.Subject.CommonName; !strings.EqualFold(name, host) && !namesBoth(certificate, name, host) {
 		broken = append(broken, breaks("A00.FR.510", fmt.Errorf("commonName %q, want the domain name %q", name, host)))
 	}
 
 	return errors.Join(append(broken, checkKeySize(certificate.PublicKey))...)
+}
+
+// namesBoth reports whether the subjectAltName of certificate holds name and
+// host. A CSMS with more than one address may present such a certificate (note at
+// A00.FR.511).
+func namesBoth(certificate *x509.Certificate, name, host string) bool {
+	return certificate.VerifyHostname(name) == nil && certificate.VerifyHostname(host) == nil
 }
 
 // breaks returns err with the requirement that the CSMS broke.

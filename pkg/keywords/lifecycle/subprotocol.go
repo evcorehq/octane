@@ -4,6 +4,7 @@ package lifecycle
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"slices"
@@ -70,6 +71,7 @@ func offerSubprotocols(
 
 	sta, err := transport.Dial(ctx, url, transport.DialOptions{
 		Subprotocols: requested,
+		TLSConfig:    &tls.Config{RootCAs: state.Security().RootCAs, MinVersion: tls.VersionTLS12},
 	})
 	if err != nil {
 		offer.err = err

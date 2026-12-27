@@ -6,6 +6,7 @@ package adaptercheck_test
 
 import (
 	"context"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -377,11 +378,39 @@ func TestRunCommand(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			got := adaptercheck.RunCommand(t.Context(), strings.Replace(server.URL, "http", "ws", 1), client)
+			got := adaptercheck.RunCommand(t.Context(), strings.Replace(server.URL, "http", "ws", 1), nil, client)
 			if got.Status != tc.want || !strings.Contains(got.Detail, tc.detail) {
 				t.Errorf("RunCommand = %+v, want %q and %q", got, tc.want, tc.detail)
 			}
 		})
+	}
+}
+
+// The station trusts the CA of the CSMS that the operator names.
+func TestRunCommand_PrivateCA(t *testing.T) {
+	t.Parallel()
+
+	adapter := csms(t, types.RegistrationStatusAccepted, http.StatusAccepted, "")
+
+	client, err := control.New(adapter.URL, "", adapter.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	server := httptest.NewTLSServer(adapter.Config.Handler)
+	defer server.Close()
+
+	roots := x509.NewCertPool()
+	roots.AddCert(server.Certificate())
+
+	endpoint := strings.Replace(server.URL, "http", "ws", 1)
+
+	if got := adaptercheck.RunCommand(t.Context(), endpoint, roots, client); got.Status != adaptercheck.Works {
+		t.Errorf("RunCommand with the CA = %+v, want it to work", got)
+	}
+
+	if got := adaptercheck.RunCommand(t.Context(), endpoint, nil, client); got.Status != adaptercheck.Breaks {
+		t.Errorf("RunCommand without the CA = %+v, want an error", got)
 	}
 }
 
@@ -397,7 +426,7 @@ func TestRunCommand_NoCSMS(t *testing.T) {
 	}
 
 	for _, endpoint := range []string{"ws://127.0.0.1:1", "ws://[::1"} {
-		if got := adaptercheck.RunCommand(t.Context(), endpoint, client); got.Status != adaptercheck.Breaks {
+		if got := adaptercheck.RunCommand(t.Context(), endpoint, nil, client); got.Status != adaptercheck.Breaks {
 			t.Errorf("RunCommand(%q) = %+v", endpoint, got)
 		}
 	}
