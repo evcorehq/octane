@@ -71,7 +71,6 @@ A list has spaces or line ends between its values.
 | `progress`             | no       | `""`         | Watch the run in the log: `text` or `json` (ADR 0033).         |
 | `max-parallel`         | no       | `""`         | Maximum number of stories run concurrently. Empty takes `maxParallel` of `octane.yml`, or 1. |
 | `no-cache`             | no       | `false`      | Set to `true` to bypass the result cache.                      |
-| `insecure-skip-verify` | no       | `false`      | Set to `true` to disable TLS verification (never in production). |
 | `compare-to`           | no       | `""`         | Baseline `octane.json` or report directory. After the run, `octane compare` checks the new report against it; the step fails when they differ. |
 | `score`                | no       | `false`      | Set to `true` to rate the CSMS after the run (`octane score`, ADR 0034). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
 

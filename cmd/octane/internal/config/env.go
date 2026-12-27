@@ -20,10 +20,8 @@ import (
 //   - OCTANE_OCPP_VERSION          → [Config.OCPPVersion]
 //   - OCTANE_LOCK_TIMEOUT          → [Config.LockTimeout]
 //     (parsed as duration)
-//   - OCTANE_INSECURE_SKIP_VERIFY  → [Config.InsecureSkipVerify]
-//     (parsed as bool, such as "true" or "0")
 //
-// If a numeric, duration or bool variable is present but cannot be parsed,
+// If a numeric or duration variable is present but cannot be parsed,
 // ApplyEnv leaves that field unchanged and silently drops the
 // invalid value. Strict validation of the final [Config] is the
 // caller's responsibility after all layers have been applied.
@@ -37,11 +35,6 @@ func ApplyEnv(cfg Config) Config {
 
 	if timeout, err := time.ParseDuration(os.Getenv("OCTANE_LOCK_TIMEOUT")); err == nil {
 		cfg.LockTimeout = timeout
-	}
-
-	// The CLI prints a warning when this is on.
-	if skip, err := strconv.ParseBool(os.Getenv("OCTANE_INSECURE_SKIP_VERIFY")); err == nil {
-		cfg.InsecureSkipVerify = skip
 	}
 
 	return cfg

@@ -47,13 +47,12 @@ func Test_applyRunFlagOverrides_noFlagsKeepsConfig(t *testing.T) {
 	t.Parallel()
 
 	cfg := config.Config{
-		StoriesDir:         "stories",
-		CacheDir:           "/file/cache",
-		MaxParallel:        3,
-		OCPPVersion:        "1.6",
-		LockTimeout:        time.Minute,
-		InsecureSkipVerify: true,
-		Parameters:         map[string]string{"meterStart": "1"},
+		StoriesDir:  "stories",
+		CacheDir:    "/file/cache",
+		MaxParallel: 3,
+		OCPPVersion: "1.6",
+		LockTimeout: time.Minute,
+		Parameters:  map[string]string{"meterStart": "1"},
 	}
 
 	got := applyRunFlagOverrides(cfg, &globalFlagsT{}, &runFlagsT{})
@@ -70,22 +69,20 @@ func Test_applyRunFlagOverrides_everyFlagWins(t *testing.T) {
 	cfg.Parameters = map[string]string{"meterStart": "1", "vendor": "ACME"}
 
 	got := applyRunFlagOverrides(cfg, &globalFlagsT{cacheDir: "/flag/cache"}, &runFlagsT{
-		maxParallel:        3,
-		ocppVersion:        "2.1",
-		lockTimeout:        time.Second,
-		insecureSkipVerify: true,
-		params:             []string{"meterStart=2"},
-		changed:            func(string) bool { return true },
+		maxParallel: 3,
+		ocppVersion: "2.1",
+		lockTimeout: time.Second,
+		params:      []string{"meterStart=2"},
+		changed:     func(string) bool { return true },
 	})
 
 	want := config.Config{
-		StoriesDir:         "scenarios",
-		CacheDir:           "/flag/cache",
-		MaxParallel:        3,
-		OCPPVersion:        "2.1",
-		LockTimeout:        time.Second,
-		InsecureSkipVerify: true,
-		Parameters:         map[string]string{"meterStart": "2", "vendor": "ACME"},
+		StoriesDir:  "scenarios",
+		CacheDir:    "/flag/cache",
+		MaxParallel: 3,
+		OCPPVersion: "2.1",
+		LockTimeout: time.Second,
+		Parameters:  map[string]string{"meterStart": "2", "vendor": "ACME"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("applyRunFlagOverrides = %+v, want %+v", got, want)
@@ -96,19 +93,18 @@ func Test_applyRunFlagOverrides_zeroValueWins(t *testing.T) {
 	t.Parallel()
 
 	cfg := config.Default()
-	cfg.InsecureSkipVerify = true
 
 	flags := &runFlagsT{}
 	cmd := &cobra.Command{}
 	registerRunExecutionFlags(cmd, flags)
 
-	err := cmd.ParseFlags([]string{"--max-parallel", "0", "--lock-timeout", "0", "--insecure-skip-verify=false"})
+	err := cmd.ParseFlags([]string{"--max-parallel", "0", "--lock-timeout", "0"})
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	got := applyRunFlagOverrides(cfg, &globalFlagsT{}, flags)
-	if got.MaxParallel != 0 || got.LockTimeout != 0 || got.InsecureSkipVerify {
+	if got.MaxParallel != 0 || got.LockTimeout != 0 {
 		t.Errorf("applyRunFlagOverrides = %+v, want the zero values of the flags", got)
 	}
 }

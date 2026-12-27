@@ -260,19 +260,6 @@ func TestCachePrune_examplesOfHelp(t *testing.T) {
 	}
 }
 
-// A flag also turns off what octane.yml turns on.
-//
-//nolint:paralleltest // swaps os.Stdout and os.Stderr
-func TestRunCommand_flagTurnsOff(t *testing.T) {
-	config := writeFile(t, t.TempDir(), "octane.yml", "insecureSkipVerify: true\n")
-
-	got := runOctane(t, "--config", config, "run", "--insecure-skip-verify=false", "--story", "none",
-		"--csms-endpoint", "ws://127.0.0.1:9", validStoryPath)
-	if got.code != exitcode.ConfigError || strings.Contains(got.stderr, "TLS") {
-		t.Errorf("code %d, stderr %q, want no warning about TLS", got.code, got.stderr)
-	}
-}
-
 // A name with glob characters is not a pattern.
 func TestReportFile_globCharacters(t *testing.T) {
 	t.Parallel()

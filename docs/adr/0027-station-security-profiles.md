@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-12-25
 - **Amended:** 2026-12-25 — by ADR 0028: security profile 3
+- **Amended:** 2026-12-27 — the option `--insecure-skip-verify` is gone. OCTANE
+  verifies the certificate of the CSMS on every TLS connection, and trusts the
+  CAs of `--csms-ca-file` on each of them
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** IV (Determinism) — kept; X
   (Security) — kept; XI (Conformance Is Verified On the Wire) — kept;
@@ -54,8 +57,8 @@ A step that needs a setting that is not there ends the story as
 `skipped` with a finding that names the missing setting. The CSMS has
 shown nothing on the wire, so `failed` would be wrong (ADR 0026).
 
-`--insecure-skip-verify` does not apply to these connections. A story
-about profile 2 that ignores the server certificate checks nothing.
+No option turns off the check of the server certificate. A story about
+profile 2 that ignores it checks nothing.
 
 ### 3. The new password is derived, not configured
 

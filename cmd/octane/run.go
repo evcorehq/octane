@@ -40,20 +40,19 @@ type runFlagsT struct {
 	// filter holds the flags that select stories (ADR 0033).
 	filter filterFlagsT
 
-	maxParallel        int
-	shard              string
-	ocppVersion        string
-	lockTimeout        time.Duration
-	noWait             bool
-	insecureSkipVerify bool
-	reportDir          string
-	reportFormats      []string
-	progress           string
-	noTraceOnPass      bool
-	csmsEndpoint       string
-	controlEndpoint    string
-	fleetEndpoint      string
-	fleetCSMSEndpoint  string
+	maxParallel       int
+	shard             string
+	ocppVersion       string
+	lockTimeout       time.Duration
+	noWait            bool
+	reportDir         string
+	reportFormats     []string
+	progress          string
+	noTraceOnPass     bool
+	csmsEndpoint      string
+	controlEndpoint   string
+	fleetEndpoint     string
+	fleetCSMSEndpoint string
 
 	// Settings for security profiles (ADR 0027).
 	csmsBasicAuthEndpoint string
@@ -98,9 +97,8 @@ func (f *runFlagsT) isGiven(name string) bool {
 
 // Flags whose zero value also replaces the one of octane.yml.
 const (
-	flagMaxParallel        = "max-parallel"
-	flagLockTimeout        = "lock-timeout"
-	flagInsecureSkipVerify = "insecure-skip-verify"
+	flagMaxParallel = "max-parallel"
+	flagLockTimeout = "lock-timeout"
 )
 
 const (
@@ -219,13 +217,6 @@ func registerRunExecutionFlags(cmd *cobra.Command, flags *runFlagsT) {
 		"no-wait",
 		false,
 		"fail immediately when a cache lock is busy instead of waiting",
-	)
-
-	cmdFlags.BoolVar(
-		&flags.insecureSkipVerify,
-		flagInsecureSkipVerify,
-		false,
-		"disable TLS certificate verification (WARNING: insecure)",
 	)
 
 	cmdFlags.StringVar(
@@ -383,26 +374,25 @@ func newRunnerConfig(
 	flags *runFlagsT,
 ) runner.Config {
 	return runner.Config{
-		StoryPaths:         storyPaths,
-		MaxParallel:        cfg.MaxParallel,
-		LockTimeout:        cfg.LockTimeout,
-		NoWait:             flags.noWait || cfg.LockTimeout == 0,
-		Filter:             mustFilter(&flags.filter),
-		ShardIndex:         shard.index,
-		ShardTotal:         shard.total,
-		CacheDir:           cfg.CacheDir,
-		NoCache:            globalFlags.noCache,
-		OctaneVersion:      version + " " + commit,
-		NoTraceOnPass:      flags.noTraceOnPass,
-		OCPPVersion:        cfg.OCPPVersion,
-		InsecureSkipVerify: cfg.InsecureSkipVerify,
-		CSMSEndpoint:       flags.csmsEndpoint,
-		Control:            newControlClient(flags),
-		Fleet:              newFleetClient(flags),
-		Security:           mustSecurity(flags),
-		Values:             mustValues(flags.valuesFile),
-		Skips:              mustSkips(flags),
-		Parameters:         cfg.Parameters,
+		StoryPaths:    storyPaths,
+		MaxParallel:   cfg.MaxParallel,
+		LockTimeout:   cfg.LockTimeout,
+		NoWait:        flags.noWait || cfg.LockTimeout == 0,
+		Filter:        mustFilter(&flags.filter),
+		ShardIndex:    shard.index,
+		ShardTotal:    shard.total,
+		CacheDir:      cfg.CacheDir,
+		NoCache:       globalFlags.noCache,
+		OctaneVersion: version + " " + commit,
+		NoTraceOnPass: flags.noTraceOnPass,
+		OCPPVersion:   cfg.OCPPVersion,
+		CSMSEndpoint:  flags.csmsEndpoint,
+		Control:       newControlClient(flags),
+		Fleet:         newFleetClient(flags),
+		Security:      mustSecurity(flags),
+		Values:        mustValues(flags.valuesFile),
+		Skips:         mustSkips(flags),
+		Parameters:    cfg.Parameters,
 	}
 }
 
@@ -415,14 +405,6 @@ func loadRunConfig(
 	flags *runFlagsT,
 ) (config.Config, shardSpec) {
 	cfg := applyRunFlagOverrides(mustConfig(globalFlags), globalFlags, flags)
-
-	if cfg.InsecureSkipVerify {
-		_, _ = fmt.Fprintln(
-			os.Stderr,
-			"WARNING: --insecure-skip-verify is set;"+
-				" TLS certificate verification is disabled",
-		)
-	}
 
 	if _, isKnown := api.ParseOCPPVersion(cfg.OCPPVersion); !isKnown && cfg.OCPPVersion != "" {
 		dieErrf(
@@ -561,10 +543,6 @@ func applyRunFlagOverrides(
 
 	if flags.isGiven(flagLockTimeout) {
 		cfg.LockTimeout = flags.lockTimeout
-	}
-
-	if flags.isGiven(flagInsecureSkipVerify) {
-		cfg.InsecureSkipVerify = flags.insecureSkipVerify
 	}
 
 	overrides, err := parseParameterOverrides(flags.params)

@@ -45,9 +45,6 @@ ocppVersion: ""
 # Maximum time to wait when acquiring a per-cache-key lock.
 lockTimeout: 60s
 
-# Disable TLS certificate verification. Never use in production.
-insecureSkipVerify: false
-
 # Runtime values for placeholders declared in story Meta Parameters.
 parameters:
   connectorId: "1"
@@ -64,7 +61,6 @@ parameters:
 | `maxParallel` | int | `1` | `OCTANE_MAX_PARALLEL` |
 | `ocppVersion` | string | `` | `OCTANE_OCPP_VERSION` |
 | `lockTimeout` | duration | `60s` | `OCTANE_LOCK_TIMEOUT` |
-| `insecureSkipVerify` | bool | `false` | `OCTANE_INSECURE_SKIP_VERIFY` |
 | `parameters` | map | `{}` | `--param name=value` |
 
 ## Environment Variables
@@ -75,7 +71,6 @@ parameters:
 | `OCTANE_MAX_PARALLEL` | int | `--max-parallel` | `maxParallel` | Maximum concurrent stories. |
 | `OCTANE_OCPP_VERSION` | string | `--ocpp-version` | `ocppVersion` | Restrict run to this OCPP version. |
 | `OCTANE_LOCK_TIMEOUT` | duration | `--lock-timeout` | `lockTimeout` | Cache-lock acquisition timeout. |
-| `OCTANE_INSECURE_SKIP_VERIFY` | bool | `--insecure-skip-verify` | `insecureSkipVerify` | `true` or `1` disables TLS verification, `false` or `0` enables it. |
 | `OCTANE_CONTROL_TOKEN` | string | — | — | Bearer token for the control adapter set with `--control-endpoint` (ADR 0021). Never written to reports or the cache. |
 | `OCTANE_STATION_PASSWORD` | string | — | — | Password of the stations for security profiles 1 and 2 (ADR 0027): 16 to 20 bytes in hexadecimal form, as in the configuration key `AuthorizationKey`. Never written to reports or the cache. |
 

@@ -8,7 +8,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/url"
 	"slices"
@@ -48,8 +47,7 @@ var errUnsupportedScheme = errors.New(
 // [*SubprotocolMismatchError]. If the server answers the upgrade request with
 // a status other than 101, Dial returns [*UpgradeRefusedError].
 //
-// TLS verification is on by default. Setting [DialOptions.InsecureSkipVerify]
-// to true disables certificate validation and emits a WARNING via [log/slog].
+// Dial always verifies the certificate of the server.
 //
 // The context passed to Dial governs the WebSocket upgrade only. The returned
 // [Station] uses its own internal context for the reader goroutine; cancelling
@@ -109,7 +107,7 @@ func dialWebSocket(
 	defer cancel()
 
 	wsOpts := &websocket.DialOptions{
-		HTTPClient:      buildHTTPClient(buildTLSConfig(safeURL, opts)),
+		HTTPClient:      buildHTTPClient(buildTLSConfig(opts.TLSConfig)),
 		HTTPHeader:      buildHeader(opts.BasicAuth),
 		Subprotocols:    opts.Subprotocols,
 		CompressionMode: websocket.CompressionDisabled,
@@ -175,33 +173,17 @@ func validateSubprotocol(
 // a config with a lower MinVersion, it is raised to tls.VersionTLS12 per NIST
 // SP 800-52 Rev. 2 and the OCA Security Profile for OCPP 1.6.
 //
-// If opts.InsecureSkipVerify is true a warning is logged and the config's
-// InsecureSkipVerify field is set. The original config is cloned to avoid
-// mutating a value shared by the caller.
-func buildTLSConfig(safeURL string, opts DialOptions) *tls.Config {
-	if !opts.InsecureSkipVerify && opts.TLSConfig == nil {
+// The original config is cloned to avoid mutating a value shared by the caller.
+func buildTLSConfig(given *tls.Config) *tls.Config {
+	if given == nil {
 		return nil // nil → system defaults, always TLS 1.2+ in modern Go
 	}
 
-	cfg := opts.TLSConfig.Clone()
-	if cfg == nil {
-		cfg = new(tls.Config)
-	}
+	cfg := given.Clone()
 
 	// Enforce TLS 1.2 floor regardless of caller-supplied value.
 	if cfg.MinVersion < tls.VersionTLS12 {
 		cfg.MinVersion = tls.VersionTLS12
-	}
-
-	if opts.InsecureSkipVerify {
-		slog.Warn(
-			"TLS certificate verification is disabled",
-			"url", safeURL,
-			"note", "insecure-skip-verify is set; every report will carry a "+
-				"banner-level finding",
-		)
-
-		cfg.InsecureSkipVerify = true
 	}
 
 	return cfg

@@ -29,7 +29,6 @@ func TestApplyEnv_SetsEveryField(t *testing.T) {
 	t.Setenv("OCTANE_OCPP_VERSION", fileOCPPVersion)
 	t.Setenv("OCTANE_MAX_PARALLEL", "4")
 	t.Setenv("OCTANE_LOCK_TIMEOUT", "90s")
-	t.Setenv("OCTANE_INSECURE_SKIP_VERIFY", "true")
 
 	got := config.ApplyEnv(config.Default())
 
@@ -48,35 +47,6 @@ func TestApplyEnv_SetsEveryField(t *testing.T) {
 	if got.LockTimeout != envLockTimeout {
 		t.Errorf("LockTimeout = %v, want %v", got.LockTimeout, envLockTimeout)
 	}
-
-	if !got.InsecureSkipVerify {
-		t.Error("InsecureSkipVerify = false, want true")
-	}
-}
-
-// TestApplyEnv_SkipVerifyAcceptsOne asserts that "1" also turns on
-// InsecureSkipVerify.
-func TestApplyEnv_SkipVerifyAcceptsOne(t *testing.T) {
-	t.Setenv("OCTANE_INSECURE_SKIP_VERIFY", "1")
-
-	got := config.ApplyEnv(config.Default())
-
-	if !got.InsecureSkipVerify {
-		t.Error("InsecureSkipVerify = false, want true")
-	}
-}
-
-// TestApplyEnv_SkipVerifyTurnsOff asserts that the variable also turns off
-// what octane.yml turns on.
-func TestApplyEnv_SkipVerifyTurnsOff(t *testing.T) {
-	cfg := config.Default()
-	cfg.InsecureSkipVerify = true
-
-	t.Setenv("OCTANE_INSECURE_SKIP_VERIFY", "false")
-
-	if config.ApplyEnv(cfg).InsecureSkipVerify {
-		t.Error("InsecureSkipVerify = true, want false")
-	}
 }
 
 // TestApplyEnv_InvalidNumbersLeaveDefaults asserts that a value that does
@@ -84,7 +54,6 @@ func TestApplyEnv_SkipVerifyTurnsOff(t *testing.T) {
 func TestApplyEnv_InvalidNumbersLeaveDefaults(t *testing.T) {
 	t.Setenv("OCTANE_MAX_PARALLEL", "many")
 	t.Setenv("OCTANE_LOCK_TIMEOUT", "soon")
-	t.Setenv("OCTANE_INSECURE_SKIP_VERIFY", "yes")
 
 	want := config.Default()
 	got := config.ApplyEnv(want)
@@ -96,10 +65,6 @@ func TestApplyEnv_InvalidNumbersLeaveDefaults(t *testing.T) {
 	if got.LockTimeout != want.LockTimeout {
 		t.Errorf("LockTimeout = %v, want %v", got.LockTimeout, want.LockTimeout)
 	}
-
-	if got.InsecureSkipVerify {
-		t.Error("InsecureSkipVerify = true, want false")
-	}
 }
 
 // TestApplyEnv_UnsetLeavesDefaults asserts that empty variables change
@@ -107,7 +72,7 @@ func TestApplyEnv_InvalidNumbersLeaveDefaults(t *testing.T) {
 func TestApplyEnv_UnsetLeavesDefaults(t *testing.T) {
 	for _, name := range []string{
 		"OCTANE_CACHE_DIR", "OCTANE_OCPP_VERSION",
-		"OCTANE_MAX_PARALLEL", "OCTANE_LOCK_TIMEOUT", "OCTANE_INSECURE_SKIP_VERIFY",
+		"OCTANE_MAX_PARALLEL", "OCTANE_LOCK_TIMEOUT",
 	} {
 		t.Setenv(name, "")
 	}

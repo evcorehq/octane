@@ -80,7 +80,6 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--ocpp-version` | string | `` | Restrict the run to stories declaring this version (`1.6`, `2.0.1` or `2.1`), or `all`, which overrides `octane.yml`. A story that declares no version runs in each one. |
 | `--lock-timeout` | duration | `60s` | Max wait to acquire a per-cache-key lock. `0` does not wait, as `--no-wait`. |
 | `--no-wait` | bool | `false` | Fail immediately when a cache lock is busy. |
-| `--insecure-skip-verify` | bool | `false` | Disable TLS verification. Emits a warning; never use in production. |
 | `--param` | stringArray | `` | Story parameter override in `name=value` form. May be repeated. |
 | `--report-dir` | string | `reports/` | Directory for per-run report subdirectories. |
 | `--report-format` | strings | `json,junit,robot` | Reports to write, separated by commas: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. `octane.json` is always written (ADR 0043). |
