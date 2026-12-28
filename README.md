@@ -406,7 +406,13 @@ make help             # every other target
 ```
 
 By opening a pull request you accept the
-[Contributor License Agreement](./CLA.md).
+[Contributor License Agreement](./CLA.md). The [Code of Conduct](./CODE_OF_CONDUCT.md)
+applies to everyone who takes part.
+
+## Security
+
+Report a vulnerability in private, as the [security policy](./SECURITY.md) says. Do not
+open an issue for it.
 
 ## License
 
