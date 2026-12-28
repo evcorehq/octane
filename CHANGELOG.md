@@ -9,6 +9,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Added
+
+- A code of conduct, a security policy, and templates for issues and pull requests.
+
 ### Changed
 
 - The website uses Docusaurus 3.10.2, React 19.3.1 and TypeScript 7.1.2. Dependabot now
