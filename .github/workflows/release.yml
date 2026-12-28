@@ -30,7 +30,7 @@ jobs:
         run: sudo apt-get install -y scdoc
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4.1.2
+        uses: sigstore/cosign-installer@v4.1.4
 
       # goreleaser's sboms step runs syft on every archive.
       - name: Install syft
