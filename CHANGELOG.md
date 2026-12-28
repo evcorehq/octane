@@ -9,6 +9,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-28
+
+This version changes the documentation. The stories and the results stay as in v0.4.0.
+
 ### Added
 
 - A code of conduct, a security policy, and templates for issues and pull requests.
