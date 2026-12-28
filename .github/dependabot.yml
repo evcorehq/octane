@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: "gomod"
+    directories:
+      - "/"
+      - "/website/examples/go"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 */2 *"
+    open-pull-requests-limit: 10
+    assignees:
+      - "aasanchez"
+
+  - package-ecosystem: "npm"
+    directory: "/website"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 */2 *"
+    open-pull-requests-limit: 10
+    assignees:
+      - "aasanchez"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 */2 *"
+    open-pull-requests-limit: 10
+    assignees:
+      - "aasanchez"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 */2 *"
+    open-pull-requests-limit: 10
+    assignees:
+      - "aasanchez"

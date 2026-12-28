@@ -20,6 +20,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   OCSP status of a certificate (M06), charging schedules of an EV (K15 to K17) and customer
   data of a certificate (N10). 17 of them were stories for OCPP 2.1 only, and now test both
   versions: they moved from `scenarios/v21` to `scenarios/v201`.
+- Dependabot looks for new versions of the Go modules, the npm packages of the website, the
+  GitHub Actions and the base image, on the first day of every other month.
 
 ### Changed
 
