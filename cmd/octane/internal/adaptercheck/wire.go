@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"strings"
 	"time"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -115,7 +114,7 @@ func connect(
 		return nil, fmt.Errorf("%w: %w", errConnect, err)
 	}
 
-	address, err := url.JoinPath(security.WithToken(base), Station)
+	address, err := url.JoinPath(base, Station)
 	if err != nil {
 		return nil, fmt.Errorf("%w: wrong address of the CSMS", errConnect)
 	}
@@ -141,8 +140,7 @@ func connect(
 
 	conn, err := transport.Dial(ctx, address, options)
 	if err != nil {
-		// The error can have the address, and the address can have the token.
-		return nil, fmt.Errorf("%w: %s", errConnect, strings.ReplaceAll(err.Error(), address, base))
+		return nil, fmt.Errorf("%w: %w", errConnect, err)
 	}
 
 	return conn, nil

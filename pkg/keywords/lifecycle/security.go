@@ -226,7 +226,7 @@ func profileDial(
 		return "", none, err
 	}
 
-	return stationURL(security.WithToken(base), security.Identity(station)), options, nil
+	return stationURL(base, security.Identity(station)), options, nil
 }
 
 // defaultDial returns the address and the options with which the station

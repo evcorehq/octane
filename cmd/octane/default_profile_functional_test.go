@@ -101,7 +101,6 @@ func TestRunCommand_DefaultProfileErrors(t *testing.T) {
 		"no certificate":      {"", []string{"--security-profile", "3", "--csms-endpoint", "wss://csms"}, "--station-cert-file"},
 		"user in the URL":     {textStationPassword, []string{"--security-profile", "1", "--csms-endpoint", "ws://u:s3cret@csms"}, "has a user"},
 		"identity with colon": {"", []string{"--station-id", "CP:01"}, "--station-id: "},
-		"no token":            {"", []string{"--csms-endpoint", "ws://csms/{token}"}, stationTokenEnv},
 		"long password, 1.6": {
 			"a-password-of-24-letters",
 			[]string{"--security-profile", "1", "--csms-endpoint", "ws://csms", "--ocpp-version", "1.6"},
@@ -109,7 +108,6 @@ func TestRunCommand_DefaultProfileErrors(t *testing.T) {
 		},
 	} {
 		t.Setenv(stationPasswordEnv, test.password)
-		t.Setenv(stationTokenEnv, "")
 
 		got := runOctane(t, append([]string{"--config", config, "run"}, test.args...)...)
 		if got.code != exitcode.ConfigError || !strings.Contains(got.stderr, test.want) {
@@ -130,14 +128,12 @@ func TestRunCommand_DefaultProfileErrors(t *testing.T) {
 	}
 }
 
-// A run against a CSMS that wants a password, an identity and a token in its URL.
-// No output and no report shows a secret.
+// A run against a CSMS that wants a password and its own identity. No output
+// and no report shows the password.
 //
 //nolint:paralleltest // swaps os.Stdout and os.Stderr
 func TestRunCommand_DefaultProfile(t *testing.T) {
-	const (
-		token = "url-token-0123456789"
-		story = `Meta
+	const story = `Meta
     Name:  Station connects
     Id:    station_connects
     Tags:  ocpp2.0.1, helper
@@ -150,11 +146,10 @@ Scenario: The station connects
 Teardown
     Disconnect station "CP01"
 `
-	)
 
 	csms := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user, password, _ := r.BasicAuth()
-		if user != "EVSE-7" || password != textStationPassword || r.URL.Path != "/ocpp/"+token+"/EVSE-7" {
+		if user != "EVSE-7" || password != textStationPassword || r.URL.Path != "/ocpp/EVSE-7" {
 			w.WriteHeader(http.StatusUnauthorized)
 
 			return
@@ -167,9 +162,7 @@ Teardown
 	dir := t.TempDir()
 	path := writeFile(t, dir, "station_connects.story", story)
 	config := writeFile(t, dir, "octane.yml", "storiesDir: .\n")
-	endpoint := "ws" + strings.TrimPrefix(csms.URL, "http") + "/ocpp/{token}"
-
-	t.Setenv(stationTokenEnv, token)
+	endpoint := "ws" + strings.TrimPrefix(csms.URL, "http") + "/ocpp"
 
 	for name, test := range map[string]struct {
 		password string
@@ -198,8 +191,8 @@ Teardown
 		}
 
 		shown := got.stdout + got.stderr + readAll(t, reports)
-		if strings.Contains(shown, test.password) || strings.Contains(shown, token) {
-			t.Errorf("%s: a secret is in the output or in a report", name)
+		if strings.Contains(shown, test.password) {
+			t.Errorf("%s: the password is in the output or in a report", name)
 		}
 	}
 }

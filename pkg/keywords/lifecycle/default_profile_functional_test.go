@@ -169,9 +169,8 @@ func Test_lifecycle_defaultProfile_registers(t *testing.T) {
 	}
 }
 
-// A token of the CSMS stands in the path or in the query of the URL, and the
-// identity is the last part of the path.
-func Test_lifecycle_stationToken(t *testing.T) {
+// The identity is the last part of the path, and a query stays after it.
+func Test_lifecycle_identityBeforeQuery(t *testing.T) {
 	t.Parallel()
 
 	seen := make(chan string, 1)
@@ -182,17 +181,14 @@ func Test_lifecycle_stationToken(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	//nolint:gosec // for tests only
 	for endpoint, want := range map[string]string{
-		"/OCPP16/acme/{token}":  "/OCPP16/acme/a%2Fb+c&d/CP01",
-		"/ocpp?auth={token}":    "/ocpp/CP01?auth=a%2Fb%2Bc%26d",
-		"/ocpp/?v=1&t={token}":  "/ocpp/CP01?v=1&t=a%2Fb%2Bc%26d",
-		"?auth={token}":         "/CP01?auth=a%2Fb%2Bc%26d",
-		"/without/a/token/here": "/without/a/token/here/CP01",
+		"":              "/CP01",
+		"/ocpp/":        "/ocpp/CP01",
+		"/ocpp?v=1&t=2": "/ocpp/CP01?v=1&t=2",
+		"/ocpp/?v=1":    "/ocpp/CP01?v=1",
 	} {
 		state := mock.NewMockState()
 		state.SetCSMSBaseURL("ws" + strings.TrimPrefix(server.URL, "http") + endpoint)
-		state.SetSecurity(api.Security{StationToken: "a/b+c&d"})
 
 		if err := run201(t, state, stepConnect); err == nil {
 			t.Error("connect: no error for status 403")

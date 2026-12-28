@@ -72,7 +72,7 @@ report-dir=reports/18f4e1b13edb9766
 `--csms-endpoint` is the address of your CSMS without the station id. OCTANE adds
 the id, such as `/CP01`. It also runs the stories that the selected one depends on.
 
-Does your CSMS want a password, a client certificate or a token?
+Does your CSMS want a password or a client certificate?
 [Station credentials](https://evcorehq.github.io/octane/docs/station-credentials) has every case.
 
 No CSMS at hand? With Docker, start the CitrineOS that OCTANE is tested against. It

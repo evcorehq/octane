@@ -13,7 +13,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -25,10 +24,6 @@ import (
 // of the stations: a text, or the hexadecimal form of the configuration key
 // AuthorizationKey (ADR 0027, ADR 0045).
 const stationPasswordEnv = "OCTANE_STATION_PASSWORD"
-
-// stationTokenEnv names the environment variable that holds the token of a CSMS
-// that wants one in its URL (ADR 0045).
-const stationTokenEnv = "OCTANE_STATION_TOKEN"
 
 // usageCAFile is the help of --csms-ca-file.
 const usageCAFile = "PEM file with the CAs that stations trust on TLS connections (default: the CAs of the system)"
@@ -60,7 +55,6 @@ var (
 	errNoStationCertFile = errors.New("needs --" + flagStationCertFile)
 
 	errUserInURL       = errors.New("the URL has a user; give the password in " + stationPasswordEnv)
-	errNoTokenInEnv    = errors.New("the URL has " + api.TokenPlaceholder + "; set " + stationTokenEnv)
 	errNeedsPlainURL   = errors.New("has no TLS, but the address is a wss URL; use 2")
 	errNeedsTLSURL     = errors.New("needs a wss URL in --" + flagCSMSEndpoint)
 	errNeedsPassword   = errors.New("needs a station password; set " + stationPasswordEnv)
@@ -204,7 +198,6 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		TLSURL:          flags.csmsTLSEndpoint,
 		RootCAs:         nil,
 		StationPassword: secret(flags.stationPasswordEnv, stationPasswordEnv),
-		StationToken:    secret(flags.stationTokenEnv, stationTokenEnv),
 
 		ClientCertificateURL: flags.csmsClientCertificateEndpoint,
 		StationCertificate:   nil,
@@ -244,10 +237,6 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		return api.Security{}, err
 	}
 
-	if err := checkTokens(security, flags); err != nil {
-		return api.Security{}, err
-	}
-
 	if err := applyDefaultProfile(&security, flags); err != nil {
 		return api.Security{}, fmt.Errorf("--%s %d: %w", flagSecurityProfile, security.DefaultProfile, err)
 	}
@@ -266,24 +255,6 @@ func settingOf(err error, flags *runFlagsT) string {
 	default:
 		return cmp.Or(flags.stationPasswordEnv, stationPasswordEnv)
 	}
-}
-
-// checkTokens checks that the run has a token when an address wants one.
-func checkTokens(security api.Security, flags *runFlagsT) error {
-	if security.StationToken != "" {
-		return nil
-	}
-
-	for _, endpoint := range []string{
-		flags.csmsEndpoint, flags.fleetCSMSEndpoint, security.BasicAuthURL, security.TLSURL, security.TLSECDSAURL,
-		security.ClientCertificateURL, security.ClientCertificateECDSAURL,
-	} {
-		if strings.Contains(endpoint, api.TokenPlaceholder) {
-			return errNoTokenInEnv
-		}
-	}
-
-	return nil
 }
 
 // applyDefaultProfile makes a wss address in --csms-endpoint the address for the

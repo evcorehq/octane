@@ -439,22 +439,18 @@ func TestRunCommand_NoCSMS(t *testing.T) {
 	}
 }
 
-// The station signs in with the default security profile and the token of the run.
-// An error does not show the token.
+// The station signs in with the default security profile of the run.
 func TestRunCommand_Credentials(t *testing.T) {
 	t.Parallel()
 
-	const (
-		password = "secret-of-station"
-		token    = "url-token/01" //nolint:gosec // for tests only
-	)
+	const password = "secret-of-station"
 
 	open := csms(t, types.RegistrationStatusAccepted, http.StatusAccepted, "")
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user, sent, _ := r.BasicAuth()
 		if !strings.HasPrefix(r.URL.Path, "/v1/") &&
-			(r.RequestURI != "/ocpp/url-token%2F01/"+adaptercheck.Station+"?v=1" ||
+			(r.RequestURI != "/ocpp/"+adaptercheck.Station+"?v=1" ||
 				user != adaptercheck.Station || sent != password) {
 			w.WriteHeader(http.StatusUnauthorized)
 
@@ -470,9 +466,9 @@ func TestRunCommand_Credentials(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	endpoint := strings.Replace(server.URL, "http", "ws", 1) + "/ocpp/{token}?v=1"
+	endpoint := strings.Replace(server.URL, "http", "ws", 1) + "/ocpp?v=1"
 	security := api.Security{
-		DefaultProfile: api.SecurityProfileBasicAuth, StationPassword: password, StationToken: token,
+		DefaultProfile: api.SecurityProfileBasicAuth, StationPassword: password,
 	}
 
 	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, security, client); err != nil ||
@@ -483,8 +479,8 @@ func TestRunCommand_Credentials(t *testing.T) {
 	security.StationPassword = "another-password"
 
 	if _, err := adaptercheck.RunCommand(t.Context(), endpoint, security, client); err == nil ||
-		!strings.Contains(err.Error(), "401") || strings.Contains(err.Error(), "url-token") {
-		t.Errorf("RunCommand with a wrong password: %v, want status 401 without the token", err)
+		!strings.Contains(err.Error(), "401") {
+		t.Errorf("RunCommand with a wrong password: %v, want status 401", err)
 	}
 
 	// OCPP 1.6 has no password of this length, so there is nothing to check.

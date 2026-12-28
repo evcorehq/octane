@@ -54,20 +54,3 @@ func TestRedactor_textPassword(t *testing.T) {
 		}
 	}
 }
-
-// The token of the URL is hidden as it is and as the URL has it.
-func TestRedactor_token(t *testing.T) {
-	t.Parallel()
-
-	redact := newRedactor(api.Security{StationToken: "a/b+c&d-0123"}) //nolint:gosec // for tests only
-
-	for input, want := range map[string]string{
-		"wss://csms/a%2Fb+c&d-0123/CP01":          "wss://csms/***/CP01",
-		"wss://csms/CP01?auth=a%2Fb%2Bc%26d-0123": "wss://csms/CP01?auth=***",
-		"token a/b+c&d-0123.":                     "token ***.",
-	} {
-		if got := string(redact.text([]byte(input))); got != want {
-			t.Errorf("text(%q) = %q, want %q", input, got, want)
-		}
-	}
-}
