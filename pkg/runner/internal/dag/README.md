@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/pkg/runner/internal/dag"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/pkg/runner` can import this package.
 
 Package dag implements a directed acyclic graph for story dependency resolution.
 The graph enforces acyclicity at edge-insertion time and produces a stable

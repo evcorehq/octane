@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/cmd/octane/internal/adaptercheck"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/cmd/octane` can import this package.
 
 Package adaptercheck tests whether a control adapter keeps the control contract
 (docs/control-contract/openapi.yaml, ADR 0035).

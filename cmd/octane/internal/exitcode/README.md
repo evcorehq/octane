@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/cmd/octane/internal/exitcode"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/cmd/octane` can import this package.
 
 Package exitcode defines the canonical process exit codes used by the octane
 CLI. The codes follow the BSD sysexits(3) convention for values above 1, and the

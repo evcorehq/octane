@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/cmd/octane/internal/trend"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/cmd/octane` can import this package.
 
 Package trend shows how the results of a CSMS change from run to run (ADR 0039).
 
