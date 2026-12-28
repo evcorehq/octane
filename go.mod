@@ -11,7 +11,7 @@ require (
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/x/ansi v0.12.2
 	github.com/charmbracelet/x/term v0.2.2
-	github.com/coder/websocket v1.8.14
+	github.com/coder/websocket v1.8.17
 	github.com/evcorehq/ocpp16j v1.1.1-0.20261225000056-aa6f7dc6751c
 	github.com/evcorehq/ocpp16messages v1.3.0
 	github.com/evcorehq/ocpp16types v1.2.0
