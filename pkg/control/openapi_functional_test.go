@@ -177,6 +177,36 @@ func TestClient_FollowsTheOpenAPIFile(t *testing.T) {
 	}
 }
 
+// TestOpenAPIFile_NamesEachErrorStatus checks that a generator finds every error
+// answer of ADR 0021 in each operation. Only an operation for a station that
+// exists can answer that the station is unknown.
+func TestOpenAPIFile_NamesEachErrorStatus(t *testing.T) {
+	t.Parallel()
+
+	for path, item := range readContract(t).Paths {
+		want := []string{"400", "401", "501", "502", "503"}
+		if strings.HasPrefix(path, "/v1/stations/{stationId}/") {
+			want = append(want, "404")
+		}
+
+		for _, op := range []*operation{item.Put, item.Post} {
+			if op == nil {
+				continue
+			}
+
+			got := slices.DeleteFunc(slices.Sorted(maps.Keys(op.Responses)), func(status string) bool {
+				return strings.HasPrefix(status, "2")
+			})
+
+			slices.Sort(want)
+
+			if !slices.Equal(got, want) {
+				t.Errorf("%s: error answers %v, want %v", path, got, want)
+			}
+		}
+	}
+}
+
 // checkBody compares the members of body with the schema of the operation.
 func (c contract) checkBody(t *testing.T, name string, op *operation, body string) {
 	t.Helper()
