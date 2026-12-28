@@ -71,7 +71,7 @@ octane run scenarios/v16/station_connection_established.story \
 ### `status 401`: the CSMS refuses the station
 
 Your CSMS wants credentials, or it does not know the station `CP01`. Set the security
-profile, the password and the identity: see [Station credentials](../station-credentials.md).
+profile, the password and the identity: see [Station credentials](../station-credentials.mdx).
 
 ### TLS certificate errors
 

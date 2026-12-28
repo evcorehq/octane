@@ -320,6 +320,21 @@
   white-space: nowrap;
 }
 
+/* ---------- Security profiles ---------- */
+.profiles {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+
+.profiles th {
+  text-align: left;
+}
+
+.release {
+  margin-top: 2rem;
+}
+
 /* ---------- Is and is not ---------- */
 .listTitle {
   font-family: var(--octane-mono);

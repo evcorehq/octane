@@ -22,6 +22,8 @@ Your CSMS needs no change and no test code.
   CSMS broke.
 - **Any CSMS.** A small [control adapter](#test-your-csms) connects OCTANE to the
   API of your CSMS.
+- **Every security profile.** OCTANE signs in as your CSMS wants: with no credentials, a
+  password or a [client certificate](#sign-in-to-your-csms).
 - **For people and for CI.** A command line, a terminal interface and a GitHub
   Action run the same engine.
 - **Reports** in JSON, JUnit XML, Robot Framework XML, HTML, Markdown and CSV, and a
@@ -35,6 +37,7 @@ Your CSMS needs no change and no test code.
 
 - [Quick start](#quick-start)
 - [Test your CSMS](#test-your-csms)
+- [Sign in to your CSMS](#sign-in-to-your-csms)
 - [Command line](#command-line)
 - [Terminal interface](#terminal-interface)
 - [Results](#results)
@@ -72,8 +75,8 @@ report-dir=reports/18f4e1b13edb9766
 `--csms-endpoint` is the address of your CSMS without the station id. OCTANE adds
 the id, such as `/CP01`. It also runs the stories that the selected one depends on.
 
-Does your CSMS want a password or a client certificate?
-[Station credentials](https://evcorehq.github.io/octane/docs/station-credentials) has every case.
+Does your CSMS answer `401`? Then [sign in to your CSMS](#sign-in-to-your-csms) with a
+password or a client certificate.
 
 No CSMS at hand? With Docker, start the CitrineOS that OCTANE is tested against. It
 listens on `ws://localhost:9210`:
@@ -139,6 +142,34 @@ then waits for the message on the wire until the step times out.
 > [!WARNING]
 > Use a test installation, never production. The stories register stations and id
 > tokens in the CSMS, and they stay there.
+
+## Sign in to your CSMS
+
+Most stories do not say how the station signs in, and OCTANE then connects without
+credentials. If your CSMS refuses that, choose a security profile of OCPP for the run:
+
+| Your CSMS wants | Set |
+| --- | --- |
+| A password, without TLS | `--security-profile 1` and `OCTANE_STATION_PASSWORD` |
+| A password, with TLS | `--security-profile 2` and `OCTANE_STATION_PASSWORD` |
+| A client certificate | `--security-profile 3`, `--station-cert-file` and `--station-key-file` |
+| A station identity that it knows | `--station-id`, with or without a security profile |
+
+```bash
+export OCTANE_STATION_PASSWORD='the password of the station'
+
+octane run scenarios/v16 --csms-endpoint wss://csms.example.org/ocpp \
+  --security-profile 2 --station-id EVSE-0042
+```
+
+The checks stay as strict as before. A story that names its own security profile, such as
+one about a wrong password, keeps it. Reports and logs do not show the password.
+[Station credentials](https://evcorehq.github.io/octane/docs/station-credentials) has the
+forms of the password, the connection profile and the errors.
+
+> [!NOTE]
+> v0.3.0 does not have `--security-profile` and `--station-id`. They come with the next
+> release. To use them now: `go install github.com/evcorehq/octane/cmd/octane@main`.
 
 ## Command line
 
@@ -264,6 +295,9 @@ The [GitHub Action](./action/README.md) runs the released image. The stories and
     csms-endpoint: wss://csms.example.org/ocpp
     stories: scenarios/v16/
 ```
+
+For a CSMS that wants credentials, add the inputs `security-profile` and `station-id`, and
+give the password as a secret: `OCTANE_STATION_PASSWORD` in the `env` of the step.
 
 [examples/ci](./examples/README.md) has complete workflows for GitHub Actions and
 GitLab CI. [JUnit XML in CI systems](./docs/integrations/junit.md) also covers Jenkins

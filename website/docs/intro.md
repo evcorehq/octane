@@ -35,6 +35,8 @@ adapter for the operator steps.
 - **Drives an unmodified CSMS.** OCTANE speaks OCPP-J natively from the
   station side. It dials your endpoint, exchanges messages, and checks
   the bytes that come back.
+- **Signs in as your CSMS wants.** Without credentials, with a password, or with a client
+  certificate: every [security profile](./station-credentials.mdx) of OCPP.
 - **Runs declarative `.story` files.** Each story is a self-contained
   scenario written in a Gherkin-flavored DSL that reads like English and
   traces to a section of the OCPP specification.
@@ -81,6 +83,8 @@ release has, and what comes in the next one.
   and Windows, `go install`, and the source.
 - **[Set the URLs of your CSMS](./set-the-urls.mdx)** — tell OCTANE where your
   CSMS and its adapter are.
+- **[Station credentials](./station-credentials.mdx)** — run every story against a CSMS
+  that refuses stations without a password or a certificate.
 - **[Wire conformance](./concepts/wire-conformance.md)** — the philosophy
   that shapes everything else.
 - **[Architecture](./concepts/architecture.md)** — the three-layer model
