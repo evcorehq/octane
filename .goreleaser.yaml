@@ -6,6 +6,7 @@
 #   - Homebrew formula update in the evcorehq/homebrew-octane tap, when
 #     the HOMEBREW_TAP_GITHUB_TOKEN secret is set
 #   - Multi-arch container images on ghcr.io/evcorehq/octane
+#   - The OpenAPI file of the control contract
 #   - SBOMs and cosign signatures
 #
 # Invoked by .github/workflows/release.yml on tag push.
@@ -215,6 +216,9 @@ signs:
 
 checksum:
   name_template: "checksums.txt"
+  extra_files:
+    - glob: ./docs/control-contract/openapi.yaml
+      name_template: octane-control-contract-v1.yaml
 
 snapshot:
   version_template: "{{ incpatch .Version }}-next"
@@ -239,6 +243,10 @@ release:
   draft: false
   prerelease: auto
   mode: replace
+  # The control contract, for the authors of adapters (ADR 0035).
+  extra_files:
+    - glob: ./docs/control-contract/openapi.yaml
+      name_template: octane-control-contract-v1.yaml
   header: |
     ## OCTANE {{ .Tag }}
 
