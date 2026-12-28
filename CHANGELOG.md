@@ -9,9 +9,16 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
+Octane tests ISO 15118 for OCPP 2.0.1 too. A CSMS for OCPP 2.0.1 without ISO 15118 gets a
+lower score than with v0.3.0, and one story has a new id. See Changed.
+
 ### Added
 
 - The website has a page that shows how to set the URLs of a CSMS, with a video.
+- The page of the adapters on the website shows how to start the lab, the program that plays
+  the other parties of the ISO 15118 stories.
 - The website measures its visits with Google Tag Manager if the visitor accepts it, and
   has a privacy notice.
   The `octane` program is not affected.
