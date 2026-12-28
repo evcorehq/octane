@@ -140,7 +140,8 @@ func (s *State) SetNow(frozenTime time.Time) {
 // delay.
 //
 // If not called, [State.Sleep] delegates to the default deterministic
-// clock frozen at the zero time (see [NewMockState]).
+// clock frozen at the zero time (see [NewMockState]), so a Sleep of more than
+// zero waits until its context ends.
 func (s *State) SetClock(clk clock.Clock) {
 	s.clk = clk
 }

@@ -12,6 +12,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 ### Added
 
 - A code of conduct, a security policy, and templates for issues and pull requests.
+- Examples for the packages that a program can import: stories, keywords, the runner,
+  the reports, the cache and the transport. The tests run them.
+- A README in each package, made from its Go comments and examples. `make readmes` writes
+  them, and CI checks them.
 
 ### Changed
 
