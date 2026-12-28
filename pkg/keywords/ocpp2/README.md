@@ -62,6 +62,11 @@ The package reference also explains:
 | [`Check`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#Check) | Check reads a Payload as one message of the specification, and writes it again. |
 | [`Frame`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#Frame) | Frame is one OCPP-J message, in any OCPP version. |
 | [`FrameType`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#FrameType) | FrameType is a message type of OCPP-J. |
+| [`Call`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#Call) | The message types (OCPP 2.1 Part 4, section 4.1.3). |
+| [`CallResult`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#CallResult) | The message types (OCPP 2.1 Part 4, section 4.1.3). |
+| [`CallError`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#CallError) | The message types (OCPP 2.1 Part 4, section 4.1.3). |
+| [`CallResultError`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#CallResultError) | The message types (OCPP 2.1 Part 4, section 4.1.3). |
+| [`Send`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#Send) | The message types (OCPP 2.1 Part 4, section 4.1.3). |
 | [`Message`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#Message) | Message holds the checks of the two messages of one Action. |
 | [`Protocol`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#Protocol) | Protocol is what the keywords need of one OCPP version. |
 
@@ -69,6 +74,6 @@ The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/oct
 This package is part of [`octane`](../../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
-then run `pkgreadme`._
+then run `make readmes`._
 
 [Protocol]: https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp2#Protocol

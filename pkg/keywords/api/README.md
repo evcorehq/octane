@@ -66,9 +66,14 @@ Output:
 | [`IDToken`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#IDToken) | IDToken is what the CSMS stores about an id token. |
 | [`Keyword`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Keyword) | Keyword is the registration record for a single keyword. |
 | [`Layer`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Layer) | Layer identifies the keyword library layer. |
+| [`LayerPrimitive`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#LayerPrimitive) | LayerPrimitive marks transport-level keywords that are OCPP-version-agnostic (e.g., "open WebSocket to {url:string}", "wait {d:duration}"). |
+| [`LayerDomain`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#LayerDomain) | LayerDomain marks OCPP-semantic keywords scoped to a specific OCPP version (e.g., "station {station:string} sends BootNotification with reason {reason:string}"). |
 | [`MissingStepError`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#MissingStepError) | MissingStepError says that a step has nothing to check, because an earlier step did not do its work: for example it waits for the answer to a message that no step could send. |
 | [`OCPPVersion`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#OCPPVersion) | OCPPVersion identifies the OCPP protocol version a keyword targets. |
 | [`ParseOCPPVersion`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#ParseOCPPVersion) | ParseOCPPVersion returns the OCPPVersion whose OCPPVersion.String is text, and false when OCTANE has no such version. |
+| [`OCPP16`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#OCPP16) | OCPP16 represents OCPP 1.6 (JSON / OCPP-J 1.6). |
+| [`OCPP201`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#OCPP201) | OCPP201 represents OCPP 2.0.1 (JSON / OCPP-J 2.0.1). |
+| [`OCPP21`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#OCPP21) | OCPP21 represents OCPP 2.1 (JSON / OCPP-J 2.1). |
 | [`RequirementError`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#RequirementError) | RequirementError is the error of a keyword that knows which requirement the CSMS broke, for example that an answer repeats the message id. |
 | [`Security`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Security) | Security holds what a station needs to connect with a security profile of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037, ADR 0041). |
 | [`State`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#State) | State is the runtime's surface as seen by keyword functions. |
@@ -91,4 +96,4 @@ The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/oct
 This package is part of [`octane`](../../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
-then run `pkgreadme`._
+then run `make readmes`._
