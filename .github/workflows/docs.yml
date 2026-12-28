@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       # The site lists the stories and the keywords that octane prints.
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       # The site lists the stories and the keywords that octane prints.
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
