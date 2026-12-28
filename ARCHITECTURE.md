@@ -39,7 +39,7 @@ The published artefact set is small and stable:
 - `octane` — the CLI binary
 - `octane-action` — the GitHub Action wrapper
 - Control adapters for several CSMSs, and the Go SDK to write one, in
-  [octane-adapters](https://github.com/evcorehq/octane-adapters) (ADR 0035)
+  [octaneadapters](https://github.com/evcorehq/octaneadapters) (ADR 0035)
 
 ## 2. Foundational principles
 
