@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/evcorehq/octane/security/policy
+    about: Report it in private, as the security policy says. Do not open an issue.
