@@ -13,6 +13,11 @@ No. OCTANE connects as a charging station does.
 Do not. The stories register stations and id tokens, start transactions and
 install certificates. Use a test installation, and only a CSMS that you may test.
 
+## My CSMS refuses stations without credentials. Can I use it?
+
+Yes. Set `--security-profile` and give the password, the client certificate or the token:
+[Station credentials](./station-credentials.md) has every case.
+
 ## Which OCPP versions does it test?
 
 OCPP 1.6J with the Security Whitepaper, OCPP 2.0.1 and OCPP 2.1.

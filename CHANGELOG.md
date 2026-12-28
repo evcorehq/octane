@@ -11,6 +11,19 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- `--security-profile` sets how a station signs in when the story names no security profile:
+  with a password (1), with TLS and a password (2), or with TLS and a client certificate (3).
+  A CSMS that refuses stations without credentials can now run every story. A story that
+  names its own security profile keeps it (ADR 0045).
+- `--station-id` gives the station `CP01` of the stories the identity that the CSMS knows.
+- `OCTANE_STATION_PASSWORD` can be text, not only 16 to 20 bytes in hexadecimal form.
+- `{token}` in a URL of the CSMS stands for the token in `OCTANE_STATION_TOKEN`, for a CSMS
+  that knows its stations by a token in the path or in the query. Reports and logs hide it.
+- A connection profile has the keys `securityProfile`, `stationId` and `stationTokenEnv`, and
+  the GitHub Action the inputs `security-profile` and `station-id`.
+- `octane adapter check` has the flags `--security-profile`, `--station-cert-file` and
+  `--station-key-file`, so it works with a CSMS that wants credentials.
+- The website has a page about the credentials of the stations.
 - The website has a page that shows how to set the URLs of a CSMS, with a video.
 - The website measures its visits with Google Tag Manager if the visitor accepts it, and
   has a privacy notice.
@@ -27,6 +40,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `v2gcertificate_renew_accepted_ocpp21`. The id `v2gcertificate_renew_accepted` is the story
   for OCPP 2.0.1, which has no `requestId`.
 - A CSMS for OCPP 2.0.1 that does not support ISO 15118 gets a lower score, as in OCPP 2.1.
+- With a security profile, OCTANE checks before the first story that the password, the
+  certificate and the address are there. A missing one is an error with exit code 64.
+- A finding about a refused connection (status 401) names `--security-profile`.
+
+### Fixed
+
+- The identity of the station stands before the query of `--csms-endpoint`, not after it.
 
 ## [0.3.0] - 2026-12-27
 

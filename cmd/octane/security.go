@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -21,16 +22,23 @@ import (
 )
 
 // stationPasswordEnv names the environment variable that holds the password
-// of the stations, in the hexadecimal form of the configuration key
-// AuthorizationKey (ADR 0027).
+// of the stations: a text, or the hexadecimal form of the configuration key
+// AuthorizationKey (ADR 0027, ADR 0045).
 const stationPasswordEnv = "OCTANE_STATION_PASSWORD"
+
+// stationTokenEnv names the environment variable that holds the token of a CSMS
+// that wants one in its URL (ADR 0045).
+const stationTokenEnv = "OCTANE_STATION_TOKEN"
 
 // usageCAFile is the help of --csms-ca-file.
 const usageCAFile = "PEM file with the CAs that stations trust on TLS connections (default: the CAs of the system)"
 
 // Names of the flags for security profiles (ADR 0027, ADR 0028,
-// ADR 0037, ADR 0041).
+// ADR 0037, ADR 0041, ADR 0045).
 const (
+	flagSecurityProfile = "security-profile"
+	flagStationID       = "station-id"
+
 	flagBasicAuthEndpoint = "csms-basic-auth-endpoint"
 	flagTLSEndpoint       = "csms-tls-endpoint"
 	flagCAFile            = "csms-ca-file"
@@ -50,7 +58,39 @@ var (
 	errNoCertificate  = errors.New("the file holds no PEM certificate")
 
 	errNoStationCertFile = errors.New("needs --" + flagStationCertFile)
+
+	errUserInURL       = errors.New("the URL has a user; give the password in " + stationPasswordEnv)
+	errNoTokenInEnv    = errors.New("the URL has " + api.TokenPlaceholder + "; set " + stationTokenEnv)
+	errNeedsPlainURL   = errors.New("has no TLS, but the address is a wss URL; use 2")
+	errNeedsTLSURL     = errors.New("needs a wss URL in --" + flagCSMSEndpoint)
+	errNeedsPassword   = errors.New("needs a station password; set " + stationPasswordEnv)
+	errNeedsStationKey = errors.New("needs --" + flagStationCertFile + " and --" + flagStationKeyFile)
 )
+
+// registerRunIdentityFlags registers the flags of "octane run" that say how a
+// station proves its identity (ADR 0045).
+func registerRunIdentityFlags(cmd *cobra.Command, flags *runFlagsT) {
+	registerSecurityProfileFlag(cmd, flags)
+
+	cmd.Flags().StringVar(
+		&flags.stationID,
+		flagStationID,
+		"",
+		"identity that the CSMS knows for the station CP01 of the stories (default: CP01)",
+	)
+}
+
+// registerSecurityProfileFlag registers --security-profile (ADR 0045).
+func registerSecurityProfileFlag(cmd *cobra.Command, flags *runFlagsT) {
+	cmd.Flags().IntVar(
+		&flags.securityProfile,
+		flagSecurityProfile,
+		api.SecurityProfileNone,
+		"security profile of a station when the story names none (ADR 0045): 0 without credentials, "+
+			"1 with a password, 2 with TLS and a password, 3 with TLS and a client certificate; "+
+			"station password from "+stationPasswordEnv,
+	)
+}
 
 // registerRunSecurityFlags registers the flags of "octane run" for
 // connections with an OCPP 1.6 security profile.
@@ -80,17 +120,10 @@ func registerRunSecurityFlags(cmd *cobra.Command, flags *runFlagsT) {
 	)
 }
 
-// registerRunCertificateFlags registers the flags of "octane run" for
-// security profile 3.
-func registerRunCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
+// registerStationCertificateFlags registers the flags for the client certificate
+// of the station (ADR 0028).
+func registerStationCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
 	cmdFlags := cmd.Flags()
-
-	cmdFlags.StringVar(
-		&flags.csmsClientCertificateEndpoint,
-		flagClientCertificateEndpoint,
-		"",
-		"base WebSocket URL for security profile 3 (default: --csms-tls-endpoint)",
-	)
 
 	cmdFlags.StringVar(
 		&flags.stationCertFile,
@@ -106,6 +139,21 @@ func registerRunCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
 		"",
 		"PEM file with the private key of --station-cert-file",
 	)
+}
+
+// registerRunCertificateFlags registers the flags of "octane run" for
+// security profile 3.
+func registerRunCertificateFlags(cmd *cobra.Command, flags *runFlagsT) {
+	cmdFlags := cmd.Flags()
+
+	cmdFlags.StringVar(
+		&flags.csmsClientCertificateEndpoint,
+		flagClientCertificateEndpoint,
+		"",
+		"base WebSocket URL for security profile 3 (default: --csms-tls-endpoint)",
+	)
+
+	registerStationCertificateFlags(cmd, flags)
 
 	cmdFlags.StringVar(
 		&flags.stationExpiredCertFile,
@@ -149,10 +197,14 @@ func registerRunECDSAFlags(cmd *cobra.Command, flags *runFlagsT) {
 // the environment.
 func newSecurity(flags *runFlagsT) (api.Security, error) {
 	security := api.Security{
+		DefaultProfile: flags.securityProfile,
+		StationID:      flags.stationID,
+
 		BasicAuthURL:    flags.csmsBasicAuthEndpoint,
 		TLSURL:          flags.csmsTLSEndpoint,
 		RootCAs:         nil,
 		StationPassword: secret(flags.stationPasswordEnv, stationPasswordEnv),
+		StationToken:    secret(flags.stationTokenEnv, stationTokenEnv),
 
 		ClientCertificateURL: flags.csmsClientCertificateEndpoint,
 		StationCertificate:   nil,
@@ -162,7 +214,7 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 	}
 
 	if err := security.Validate(); err != nil {
-		return api.Security{}, fmt.Errorf("%s: %w", cmp.Or(flags.stationPasswordEnv, stationPasswordEnv), err)
+		return api.Security{}, fmt.Errorf("%s: %w", settingOf(err, flags), err)
 	}
 
 	if err := checkEndpoint(flags.csmsEndpoint, csmsSchemes()...); err != nil {
@@ -192,7 +244,121 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		return api.Security{}, err
 	}
 
+	if err := checkTokens(security, flags); err != nil {
+		return api.Security{}, err
+	}
+
+	if err := applyDefaultProfile(&security, flags); err != nil {
+		return api.Security{}, fmt.Errorf("--%s %d: %w", flagSecurityProfile, security.DefaultProfile, err)
+	}
+
 	return security, nil
+}
+
+// settingOf returns the setting that an error of [api.Security.Validate] is
+// about, before any certificate is loaded.
+func settingOf(err error, flags *runFlagsT) string {
+	switch {
+	case errors.Is(err, api.ErrInvalidSecurityProfile):
+		return "--" + flagSecurityProfile
+	case errors.Is(err, api.ErrInvalidStationID):
+		return "--" + flagStationID
+	default:
+		return cmp.Or(flags.stationPasswordEnv, stationPasswordEnv)
+	}
+}
+
+// checkTokens checks that the run has a token when an address wants one.
+func checkTokens(security api.Security, flags *runFlagsT) error {
+	if security.StationToken != "" {
+		return nil
+	}
+
+	for _, endpoint := range []string{
+		flags.csmsEndpoint, flags.fleetCSMSEndpoint, security.BasicAuthURL, security.TLSURL, security.TLSECDSAURL,
+		security.ClientCertificateURL, security.ClientCertificateECDSAURL,
+	} {
+		if strings.Contains(endpoint, api.TokenPlaceholder) {
+			return errNoTokenInEnv
+		}
+	}
+
+	return nil
+}
+
+// applyDefaultProfile makes a wss address in --csms-endpoint the address for the
+// default security profile, and checks that a station can connect with this
+// profile. Without the check, each story would end as skipped.
+func applyDefaultProfile(security *api.Security, flags *runFlagsT) error {
+	profile := security.DefaultProfile
+	if profile == api.SecurityProfileNone {
+		return nil
+	}
+
+	if hasScheme(flags.csmsEndpoint, "wss") {
+		useForDefault(security, flags.csmsEndpoint)
+	}
+
+	endpoint, err := security.Endpoint(profile, flags.csmsEndpoint)
+
+	switch {
+	case err != nil:
+		return errNeedsTLSURL
+	case profile == api.SecurityProfileBasicAuth && hasScheme(endpoint, "wss"):
+		return errNeedsPlainURL
+	default:
+	}
+
+	if err := checkCredentials(*security); err != nil {
+		return err
+	}
+
+	return checkNoUser(flags.csmsEndpoint, security.BasicAuthURL, security.TLSURL, security.ClientCertificateURL)
+}
+
+// useForDefault makes endpoint, a wss address, the address for the default security
+// profile, unless this profile has an address.
+func useForDefault(security *api.Security, endpoint string) {
+	switch security.DefaultProfile {
+	case api.SecurityProfileTLS:
+		security.TLSURL = cmp.Or(security.TLSURL, endpoint)
+	case api.SecurityProfileClientCertificate:
+		security.ClientCertificateURL = cmp.Or(security.ClientCertificateURL, security.TLSURL, endpoint)
+	default:
+	}
+}
+
+// checkCredentials checks that the station has what its default security profile
+// needs.
+func checkCredentials(security api.Security) error {
+	needsCertificate := security.DefaultProfile == api.SecurityProfileClientCertificate
+
+	switch {
+	case needsCertificate && security.StationCertificate == nil:
+		return errNeedsStationKey
+	case !needsCertificate && security.StationPassword == "":
+		return errNeedsPassword
+	default:
+		return nil
+	}
+}
+
+// checkNoUser refuses a user in an address: it would go to the CSMS on each
+// connection, also on those that a story opens without a password.
+func checkNoUser(addresses ...string) error {
+	for _, address := range addresses {
+		if parsed, err := url.Parse(address); err == nil && parsed.User != nil {
+			return errUserInURL
+		}
+	}
+
+	return nil
+}
+
+func hasScheme(address, scheme string) bool {
+	parsed, err := url.Parse(address)
+
+	return err == nil && parsed.Scheme == scheme
 }
 
 // loadStationCertificates reads the client certificates of the station.
@@ -223,9 +389,16 @@ func loadStationCertificates(security *api.Security, flags *runFlagsT) error {
 	return nil
 }
 
-// mustSecurity is newSecurity, but it exits with a configuration error.
-func mustSecurity(flags *runFlagsT) api.Security {
+// mustSecurity is newSecurity for a run of ocppVersion, but it exits with a
+// configuration error. An empty version means every version.
+func mustSecurity(flags *runFlagsT, ocppVersion string) api.Security {
 	security, err := newSecurity(flags)
+
+	// A run for OCPP 1.6 only cannot use a password that is too long for it.
+	if version, isKnown := api.ParseOCPPVersion(ocppVersion); err == nil && isKnown && security.StationPassword != "" {
+		_, err = security.Password(version)
+	}
+
 	if err != nil {
 		dieErrf(exitcode.ConfigError, "octane: %v\n", err)
 	}

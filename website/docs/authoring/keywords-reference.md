@@ -105,7 +105,8 @@ endpoints, the CAs, the password and the certificate come from
 `--csms-client-certificate-endpoint`, `--csms-ca-file`,
 `OCTANE_STATION_PASSWORD`, `--station-cert-file` and `--station-key-file`. A
 step that misses a setting ends the story as
-`skipped`.
+`skipped`. A keyword without a security profile takes the one of
+`--security-profile`, by default `0` (ADR 0045).
 
 A station can also try to connect with an expired certificate, or with the
 certificate of another station (ADR 0041). They come from

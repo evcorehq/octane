@@ -21,7 +21,8 @@ keeps them after the check.
 
 .PP
 With --csms-endpoint, or a connection profile, it also connects the station over
-OCPP 1.6, and checks that a command arrives.
+OCPP 1.6, and checks that a command arrives. The station signs in as in a run:
+with --security-profile, and the password from OCTANE_STATION_PASSWORD.
 
 .PP
 The check says nothing about the conformance of the CSMS. The bearer token
@@ -51,6 +52,18 @@ run; 64 for a wrong flag or address.
 .PP
 \fB-h\fP, \fB--help\fP[=false]
 	help for check
+
+.PP
+\fB--security-profile\fP=0
+	security profile of a station when the story names none (ADR 0045): 0 without credentials, 1 with a password, 2 with TLS and a password, 3 with TLS and a client certificate; station password from OCTANE_STATION_PASSWORD
+
+.PP
+\fB--station-cert-file\fP=""
+	PEM file with the client certificate of the station for security profile 3; its commonName is the serial number of the station
+
+.PP
+\fB--station-key-file\fP=""
+	PEM file with the private key of --station-cert-file
 
 
 .SH OPTIONS INHERITED FROM PARENT COMMANDS

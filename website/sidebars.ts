@@ -8,6 +8,7 @@ const sidebars: SidebarsConfig = {
     'getting-started',
     'installation',
     'set-the-urls',
+    'station-credentials',
     {
       type: 'category',
       label: 'Test your CSMS',

@@ -57,6 +57,8 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--control-endpoint` | string | `` | Base URL of the control adapter for operator steps (ADR 0021), e.g. `http://localhost:9300`. The bearer token comes from `OCTANE_CONTROL_TOKEN`. Empty: operator steps are logged for a person. |
 | `--fleet-endpoint` | string | `` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |
 | `--fleet-csms-endpoint` | string | `` | Base WebSocket URL of the CSMS as the stations of a fleet see it, e.g. `ws://host.docker.internal:9210/`. Default: `--csms-endpoint`. |
+| `--security-profile` | int | `0` | Security profile of a station when the story names none (ADR 0045): `0` without credentials, `1` with a password, `2` with TLS and a password, `3` with TLS and a client certificate. With `2` or `3`, a `wss` URL in `--csms-endpoint` is enough. See [Station credentials](../station-credentials.md). |
+| `--station-id` | string | `` | Identity that the CSMS knows for the station `CP01` of the stories. Default: `CP01`. |
 | `--csms-basic-auth-endpoint` | string | `` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | string | `` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
 | `--csms-ca-file` | string | `` | PEM file with the CAs that stations trust on TLS connections. Default: the CAs of the system. |
@@ -296,6 +298,8 @@ octane adapter check [address] [flags]
 | `--connection` | string | `` | [Connection profile](../concepts/profiles.md) with the address of the adapter and of the CSMS. |
 | `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS. With it, the check also connects a station over OCPP 1.6 and checks that a command arrives. |
 | `--csms-ca-file` | string | `` | PEM file with the CAs that the station trusts on a TLS connection. Default: the CAs of the system. |
+| `--security-profile` | int | `0` | Security profile with which the station signs in, as in `octane run`. Station password in `OCTANE_STATION_PASSWORD`. |
+| `--station-cert-file`, `--station-key-file` | string | `` | PEM files with the client certificate of the station and its private key, for security profile 3. |
 | `--format` | string | `text` | `text` or `json`. |
 
 Each request has one of these results:

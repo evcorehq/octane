@@ -123,24 +123,13 @@ func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Arg
 //
 //	the operator has registered station {station:string}
 //
-// With a control endpoint it registers the station identity with the CSMS
-// through the control contract (ADR 0021). Without one it logs the
-// precondition for a person.
+// With a control endpoint it registers the station identity, with the default
+// security profile of the run (ADR 0045), with the CSMS through the control
+// contract (ADR 0021). Without one it logs the precondition for a person.
 func operatorRegistersStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		return registerStation(ctx, state, args.String("station"), version)
+		return registerStation(ctx, state, args.String("station"), version, state.Security().DefaultProfile)
 	}
-}
-
-// registerStation registers station, without a security profile, with the CSMS.
-func registerStation(ctx context.Context, state api.State, station string, version api.OCPPVersion) error {
-	return OperatorStep(
-		state,
-		fmt.Sprintf("register station %q for OCPP %s", station, version),
-		func(control api.Controller) error {
-			return control.RegisterStation(ctx, station, api.StationRegistration{OCPPVersion: version.String()})
-		},
-	)
 }
 
 // operatorRegistersSecureStation returns the keyword function, for stations of
@@ -150,46 +139,36 @@ func registerStation(ctx context.Context, state api.State, station string, versi
 //
 // It is operatorRegistersStation for a station that must use a security
 // profile (OCPP 1.6 Security Whitepaper, section 2; OCPP 2.0.1 Part 2, use
-// case A00). For profiles 1 and 2 the station gets the password of
-// OCTANE_STATION_PASSWORD (ADR 0027). For profile 3 the CSMS gets the serial
-// number and the organization that the certificate of the station names (ADR
-// 0028).
+// case A00).
 func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		station := args.String("station")
-		registration := api.StationRegistration{
-			OCPPVersion:     version.String(),
-			SecurityProfile: args.Int("profile"),
-		}
-
-		switch registration.SecurityProfile {
-		case api.SecurityProfileBasicAuth, api.SecurityProfileTLS:
-			password, err := state.Security().Password()
-			if err != nil {
-				return fmt.Errorf("lifecycle: register station %q: %w", station, err)
-			}
-
-			registration.BasicAuthPassword = password
-		case api.SecurityProfileClientCertificate:
-			certificate, err := state.Security().Certificate()
-			if err != nil {
-				return fmt.Errorf("lifecycle: register station %q: %w", station, err)
-			}
-
-			registration.SerialNumber = certificate.Leaf.Subject.CommonName
-			registration.OrganizationName = certificate.Leaf.Subject.Organization[0]
-		default:
-		}
-
-		return OperatorStep(
-			state,
-			fmt.Sprintf(
-				"register station %q for OCPP %s with security profile %d and the credentials of the run",
-				station, version.String(), registration.SecurityProfile,
-			),
-			func(control api.Controller) error { return control.RegisterStation(ctx, station, registration) },
-		)
+		return registerStation(ctx, state, args.String("station"), version, args.Int("profile"))
 	}
+}
+
+// registerStation registers station, with the credentials of the run for profile,
+// with the CSMS.
+func registerStation(
+	ctx context.Context,
+	state api.State,
+	station string,
+	version api.OCPPVersion,
+	profile int,
+) error {
+	registration, err := state.Security().Registration(version, profile)
+	if err != nil {
+		return fmt.Errorf("lifecycle: register station %q: %w", station, err)
+	}
+
+	what := fmt.Sprintf("register station %q for OCPP %s", station, version)
+	if profile != api.SecurityProfileNone {
+		what += fmt.Sprintf(" with security profile %d and the credentials of the run", profile)
+	}
+
+	return OperatorStep(
+		state, what,
+		func(control api.Controller) error { return control.RegisterStation(ctx, station, registration) },
+	)
 }
 
 // operatorSetsBootAnswer implements:

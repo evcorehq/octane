@@ -20,6 +20,7 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/evcorehq/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
@@ -29,6 +30,11 @@ const (
 	// shortTimes replace the long ones of the stories, which only let time pass.
 	oldReservation = "for 30 seconds"
 	newReservation = "for 2 seconds"
+
+	// stationPassword and stationID are what the CSMS knows about the station
+	// CP01 in the runs with credentials.
+	stationPassword = "password-of-CP01"
+	stationID       = "EVSE-0042"
 )
 
 // rightCSMS is a CSMS that does what OCPP 1.6 asks for, in the ways that differ
@@ -38,6 +44,10 @@ const (
 // station, and it sends no command while its own CALL has no answer (OCPP-J 1.6,
 // section 4.1.1).
 type rightCSMS struct {
+	// password is what every station must send. Empty means that a station needs
+	// no credentials.
+	password string
+
 	mu          sync.Mutex
 	conns       map[string]*websocket.Conn
 	tokens      map[string]token
@@ -55,12 +65,14 @@ type token struct {
 }
 
 // startRightCSMS starts a rightCSMS. It returns the WebSocket address and a
-// client of its control adapter.
-func startRightCSMS(t *testing.T) (string, *control.Client) {
+// client of its control adapter. With a password, the CSMS refuses every station
+// that does not send it.
+func startRightCSMS(t *testing.T, password string) (string, *control.Client) {
 	t.Helper()
 
 	csms := &rightCSMS{
-		conns: map[string]*websocket.Conn{}, tokens: map[string]token{},
+		password: password,
+		conns:    map[string]*websocket.Conn{}, tokens: map[string]token{},
 		charging: map[string]bool{}, boot: map[string]string{},
 		unanswered: map[string]string{},
 	}
@@ -200,6 +212,12 @@ func (c *rightCSMS) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if user, password, _ := r.BasicAuth(); c.password != "" && (user != station || password != c.password) {
+		w.WriteHeader(http.StatusUnauthorized)
+
+		return
+	}
+
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{"ocpp1.6"}})
 	if err != nil {
 		return
@@ -313,7 +331,9 @@ func labStories() []string {
 
 // TestEachStoryPassesWithARightCSMS runs each OCPP 1.6 story and its
 // prerequisites against a CSMS of its own that does what the story asks for. A
-// story that fails would blame a CSMS that follows OCPP.
+// story that fails would blame a CSMS that follows OCPP. Each story runs against a
+// CSMS without credentials, and against one that wants a password from every
+// station and knows CP01 by another identity (ADR 0045).
 func TestEachStoryPassesWithARightCSMS(t *testing.T) {
 	t.Parallel()
 
@@ -331,25 +351,32 @@ func TestEachStoryPassesWithARightCSMS(t *testing.T) {
 			continue
 		}
 
-		t.Run(id, func(t *testing.T) {
-			t.Parallel()
+		for name, security := range map[string]api.Security{
+			"open": {},
+			"password": {
+				DefaultProfile: api.SecurityProfileBasicAuth, StationPassword: stationPassword, StationID: stationID,
+			},
+		} {
+			t.Run(id+"/"+name, func(t *testing.T) {
+				t.Parallel()
 
-			endpoint, operator := startRightCSMS(t)
+				endpoint, operator := startRightCSMS(t, security.StationPassword)
 
-			got, err := runner.Run(t.Context(), runner.Config{
-				StoryPaths: []string{stories}, Filter: runner.Filter{IDs: []string{id}}, NoCache: true,
-				CSMSEndpoint: endpoint, Control: operator, Parameters: parameters,
-			})
-			if err != nil {
-				t.Fatalf("run: %v", err)
-			}
-
-			for _, story := range got.Stories {
-				if story.Status != runner.StatusPassed {
-					t.Errorf("%s: status %v: %v", story.TestID, story.Status, story.Findings)
+				got, err := runner.Run(t.Context(), runner.Config{
+					StoryPaths: []string{stories}, Filter: runner.Filter{IDs: []string{id}}, NoCache: true,
+					CSMSEndpoint: endpoint, Control: operator, Parameters: parameters, Security: security,
+				})
+				if err != nil {
+					t.Fatalf("run: %v", err)
 				}
-			}
-		})
+
+				for _, story := range got.Stories {
+					if story.Status != runner.StatusPassed {
+						t.Errorf("%s: status %v: %v", story.TestID, story.Status, story.Findings)
+					}
+				}
+			})
+		}
 	}
 }
 
