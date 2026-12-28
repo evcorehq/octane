@@ -78,8 +78,8 @@ for all of them.
 
 - `make install-tools` — installs the linter versions that CI pins
 - `make format` — gci, gofumpt and golines, as configured in `golangci.yml`
-- `make lint` — golangci-lint (which includes staticcheck), go vet and the
-  test-levels check
+- `make lint` — golangci-lint (which includes staticcheck), go vet, the
+  test-levels check and the README check
 - `make check` — lint, unit, functional, integration and script tests, and
   build: what CI checks
 - `make test` — every level under `-race`, each package held to its
@@ -93,6 +93,9 @@ for all of them.
   required)
 - `make test-scripts` — bats tests of the shell scripts (`bats` required)
 - `make lint-levels` — the test-levels check alone
+- `make readmes` — writes the README of each package below the module root
+  from its Go comments and examples. Change the comment or the example, not
+  the README. `make lint-readmes` checks that they match.
 - `make build` — produces `./bin/octane`
 
 CI runs the same checks with the same linter versions. If `make check`

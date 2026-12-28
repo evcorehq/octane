@@ -3,6 +3,9 @@
 // Package html writes report.html, the report for people (ADR 0043). It is one
 // file without scripts and without links to other files, so it opens from a disk,
 // a mail or the artifacts of a CI job.
+//
+// The command octane run writes it with --report-format html. A program that
+// has a [model.Report] calls [Write].
 package html
 
 import (

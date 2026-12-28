@@ -2,6 +2,16 @@
 
 // Package skips reads and writes the file of the recorded skips (ADR 0038):
 // the stories that a person decided not to run against a CSMS.
+//
+// Each entry of the file has the id of a story. It can also have the reason, the
+// person and the time:
+//
+//	skips:
+//	  - story: chargepoint_boot_accepted
+//	    reason: the CSMS adds this in the next release
+//	    by: an operator
+//
+// [Load] reads the file, and [PathFor] gives the file of a connection profile.
 package skips
 
 import (

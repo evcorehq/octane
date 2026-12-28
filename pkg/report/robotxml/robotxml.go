@@ -2,6 +2,10 @@
 
 // Package robotxml implements the Robot Framework output.xml emitter for
 // OCTANE run reports.
+//
+// Tools that read the results of Robot Framework, such as rebot and the CI
+// plugins for it, can read this file. Each story is a test. The messages of the
+// story, and its findings, are the keywords of that test.
 package robotxml
 
 import (

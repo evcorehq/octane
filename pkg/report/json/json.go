@@ -2,6 +2,10 @@
 
 // Package reportjson writes octane.json, the native report of OCTANE. [Write]
 // turns a [model.Report] into byte-deterministic JSON.
+//
+// It is the format for programs: it has everything that the other formats have,
+// and the commands of OCTANE that read an earlier run read this file. The member
+// schemaVersion changes when a reader has to change.
 package reportjson
 
 import (
