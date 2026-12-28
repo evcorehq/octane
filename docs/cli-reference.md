@@ -61,7 +61,7 @@ A [connection profile](../website/docs/concepts/profiles.md) can hold the addres
 | `--control-endpoint` | Base URL of the control adapter for operator steps (ADR 0021). Token in `OCTANE_CONTROL_TOKEN`. |
 | `--fleet-endpoint` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |
 | `--fleet-csms-endpoint` | Base WebSocket URL of the CSMS as the stations of a fleet see it. Default: `--csms-endpoint`. |
-| `--security-profile` | Security profile of a station when the story names none (ADR 0045): `0` without credentials, `1` with a password, `2` with TLS and a password, `3` with TLS and a client certificate. With `2` or `3`, a `wss` URL in `--csms-endpoint` is enough. See [Station credentials](../website/docs/station-credentials.md). |
+| `--security-profile` | Security profile of a station when the story names none (ADR 0045): `0` without credentials, `1` with a password, `2` with TLS and a password, `3` with TLS and a client certificate. With `2` or `3`, a `wss` URL in `--csms-endpoint` is enough. See [Station credentials](../website/docs/station-credentials.mdx). |
 | `--station-id` | Identity that the CSMS knows for the station `CP01` of the stories. Default: `CP01`. |
 | `--csms-basic-auth-endpoint` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |

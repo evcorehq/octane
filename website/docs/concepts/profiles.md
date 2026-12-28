@@ -83,7 +83,7 @@ simulated station, so `ws://localhost:9210` becomes `ws://localhost:9210/CP01`,
 `ws://localhost:9210/CP02`, and so on for each handle the story allocates. A query
 stays at the end: `ws://localhost:9210?tenant=1` becomes `ws://localhost:9210/CP01?tenant=1`.
 
-[Station credentials](../station-credentials.md) has the fields for a CSMS that wants a
+[Station credentials](../station-credentials.mdx) has the fields for a CSMS that wants a
 password or a certificate.
 
 ## CitrineOS reference ports

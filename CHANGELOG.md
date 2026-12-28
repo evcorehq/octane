@@ -21,7 +21,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   the inputs `security-profile` and `station-id`.
 - `octane adapter check` has the flags `--security-profile`, `--station-cert-file` and
   `--station-key-file`, so it works with a CSMS that wants credentials.
-- The website has a page about the credentials of the stations.
+- The README, the home page and a page of the website show how to sign in to a CSMS that
+  wants a password or a client certificate.
 - The website has a page that shows how to set the URLs of a CSMS, with a video.
 - The website measures its visits with Google Tag Manager if the visitor accepts it, and
   has a privacy notice.

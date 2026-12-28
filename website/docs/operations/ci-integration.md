@@ -2,6 +2,8 @@
 sidebar_position: 1
 ---
 
+import {CredentialsNeedNewerRelease} from '@site/src/components/NewOptions';
+
 # CI Integration
 
 OCTANE is built to gate pull requests on OCPP conformance. It runs as the
@@ -123,6 +125,26 @@ inputs too, under the same names: `connection`, `control-endpoint`,
 `csms-tls-endpoint`, `values-file` and so on. The file
 [action.yml](https://github.com/evcorehq/octane/blob/main/action/action.yml)
 has them all.
+
+#### A CSMS that wants credentials
+
+Give the [security profile](../station-credentials.mdx) and the identity as inputs, and the
+password as a secret of the repository:
+
+```yaml
+      - uses: evcorehq/octane/action@v0
+        with:
+          csms-endpoint: wss://csms.example.org/ocpp
+          stories: scenarios/v16/
+          security-profile: "2"
+          station-id: EVSE-0042
+        env:
+          OCTANE_STATION_PASSWORD: ${{ secrets.STATION_PASSWORD }}
+```
+
+Security profile 3 takes `station-cert-file` and `station-key-file` in place of the password.
+
+<CredentialsNeedNewerRelease />
 
 #### Action outputs
 
