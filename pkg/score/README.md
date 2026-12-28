@@ -74,6 +74,10 @@ Reservation 0
 | [`Options`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Options) | Options change what Calculate does. |
 | [`Outcome`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Outcome) | Outcome is what one run says about a story. |
 | [`OutcomeOf`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#OutcomeOf) | OutcomeOf returns what the status and the failure of a story in a report say. |
+| [`Passed`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Passed) | Passed means that the wire showed what the specification requires. |
+| [`Absent`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Absent) | Absent means that the story cannot run against this CSMS. |
+| [`NotProven`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#NotProven) | NotProven means that a wrong test setup, or the failure of another story, kept the story from giving an answer. |
+| [`Failed`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Failed) | Failed means that the wire showed a failure. |
 | [`Ranking`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Ranking) | Ranking compares two CSMSs for one OCPP version. |
 | [`Rank`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Rank) | Rank compares the CSMS that gave the runs first with the one that gave second, for each OCPP version that both have. |
 | [`Report`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Report) | Report is the score of a CSMS for each OCPP version. |
@@ -82,6 +86,9 @@ Reservation 0
 | [`Run`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Run) | Run holds the results of one run. |
 | [`VersionScore`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#VersionScore) | VersionScore is the score for one OCPP version. |
 | [`Winner`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Winner) | Winner says which CSMS ranks higher. |
+| [`WinnerFirst`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#WinnerFirst) | The values of a Winner. |
+| [`WinnerSecond`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#WinnerSecond) | The values of a Winner. |
+| [`Tie`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Tie) | The values of a Winner. |
 | [`FormulaVersion`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#FormulaVersion) | FormulaVersion is the version of the formula. |
 | [`PublishedRuns`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#PublishedRuns) | PublishedRuns is the number of runs that a published score needs. |
 | [`ErrNoStory`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#ErrNoStory) | ErrNoStory is returned when no run has a story that counts. |
@@ -93,7 +100,7 @@ The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/oct
 This package is part of [`octane`](../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
-then run `pkgreadme`._
+then run `make readmes`._
 
 [Calculate]: https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Calculate
 [Rank]: https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Rank

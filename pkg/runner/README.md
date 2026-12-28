@@ -108,10 +108,23 @@ station_waits passed
 | Name | What it is |
 | --- | --- |
 | [`CacheStatus`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#CacheStatus) | CacheStatus describes how the cache participated in a story's execution. |
+| [`CacheHitPass`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#CacheHitPass) | CacheHitPass indicates the cache contained a valid, non-expired entry whose recorded status was passed. |
+| [`CacheMiss`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#CacheMiss) | CacheMiss indicates no valid cache entry existed for the story's cache key (either absent or expired). |
+| [`CacheBypassed`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#CacheBypassed) | CacheBypassed indicates the cache was intentionally not consulted for this story, for example because the operator passed a --no-cache flag or the story's metadata explicitly disables caching. |
 | [`Config`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Config) | Config holds the parameters for a single runner.Run invocation. |
 | [`Event`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Event) | Event is one thing that happened in a run (ADR 0033). |
 | [`EventKind`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#EventKind) | EventKind says what an Event reports. |
+| [`EventRunStarted`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#EventRunStarted) | EventRunStarted is the first event. |
+| [`EventStoryStarted`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#EventStoryStarted) | EventStoryStarted says that a story starts. |
+| [`EventStepStarted`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#EventStepStarted) | EventStepStarted says that a step starts. |
+| [`EventMessage`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#EventMessage) | EventMessage reports an OCPP message. |
+| [`EventStepFinished`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#EventStepFinished) | EventStepFinished says how a step ended. |
+| [`EventStoryFinished`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#EventStoryFinished) | EventStoryFinished gives the result of a story, also of one that did not start. |
+| [`EventRunFinished`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#EventRunFinished) | EventRunFinished is the last event. |
 | [`Failure`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Failure) | Failure says why a story failed, or why a failure kept it from running (ADR 0034). |
+| [`FailureWire`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#FailureWire) | FailureWire means that the wire showed something that the specification does not allow, or missed something that it requires. |
+| [`FailureSetup`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#FailureSetup) | FailureSetup means that the test setup is wrong, or that the run was stopped. |
+| [`FailureSkip`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#FailureSkip) | FailureSkip means that a person decided not to run the story (ADR 0038). |
 | [`Filter`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Filter) | Filter selects stories (ADR 0033). |
 | [`Finding`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Finding) | Finding is a single diagnostic message produced during story execution. |
 | [`MessageEvent`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#MessageEvent) | MessageEvent is an OCPP message that a station sent or received. |
@@ -122,6 +135,9 @@ station_waits passed
 | [`Select`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Select) | Select returns the stories that Run runs for cfg, in the order of their files, and runs none of them. |
 | [`Skip`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Skip) | Skip is the decision of a person not to run a story (ADR 0038). |
 | [`Status`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Status) | Status represents the execution outcome of a single story. |
+| [`StatusPassed`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#StatusPassed) | StatusPassed indicates the story executed and all assertions succeeded. |
+| [`StatusFailed`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#StatusFailed) | StatusFailed indicates the story executed but at least one assertion did not hold, or a runtime error occurred during execution. |
+| [`StatusSkipped`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#StatusSkipped) | StatusSkipped indicates the story did not execute because a prerequisite in its dependency chain failed, or that it stopped because a step cannot run against this CSMS (ADR 0026). |
 | [`StepEvent`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#StepEvent) | StepEvent is a step of a story that starts or ended. |
 | [`StoryResult`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#StoryResult) | StoryResult captures the outcome of a single story execution. |
 | [`Summary`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Summary) | Summary holds the aggregate counts for a completed run. |
@@ -135,6 +151,6 @@ The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/oct
 This package is part of [`octane`](../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
-then run `pkgreadme`._
+then run `make readmes`._
 
 [FailureSkip]: https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#FailureSkip
