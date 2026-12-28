@@ -7,9 +7,10 @@ import "github.com/evcorehq/octane/pkg/report/json"
 Package reportjson writes octane.json, the native report of OCTANE. [Write]
 turns a [model.Report] into byte-deterministic JSON.
 
-It is the format for programs: it has everything that the other formats have,
-and the commands of OCTANE that read an earlier run read this file. The member
-schemaVersion changes when a reader has to change.
+It is the format for programs, and the commands of OCTANE that read an earlier
+run read this file. Its times are in seconds and its durations in milliseconds,
+so a short duration can read 0. The member schemaVersion changes when a reader
+has to change.
 
 ## Example
 

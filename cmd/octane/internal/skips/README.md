@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/cmd/octane/internal/skips"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/cmd/octane` can import this package.
 
 Package skips reads and writes the file of the recorded skips (ADR 0038): the
 stories that a person decided not to run against a CSMS.
