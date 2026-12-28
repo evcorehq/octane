@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/coder/websocket"
+
 	"github.com/evcorehq/octane/pkg/transport"
 )
 
