@@ -24,6 +24,9 @@ COVER_SKIP      ?= /internal/testutil$$|/scripts(/|$$)|/gen(/|$$)
 TESTKIT_VERSION ?= latest
 COVERFLOOR      ?= $(GO) run github.com/evcorehq/testkit/cmd/coverfloor@$(TESTKIT_VERSION)
 TESTLEVELS      ?= $(GO) run github.com/evcorehq/testkit/cmd/testlevels@$(TESTKIT_VERSION)
+# pkgreadme writes and checks the README of each package.
+PKGREADME_VERSION ?= v0.0.0-20261228161037-35581a6a5a3a
+PKGREADME       ?= $(GO) run github.com/evcorehq/testkit/cmd/pkgreadme@$(PKGREADME_VERSION)
 
 # Bash with pipefail, so a test run piped to tee still fails the target.
 SHELL       := /bin/bash
@@ -50,10 +53,19 @@ format: ## Format code with the formatters configured in golangci.yml (gci, gofu
 # The e2e build tag adds the end-to-end files; the plain build holds every
 # other level, so lint and vet see every test file.
 .PHONY: lint
-lint: ## Run golangci-lint (it includes staticcheck), go vet and the test-levels check.
+lint: ## Run golangci-lint (it includes staticcheck), go vet, the test-levels check and the README check.
 	$(GOLANGCI_LINT) run --config golangci.yml --build-tags=e2e --timeout 5m
 	$(GO) vet -tags=e2e $(PKG)
 	$(TESTLEVELS) .
+	$(PKGREADME) -check .
+
+.PHONY: readmes
+readmes: ## Write the README of each package inside the module from its Go comments and examples.
+	$(PKGREADME) .
+
+.PHONY: lint-readmes
+lint-readmes: ## Check that the README of each package matches its Go comments and examples.
+	$(PKGREADME) -check .
 
 .PHONY: lint-levels
 lint-levels: ## Check that each test file belongs to one test level (docs/testing.md section 4).
