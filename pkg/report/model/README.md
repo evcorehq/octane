@@ -11,8 +11,8 @@ hides the credentials. It is read-only after that.
 
 ## Example
 
-Make the report of a run. The result comes from runner.Run. The report keeps the
-scheme and the host of the CSMS, and leaves out the password.
+Make the report of a run. The result comes from runner.Run. The report keeps
+only the scheme and the host of the address of the CSMS.
 
 ```go
 result := &runner.RunResult{
@@ -26,7 +26,7 @@ result := &runner.RunResult{
 
 report := model.FromRunner(result, model.Options{
     OctaneVersion: "v0.4.0",
-    Endpoint:      "wss://user:secret@csms.example/ocpp",
+    Endpoint:      "wss://csms.example/ocpp/1.6",
 })
 fmt.Println(report.Target)
 fmt.Println(report.Summary.Passed, "of", report.Summary.Total)
