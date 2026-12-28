@@ -9,6 +9,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Changed
+
+- The website uses Docusaurus 3.10.2, React 19.3.1 and TypeScript 7.1.2. Dependabot now
+  updates its packages in one pull request, because they only build with matching versions.
+
 ## [0.4.0] - 2026-12-28
 
 Octane tests ISO 15118 for OCPP 2.0.1 too. A CSMS for OCPP 2.0.1 without ISO 15118 gets a
