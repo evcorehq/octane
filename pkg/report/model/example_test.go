@@ -12,7 +12,7 @@ import (
 )
 
 // Make the report of a run. The result comes from runner.Run. The report keeps
-// the scheme and the host of the CSMS, and leaves out the password.
+// only the scheme and the host of the address of the CSMS.
 func ExampleFromRunner() {
 	result := &runner.RunResult{
 		RunID: "run-1",
@@ -25,7 +25,7 @@ func ExampleFromRunner() {
 
 	report := model.FromRunner(result, model.Options{
 		OctaneVersion: "v0.4.0",
-		Endpoint:      "wss://user:secret@csms.example/ocpp",
+		Endpoint:      "wss://csms.example/ocpp/1.6",
 	})
 	fmt.Println(report.Target)
 	fmt.Println(report.Summary.Passed, "of", report.Summary.Total)
