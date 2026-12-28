@@ -37,6 +37,13 @@ keep the reasons. When they differ, the file is right.
 A change of the contract changes this file in the same pull request. A test sends
 each request of the client in `pkg/control` against it.
 
+The website serves the file at
+`https://evcorehq.github.io/octane/control-contract/v1/openapi.yaml`, and each release
+has it as `octane-control-contract-v1.yaml`. The number is the version of the contract.
+The file names every error status of an operation, because a generator makes nothing
+useful from a `default` answer. CI starts an example adapter from the file and
+checks it with `octane adapter check`.
+
 An addition that an adapter can answer with `501` stays in version 1. Every other
 change needs a version 2 under `/v2`.
 

@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'docs/control-contract/**'
       - 'scenarios/**'
       - 'cmd/octane/**'
       - 'pkg/control/**'
@@ -22,6 +23,7 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'docs/control-contract/**'
       - 'scenarios/**'
       - 'cmd/octane/**'
       - 'pkg/control/**'
