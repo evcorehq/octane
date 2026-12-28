@@ -28,6 +28,10 @@ jobs:
       - name: Check test levels
         run: make lint-levels
 
+      # The README of each package comes from its Go comments and examples.
+      - name: Check package READMEs
+        run: make lint-readmes
+
       # The version is pinned so a new release cannot turn CI red without a
       # code change. Bump it deliberately. It includes staticcheck.
       - name: golangci-lint
