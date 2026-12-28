@@ -30,7 +30,7 @@ func proxyTo(t *testing.T, address string) *httptest.Server {
 
 		w.WriteHeader(http.StatusOK)
 
-		client, _, err := http.NewResponseController(w).Hijack()
+		client, buffered, err := http.NewResponseController(w).Hijack()
 		if err != nil {
 			t.Error(err)
 
@@ -38,7 +38,8 @@ func proxyTo(t *testing.T, address string) *httptest.Server {
 		}
 
 		go func() {
-			_, _ = io.Copy(server, client)
+			// The server can have read the first byte of the client before Hijack.
+			_, _ = io.Copy(server, buffered)
 			_ = server.Close()
 		}()
 
