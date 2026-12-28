@@ -55,7 +55,7 @@ stories:
 
 ```bash
 go install github.com/evcorehq/octane/cmd/octane@latest
-git clone --branch v0.3.0 https://github.com/evcorehq/octane
+git clone --branch v0.4.0 https://github.com/evcorehq/octane
 cd octane
 
 octane run scenarios/v16 --story boot_sequence_accepted \
@@ -319,27 +319,27 @@ each system. The packages for Linux also install the man pages and the shell com
 Debian and Ubuntu:
 
 ```bash
-curl -fLO https://github.com/evcorehq/octane/releases/download/v0.3.0/octane_0.3.0_amd64.deb
-sudo apt install ./octane_0.3.0_amd64.deb
+curl -fLO https://github.com/evcorehq/octane/releases/download/v0.4.0/octane_0.4.0_amd64.deb
+sudo apt install ./octane_0.4.0_amd64.deb
 ```
 
 Fedora and RHEL:
 
 ```bash
-sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.3.0/octane-0.3.0-1.x86_64.rpm
+sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.4.0/octane-0.4.0-1.x86_64.rpm
 ```
 
 macOS:
 
 ```bash
-curl -fL https://github.com/evcorehq/octane/releases/download/v0.3.0/octane_0.3.0_darwin_arm64.tar.gz | tar xz octane
+curl -fL https://github.com/evcorehq/octane/releases/download/v0.4.0/octane_0.4.0_darwin_arm64.tar.gz | tar xz octane
 sudo mkdir -p /usr/local/bin && sudo mv octane /usr/local/bin/
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.3.0/octane_0.3.0_windows_amd64.zip -OutFile octane.zip
+Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.4.0/octane_0.4.0_windows_amd64.zip -OutFile octane.zip
 Expand-Archive octane.zip -DestinationPath octane
 .\octane\octane.exe --version
 ```
@@ -363,7 +363,7 @@ The stories are not in the packages or in the image. Clone the repository, and u
 Git tag of your version:
 
 ```bash
-git clone --branch v0.3.0 https://github.com/evcorehq/octane
+git clone --branch v0.4.0 https://github.com/evcorehq/octane
 ```
 
 ### Source
