@@ -34,7 +34,7 @@ jobs:
 
       # goreleaser's sboms step runs syft on every archive.
       - name: Install syft
-        uses: anchore/sbom-action/download-syft@v0.24.3
+        uses: anchore/sbom-action/download-syft@v0.24.4
 
       # gen-manpages.sh and gen-completions.sh (run by goreleaser before.hooks)
       # both need a working binary at bin/octane. Build it here without ldflags
