@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/pkg/cache/internal/lock"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/pkg/cache` can import this package.
 
 Package lock provides a platform-specific flock-based exclusive lock for
 individual cache key paths.

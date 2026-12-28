@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/pkg/report/internal/testutil"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/pkg/report` can import this package.
 
 Package testutil holds the run that the tests of every report format use, so
 they all prove the same cases.

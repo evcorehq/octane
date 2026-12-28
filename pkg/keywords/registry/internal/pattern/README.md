@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/pkg/keywords/registry/internal/pattern"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/pkg/keywords/registry` can import this package.
 
 Package pattern implements the {name:type} placeholder parser for OCTANE keyword
 patterns.

@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/cmd/octane/internal/tui"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/cmd/octane` can import this package.
 
 Package tui is the terminal interface of octane (ADR 0033). It lists the
 stories, filters and runs them, and shows their steps and OCPP messages.
