@@ -69,7 +69,7 @@ A [connection profile](../website/docs/concepts/profiles.md) can hold the addres
 | `--csms-client-certificate-ecdsa-endpoint` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
 | `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
 | `--station-expired-cert-file`, `--station-other-cert-file` | PEM files with an expired certificate of the station and one with the commonName of another station (ADR 0041). Both come from the same CA and are for the key in `--station-key-file`. Without them, `chargingstation_clientcertificate_invalid` is skipped. |
-| `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. The program [`lab`](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md) gives the values of the certificate and log stories; `vat-number`, a VAT number that the CSMS accepts, comes from you. |
+| `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. The program [`lab`](https://github.com/evcorehq/octaneadapters/blob/main/docs/lab.md) gives the values of the certificate and log stories; `vat-number`, a VAT number that the CSMS accepts, comes from you. |
 
 **Output**
 

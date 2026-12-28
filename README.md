@@ -97,10 +97,10 @@ decides whether a story passes: OCTANE does, from the OCPP messages.
 
 | Your CSMS | What to do |
 | --- | --- |
-| CitrineOS, Codetics OCPP, EVtivity or SteVe | Use the adapter in [octane-adapters](https://github.com/evcorehq/octane-adapters#adapters) |
-| Another CSMS, adapter in Go | Copy the template and follow [Write a control adapter](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md). The SDK serves the contract, so you write only the calls to your API |
+| CitrineOS, Codetics OCPP, EVtivity or SteVe | Use the adapter in [octaneadapters](https://github.com/evcorehq/octaneadapters#adapters) |
+| Another CSMS, adapter in Go | Copy the template and follow [Write a control adapter](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md). The SDK serves the contract, so you write only the calls to your API |
 | Another CSMS, adapter in another language | Implement the [OpenAPI file](./docs/control-contract/openapi.yaml) of the contract |
-| Another CSMS, written by a coding agent | Use the prompt and the steps in [Agentic](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md#agentic) |
+| Another CSMS, written by a coding agent | Use the prompt and the steps in [Agentic](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md#agentic) |
 
 [Build an adapter](https://evcorehq.github.io/octane/docs/test-your-csms/build-an-adapter)
 is the full guide, with a complete example.
@@ -386,7 +386,7 @@ To change OCTANE itself, build it with `make build`, which writes `bin/octane`. 
 | --- | --- |
 | [Website](https://evcorehq.github.io/octane/) | Learn OCTANE with guides and references |
 | [Getting started](./docs/getting-started.md) | Make a first run |
-| [Write a control adapter](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md) | Connect OCTANE to your CSMS |
+| [Write a control adapter](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md) | Connect OCTANE to your CSMS |
 | [CLI reference](./docs/cli-reference.md) | Look up a command or a flag |
 | [Configuration](./docs/configuration.md) | Set up `octane.yml` and the environment |
 | [Architecture](./ARCHITECTURE.md) | Understand the design and its principles |

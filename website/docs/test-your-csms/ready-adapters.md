@@ -5,15 +5,15 @@ title: Adapters That Exist
 
 # Adapters That Exist
 
-The repository [octane-adapters](https://github.com/evcorehq/octane-adapters) has an
+The repository [octaneadapters](https://github.com/evcorehq/octaneadapters) has an
 adapter for each of these:
 
 | CSMS | OCPP versions of the adapter | Uses |
 |---|---|---|
-| [CitrineOS](https://github.com/evcorehq/octane-adapters/blob/main/cmd/citrineos-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its REST and GraphQL APIs |
-| [Codetics OCPP](https://github.com/evcorehq/octane-adapters/blob/main/cmd/codetics-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its HTTP API |
-| [EVtivity](https://github.com/evcorehq/octane-adapters/blob/main/cmd/evtivity-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its REST API |
-| [SteVe](https://github.com/evcorehq/octane-adapters/blob/main/cmd/steve-adapter/main.go) | 1.6 | Its REST API and web pages |
+| [CitrineOS](https://github.com/evcorehq/octaneadapters/blob/main/cmd/citrineos-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its REST and GraphQL APIs |
+| [Codetics OCPP](https://github.com/evcorehq/octaneadapters/blob/main/cmd/codetics-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its HTTP API |
+| [EVtivity](https://github.com/evcorehq/octaneadapters/blob/main/cmd/evtivity-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its REST API |
+| [SteVe](https://github.com/evcorehq/octaneadapters/blob/main/cmd/steve-adapter/main.go) | 1.6 | Its REST API and web pages |
 
 Each link opens the program, whose first lines list its settings. An adapter here says
 nothing about how well the CSMS follows OCPP.
@@ -31,7 +31,7 @@ nothing about how well the CSMS follows OCPP.
      ghcr.io/evcorehq/octane-adapters/evtivity-adapter:latest
    ```
 
-   With Go, `go run github.com/evcorehq/octane-adapters/cmd/evtivity-adapter@latest` does
+   With Go, `go run github.com/evcorehq/octaneadapters/cmd/evtivity-adapter@latest` does
    the same.
 
 2. Write the addresses into a [connection profile](../concepts/profiles.md),
@@ -58,7 +58,7 @@ nothing about how well the CSMS follows OCPP.
 
 Some stories of OCPP 2.0.1 and 2.1 need more than a CSMS: a provider of contract
 certificates, its OCSP responder, or a server that takes a log. The `lab` plays these
-parties next to any CSMS. It comes with octane-adapters from v0.3.0 on, also as the image
+parties next to any CSMS. It comes with octaneadapters from v0.3.0 on, also as the image
 `ghcr.io/evcorehq/octane-adapters/lab`.
 
 Octane reads the values of the lab from a file:
@@ -68,7 +68,7 @@ curl --fail --output values.json http://localhost:8110/values.json
 octane run scenarios/v201 --ocpp-version 2.0.1 --connection my-csms --values-file values.json
 ```
 
-[The guide of the lab](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md)
+[The guide of the lab](https://github.com/evcorehq/octaneadapters/blob/main/docs/lab.md)
 shows the certificates that it needs and how to connect your CSMS to it. Without
 `--values-file`, Octane skips the stories that need these values.
 

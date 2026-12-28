@@ -30,7 +30,7 @@ Both example workflows assume:
   the stories: copy the folder from the Git tag of the same version.
 - Your CSMS needs no operator step, or a control adapter runs beside
   it. To write one, see
-  [octane-adapters](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md).
+  [octaneadapters](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md).
 - You want to fan out by OCPP version. Remove or simplify the
   matrix / parallel jobs if you only target one version.
 

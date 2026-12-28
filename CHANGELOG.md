@@ -19,6 +19,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- The docs and the Go example adapter use `github.com/evcorehq/octaneadapters`, the new
+  name of `github.com/evcorehq/octane-adapters`. Its container images keep their names.
 - The website uses Docusaurus 3.10.2, React 19.3.1 and TypeScript 7.1.2. Dependabot now
   updates its packages in one pull request, because they only build with matching versions.
 
