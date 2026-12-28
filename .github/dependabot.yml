@@ -16,6 +16,11 @@ updates:
     schedule:
       interval: "cron"
       cronjob: "0 0 1 */2 *"
+    # Docusaurus, React and their types only build with matching versions.
+    groups:
+      website:
+        patterns:
+          - "*"
     open-pull-requests-limit: 10
     assignees:
       - "aasanchez"
