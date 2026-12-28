@@ -5,7 +5,7 @@ info:
   version: "1"
   license:
     name: MIT
-    identifier: MIT
+    url: https://github.com/evcorehq/octane/blob/main/LICENSE
   description: |
     The operator steps that OCTANE asks a control adapter to do before or during
     a story. An adapter serves these operations for one CSMS, and does them with
@@ -52,8 +52,16 @@ paths:
       responses:
         "204":
           description: The station is registered.
-        default:
-          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "502":
+          $ref: "#/components/responses/CSMSRefused"
+        "503":
+          $ref: "#/components/responses/CSMSUnavailable"
   /v1/stations/{stationId}/boot-notification:
     parameters:
       - $ref: "#/components/parameters/stationId"
@@ -70,8 +78,18 @@ paths:
       responses:
         "204":
           description: The answer is set.
-        default:
-          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/UnknownStation"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "502":
+          $ref: "#/components/responses/CSMSRefused"
+        "503":
+          $ref: "#/components/responses/CSMSUnavailable"
   /v1/id-tokens/{idToken}:
     parameters:
       - name: idToken
@@ -97,8 +115,16 @@ paths:
       responses:
         "204":
           description: The id token is stored.
-        default:
-          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "502":
+          $ref: "#/components/responses/CSMSRefused"
+        "503":
+          $ref: "#/components/responses/CSMSUnavailable"
   /v1/stations/{stationId}/commands/{action}:
     parameters:
       - $ref: "#/components/parameters/stationId"
@@ -129,8 +155,18 @@ paths:
           description: |
             The CSMS was asked to send the command. This says nothing about what
             it sends.
-        default:
-          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/UnknownStation"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "502":
+          $ref: "#/components/responses/CSMSRefused"
+        "503":
+          $ref: "#/components/responses/CSMSUnavailable"
   /v1/stations/{stationId}/transaction-limit:
     parameters:
       - $ref: "#/components/parameters/stationId"
@@ -146,8 +182,18 @@ paths:
       responses:
         "204":
           description: The limit is set.
-        default:
-          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/UnknownStation"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "502":
+          $ref: "#/components/responses/CSMSRefused"
+        "503":
+          $ref: "#/components/responses/CSMSUnavailable"
   /v1/stations/{stationId}/charging-profiles:
     parameters:
       - $ref: "#/components/parameters/stationId"
@@ -163,8 +209,18 @@ paths:
       responses:
         "204":
           description: The choice is stored.
-        default:
-          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/UnknownStation"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "502":
+          $ref: "#/components/responses/CSMSRefused"
+        "503":
+          $ref: "#/components/responses/CSMSUnavailable"
   /v1/stations/{stationId}/payments:
     parameters:
       - $ref: "#/components/parameters/stationId"
@@ -180,8 +236,18 @@ paths:
       responses:
         "202":
           description: The payment was started.
-        default:
-          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/UnknownStation"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "502":
+          $ref: "#/components/responses/CSMSRefused"
+        "503":
+          $ref: "#/components/responses/CSMSUnavailable"
   /v1/stations/{stationId}/qr-code-scans:
     parameters:
       - $ref: "#/components/parameters/stationId"
@@ -202,8 +268,18 @@ paths:
           description: |
             The code was scanned. This does not say that the page took the
             payment.
-        default:
-          $ref: "#/components/responses/Error"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/UnknownStation"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "502":
+          $ref: "#/components/responses/CSMSRefused"
+        "503":
+          $ref: "#/components/responses/CSMSUnavailable"
 components:
   securitySchemes:
     bearer:
@@ -221,23 +297,62 @@ components:
       schema:
         type: string
         minLength: 1
+  # Every error answer has the same body. The member `error` depends on the status.
   responses:
-    Error:
-      description: |
-        The adapter did not do the step.
-
-        | Status | `error` | When |
-        |---|---|---|
-        | 400 | `invalid_request` | the request breaks this contract or the spec |
-        | 401 | `unauthorized` | the bearer token is wrong or absent |
-        | 404 | `unknown_station` | the CSMS does not know the station |
-        | 501 | `not_supported` | the adapter cannot do this for this CSMS |
-        | 502 | `csms_refused` | the CSMS refused the request |
-        | 503 | `csms_unavailable` | the adapter cannot reach the CSMS |
+    InvalidRequest:
+      description: The request breaks this contract or the spec.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
+          example:
+            error: invalid_request
+            message: ocppVersion is required
+    Unauthorized:
+      description: The bearer token is wrong or absent.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: unauthorized
+            message: missing or wrong bearer token
+    UnknownStation:
+      description: The CSMS does not know the station.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: unknown_station
+            message: the CSMS has no station CP01
+    NotSupported:
+      description: The adapter cannot do this for this CSMS. OCTANE skips the story.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: not_supported
+            message: the CSMS has no API for account
+    CSMSRefused:
+      description: The CSMS refused the request.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: csms_refused
+            message: CP01 is not connected
+    CSMSUnavailable:
+      description: The adapter cannot reach the CSMS.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: csms_unavailable
+            message: connection refused
   schemas:
     Station:
       type: object
@@ -245,6 +360,7 @@ components:
       required: [ocppVersion]
       properties:
         ocppVersion:
+          type: string
           enum: ["1.6", "2.0.1", "2.1"]
         securityProfile:
           type: integer
@@ -272,6 +388,7 @@ components:
       required: [status, interval]
       properties:
         status:
+          type: string
           enum: [Accepted, Pending, Rejected]
         interval:
           type: integer
@@ -284,11 +401,21 @@ components:
       properties:
         status:
           type: string
+          enum:
+            - Accepted
+            - Blocked
+            - Expired
+            - Invalid
+            - NoCredit
+            - NotAllowedTypeEVSE
+            - NotAtThisLocation
+            - NotAtThisTime
+            - Unknown
           description: |
             An AuthorizationStatus of OCPP 1.6 (section 7.2) or an
-            AuthorizationStatusEnumType of OCPP 2.x. ConcurrentTx is not one: it
+            AuthorizationStatusEnumType of OCPP 2.x. A token without `type` is one
+            of OCPP 1.6, and has only the first four. ConcurrentTx is not here: it
             comes from a transaction.
-          examples: [Accepted, Blocked, Expired, Invalid]
         expiryDate:
           type: string
           format: date-time
@@ -299,9 +426,8 @@ components:
         type:
           type: string
           description: |
-            The type of the IdTokenType. Its presence makes the token one of
-            OCPP 2.x.
-          examples: [ISO14443, Central, eMAID]
+            The type of the IdTokenType, such as ISO14443, Central or eMAID. Its
+            presence makes the token one of OCPP 2.x.
         groupId:
           type: string
           maxLength: 255
@@ -368,6 +494,7 @@ components:
         maxTime:
           type: integer
         fault:
+          type: string
           enum: [wrong-totp, no-station]
           description: |
             `wrong-totp` for a wrong one-time password, `no-station` for a code
@@ -377,6 +504,7 @@ components:
       required: [error, message]
       properties:
         error:
+          type: string
           enum:
             - invalid_request
             - unauthorized

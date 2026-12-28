@@ -9,6 +9,20 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Added
+
+- The OpenAPI file of the control contract has a fixed address,
+  `https://evcorehq.github.io/octane/control-contract/v1/openapi.yaml`, and each release has
+  it as `octane-control-contract-v1.yaml` (ADR 0035).
+- The website has the page "Start from the OpenAPI File", with an example adapter that takes
+  its routes and its checks from the file. CI checks it with `octane adapter check`.
+
+### Changed
+
+- The OpenAPI file of the control contract names each error status of an operation, in place
+  of one `default` answer, and lists the statuses of an id token. So generated code has
+  them. The contract itself stays the same.
+
 ## [0.4.1] - 2026-12-28
 
 This version changes the documentation. The stories and the results stay as in v0.4.0.

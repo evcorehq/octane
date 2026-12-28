@@ -25,6 +25,15 @@ updates:
     assignees:
       - "aasanchez"
 
+  - package-ecosystem: "npm"
+    directory: "/website/examples/openapi"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 */2 *"
+    open-pull-requests-limit: 10
+    assignees:
+      - "aasanchez"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

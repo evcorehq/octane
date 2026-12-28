@@ -99,7 +99,7 @@ decides whether a story passes: OCTANE does, from the OCPP messages.
 | --- | --- |
 | CitrineOS, Codetics OCPP, EVtivity or SteVe | Use the adapter in [octaneadapters](https://github.com/evcorehq/octaneadapters#adapters) |
 | Another CSMS, adapter in Go | Copy the template and follow [Write a control adapter](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md). The SDK serves the contract, so you write only the calls to your API |
-| Another CSMS, adapter in another language | Implement the [OpenAPI file](./docs/control-contract/openapi.yaml) of the contract |
+| Another CSMS, adapter in another language | [Start from the OpenAPI file](https://evcorehq.github.io/octane/docs/test-your-csms/openapi) of the contract |
 | Another CSMS, written by a coding agent | Use the prompt and the steps in [Agentic](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md#agentic) |
 
 [Build an adapter](https://evcorehq.github.io/octane/docs/test-your-csms/build-an-adapter)

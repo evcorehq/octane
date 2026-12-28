@@ -29,7 +29,7 @@ Language:              the language of my CSMS
 Read these first:
 https://evcorehq.github.io/octane/docs/test-your-csms/build-an-adapter
 https://evcorehq.github.io/octane/docs/test-your-csms/control-contract
-https://raw.githubusercontent.com/evcorehq/octane/main/docs/control-contract/openapi.yaml
+https://evcorehq.github.io/octane/control-contract/v1/openapi.yaml
 
 Rules:
 - Have evidence for each call: the operation in the OpenAPI file, or the file and
