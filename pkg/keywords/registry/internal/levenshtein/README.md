@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/pkg/keywords/registry/internal/levenshtein"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/pkg/keywords/registry` can import this package.
 
 Package levenshtein provides the edit distance used by the keyword registry to
 produce "did you mean?" suggestions when a step text does not match any

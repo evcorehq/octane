@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/cmd/octane/internal/config"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/cmd/octane` can import this package.
 
 Package config loads the configuration of the octane CLI from three sources, in
 ascending priority order:

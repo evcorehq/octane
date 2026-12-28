@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/pkg/internal/requirement"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/pkg` can import this package.
 
 Package requirement knows which requirements each OCPP version has, so that a
 story cannot name one that does not exist (ADR 0042).

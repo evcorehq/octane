@@ -4,7 +4,7 @@
 import "github.com/evcorehq/octane/pkg/internal/redact"
 ```
 
-Only this module can import this package.
+Only packages below `github.com/evcorehq/octane/pkg` can import this package.
 
 Package redact removes credentials from OCPP messages and from free text, before
 they reach a report.
