@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/evcorehq/octane-adapters/control"
+	"github.com/evcorehq/octaneadapters/control"
 )
 
 // region settings

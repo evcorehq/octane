@@ -49,8 +49,8 @@ Work in this order:
 5. Report what works, what never ran, what is not supported, and the faults of the CSMS.
 ```
 
-For an adapter in Go, the guide of octane-adapters has
-[more detailed steps for the agent](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md#agentic).
+For an adapter in Go, the guide of octaneadapters has
+[more detailed steps for the agent](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md#agentic).
 
 ## What to check yourself
 
