@@ -10,7 +10,7 @@
 #   - GitLab CI and other runners: `script:` lines call `octane` from PATH.
 #   - docker run: `docker run --rm <image> octane --version`.
 
-FROM alpine:3.23
+FROM alpine:3.25
 
 RUN apk add --no-cache bash ca-certificates
 
