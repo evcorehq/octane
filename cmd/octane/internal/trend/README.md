@@ -9,8 +9,8 @@ Only packages below `github.com/evcorehq/octane/cmd/octane` can import this pack
 Package trend shows how the results of a CSMS change from run to run (ADR 0039).
 
 [Calculate] puts the runs in order and gives the points of each OCPP version.
-The text of a trend has one sign for each run, which [Legend] explains, and
-[Paint] colors the signs for a terminal.
+The text of a trend has one bar for each run. [Legend] explains the signs of a
+bar, and [Paint] colors them for a terminal.
 
 ## Reference
 
