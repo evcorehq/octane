@@ -3,7 +3,10 @@
 package runner
 
 import (
+	"encoding/hex"
+	"net/url"
 	"regexp"
+	"strings"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
@@ -22,19 +25,34 @@ var (
 // redactor hides the station passwords of a run (ADR 0027, constitution
 // principle X). The zero value hides only the value of AuthorizationKey.
 type redactor struct {
+	// passwords matches the secrets of the run.
 	passwords *regexp.Regexp
 }
 
-// newRedactor returns a redactor for the passwords of security. The
-// passwords are hexadecimal digits, so their letter case does not count.
+// newRedactor returns a redactor for the passwords and the token of security. A
+// password that is text is also hidden in the hexadecimal form of OCPP 1.6, and a
+// token as a URL has it (ADR 0045). The
+// letter case does not count, because it means nothing in hexadecimal digits.
 func newRedactor(security api.Security) redactor {
-	if security.StationPassword == "" {
+	var secrets []string
+
+	if password := security.StationPassword; password != "" {
+		secrets = append(secrets, password, hex.EncodeToString([]byte(password)), security.NextPassword())
+	}
+
+	if token := security.StationToken; token != "" {
+		secrets = append(secrets, token, url.PathEscape(token), url.QueryEscape(token))
+	}
+
+	if len(secrets) == 0 {
 		return redactor{passwords: nil}
 	}
 
-	return redactor{passwords: regexp.MustCompile(
-		"(?i)" + regexp.QuoteMeta(security.StationPassword) + "|" + regexp.QuoteMeta(security.NextPassword()),
-	)}
+	for index, secret := range secrets {
+		secrets[index] = regexp.QuoteMeta(secret)
+	}
+
+	return redactor{passwords: regexp.MustCompile("(?i)" + strings.Join(secrets, "|"))}
 }
 
 // text returns a copy of data with every password hidden.

@@ -65,6 +65,20 @@ Make one file for each CSMS, such as `local.yaml` and `staging.yaml`. A flag win
 file. [Connection profiles](./concepts/profiles.md) has every field, such as those for TLS,
 and the other directories where the file can be.
 
+## If your CSMS wants credentials
+
+A CSMS that refuses a station without credentials needs one more setting, the security
+profile, and a password in an environment variable:
+
+```bash
+export OCTANE_STATION_PASSWORD='the password of the station'
+
+octane run scenarios/v201 --csms-endpoint wss://csms.example.org/ocpp --security-profile 2
+```
+
+[Station credentials](./station-credentials.md) has the other ways: a client certificate, a
+token in the URL, and another station identity.
+
 ## Check that it works
 
 The top right corner of `octane tui` shows the URL of the CSMS. Then run one story:
@@ -87,6 +101,7 @@ accepts only the stations that it knows, register `CP01` first. To check the ada
 | `wrong URL scheme or no host` | Start the URL with `ws://` or `wss://`. |
 | `no such connection profile` | Run OCTANE in the directory that holds `connections/`, or give the path: `--connection ./my-csms.yaml`. |
 | `field csmsEndpoint not found in type config.Config` | The URL is in `octane.yml`. Move it to a connection profile. |
+| `status 401` | Your CSMS wants credentials. See [Station credentials](./station-credentials.md). |
 | The connection story fails | See [connection refused](./operations/troubleshooting.md#connection-refused--handshake-never-completes). |
 
 ## Next

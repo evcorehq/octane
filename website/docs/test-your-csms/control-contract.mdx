@@ -45,7 +45,7 @@ The CSMS knows the station, accepts its connection, and accepts its
 | Member | Type | Meaning |
 |---|---|---|
 | `ocppVersion` | `1.6`, `2.0.1` or `2.1` | Required. The version that the station speaks from now on. |
-| `securityProfile` | 0 to 3 | The security profile that the station must use. Without it: 0, no security. |
+| `securityProfile` | 0 to 3 | The security profile that the station must use. Without it: 0, no security. OCTANE sends the value of `--security-profile` when the story names no profile. |
 | `basicAuthPassword` | text | For profiles 1 and 2. In OCPP 1.6 the hexadecimal form of the password, as in the key `AuthorizationKey`. In OCPP 2.x the password itself. |
 | `serialNumber` | text | For profile 3: the `commonName` of the client certificate |
 | `organizationName` | text | For profile 3: the `organizationName` of the client certificate |
@@ -151,6 +151,7 @@ missing. [`octane run`](../reference/cli.md#octane-run) has each option.
 
 | Stories about | Need |
 |---|---|
+| Any subject, when your CSMS refuses a station without credentials | `--security-profile`. See [Station credentials](../station-credentials.md) |
 | Passwords, security profile 1 | `OCTANE_STATION_PASSWORD`, and `--csms-basic-auth-endpoint` when it has its own address |
 | TLS, security profile 2 | `--csms-tls-endpoint` and `--csms-ca-file` |
 | Client certificates, security profile 3 | `--station-cert-file`, `--station-key-file`, and `--csms-client-certificate-endpoint` when it has its own address |

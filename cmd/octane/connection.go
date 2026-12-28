@@ -39,7 +39,8 @@ var (
 	errEmptySecret  = errors.New("the environment variable is empty or not set")
 )
 
-// connectionProfile holds the addresses of one CSMS (ADR 0035). Its keys are
+// connectionProfile holds the addresses of one CSMS (ADR 0035) and how a station
+// proves its identity there (ADR 0045). Its keys are
 // the names of the flags that it stands for. It never holds a secret.
 type connectionProfile struct {
 	CSMSEndpoint                       string `yaml:"csmsEndpoint"`
@@ -52,6 +53,9 @@ type connectionProfile struct {
 	ControlEndpoint                    string `yaml:"controlEndpoint"`
 	ControlTokenEnv                    string `yaml:"controlTokenEnv"`
 	StationPasswordEnv                 string `yaml:"stationPasswordEnv"`
+	StationTokenEnv                    string `yaml:"stationTokenEnv"`
+	SecurityProfile                    int    `yaml:"securityProfile"`
+	StationID                          string `yaml:"stationId"`
 }
 
 // registerRunConnectionFlag registers the flag of "octane run" for a connection
@@ -105,14 +109,20 @@ func applyConnection(cmd *cobra.Command, flags *runFlagsT) error {
 		},
 		{&flags.csmsCAFile, flagCAFile, profile.CSMSCAFile},
 		{&flags.controlEndpoint, flagControlEndpoint, profile.ControlEndpoint},
+		{&flags.stationID, flagStationID, profile.StationID},
 	} {
 		if !cmd.Flags().Changed(field.flag) {
 			*field.target = field.value
 		}
 	}
 
+	if !cmd.Flags().Changed(flagSecurityProfile) {
+		flags.securityProfile = profile.SecurityProfile
+	}
+
 	flags.controlTokenEnv = profile.ControlTokenEnv
 	flags.stationPasswordEnv = profile.StationPasswordEnv
+	flags.stationTokenEnv = profile.StationTokenEnv
 
 	return nil
 }
@@ -182,7 +192,7 @@ func loadConnection(path string) (connectionProfile, error) {
 		return connectionProfile{}, errNoEndpoint
 	}
 
-	for _, name := range []string{profile.ControlTokenEnv, profile.StationPasswordEnv} {
+	for _, name := range []string{profile.ControlTokenEnv, profile.StationPasswordEnv, profile.StationTokenEnv} {
 		if name != "" && os.Getenv(name) == "" {
 			return connectionProfile{}, fmt.Errorf("%s: %w", name, errEmptySecret)
 		}

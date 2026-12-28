@@ -122,7 +122,7 @@ func newRunnerState(
 		clk:         clk,
 		stash:       make(map[string]any),
 		csmsBaseURL: csmsBaseURL,
-		control:     control,
+		control:     withIdentity(control, security),
 		security:    security,
 		values:      values,
 		trace:       &traceRecorder{hide: newRedactor(security)},

@@ -68,7 +68,7 @@ func registerPasswordKeywords() {
 func operatorGivesNewPassword(ctx context.Context, state api.State, args api.Args) error {
 	station := args.String("station")
 
-	if _, err := state.Security().Password(); err != nil {
+	if _, err := state.Security().Password(api.OCPP16); err != nil {
 		return fmt.Errorf("ocpp16: new password for station %q: %w", station, err)
 	}
 

@@ -49,7 +49,8 @@ func buildCacheKey(params execParams) (cache.Key, error) {
 }
 
 // endpointSHA returns the hash of how the stations reach the CSMS: its
-// addresses, the client certificates, and whether operator steps run.
+// addresses, its identity, its default security profile, the client certificates,
+// and whether operator steps run.
 func endpointSHA(cfg Config) (string, error) {
 	var certificates [][]byte
 
@@ -73,6 +74,8 @@ func endpointSHA(cfg Config) (string, error) {
 		cfg.Security.ClientCertificateECDSAURL,
 		certificates,
 		cfg.Security.RootCAsHash,
+		cfg.Security.DefaultProfile,
+		cfg.Security.StationID,
 		cfg.Control != nil,
 	})
 }

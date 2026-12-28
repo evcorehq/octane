@@ -4,7 +4,6 @@ package lifecycle
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"slices"
@@ -37,7 +36,7 @@ type subprotocolOffer struct {
 	err error
 }
 
-// offerSubprotocols implements:
+// offerSubprotocols returns the keyword function, for stations of version, of:
 //
 //	station {station:string} offers subprotocols {subprotocols:string} to the CSMS
 //
@@ -47,12 +46,14 @@ type subprotocolOffer struct {
 // the CSMS's answer: it records the outcome for the next step to check.
 // When the CSMS selects one of the offered subprotocols, the
 // connection stays open and the station is registered, so later steps
-// can use it.
-func offerSubprotocols(
-	ctx context.Context,
-	state api.State,
-	args api.Args,
-) error {
+// can use it. The station has the default security profile of the run (ADR 0045).
+func offerSubprotocols(version api.OCPPVersion) api.Func {
+	return func(ctx context.Context, state api.State, args api.Args) error {
+		return offer(ctx, state, args, version)
+	}
+}
+
+func offer(ctx context.Context, state api.State, args api.Args, version api.OCPPVersion) error {
 	handle := args.String("station")
 
 	requested := splitSubprotocols(args.String("subprotocols"))
@@ -60,35 +61,32 @@ func offerSubprotocols(
 		return fmt.Errorf("lifecycle: station %q: %w", handle, errEmptySubprotocolList)
 	}
 
-	baseURL := state.CSMSBaseURL()
-	if baseURL == "" {
-		return fmt.Errorf("lifecycle: station %q: %w", handle, errNoCSMSEndpoint)
+	url, options, err := defaultDial(state, version, handle)
+	if err != nil {
+		return fmt.Errorf("lifecycle: station %q: %w", handle, err)
 	}
 
-	url := stationURL(baseURL, handle)
+	options.Subprotocols = requested
 
-	offer := &subprotocolOffer{station: handle, requested: requested}
+	outcome := &subprotocolOffer{station: handle, requested: requested}
 
-	sta, err := transport.Dial(ctx, url, transport.DialOptions{
-		Subprotocols: requested,
-		TLSConfig:    &tls.Config{RootCAs: state.Security().RootCAs, MinVersion: tls.VersionTLS12},
-	})
+	sta, err := transport.Dial(ctx, url, options)
 	if err != nil {
-		offer.err = err
+		outcome.err = explainRefusal(state, err)
 		state.Logf(
 			"station %q offered subprotocols %v: handshake did not complete: %v",
 			handle, requested, err,
 		)
 	} else {
-		offer.selected = sta.Subprotocol()
+		outcome.selected = sta.Subprotocol()
 		state.RegisterStation(handle, sta)
 		state.Logf(
 			"station %q offered subprotocols %v: CSMS selected %q",
-			handle, requested, offer.selected,
+			handle, requested, outcome.selected,
 		)
 	}
 
-	state.Stash(subprotocolOfferKey, offer)
+	state.Stash(subprotocolOfferKey, outcome)
 
 	return nil
 }

@@ -25,6 +25,7 @@ import (
 
 	"github.com/evcorehq/octane/cmd/octane/internal/adaptercheck"
 	"github.com/evcorehq/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 const token = "secret"
@@ -378,7 +379,12 @@ func TestRunCommand(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			got, err := adaptercheck.RunCommand(t.Context(), strings.Replace(server.URL, "http", "ws", 1), nil, client)
+			got, err := adaptercheck.RunCommand(
+				t.Context(),
+				strings.Replace(server.URL, "http", "ws", 1),
+				api.Security{},
+				client,
+			)
 			if err != nil || got.Status != tc.want || !strings.Contains(got.Detail, tc.detail) {
 				t.Errorf("RunCommand = %+v, %v, want %q and %q", got, err, tc.want, tc.detail)
 			}
@@ -405,12 +411,12 @@ func TestRunCommand_PrivateCA(t *testing.T) {
 
 	endpoint := strings.Replace(server.URL, "http", "ws", 1)
 
-	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, roots, client); err != nil ||
+	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, api.Security{RootCAs: roots}, client); err != nil ||
 		got.Status != adaptercheck.Works {
 		t.Errorf("RunCommand with the CA = %+v, %v, want it to work", got, err)
 	}
 
-	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, nil, client); err == nil {
+	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, api.Security{}, client); err == nil {
 		t.Errorf("RunCommand without the CA = %+v, want an error", got)
 	}
 }
@@ -427,8 +433,65 @@ func TestRunCommand_NoCSMS(t *testing.T) {
 	}
 
 	for _, endpoint := range []string{"ws://127.0.0.1:1", "ws://[::1"} {
-		if got, err := adaptercheck.RunCommand(t.Context(), endpoint, nil, client); err == nil {
+		if got, err := adaptercheck.RunCommand(t.Context(), endpoint, api.Security{}, client); err == nil {
 			t.Errorf("RunCommand(%q) = %+v, want an error, since the adapter did nothing wrong", endpoint, got)
 		}
+	}
+}
+
+// The station signs in with the default security profile and the token of the run.
+// An error does not show the token.
+func TestRunCommand_Credentials(t *testing.T) {
+	t.Parallel()
+
+	const (
+		password = "secret-of-station"
+		token    = "url-token/01" //nolint:gosec // for tests only
+	)
+
+	open := csms(t, types.RegistrationStatusAccepted, http.StatusAccepted, "")
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, sent, _ := r.BasicAuth()
+		if !strings.HasPrefix(r.URL.Path, "/v1/") &&
+			(r.RequestURI != "/ocpp/url-token%2F01/"+adaptercheck.Station+"?v=1" ||
+				user != adaptercheck.Station || sent != password) {
+			w.WriteHeader(http.StatusUnauthorized)
+
+			return
+		}
+
+		open.Config.Handler.ServeHTTP(w, r)
+	}))
+	defer server.Close()
+
+	client, err := control.New(server.URL, "", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	endpoint := strings.Replace(server.URL, "http", "ws", 1) + "/ocpp/{token}?v=1"
+	security := api.Security{
+		DefaultProfile: api.SecurityProfileBasicAuth, StationPassword: password, StationToken: token,
+	}
+
+	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, security, client); err != nil ||
+		got.Status != adaptercheck.Works {
+		t.Errorf("RunCommand = %+v, %v, want it to work", got, err)
+	}
+
+	security.StationPassword = "another-password"
+
+	if _, err := adaptercheck.RunCommand(t.Context(), endpoint, security, client); err == nil ||
+		!strings.Contains(err.Error(), "401") || strings.Contains(err.Error(), "url-token") {
+		t.Errorf("RunCommand with a wrong password: %v, want status 401 without the token", err)
+	}
+
+	// OCPP 1.6 has no password of this length, so there is nothing to check.
+	security.StationPassword = "a-password-of-24-letters"
+
+	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, security, client); err != nil ||
+		got.Status != adaptercheck.NotSupported {
+		t.Errorf("RunCommand with a long password = %+v, %v, want not supported", got, err)
 	}
 }

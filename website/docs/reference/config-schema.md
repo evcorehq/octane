@@ -76,7 +76,8 @@ run time, or comes from a [connection profile](../concepts/profiles.md). See
 | `OCTANE_OCPP_VERSION`         | string   | `ocppVersion` / `--ocpp-version`                | Restrict to this OCPP version.        |
 | `OCTANE_LOCK_TIMEOUT`         | duration | `lockTimeout` / `--lock-timeout`                | Cache-lock acquisition timeout.       |
 | `OCTANE_CONTROL_TOKEN`        | string   | —                                               | Bearer token for the control adapter. |
-| `OCTANE_STATION_PASSWORD`     | string   | —                                               | Station password for security profiles 1 and 2, 16 to 20 bytes in hexadecimal form. Never written to a report. |
+| `OCTANE_STATION_PASSWORD`     | string   | —                                               | Station password for security profiles 1 and 2: text, or 16 to 20 bytes in hexadecimal form. See [Station credentials](../station-credentials.md). Never written to a report. |
+| `OCTANE_STATION_TOKEN`        | string   | —                                               | Token that takes the place of `{token}` in the URL of the CSMS. Never written to a report. |
 
 Durations use Go's syntax: `60s`, `5m`, `1h30m`. If a numeric or duration
 variable is present but unparseable, OCTANE silently drops the invalid

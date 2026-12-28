@@ -138,6 +138,17 @@ action() {
   grep -q -- "--csms-client-certificate-ecdsa-endpoint wss://csms:2" args
 }
 
+@test "the security profile and the identity go to the run, and only when they are set" {
+  run action
+  [ "${status}" -eq 0 ]
+  run ! grep -qE -- "--security-profile|--station-id" args
+
+  run action security-profile=2 station-id=EVSE-7
+  [ "${status}" -eq 0 ]
+  grep -q -- "--security-profile 2" args
+  grep -q -- "--station-id EVSE-7" args
+}
+
 @test "the recorded skips go to the run" {
   run action skips=csms.skips.yaml
   [ "${status}" -eq 0 ]

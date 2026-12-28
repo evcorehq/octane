@@ -68,6 +68,11 @@ octane run scenarios/v16/station_connection_established.story \
     --csms-endpoint ws://localhost:9210
 ```
 
+### `status 401`: the CSMS refuses the station
+
+Your CSMS wants credentials, or it does not know the station `CP01`. Set the security
+profile, the password and the identity: see [Station credentials](../station-credentials.md).
+
 ### TLS certificate errors
 
 OCTANE always verifies the certificate of the CSMS. For a CSMS with a private CA

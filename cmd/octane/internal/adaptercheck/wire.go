@@ -5,11 +5,12 @@ package adaptercheck
 import (
 	"context"
 	"crypto/tls"
-	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
+	"strings"
 	"time"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -40,13 +41,13 @@ var (
 // RunCommand connects the station of the check to the CSMS at endpoint, asks
 // the adapter for ClearCache, and checks that it arrives on the wire. A CSMS
 // may send other requests to a new station, such as its own configuration: the
-// station answers them with NotImplemented. The station trusts roots, or the CAs
-// of the system when it is nil. RunCommand returns an error when the station
+// station answers them with NotImplemented. The station signs in with the default
+// profile of security (ADR 0045). RunCommand returns an error when the station
 // cannot connect, because the adapter is not to blame for that.
 func RunCommand(
 	ctx context.Context,
 	endpoint string,
-	roots *x509.CertPool,
+	security api.Security,
 	adapter api.Controller,
 ) (Result, error) {
 	result := Result{Name: "A command arrives at the station (OCPP 1.6)", Status: Works}
@@ -54,7 +55,7 @@ func RunCommand(
 	ctx, cancel := context.WithTimeout(ctx, wireTimeout)
 	defer cancel()
 
-	err := commandArrives(ctx, endpoint, roots, adapter)
+	err := commandArrives(ctx, endpoint, security, adapter)
 
 	switch {
 	case errors.Is(err, errConnect):
@@ -69,22 +70,19 @@ func RunCommand(
 	return result, nil
 }
 
-func commandArrives(ctx context.Context, endpoint string, roots *x509.CertPool, adapter api.Controller) error {
-	if err := adapter.RegisterStation(ctx, Station, api.StationRegistration{OCPPVersion: "1.6"}); err != nil {
+func commandArrives(ctx context.Context, endpoint string, security api.Security, adapter api.Controller) error {
+	registration, err := security.Registration(api.OCPP16, security.DefaultProfile)
+	if err != nil {
 		return fmt.Errorf("register the station: %w", err)
 	}
 
-	address, err := url.JoinPath(endpoint, Station)
-	if err != nil {
-		return fmt.Errorf("%w: wrong address of the CSMS", errConnect)
+	if err := adapter.RegisterStation(ctx, Station, registration); err != nil {
+		return fmt.Errorf("register the station: %w", err)
 	}
 
-	conn, err := transport.Dial(ctx, address, transport.DialOptions{
-		Subprotocols: []string{subprotocol},
-		TLSConfig:    &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12},
-	})
+	conn, err := connect(ctx, endpoint, security, registration)
 	if err != nil {
-		return fmt.Errorf("%w: %w", errConnect, err)
+		return err
 	}
 
 	defer func() { _ = conn.Close() }()
@@ -103,6 +101,51 @@ func commandArrives(ctx context.Context, endpoint string, roots *x509.CertPool, 
 	go func() { arrived <- awaitCommand(ctx, conn) }()
 
 	return outcome(asked, arrived)
+}
+
+// connect connects the station with the credentials of its registration.
+func connect(
+	ctx context.Context,
+	endpoint string,
+	security api.Security,
+	registration api.StationRegistration,
+) (transport.Station, error) {
+	base, err := security.Endpoint(security.DefaultProfile, endpoint)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errConnect, err)
+	}
+
+	address, err := url.JoinPath(security.WithToken(base), Station)
+	if err != nil {
+		return nil, fmt.Errorf("%w: wrong address of the CSMS", errConnect)
+	}
+
+	config := &tls.Config{RootCAs: security.RootCAs, MinVersion: tls.VersionTLS12}
+	options := transport.DialOptions{Subprotocols: []string{subprotocol}, TLSConfig: config}
+
+	if registration.SerialNumber != "" {
+		// The station sends it also when the CSMS does not name its CA.
+		config.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+			return security.StationCertificate, nil
+		}
+	}
+
+	if registration.BasicAuthPassword != "" {
+		password, err := hex.DecodeString(registration.BasicAuthPassword)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", errConnect, api.ErrInvalidPassword)
+		}
+
+		options.BasicAuth = &transport.BasicAuth{Username: Station, Password: password}
+	}
+
+	conn, err := transport.Dial(ctx, address, options)
+	if err != nil {
+		// The error can have the address, and the address can have the token.
+		return nil, fmt.Errorf("%w: %s", errConnect, strings.ReplaceAll(err.Error(), address, base))
+	}
+
+	return conn, nil
 }
 
 // outcome waits for the answer of the adapter and for the command. A refusal

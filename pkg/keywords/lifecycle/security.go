@@ -226,7 +226,37 @@ func profileDial(
 		return "", none, err
 	}
 
-	return stationURL(base, station), options, nil
+	return stationURL(security.WithToken(base), security.Identity(station)), options, nil
+}
+
+// defaultDial returns the address and the options with which the station
+// connects in a step that names no security profile (ADR 0045).
+func defaultDial(state api.State, version api.OCPPVersion, station string) (string, transport.DialOptions, error) {
+	profile := state.Security().DefaultProfile
+
+	address, options, err := profileDial(state, version, station, profile, credentialCurrent)
+	if err != nil {
+		return "", transport.DialOptions{}, err
+	}
+
+	if profile == api.SecurityProfileNone {
+		// The cipher suites are a rule of the security profiles with TLS.
+		options.TLSConfig.CipherSuites = nil
+	}
+
+	return address, options, nil
+}
+
+// explainRefusal adds to err what an operator can set when the CSMS wants
+// credentials and the run gives none.
+func explainRefusal(state api.State, err error) error {
+	refused, ok := errors.AsType[*transport.UpgradeRefusedError](err)
+	if !ok || refused.StatusCode != http.StatusUnauthorized ||
+		state.Security().DefaultProfile != api.SecurityProfileNone {
+		return err
+	}
+
+	return fmt.Errorf("%w; for a CSMS that wants credentials, run with --security-profile", err)
 }
 
 // prove adds the password or the certificate of the station to options.
@@ -299,7 +329,7 @@ func basicAuth(
 	station string,
 	proof credential,
 ) (*transport.BasicAuth, error) {
-	text, err := currentPassword(state, station)
+	text, err := currentPassword(state, version, station)
 	if err != nil {
 		return nil, err
 	}
@@ -313,7 +343,7 @@ func basicAuth(
 		}
 	}
 
-	credentials := &transport.BasicAuth{Username: station, Password: password}
+	credentials := &transport.BasicAuth{Username: state.Security().Identity(station), Password: password}
 
 	if proof == credentialWrong {
 		// One changed bit makes another password of the same length.
@@ -335,8 +365,9 @@ func SetStationPassword(state api.State, station, password string) {
 	state.Stash(passwordKey(station), password)
 }
 
-// currentPassword returns the password that the station uses now.
-func currentPassword(state api.State, station string) (string, error) {
+// currentPassword returns the password that the station uses now, in the form of
+// version.
+func currentPassword(state api.State, version api.OCPPVersion, station string) (string, error) {
 	if value, ok := state.Pop(passwordKey(station)); ok {
 		state.Stash(passwordKey(station), value)
 
@@ -345,7 +376,7 @@ func currentPassword(state api.State, station string) (string, error) {
 		}
 	}
 
-	return state.Security().Password() //nolint:wrapcheck // the callers add the station and the profile
+	return state.Security().Password(version) //nolint:wrapcheck // the callers add the station and the profile
 }
 
 func passwordKey(station string) string {

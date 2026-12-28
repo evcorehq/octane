@@ -10,7 +10,11 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"net/url"
+	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Security profiles of the OCPP 1.6 Security Whitepaper, section 2.
@@ -25,11 +29,27 @@ const (
 	SecurityProfileClientCertificate = 3
 )
 
-// Limits of the password in bytes (OCPP 1.6 Security Whitepaper,
+// Limits of the password: in bytes for OCPP 1.6 (Security Whitepaper,
+// A00.FR.205), and in characters for a passwordString of OCPP 2.0.1 (Part 2,
 // A00.FR.205).
 const (
 	minPasswordBytes = 16
 	maxPasswordBytes = 20
+
+	minPasswordText = 16
+	maxPasswordText = 64
+)
+
+const (
+	// storyStation is the station of the stories that OCTANE brings.
+	storyStation = "CP01"
+
+	// TokenPlaceholder stands in an endpoint for StationToken.
+	TokenPlaceholder = "{token}"
+
+	// maxStationID is the maximum length of a station identity (OCPP 2.0.1
+	// Part 4, section 3.1.1).
+	maxStationID = 48
 )
 
 // missingError says why a step cannot run with the settings of this run. It
@@ -49,7 +69,10 @@ const (
 	errNoStationCertificate = missingError(
 		"no station certificate; run with --station-cert-file and --station-key-file",
 	)
-	errNoStationPassword    = missingError("no station password; set OCTANE_STATION_PASSWORD")
+	errNoStationPassword   = missingError("no station password; set OCTANE_STATION_PASSWORD")
+	errLongStationPassword = missingError(
+		"the station password is too long for OCPP 1.6, which allows 20 bytes; set another OCTANE_STATION_PASSWORD",
+	)
 	errNoExpiredCertificate = missingError("no expired station certificate; run with --station-expired-cert-file")
 	errNoOtherCertificate   = missingError("no certificate of another station; run with --station-other-cert-file")
 )
@@ -58,9 +81,16 @@ var (
 	// ErrInvalidSecurityProfile means a security profile is not 0 to 3.
 	ErrInvalidSecurityProfile = errors.New("the security profile must be 0, 1, 2 or 3")
 
-	// ErrInvalidPassword means a station password is not the hexadecimal
-	// form of 16 to 20 bytes. The error never holds the password.
-	ErrInvalidPassword = errors.New("the station password must be 16 to 20 bytes in hexadecimal form")
+	// ErrInvalidPassword means a station password has none of the forms of
+	// [Security.StationPassword]. The error never holds the password.
+	ErrInvalidPassword = errors.New("the station password must be 16 to 20 bytes in hexadecimal form, " +
+		"or a text of 16 to 64 characters that OCPP allows in a passwordString")
+
+	// ErrInvalidStationID means a station identity is too long, or has a
+	// character that a connection URL or a user name cannot carry.
+	ErrInvalidStationID = errors.New(
+		"the station identity must have at most 48 characters, without a colon and without control characters",
+	)
 
 	// ErrInvalidStationCertificate means the subject of a station
 	// certificate has no commonName or no organizationName, so the CSMS
@@ -80,9 +110,17 @@ var (
 )
 
 // Security holds what a station needs to connect with a security profile
-// of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037, ADR 0041). The
-// zero value connects without security only.
+// of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037, ADR 0041, ADR
+// 0045). The zero value connects without security only.
 type Security struct {
+	// DefaultProfile is the security profile of a step that names none. A
+	// step that names one does not use it.
+	DefaultProfile int
+
+	// StationID is the identity of the station that the stories call CP01.
+	// Empty means CP01. [Security.Identity] applies it.
+	StationID string
+
 	// BasicAuthURL is the base WebSocket URL for profile 1. Empty means
 	// [State.CSMSBaseURL].
 	BasicAuthURL string
@@ -112,13 +150,17 @@ type Security struct {
 	// [x509.CertPool] does not give its certificates back. Empty without RootCAs.
 	RootCAsHash string
 
-	// StationPassword is the password of every station, in the form of
-	// the configuration key AuthorizationKey: 16 to 20 bytes in
-	// hexadecimal form. An OCPP 1.6 station sends these bytes. An OCPP 2.0.1
-	// station sends this text: 32 to 40 characters, a valid
-	// BasicAuthPassword. Empty means no password, and steps that need one
-	// end the story as skipped.
+	// StationPassword is the password of every station: 16 to 20 bytes in
+	// hexadecimal form, as in the configuration key AuthorizationKey, or a
+	// text of 16 to 64 characters, as in the variable BasicAuthPassword.
+	// [Security.Password] gives the form for an OCPP version. Empty means no
+	// password, and steps that need one end the story as skipped.
 	StationPassword string
+
+	// StationToken is the token that a CSMS gives a station as a part of its
+	// URL. It takes the place of [TokenPlaceholder] in each endpoint. Empty
+	// means that no endpoint has the placeholder.
+	StationToken string
 
 	// StationCertificate is the client certificate of the station for
 	// profile 3, with its private key and its Leaf. The commonName of its
@@ -137,25 +179,76 @@ type Security struct {
 	OtherCertificate *tls.Certificate
 }
 
-// Validate returns [ErrInvalidPassword] when a password is set and does not
-// have the form of an AuthorizationKey, and [ErrInvalidStationCertificate]
+// Validate returns [ErrInvalidPassword] when a password is set and has none of
+// the forms of StationPassword, and [ErrInvalidStationCertificate]
 // when a certificate is set and does not name its station. It returns
-// [ErrSameStation] when OtherCertificate names no other station.
+// [ErrSameStation] when OtherCertificate names no other station,
+// [ErrInvalidSecurityProfile] for a DefaultProfile that does not exist, and
+// [ErrInvalidStationID] for a StationID that a station cannot have.
 func (s Security) Validate() error {
+	if s.DefaultProfile < SecurityProfileNone || s.DefaultProfile > SecurityProfileClientCertificate {
+		return fmt.Errorf("%w: got %d", ErrInvalidSecurityProfile, s.DefaultProfile)
+	}
+
+	if !isStationID(s.StationID) {
+		return ErrInvalidStationID
+	}
+
 	if err := s.validateCertificates(); err != nil {
 		return err
 	}
 
-	if s.StationPassword == "" {
-		return nil
-	}
-
-	password, err := hex.DecodeString(s.StationPassword)
-	if err != nil || len(password) < minPasswordBytes || len(password) > maxPasswordBytes {
+	if s.StationPassword != "" && !isKey(s.StationPassword) && !isPasswordText(s.StationPassword) {
 		return ErrInvalidPassword
 	}
 
 	return nil
+}
+
+// isStationID reports whether text is empty or can be a station identity.
+func isStationID(text string) bool {
+	return utf8.ValidString(text) && utf8.RuneCountInString(text) <= maxStationID &&
+		!strings.ContainsFunc(text, func(char rune) bool { return char == ':' || unicode.IsControl(char) })
+}
+
+// isKey reports whether text has the form of an AuthorizationKey of OCPP 1.6.
+func isKey(text string) bool {
+	password, err := hex.DecodeString(text)
+
+	return err == nil && len(password) >= minPasswordBytes && len(password) <= maxPasswordBytes
+}
+
+// isPasswordText reports whether text is a passwordString of OCPP 2.0.1 (Part 2,
+// section 2.1.4) with the length of a BasicAuthPassword.
+func isPasswordText(text string) bool {
+	return len(text) >= minPasswordText && len(text) <= maxPasswordText &&
+		!strings.ContainsFunc(text, func(char rune) bool {
+			isLetterOrDigit := char <= unicode.MaxASCII && (unicode.IsLetter(char) || unicode.IsDigit(char))
+
+			return !isLetterOrDigit && !strings.ContainsRune("*-_=:+|@.", char)
+		})
+}
+
+// WithToken returns endpoint with StationToken in place of [TokenPlaceholder].
+func (s Security) WithToken(endpoint string) string {
+	path, query, hasQuery := strings.Cut(endpoint, "?")
+	path = strings.ReplaceAll(path, TokenPlaceholder, url.PathEscape(s.StationToken))
+
+	if !hasQuery {
+		return path
+	}
+
+	return path + "?" + strings.ReplaceAll(query, TokenPlaceholder, url.QueryEscape(s.StationToken))
+}
+
+// Identity returns the identity that the CSMS knows for a station of a story:
+// StationID for CP01, and the name in the story for each other station.
+func (s Security) Identity(station string) string {
+	if station != storyStation {
+		return station
+	}
+
+	return cmp.Or(s.StationID, station)
 }
 
 // validateCertificates checks the subjects of the certificates.
@@ -218,12 +311,12 @@ func (s Security) ECDSAEndpoint(profile int) (string, error) {
 	}
 }
 
-func tlsEndpoint(url string) (string, error) {
-	if url == "" {
+func tlsEndpoint(endpoint string) (string, error) {
+	if endpoint == "" {
 		return "", errNoTLSEndpoint
 	}
 
-	return url, nil
+	return endpoint, nil
 }
 
 // Certificate returns StationCertificate. When it is nil, the error wraps
@@ -261,14 +354,50 @@ func (s Security) Other() (*tls.Certificate, error) {
 	return s.OtherCertificate, nil
 }
 
-// Password returns StationPassword. When it is empty, the error wraps
-// [ErrNotSupported], so the story ends as skipped.
-func (s Security) Password() (string, error) {
-	if s.StationPassword == "" {
+// Password returns the password of a station of version: for OCPP 1.6 in
+// hexadecimal form, as in the configuration key AuthorizationKey, and for OCPP
+// 2.x the text that the station sends. When there is none for the version, the
+// error wraps [ErrNotSupported], so the story ends as skipped.
+func (s Security) Password(version OCPPVersion) (string, error) {
+	switch {
+	case s.StationPassword == "":
 		return "", errNoStationPassword
+	case version != OCPP16 || isKey(s.StationPassword):
+		return s.StationPassword, nil
+	case len(s.StationPassword) > maxPasswordBytes:
+		return "", errLongStationPassword
+	default:
+		return hex.EncodeToString([]byte(s.StationPassword)), nil
+	}
+}
+
+// Registration returns what the CSMS has to know about a station of version that
+// uses profile. For profiles 1 and 2 it has the password (ADR 0027), and for profile
+// 3 the serial number and the organization that the certificate of the station names
+// (ADR 0028). When one of them is missing, the error wraps [ErrNotSupported].
+func (s Security) Registration(version OCPPVersion, profile int) (StationRegistration, error) {
+	registration := StationRegistration{OCPPVersion: version.String(), SecurityProfile: profile}
+
+	switch profile {
+	case SecurityProfileBasicAuth, SecurityProfileTLS:
+		password, err := s.Password(version)
+		if err != nil {
+			return StationRegistration{}, err
+		}
+
+		registration.BasicAuthPassword = password
+	case SecurityProfileClientCertificate:
+		certificate, err := s.Certificate()
+		if err != nil {
+			return StationRegistration{}, err
+		}
+
+		registration.SerialNumber = certificate.Leaf.Subject.CommonName
+		registration.OrganizationName = certificate.Leaf.Subject.Organization[0]
+	default:
 	}
 
-	return s.StationPassword, nil
+	return registration, nil
 }
 
 // NextPassword returns the password that a story gives a station in place of
