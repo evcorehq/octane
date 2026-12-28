@@ -10,7 +10,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"net/url"
 	"strings"
 	"time"
 	"unicode"
@@ -43,9 +42,6 @@ const (
 const (
 	// storyStation is the station of the stories that OCTANE brings.
 	storyStation = "CP01"
-
-	// TokenPlaceholder stands in an endpoint for StationToken.
-	TokenPlaceholder = "{token}"
 
 	// maxStationID is the maximum length of a station identity (OCPP 2.0.1
 	// Part 4, section 3.1.1).
@@ -157,11 +153,6 @@ type Security struct {
 	// password, and steps that need one end the story as skipped.
 	StationPassword string
 
-	// StationToken is the token that a CSMS gives a station as a part of its
-	// URL. It takes the place of [TokenPlaceholder] in each endpoint. Empty
-	// means that no endpoint has the placeholder.
-	StationToken string
-
 	// StationCertificate is the client certificate of the station for
 	// profile 3, with its private key and its Leaf. The commonName of its
 	// subject is the serial number of the station. Nil means no
@@ -227,18 +218,6 @@ func isPasswordText(text string) bool {
 
 			return !isLetterOrDigit && !strings.ContainsRune("*-_=:+|@.", char)
 		})
-}
-
-// WithToken returns endpoint with StationToken in place of [TokenPlaceholder].
-func (s Security) WithToken(endpoint string) string {
-	path, query, hasQuery := strings.Cut(endpoint, "?")
-	path = strings.ReplaceAll(path, TokenPlaceholder, url.PathEscape(s.StationToken))
-
-	if !hasQuery {
-		return path
-	}
-
-	return path + "?" + strings.ReplaceAll(query, TokenPlaceholder, url.QueryEscape(s.StationToken))
 }
 
 // Identity returns the identity that the CSMS knows for a station of a story:

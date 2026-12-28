@@ -32,7 +32,7 @@ And every story uses the station `CP01`, an identity that some CSMSs do not acce
 ### How CSMSs know their stations
 
 A survey of the public setup guides of CSMSs and chargers (December 2026) found these
-ways. OCTANE supports each of them but the last one:
+ways. Only the security profiles are part of OCPP:
 
 | Way | Where | Found at |
 | --- | --- | --- |
@@ -123,29 +123,15 @@ with another name in a story keeps that name.
 The identity has 1 to 48 characters, and no colon and no control character: the
 limits of OCPP 2.0.1 Part 4 and of HTTP Basic authentication.
 
-### 6. A token in the URL
+### 6. The identity stands before a query
 
-`{token}` in any address of the CSMS stands for the value of `OCTANE_STATION_TOKEN`:
-
-```text
-wss://csms.example.org/OCPP16/acme/{token}   ->  .../OCPP16/acme/<token>/CP01
-wss://csms.example.org/ocpp?auth={token}     ->  .../ocpp/CP01?auth=<token>
-```
-
-OCTANE percent-encodes the token for its place, and puts it in only when it connects.
-The terminal interface, the cache key and the reports keep `{token}`, and the runner
-hides the token in traces and findings. `{token}` without a value is a configuration
-error.
-
-A token in the URL is not a security profile. OCPP knows only the profiles 0 to 3, so
-such a connection has profile 0 unless `--security-profile` says more. The stories about
-security profiles keep their requirements.
-
-The identity is the last part of the *path* (OCPP-J 1.6, section 3.1.1). A query stays
-behind it.
+The identity is the last part of the *path* (OCPP-J 1.6, section 3.1.1). A query of
+the address stays behind it: `ws://host/ocpp?v=1` becomes `ws://host/ocpp/CP01?v=1`.
 
 ### 7. What OCTANE does not support
 
+- **A setting for a token in the URL.** OCPP does not define such a token. An address can
+  hold one as plain text, and then the reports show it.
 - **Own HTTP headers.** OCPP does not define them, and the survey found one CSMS with one.
 - **A password of fewer than 16 characters.** The specifications do not allow it.
 - **A private network.** OCTANE needs no setting: run it inside that network.
@@ -157,7 +143,6 @@ behind it.
 | `--security-profile` | `securityProfile` | `security-profile` |
 | `--station-id` | `stationId` | `station-id` |
 | variable `OCTANE_STATION_PASSWORD` | `stationPasswordEnv` | variable of the step |
-| variable `OCTANE_STATION_TOKEN` | `stationTokenEnv` | variable of the step |
 
 The profile and the identity are part of the cache key (ADR 0016).
 

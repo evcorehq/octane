@@ -1,6 +1,6 @@
 ---
 title: Station Credentials
-description: Run OCTANE against a CSMS that wants a password, a client certificate, a token in the URL or its own station identity.
+description: Run OCTANE against a CSMS that wants a password, a client certificate or its own station identity.
 ---
 
 # Station Credentials
@@ -17,7 +17,6 @@ stations, and every story can run.
 | A password, without TLS (security profile 1) | `--security-profile 1` and `OCTANE_STATION_PASSWORD` |
 | A password, with TLS (security profile 2) | `--security-profile 2` and `OCTANE_STATION_PASSWORD` |
 | A client certificate (security profile 3) | `--security-profile 3`, `--station-cert-file` and `--station-key-file` |
-| A token in the URL | `{token}` in the URL, and `OCTANE_STATION_TOKEN` |
 | A VPN or a private mobile network | Nothing. Run OCTANE inside that network |
 
 ## A password
@@ -55,20 +54,6 @@ octane run scenarios/v201 \
 
 If the certificate of your CSMS comes from a private CA, add `--csms-ca-file`.
 
-## A token in the URL
-
-Some CSMSs know a station by a secret part of its URL. Write `{token}` in its place:
-
-```bash
-export OCTANE_STATION_TOKEN='the token of the station'
-
-octane run scenarios/v16 --csms-endpoint 'wss://csms.example.org/OCPP16/acme/{token}'
-octane run scenarios/v16 --csms-endpoint 'wss://csms.example.org/ocpp?auth={token}'
-```
-
-The station connects to `.../OCPP16/acme/<token>/CP01` and `.../ocpp/CP01?auth=<token>`. OCPP
-does not define such a token. You can use it together with a security profile.
-
 ## In a connection profile
 
 ```yaml title="connections/my-csms.yaml"
@@ -78,7 +63,7 @@ stationId: EVSE-0042
 stationPasswordEnv: MY_CSMS_STATION_PASSWORD
 ```
 
-`stationPasswordEnv` and `stationTokenEnv` name an environment variable. The file never holds a
+`stationPasswordEnv` names an environment variable. The file never holds a
 secret. The [GitHub Action](./operations/ci-integration.md) has the inputs `security-profile` and
 `station-id`.
 
@@ -86,7 +71,7 @@ secret. The [GitHub Action](./operations/ci-integration.md) has the inputs `secu
 
 - **A story that names a security profile keeps it.** The stories about a wrong password, a
   missing password or another profile test the same as before.
-- **Reports and logs do not show the password or the token.** OCTANE writes `***`.
+- **Reports and logs do not show the password.** OCTANE writes `***`.
 - **The stations of a [fleet](./reference/cli.md#octane-run)** connect without a password.
 
 A story that changes the password of the station leaves the new password in your CSMS. A
@@ -105,7 +90,6 @@ too.
 | `has no TLS, but the address is a wss URL` | Use `--security-profile 2`. |
 | `needs a wss URL` | Security profiles 2 and 3 use TLS: start the URL with `wss://`. |
 | `the URL has a user` | Move the password from the URL to `OCTANE_STATION_PASSWORD`. |
-| `the URL has {token}` | Set `OCTANE_STATION_TOKEN` in the same shell. |
 
 ## Next
 

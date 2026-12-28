@@ -104,8 +104,6 @@ Give secrets as environment variables of the step, never as inputs:
 
 - `OCTANE_STATION_PASSWORD`: the password of the stations for security profiles 1
   and 2 (ADR 0027), as text or in hexadecimal form (ADR 0045).
-- `OCTANE_STATION_TOKEN`: the token that takes the place of `{token}` in the URL of
-  the CSMS (ADR 0045).
 - `OCTANE_CONTROL_TOKEN`: the bearer token of the control adapter (ADR 0021).
 
 Security profile 3 takes the files of `station-cert-file` and `station-key-file`

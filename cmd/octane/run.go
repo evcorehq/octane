@@ -75,11 +75,10 @@ type runFlagsT struct {
 	stationOtherCertFile               string
 
 	// connection names the connection profile (ADR 0035). The profile can name
-	// the environment variables of the secrets.
+	// the environment variables of the two secrets.
 	connection         string
 	controlTokenEnv    string
 	stationPasswordEnv string
-	stationTokenEnv    string
 
 	// valuesFile holds the values of the run (ADR 0031).
 	valuesFile string
@@ -380,8 +379,6 @@ func newRunnerConfig(
 	globalFlags *globalFlagsT,
 	flags *runFlagsT,
 ) runner.Config {
-	security := mustSecurity(flags, cfg.OCPPVersion)
-
 	return runner.Config{
 		StoryPaths:    storyPaths,
 		MaxParallel:   cfg.MaxParallel,
@@ -397,8 +394,8 @@ func newRunnerConfig(
 		OCPPVersion:   cfg.OCPPVersion,
 		CSMSEndpoint:  flags.csmsEndpoint,
 		Control:       newControlClient(flags),
-		Fleet:         newFleetClient(flags, security),
-		Security:      security,
+		Fleet:         newFleetClient(flags),
+		Security:      mustSecurity(flags, cfg.OCPPVersion),
 		Values:        mustValues(flags.valuesFile),
 		Skips:         mustSkips(flags),
 		Parameters:    cfg.Parameters,
@@ -646,14 +643,12 @@ func parseShard(value string) (shardSpec, error) {
 // newFleetClient returns the client of the fleet server, or nil without
 // --fleet-endpoint (ADR 0032). It exits with a configuration error when an
 // endpoint is not valid.
-func newFleetClient(flags *runFlagsT, security api.Security) api.FleetServer {
+func newFleetClient(flags *runFlagsT) api.FleetServer {
 	if flags.fleetEndpoint == "" {
 		return nil
 	}
 
-	csms := security.WithToken(cmp.Or(flags.fleetCSMSEndpoint, flags.csmsEndpoint))
-
-	client, err := fleet.New(flags.fleetEndpoint, csms)
+	client, err := fleet.New(flags.fleetEndpoint, cmp.Or(flags.fleetCSMSEndpoint, flags.csmsEndpoint))
 	if err != nil {
 		dieErrf(exitcode.ConfigError, "octane: --fleet-endpoint: %v\n", err)
 	}

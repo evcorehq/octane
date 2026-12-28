@@ -26,7 +26,6 @@ csmsCaFile: tls/ca.pem
 controlEndpoint: http://adapter:5
 controlTokenEnv: MY_TOKEN
 stationPasswordEnv: MY_PASSWORD
-stationTokenEnv: MY_URL_TOKEN
 securityProfile: 2
 stationId: EVSE-7
 `
@@ -48,7 +47,6 @@ func parseRunFlags(t *testing.T, args ...string) (*cobra.Command, *runFlagsT) {
 func TestApplyConnection(t *testing.T) {
 	t.Setenv("MY_TOKEN", "token")
 	t.Setenv("MY_PASSWORD", "password")
-	t.Setenv("MY_URL_TOKEN", "url-token")
 	t.Setenv(stationPasswordEnv, "other")
 
 	dir := t.TempDir()
@@ -72,7 +70,6 @@ func TestApplyConnection(t *testing.T) {
 		"control":     {flags.controlEndpoint, "http://adapter:5"},
 		"token":       {secret(flags.controlTokenEnv, controlTokenEnv), "token"},
 		"password":    {secret(flags.stationPasswordEnv, stationPasswordEnv), "password"},
-		"url token":   {secret(flags.stationTokenEnv, stationTokenEnv), "url-token"},
 		"station id":  {flags.stationID, "EVSE-7"},
 	} {
 		if pair[0] != pair[1] {
@@ -85,7 +82,6 @@ func TestApplyConnection(t *testing.T) {
 func TestApplyConnection_SecurityProfile(t *testing.T) {
 	t.Setenv("MY_TOKEN", "token")
 	t.Setenv("MY_PASSWORD", "password")
-	t.Setenv("MY_URL_TOKEN", "url-token")
 
 	path := writeFile(t, t.TempDir(), "csms.yaml", fullProfile)
 

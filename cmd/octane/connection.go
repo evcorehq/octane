@@ -53,7 +53,6 @@ type connectionProfile struct {
 	ControlEndpoint                    string `yaml:"controlEndpoint"`
 	ControlTokenEnv                    string `yaml:"controlTokenEnv"`
 	StationPasswordEnv                 string `yaml:"stationPasswordEnv"`
-	StationTokenEnv                    string `yaml:"stationTokenEnv"`
 	SecurityProfile                    int    `yaml:"securityProfile"`
 	StationID                          string `yaml:"stationId"`
 }
@@ -122,7 +121,6 @@ func applyConnection(cmd *cobra.Command, flags *runFlagsT) error {
 
 	flags.controlTokenEnv = profile.ControlTokenEnv
 	flags.stationPasswordEnv = profile.StationPasswordEnv
-	flags.stationTokenEnv = profile.StationTokenEnv
 
 	return nil
 }
@@ -192,7 +190,7 @@ func loadConnection(path string) (connectionProfile, error) {
 		return connectionProfile{}, errNoEndpoint
 	}
 
-	for _, name := range []string{profile.ControlTokenEnv, profile.StationPasswordEnv, profile.StationTokenEnv} {
+	for _, name := range []string{profile.ControlTokenEnv, profile.StationPasswordEnv} {
 		if name != "" && os.Getenv(name) == "" {
 			return connectionProfile{}, fmt.Errorf("%s: %w", name, errEmptySecret)
 		}

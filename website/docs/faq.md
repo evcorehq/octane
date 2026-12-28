@@ -15,7 +15,7 @@ install certificates. Use a test installation, and only a CSMS that you may test
 
 ## My CSMS refuses stations without credentials. Can I use it?
 
-Yes. Set `--security-profile` and give the password, the client certificate or the token:
+Yes. Set `--security-profile` and give the password or the client certificate:
 [Station credentials](./station-credentials.md) has every case.
 
 ## Which OCPP versions does it test?

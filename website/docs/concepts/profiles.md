@@ -69,7 +69,6 @@ stationPasswordEnv: MY_CSMS_STATION_PASSWORD
 | `controlEndpoint` | `--control-endpoint`: the address of the [control adapter](../test-your-csms/build-an-adapter.mdx) |
 | `controlTokenEnv` | The name of the environment variable to read in place of `OCTANE_CONTROL_TOKEN` |
 | `stationPasswordEnv` | The name of the environment variable to read in place of `OCTANE_STATION_PASSWORD` |
-| `stationTokenEnv` | The name of the environment variable to read in place of `OCTANE_STATION_TOKEN` |
 
 A profile never holds a secret, so you can share it. An unknown field, or a
 variable that is named here and empty, ends the command with exit code 64.
@@ -85,7 +84,7 @@ simulated station, so `ws://localhost:9210` becomes `ws://localhost:9210/CP01`,
 stays at the end: `ws://localhost:9210?tenant=1` becomes `ws://localhost:9210/CP01?tenant=1`.
 
 [Station credentials](../station-credentials.md) has the fields for a CSMS that wants a
-password, a certificate or a token.
+password or a certificate.
 
 ## CitrineOS reference ports
 

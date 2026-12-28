@@ -17,10 +17,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   names its own security profile keeps it (ADR 0045).
 - `--station-id` gives the station `CP01` of the stories the identity that the CSMS knows.
 - `OCTANE_STATION_PASSWORD` can be text, not only 16 to 20 bytes in hexadecimal form.
-- `{token}` in a URL of the CSMS stands for the token in `OCTANE_STATION_TOKEN`, for a CSMS
-  that knows its stations by a token in the path or in the query. Reports and logs hide it.
-- A connection profile has the keys `securityProfile`, `stationId` and `stationTokenEnv`, and
-  the GitHub Action the inputs `security-profile` and `station-id`.
+- A connection profile has the keys `securityProfile` and `stationId`, and the GitHub Action
+  the inputs `security-profile` and `station-id`.
 - `octane adapter check` has the flags `--security-profile`, `--station-cert-file` and
   `--station-key-file`, so it works with a CSMS that wants credentials.
 - The website has a page about the credentials of the stations.
