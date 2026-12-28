@@ -25,7 +25,7 @@ TESTKIT_VERSION ?= latest
 COVERFLOOR      ?= $(GO) run github.com/evcorehq/testkit/cmd/coverfloor@$(TESTKIT_VERSION)
 TESTLEVELS      ?= $(GO) run github.com/evcorehq/testkit/cmd/testlevels@$(TESTKIT_VERSION)
 # pkgreadme writes and checks the README of each package.
-PKGREADME_VERSION ?= v0.0.0-20261228161037-35581a6a5a3a
+PKGREADME_VERSION ?= v0.0.0-20261228164303-c4f7300aeef0
 PKGREADME       ?= $(GO) run github.com/evcorehq/testkit/cmd/pkgreadme@$(PKGREADME_VERSION)
 
 # Bash with pipefail, so a test run piped to tee still fails the target.
