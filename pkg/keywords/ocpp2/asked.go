@@ -39,6 +39,12 @@ func (k keywords) callReader(state api.State, station, action string) lifecycle.
 
 // AnswerHeld implements [lifecycle.CallReader].
 func (a askedCalls) AnswerHeld(ctx context.Context) error {
+	return a.answerOthers(ctx, func(action string) bool { return isAsked(a.state, a.station, action) })
+}
+
+// answerOthers answers the CALLs that the station kept, apart from those of an action
+// for which keep is true.
+func (a askedCalls) answerOthers(ctx context.Context, keep func(action string) bool) error {
 	held := popHeld(a.state, a.station)
 	kept := heldCalls{connection: held.connection}
 
@@ -46,7 +52,7 @@ func (a askedCalls) AnswerHeld(ctx context.Context) error {
 		call := held.calls[0]
 		held.calls = held.calls[1:]
 
-		if isAsked(a.state, a.station, call.Action) {
+		if keep(call.Action) {
 			kept.calls = append(kept.calls, call)
 
 			continue
@@ -80,7 +86,7 @@ func (a askedCalls) AnswerNext(ctx context.Context) error {
 		return err
 	}
 
-	if message.Action == a.action || isAsked(a.state, a.station, message.Action) {
+	if a.asksNow(message.Action) {
 		held := popHeld(a.state, a.station)
 		held.calls = append(held.calls, message)
 		a.state.Stash(heldKey(a.station), held)
@@ -94,8 +100,15 @@ func (a askedCalls) AnswerNext(ctx context.Context) error {
 		return err
 	}
 
-	// More can have come while the station sent a report.
-	return a.AnswerHeld(ctx)
+	// More can have come while the station sent a report, also the CALL that the
+	// operator asks for now.
+	return a.answerOthers(ctx, a.asksNow)
+}
+
+// asksNow reports whether an operator asks for a CALL of action, in this step or in
+// an earlier one.
+func (a askedCalls) asksNow(action string) bool {
+	return action == a.action || isAsked(a.state, a.station, action)
 }
 
 // isAsked reports whether an operator asked for a CALL of action that no step has
