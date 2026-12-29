@@ -219,6 +219,31 @@ func Test_unexpectedCall_otherVariables_expectations(t *testing.T) {
 	}
 }
 
+// The same variable of another EVSE is another variable.
+func Test_unexpectedCall_otherVariables_evse(t *testing.T) {
+	t.Parallel()
+
+	const (
+		call = `[2,"%s","GetVariables",{"getVariableData":[{"component":{"name":"EVSE","evse":{"id":%s}},` +
+			`"variable":{"name":"Power"}}]}]`
+		step = `the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "EVSE", ` +
+			`"evse": {"id": %s}}, "variable": {"name": "Power"}}]} to station "CP01" within 1 second`
+	)
+
+	s := newScript()
+	s.csms(t, fmt.Sprintf(call, "c1", "2"))
+	s.csms(t, fmt.Sprintf(call, "c2", "1"))
+	s.pass(t, fmt.Sprintf(step, "1"))
+
+	if got := s.sent(t); !strings.Contains(got, `"c1"`) {
+		t.Errorf("sent %s, want the answer to c1", got)
+	}
+
+	s = newScript()
+	s.csms(t, fmt.Sprintf(call, "c1", "2"))
+	s.pass(t, fmt.Sprintf(step, `"<any>"`))
+}
+
 // When the expected CALL does not come, the step names the ones that came.
 func Test_unexpectedCall_namedInError(t *testing.T) {
 	t.Parallel()

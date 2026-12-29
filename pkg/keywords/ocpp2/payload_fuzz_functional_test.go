@@ -163,6 +163,10 @@ func FuzzAsksOtherVariables(f *testing.F) {
 		{`{"getVariableData":[` + enabled + `,"<none>"]}`, `{"getVariableData":[` + enabled + `]}`},
 		{`{"setVariableData":["<each>",` + enabled + `]}`, `{"setVariableData":[{"component":{"name":"X"}}]}`},
 		{`{"getVariableData":["<any>"]}`, `{"getVariableData":[{}]}`},
+		{
+			`{"getVariableData":[{"component":{"evse":{"id":1}}}]}`,
+			`{"getVariableData":[{"component":{"evse":{"id":2}}}]}`,
+		},
 		{`{"getVariableData":[1,null,[]]}`, `{"getVariableData":"<any>"}`},
 		{`{"getVariableData":[{"component":1}]}`, `{"getVariableData":[{"variable":{"name":2}}]}`},
 	} {
