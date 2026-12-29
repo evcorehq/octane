@@ -3,7 +3,9 @@
 package runner
 
 import (
+	"encoding/hex"
 	"regexp"
+	"strings"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
@@ -26,16 +28,19 @@ type redactor struct {
 	passwords *regexp.Regexp
 }
 
-// newRedactor returns a redactor for the passwords of security. The
-// passwords are hexadecimal digits, so their letter case does not count.
+// newRedactor returns a redactor for the passwords of security. A password that is
+// text is also hidden in the hexadecimal form of OCPP 1.6 (ADR 0048). The letter case
+// does not count, because it means nothing in hexadecimal digits.
 func newRedactor(security api.Security) redactor {
 	if security.StationPassword == "" {
 		return redactor{passwords: nil}
 	}
 
-	return redactor{passwords: regexp.MustCompile(
-		"(?i)" + regexp.QuoteMeta(security.StationPassword) + "|" + regexp.QuoteMeta(security.NextPassword()),
-	)}
+	return redactor{passwords: regexp.MustCompile("(?i)" + strings.Join([]string{
+		regexp.QuoteMeta(security.StationPassword),
+		hex.EncodeToString([]byte(security.StationPassword)),
+		regexp.QuoteMeta(security.NextPassword()),
+	}, "|"))}
 }
 
 // text returns a copy of data with every password hidden.

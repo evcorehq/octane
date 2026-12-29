@@ -192,8 +192,8 @@ func (s *State) CSMSBaseURL() string {
 }
 
 // StationID implements [api.State]. It returns the handle.
-func (*State) StationID(handle string) string {
-	return handle
+func (s *State) StationID(handle string) string {
+	return s.Security().Identity(handle)
 }
 
 // SetCSMSBaseURL sets the CSMS base URL returned by [State.CSMSBaseURL].

@@ -248,9 +248,10 @@ func (rs *runnerState) CSMSBaseURL() string {
 	return rs.csmsBaseURL
 }
 
-// StationID implements api.State.
+// StationID implements api.State. It is the identity of the run (ADR 0048), and
+// what makes it one of this story (ADR 0046).
 func (rs *runnerState) StationID(handle string) string {
-	return handle + rs.stationSuffix
+	return rs.security.Identity(handle) + rs.stationSuffix
 }
 
 // Control implements api.State. It returns Config.Control, which is nil
@@ -291,6 +292,15 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 	if cfg.Fleet != nil {
 		cfg.NoCache = true // see Config.Fleet
 		cfg.MaxParallel = 1
+	}
+
+	// Without an adapter, the password decides whether the CSMS lets a station in.
+	// The cache never holds a password, so it cannot tell when that changes (ADR
+	// 0048).
+	switch cfg.Security.DefaultProfile {
+	case api.SecurityProfileBasicAuth, api.SecurityProfileTLS:
+		cfg.NoCache = cfg.NoCache || cfg.Control == nil
+	default:
 	}
 
 	cacheDir, storyCache, err := openRunCache(cfg)

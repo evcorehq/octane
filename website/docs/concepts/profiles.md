@@ -58,6 +58,8 @@ stationPasswordEnv: MY_CSMS_STATION_PASSWORD
 | Field | Stands for |
 |---|---|
 | `csmsEndpoint` | `--csms-endpoint`: the base WebSocket URL of the CSMS, **without** a station path. Required. |
+| `securityProfile` | `--security-profile`: how a station signs in when the story names no security profile |
+| `stationId` | `--station-id`: the identity that the CSMS knows for the station `CP01` |
 | `csmsBasicAuthEndpoint` | `--csms-basic-auth-endpoint` |
 | `csmsTlsEndpoint` | `--csms-tls-endpoint` |
 | `csmsClientCertificateEndpoint` | `--csms-client-certificate-endpoint` |
@@ -78,7 +80,11 @@ OCTANE brings a sample for the reference CSMS, CitrineOS, in its repository:
 
 The endpoint is the base WebSocket URL. OCTANE appends a path segment per
 simulated station, so `ws://localhost:9210` becomes `ws://localhost:9210/CP01`,
-`ws://localhost:9210/CP02`, and so on for each handle the story allocates.
+`ws://localhost:9210/CP02`, and so on for each handle the story allocates. A query
+stays at the end: `ws://localhost:9210?tenant=1` becomes `ws://localhost:9210/CP01?tenant=1`.
+
+[Station credentials](../station-credentials.mdx) has the fields for a CSMS that wants a
+password or a certificate.
 
 ## CitrineOS reference ports
 

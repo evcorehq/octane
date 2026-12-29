@@ -34,7 +34,7 @@ var (
 
 // newPassword returns the second password of the run (ADR 0027).
 func newPassword(state api.State) (any, error) {
-	if _, err := state.Security().Password(); err != nil {
+	if _, err := state.Security().Password(api.OCPP201); err != nil {
 		return nil, fmt.Errorf("new password: %w", err)
 	}
 
