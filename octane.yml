@@ -31,7 +31,6 @@ parameters:
   # Values that the station under test, OCTANE, does not know.
   unknown_key: "UnknownKey01"
   unknown_connectorId: "99"
-  unknown_transactionId: "999999"
   # GetLog.req (OCPP 1.6 Security Whitepaper section 5.9): the location to
   # upload the security log to.
   log_location: "ftp://files.example.com/logs/"

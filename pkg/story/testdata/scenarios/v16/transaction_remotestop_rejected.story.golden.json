@@ -17,21 +17,20 @@
       "valid_idTag",
       "meterStart",
       "meterStop",
-      "meterValue",
-      "unknown_transactionId"
+      "meterValue"
     ],
     "depends": [
       {
         "id": "transaction_pluginfirst_accepted",
         "scope": 1,
         "position": {
-          "line": 22,
+          "line": 25,
           "column": 7
         }
       }
     ],
     "position": {
-      "line": 13,
+      "line": 16,
       "column": 1
     }
   },
@@ -40,7 +39,7 @@
       "kind": 1,
       "text": "the CSMS is reachable",
       "position": {
-        "line": 26,
+        "line": 29,
         "column": 5
       }
     },
@@ -48,7 +47,7 @@
       "kind": 4,
       "text": "station \"CP01\" is registered to the CSMS",
       "position": {
-        "line": 27,
+        "line": 30,
         "column": 5
       }
     }
@@ -56,21 +55,21 @@
   "setup": null,
   "scenarios": [
     {
-      "name": "CSMS asks to stop a transaction the station does not have",
+      "name": "Station rejects the remote stop; its transaction goes on",
       "steps": [
         {
           "kind": 1,
-          "text": "the operator asks the CSMS to send RemoteStopTransaction to station \"CP01\" with fields transactionId={unknown_transactionId}",
+          "text": "the operator asks the CSMS to send RemoteStopTransaction for the running transaction to station \"CP01\"",
           "position": {
-            "line": 30,
+            "line": 33,
             "column": 5
           }
         },
         {
           "kind": 2,
-          "text": "the CSMS sends RemoteStopTransaction with transactionId {unknown_transactionId} to station \"CP01\" within 30 seconds",
+          "text": "the CSMS sends RemoteStopTransaction for the running transaction to station \"CP01\" within 30 seconds",
           "position": {
-            "line": 32,
+            "line": 34,
             "column": 5
           }
         },
@@ -78,7 +77,7 @@
           "kind": 3,
           "text": "station \"CP01\" responds to RemoteStopTransaction with status \"Rejected\"",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         },
@@ -86,7 +85,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends MeterValues for connector {connectorId} with sampled value \"{meterValue}\"",
           "position": {
-            "line": 36,
+            "line": 37,
             "column": 5
           }
         },
@@ -94,13 +93,13 @@
           "kind": 3,
           "text": "the CSMS acknowledges MeterValues within 30 seconds",
           "position": {
-            "line": 37,
+            "line": 38,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 29,
+        "line": 32,
         "column": 1
       }
     }
@@ -110,7 +109,7 @@
       "kind": 2,
       "text": "station \"CP01\" stops transaction 0 with meterStop {meterStop} and reason \"Local\"",
       "position": {
-        "line": 40,
+        "line": 41,
         "column": 5
       }
     },
@@ -118,7 +117,7 @@
       "kind": 3,
       "text": "the CSMS accepts StopTransaction within 30 seconds",
       "position": {
-        "line": 41,
+        "line": 42,
         "column": 5
       }
     },
@@ -126,13 +125,13 @@
       "kind": 4,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 42,
+        "line": 43,
         "column": 5
       }
     }
   ],
   "position": {
-    "line": 13,
+    "line": 16,
     "column": 1
   }
 }
