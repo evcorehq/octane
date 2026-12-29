@@ -72,6 +72,21 @@ type clearingCriteria struct {
 	StackLevel *json.Number `json:"stackLevel"`
 }
 
+// names returns the question about the profiles that the station clears: the one
+// with the id, or else those that fit the criteria.
+func (clearing profileClearing) names() profileQuestion {
+	if clearing.ID != nil {
+		return profileQuestion{Profile: profileCriteria{IDs: []json.Number{*clearing.ID}}}
+	}
+
+	return profileQuestion{
+		EVSE: clearing.Criteria.EVSE,
+		Profile: profileCriteria{
+			Purpose: clearing.Criteria.Purpose, StackLevel: clearing.Criteria.StackLevel,
+		},
+	}
+}
+
 // asksFor reports whether the question is about profile (Part 2, K09.FR.03 to
 // K09.FR.06). What the CSMS leaves out fits every profile.
 func (question profileQuestion) asksFor(profile installedProfile) bool {
@@ -161,15 +176,7 @@ func clearProfiles(state api.State, station string, request json.RawMessage) {
 		return // the message is valid, so this does not happen
 	}
 
-	var named profileQuestion
-	if clearing.ID != nil {
-		named.Profile.IDs = []json.Number{*clearing.ID}
-	} else {
-		named.EVSE = clearing.Criteria.EVSE
-		named.Profile.Purpose = clearing.Criteria.Purpose
-		named.Profile.StackLevel = clearing.Criteria.StackLevel
-	}
-
+	named := clearing.names()
 	dropProfiles(state, station, named.asksFor)
 }
 
