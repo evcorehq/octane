@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -20,7 +21,6 @@ const (
 	askProfiles  = `[2,"q1","GetChargingProfiles",{"requestId":7,"chargingProfile":{"chargingLimitSource":["CSO"]}}]`
 	noProfiles   = `[3,"q1",{"status":"NoProfiles"}]`
 	hasProfiles  = `[3,"q1",{"status":"Accepted"}]`
-	bootsAgain   = `station "CP01" sends BootNotification {"reason": "PowerUp", "chargingStation": {"model": "M", "vendorName": "V"}}`
 	bootAccepted = `{"currentTime":"2026-01-02T03:04:05Z","interval":60,"status":"Accepted"}`
 )
 
@@ -166,11 +166,14 @@ func Test_chargingProfiles_ended(t *testing.T) {
 				`station "CP01" answers ClearChargingProfile {"status": "Accepted"}`)
 		}
 	}
-	boot := func(t *testing.T, s script) {
-		t.Helper()
-		s.pass(t, bootsAgain)
-		s.csms(t, `[3,"`+messageID("bootnotificat", 1)+`",`+bootAccepted+`]`)
-		s.pass(t, `the CSMS answers within 1 second`)
+	boots := func(reason string) func(*testing.T, script) {
+		return func(t *testing.T, s script) {
+			t.Helper()
+			s.pass(t, `station "CP01" sends BootNotification {"reason": "`+reason+
+				`", "chargingStation": {"model": "M", "vendorName": "V"}}`)
+			s.csms(t, `[3,"`+messageID("bootnotificat", 1)+`",`+bootAccepted+`]`)
+			s.pass(t, `the CSMS answers within 1 second`)
+		}
 	}
 	event := func(kind, transaction string) func(*testing.T, script) {
 		return func(t *testing.T, s script) {
@@ -192,8 +195,9 @@ func Test_chargingProfiles_ended(t *testing.T) {
 		"cleared by its id":         {api.OCPP21, "Accepted", clearing(`{"chargingProfileId":1}`), false},
 		"another one cleared":       {api.OCPP21, "Accepted", clearing(`{"chargingProfileId":2}`), true},
 		"cleared by a criterion":    {api.OCPP21, "Accepted", clearing(`{"chargingProfileCriteria":{"evseId":1}}`), false},
-		"boot of OCPP 2.1":          {api.OCPP21, "Accepted", boot, false},
-		"boot of OCPP 2.0.1":        {api.OCPP201, "Accepted", boot, true},
+		"boot of OCPP 2.1":          {api.OCPP21, "Accepted", boots("PowerUp"), false},
+		"no boot of OCPP 2.1":       {api.OCPP21, "Accepted", boots("Triggered"), true},
+		"boot of OCPP 2.0.1":        {api.OCPP201, "Accepted", boots("PowerUp"), true},
 		"transaction ended":         {api.OCPP201, "Accepted", event("Ended", "TX"), false},
 		"transaction goes on":       {api.OCPP201, "Accepted", event("Updated", "tx"), true},
 		"another transaction ended": {api.OCPP201, "Accepted", event("Ended", "tx2"), true},
@@ -294,6 +298,7 @@ func Test_chargingProfiles_answerToReport(t *testing.T) {
 
 	for name, test := range map[string]struct{ answer, want string }{
 		"refused":          {`[4,"` + reportID(1) + `","NotImplemented","",{}]`, ""},
+		"not valid":        {`[3,"` + reportID(1) + `",{"other":1}]`, "answer to ReportChargingProfiles"},
 		"other message id": {`[3,"other",{}]`, "answer to ReportChargingProfiles"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -311,6 +316,19 @@ func Test_chargingProfiles_answerToReport(t *testing.T) {
 			}
 		})
 	}
+}
+
+// The time of the step can end before the CSMS has answered the report. The CSMS
+// still has to answer it.
+//
+//nolint:paralleltest // synctest has a clock of its own
+func Test_chargingProfiles_noAnswer(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newScript()
+		s.setProfileOn(t, 1, txProfile(1, 0), "Accepted")
+		s.csms(t, askProfiles)
+		s.fail(t, staysOnline, "no answer within 10s")
+	})
 }
 
 // A station that is online keeps a command that an operator asked for.
