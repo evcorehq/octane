@@ -6,6 +6,7 @@ package lifecycle_test
 
 import (
 	"crypto/tls"
+	"strings"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -49,6 +50,34 @@ func Test_lifecycle_StationID_certificate(t *testing.T) {
 
 		if got := lifecycle.StationID(state, stationHandle); got != want {
 			t.Errorf("profile %d: identity %s, want %s", profile, got, want)
+		}
+	}
+}
+
+// Without a control endpoint a person does the steps, and needs the identity that
+// the CSMS sees.
+func Test_operatorSteps_nameTheIdentity(t *testing.T) {
+	t.Parallel()
+
+	for pattern, args := range map[string]map[string]any{
+		"the operator has registered station {station:string}": {"station": stationHandle},
+		"the operator has registered station {station:string} with security profile {profile:int}": {
+			"station": stationHandle, "profile": 1,
+		},
+		"the operator has set the BootNotification answer for station {station:string} to status {status:string} " +
+			"with interval {interval:int}": {"station": stationHandle, "status": "Pending", "interval": 30},
+	} {
+		state := ownStationState{mock.NewMockState()}
+		security := state.Security()
+		security.StationPassword = stationPassword
+		state.SetSecurity(security)
+
+		if err := resolveFunc(t, pattern)(t.Context(), state, api.NewArgs(args)); err != nil {
+			t.Fatal(err)
+		}
+
+		if logs := state.Logs(); len(logs) != 1 || !strings.Contains(logs[0], `"`+stationHandle+`-own"`) {
+			t.Errorf("%s: logs %q, want the identity", pattern, logs)
 		}
 	}
 }

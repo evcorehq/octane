@@ -17,18 +17,22 @@ func TestClientRegisterStation_passwordOfTheCSMS(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range map[string]struct {
-		body string
-		want string
-		err  error
+		status int
+		body   string
+		want   string
+		err    error
 	}{
-		"password":    {`{"basicAuthPassword":"made"}`, "made", nil},
-		"no password": {`{}`, "", nil},
-		"not JSON":    {`made`, "", api.ErrSetup},
+		"password":       {http.StatusOK, `{"basicAuthPassword":"made"}`, "made", nil},
+		"no password":    {http.StatusOK, `{}`, "", api.ErrSetup},
+		"empty password": {http.StatusOK, `{"basicAuthPassword":""}`, "", api.ErrSetup},
+		"null":           {http.StatusOK, `null`, "", api.ErrSetup},
+		"not JSON":       {http.StatusOK, `made`, "", api.ErrSetup},
+		"no content":     {http.StatusNoContent, "", "", nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			adapter := &fakeAdapter{status: http.StatusOK, body: test.body}
+			adapter := &fakeAdapter{status: test.status, body: test.body}
 			client := newClient(t, adapter, "", "")
 
 			got := ""

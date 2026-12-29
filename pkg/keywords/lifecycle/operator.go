@@ -185,14 +185,16 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 		default:
 		}
 
+		identity := StationID(state, station)
+
 		return OperatorStep(
 			state,
 			fmt.Sprintf(
 				"register station %q for OCPP %s with security profile %d and the credentials of the run",
-				station, version.String(), registration.SecurityProfile,
+				identity, version.String(), registration.SecurityProfile,
 			),
 			func(control api.Controller) error {
-				return control.RegisterStation(ctx, StationID(state, station), registration)
+				return control.RegisterStation(ctx, identity, registration)
 			},
 		)
 	}
@@ -207,7 +209,7 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 // through the control contract (ADR 0021). Without one it logs the
 // precondition for a person.
 func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
+	station := StationID(state, args.String("station"))
 	status := args.String("status")
 	interval := args.Int("interval")
 
@@ -215,7 +217,7 @@ func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args)
 		state,
 		fmt.Sprintf("answer BootNotification of station %q with status %q and interval %d", station, status, interval),
 		func(control api.Controller) error {
-			return control.SetBootNotificationResponse(ctx, StationID(state, station), status, interval)
+			return control.SetBootNotificationResponse(ctx, station, status, interval)
 		},
 	)
 }

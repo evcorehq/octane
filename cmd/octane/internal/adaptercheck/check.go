@@ -4,6 +4,7 @@ package adaptercheck
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -176,20 +177,25 @@ func judgeSuccess(want request, status int, body []byte) (Status, string) {
 	case status == want.want:
 		return Works, ""
 	case status == http.StatusOK && want.password:
-		return judgePassword(body)
+		return judgePassword(want, body)
 	default:
 		return Breaks, fmt.Sprintf("HTTP %d, want %d", status, want.want)
 	}
 }
 
-// judgePassword checks an answer with the password that the CSMS made.
-func judgePassword(body []byte) (Status, string) {
+// judgePassword checks an answer with the password that the CSMS made. A station
+// of OCPP 1.6 gets it in hexadecimal form.
+func judgePassword(want request, body []byte) (Status, string) {
 	var answer struct {
 		Password string `json:"basicAuthPassword"`
 	}
 
 	if json.Unmarshal(body, &answer) != nil || answer.Password == "" {
 		return Breaks, "HTTP 200 without a basicAuthPassword"
+	}
+
+	if _, err := hex.DecodeString(answer.Password); want.hexadecimal && err != nil {
+		return Breaks, "the basicAuthPassword is not in hexadecimal form"
 	}
 
 	return Works, "the CSMS made the password itself"
