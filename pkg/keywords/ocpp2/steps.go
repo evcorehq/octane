@@ -43,9 +43,11 @@ func (k keywords) stationSends(ctx context.Context, state api.State, args api.Ar
 		state.Stash(pendingKey, call)
 	}
 
-	if action == "TransactionEvent" {
+	if action == actionTransaction {
 		keepTransaction(state, station, message.Payload)
 	}
+
+	k.endProfiles(state, station, message)
 
 	state.Logf("station %q sent %s (message id %s)", station, action, call.messageID)
 
@@ -444,12 +446,21 @@ func (k keywords) answerReady(
 func (k keywords) answerUnexpected(ctx context.Context, state api.State, station string, call Frame) error {
 	payload, isReady := readyAnswer(state, station, call.Action)
 
-	var err error
+	var (
+		reports []profileReport
+		err     error
+	)
 
 	switch {
 	case isReady:
 	case call.Action == "GetTransactionStatus":
 		payload, err = transactionStatus(state, station, call.Payload)
+	case call.Action == "GetChargingProfiles":
+		payload = json.RawMessage(`{"status":"NoProfiles"}`)
+
+		if reports, err = profileReports(state, station, call.Payload); len(reports) > 0 {
+			payload = json.RawMessage(`{"status":"Accepted"}`)
+		}
 	default:
 		payload, err = harmlessAnswer(call.Action, call.Payload)
 	}
@@ -463,8 +474,9 @@ func (k keywords) answerUnexpected(ctx context.Context, state api.State, station
 	}
 
 	state.Logf("station %q answered %s, which no step expected, with %s", station, call.Action, payload)
+	keepProfiles(state, station, call, payload)
 
-	return nil
+	return k.sendReports(ctx, state, station, reports)
 }
 
 // readyAnswer returns the answer that the story gave station for action.
@@ -558,7 +570,12 @@ func (k keywords) sendAnswer(ctx context.Context, state api.State, args api.Args
 		return err
 	}
 
-	return k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: action, Payload: payload})
+	err = k.send(ctx, state, station, Frame{Type: CallResult, ID: call.ID, Action: action, Payload: payload})
+	if err == nil {
+		keepProfiles(state, station, call, payload)
+	}
+
+	return err
 }
 
 // answerPayload returns the payload of the step as a valid response to action.

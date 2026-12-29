@@ -19,6 +19,7 @@ const (
 	patternStoresPassword = "station {station:string} stores the new password"
 	patternReadyToAnswer  = "station {station:string} is ready to answer {action:string} {payload:any}"
 	patternSendsNothing   = "the CSMS sends nothing to station {station:string} for {duration:duration}"
+	patternStaysOnline    = "station {station:string} stays online for {duration:duration}"
 	patternRunValue       = "the run has the value {name:string}"
 	patternAsked          = "the CSMS has asked the OCSP responder of {location:string} about {certificates:string}"
 	patternOpens          = "a driver of station {station:string} opens {location:string}"
@@ -60,6 +61,7 @@ func Register(protocol Protocol) {
 		patternStationAnswers + withError:                          k.stationAnswersWithError,
 		patternReadyToAnswer:                                       k.stationReadyToAnswer,
 		patternSendsNothing:                                        k.csmsSendsNothing,
+		patternStaysOnline:                                         k.stationStaysOnline,
 		patternRunValue:                                            runHasValue,
 		patternAsked:                                               csmsAskedResponder,
 		patternOpens + andGetsStatus:                               driverOpens,

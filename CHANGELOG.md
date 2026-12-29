@@ -9,6 +9,20 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Added
+
+- A station of OCPP 2.0.1 or 2.1 reports the charging profiles that it accepted when the
+  CSMS asks for them and no step expects it. Before, it always answered `NoProfiles`. The
+  new step `station "CP01" stays online for 5 seconds` lets the station answer the CSMS
+  between two steps (ADR 0036).
+
+### Changed
+
+- In the stories `chargingprofile_resume_powerfailure` and
+  `chargingstation_reset_resume_profile`, the station stays online for 5 seconds after it
+  accepted the charging profile. So a CSMS that keeps only the profiles that a station
+  reports, such as CitrineOS, can ask for them.
+
 ## [0.5.0] - 2026-12-29
 
 A station can sign in to every CSMS: with a password, with a client certificate, and with
