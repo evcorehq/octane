@@ -39,7 +39,7 @@
     },
     {
       "kind": 4,
-      "text": "the operator has set the BootNotification answer for station \"CP01\" to status \"Pending\" with interval 5",
+      "text": "the operator has set the BootNotification answer for station \"CP01\" to status \"Pending\" with interval 30",
       "position": {
         "line": 21,
         "column": 5
@@ -126,7 +126,7 @@
         },
         {
           "kind": 1,
-          "text": "the operator has set the BootNotification answer for station \"CP01\" to status \"Rejected\" with interval 5",
+          "text": "the operator has set the BootNotification answer for station \"CP01\" to status \"Rejected\" with interval 30",
           "position": {
             "line": 42,
             "column": 5
@@ -134,7 +134,7 @@
         },
         {
           "kind": 4,
-          "text": "wait 5 seconds",
+          "text": "wait 30 seconds",
           "position": {
             "line": 43,
             "column": 5

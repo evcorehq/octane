@@ -18,6 +18,8 @@ const (
 	// refusalGrace is the time that the station reads on after a refusal, for the
 	// CALL that explains it.
 	refusalGrace = 200 * time.Millisecond
+	// answerPause is the time that a CSMS gets to read an answer of the station.
+	answerPause = time.Second
 )
 
 // Command is a command that an operator asks the CSMS to send to a station.
@@ -50,14 +52,15 @@ type CallReader interface {
 // again after a refusal, because the CSMS may have refused before it read such an
 // answer (ADR 0036).
 func AskCommand(ctx context.Context, state api.State, command Command) error {
-	what := fmt.Sprintf(
-		"ask the CSMS to send %s to station %q with payload %s", command.Action, command.Station, command.Shown,
-	)
-
 	station := StationID(state, command.Station)
+	what := fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", command.Action, station, command.Shown)
 
 	return OperatorStep(state, what, func(control api.Controller) error {
 		ask := func() error { return control.SendCommand(ctx, station, command.Action, command.Payload) }
+
+		if err := PauseAfterAnswer(ctx, state, command.Station); err != nil {
+			return err
+		}
 
 		connection, err := state.Station(command.Station)
 		if err != nil || command.Reader == nil {
@@ -75,6 +78,44 @@ func AskCommand(ctx context.Context, state api.State, command Command) error {
 
 		return errors.Join(err, refusal)
 	})
+}
+
+// Answered notes that a step made station answer a command of the CSMS, for
+// [PauseAfterAnswer].
+func Answered(state api.State, station string) {
+	state.Stash(answeredKey(station), state.Now())
+}
+
+// PauseAfterAnswer waits until the last answer of station is answerPause old,
+// before the operator asks for a command or the station sends a message. A CSMS
+// gives no sign that it has read an answer, and what follows can depend on it:
+// for example, a report belongs to the request that the station answered. In the
+// field no operator and no station goes on within milliseconds (ADR 0036).
+func PauseAfterAnswer(ctx context.Context, state api.State, station string) error {
+	value, _ := state.Pop(answeredKey(station))
+
+	answered, ok := value.(time.Time)
+	if !ok || answered.IsZero() {
+		return nil
+	}
+
+	pause := answerPause - state.Now().Sub(answered)
+	if pause <= 0 {
+		return nil
+	}
+
+	if err := state.Sleep(ctx, pause); err != nil {
+		// A step of the Teardown still waits for the rest of the pause.
+		state.Stash(answeredKey(station), answered)
+
+		return fmt.Errorf("lifecycle: station %q: pause after an answer: %w", station, err)
+	}
+
+	return nil
+}
+
+func answeredKey(station string) string {
+	return "lifecycle:answered:" + station
 }
 
 // askAndRead runs ask, while reader answers the CSMS. asked is the error of ask,

@@ -48,7 +48,7 @@ func registerOperator21() {
 // to the control contract with call. The next steps check the wire.
 func withObject(what string, call func(api.Controller, context.Context, string, json.RawMessage) error) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		station := args.String("station")
+		station := lifecycle.StationID(state, args.String("station"))
 
 		payload, err := buildPayload(state, args)
 		if err != nil {
@@ -59,7 +59,7 @@ func withObject(what string, call func(api.Controller, context.Context, string, 
 			state,
 			fmt.Sprintf("%s station %q with %s", what, station, payload),
 			func(control api.Controller) error {
-				return call(control, ctx, lifecycle.StationID(state, station), payload)
+				return call(control, ctx, station, payload)
 			},
 		)
 	}
@@ -74,13 +74,13 @@ func withObject(what string, call func(api.Controller, context.Context, string, 
 // NoChargingProfile (OCPP 2.1 Part 2, K18.FR.04 and K19.FR.04).
 func turnChargingProfiles(provide bool) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		station := args.String("station")
+		station := lifecycle.StationID(state, args.String("station"))
 
 		return lifecycle.OperatorStep( //nolint:wrapcheck // the error names the step
 			state,
 			fmt.Sprintf("set that charging needs at station %q get a charging profile: %t", station, provide),
 			func(control api.Controller) error {
-				return control.ProvideChargingProfiles(ctx, lifecycle.StationID(state, station), provide)
+				return control.ProvideChargingProfiles(ctx, station, provide)
 			},
 		)
 	}

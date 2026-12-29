@@ -310,4 +310,9 @@ type StationRegistration struct {
 	// OrganizationName is the owner of the station for profile 3: the
 	// organizationName of its certificate.
 	OrganizationName string
+
+	// UsePassword gets the password that the CSMS made for the station, in the
+	// form of BasicAuthPassword, when the CSMS does not take BasicAuthPassword
+	// (ADR 0047). RegisterStation calls it before it returns. It can be nil.
+	UsePassword func(password string)
 }

@@ -155,7 +155,7 @@ func startsRight(wrong answers) answers {
 			switch got.action {
 			case actionHeartbeat:
 				return result(got, `{"currentTime":"`+now()+`"}`)
-			case "StatusNotification", "NotifyEvent":
+			case "StatusNotification":
 				return result(got, `{}`)
 			default:
 			}

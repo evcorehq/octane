@@ -50,8 +50,18 @@ paths:
             schema:
               $ref: "#/components/schemas/Station"
       responses:
+        "200":
+          description: |
+            The station is registered, with a password that the CSMS made in
+            place of basicAuthPassword.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StationPassword"
         "204":
-          description: The station is registered.
+          description: |
+            The station is registered. With basicAuthPassword, that is its
+            password.
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -354,6 +364,16 @@ components:
             error: csms_unavailable
             message: connection refused
   schemas:
+    StationPassword:
+      type: object
+      required: [basicAuthPassword]
+      properties:
+        basicAuthPassword:
+          type: string
+          minLength: 1
+          description: |
+            The password that the station uses from now on, in the form of
+            basicAuthPassword in the request.
     Station:
       type: object
       additionalProperties: false

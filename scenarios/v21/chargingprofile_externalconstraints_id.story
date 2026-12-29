@@ -65,12 +65,12 @@ Scenario: CSMS uses profile ids above the maximum of the external system
 
     When  the operator asks the CSMS to send SetChargingProfile
           {"evseId": 1, "chargingProfile": {"id": 2147400001, "stackLevel": 0, "chargingProfilePurpose":
-          "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
+          "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 2,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6.0, "numberPhases":
           3}], "startSchedule": "<now>", "duration": 300}]}} to station "CP01"
     Then  the CSMS sends SetChargingProfile
           {"evseId": 1, "chargingProfile": {"id": 2147400001, "stackLevel": 0, "chargingProfilePurpose":
-          "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
+          "TxDefaultProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 2,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 6.0, "numberPhases":
           3}], "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds [K01.FR.80]
 

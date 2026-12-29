@@ -27,7 +27,13 @@ import (
 	"github.com/evcorehq/octane/pkg/control"
 )
 
-const token = "secret"
+const (
+	token = "secret"
+
+	// The checks whose answer can have a password.
+	password16 = "Set a password (OCPP 1.6)"
+	password21 = "Set a password (OCPP 2.1)"
+)
 
 func fail(w http.ResponseWriter, status int, code string) {
 	w.WriteHeader(status)
@@ -113,6 +119,38 @@ func TestRun(t *testing.T) {
 
 		if result.Status != want {
 			t.Errorf("%s: %+v, want %q", name, result, want)
+		}
+	}
+}
+
+// A CSMS that makes the passwords itself answers with its own.
+func TestRun_PasswordOfCSMS(t *testing.T) {
+	t.Parallel()
+
+	const (
+		works  = adaptercheck.Works
+		breaks = adaptercheck.Breaks
+	)
+
+	for body, want := range map[string]struct{ ocpp16, ocpp21 adaptercheck.Status }{
+		`{"basicAuthPassword":"made-by-the-csms"}`:                 {breaks, works},
+		`{"basicAuthPassword":"6d6164652d62792d7468652d63736d73"}`: {works, works},
+		`{"basicAuthPassword":""}`:                                 {breaks, breaks},
+		`{}`:                                                       {breaks, breaks},
+		``:                                                         {breaks, breaks},
+	} {
+		results := check(t, func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, body) }, "")
+
+		if got := results[password16]; got.Status != want.ocpp16 {
+			t.Errorf("OCPP 1.6, answer %q: %+v, want %q", body, got, want.ocpp16)
+		}
+
+		if got := results[password21]; got.Status != want.ocpp21 {
+			t.Errorf("OCPP 2.1, answer %q: %+v, want %q", body, got, want.ocpp21)
+		}
+
+		if got := results["Register a station of OCPP 2.1"]; got.Status != adaptercheck.Breaks {
+			t.Errorf("no password sent, answer %q: %+v", body, got)
 		}
 	}
 }

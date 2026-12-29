@@ -151,7 +151,8 @@ func registerStation(ctx context.Context, state api.State, station string, versi
 // It is operatorRegistersStation for a station that must use a security
 // profile (OCPP 1.6 Security Whitepaper, section 2; OCPP 2.0.1 Part 2, use
 // case A00). For profiles 1 and 2 the station gets the password of
-// OCTANE_STATION_PASSWORD (ADR 0027). For profile 3 the CSMS gets the serial
+// OCTANE_STATION_PASSWORD (ADR 0027), unless the CSMS makes one itself (ADR
+// 0047). For profile 3 the CSMS gets the serial
 // number and the organization that the certificate of the station names (ADR
 // 0028).
 func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
@@ -170,6 +171,7 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 			}
 
 			registration.BasicAuthPassword = password
+			registration.UsePassword = func(made string) { registration.BasicAuthPassword = made }
 		case api.SecurityProfileClientCertificate:
 			certificate, err := state.Security().Certificate()
 			if err != nil {
@@ -183,16 +185,23 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 		default:
 		}
 
-		return OperatorStep(
+		identity := StationID(state, station)
+
+		err := OperatorStep(
 			state,
 			fmt.Sprintf(
 				"register station %q for OCPP %s with security profile %d and the credentials of the run",
-				station, version.String(), registration.SecurityProfile,
+				identity, version.String(), registration.SecurityProfile,
 			),
 			func(control api.Controller) error {
-				return control.RegisterStation(ctx, StationID(state, station), registration)
+				return control.RegisterStation(ctx, identity, registration)
 			},
 		)
+		if err == nil && registration.BasicAuthPassword != "" {
+			SetStationPassword(state, station, registration.BasicAuthPassword)
+		}
+
+		return err
 	}
 }
 
@@ -205,7 +214,7 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 // through the control contract (ADR 0021). Without one it logs the
 // precondition for a person.
 func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
+	station := StationID(state, args.String("station"))
 	status := args.String("status")
 	interval := args.Int("interval")
 
@@ -213,7 +222,7 @@ func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args)
 		state,
 		fmt.Sprintf("answer BootNotification of station %q with status %q and interval %d", station, status, interval),
 		func(control api.Controller) error {
-			return control.SetBootNotificationResponse(ctx, StationID(state, station), status, interval)
+			return control.SetBootNotificationResponse(ctx, station, status, interval)
 		},
 	)
 }

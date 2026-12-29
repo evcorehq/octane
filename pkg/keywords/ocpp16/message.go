@@ -13,6 +13,7 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // The helpers in this file move OCPP 1.6 messages between a keyword and the
@@ -60,6 +61,10 @@ func sendCall[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	req P,
 ) (string, error) {
+	if err := lifecycle.PauseAfterAnswer(ctx, state, station); err != nil {
+		return "", err //nolint:wrapcheck // the error names the station
+	}
+
 	msgID := nextMsgID(state, station, string(action))
 
 	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
@@ -523,6 +528,7 @@ func answerCSMSRequest[P ocpp16json.Payload](
 		return err
 	}
 
+	lifecycle.Answered(state, station)
 	state.Logf("station %q sent %s.conf (uniqueID=%s)", station, action, uniqueID)
 
 	return nil

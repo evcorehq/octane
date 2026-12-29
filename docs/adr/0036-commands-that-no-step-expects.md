@@ -11,7 +11,8 @@
   The station also answers while an operator asks for a command (section 1). The
   answer to `GetTransactionStatus` says whether the transaction is ongoing
 - **Amended:** 2026-12-29 — a command that sets or reads other variables or keys than
-  the step names is not the expected one (section 1)
+  the step names is not the expected one (section 1). `SetVariables`
+  and `TriggerMessage` break no silence
 - **Amends:** the meaning of the steps `the CSMS sends ...` in every OCPP version
 
 ## Context
@@ -42,6 +43,10 @@ control contract. A CSMS sends no command while an earlier one has no answer
 CSMS that reads the configuration after a boot would refuse the operator.
 
 - Before the operator asks, the station answers the commands that it kept.
+- After a step in which the station answers a command, the operator and the station wait
+  until that answer is one second old, before the next command or message. The CSMS gives
+  no sign that it has read the answer. What follows can depend on it: a report belongs to
+  the request that the station answered. In the field nobody goes on within milliseconds.
 - While the operator asks, the station reads on and answers.
 - When the CSMS refuses, the operator asks again, at most three times in all. The
   CSMS may have refused before it read the answer of the station.
@@ -53,7 +58,10 @@ CSMS that reads the configuration after a boot would refuse the operator.
 `SetVariables`, `GetVariables`, `ChangeConfiguration` and `GetConfiguration` need
 more than the action: a CSMS also sends them for its own needs. The expected one
 names at least one of the variables, or the key, of the step. The same variable of
-another EVSE is another variable. The station answers the others.
+another EVSE is another variable. The station answers the others. It also answers a
+`ChangeConfiguration` that gives the expected key another value, because a CSMS can set
+its own value after each boot. When the expected value does not come, the error names the
+other one.
 
 A story must therefore expect a command of the CSMS before it asks for another
 one, unless an operator asked for the first one too.
@@ -94,7 +102,8 @@ can give another answer with `station ... is ready to answer ...`.
 - `the CSMS sends nothing to station ...` sees a command. `CostUpdated` and each
   question, such as `GetVariables` or `GetBaseReport`, do not count: a CSMS may ask
   a station for its state at any moment. `GetLog` counts, because the station
-  uploads a file.
+  uploads a file. `SetVariables` and `TriggerMessage` do not count either: a
+  CSMS can configure a station and read its state at any time after the boot.
 
 The log of the story shows each answer to a command that no step expected.
 

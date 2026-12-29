@@ -35,12 +35,12 @@ Scenario: Station accepts a default profile and a maximum for the station
 
     When  the operator asks the CSMS to send SetChargingProfile
           {"evseId": 0, "chargingProfile": {"id": 5151, "stackLevel": 0, "chargingProfilePurpose":
-          "ChargingStationMaxProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
+          "ChargingStationMaxProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 2,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 8.0}],
           "startSchedule": "<now>", "duration": 300}]}} to station "CP01"
     Then  the CSMS sends SetChargingProfile
           {"evseId": 0, "chargingProfile": {"id": 5151, "stackLevel": 0, "chargingProfilePurpose":
-          "ChargingStationMaxProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 1,
+          "ChargingStationMaxProfile", "chargingProfileKind": "Absolute", "chargingSchedule": [{"id": 2,
           "chargingRateUnit": "A", "chargingSchedulePeriod": [{"startPeriod": 0, "limit": 8.0}],
           "startSchedule": "<any>", "duration": 300}]}} to station "CP01" within 30 seconds [K01]
 
