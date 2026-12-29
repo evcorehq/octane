@@ -17,11 +17,13 @@ import (
 //
 //	the CSMS sends ChangeConfiguration with key {key:string} and value {value:string} to station {station:string} within {timeout:duration}
 //
-// It waits for a ChangeConfiguration CALL, reads it as
-// ChangeConfiguration.req (OCPP 1.6 section 6.9), checks the value,
-// and stashes the uniqueID for the subsequent response keyword. Keys are
-// compared without regard to case: key is a CiString50Type (section 2.2). The
-// station answers a change of another key by itself (ADR 0036).
+// It waits for a ChangeConfiguration CALL with this key and value, reads it as
+// ChangeConfiguration.req (OCPP 1.6 section 6.9), and stashes the uniqueID
+// for the subsequent response keyword. Keys are compared without regard to
+// case: key is a CiString50Type (section 2.2). The station answers a change of
+// another key, or of this key to another value, by itself (ADR 0036): a CSMS
+// can set its own value after a boot. When the wanted value does not come, the
+// error names the last other one.
 func csmsSendsChangeConfiguration(
 	ctx context.Context,
 	state api.State,
@@ -32,19 +34,25 @@ func csmsSendsChangeConfiguration(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	req, err := receiveWantedRequest(
+	other := ""
+
+	_, err := receiveWantedRequest(
 		ctx, state, station, ocpp16json.ActionChangeConfiguration, timeout,
-		func(req changeconfiguration.Req) bool { return equalCiString(req.Key().Value(), key) },
+		func(req changeconfiguration.Req) bool {
+			if !equalCiString(req.Key().Value(), key) {
+				return false
+			}
+
+			got := req.Value().Value()
+			if got != value {
+				other = fmt.Sprintf(", got %q", got)
+			}
+
+			return got == value
+		},
 	)
 	if err != nil {
-		return fmt.Errorf("%w (want the key %q)", err, key)
-	}
-
-	if got := req.Value().Value(); got != value {
-		return fmt.Errorf(
-			"ocpp16: station %q: ChangeConfiguration value: want %q, got %q",
-			station, value, got,
-		)
+		return fmt.Errorf("%w (want the key %q with the value %q%s)", err, key, value, other)
 	}
 
 	return nil

@@ -54,7 +54,10 @@ CSMS that reads the configuration after a boot would refuse the operator.
 `SetVariables`, `GetVariables`, `ChangeConfiguration` and `GetConfiguration` need
 more than the action: a CSMS also sends them for its own needs. The expected one
 names at least one of the variables, or the key, of the step. The same variable of
-another EVSE is another variable. The station answers the others.
+another EVSE is another variable. The station answers the others. It also answers a
+`ChangeConfiguration` that gives the expected key another value, because a CSMS can set
+its own value after each boot. When the expected value does not come, the error names the
+other one.
 
 A story must therefore expect a command of the CSMS before it asks for another
 one, unless an operator asked for the first one too.

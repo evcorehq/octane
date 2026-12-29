@@ -169,6 +169,10 @@ func Test_csmsSendsChangeConfiguration(t *testing.T) {
 				t.Fatalf("csmsSendsChangeConfiguration: err = %v, wantErr %v", err, tc.wantErr)
 			}
 
+			if tc.value == configValueOther && !strings.Contains(err.Error(), configValueOther) {
+				t.Errorf("the error does not name the other value: %v", err)
+			}
+
 			if !tc.wantErr {
 				requireStashedCall(t, state, "ocpp16:csms_call:"+stationHandle+":"+actionChangeConfigurationTest)
 			}
