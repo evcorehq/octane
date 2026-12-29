@@ -12,7 +12,10 @@
   answer to `GetTransactionStatus` says whether the transaction is ongoing
 - **Amended:** 2026-12-29 — a command that sets or reads other variables or keys than
   the step names is not the expected one (section 1). `SetVariables`
-  and `TriggerMessage` break no silence
+  and `TriggerMessage` break no silence. In OCPP 2.0.1 and 2.1 the answer to
+  `GetChargingProfiles` is the truth, and the station reports its profiles (section 2).
+  The step `station ... stays online for ...` lets the station answer between two steps
+  (section 1)
 - **Amends:** the meaning of the steps `the CSMS sends ...` in every OCPP version
 
 ## Context
@@ -70,6 +73,11 @@ The station does not answer during a step `wait`. OCTANE cannot know whether a
 later step expects the command, and OCPP gives no limit for the time of an
 answer.
 
+A story can say that no later step expects one: during
+`station ... stays online for 5 seconds` (OCPP 2.0.1 and 2.1) the station answers each
+command, apart from one that an operator asked for. A story needs this step before the
+station loses its power, when the CSMS must first learn something from the station.
+
 ### 2. The answer changes nothing
 
 The station refuses a command and has nothing to tell to a question. The
@@ -80,8 +88,18 @@ answers are in one table for each version:
 - a question gets `NotFound`, `NoProfiles`, an empty report or an unknown key;
 - `GetTransactionStatus` with a transaction id gets the truth about that
   transaction (E14.FR.01 to E14.FR.03);
+- `GetChargingProfiles` of OCPP 2.0.1 and 2.1 gets the truth about the charging profiles
+  that the station accepted from a `SetChargingProfile`. When it has one that the CSMS
+  asks for, the answer is `Accepted`, and `ReportChargingProfiles` follows, one for each
+  EVSE (K09.FR.01 to K09.FR.06). The CSMS has to answer each report;
 - `UpdateFirmware.conf` of OCPP 1.6 has no status, so it cannot refuse. The
   station answers and does nothing.
+
+A profile goes when the CSMS replaces or clears it (K01.FR.05, K10.FR.03, K10.FR.04), and
+a `TxProfile` when its transaction ends. When a station of OCPP 2.1 boots, it has lost each
+`TxProfile`: this is what `ChargingProfilePersistence` allows, and use case E17 is about it. A
+station of OCPP 2.0.1 keeps them (K01.FR.27). A station does not report a profile that
+came with a `RequestStartTransaction`.
 
 So the state that a story set up stays as it is. In OCPP 2.0.1 and 2.1 a story
 can give another answer with `station ... is ready to answer ...`.
@@ -115,6 +133,9 @@ The log of the story shows each answer to a command that no step expected.
 - When a CSMS sends the action that the step waits for, with another payload,
   the story still fails, apart from the four actions above. OCTANE cannot tell whether the CSMS meant it as the
   answer to the operator.
+
+- A CSMS that keeps only the charging profiles that a station reports, such as CitrineOS,
+  can send them again after a power failure.
 
 ## Alternatives
 

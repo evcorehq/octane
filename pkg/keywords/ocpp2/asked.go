@@ -42,7 +42,10 @@ func (a askedCalls) AnswerHeld(ctx context.Context) error {
 	held := popHeld(a.state, a.station)
 	kept := heldCalls{connection: held.connection}
 
-	for _, call := range held.calls {
+	for len(held.calls) > 0 {
+		call := held.calls[0]
+		held.calls = held.calls[1:]
+
 		if isAsked(a.state, a.station, call.Action) {
 			kept.calls = append(kept.calls, call)
 
@@ -52,6 +55,9 @@ func (a askedCalls) AnswerHeld(ctx context.Context) error {
 		if err := a.answerUnexpected(ctx, a.state, a.station, call); err != nil {
 			return fmt.Errorf("answer to %s: %w", call.Action, err)
 		}
+
+		// More can have come while the station sent a report.
+		held.calls = append(held.calls, popHeld(a.state, a.station).calls...)
 	}
 
 	a.state.Stash(heldKey(a.station), kept)
@@ -83,7 +89,13 @@ func (a askedCalls) AnswerNext(ctx context.Context) error {
 	}
 
 	// The answer has to go out, also when ctx ends now.
-	return a.answerUnexpected(context.WithoutCancel(ctx), a.state, a.station, message)
+	ctx = context.WithoutCancel(ctx)
+	if err := a.answerUnexpected(ctx, a.state, a.station, message); err != nil {
+		return err
+	}
+
+	// More can have come while the station sent a report.
+	return a.AnswerHeld(ctx)
 }
 
 // isAsked reports whether an operator asked for a CALL of action that no step has

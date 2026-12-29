@@ -4,6 +4,9 @@
 # loses its power. It does not keep the profiles of a transaction
 # (ChargingProfilePersistence), so the CSMS sends the profile again when the
 # transaction resumes (use case E17).
+#
+# Before that, the station stays online for some seconds. A CSMS that keeps only
+# the profiles that a station reports can then ask for them.
 
 Meta
     Name:        Charging profile after a power failure
@@ -65,6 +68,7 @@ Scenario: CSMS sends the profile of the transaction again
           "CP01" within 30 seconds [K01.FR.03]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
+    And   station "CP01" stays online for 5 seconds
 
     When  Disconnect station "CP01"
     And   wait 3 seconds
