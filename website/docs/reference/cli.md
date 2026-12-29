@@ -365,8 +365,8 @@ when a report cannot be read or is not a report, or when both are the same run.
 Rate a CSMS from its run reports: one score from 0 to 1000, and a grade from A to E
 (ADR 0045). It runs no story and contacts no CSMS.
 
-The score is 1000 times the areas that passed, divided by the areas of OCPP 1.6, 2.0.1
-and 2.1. An area passes when every one of its stories passed in every run.
+The score is 1000 times the mean of all areas of OCPP 1.6, 2.0.1 and 2.1. The value of an
+area is the share of its stories that passed in every run.
 
 ```text
 octane score <report>... [flags]
@@ -374,7 +374,7 @@ octane score <report>... [flags]
 
 Each argument is an `octane.json` file, or a report directory. A directory with
 the reports of more runs gives its last run. Give the runs of all OCPP versions.
-A version without results adds no area that passed.
+The areas of a version without results count as 0.
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
@@ -384,27 +384,27 @@ A version without results adds no area that passed.
 
 ```text
 $ octane score reports/run-1 reports/run-2 reports/run-3
-OCTANE score 106 of 1000   grade E   areas passed 5 of 47
+OCTANE score 125 of 1000   grade E   areas complete 5 of 47
 
-OCPP 1.6   grade D   areas passed 5 of 10, could pass 9   stories passed 61 of 79
+OCPP 1.6   59.0%   grade D   areas complete 5 of 10, could be 9   stories passed 61 of 79
 
-  AREA              PASSED  STORIES PASSED
-  Certificates      no      0 of 4
-  Core              no      37 of 41
-  Firmware          yes     2 of 2
-  Local list        yes     6 of 6
-  Remote trigger    yes     2 of 2
-  Reservation       yes     10 of 10
-  Security log      no      0 of 1
-  Signed firmware   no      0 of 2
-  Smart charging    yes     4 of 4
-  Station security  no      0 of 7
+  AREA              SCORE   STORIES PASSED
+  Certificates      0.0%    0 of 4
+  Core              90.2%   37 of 41
+  Firmware          100.0%  2 of 2
+  Local list        100.0%  6 of 6
+  Remote trigger    100.0%  2 of 2
+  Reservation       100.0%  10 of 10
+  Security log      0.0%    0 of 1
+  Signed firmware   0.0%    0 of 2
+  Smart charging    100.0%  4 of 4
+  Station security  0.0%    0 of 7
 
   Essential stories that did not pass: authorize_idtag_blocked, authorize_idtag_expired, authorize_idtag_invalid, transaction_offlinestart_deauthorized
   Not proven: authorize_idtag_blocked, authorize_idtag_expired, certificate_delete_accepted, certificate_install_centralsystem_accepted, certificate_install_manufacturer_accepted, certificate_install_rejected, certificate_renew_accepted, certificate_renew_rejected, firmware_signed_update_accepted, firmware_signed_update_signature_invalid, log_security_upload_accepted, station_basicauth_accepted, station_clientcertificate_accepted, station_password_update_accepted, station_securityprofile_upgrade_accepted, station_tls_accepted
   Runs: 3. Stories: 79, set ba3d6ca8
 
-No results, so no area passed: OCPP 2.0.1, OCPP 2.1
+No results, counted as 0: OCPP 2.0.1, OCPP 2.1
 
 Formula version 2. The score is no certification.
 ```
@@ -412,15 +412,15 @@ Formula version 2. The score is no certification.
 | In the output | Means |
 |---|---|
 | Grade | A from 900 when every essential story passed, B from 750, C from 600, D from 400, E below. |
-| Could pass | The number of areas that pass when every story that is not proven does. |
+| Areas complete, could be | The areas in which every story passed, and how many there are when every story that is not proven passes. |
 | Skipped on purpose | Stories with a recorded skip (`octane skip`). They count as failed. |
-| Not proven | Stories that were skipped, or that failed because the test setup is wrong. Their area does not pass. |
-| Stories that did not run | Stories of OCTANE that no report has. Their area does not pass. |
+| Not proven | Stories that were skipped, or that failed because the test setup is wrong. They add 0. |
+| Stories that did not run | Stories of OCTANE that no report has. They add 0. |
 | Not rated | Stories whose `Spec-Ref` names no known section. They do not count. |
 | Set | A short hash of the story ids. Compare two scores only when it is the same. |
 
-With `--against`, the CSMS that passes more areas ranks higher. When both pass as many,
-the number of stories that passed decides. Only the stories that both reports have count.
+With `--against`, the CSMS with the higher score ranks higher. When both have the same, the
+number of stories that passed decides. Only the stories that both reports have count.
 
 **Exit codes.** `0` when there is a score, whatever it is; `64` for a wrong
 report, file or flag.
@@ -450,12 +450,12 @@ $ octane trend
 
 OCPP 1.6   stories 79   runs 3 of 3   2026-12-01 to 2026-12-16
 
-RUN                                                    PASS  FAIL  SKIP  BLOCK  TODO  AREAS
-12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    0 of 10
-12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     0 of 10
-12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     2 of 10
+RUN                                                    PASS  FAIL  SKIP  BLOCK  TODO  SCORE
+12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    4.6% E
+12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     28.8% E
+12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     57.8% D
 
-First to last: passed +37, failed +3, skipped +6, areas +2
+First to last: passed +37, failed +3, skipped +6, score +53.2%
 ```
 
 A bar shows the last result of every story up to that run. So a run of a few
@@ -466,7 +466,7 @@ stories changes only these stories, and is no drop.
 - `BLOCK` is a story that gave no answer: it cannot run against this CSMS, a
   prerequisite failed, or the test setup is wrong.
 - `TODO` is a story that only a later run has.
-- `AREAS` is how many areas of the OCPP version passed, as `octane score` counts them.
+- `SCORE` is the part of the OCPP version that works, as `octane score` gives it.
 
 The chart goes back as far as the reports that you keep.
 

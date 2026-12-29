@@ -69,7 +69,7 @@ written with 2-space indentation and uses `schemaVersion: 1`.
 ### `score` object
 
 `formulaVersion`, `score` (0 to 1000) and `grade`, over OCPP 1.6, 2.0.1 and 2.1. A story
-that did not run does not pass, so a run of a few stories has a low score.
+that did not run counts as 0, so a run of a few stories has a low score.
 
 ### `scores` array entries
 

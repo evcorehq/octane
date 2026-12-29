@@ -19,8 +19,11 @@ import (
 	"github.com/evcorehq/octane/pkg/score"
 )
 
-// areasColumn is the name of the column with the number of areas that passed.
-const areasColumn = "AREAS"
+// scoreColumn is the name of the column with a score.
+const scoreColumn = "SCORE"
+
+// perPercent is how many points of a score one percent has.
+const perPercent = 10.0
 
 var (
 	errSameRun   = errors.New("two reports are of the same run")
@@ -51,19 +54,19 @@ func newScoreCmd() *cobra.Command {
 		Short: "Rate a CSMS from its run reports",
 		Long: `score gives a CSMS one score from 0 to 1000, and a grade from A to E:
 
-  score = 1000 x areas passed / areas of OCPP 1.6, 2.0.1 and 2.1
+  area  = stories that passed in every run / stories of the area
+  score = 1000 x the mean of all areas of OCPP 1.6, 2.0.1 and 2.1
 
-An area of the specification passes when every one of its stories passed in every
-run. A story that was skipped, or that no report has, did not pass. So only a CSMS
-that passes every story of every version gets 1000.
+A story that was skipped, or that no report has, did not pass. So only a CSMS that
+passes every story of every version gets 1000.
 
 Each argument is an octane.json report, or a report directory. A directory with
 the reports of more runs gives its last run. Give the runs of all OCPP versions.
 A published score needs three runs of each story.
 
 A story that could not run, or that failed because the test setup is wrong, is
-"not proven". "Could pass" is the number of areas that pass when these stories do. A
-story that a person decided to skip ("octane skip") counts as failed.
+"not proven". "Could be" is the number of complete areas when they pass. A story that a person
+decided to skip ("octane skip") counts as failed.
 
 The score is no certification.
 
@@ -240,7 +243,7 @@ const notRatedText = "Not rated, because the Spec-Ref names no known section"
 
 // printScore writes the result as text to out.
 func printScore(out io.Writer, result scoreResult) error {
-	_, _ = fmt.Fprintf(out, "OCTANE score %d of 1000   grade %s   areas passed %d of %d\n\n",
+	_, _ = fmt.Fprintf(out, "OCTANE score %d of 1000   grade %s   areas complete %d of %d\n\n",
 		result.Score, result.Grade, result.AreasPassed, result.Areas)
 
 	for _, version := range result.Versions {
@@ -251,7 +254,7 @@ func printScore(out io.Writer, result scoreResult) error {
 	}
 
 	if len(result.NoResults) > 0 {
-		_, _ = fmt.Fprintf(out, "No results, so no area passed: OCPP %s\n\n", strings.Join(result.NoResults, ", OCPP "))
+		_, _ = fmt.Fprintf(out, "No results, counted as 0: OCPP %s\n\n", strings.Join(result.NoResults, ", OCPP "))
 	}
 
 	if len(result.NotRated) > 0 {
@@ -273,16 +276,25 @@ func printVersion(out io.Writer, version score.VersionScore) error {
 	for index, area := range version.Areas {
 		rows[index] = []string{
 			"  " + area.Name,
-			yesNo()[area.Passed],
+			score.Percent(area.Score),
 			fmt.Sprintf("%d of %d", area.StoriesPassed, area.Stories),
 		}
 	}
 
-	_, _ = fmt.Fprintf(out, "OCPP %s   grade %s   areas passed %d of %d, could pass %d   stories passed %d of %d\n\n",
-		version.OCPPVersion, version.Grade, version.AreasPassed, len(version.Areas), version.AreasCouldPass,
-		version.StoriesPassed, version.Stories)
+	_, _ = fmt.Fprintf(
+		out,
+		"OCPP %s   %s   grade %s   areas complete %d of %d, could be %d   stories passed %d of %d\n\n",
+		version.OCPPVersion,
+		score.Percent(version.Score),
+		version.Grade,
+		version.AreasPassed,
+		len(version.Areas),
+		version.AreasCouldPass,
+		version.StoriesPassed,
+		version.Stories,
+	)
 
-	err := printTable(out, []string{"  AREA", "PASSED", "STORIES PASSED"}, rows)
+	err := printTable(out, []string{"  AREA", scoreColumn, "STORIES PASSED"}, rows)
 	if err != nil {
 		return err
 	}
@@ -381,8 +393,8 @@ func printRankings(out io.Writer, rankings []score.Ranking) {
 		}
 
 		_, _ = fmt.Fprintf(out, "Against the other CSMS, OCPP %s: %s\n", one.OCPPVersion, verdict)
-		_, _ = fmt.Fprintf(out, "  Areas passed: %d and %d of %d. Stories passed: %d and %d of %d\n",
-			one.First.AreasPassed, one.Second.AreasPassed, len(one.Areas),
+		_, _ = fmt.Fprintf(out, "  Score: %s and %s. Stories passed: %d and %d of %d\n",
+			score.Percent(one.First.Score), score.Percent(one.Second.Score),
 			one.First.StoriesPassed, one.Second.StoriesPassed, one.Stories)
 		_, _ = fmt.Fprintf(out, "  Over the stories that both have in: %s\n\n", strings.Join(one.Areas, ", "))
 	}

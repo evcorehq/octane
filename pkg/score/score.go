@@ -25,6 +25,13 @@ const (
 	// maxScore is the highest score.
 	maxScore = 1000
 
+	// perPercent is how many points one percent has.
+	perPercent = 10
+
+	// lastDigits is more than what the order of a sum changes in a score, and less
+	// than what one story changes.
+	lastDigits = 1e-6
+
 	// hashLength is how much of the hash of the story set is shown.
 	hashLength = 8
 )
@@ -116,17 +123,18 @@ type Options struct {
 // Report is the score of a CSMS.
 type Report struct {
 	FormulaVersion int `json:"formulaVersion"`
-	// Score is the share of the areas of all OCPP versions that passed, from 0 to
-	// 1000. It is 1000 only when every story of [Options.Catalog] passed in every
+	// Score is the mean of all areas of all OCPP versions, from 0 to 1000. It is
+	// 1000 only when every story of [Options.Catalog] passed in every
 	// run.
-	Score       int    `json:"score"`
-	Grade       string `json:"grade"`
-	AreasPassed int    `json:"areasPassed"`
-	Areas       int    `json:"areas"`
+	Score int    `json:"score"`
+	Grade string `json:"grade"`
+	// AreasPassed is the number of areas in which every story passed.
+	AreasPassed int `json:"areasPassed"`
+	Areas       int `json:"areas"`
 	// Versions holds the OCPP versions that the runs have.
 	Versions []VersionScore `json:"versions"`
-	// NoResults holds the versions of [Options.Catalog] that no run has. None of
-	// their areas passed.
+	// NoResults holds the versions of [Options.Catalog] that no run has. Their
+	// areas count as 0.
 	NoResults []string `json:"noResults"`
 	// NotRated holds the version and the id of the stories that do not count, as
 	// in [VersionScore], when their version has no score.
@@ -136,7 +144,7 @@ type Report struct {
 // VersionScore is the part of one OCPP version.
 type VersionScore struct {
 	OCPPVersion string `json:"ocppVersion"`
-	// Score is the share of the areas of this version that passed, from 0 to 1000.
+	// Score is the mean of the areas of this version, from 0 to 1000.
 	Score       int    `json:"score"`
 	Grade       string `json:"grade"`
 	AreasPassed int    `json:"areasPassed"`
@@ -169,6 +177,8 @@ type VersionScore struct {
 // AreaScore says whether one area of the specification works.
 type AreaScore struct {
 	Name string `json:"name"`
+	// Score is the share of the stories that passed in every run, from 0 to 1000.
+	Score int `json:"score"`
 	// Passed is true when every story of the area passed in every run.
 	Passed bool `json:"passed"`
 	// CouldPass is true when no story of the area failed.
@@ -218,6 +228,8 @@ func Calculate(runs []Run, options Options) (Report, error) {
 	report := Report{FormulaVersion: FormulaVersion, NoResults: []string{}}
 	essential := true
 
+	var areas []AreaScore
+
 	for _, version := range slices.Sorted(maps.Keys(versions)) {
 		stories := versions[version]
 
@@ -225,7 +237,7 @@ func Calculate(runs []Run, options Options) (Report, error) {
 		one.NotRated = notRated[version]
 		one.Certificates = scoreCertificates(version, stories, options.Certificates)
 
-		report.Areas += len(one.Areas)
+		areas = append(areas, one.Areas...)
 		report.AreasPassed += one.AreasPassed
 		essential = essential && len(one.EssentialNotPassed) == 0
 
@@ -236,7 +248,8 @@ func Calculate(runs []Run, options Options) (Report, error) {
 		}
 	}
 
-	report.Score = share(report.AreasPassed, report.Areas)
+	report.Areas = len(areas)
+	report.Score = mean(areas)
 
 	if !everyStoryPassed(runs, options.Catalog) {
 		report.Score = min(report.Score, maxScore-1)
@@ -481,7 +494,7 @@ func scoreVersion(version string, stories []tally) VersionScore {
 	}
 
 	result.AreasPassed = count(result.Areas, func(area AreaScore) bool { return area.Passed })
-	result.Score = share(result.AreasPassed, len(result.Areas))
+	result.Score = mean(result.Areas)
 	result.AreasCouldPass = count(result.Areas, func(area AreaScore) bool { return area.CouldPass })
 	result.Grade = grade(result.Score, len(result.EssentialNotPassed) == 0)
 
@@ -498,6 +511,7 @@ func scoreAreas(stories []tally) []AreaScore {
 		passed := count(members, tally.allPassed)
 		results = append(results, AreaScore{
 			Name:          name,
+			Score:         maxScore * passed / len(members),
 			Passed:        passed == len(members),
 			CouldPass:     !slices.ContainsFunc(members, func(story tally) bool { return story.failed > 0 }),
 			Stories:       len(members),
@@ -521,14 +535,25 @@ func count[T any](items []T, matches func(T) bool) int {
 	return total
 }
 
-// share returns passed of total on a scale from 0 to 1000. It rounds down, so only
-// a complete result has the highest score.
-func share(passed, total int) int {
-	if total == 0 {
+// mean returns the mean of the shares of the areas, from 0 to 1000. It rounds down,
+// so only a complete result has the highest score.
+func mean(areas []AreaScore) int {
+	if len(areas) == 0 {
 		return 0
 	}
 
-	return maxScore * passed / total
+	var sum float64
+	for _, area := range areas {
+		sum += float64(area.StoriesPassed) / float64(area.Stories)
+	}
+
+	return int(maxScore*sum/float64(len(areas)) + lastDigits)
+}
+
+// Percent returns points from 0 to 1000 as a percentage. An area and an OCPP version
+// are shown this way, since only the score of all versions counts to 1000.
+func Percent(points int) string {
+	return fmt.Sprintf("%d.%d%%", points/perPercent, points%perPercent)
 }
 
 // fewestRuns returns how often the story with the fewest runs did run. A story that

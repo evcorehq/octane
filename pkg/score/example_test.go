@@ -31,13 +31,13 @@ func ExampleCalculate() {
 	}
 
 	version := report.Versions[0]
-	fmt.Printf("OCPP %s: %d of %d areas passed\n", version.OCPPVersion, version.AreasPassed, len(version.Areas))
+	fmt.Printf("OCPP %s: %s\n", version.OCPPVersion, score.Percent(version.Score))
 
 	for _, area := range version.Areas {
-		fmt.Println(area.Name, area.Passed)
+		fmt.Println(area.Name, score.Percent(area.Score))
 	}
 	// Output:
-	// OCPP 1.6: 1 of 2 areas passed
-	// Core true
-	// Reservation false
+	// OCPP 1.6: 50.0%
+	// Core 100.0%
+	// Reservation 0.0%
 }

@@ -46,8 +46,8 @@ func calculate(t *testing.T, options score.Options, runs ...score.Run) score.Ver
 	return report.Versions[0]
 }
 
-// Core has the stories of the boot and the reset, and the other areas have one use
-// case each.
+// Core has the stories of the boot and the reset. The other areas have a use case of
+// their own.
 func TestCalculate(t *testing.T) {
 	t.Parallel()
 
@@ -68,19 +68,19 @@ func TestCalculate(t *testing.T) {
 			},
 			score: 666, couldPass: 2, grade: "C",
 		},
-		"one failed story fails its area": {
+		"an area counts by its share of passed stories": {
 			run: score.Run{
 				story(bootStory, refBoot, score.Passed), story("reset", refReset, score.Failed),
 				story(reserveStory, refReserve, score.Passed),
 			},
-			score: 500, couldPass: 1, grade: "D",
+			score: 750, couldPass: 1, grade: "B",
 		},
 		"what is not proven did not pass": {
 			run: score.Run{
 				story(bootStory, refBoot, score.Passed), story(reserveStory, refReserve, score.Passed),
 				story("reservation_expired", refReserve, score.Absent),
 			},
-			score: 500, couldPass: 2, grade: "D",
+			score: 750, couldPass: 2, grade: "B",
 		},
 		"a wrong test setup is not proven": {
 			run:   score.Run{story(bootStory, refBoot, score.NotProven)},
@@ -183,7 +183,7 @@ func TestCalculate_AllVersions(t *testing.T) {
 	}
 }
 
-// A story that no run has fails its area, and is not in the list of the stories
+// A story that no run has did not pass, and is not in the list of the stories
 // that a run could not prove.
 func TestCalculate_NotRun(t *testing.T) {
 	t.Parallel()
@@ -193,13 +193,13 @@ func TestCalculate_NotRun(t *testing.T) {
 	}}
 
 	got := calculate(t, options, score.Run{story(bootStory, refBoot, score.Passed)})
-	if got.Score != 0 || got.AreasCouldPass != 1 || got.Runs != 1 || len(got.NotProven) != 0 ||
+	if got.Score != 500 || got.AreasCouldPass != 1 || got.Runs != 1 || len(got.NotProven) != 0 ||
 		!slices.Equal(got.NotRun, []string{"reset"}) || got.StoriesPassed != 1 || got.Stories != 2 {
 		t.Errorf("got %+v, want 1 of 2 stories passed, and reset as not run", got)
 	}
 }
 
-// Ten areas, of which only the reset of Core fails, give 900. That is an A only when
+// Ten areas with one story each, of which only the reset of Core fails, give 900. That is an A only when
 // no essential story fails.
 func TestCalculate_EssentialStoryHoldsTheGrade(t *testing.T) {
 	t.Parallel()
@@ -220,6 +220,44 @@ func TestCalculate_EssentialStoryHoldsTheGrade(t *testing.T) {
 	got := calculate(t, score.Options{}, run)
 	if got.Score != 900 || got.Grade != "B" || !slices.Equal(got.EssentialNotPassed, []string{"reset"}) {
 		t.Errorf("got %d, grade %s, essential stories not passed %v", got.Score, got.Grade, got.EssentialNotPassed)
+	}
+}
+
+// Three areas with 7 of 10 stories have the mean 0.7. The rounding down does not take
+// a point from it.
+func TestCalculate_Rounding(t *testing.T) {
+	t.Parallel()
+
+	const stories = 10
+
+	refs := []string{refBoot, refReserve, refLocalList}
+	run := make(score.Run, 0, stories*len(refs))
+
+	for _, ref := range refs {
+		for index := range stories {
+			outcome := score.Passed
+			if index < 3 {
+				outcome = score.Failed
+			}
+
+			run = append(run, story(fmt.Sprintf("%s_%d", ref, index), ref, outcome))
+		}
+	}
+
+	got := calculate(t, score.Options{}, run)
+	if got.Score != 700 || got.Areas[0].Score != 700 || got.AreasPassed != 0 {
+		t.Errorf("score %d, first area %d, complete areas %d; want 700, 700, 0",
+			got.Score, got.Areas[0].Score, got.AreasPassed)
+	}
+}
+
+func TestPercent(t *testing.T) {
+	t.Parallel()
+
+	for points, want := range map[int]string{0: "0.0%", 7: "0.7%", 859: "85.9%", 1000: "100.0%"} {
+		if got := score.Percent(points); got != want {
+			t.Errorf("Percent(%d) = %q, want %q", points, got, want)
+		}
 	}
 }
 
@@ -416,7 +454,7 @@ func TestRank(t *testing.T) {
 			second: both(score.Failed, score.Passed),
 			winner: score.Tie,
 		},
-		"more stories decide when the areas are equal": {
+		"one more story decides": {
 			first:  both(score.Failed, score.Failed, story("reset", refReset, score.Passed)),
 			second: both(score.Failed, score.Failed, story("reset", refReset, score.Failed)),
 			winner: score.WinnerFirst,
@@ -458,7 +496,7 @@ func TestRank_WrongInput(t *testing.T) {
 	}
 }
 
-// A story that a person decided to skip counts as failed, so its area cannot pass.
+// A story that a person decided to skip counts as failed, so its area cannot be complete.
 func TestCalculate_Skipped(t *testing.T) {
 	t.Parallel()
 
