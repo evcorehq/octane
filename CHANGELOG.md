@@ -20,13 +20,21 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   that what a story leaves in the CSMS does not change a later one (ADR 0046). The action
   has the input `own-stations`.
 - A control adapter can answer the registration of a station with `200` and the password
-  that the CSMS made. The station then uses that password (ADR 0047).
+  that the CSMS made. The station then uses that password (ADR 0047). `octane adapter check`
+  accepts this answer.
 
 ### Changed
 
 - In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
   station accepts a list update that the CSMS sends by itself after it cleared the data. So
   a CSMS that is faster than the operator no longer fails.
+- `the CSMS sends nothing ...` does not count `SetVariables` and `TriggerMessage`: a CSMS
+  can configure a station and read its state at any time after the boot (ADR 0036).
+- In the stories `station_password_update_accepted` and `basicauthpassword_update_accepted`,
+  the station keeps the connection open for a second after its answer, so that the CSMS can
+  read it.
+- The story `transactionlimit_cost_csms` has an id token of its own, so that open
+  transactions of other stories take nothing off its credit.
 - Traces hide the value of the variable `BasicAuthPassword`, as they do with the key
   `AuthorizationKey`.
 - A step that waits for `SetVariables`, `GetVariables`, `ChangeConfiguration` or

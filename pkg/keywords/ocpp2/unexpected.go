@@ -10,12 +10,20 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
-// isQuestion reports whether action only tells a station something or asks for
-// it: the cost of a running transaction, or a question about the station. A CSMS
-// that sends nothing else is silent. GetLog is a command: the station uploads a
-// file.
-func isQuestion(action string) bool {
-	return action == "CostUpdated" || strings.HasPrefix(action, "Get") && action != "GetLog"
+// isBackground reports whether a CSMS sends action also when no use case asks for
+// it: the cost of a running transaction, a question about the station, or the
+// commands with which it configures a station and reads its state after the boot,
+// SetVariables and TriggerMessage. A CSMS that sends nothing else is silent.
+// GetLog is a command: the station uploads a file.
+func isBackground(action string) bool {
+	switch action {
+	case "CostUpdated", "SetVariables", "TriggerMessage":
+		return true
+	case "GetLog":
+		return false
+	default:
+		return strings.HasPrefix(action, "Get")
+	}
 }
 
 // fixedAnswers returns the answer to each action that a CSMS can send to a
