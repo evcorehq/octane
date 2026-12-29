@@ -5,6 +5,7 @@ package control
 import (
 	"bytes"
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -39,6 +40,10 @@ const (
 // refused.
 const codeRefused = "csms_refused"
 
+// ocppVersion16 is OCPP 1.6 in the contract. It has station passwords in
+// hexadecimal form.
+const ocppVersion16 = "1.6"
+
 var (
 	// ErrInvalidEndpoint is returned by [New] when the base URL is not an
 	// absolute http or https URL.
@@ -50,6 +55,8 @@ var (
 
 	errNotJSON    = errors.New("the answer is not JSON")
 	errNoPassword = errors.New("the answer 200 has no basicAuthPassword")
+	errNotHex     = errors.New("the basicAuthPassword is not in hexadecimal form")
+	errNotRead    = errors.New("the body of the answer 200 could not be read")
 )
 
 // Error is the error a control call returns when the adapter answers with
@@ -164,13 +171,16 @@ func (c *Client) RegisterStation(ctx context.Context, stationID string, station 
 
 	return c.exchange(ctx, exchange{
 		operation: OpRegisterStation, method: http.MethodPut, want: http.StatusNoContent, body: body,
-		answer: func(answer []byte) error { return usePassword(answer, station.UsePassword) },
+		answer: func(answer []byte) error {
+			return usePassword(answer, station)
+		},
 	}, "stations", stationID)
 }
 
-// usePassword gives the password in answer, which the CSMS made, to use. Its
+// usePassword gives the station the password in answer, which the CSMS made. For
+// OCPP 1.6 it must have the form of the configuration key AuthorizationKey. The
 // errors don't hold the answer, because that can hold a password.
-func usePassword(answer []byte, use func(password string)) error {
+func usePassword(answer []byte, station api.StationRegistration) error {
 	var made struct {
 		BasicAuthPassword string `json:"basicAuthPassword"`
 	}
@@ -183,8 +193,12 @@ func usePassword(answer []byte, use func(password string)) error {
 		return errNoPassword
 	}
 
-	if use != nil {
-		use(made.BasicAuthPassword)
+	if _, err := hex.DecodeString(made.BasicAuthPassword); station.OCPPVersion == ocppVersion16 && err != nil {
+		return errNotHex
+	}
+
+	if station.UsePassword != nil {
+		station.UsePassword(made.BasicAuthPassword)
 	}
 
 	return nil
@@ -362,7 +376,10 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 
 	if resp.StatusCode == http.StatusOK && call.answer != nil {
 		answer, err := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
-		if err == nil {
+		if err != nil {
+			// Without the error, which can hold a part of the answer.
+			err = errNotRead
+		} else {
 			err = call.answer(answer)
 		}
 

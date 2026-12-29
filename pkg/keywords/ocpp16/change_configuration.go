@@ -34,7 +34,7 @@ func csmsSendsChangeConfiguration(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	other := ""
+	var other *string
 
 	_, err := receiveWantedRequest(
 		ctx, state, station, ocpp16json.ActionChangeConfiguration, timeout,
@@ -45,18 +45,41 @@ func csmsSendsChangeConfiguration(
 
 			got := req.Value().Value()
 			if got != value {
-				other = fmt.Sprintf(", got %q", got)
+				other = &got
 			}
 
 			return got == value
 		},
 	)
 	if err != nil {
-		return fmt.Errorf("%w (want the key %q with the value %q%s)", err, key, value, other)
+		err = fmt.Errorf("%w (want the key %q with the value %q)", err, key, value)
+	}
+
+	if err != nil && other != nil {
+		return OtherValueError{Value: *other, Err: err}
+	}
+
+	if err != nil {
+		return err
 	}
 
 	return nil
 }
+
+// OtherValueError is returned when the CSMS set the wanted configuration key only
+// to another value.
+type OtherValueError struct {
+	// Err names the wanted key and value.
+	Err error
+	// Value is the last value that the CSMS set.
+	Value string
+}
+
+// Error implements the error interface.
+func (e OtherValueError) Error() string { return fmt.Sprintf("%v, got %q", e.Err, e.Value) }
+
+// Unwrap returns the error that names the wanted key and value.
+func (e OtherValueError) Unwrap() error { return e.Err }
 
 // stationRespondsToChangeConfiguration implements:
 //

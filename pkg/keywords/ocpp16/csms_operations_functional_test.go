@@ -6,12 +6,14 @@ package ocpp16_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
+	"github.com/evcorehq/octane/pkg/keywords/ocpp16"
 )
 
 // Patterns and values of the CSMS-initiated keywords tested in this file.
@@ -169,8 +171,9 @@ func Test_csmsSendsChangeConfiguration(t *testing.T) {
 				t.Fatalf("csmsSendsChangeConfiguration: err = %v, wantErr %v", err, tc.wantErr)
 			}
 
-			if tc.value == configValueOther && !strings.Contains(err.Error(), configValueOther) {
-				t.Errorf("the error does not name the other value: %v", err)
+			other, _ := errors.AsType[ocpp16.OtherValueError](err)
+			if tc.value == configValueOther && other.Value != configValueOther {
+				t.Errorf("the error does not hold the other value: %v", err)
 			}
 
 			if !tc.wantErr {
