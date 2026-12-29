@@ -28,6 +28,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
   station accepts a list update that the CSMS sends by itself after it cleared the data. So
   a CSMS that is faster than the operator no longer fails.
+- `chargingstation_boot_accepted` no longer sends NotifyEvent. Almost every story of OCPP
+  2.0.1 and 2.1 starts with it, so a CSMS without that message got no result at all. The
+  stories that are about the state of a connector still send it.
 - `chargingstation_boot_pending` accepts each interval that the CSMS answers with Pending,
   because some CSMSs have a shortest or a fixed interval. The operator asks for 30 seconds
   in place of 5, also in `chargingstation_boot_messages_refused`.
