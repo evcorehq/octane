@@ -373,7 +373,8 @@ func TestCalculate_Certificates(t *testing.T) {
 		t.Errorf("Boot: %+v, want ready with score 343", boot)
 	}
 
-	if reserve.Ready || reserve.Score == nil || *reserve.Score != 0 || !slices.Equal(reserve.Missing, []string{"case-3", "case-4", "case-5"}) {
+	if reserve.Ready || reserve.Score == nil || *reserve.Score != 0 ||
+		!slices.Equal(reserve.Missing, []string{"case-3", "case-4", "case-5"}) {
 		t.Errorf("Reserve: %+v, want score 0 and every case missing", reserve)
 	}
 }
