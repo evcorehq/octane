@@ -27,6 +27,7 @@ func TestClientRegisterStation_passwordOfTheCSMS(t *testing.T) {
 		"empty password": {http.StatusOK, `{"basicAuthPassword":""}`, "", api.ErrSetup},
 		"null":           {http.StatusOK, `null`, "", api.ErrSetup},
 		"not JSON":       {http.StatusOK, `made`, "", api.ErrSetup},
+		"text after it":  {http.StatusOK, `{"basicAuthPassword":"made"} made`, "", api.ErrSetup},
 		"no content":     {http.StatusNoContent, "", "", nil},
 	} {
 		t.Run(name, func(t *testing.T) {

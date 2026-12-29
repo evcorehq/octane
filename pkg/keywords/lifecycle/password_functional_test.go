@@ -13,7 +13,8 @@ import (
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
-// passwordMaker is an operator whose CSMS makes the password of a station.
+// passwordMaker is an operator whose CSMS makes the password of a station, or
+// takes the given one when password is empty.
 type passwordMaker struct {
 	mock.Controller
 
@@ -21,7 +22,9 @@ type passwordMaker struct {
 }
 
 func (p *passwordMaker) RegisterStation(_ context.Context, _ string, station api.StationRegistration) error {
-	station.UsePassword(p.password)
+	if p.password != "" {
+		station.UsePassword(p.password)
+	}
 
 	return nil
 }
@@ -51,5 +54,30 @@ func Test_lifecycle_security_passwordOfTheCSMS(t *testing.T) {
 
 	if err := run(t, state, patternHandshake, map[string]any{"timeout": handshakeTimeout}); err != nil {
 		t.Errorf("the station does not use the password: %v", err)
+	}
+}
+
+// The last registration decides which password the station uses.
+func Test_lifecycle_security_passwordOfTheLastRegistration(t *testing.T) {
+	t.Parallel()
+
+	const pattern = "the operator has registered station {station:string} with security profile {profile:int}"
+
+	state := basicAuthState(t, http.StatusUnauthorized)
+
+	for _, made := range []string{"another", ""} {
+		state.SetControl(&passwordMaker{password: made})
+
+		if err := run(t, state, pattern, profileArgs(1)); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := run(t, state, patternConnectProfile, profileArgs(1)); err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+
+	if err := run(t, state, patternHandshake, map[string]any{"timeout": handshakeTimeout}); err != nil {
+		t.Errorf("the station does not use the given password: %v", err)
 	}
 }

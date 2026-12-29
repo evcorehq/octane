@@ -164,18 +164,18 @@ func (c *Client) RegisterStation(ctx context.Context, stationID string, station 
 
 	return c.exchange(ctx, exchange{
 		operation: OpRegisterStation, method: http.MethodPut, want: http.StatusNoContent, body: body,
-		answer: func(answer *json.Decoder) error { return usePassword(answer, station.UsePassword) },
+		answer: func(answer []byte) error { return usePassword(answer, station.UsePassword) },
 	}, "stations", stationID)
 }
 
 // usePassword gives the password in answer, which the CSMS made, to use. Its
 // errors don't hold the answer, because that can hold a password.
-func usePassword(answer *json.Decoder, use func(password string)) error {
+func usePassword(answer []byte, use func(password string)) error {
 	var made struct {
 		BasicAuthPassword string `json:"basicAuthPassword"`
 	}
 
-	if err := answer.Decode(&made); err != nil {
+	if json.Unmarshal(answer, &made) != nil {
 		return errNotJSON
 	}
 
@@ -325,7 +325,7 @@ type exchange struct {
 	body any
 	// answer reads the JSON body of an answer 200. Nil means that the operation
 	// has no such answer.
-	answer func(*json.Decoder) error
+	answer func([]byte) error
 	// want is the status of a success without a body.
 	want int
 }
@@ -361,7 +361,12 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode == http.StatusOK && call.answer != nil {
-		if err := call.answer(json.NewDecoder(io.LimitReader(resp.Body, maxErrorBody))); err != nil {
+		answer, err := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
+		if err == nil {
+			err = call.answer(answer)
+		}
+
+		if err != nil {
 			return fmt.Errorf("control: %s: %w: %w", operation, api.ErrSetup, err)
 		}
 
