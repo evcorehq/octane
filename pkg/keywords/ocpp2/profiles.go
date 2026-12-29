@@ -27,6 +27,8 @@ const (
 	actionTransaction  = "TransactionEvent"
 )
 
+var errNoAnswer = errors.New("the CSMS sent no answer")
+
 // profileFields are the fields of a charging profile that a question names, or that
 // say how long the station keeps it.
 type profileFields struct {
@@ -197,7 +199,13 @@ type transactionInfo struct {
 func (k keywords) endProfiles(state api.State, station string, event Frame) {
 	switch event.Action {
 	case "BootNotification":
-		if k.protocol.Version == api.OCPP21 {
+		var boot struct {
+			Reason string `json:"reason"`
+		}
+
+		// The CSMS can ask for the message without a boot.
+		isBoot := json.Unmarshal(event.Payload, &boot) == nil && boot.Reason != "Triggered"
+		if isBoot && k.protocol.Version == api.OCPP21 {
 			dropProfiles(state, station, func(profile installedProfile) bool {
 				return profile.Purpose == purposeTransaction
 			})
@@ -272,12 +280,36 @@ func (k keywords) sendReports(ctx context.Context, state api.State, station stri
 		}
 
 		answer, err := k.receiveAnswer(ctx, state, call, reportTimeout)
+		if err == nil && answer.Type == CallResult {
+			err = k.checkResponse(action, answer.Payload)
+		}
+
+		if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {
+			// A step that reads until its own time ends must not take this for that.
+			err = fmt.Errorf("%w within %s", errNoAnswer, reportTimeout)
+		}
+
 		if err != nil {
 			return fmt.Errorf("answer to %s: %w", action, err)
 		}
 
 		state.Logf("station %q reported %d charging profiles of EVSE %s, and got a %s",
 			station, len(report.Profiles), report.EVSE, answer.Type)
+	}
+
+	return nil
+}
+
+// checkResponse returns an error for the payload of an answer that breaks the
+// message definition of action.
+func (k keywords) checkResponse(action string, payload json.RawMessage) error {
+	known, err := k.message(action)
+	if err != nil {
+		return err
+	}
+
+	if _, err := known.Response(payload); err != nil {
+		return breaks(sectionValidity, err)
 	}
 
 	return nil
