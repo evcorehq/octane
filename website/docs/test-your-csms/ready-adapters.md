@@ -12,11 +12,17 @@ adapter for each of these:
 |---|---|---|
 | [CitrineOS](https://github.com/evcorehq/octaneadapters/blob/main/cmd/citrineos-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its REST and GraphQL APIs |
 | [Codetics OCPP](https://github.com/evcorehq/octaneadapters/blob/main/cmd/codetics-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its HTTP API |
+| [EV Supervision Lite](https://github.com/evcorehq/octaneadapters/blob/main/cmd/evserverlite-adapter/main.go) | 1.6, 2.0.1 | Its REST API |
+| [Eveys](https://github.com/evcorehq/octaneadapters/blob/main/cmd/eveys-adapter/main.go) | 1.6 | The REST API of its gateway. The adapter is also the backend of the gateway |
 | [EVtivity](https://github.com/evcorehq/octaneadapters/blob/main/cmd/evtivity-adapter/main.go) | 1.6, 2.0.1, 2.1 | Its REST API |
+| [nano-csms](https://github.com/evcorehq/octaneadapters/blob/main/cmd/nanocsms-adapter/main.go) | 1.6 | The API of its web page |
+| [OCPP CS](https://github.com/evcorehq/octaneadapters/blob/main/cmd/ocppcs-adapter/main.go) | 1.6, 2.0.1 | Its REST API |
+| [OpenCPO Core](https://github.com/evcorehq/octaneadapters/blob/main/cmd/opencpo-adapter/main.go) | 1.6 | Its REST API |
 | [SteVe](https://github.com/evcorehq/octaneadapters/blob/main/cmd/steve-adapter/main.go) | 1.6 | Its REST API and web pages |
 
 Each link opens the program, whose first lines list its settings. An adapter here says
-nothing about how well the CSMS follows OCPP.
+nothing about how well the CSMS follows OCPP. To measure that with Docker only, see
+[Reproduce a score](https://github.com/evcorehq/octaneadapters/blob/main/docs/reproduce-a-score.md).
 
 ## Use one
 
