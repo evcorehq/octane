@@ -24,6 +24,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
+  station accepts a list update that the CSMS sends by itself after it cleared the data. So
+  a CSMS that is faster than the operator no longer fails.
 - Traces hide the value of the variable `BasicAuthPassword`, as they do with the key
   `AuthorizationKey`.
 - A step that waits for `SetVariables`, `GetVariables`, `ChangeConfiguration` or
