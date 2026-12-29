@@ -84,8 +84,9 @@ Each OCPP version has a grade too, from its own areas.
 - Compare two scores only when they have the same formula version and the same set
   of stories. The output prints both.
 - A score that you publish needs three runs.
-- With [`--own-stations`](../reference/cli.md#octane-run), what a story leaves in the CSMS
-  does not change the result of a later one.
+- With [`--own-stations`](../reference/cli.md#octane-run), a story does not meet the
+  stations of an earlier one. All stories share the id tokens, so a transaction that a story
+  leaves open can still make a later one fail.
 - `--against` compares two CSMSs over the stories that both have.
 
 The score is no certification, and it does not measure speed or capacity.
