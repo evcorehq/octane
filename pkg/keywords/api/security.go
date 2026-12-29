@@ -424,3 +424,41 @@ type StationRegistration struct {
 	// (ADR 0047). RegisterStation calls it before it returns. It can be nil.
 	UsePassword func(password string)
 }
+
+// The rules for the password of a station: security profile 1 and 2 have a
+// requirement each, in all OCPP versions.
+const (
+	passwordRequirement    = "A00.FR.205"
+	passwordRequirementTLS = "A00.FR.304"
+)
+
+var (
+	errMadeKey  = errors.New("the CSMS made a password that does not have 16 to 20 bytes")
+	errMadeText = errors.New("the CSMS made a password that is not a passwordString of 16 to 64 characters")
+)
+
+// CheckPassword checks a password that the CSMS made for the station, in the
+// form of BasicAuthPassword. One that breaks the rules of OCPPVersion gives a
+// [RequirementError] without the password (ADR 0050).
+func (r StationRegistration) CheckPassword(password string) error {
+	broken := &RequirementError{Requirement: passwordRequirement, Err: errMadeText}
+	if r.SecurityProfile == SecurityProfileTLS {
+		broken.Requirement = passwordRequirementTLS
+	}
+
+	if r.OCPPVersion != OCPP16.String() {
+		if !isPasswordText(password) {
+			return broken
+		}
+
+		return nil
+	}
+
+	if !isKey(password) {
+		broken.Err = errMadeKey
+
+		return broken
+	}
+
+	return nil
+}

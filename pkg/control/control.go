@@ -178,7 +178,8 @@ func (c *Client) RegisterStation(ctx context.Context, stationID string, station 
 }
 
 // usePassword gives the station the password in answer, which the CSMS made. For
-// OCPP 1.6 it must have the form of the configuration key AuthorizationKey. The
+// OCPP 1.6 it must have the form of the configuration key AuthorizationKey. A
+// password that breaks the specification is a fault of the CSMS (ADR 0050). The
 // errors don't hold the answer, because that can hold a password.
 func usePassword(answer []byte, station api.StationRegistration) error {
 	var made struct {
@@ -195,6 +196,10 @@ func usePassword(answer []byte, station api.StationRegistration) error {
 
 	if _, err := hex.DecodeString(made.BasicAuthPassword); station.OCPPVersion == ocppVersion16 && err != nil {
 		return errNotHex
+	}
+
+	if err := station.CheckPassword(made.BasicAuthPassword); err != nil {
+		return err //nolint:wrapcheck // exchange names the operation
 	}
 
 	if station.UsePassword != nil {
@@ -383,11 +388,14 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 			err = call.answer(answer)
 		}
 
-		if err != nil {
+		switch {
+		case err == nil:
+			return nil
+		case len(api.BrokenRequirements(err)) > 0:
+			return fmt.Errorf("control: %s: %w", operation, err)
+		default:
 			return fmt.Errorf("control: %s: %w: %w", operation, api.ErrSetup, err)
 		}
-
-		return nil
 	}
 
 	if resp.StatusCode == call.want {

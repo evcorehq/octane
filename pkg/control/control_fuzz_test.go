@@ -40,7 +40,7 @@ func FuzzDecodeError(f *testing.F) {
 func FuzzUsePassword(f *testing.F) {
 	for _, seed := range []string{
 		`{"basicAuthPassword":"made"}`, `{"basicAuthPassword":"6d61"}`, `{"basicAuthPassword":""}`, `{"basicAuthPassword":1}`,
-		`{"basicAuthPassword":"made"} made`, `{}`, `null`, `[`, ``,
+		`{"basicAuthPassword":"6d6164652d62792d7468652d63736d73"}`, `{"basicAuthPassword":"made"} made`, `{}`, `null`, `[`, ``,
 	} {
 		f.Add([]byte(seed), "2.0.1")
 		f.Add([]byte(seed), ocppVersion16)
@@ -59,7 +59,7 @@ func FuzzUsePassword(f *testing.F) {
 		case err != nil && len(got) != 0:
 			t.Fatalf("usePassword(%q) gives %q and the error %v", answer, got, err)
 		case err != nil && !errors.Is(err, errNotJSON) && !errors.Is(err, errNoPassword) &&
-			!errors.Is(err, errNotHex):
+			!errors.Is(err, errNotHex) && len(api.BrokenRequirements(err)) == 0:
 			t.Fatalf("usePassword(%q): %v", answer, err)
 		default:
 		}
