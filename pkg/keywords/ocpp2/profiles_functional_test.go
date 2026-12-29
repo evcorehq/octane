@@ -333,3 +333,23 @@ func Test_stationStaysOnline(t *testing.T) {
 	s.station.SetExpectError(errDown)
 	s.fail(t, staysOnline, errDown.Error())
 }
+
+// The CALL that an operator asks for can come before the answer to a report. The
+// station keeps it for the step that expects it.
+func Test_operatorAsks_callDuringReport(t *testing.T) {
+	t.Parallel()
+
+	s := newScript()
+	s.setProfileOn(t, 1, txProfile(1, 0), "Accepted")
+	s.csms(t, askProfiles)
+	s.csms(t, callReset)
+	s.csms(t, callLocalList)
+	s.csms(t, `[3,"`+reportID(1)+`",{}]`)
+	s.pass(t, askReset, staysOnline)
+
+	if got := s.sent(t); got != answerLocalList {
+		t.Errorf("sent %s, want %s", got, answerLocalList)
+	}
+
+	s.pass(t, expectReset)
+}
