@@ -58,7 +58,7 @@ stories:
 
 ```bash
 go install github.com/evcorehq/octane/cmd/octane@latest
-git clone --branch v0.4.1 https://github.com/evcorehq/octane
+git clone --branch v0.5.0 https://github.com/evcorehq/octane
 cd octane
 
 octane run scenarios/v16 --story boot_sequence_accepted \
@@ -139,6 +139,9 @@ octane run scenarios/v16 --connection my-csms --progress text
 Without an adapter, OCTANE writes each operator step in the log for a person, and
 then waits for the message on the wire until the step times out.
 
+Does a story fail only because of what an earlier one left in your CSMS? With
+`--own-stations`, the stations of each story get an identity of their own.
+
 > [!WARNING]
 > Use a test installation, never production. The stories register stations and id
 > tokens in the CSMS, and they stay there.
@@ -166,10 +169,6 @@ The checks stay as strict as before. A story that names its own security profile
 one about a wrong password, keeps it. Reports and logs do not show the password.
 [Station credentials](https://evcorehq.github.io/octane/docs/station-credentials) has the
 forms of the password, the connection profile and the errors.
-
-> [!NOTE]
-> v0.4.1 does not have `--security-profile` and `--station-id`. They come with the next
-> release. To use them now: `go install github.com/evcorehq/octane/cmd/octane@main`.
 
 ## Command line
 
@@ -360,27 +359,27 @@ each system. The packages for Linux also install the man pages and the shell com
 Debian and Ubuntu:
 
 ```bash
-curl -fLO https://github.com/evcorehq/octane/releases/download/v0.4.1/octane_0.4.1_amd64.deb
-sudo apt install ./octane_0.4.1_amd64.deb
+curl -fLO https://github.com/evcorehq/octane/releases/download/v0.5.0/octane_0.5.0_amd64.deb
+sudo apt install ./octane_0.5.0_amd64.deb
 ```
 
 Fedora and RHEL:
 
 ```bash
-sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.4.1/octane-0.4.1-1.x86_64.rpm
+sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.5.0/octane-0.5.0-1.x86_64.rpm
 ```
 
 macOS:
 
 ```bash
-curl -fL https://github.com/evcorehq/octane/releases/download/v0.4.1/octane_0.4.1_darwin_arm64.tar.gz | tar xz octane
+curl -fL https://github.com/evcorehq/octane/releases/download/v0.5.0/octane_0.5.0_darwin_arm64.tar.gz | tar xz octane
 sudo mkdir -p /usr/local/bin && sudo mv octane /usr/local/bin/
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.4.1/octane_0.4.1_windows_amd64.zip -OutFile octane.zip
+Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.5.0/octane_0.5.0_windows_amd64.zip -OutFile octane.zip
 Expand-Archive octane.zip -DestinationPath octane
 .\octane\octane.exe --version
 ```
@@ -404,7 +403,7 @@ The stories are not in the packages or in the image. Clone the repository, and u
 Git tag of your version:
 
 ```bash
-git clone --branch v0.4.1 https://github.com/evcorehq/octane
+git clone --branch v0.5.0 https://github.com/evcorehq/octane
 ```
 
 ### Source

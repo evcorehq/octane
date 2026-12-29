@@ -6,7 +6,6 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import {OperationTable} from '../components/Adapter';
 import {GetStories, Install} from '../components/Install';
-import {CredentialsNeedNewerRelease} from '../components/NewOptions';
 import {storyFiles, versions} from '../components/data';
 import styles from './index.module.css';
 
@@ -221,9 +220,6 @@ function SignIn(): ReactNode {
             <Link to="/docs/station-credentials">Find your case</Link>
           </p>
         </div>
-      </div>
-      <div className={styles.release}>
-        <CredentialsNeedNewerRelease />
       </div>
     </Section>
   );
