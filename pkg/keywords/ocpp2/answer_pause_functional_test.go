@@ -36,4 +36,15 @@ func Test_stationSends_afterAnswer(t *testing.T) {
 	if clk.slept != time.Second {
 		t.Errorf("the station waited %v after its answer, want 1s", clk.slept)
 	}
+
+	s.csms(t, `[2,"2","ClearCache",{}]`)
+	s.pass(t,
+		`the CSMS sends ClearCache to station "CP01" within 5 seconds`,
+		`station "CP01" answers ClearCache with error "NotSupported"`,
+		`station "CP01" sends Heartbeat`,
+	)
+
+	if clk.slept != 2*time.Second {
+		t.Errorf("the station waited %v after its answer and its error, want 2s", clk.slept)
+	}
 }
