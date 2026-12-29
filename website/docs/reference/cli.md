@@ -419,7 +419,8 @@ Formula version 2. The score is no certification.
 | Not rated | Stories whose `Spec-Ref` names no known section. They do not count. |
 | Set | A short hash of the story ids. Compare two scores only when it is the same. |
 
-With `--against`, the CSMS with the higher score ranks higher. When both have the same, the
+`--against` compares the two CSMSs for each OCPP version, not over all versions. The one
+with the higher score of the version ranks higher. When both have the same, the
 number of stories that passed decides. Only the stories that both reports have count.
 
 **Exit codes.** `0` when there is a score, whatever it is; `64` for a wrong
@@ -466,7 +467,8 @@ stories changes only these stories, and is no drop.
 - `BLOCK` is a story that gave no answer: it cannot run against this CSMS, a
   prerequisite failed, or the test setup is wrong.
 - `TODO` is a story that only a later run has.
-- `SCORE` is the part of the OCPP version that works, as `octane score` gives it.
+- `SCORE` is the part of the OCPP version that works. It has the formula of `octane score`,
+  with the last result of each story up to that run.
 
 The chart goes back as far as the reports that you keep.
 
