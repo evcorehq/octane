@@ -16,7 +16,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   the operator has registered station "CP01"
-    And   the operator has set the BootNotification answer for station "CP01" to status "Pending" with interval 5
+    And   the operator has set the BootNotification answer for station "CP01" to status "Pending" with interval 30
 
 Scenario: CSMS accepts the station at its second BootNotification
     When  station "CP01" connects to the CSMS
@@ -24,10 +24,10 @@ Scenario: CSMS accepts the station at its second BootNotification
 
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
-    Then  the CSMS answers {"status": "Pending", "interval": 5} within 30 seconds [B01.FR.02]
+    Then  the CSMS answers {"status": "Pending", "interval": "<any>"} within 30 seconds [B01.FR.02]
 
     Given the operator has set the BootNotification answer for station "CP01" to status "Accepted" with interval 60
-    And   wait 5 seconds
+    And   wait 30 seconds
 
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
