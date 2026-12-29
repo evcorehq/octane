@@ -262,3 +262,24 @@ func TestNewSecurity_ownStations(t *testing.T) {
 		}
 	}
 }
+
+// A user in any address of the CSMS is an error with a default security profile.
+func TestNewSecurity_userInAnyAddress(t *testing.T) {
+	t.Setenv(stationPasswordEnv, textStationPassword)
+
+	const withUser = "wss://CP01:s3cret@csms:2" //nolint:gosec // for tests only
+
+	for name, set := range map[string]func(flags *runFlagsT){
+		flagTLSEndpoint:                    func(flags *runFlagsT) { flags.csmsTLSEndpoint = withUser },
+		flagClientCertificateEndpoint:      func(flags *runFlagsT) { flags.csmsClientCertificateEndpoint = withUser },
+		flagTLSECDSAEndpoint:               func(flags *runFlagsT) { flags.csmsTLSECDSAEndpoint = withUser },
+		flagClientCertificateECDSAEndpoint: func(flags *runFlagsT) { flags.csmsClientCertificateECDSAEndpoint = withUser },
+	} {
+		flags := runFlagsT{csmsEndpoint: "wss://csms:1", securityProfile: 2}
+		set(&flags)
+
+		if _, err := newSecurity(&flags); !errors.Is(err, errUserInURL) {
+			t.Errorf("--%s: %v, want %v", name, err, errUserInURL)
+		}
+	}
+}

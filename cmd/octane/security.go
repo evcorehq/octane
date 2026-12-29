@@ -312,7 +312,10 @@ func applyDefaultProfile(security *api.Security, flags *runFlagsT) error {
 		return err
 	}
 
-	return checkNoUser(flags.csmsEndpoint, security.BasicAuthURL, security.TLSURL, security.ClientCertificateURL)
+	return checkNoUser(
+		flags.csmsEndpoint, security.BasicAuthURL, security.TLSURL, security.ClientCertificateURL,
+		security.TLSECDSAURL, security.ClientCertificateECDSAURL,
+	)
 }
 
 // useForDefault makes endpoint, a wss address, the address for the default security
