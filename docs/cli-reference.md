@@ -50,7 +50,7 @@ are searched recursively. When no paths are given, OCTANE searches the
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
 | `--report-dir` | string | `reports/` | Directory for the reports. Each run writes a new subdirectory. Empty writes no report. |
 | `--no-trace-on-pass` | bool | `false` | Leave the OCPP messages of passed stories out of the reports. |
-| `--own-stations` | bool | `false` | Give the stations of each story an identity of their own, such as `CP01-1f3a9c2e`, so that no story changes another one. The CSMS must accept them, or an adapter must register them (ADR 0046). |
+| `--own-stations` | bool | `false` | Give the stations of each story an identity of their own, such as `CP01-1f3a9c2e`, so that a story does not meet what another one left. A station of security profile 3 and the stations of a fleet keep their names, and all stories share the id tokens. The CSMS must accept the stations, or an adapter must register them (ADR 0046). |
 
 **Flags for the addresses and the certificates**
 

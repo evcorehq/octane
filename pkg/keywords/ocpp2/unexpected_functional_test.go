@@ -6,6 +6,7 @@ package ocpp2_test
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -161,6 +162,29 @@ func Test_unexpectedCall_answered(t *testing.T) {
 			})
 		}
 	}
+}
+
+// A CSMS also sets and reads variables for its own needs.
+func Test_unexpectedCall_otherVariables(t *testing.T) {
+	t.Parallel()
+
+	const (
+		wanted = `{"component":{"name":"AuthCtrlr"},"variable":{"name":"Enabled"}}`
+		other  = `{"component":{"name":"OCPPCommCtrlr"},"variable":{"name":"HeartbeatInterval"}}`
+		step   = `the CSMS sends GetVariables {"getVariableData": [` + wanted + `]} to station "CP01" within `
+	)
+
+	s := newScript()
+	s.csms(t, `[2,"c1","GetVariables",{"getVariableData":[`+other+`]}]`)
+	s.csms(t, `[2,"c2","GetVariables",{"getVariableData":[`+wanted+`]}]`)
+	s.pass(t, step+`1 second`)
+
+	if got := s.sent(t); !strings.Contains(got, `"c1"`) {
+		t.Errorf("sent %s, want the answer to c1", got)
+	}
+
+	s.csms(t, `[2,"c3","GetVariables",{"getVariableData":[`+other+`]}]`)
+	s.fail(t, step+`500 milliseconds`, "the CSMS sent only: GetVariables for other variables")
 }
 
 // When the expected CALL does not come, the step names the ones that came.

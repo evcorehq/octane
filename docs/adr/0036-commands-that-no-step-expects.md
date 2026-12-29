@@ -10,6 +10,8 @@
   another one fails the step. No question breaks a silence, not only four of them.
   The station also answers while an operator asks for a command (section 1). The
   answer to `GetTransactionStatus` says whether the transaction is ongoing
+- **Amended:** 2026-12-29 — a command that sets or reads other variables or keys than
+  the step names is not the expected one (section 1)
 - **Amends:** the meaning of the steps `the CSMS sends ...` in every OCPP version
 
 ## Context
@@ -47,6 +49,11 @@ CSMS that reads the configuration after a boot would refuse the operator.
   earlier one, for the step that expects it.
 - When a message of the station waits for its answer, or without a control
   endpoint, the station does not read in this step.
+
+`SetVariables`, `GetVariables`, `ChangeConfiguration` and `GetConfiguration` need
+more than the action: a CSMS also sends them for its own needs. The expected one
+names at least one of the variables, or the key, of the step. The station answers
+the others.
 
 A story must therefore expect a command of the CSMS before it asks for another
 one, unless an operator asked for the first one too.
@@ -97,7 +104,7 @@ The log of the story shows each answer to a command that no step expected.
 - A CSMS that sends a wrong command in place of the expected one still fails, but
   only when the time of the step ends.
 - When a CSMS sends the action that the step waits for, with another payload,
-  the story still fails. OCTANE cannot tell whether the CSMS meant it as the
+  the story still fails, apart from the four actions above. OCTANE cannot tell whether the CSMS meant it as the
   answer to the operator.
 
 ## Alternatives

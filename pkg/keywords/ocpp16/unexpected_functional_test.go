@@ -200,6 +200,42 @@ func requireSent(t *testing.T, station *mock.Station, payload string) {
 	}
 }
 
+// Test_unexpectedCall_otherKeys verifies that a CSMS may set and read keys for
+// its own needs while a step waits for the one of the operator.
+func Test_unexpectedCall_otherKeys(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct{ action, step, other, wanted string }{
+		{
+			"ChangeConfiguration",
+			`the CSMS sends ChangeConfiguration with key {key:string} and value {value:string} ` +
+				`to station {station:string} within {timeout:duration}`,
+			`{"key":"HeartbeatInterval","value":"60"}`, `{"key":"MeterValueSampleInterval","value":"30"}`,
+		},
+		{
+			"GetConfiguration",
+			`the CSMS sends GetConfiguration with key {key:string} to station {station:string} within {timeout:duration}`,
+			`{}`, `{"key":["MeterValueSampleInterval"]}`,
+		},
+	} {
+		station := mock.NewMockStation()
+		queueCall(t, station, test.action, test.other)
+		queueNextCall(t, station, test.action, test.wanted)
+
+		err := runKeyword(t, newState(t, station), test.step, map[string]any{
+			"station": stationHandle, "timeout": defaultTimeout,
+			"key": "MeterValueSampleInterval", "value": "30",
+		})
+		if err != nil {
+			t.Errorf("%s: %v", test.action, err)
+		}
+
+		if sent := len(station.SentFrames()); sent != 1 {
+			t.Errorf("%s: sent %d messages, want the answer to the first one", test.action, sent)
+		}
+	}
+}
+
 // Test_repeatedMessageID verifies that a CALL with the message id of an earlier
 // one on the same connection fails the step (OCPP-J 1.6 section 4.1.4).
 func Test_repeatedMessageID(t *testing.T) {

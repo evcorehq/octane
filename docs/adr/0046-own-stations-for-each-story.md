@@ -55,7 +55,13 @@ A result of a run with the option has its own entry in the cache.
   still counts, for example two charging profiles with the same schedule id.
 - The CSMS keeps a station for each story. A second run against the same CSMS finds
   them again, so a published score needs a new CSMS for each run, as before.
-- Id tokens are not part of a station, so the stories still share them.
+- Id tokens are not part of a station, so the stories still share them. The
+  operator must let a token be in more than one transaction, or the CSMS answers
+  `ConcurrentTx` when an earlier story left one open.
+- The stations of a fleet keep their names too.
+- Each story meets a station that is new to the CSMS. Many CSMSs then set or read
+  variables of their own after the boot. A station answers these by itself, also
+  while a step waits for the same action (ADR 0036).
 
 ## Alternatives
 
