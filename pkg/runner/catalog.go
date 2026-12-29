@@ -5,6 +5,8 @@ package runner
 import (
 	"fmt"
 	"io/fs"
+	"slices"
+	"sync"
 
 	"github.com/evcorehq/octane/pkg/score"
 	"github.com/evcorehq/octane/pkg/story"
@@ -16,6 +18,16 @@ import (
 // that it declares, with the ids that a run gives them. A score counts the ones
 // that did not run as 0.
 func Catalog() ([]score.Story, error) {
+	stories, err := loadCatalog()
+
+	return slices.Clone(stories), err
+}
+
+// loadCatalog parses the stories once: they are part of the binary, and each report
+// needs them.
+var loadCatalog = sync.OnceValues(parseCatalog)
+
+func parseCatalog() ([]score.Story, error) {
 	paths, err := fs.Glob(scenarios.Files, "*/*.story")
 	if err != nil {
 		return nil, fmt.Errorf("list the stories of OCTANE: %w", err)
