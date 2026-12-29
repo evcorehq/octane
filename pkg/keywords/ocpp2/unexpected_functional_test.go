@@ -6,6 +6,7 @@ package ocpp2_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -185,6 +186,33 @@ func Test_unexpectedCall_otherVariables(t *testing.T) {
 
 	s.csms(t, `[2,"c3","GetVariables",{"getVariableData":[`+other+`]}]`)
 	s.fail(t, step+`500 milliseconds`, "the CSMS sent only: GetVariables for other variables")
+}
+
+// A CALL that can be the expected one is checked, also when the story names the
+// variable with an expectation, or closes the list with a marker.
+func Test_unexpectedCall_otherVariables_expectations(t *testing.T) {
+	t.Parallel()
+
+	const (
+		enabled = `{"component":{"name":"AuthCtrlr"},"variable":{"name":"Enabled"}`
+		other   = `[2,"c1","GetVariables",{"getVariableData":[{"component":{"name":"OCPPCommCtrlr"},` +
+			`"variable":{"name":"HeartbeatInterval"}}]}]`
+		step = `the CSMS sends GetVariables {"getVariableData": [%s]} to station "CP01" within 500 milliseconds`
+	)
+
+	target := `,"attributeType":"Target"}`
+
+	s := newScript()
+	s.csms(t, `[2,"c1","GetVariables",{"getVariableData":[`+enabled+`}]}]`)
+	s.fail(t, fmt.Sprintf(step, `{"component":{"name":"<any>"},"variable":{"name":"Enabled"}`+target),
+		"the payload does not match")
+
+	for _, list := range []string{enabled + `},"<none>"`, `"<each>",` + enabled + `}`} {
+		s := newScript()
+		s.csms(t, other)
+		s.csms(t, `[2,"c2","GetVariables",{"getVariableData":[`+enabled+`}]}]`)
+		s.pass(t, fmt.Sprintf(step, list))
+	}
 }
 
 // When the expected CALL does not come, the step names the ones that came.
