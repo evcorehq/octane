@@ -50,11 +50,8 @@ type CallReader interface {
 // again after a refusal, because the CSMS may have refused before it read such an
 // answer (ADR 0036).
 func AskCommand(ctx context.Context, state api.State, command Command) error {
-	what := fmt.Sprintf(
-		"ask the CSMS to send %s to station %q with payload %s", command.Action, command.Station, command.Shown,
-	)
-
 	station := StationID(state, command.Station)
+	what := fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", command.Action, station, command.Shown)
 
 	return OperatorStep(state, what, func(control api.Controller) error {
 		ask := func() error { return control.SendCommand(ctx, station, command.Action, command.Payload) }

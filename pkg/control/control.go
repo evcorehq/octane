@@ -47,6 +47,9 @@ var (
 	// ErrInvalidArgument is returned when an argument is empty or a command
 	// payload is not a JSON object. No request is sent.
 	ErrInvalidArgument = fmt.Errorf("%w: control: invalid argument", api.ErrSetup)
+
+	errNotJSON    = errors.New("the answer is not JSON")
+	errNoPassword = errors.New("the answer 200 has no basicAuthPassword")
 )
 
 // Error is the error a control call returns when the adapter answers with
@@ -159,19 +162,29 @@ func (c *Client) RegisterStation(ctx context.Context, stationID string, station 
 		OrganizationName:  station.OrganizationName,
 	}
 
+	return c.exchange(ctx, exchange{
+		operation: OpRegisterStation, method: http.MethodPut, want: http.StatusNoContent, body: body,
+		answer: func(answer *json.Decoder) error { return usePassword(answer, station.UsePassword) },
+	}, "stations", stationID)
+}
+
+// usePassword gives the password in answer, which the CSMS made, to use. Its
+// errors don't hold the answer, because that can hold a password.
+func usePassword(answer *json.Decoder, use func(password string)) error {
 	var made struct {
 		BasicAuthPassword string `json:"basicAuthPassword"`
 	}
 
-	err := c.exchange(ctx, exchange{
-		operation: OpRegisterStation, method: http.MethodPut, want: http.StatusNoContent, body: body, answer: &made,
-	}, "stations", stationID)
-	if err != nil {
-		return err
+	if err := answer.Decode(&made); err != nil {
+		return errNotJSON
 	}
 
-	if made.BasicAuthPassword != "" && station.UsePassword != nil {
-		station.UsePassword(made.BasicAuthPassword)
+	if made.BasicAuthPassword == "" {
+		return errNoPassword
+	}
+
+	if use != nil {
+		use(made.BasicAuthPassword)
 	}
 
 	return nil
@@ -310,9 +323,9 @@ type exchange struct {
 	operation, method string
 	// body is the request body, as JSON.
 	body any
-	// answer gets the JSON body of an answer 200. Nil means that the operation
+	// answer reads the JSON body of an answer 200. Nil means that the operation
 	// has no such answer.
-	answer any
+	answer func(*json.Decoder) error
 	// want is the status of a success without a body.
 	want int
 }
@@ -348,9 +361,8 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode == http.StatusOK && call.answer != nil {
-		if err := json.NewDecoder(io.LimitReader(resp.Body, maxErrorBody)).Decode(call.answer); err != nil {
-			// Without the body, which can hold a password.
-			return fmt.Errorf("control: %s: %w: the answer is not JSON", operation, api.ErrSetup)
+		if err := call.answer(json.NewDecoder(io.LimitReader(resp.Body, maxErrorBody))); err != nil {
+			return fmt.Errorf("control: %s: %w: %w", operation, api.ErrSetup, err)
 		}
 
 		return nil

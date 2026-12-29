@@ -51,6 +51,10 @@ type request struct {
 	// password means that the CSMS may answer with a password that it made.
 	password bool
 
+	// hexadecimal means that such a password must be in hexadecimal form, as
+	// for a station of OCPP 1.6.
+	hexadecimal bool
+
 	// withoutToken sends the request without the bearer token.
 	withoutToken bool
 }
@@ -67,9 +71,11 @@ func ask(name, method, path, body string, want int) request {
 
 // secured registers the station with a password. A CSMS that makes the passwords
 // itself answers with its own.
-func secured(name, body string) request {
-	req := put(name, stationPath, body)
+func secured(name, version, password string) request {
+	req := put(name, stationPath,
+		`{"ocppVersion":"`+version+`","securityProfile":1,"basicAuthPassword":"`+password+`"}`)
 	req.password = true
+	req.hexadecimal = version == "1.6"
 
 	return req
 }
@@ -100,8 +106,7 @@ func requests() []request {
 		put("Answer a BootNotification with Pending", boot, `{"status":"Pending","interval":60}`),
 		put("Answer a BootNotification with Rejected", boot, `{"status":"Rejected","interval":60}`),
 		put("Answer a BootNotification with Accepted", boot, `{"status":"Accepted","interval":300}`),
-		secured("Set a password (OCPP 1.6)",
-			`{"ocppVersion":"1.6","securityProfile":1,"basicAuthPassword":"`+hexadecimal+`"}`),
+		secured("Set a password (OCPP 1.6)", "1.6", hexadecimal),
 		put("Accept a client certificate (OCPP 1.6)", stationPath,
 			`{"ocppVersion":"1.6","securityProfile":3,"serialNumber":"SN-1","organizationName":"OCTANE"}`),
 		put("Provision an id token: Accepted", cardPath, `{"status":"Accepted"}`),
@@ -113,8 +118,7 @@ func requests() []request {
 		put("Provision an id token with special characters", oddCardPath, `{"status":"Accepted"}`),
 		put("Register a station of OCPP 2.0.1", stationPath, `{"ocppVersion":"2.0.1"}`),
 		put("Register a station of OCPP 2.1", stationPath, `{"ocppVersion":"2.1"}`),
-		secured("Set a password (OCPP 2.1)",
-			`{"ocppVersion":"2.1","securityProfile":1,"basicAuthPassword":"`+printable+`"}`),
+		secured("Set a password (OCPP 2.1)", "2.1", printable),
 		put("Register it again without security", stationPath, `{"ocppVersion":"2.1"}`),
 		ask("Send a command (OCPP 2.1)", post, commandPath, `{}`, accepted),
 		put("Provision an id token with a type", cardPath,
