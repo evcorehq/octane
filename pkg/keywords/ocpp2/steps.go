@@ -3,6 +3,7 @@
 package ocpp2
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -339,16 +340,23 @@ type variableItem struct {
 	Variable  named `json:"variable"`
 }
 
-// named is a component or a variable.
+// named is a component or a variable. Only a component has an EVSE.
 type named struct {
 	Name string `json:"name"`
+	EVSE evse   `json:"evse"`
 }
 
-// fits reports whether got can be the name that a story asks for. A name that the
-// story leaves out fits each name, and so does an expectation such as "<any>".
-// Names have no upper and lower case.
+// evse is the EVSE of a component. In a story, the id can be an expectation.
+type evse struct {
+	ID json.RawMessage `json:"id"`
+}
+
+// fits reports whether got can be the name that a story asks for, on the EVSE
+// that it asks for. What the story leaves out fits everything, and so does an
+// expectation such as "<any>". Names have no upper and lower case.
 func (want named) fits(got named) bool {
-	return want.Name == "" || strings.HasPrefix(want.Name, "<") || strings.EqualFold(want.Name, got.Name)
+	return (want.Name == "" || strings.HasPrefix(want.Name, "<") || strings.EqualFold(want.Name, got.Name)) &&
+		(len(want.EVSE.ID) == 0 || want.EVSE.ID[0] == '"' || bytes.Equal(want.EVSE.ID, got.EVSE.ID))
 }
 
 // sameVariable reports whether both items can name the same variable.
