@@ -240,8 +240,8 @@ Each run writes its reports to `reports/<run-id>/`. The first three come by defa
 from A to E. `octane trend` draws one bar for each run, so you see whether your CSMS
 gets better.
 
-The score is the mean of the 47 areas of OCPP 1.6, 2.0.1 and 2.1. Each story
-that did not pass lowers its area, so only a complete CSMS gets 1000.
+The score is the mean of the 47 areas of OCPP 1.6, 2.0.1 and 2.1. An area counts by the
+share of its stories that passed, so only a complete CSMS gets 1000.
 
 ```bash
 octane score reports/<run-1> reports/<run-2> reports/<run-3>

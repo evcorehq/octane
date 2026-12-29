@@ -614,8 +614,8 @@ each CSMS. The story then counts as failed, with the reason in the
 report. Defined in **ADR 0038**.
 
 `octane score` reads one or more `octane.json` reports and gives the CSMS a
-score from 0 to 1000: the mean of the areas of all OCPP versions, each lowered by
-every story that did not pass. `pkg/score` holds the formula, and `scenarios` the stories.
+score from 0 to 1000: the mean of the areas of all OCPP versions, each with the
+share of its stories that passed. `pkg/score` holds the formula, and `scenarios` the stories.
 Defined in **ADR 0034** and **ADR 0045**.
 
 `octane trend` draws one bar for each run, from the same reports. It shows how
