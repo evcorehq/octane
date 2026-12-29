@@ -19,10 +19,11 @@
 {{if .Scores -}}
 <section>
 <h2>Score</h2>
-<p>From 0 to 1000, for the stories in this run only. It is no certification.</p>
+<p>From 0 to 1000: the mean of all areas of OCPP 1.6, 2.0.1 and 2.1. The score is no certification.</p>
 <ul class="scores">
+<li><span class="version">OCTANE score</span> <strong>{{.Score}}</strong> <span>grade {{.Grade}}</span></li>
 {{range .Scores -}}
-<li><span class="version">OCPP {{.OCPPVersion}}</span> <strong>{{.Score}}</strong> <span>grade {{.Grade}}, stories: {{.Stories}}</span></li>
+<li><span class="version">OCPP {{.OCPPVersion}}</span> <strong>{{percent .Score}}</strong> <span>complete areas: {{.AreasPassed}} of {{len .Areas}}, stories: {{.StoriesPassed}} of {{.Stories}}</span></li>
 {{end -}}
 </ul>
 </section>

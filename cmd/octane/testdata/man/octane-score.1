@@ -10,25 +10,25 @@ octane-score - Rate a CSMS from its run reports
 
 
 .SH DESCRIPTION
-score gives a CSMS one score from 0 to 1000 for each OCPP version, and a
-grade from A to E. Each argument is an octane.json report, or a report
-directory. A directory with the reports of more runs gives its last run.
-Give every run of the CSMS: a published score needs three.
+score gives a CSMS one score from 0 to 1000, and a grade from A to E:
 
 .PP
-The score goes from the stories to their use cases, from there to the areas
-of the specification, and from there to the version. A weak area costs more
-than in a plain mean, and the essential use cases count double.
+area  = stories that passed in every run / stories of the area
+  score = 1000 x the mean of all areas of OCPP 1.6, 2.0.1 and 2.1
 
 .PP
-A story that was skipped, or that failed because the test setup is wrong,
-proves nothing and adds 0. "Could reach" is the score when all of them pass.
-A story that a person decided to skip ("octane skip") counts as failed.
-An area whose stories were all skipped is out of scope and does not count.
+A story that was skipped, or that no report has, did not pass. So only a CSMS that
+passes every story of every version gets 1000.
 
 .PP
-The range says where 95% of the scores are when the weights change by up to
-50%. ADR 0034 has the formula.
+Each argument is an octane.json report, or a report directory. A directory with
+the reports of more runs gives its last run. Give the runs of all OCPP versions.
+A published score needs three runs of each story.
+
+.PP
+A story that could not run, or that failed because the test setup is wrong, is
+"not proven". "Could be" is the number of complete areas when they pass. A story that a person
+decided to skip ("octane skip") counts as failed.
 
 .PP
 The score is no certification.
@@ -54,10 +54,6 @@ file or flag.
 \fB-h\fP, \fB--help\fP[=false]
 	help for score
 
-.PP
-\fB--out-of-scope\fP=[]
-	area that the CSMS leaves out on purpose, as <version>:<area>; may be repeated
-
 
 .SH OPTIONS INHERITED FROM PARENT COMMANDS
 \fB--cache-dir\fP=""
@@ -75,7 +71,6 @@ file or flag.
 .SH EXAMPLE
 .EX
   octane score reports/run-1 reports/run-2 reports/run-3
-  octane score reports --out-of-scope 1.6:Reservation
   octane score reports/csms-a --against reports/csms-b
   octane score reports --certificates certificates.json --format json
 .EE

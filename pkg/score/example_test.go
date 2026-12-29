@@ -31,13 +31,13 @@ func ExampleCalculate() {
 	}
 
 	version := report.Versions[0]
-	fmt.Printf("OCPP %s: %d, grade %s\n", version.OCPPVersion, version.Score, version.Grade)
+	fmt.Printf("OCPP %s: %s\n", version.OCPPVersion, score.Percent(version.Score))
 
 	for _, area := range version.Areas {
-		fmt.Println(area.Name, area.Score)
+		fmt.Println(area.Name, score.Percent(area.Score))
 	}
 	// Output:
-	// OCPP 1.6: 343, grade E
-	// Core 1000
-	// Reservation 0
+	// OCPP 1.6: 50.0%
+	// Core 100.0%
+	// Reservation 0.0%
 }
