@@ -105,6 +105,9 @@ func PauseAfterAnswer(ctx context.Context, state api.State, station string) erro
 	}
 
 	if err := state.Sleep(ctx, pause); err != nil {
+		// A step of the Teardown still waits for the rest of the pause.
+		state.Stash(answeredKey(station), answered)
+
 		return fmt.Errorf("lifecycle: station %q: pause after an answer: %w", station, err)
 	}
 

@@ -66,8 +66,12 @@ func Test_AskCommand_afterAnswer(t *testing.T) {
 			t.Errorf("the run ends in the pause: %v", err)
 		}
 
-		if calls := control.Calls(); len(calls) != 3 {
-			t.Errorf("the operator asked %d times, want 3", len(calls))
+		if took, err := ask(t.Context()); err != nil || took != time.Second {
+			t.Errorf("the Teardown after it: %v, %v; want 1s", took, err)
+		}
+
+		if calls := control.Calls(); len(calls) != 4 {
+			t.Errorf("the operator asked %d times, want 4", len(calls))
 		}
 	})
 }
