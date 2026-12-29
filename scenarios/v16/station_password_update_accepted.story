@@ -11,7 +11,8 @@
 #   3. The station disconnects. The CSMS refuses the old password and
 #      accepts the new one.
 #
-# The short wait gives the CSMS time to store the new password.
+# The first wait gives the CSMS time to read the answer before the connection
+# closes. The second one gives it time to store the new password.
 
 Meta
     Name:        Station password update accepted
@@ -37,7 +38,8 @@ Scenario: CSMS gives the station a new password
     When  the CSMS sends ChangeConfiguration with a new password to station "CP01" within 30 seconds
     Then  station "CP01" responds to ChangeConfiguration with status "Accepted"
 
-    When  Disconnect station "CP01"
+    When  wait 1 second
+    And   Disconnect station "CP01"
     And   wait 3 seconds
     And   station "CP01" tries to connect to the CSMS with security profile 1
     Then  the CSMS refuses the connection [A01.FR.03]

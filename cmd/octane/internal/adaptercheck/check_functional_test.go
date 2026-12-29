@@ -117,6 +117,30 @@ func TestRun(t *testing.T) {
 	}
 }
 
+// A CSMS that makes the passwords itself answers with its own.
+func TestRun_PasswordOfCSMS(t *testing.T) {
+	t.Parallel()
+
+	const name = "Set a password (OCPP 2.1)"
+
+	for body, want := range map[string]adaptercheck.Status{
+		`{"basicAuthPassword":"made-by-the-csms"}`: adaptercheck.Works,
+		`{"basicAuthPassword":""}`:                 adaptercheck.Breaks,
+		`{}`:                                       adaptercheck.Breaks,
+		``:                                         adaptercheck.Breaks,
+	} {
+		results := check(t, func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, body) }, "")
+
+		if got := results[name]; got.Status != want {
+			t.Errorf("answer %q: %+v, want %q", body, got, want)
+		}
+
+		if got := results["Register a station of OCPP 2.1"]; got.Status != adaptercheck.Breaks {
+			t.Errorf("no password sent, answer %q: %+v", body, got)
+		}
+	}
+}
+
 // Without a token the adapter cannot be asked to refuse a request without it.
 func TestRun_NoToken(t *testing.T) {
 	t.Parallel()

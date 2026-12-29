@@ -429,7 +429,7 @@ func (k keywords) answerReady(
 		return false, err
 	}
 
-	if !isReady && expected == "" && !isQuestion(call.Action) {
+	if !isReady && expected == "" && !isBackground(call.Action) {
 		return false, nil
 	}
 

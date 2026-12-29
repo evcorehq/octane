@@ -11,7 +11,8 @@
   The station also answers while an operator asks for a command (section 1). The
   answer to `GetTransactionStatus` says whether the transaction is ongoing
 - **Amended:** 2026-12-29 — a command that sets or reads other variables or keys than
-  the step names is not the expected one (section 1)
+  the step names is not the expected one (section 1). `SetVariables`
+  and `TriggerMessage` break no silence
 - **Amends:** the meaning of the steps `the CSMS sends ...` in every OCPP version
 
 ## Context
@@ -94,7 +95,8 @@ can give another answer with `station ... is ready to answer ...`.
 - `the CSMS sends nothing to station ...` sees a command. `CostUpdated` and each
   question, such as `GetVariables` or `GetBaseReport`, do not count: a CSMS may ask
   a station for its state at any moment. `GetLog` counts, because the station
-  uploads a file.
+  uploads a file. `SetVariables` and `TriggerMessage` do not count either: a
+  CSMS can configure a station and read its state at any time after the boot.
 
 The log of the story shows each answer to a command that no step expected.
 
