@@ -366,7 +366,8 @@ Rate a CSMS from its run reports: one score from 0 to 1000, and a grade from A t
 (ADR 0045). It runs no story and contacts no CSMS.
 
 The score is 1000 times the mean of all areas of OCPP 1.6, 2.0.1 and 2.1. The value of an
-area is the share of its stories that passed in every run.
+area is the share of its stories that passed in every run, divided by one more than the
+number of its other stories.
 
 ```text
 octane score <report>... [flags]
@@ -384,13 +385,13 @@ The areas of a version without results count as 0.
 
 ```text
 $ octane score reports/run-1 reports/run-2 reports/run-3
-OCTANE score 125 of 1000   grade E   areas complete 5 of 47
+OCTANE score 110 of 1000   grade E   areas complete 5 of 47
 
-OCPP 1.6   59.0%   grade D   areas complete 5 of 10, could be 9   stories passed 61 of 79
+OCPP 1.6   51.8%   grade D   areas complete 5 of 10, could be 9   stories passed 61 of 79
 
   AREA              SCORE   STORIES PASSED
   Certificates      0.0%    0 of 4
-  Core              90.2%   37 of 41
+  Core              18.0%   37 of 41
   Firmware          100.0%  2 of 2
   Local list        100.0%  6 of 6
   Remote trigger    100.0%  2 of 2
@@ -451,11 +452,11 @@ $ octane trend
 OCPP 1.6   stories 79   runs 3 of 3   2026-12-01 to 2026-12-16
 
 RUN                                                    PASS  FAIL  SKIP  BLOCK  TODO  SCORE
-12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    4.6% E
-12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     28.8% E
-12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     57.8% D
+12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    1.2% E
+12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     14.3% E
+12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     42.7% D
 
-First to last: passed +37, failed +3, skipped +6, score +53.2%
+First to last: passed +37, failed +3, skipped +6, score +41.5%
 ```
 
 A bar shows the last result of every story up to that run. So a run of a few
