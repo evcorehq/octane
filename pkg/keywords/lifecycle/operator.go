@@ -151,7 +151,8 @@ func registerStation(ctx context.Context, state api.State, station string, versi
 // It is operatorRegistersStation for a station that must use a security
 // profile (OCPP 1.6 Security Whitepaper, section 2; OCPP 2.0.1 Part 2, use
 // case A00). For profiles 1 and 2 the station gets the password of
-// OCTANE_STATION_PASSWORD (ADR 0027). For profile 3 the CSMS gets the serial
+// OCTANE_STATION_PASSWORD (ADR 0027), unless the CSMS makes one itself (ADR
+// 0047). For profile 3 the CSMS gets the serial
 // number and the organization that the certificate of the station names (ADR
 // 0028).
 func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
@@ -170,6 +171,7 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 			}
 
 			registration.BasicAuthPassword = password
+			registration.UsePassword = func(made string) { SetStationPassword(state, station, made) }
 		case api.SecurityProfileClientCertificate:
 			certificate, err := state.Security().Certificate()
 			if err != nil {

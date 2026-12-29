@@ -19,9 +19,13 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - `octane run --own-stations` gives the stations of each story an identity of their own, so
   that what a story leaves in the CSMS does not change a later one (ADR 0046). The action
   has the input `own-stations`.
+- A control adapter can answer the registration of a station with `200` and the password
+  that the CSMS made. The station then uses that password (ADR 0047).
 
 ### Changed
 
+- Traces hide the value of the variable `BasicAuthPassword`, as they do with the key
+  `AuthorizationKey`.
 - A step that waits for `SetVariables`, `GetVariables`, `ChangeConfiguration` or
   `GetConfiguration` no longer fails when the CSMS first sends one for other variables or
   keys. The station answers it by itself, as it does with other actions (ADR 0036).
