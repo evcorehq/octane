@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/evcorehq/octane/pkg/engine/clock"
 	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
@@ -30,6 +31,19 @@ func TestMain(m *testing.M) {
 	m.Run()
 }
 
+// quickClock is a clock whose Sleep takes no time. It adds up the durations.
+type quickClock struct {
+	clock.Clock
+
+	slept time.Duration
+}
+
+func (c *quickClock) Sleep(ctx context.Context, duration time.Duration) error {
+	c.slept += duration
+
+	return ctx.Err()
+}
+
 // script runs steps of one story on a station whose CSMS is scripted.
 type script struct {
 	version api.OCPPVersion
@@ -46,6 +60,7 @@ func newScript() script {
 		control: new(mock.Controller),
 	}
 	s.state.SetNow(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC))
+	s.state.SetClock(&quickClock{Clock: clock.Real()})
 	s.state.SetControl(s.control)
 	s.state.RegisterStation("CP01", s.station)
 
