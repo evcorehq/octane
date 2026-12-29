@@ -19,12 +19,41 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - `octane run --own-stations` gives the stations of each story an identity of their own, so
   that what a story leaves in the CSMS does not change a later one (ADR 0046). The action
   has the input `own-stations`.
+- A control adapter can answer the registration of a station with `200` and the password
+  that the CSMS made. The station then uses that password (ADR 0047). `octane adapter check`
+  accepts this answer.
 
 ### Changed
 
+- In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
+  station accepts a list update that the CSMS sends by itself after it cleared the data. So
+  a CSMS that is faster than the operator no longer fails.
+- The boot stories no longer send NotifyEvent. Almost every story of OCPP
+  2.0.1 and 2.1 starts with it, so a CSMS without that message got no result at all. The
+  stories that are about the state of a connector still send it.
+- `chargingstation_boot_pending` accepts each interval that the CSMS answers with Pending,
+  because some CSMSs have a shortest or a fixed interval. The operator asks for 30 seconds
+  in place of 5, also in `chargingstation_boot_messages_refused`.
+- `the CSMS sends nothing ...` does not count `SetVariables` and `TriggerMessage`: a CSMS
+  can configure a station and read its state at any time after the boot (ADR 0036).
+- In the stories `station_password_update_accepted` and `basicauthpassword_update_accepted`,
+  the station keeps the connection open for a second after its answer, so that the CSMS can
+  read it.
+- In `chargingprofile_multiple_accepted` and `chargingprofile_externalconstraints_id`, each
+  charging profile has a schedule id of its own. CitrineOS keeps a schedule id once for each
+  station.
+- The story `transactionlimit_cost_csms` has an id token of its own, so that open
+  transactions of other stories take nothing off its credit.
+- Traces hide the value of the variable `BasicAuthPassword`, as they do with the key
+  `AuthorizationKey`.
 - A step that waits for `SetVariables`, `GetVariables`, `ChangeConfiguration` or
   `GetConfiguration` no longer fails when the CSMS first sends one for other variables or
-  keys. The station answers it by itself, as it does with other actions (ADR 0036).
+  keys. The station answers it by itself, as it does with other actions (ADR 0036). This
+  is so for a new `AuthorizationKey` too, and for a `ChangeConfiguration` with another value.
+- The operator asks for a command, and the station sends a message, at the earliest one
+  second after a step in which the station answered a command. A CSMS that was still
+  reading the answer could lose a story, such as `displaymessage_get_all`, which reports
+  what the CSMS asked for (ADR 0036).
 - `octane score` has a new formula (ADR 0045): the mean of the 47 areas of OCPP 1.6, 2.0.1
   and 2.1, from 0 to 1000. An area counts by the share of its stories that passed in every
   run. A story that was skipped or did not run did not pass, so only a CSMS that

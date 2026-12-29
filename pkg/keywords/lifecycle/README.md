@@ -83,12 +83,14 @@ CP01
 
 | Name | What it is |
 | --- | --- |
+| [`Answered`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#Answered) | Answered notes that a step made station answer a command of the CSMS, for PauseAfterAnswer. |
 | [`AskCommand`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#AskCommand) | AskCommand asks the CSMS to send command, through the control contract (ADR 0021), or logs what a person must do. |
 | [`CheckCurrentTime`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#CheckCurrentTime) | CheckCurrentTime checks that got, which the CSMS gave as its current time, is near the time of the clock of the story. |
 | [`KeepSignedCertificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#KeepSignedCertificate) | KeepSignedCertificate checks chain, the certificates in PEM form that the CSMS sent, as a station does (A02.FR.06): the public key of the last NewSigningRequest, the subject of the station and the validity period. |
 | [`NewSigningRequest`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#NewSigningRequest) | NewSigningRequest generates an ECDSA key pair for the station and returns a Certificate Signing Request in PEM form. |
 | [`OperatorStep`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#OperatorStep) | OperatorStep does an operator step: it runs call through the control contract when one is configured, and otherwise logs what a person must do. |
 | [`ParseCertificates`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#ParseCertificates) | ParseCertificates reads one or more X.509 certificates in PEM form. |
+| [`PauseAfterAnswer`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#PauseAfterAnswer) | PauseAfterAnswer waits until the last answer of station is answerPause old, before the operator asks for a command or the station sends a message. |
 | [`Register`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#Register) | Register adds every lifecycle keyword to the global registry. |
 | [`SetStationCertificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#SetStationCertificate) | SetStationCertificate makes the station use certificate for its next connections in this story. |
 | [`SetStationPassword`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#SetStationPassword) | SetStationPassword makes the station use password for its next connections in this story: for OCPP 1.6 in the hexadecimal form of the configuration key AuthorizationKey, for OCPP 2.0.1 the password itself. |

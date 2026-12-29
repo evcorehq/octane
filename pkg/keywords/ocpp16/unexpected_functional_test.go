@@ -205,12 +205,21 @@ func requireSent(t *testing.T, station *mock.Station, payload string) {
 func Test_unexpectedCall_otherKeys(t *testing.T) {
 	t.Parallel()
 
+	const change = `the CSMS sends ChangeConfiguration with key {key:string} and value {value:string} ` +
+		`to station {station:string} within {timeout:duration}`
+
 	for _, test := range []struct{ action, step, other, wanted string }{
 		{
-			"ChangeConfiguration",
-			`the CSMS sends ChangeConfiguration with key {key:string} and value {value:string} ` +
-				`to station {station:string} within {timeout:duration}`,
+			"ChangeConfiguration", change,
 			`{"key":"HeartbeatInterval","value":"60"}`, `{"key":"MeterValueSampleInterval","value":"30"}`,
+		},
+		{
+			"ChangeConfiguration", change,
+			`{"key":"MeterValueSampleInterval","value":"60"}`, `{"key":"MeterValueSampleInterval","value":"30"}`,
+		},
+		{
+			"ChangeConfiguration", patternCSMSSendNewPassword,
+			`{"key":"HeartbeatInterval","value":"60"}`, `{"key":"AuthorizationKey","value":"` + firstPassword + `"}`,
 		},
 		{
 			"GetConfiguration",

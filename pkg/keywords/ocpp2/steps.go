@@ -26,6 +26,10 @@ func (k keywords) stationSends(ctx context.Context, state api.State, args api.Ar
 	station, action := args.String("station"), args.String("action")
 	call := &pending{station: station, action: action, messageID: nextMessageID(state, action)}
 
+	if err := lifecycle.PauseAfterAnswer(ctx, state, station); err != nil {
+		return err //nolint:wrapcheck // the error names the station
+	}
+
 	message, err := k.request(state, args, call)
 	if err == nil {
 		err = k.send(ctx, state, station, message)
@@ -429,7 +433,7 @@ func (k keywords) answerReady(
 		return false, err
 	}
 
-	if !isReady && expected == "" && !isQuestion(call.Action) {
+	if !isReady && expected == "" && !isBackground(call.Action) {
 		return false, nil
 	}
 
@@ -510,7 +514,8 @@ func (k keywords) csmsSendsNothing(ctx context.Context, state api.State, args ap
 
 		answered := false
 		if err == nil && message.Type == Call {
-			answered, err = k.answerReady(quiet, state, station, "", message)
+			// The answer can come after the silence, when the CSMS sends at its end.
+			answered, err = k.answerReady(ctx, state, station, "", message)
 		}
 
 		if err != nil {
@@ -536,6 +541,7 @@ func (k keywords) stationAnswers(ctx context.Context, state api.State, args api.
 		return fmt.Errorf("station %q: answer to %s: %w", station, action, err)
 	}
 
+	lifecycle.Answered(state, station)
 	state.Logf("station %q answered %s", station, action)
 
 	return nil
@@ -591,6 +597,7 @@ func (k keywords) stationAnswersWithError(ctx context.Context, state api.State, 
 		return fmt.Errorf("station %q: answer to %s: %w", station, action, err)
 	}
 
+	lifecycle.Answered(state, station)
 	state.Logf("station %q answered %s with the error %s", station, action, code)
 
 	return nil

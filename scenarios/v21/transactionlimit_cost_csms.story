@@ -8,6 +8,9 @@
 #
 # The operator first reads which limits the station supports, because the
 # CSMS sends no other limit (E16.FR.12).
+#
+# The id token is one that no other story uses. A CSMS can take the cost of
+# other transactions of the token off the credit.
 
 Meta
     Name:        Cost limit of the CSMS
@@ -23,7 +26,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
-    And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
+    And   the operator has provisioned id token "04E1E1E1" of type "ISO14443" with status "Accepted"
 
 Scenario: CSMS calculates the cost and limits it
     When  the operator asks the CSMS to send GetVariables
@@ -47,7 +50,7 @@ Scenario: CSMS calculates the cost and limits it
           "AvailabilityState"}}]}
     Then  the CSMS answers within 10 seconds
 
-    When  station "CP01" sends Authorize {"idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}}
+    When  station "CP01" sends Authorize {"idToken": {"idToken": "04E1E1E1", "type": "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [C01.FR.07]
 
     When  the operator limits the transaction of station "CP01" to {"maxCost": 10}
@@ -55,7 +58,7 @@ Scenario: CSMS calculates the cost and limits it
     When  station "CP01" sends TransactionEvent
           {"eventType": "Started", "timestamp": "<now>", "triggerReason": "ChargingStateChanged", "seqNo": 0,
           "transactionInfo": {"transactionId": "<transaction>", "chargingState": "Charging"}, "evse": {"id": 1,
-          "connectorId": 1}, "idToken": {"idToken": "04A1B2C3", "type": "ISO14443"}, "meterValue":
+          "connectorId": 1}, "idToken": {"idToken": "04E1E1E1", "type": "ISO14443"}, "meterValue":
           [{"timestamp": "<now>", "sampledValue": [{"value": 1000, "context": "Transaction.Begin", "measurand":
           "Energy.Active.Import.Register", "unitOfMeasure": {"unit": "Wh"}}]}]}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}, "totalCost": "<any>", "transactionLimit":
@@ -78,7 +81,7 @@ Scenario: CSMS calculates the cost and limits it
 
     When  station "CP01" sends TransactionEvent
           {"eventType": "Updated", "timestamp": "<now>", "triggerReason": "StopAuthorized", "seqNo": 2,
-          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04A1B2C3", "type":
+          "transactionInfo": {"transactionId": "<transaction>"}, "idToken": {"idToken": "04E1E1E1", "type":
           "ISO14443"}}
     Then  the CSMS answers {"idTokenInfo": {"status": "Accepted"}} within 10 seconds [E01.FR.12]
 

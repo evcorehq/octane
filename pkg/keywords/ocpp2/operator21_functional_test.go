@@ -129,6 +129,12 @@ func Test_csmsSendsNothing(t *testing.T) {
 	// A question changes nothing at the station (ADR 0036).
 	s.csms(t, `[2,"q1","GetVariables",{"getVariableData":[{"component":{"name":"C"},"variable":{"name":"V"}}]}]`)
 	s.pass(t, silent)
+	// A CSMS can configure a station at any time after the boot.
+	s.csms(t, `[2,"q3","SetVariables",{"setVariableData":[{"component":{"name":"C"},"variable":{"name":"V"},`+
+		`"attributeValue":"1"}]}]`)
+	s.pass(t, silent)
+	s.csms(t, `[2,"q4","TriggerMessage",{"requestedMessage":"BootNotification"}]`)
+	s.pass(t, silent)
 	s.csms(t, `[2,"q2","GetLog",{"logType":"SecurityLog","requestId":1,"log":{"remoteLocation":"https://x"}}]`)
 	s.fail(t, silent, "GetLog")
 

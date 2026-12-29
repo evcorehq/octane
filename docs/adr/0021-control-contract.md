@@ -11,7 +11,8 @@
 - **Amended by:** ADR 0026 (a `501 not_supported` answer ends the
   story as `skipped`, not `failed`), ADR 0027 (`securityProfile` when a
   station is registered), ADR 0035 (the contract is described in
-  `docs/control-contract/openapi.yaml`)
+  `docs/control-contract/openapi.yaml`), ADR 0047 (a `200` answer with a
+  password that the CSMS made)
 
 ## Context
 
