@@ -3,7 +3,6 @@
 package ocpp2
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -299,8 +298,9 @@ type variableRequest struct {
 	Set variableItems `json:"setVariableData"`
 }
 
-// variableItems are the elements of a [variableRequest], without the markers
-// that a list of a story can have, such as "<none>".
+// variableItems are the elements of a [variableRequest], without the markers of
+// a list, "<each>" and "<none>". An element that a story replaces with another
+// expectation, such as "<any>", fits each variable.
 type variableItems []variableItem
 
 // UnmarshalJSON implements [json.Unmarshaler].
@@ -312,14 +312,19 @@ func (items *variableItems) UnmarshalJSON(data []byte) error {
 	}
 
 	for _, element := range elements {
-		if bytes.HasPrefix(element, []byte(`"`)) {
-			continue
+		var (
+			item   variableItem
+			marker string
+		)
+
+		if json.Unmarshal(element, &marker) != nil {
+			if err := json.Unmarshal(element, &item); err != nil {
+				return fmt.Errorf("read a variable: %w", err)
+			}
 		}
 
-		var item variableItem
-
-		if err := json.Unmarshal(element, &item); err != nil {
-			return fmt.Errorf("read a variable: %w", err)
+		if marker == "<each>" || marker == "<none>" {
+			continue
 		}
 
 		*items = append(*items, item)
