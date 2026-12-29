@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-// Package score rates a CSMS from the results of its runs (ADR 0034).
+// Package score rates a CSMS from the results of its runs (ADR 0034, ADR 0045).
 //
-// [Calculate] gives each OCPP version one score from 0 to 1000. It goes from
-// the stories to their use cases, from there to the areas of the
-// specification, and from there to the version. A weak area costs more than
-// in a plain mean. [Rank] says which of two CSMSs has the higher score, or
-// that they tie.
+// An area of the specification counts by the share of its stories that passed in
+// every run. [Calculate] gives a CSMS one score from 0 to 1000: the mean of the
+// areas of OCPP 1.6, 2.0.1 and 2.1. A story that was skipped, or that no run has,
+// did not pass. So only a CSMS that passes every story gets 1000.
 //
-// The package reads no files and asks for no random numbers of its own: the
-// same results always give the same score.
+// [Rank] says which of two CSMSs does better, or that they tie.
+//
+// The package reads no files: the same results always give the same score.
 package score

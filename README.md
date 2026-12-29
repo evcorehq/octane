@@ -147,7 +147,7 @@ then waits for the message on the wire until the step times out.
 | `octane list [paths...]` | Prints the stories that a filter selects |
 | `octane tui [paths...]` | Chooses, runs and watches stories on a full screen |
 | `octane adapter check [address]` | Tests whether a control adapter keeps the contract |
-| `octane score <report>...` | Rates a CSMS from 0 to 1000 for each OCPP version |
+| `octane score <report>...` | Rates a CSMS from 0 to 1000 |
 | `octane trend [report]...` | Shows how the results change from run to run |
 | `octane compare <base> <other>` | Compares two run reports on the wire |
 | `octane skip add`, `remove`, `list` | Records which stories not to run. They count as failed |
@@ -240,13 +240,17 @@ Each run writes its reports to `reports/<run-id>/`. The first three come by defa
 from A to E. `octane trend` draws one bar for each run, so you see whether your CSMS
 gets better.
 
+The score is the mean of the 47 areas of OCPP 1.6, 2.0.1 and 2.1. An area counts by the
+share of its stories that passed, so only a complete CSMS gets 1000.
+
 ```bash
 octane score reports/<run-1> reports/<run-2> reports/<run-3>
 octane trend reports
 ```
 
 The score is OCTANE's own measure, not a certificate.
-[ADR 0034](./docs/adr/0034-octane-score.md) explains the formula.
+[ADR 0034](./docs/adr/0034-octane-score.md) and
+[ADR 0045](./docs/adr/0045-score-over-all-areas.md) explain the formula.
 
 ## Continuous integration
 

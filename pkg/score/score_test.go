@@ -15,6 +15,7 @@ import (
 
 const (
 	refBoot        = "OCPP-J 1.6 -4.2 BootNotification, -4.9 StatusNotification"
+	refColdBoot    = "OCPP 2.0.1 and 2.1 Part 2 -B01 Cold Boot"
 	refReset       = "OCPP-J 1.6 -5.14 Reset"
 	refReserve     = "OCPP-J 1.6 -5.13 ReserveNow"
 	refLocalList   = "OCPP-J 1.6 -5.15 SendLocalList, -7.1 AuthorizationData"
@@ -45,67 +46,57 @@ func calculate(t *testing.T, options score.Options, runs ...score.Run) score.Ver
 	return report.Versions[0]
 }
 
-// The expected values follow the formula of ADR 0034 by hand. Core has the
-// use cases 4.2 and 5.14 with weight 2 each, so its weight is 2. The other
-// areas have one use case of weight 1, so their weight is 1.
+// Core has the stories of the boot and the reset. The other areas have a use case of
+// their own.
 func TestCalculate(t *testing.T) {
 	t.Parallel()
 
 	tests := map[string]struct {
-		run        score.Run
-		score      int
-		couldReach int
-		grade      string
+		run       score.Run
+		score     int
+		couldPass int
+		grade     string
 	}{
-		"everything passes": {
-			run: score.Run{
-				story(bootStory, refBoot, score.Passed), story(reserveStory, refReserve, score.Passed),
-			},
-			score: 1000, couldReach: 1000, grade: "A",
-		},
 		"nothing passes": {
 			run:   score.Run{story(bootStory, refBoot, score.Failed)},
-			score: 0, couldReach: 0, grade: "E",
+			score: 0, couldPass: 0, grade: "E",
 		},
-		// ((2*1 + 1*0) / 3)^2
-		"a dead area costs more than its share": {
+		"two of three areas": {
 			run: score.Run{
-				story(bootStory, refBoot, score.Passed), story("reset", refReset, score.Passed),
+				story(bootStory, refBoot, score.Passed), story(localListStory, refLocalList, score.Passed),
 				story(reserveStory, refReserve, score.Failed),
 			},
-			score: 444, couldReach: 444, grade: "D",
+			score: 666, couldPass: 2, grade: "C",
 		},
-		// Core is the mean of 1 and 0: ((2*sqrt(0.5) + 1) / 3)^2
-		"stories of one use case share its weight": {
+		"an area counts by its share of passed stories": {
 			run: score.Run{
-				story(bootStory, refBoot, score.Passed), story("boot_pending", refBoot, score.Passed),
-				story("reset", refReset, score.Failed), story(reserveStory, refReserve, score.Passed),
+				story(bootStory, refBoot, score.Passed), story("reset", refReset, score.Failed),
+				story(reserveStory, refReserve, score.Passed),
 			},
-			score: 648, couldReach: 648, grade: "C",
+			score: 750, couldPass: 1, grade: "B",
 		},
-		// Reservation is the mean of 1 and an unknown value.
-		"what is not proven counts as zero": {
+		"what is not proven did not pass": {
 			run: score.Run{
-				story(bootStory, refBoot, score.Passed), story("reset", refReset, score.Passed),
-				story(reserveStory, refReserve, score.Passed), story("reservation_expired", refReserve, score.Absent),
+				story(bootStory, refBoot, score.Passed), story(reserveStory, refReserve, score.Passed),
+				story("reservation_expired", refReserve, score.Absent),
 			},
-			score: 814, couldReach: 1000, grade: "B",
+			score: 750, couldPass: 2, grade: "B",
 		},
 		"a wrong test setup is not proven": {
 			run:   score.Run{story(bootStory, refBoot, score.NotProven)},
-			score: 0, couldReach: 1000, grade: "E",
+			score: 0, couldPass: 1, grade: "E",
 		},
-		"a helper does not count": {
+		"a helper has no area": {
 			run: score.Run{
 				story(bootStory, refBoot, score.Passed), story("connect", "", score.Failed),
 			},
-			score: 1000, couldReach: 1000, grade: "A",
+			score: 1000, couldPass: 1, grade: "A",
 		},
 		"the worst station decides": {
 			run: score.Run{
 				story(bootStory, refBoot, score.Failed), story(bootStory, refBoot, score.Passed),
 			},
-			score: 0, couldReach: 0, grade: "E",
+			score: 0, couldPass: 0, grade: "E",
 		},
 	}
 
@@ -114,124 +105,172 @@ func TestCalculate(t *testing.T) {
 			t.Parallel()
 
 			got := calculate(t, score.Options{}, test.run)
-			if got.Score != test.score || got.CouldReach != test.couldReach || got.Grade != test.grade {
-				t.Errorf("got %d, could reach %d, grade %s; want %d, %d, %s",
-					got.Score, got.CouldReach, got.Grade, test.score, test.couldReach, test.grade)
-			}
-
-			if got.Low > got.Score || got.High < got.Score {
-				t.Errorf("the range %d to %d does not hold the score %d", got.Low, got.High, got.Score)
+			if got.Score != test.score || got.AreasCouldPass != test.couldPass || got.Grade != test.grade {
+				t.Errorf("got %d, could pass %d, grade %s; want %d, %d, %s",
+					got.Score, got.AreasCouldPass, got.Grade, test.score, test.couldPass, test.grade)
 			}
 		})
 	}
 }
 
-// Ten essential stories of one use case, one of which fails, give 900. That is
-// an A only when no essential story fails.
+// catalog has one area in each OCPP version, and a story that belongs to none.
+func catalog() []score.Story {
+	return []score.Story{
+		{ID: bootStory, OCPPVersion: "1.6", SpecRef: refBoot},
+		{ID: "connect", OCPPVersion: "1.6"},
+		{ID: bootStory, OCPPVersion: "2.0.1", SpecRef: refColdBoot},
+		{ID: bootStory, OCPPVersion: "2.1", SpecRef: refColdBoot},
+	}
+}
+
+// everything returns a run in which every story of the catalog passed.
+func everything() score.Run {
+	stories := catalog()
+
+	run := make(score.Run, len(stories))
+	for index, one := range stories {
+		run[index] = score.Result{ID: one.ID, OCPPVersion: one.OCPPVersion, SpecRef: one.SpecRef}
+	}
+
+	return run
+}
+
+// Only a CSMS that passes every story of every version gets 1000.
+func TestCalculate_AllVersions(t *testing.T) {
+	t.Parallel()
+
+	without := func(index int) score.Run { return slices.Delete(everything(), index, index+1) }
+	failed := func(index int) score.Run {
+		run := everything()
+		run[index].Outcome = score.Failed
+
+		return run
+	}
+
+	tests := map[string]struct {
+		runs      []score.Run
+		score     int
+		grade     string
+		noResults []string
+	}{
+		"everything passes": {runs: []score.Run{everything(), everything()}, score: 1000, grade: "A"},
+		"one version has no result": {
+			runs:      []score.Run{without(3)},
+			score:     666,
+			grade:     "C",
+			noResults: []string{"2.1"},
+		},
+		"one story failed":               {runs: []score.Run{failed(0)}, score: 666, grade: "C"},
+		"one story failed in one run":    {runs: []score.Run{everything(), failed(0)}, score: 666, grade: "C"},
+		"the story without area failed":  {runs: []score.Run{failed(1)}, score: 999, grade: "A"},
+		"the story without area not run": {runs: []score.Run{without(1)}, score: 999, grade: "A"},
+		"only one version": {
+			runs: []score.Run{everything()[:2]}, score: 333, grade: "E", noResults: []string{"2.0.1", "2.1"},
+		},
+	}
+
+	for name, test := range tests {
+		got, err := score.Calculate(test.runs, score.Options{Catalog: catalog()})
+		if err != nil {
+			t.Fatalf("%s: Calculate: %v", name, err)
+		}
+
+		if got.Score != test.score || got.Grade != test.grade || got.Areas != 3 ||
+			!slices.Equal(got.NoResults, test.noResults) {
+			t.Errorf("%s: got %+v, want %d of 3 areas, grade %s, no results for %v",
+				name, got, test.score, test.grade, test.noResults)
+		}
+	}
+}
+
+// A story that no run has did not pass, and is not in the list of the stories
+// that a run could not prove.
+func TestCalculate_NotRun(t *testing.T) {
+	t.Parallel()
+
+	options := score.Options{Catalog: []score.Story{
+		{ID: bootStory, OCPPVersion: "1.6", SpecRef: refBoot}, {ID: "reset", OCPPVersion: "1.6", SpecRef: refReset},
+	}}
+
+	got := calculate(t, options, score.Run{story(bootStory, refBoot, score.Passed)})
+	if got.Score != 500 || got.AreasCouldPass != 1 || got.Runs != 1 || len(got.NotProven) != 0 ||
+		!slices.Equal(got.NotRun, []string{"reset"}) || got.StoriesPassed != 1 || got.Stories != 2 {
+		t.Errorf("got %+v, want 1 of 2 stories passed, and reset as not run", got)
+	}
+}
+
+// Ten areas with one story each, of which only the reset of Core fails, give 900. That is an A only when
+// no essential story fails.
 func TestCalculate_EssentialStoryHoldsTheGrade(t *testing.T) {
 	t.Parallel()
 
-	run := make(score.Run, 10)
-	for index := range run {
-		run[index] = story(fmt.Sprintf("boot_%d", index), refBoot, score.Passed)
+	refs := []string{
+		refReserve, refLocalList, "OCPP-J 1.6 -5.5 Clear", "OCPP-J 1.6 -5.17 Trigger", "OCPP-J 1.6 -5.19 Update",
+		"OCPP 1.6 Security Whitepaper -2.6 A05 Upgrade", "OCPP 1.6 Security Whitepaper -5.21 SignedUpdateFirmware",
+		"OCPP 1.6 Security Whitepaper -5.11 InstallCertificate", "OCPP 1.6 Security Whitepaper -5.9 GetLog",
 	}
 
-	run[0].Outcome = score.Failed
+	run := make(score.Run, len(refs), len(refs)+1)
+	for index, ref := range refs {
+		run[index] = story(fmt.Sprintf("story_%d", index), ref, score.Passed)
+	}
+
+	run = append(run, story("reset", refReset, score.Failed))
 
 	got := calculate(t, score.Options{}, run)
-	if got.Score != 900 || got.Grade != "B" || !slices.Equal(got.EssentialNotPassed, []string{"boot_0"}) {
+	if got.Score != 900 || got.Grade != "B" || !slices.Equal(got.EssentialNotPassed, []string{"reset"}) {
 		t.Errorf("got %d, grade %s, essential stories not passed %v", got.Score, got.Grade, got.EssentialNotPassed)
 	}
 }
 
-func TestCalculate_MoreRuns(t *testing.T) {
+// Three areas with 7 of 10 stories have the mean 0.7. The rounding down does not take
+// a point from it.
+func TestCalculate_Rounding(t *testing.T) {
+	t.Parallel()
+
+	const stories = 10
+
+	refs := []string{refBoot, refReserve, refLocalList}
+	run := make(score.Run, 0, stories*len(refs))
+
+	for _, ref := range refs {
+		for index := range stories {
+			outcome := score.Passed
+			if index < 3 {
+				outcome = score.Failed
+			}
+
+			run = append(run, story(fmt.Sprintf("%s_%d", ref, index), ref, outcome))
+		}
+	}
+
+	got := calculate(t, score.Options{}, run)
+	if got.Score != 700 || got.Areas[0].Score != 700 || got.AreasPassed != 0 {
+		t.Errorf("score %d, first area %d, complete areas %d; want 700, 700, 0",
+			got.Score, got.Areas[0].Score, got.AreasPassed)
+	}
+}
+
+func TestPercent(t *testing.T) {
+	t.Parallel()
+
+	for points, want := range map[int]string{0: "0.0%", 7: "0.7%", 859: "85.9%", 1000: "100.0%"} {
+		if got := score.Percent(points); got != want {
+			t.Errorf("Percent(%d) = %q, want %q", points, got, want)
+		}
+	}
+}
+
+func TestCalculate_Runs(t *testing.T) {
 	t.Parallel()
 
 	passed := score.Run{story(bootStory, refBoot, score.Passed)}
 	cached := score.Run{story(bootStory, refBoot, score.Passed)}
 	cached[0].Cached = true
 
-	got := calculate(t, score.Options{},
-		passed, passed, cached, score.Run{story(bootStory, refBoot, score.Failed)})
-	if got.Score != 750 || got.Grade != "B" {
-		t.Errorf("three of four runs passed: got %d, grade %s; want 750, B", got.Score, got.Grade)
-	}
-
-	if got.Runs != 3 {
-		t.Errorf("runs: got %d, want 3, since a cached story did not run", got.Runs)
-	}
-}
-
-func TestCalculate_Scope(t *testing.T) {
-	t.Parallel()
-
-	declared := []score.Area{{OCPPVersion: "1.6", Name: "reservation"}}
-
-	tests := map[string]struct {
-		outcome  score.Outcome
-		declared []score.Area
-		inScope  bool
-		wantErr  bool
-	}{
-		"absent area leaves":                {outcome: score.Absent},
-		"a failure keeps the area":          {outcome: score.Failed, inScope: true},
-		"a wrong setup keeps the area":      {outcome: score.NotProven, inScope: true},
-		"declared area leaves":              {outcome: score.Failed, declared: declared},
-		"declared area with a passed story": {outcome: score.Passed, declared: declared, wantErr: true},
-	}
-
-	for name, test := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			run := score.Run{story(bootStory, refBoot, score.Passed), story(reserveStory, refReserve, test.outcome)}
-
-			report, err := score.Calculate([]score.Run{run}, score.Options{OutOfScope: test.declared})
-			if test.wantErr {
-				if !errors.Is(err, score.ErrScope) {
-					t.Errorf("error %v, want ErrScope", err)
-				}
-
-				return
-			}
-
-			if err != nil {
-				t.Fatalf("Calculate: %v", err)
-			}
-
-			area := report.Versions[0].Areas[1]
-			if area.Name != reservation || area.InScope != test.inScope {
-				t.Errorf("area %+v, want %s with inScope %v", area, reservation, test.inScope)
-			}
-
-			if !test.inScope && report.Versions[0].Score != 1000 {
-				t.Errorf("score %d, want 1000 without the area", report.Versions[0].Score)
-			}
-		})
-	}
-}
-
-// The Core profile never leaves the score, and a wrong name is no silent
-// no-op.
-func TestCalculate_WrongScope(t *testing.T) {
-	t.Parallel()
-
-	run := []score.Run{{story(bootStory, refBoot, score.Absent)}}
-
-	got := calculate(t, score.Options{}, run...)
-	if !got.Areas[0].InScope || got.Score != 0 {
-		t.Errorf("Core: %+v with score %d, want it in the scope with 0", got.Areas[0], got.Score)
-	}
-
-	for _, area := range []score.Area{
-		{OCPPVersion: "1.6", Name: "Core"},
-		{OCPPVersion: "1.6", Name: "Reservations"},
-		{OCPPVersion: "2.1", Name: reservation},
-	} {
-		_, err := score.Calculate(run, score.Options{OutOfScope: []score.Area{area}})
-		if !errors.Is(err, score.ErrScope) {
-			t.Errorf("%+v: error %v, want ErrScope", area, err)
-		}
+	got := calculate(t, score.Options{}, passed, passed, cached)
+	if got.Score != 1000 || got.Runs != 2 {
+		t.Errorf("score %d with %d runs, want 1000 with 2, since a cached story did not run", got.Score, got.Runs)
 	}
 }
 
@@ -330,7 +369,7 @@ func TestCalculate_CertificateOfUnknownVersion(t *testing.T) {
 	}
 }
 
-// A certificate counts only its own stories, and an absent area still keeps
+// A certificate counts only its own mandatory cases. A story that cannot run keeps
 // the CSMS from being ready.
 func TestCalculate_Certificates(t *testing.T) {
 	t.Parallel()
@@ -358,13 +397,12 @@ func TestCalculate_Certificates(t *testing.T) {
 	}
 
 	boot, reserve := got[0], got[1]
-	// Core has weight sqrt(2) and passes, Local list has weight 1 and fails.
-	if !boot.Ready || boot.Passed != 1 || boot.Mandatory != 1 || boot.Score == nil || *boot.Score != 343 {
-		t.Errorf("Boot: %+v, want ready with score 343", boot)
+	if !boot.Ready || boot.Passed != 1 || boot.Mandatory != 1 {
+		t.Errorf("Boot: %+v, want ready", boot)
 	}
 
-	if reserve.Ready || reserve.Score != nil || !slices.Equal(reserve.Missing, []string{"case-3", "case-4", "case-5"}) {
-		t.Errorf("Reserve: %+v, want no score and every case missing", reserve)
+	if reserve.Ready || !slices.Equal(reserve.Missing, []string{"case-3", "case-4", "case-5"}) {
+		t.Errorf("Reserve: %+v, want every case missing", reserve)
 	}
 }
 
@@ -401,21 +439,30 @@ func TestRank(t *testing.T) {
 		"equal": {
 			first: both(score.Passed, score.Failed), second: both(score.Passed, score.Failed), winner: score.Tie,
 		},
-		"only the shared areas count": {
+		"an area that only one has counts": {
+			first:  both(score.Passed, score.Failed, story(reserveStory, refReserve, score.Passed)),
+			second: both(score.Passed, score.Failed, story(reserveStory, refReserve, score.Absent)),
+			winner: score.WinnerFirst,
+		},
+		"a missing area is no better than a broken one": {
 			first:  both(score.Passed, score.Passed, story(reserveStory, refReserve, score.Failed)),
 			second: both(score.Passed, score.Passed, story(reserveStory, refReserve, score.Absent)),
 			winner: score.Tie,
 		},
-		"each one is better in an area of like weight": {
-			first: both(score.Passed, score.Failed, story("firmware", "OCPP-J 1.6 -5.19 UpdateFirmware", score.Passed)),
-			second: both(score.Passed, score.Passed,
-				story("firmware", "OCPP-J 1.6 -5.19 UpdateFirmware", score.Failed)),
+		"each one is better in one area": {
+			first:  both(score.Passed, score.Failed),
+			second: both(score.Failed, score.Passed),
 			winner: score.Tie,
+		},
+		"one more story decides": {
+			first:  both(score.Failed, score.Failed, story("reset", refReset, score.Passed)),
+			second: both(score.Failed, score.Failed, story("reset", refReset, score.Failed)),
+			winner: score.WinnerFirst,
 		},
 	}
 
 	for name, test := range tests {
-		got, err := score.Rank(test.first, test.second, nil)
+		got, err := score.Rank(test.first, test.second)
 		if err != nil {
 			t.Fatalf("%s: Rank: %v", name, err)
 		}
@@ -426,70 +473,30 @@ func TestRank(t *testing.T) {
 	}
 }
 
-// Two CSMSs that pass as many runs of one use case are equal, whichever story
-// it is. The sums differ only in their last digits.
-func TestRank_SameSharesInOtherStories(t *testing.T) {
-	t.Parallel()
-
-	const count = 10
-
-	runs := func(passed ...int) []score.Run {
-		all := make([]score.Run, count)
-
-		for run := range all {
-			for index, number := range passed {
-				outcome := score.Failed
-				if run < number {
-					outcome = score.Passed
-				}
-
-				all[run] = append(all[run], story(fmt.Sprintf("reset_%d", index), refReset, outcome))
-			}
-		}
-
-		return all
-	}
-
-	got, err := score.Rank(runs(1, 2, 3), runs(3, 2, 1), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if len(got) != 1 || got[0].Winner != score.Tie || got[0].FirstWins != 0 || got[0].SecondWins != 0 {
-		t.Errorf("got %+v, want a tie without wins", got)
-	}
-}
-
 func TestRank_WrongInput(t *testing.T) {
 	t.Parallel()
 
 	runs := []score.Run{{story(bootStory, refBoot, score.Passed)}}
 
-	_, err := score.Rank(nil, runs, nil)
+	_, err := score.Rank(nil, runs)
 	if !errors.Is(err, score.ErrNoStory) {
 		t.Errorf("no first run: %v", err)
 	}
 
-	_, err = score.Rank(runs, nil, nil)
+	_, err = score.Rank(runs, nil)
 	if !errors.Is(err, score.ErrNoStory) {
 		t.Errorf("no second run: %v", err)
 	}
 
-	_, err = score.Rank(runs, runs, []score.Area{{OCPPVersion: "1.6", Name: "Core"}})
-	if !errors.Is(err, score.ErrScope) {
-		t.Errorf("Core out of scope: %v", err)
-	}
-
 	other := []score.Run{{{ID: "one", OCPPVersion: "2.1", SpecRef: "OCPP 2.1 Part 2 -B01 Boot"}}}
 
-	got, err := score.Rank(runs, other, nil)
+	got, err := score.Rank(runs, other)
 	if err != nil || len(got) != 0 {
 		t.Errorf("no shared version: got %+v, %v", got, err)
 	}
 }
 
-// A story that a person decided to skip counts as failed: it does not raise
-// "could reach", and its area stays in the score.
+// A story that a person decided to skip counts as failed, so its area cannot be complete.
 func TestCalculate_Skipped(t *testing.T) {
 	t.Parallel()
 
@@ -502,7 +509,8 @@ func TestCalculate_Skipped(t *testing.T) {
 	}
 
 	got := report.Versions[0]
-	if got.Score != got.CouldReach || got.Score == 1000 || !slices.Equal(got.Skipped, []string{"reserve"}) ||
+	if got.AreasPassed != 1 || got.AreasCouldPass != 1 || len(got.Areas) != 2 ||
+		!slices.Equal(got.Skipped, []string{"reserve"}) ||
 		len(got.NotProven) != 0 {
 		t.Errorf("got %+v", got)
 	}

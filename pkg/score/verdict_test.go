@@ -73,14 +73,19 @@ func TestMergeResults(t *testing.T) {
 func TestTally(t *testing.T) {
 	t.Parallel()
 
-	const (
-		wantLow  = 0.1
-		wantHigh = 0.6
-	)
-
-	one := tally{passed: 1, absent: 2, unsure: 3, failed: 4}
-	if one.runs() != 10 || one.low() != wantLow || one.high() != wantHigh {
-		t.Errorf("runs %d, low %v, high %v; want 10, %v, %v", one.runs(), one.low(), one.high(), wantLow, wantHigh)
+	for _, tc := range []struct {
+		story tally
+		want  bool
+	}{
+		{tally{passed: 3}, true},
+		{tally{passed: 2, failed: 1}, false},
+		{tally{passed: 2, absent: 1}, false},
+		{tally{passed: 2, unsure: 1}, false},
+		{tally{absent: 1, notRun: true}, false},
+	} {
+		if got := tc.story.allPassed(); got != tc.want {
+			t.Errorf("allPassed of %+v = %v, want %v", tc.story, got, tc.want)
+		}
 	}
 }
 

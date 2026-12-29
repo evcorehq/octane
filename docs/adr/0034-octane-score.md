@@ -7,6 +7,9 @@
   unknown OCPP version is an error (section 6). A `502` without `csms_refused`,
   a value that the control contract does not take, and a step that finds no
   earlier step are setup failures (section 2)
+- **Amended by:** ADR 0045 — one score over all areas of all OCPP versions, each area
+  with the share of its stories that passed. It replaces the formula, the scope and the
+  comparison of this ADR
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** II (Two Surfaces, One Engine) — kept;
   IV (Determinism) — kept, see section 7; V (Stdlib-Heavy) — kept, no new

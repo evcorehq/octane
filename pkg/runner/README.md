@@ -107,6 +107,7 @@ station_waits passed
 
 | Name | What it is |
 | --- | --- |
+| [`Catalog`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#Catalog) | Catalog returns every story that comes with OCTANE, once for each OCPP version that it declares, with the ids that a run gives them. |
 | [`CacheStatus`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#CacheStatus) | CacheStatus describes how the cache participated in a story's execution. |
 | [`CacheHitPass`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#CacheHitPass) | CacheHitPass indicates the cache contained a valid, non-expired entry whose recorded status was passed. |
 | [`CacheMiss`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/runner#CacheMiss) | CacheMiss indicates no valid cache entry existed for the story's cache key (either absent or expired). |

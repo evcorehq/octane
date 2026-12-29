@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/evcorehq/octane/pkg/report/model"
+	"github.com/evcorehq/octane/pkg/score"
 )
 
 // generatorName starts the generator attribute of the <robot> element. The
@@ -265,10 +266,18 @@ func buildMeta(rep *model.Report) []xmlMeta {
 		{Name: "Cache misses", Text: strconv.Itoa(rep.Summary.CacheMisses)},
 	}...)
 
+	if len(rep.Scores) > 0 {
+		meta = append(meta, xmlMeta{
+			Name: "OCTANE score",
+			Text: fmt.Sprintf("%d of 1000, grade %s", rep.Score, rep.Grade),
+		})
+	}
+
 	for _, one := range rep.Scores {
 		meta = append(meta, xmlMeta{
 			Name: "Score for OCPP " + one.OCPPVersion,
-			Text: fmt.Sprintf("%d, grade %s, %d stories", one.Score, one.Grade, one.Stories),
+			Text: fmt.Sprintf("%s, complete areas %d of %d, stories passed %d of %d",
+				score.Percent(one.Score), one.AreasPassed, len(one.Areas), one.StoriesPassed, one.Stories),
 		})
 	}
 

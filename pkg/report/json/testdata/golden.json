@@ -19,15 +19,23 @@
     "cacheMisses": 1,
     "passRate": 33.3
   },
+  "score": {
+    "formulaVersion": 2,
+    "score": 0,
+    "grade": "E"
+  },
   "scores": [
     {
       "ocppVersion": "1.6",
-      "formulaVersion": 1,
+      "formulaVersion": 2,
       "score": 0,
       "grade": "E",
-      "couldReach": 0,
-      "stories": 1,
-      "storySet": "c1b29b0a"
+      "areas": 10,
+      "areasPassed": 0,
+      "areasCouldPass": 9,
+      "stories": 80,
+      "storiesPassed": 0,
+      "storySet": "e119e07d"
     }
   ],
   "stories": [
