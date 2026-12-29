@@ -3,6 +3,7 @@
 package ocpp2
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -294,8 +295,37 @@ const otherVariables = "other variables"
 // variableRequest is what a SetVariables or a GetVariables asks for. A CSMS also
 // sends both for its own needs, for example after a boot.
 type variableRequest struct {
-	Get []variableItem `json:"getVariableData"`
-	Set []variableItem `json:"setVariableData"`
+	Get variableItems `json:"getVariableData"`
+	Set variableItems `json:"setVariableData"`
+}
+
+// variableItems are the elements of a [variableRequest], without the markers
+// that a list of a story can have, such as "<none>".
+type variableItems []variableItem
+
+// UnmarshalJSON implements [json.Unmarshaler].
+func (items *variableItems) UnmarshalJSON(data []byte) error {
+	var elements []json.RawMessage
+
+	if err := json.Unmarshal(data, &elements); err != nil {
+		return fmt.Errorf("read the variables: %w", err)
+	}
+
+	for _, element := range elements {
+		if bytes.HasPrefix(element, []byte(`"`)) {
+			continue
+		}
+
+		var item variableItem
+
+		if err := json.Unmarshal(element, &item); err != nil {
+			return fmt.Errorf("read a variable: %w", err)
+		}
+
+		*items = append(*items, item)
+	}
+
+	return nil
 }
 
 // variableItem is an element of a [variableRequest].
@@ -309,11 +339,16 @@ type named struct {
 	Name string `json:"name"`
 }
 
-// sameVariable reports whether both items name the same variable. A name that a
-// story leaves out fits each name. Names have no upper and lower case.
+// fits reports whether got can be the name that a story asks for. A name that the
+// story leaves out fits each name, and so does an expectation such as "<any>".
+// Names have no upper and lower case.
+func (want named) fits(got named) bool {
+	return want.Name == "" || strings.HasPrefix(want.Name, "<") || strings.EqualFold(want.Name, got.Name)
+}
+
+// sameVariable reports whether both items can name the same variable.
 func (want variableItem) sameVariable(got variableItem) bool {
-	return (want.Component.Name == "" || strings.EqualFold(want.Component.Name, got.Component.Name)) &&
-		(want.Variable.Name == "" || strings.EqualFold(want.Variable.Name, got.Variable.Name))
+	return want.Component.fits(got.Component) && want.Variable.fits(got.Variable)
 }
 
 // asksOtherVariables reports whether call has none of the variables that the step
