@@ -173,13 +173,64 @@ function YourCsms(): ReactNode {
   );
 }
 
+const PROFILES = [
+  {wants: 'No credentials', set: 'nothing: this is the default'},
+  {wants: 'A password', set: '--security-profile 1'},
+  {wants: 'A password, over TLS', set: '--security-profile 2'},
+  {wants: 'A client certificate', set: '--security-profile 3'},
+];
+
+const SIGN_IN = `$ export OCTANE_STATION_PASSWORD='…'
+$ octane run scenarios/v16 \\
+    --csms-endpoint wss://csms.example.org/ocpp \\
+    --security-profile 2 \\
+    --station-id EVSE-0042`;
+
+function SignIn(): ReactNode {
+  return (
+    <Section
+      kicker="Security profiles"
+      title="Sign in the way your CSMS wants"
+      lede="OCTANE signs in as your charging stations do, with the security profiles of OCPP, and runs every story."
+      alt
+    >
+      <div className={styles.columns}>
+        <table className={styles.profiles}>
+          <thead>
+            <tr>
+              <th>Your CSMS wants</th>
+              <th>Set</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROFILES.map(({wants, set}) => (
+              <tr key={wants}>
+                <td>{wants}</td>
+                <td>{set.startsWith('--') ? <code>{set}</code> : set}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div>
+          <Window title="A password, over TLS">
+            <pre className={styles.code}>{SIGN_IN}</pre>
+          </Window>
+          <p className={styles.note}>
+            The checks stay as strict as before, and no report shows the password.{' '}
+            <Link to="/docs/station-credentials">Find your case</Link>
+          </p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 function TwoWays(): ReactNode {
   return (
     <Section
       kicker="On screen or in CI"
       title="The same run, with or without a person"
       lede="The full screen is for you. The command is for scripts, CI jobs and coding agents. Both run the same stories and write the same reports."
-      alt
     >
       <div className={styles.columns}>
         <Window title="The command">
@@ -220,6 +271,7 @@ function IsAndIsNot(): ReactNode {
       kicker="What to expect"
       title="What OCTANE is, and what it is not"
       lede="A tool that says whether something is right must be clear about what it checks."
+      alt
     >
       <div className={styles.columns}>
         <div>
@@ -250,7 +302,6 @@ function ForWhom(): ReactNode {
       kicker="Who uses it"
       title="For the people who build a CSMS, and those who choose one"
       lede="You need the address of a CSMS that you may test, and a terminal."
-      alt
     >
       <div className={styles.columns}>
         <div className={styles.card}>
@@ -310,6 +361,7 @@ function HowItWorks(): ReactNode {
       kicker="How it works"
       title="From a sentence to a verdict"
       lede="This story presents an id token that the CSMS has blocked."
+      alt
     >
       <ol className={styles.steps}>
         {STEPS.map(({title, code, note}) => (
@@ -330,7 +382,6 @@ function Coverage(): ReactNode {
       kicker="Coverage"
       title={`${storyFiles} stories for three OCPP versions`}
       lede="A story that fits OCPP 2.0.1 and 2.1 runs in both. The numbers come from the repository each time this site is built."
-      alt
     >
       <div className={styles.versions}>
         {versions.map(({version, stories, areas}) => (
@@ -377,6 +428,7 @@ function Score(): ReactNode {
           does not work.
         </>
       }
+      alt
     >
       <div className={styles.columns}>
         <table className={styles.grades}>
@@ -454,6 +506,7 @@ export default function Home(): ReactNode {
         <Hero />
         <main>
           <YourCsms />
+          <SignIn />
           <TwoWays />
           <IsAndIsNot />
           <ForWhom />

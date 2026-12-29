@@ -123,24 +123,13 @@ func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Arg
 //
 //	the operator has registered station {station:string}
 //
-// With a control endpoint it registers the station identity with the CSMS
-// through the control contract (ADR 0021). Without one it logs the
-// precondition for a person.
+// With a control endpoint it registers the station identity, with the default
+// security profile of the run (ADR 0048), with the CSMS through the control
+// contract (ADR 0021). Without one it logs the precondition for a person.
 func operatorRegistersStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		return registerStation(ctx, state, StationID(state, args.String("station")), version)
+		return registerStation(ctx, state, args.String("station"), version, state.Security().DefaultProfile)
 	}
-}
-
-// registerStation registers station, without a security profile, with the CSMS.
-func registerStation(ctx context.Context, state api.State, station string, version api.OCPPVersion) error {
-	return OperatorStep(
-		state,
-		fmt.Sprintf("register station %q for OCPP %s", station, version),
-		func(control api.Controller) error {
-			return control.RegisterStation(ctx, station, api.StationRegistration{OCPPVersion: version.String()})
-		},
-	)
 }
 
 // operatorRegistersSecureStation returns the keyword function, for stations of
@@ -150,59 +139,58 @@ func registerStation(ctx context.Context, state api.State, station string, versi
 //
 // It is operatorRegistersStation for a station that must use a security
 // profile (OCPP 1.6 Security Whitepaper, section 2; OCPP 2.0.1 Part 2, use
-// case A00). For profiles 1 and 2 the station gets the password of
-// OCTANE_STATION_PASSWORD (ADR 0027), unless the CSMS makes one itself (ADR
-// 0047). For profile 3 the CSMS gets the serial
-// number and the organization that the certificate of the station names (ADR
-// 0028).
+// case A00).
 func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		station := args.String("station")
-		registration := api.StationRegistration{
-			OCPPVersion:     version.String(),
-			SecurityProfile: args.Int("profile"),
-		}
-
-		switch registration.SecurityProfile {
-		case api.SecurityProfileBasicAuth, api.SecurityProfileTLS:
-			password, err := state.Security().Password()
-			if err != nil {
-				return fmt.Errorf("lifecycle: register station %q: %w", station, err)
-			}
-
-			registration.BasicAuthPassword = password
-			registration.UsePassword = func(made string) { registration.BasicAuthPassword = made }
-		case api.SecurityProfileClientCertificate:
-			certificate, err := state.Security().Certificate()
-			if err != nil {
-				return fmt.Errorf("lifecycle: register station %q: %w", station, err)
-			}
-
-			state.Stash(ownCertificateKey(station), true)
-
-			registration.SerialNumber = certificate.Leaf.Subject.CommonName
-			registration.OrganizationName = certificate.Leaf.Subject.Organization[0]
-		default:
-		}
-
-		identity := StationID(state, station)
-
-		err := OperatorStep(
-			state,
-			fmt.Sprintf(
-				"register station %q for OCPP %s with security profile %d and the credentials of the run",
-				identity, version.String(), registration.SecurityProfile,
-			),
-			func(control api.Controller) error {
-				return control.RegisterStation(ctx, identity, registration)
-			},
-		)
-		if err == nil && registration.BasicAuthPassword != "" {
-			SetStationPassword(state, station, registration.BasicAuthPassword)
-		}
-
-		return err
+		return registerStation(ctx, state, args.String("station"), version, args.Int("profile"))
 	}
+}
+
+// registerStation registers station, with the credentials of the run for profile,
+// with the CSMS. For profiles 1 and 2 the station then uses the password of
+// OCTANE_STATION_PASSWORD (ADR 0027), unless the CSMS made one itself (ADR 0047).
+func registerStation(
+	ctx context.Context,
+	state api.State,
+	station string,
+	version api.OCPPVersion,
+	profile int,
+) error {
+	registration, err := state.Security().Registration(version, profile)
+	if err != nil {
+		return fmt.Errorf("lifecycle: register station %q: %w", station, err)
+	}
+
+	if profile == api.SecurityProfileClientCertificate {
+		state.Stash(ownCertificateKey(station), true)
+	}
+
+	hasPassword := registration.BasicAuthPassword != ""
+	if hasPassword {
+		registration.UsePassword = func(made string) { registration.BasicAuthPassword = made }
+	}
+
+	err = registerIdentity(ctx, state, StationID(state, station), registration)
+	if err == nil && hasPassword {
+		SetStationPassword(state, station, registration.BasicAuthPassword)
+	}
+
+	return err
+}
+
+// registerIdentity registers the station that the CSMS knows by identity.
+func registerIdentity(
+	ctx context.Context, state api.State, identity string, registration api.StationRegistration,
+) error {
+	what := fmt.Sprintf("register station %q for OCPP %s", identity, registration.OCPPVersion)
+	if registration.SecurityProfile != api.SecurityProfileNone {
+		what += fmt.Sprintf(" with security profile %d and the credentials of the run", registration.SecurityProfile)
+	}
+
+	return OperatorStep(
+		state, what,
+		func(control api.Controller) error { return control.RegisterStation(ctx, identity, registration) },
+	)
 }
 
 // operatorSetsBootAnswer implements:

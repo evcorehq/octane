@@ -81,3 +81,16 @@ func Test_operatorSteps_nameTheIdentity(t *testing.T) {
 		}
 	}
 }
+
+// With security profile 3 as the default, each station has the certificate, so
+// it keeps the identity of the run (ADR 0048).
+func Test_lifecycle_StationID_defaultCertificate(t *testing.T) {
+	t.Parallel()
+
+	state := ownStationState{mock.NewMockState()}
+	state.SetSecurity(api.Security{DefaultProfile: api.SecurityProfileClientCertificate, StationID: "EVSE-7"})
+
+	if got := lifecycle.StationID(state, stationHandle); got != "EVSE-7" {
+		t.Errorf("identity %s, want EVSE-7", got)
+	}
+}

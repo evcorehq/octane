@@ -43,6 +43,8 @@ A list has spaces or line ends between its values.
 | `fleet-endpoint`       | no       | `""`         | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Empty skips the stories that need a fleet. Turns the cache off. |
 | `fleet-csms-endpoint`  | no       | `""`         | Base WebSocket URL of the CSMS as the stations of a fleet see it. Default: `csms-endpoint`. |
 | `control-endpoint`     | no       | `""`         | Base URL of the control adapter for operator steps (ADR 0021). Set the token in `OCTANE_CONTROL_TOKEN`. |
+| `security-profile`     | no       | `""`         | Security profile of a station when the story names none (ADR 0048): `0` to `3`. Empty means `0`, without credentials. |
+| `station-id`           | no       | `""`         | Identity that the CSMS knows for the station `CP01` of the stories. Empty means `CP01`. |
 | `csms-basic-auth-endpoint` | no   | `""`         | Base WebSocket URL for security profile 1 (ADR 0027). Empty means `csms-endpoint`. Set the station password in `OCTANE_STATION_PASSWORD`. |
 | `csms-tls-endpoint`    | no       | `""`         | Base `wss` URL for security profile 2. Empty skips the stories that need it. |
 | `csms-ca-file`         | no       | `""`         | PEM file with the CAs that stations trust on TLS connections. Empty means the CAs of the system. |
@@ -71,6 +73,7 @@ A list has spaces or line ends between its values.
 | `progress`             | no       | `""`         | Watch the run in the log: `text` or `json` (ADR 0033).         |
 | `max-parallel`         | no       | `""`         | Maximum number of stories run concurrently. Empty takes `maxParallel` of `octane.yml`, or 1. |
 | `no-cache`             | no       | `false`      | Set to `true` to bypass the result cache.                      |
+| `own-stations`         | no       | `false`      | Set to `true` to give the stations of each story an identity of their own, so that a story does not meet what another one left (ADR 0046). |
 | `compare-to`           | no       | `""`         | Baseline `octane.json` or report directory. After the run, `octane compare` checks the new report against it; the step fails when they differ. |
 | `score`                | no       | `false`      | Set to `true` to rate the CSMS after the run (`octane score`, ADR 0034). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
 
@@ -90,7 +93,7 @@ Story parameters come from the `parameters` map in `octane.yml`.
 The action follows the GitHub convention of a movable major-version tag:
 
 - `evcorehq/octane/action@v0` — latest in the v0.x line (recommended)
-- `evcorehq/octane/action@v0.4.1` — pins the action definition
+- `evcorehq/octane/action@v0.5.0` — pins the action definition
 
 Both forms run the `v0` tag of the container image, which follows the
 latest stable v0.x release. For a fully pinned run, use the CLI image
@@ -101,7 +104,7 @@ directly at an exact version (see `docs/distribution.md`).
 Give secrets as environment variables of the step, never as inputs:
 
 - `OCTANE_STATION_PASSWORD`: the password of the stations for security profiles 1
-  and 2 (ADR 0027).
+  and 2 (ADR 0027), as text or in hexadecimal form (ADR 0048).
 - `OCTANE_CONTROL_TOKEN`: the bearer token of the control adapter (ADR 0021).
 
 Security profile 3 takes the files of `station-cert-file` and `station-key-file`

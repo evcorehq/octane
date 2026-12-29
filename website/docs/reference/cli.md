@@ -57,13 +57,15 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--control-endpoint` | string | `` | Base URL of the control adapter for operator steps (ADR 0021), e.g. `http://localhost:9300`. The bearer token comes from `OCTANE_CONTROL_TOKEN`. Empty: operator steps are logged for a person. |
 | `--fleet-endpoint` | string | `` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |
 | `--fleet-csms-endpoint` | string | `` | Base WebSocket URL of the CSMS as the stations of a fleet see it, e.g. `ws://host.docker.internal:9210/`. Default: `--csms-endpoint`. |
+| `--security-profile` | int | `0` | Security profile of a station when the story names none (ADR 0048): `0` without credentials, `1` with a password, `2` with TLS and a password, `3` with TLS and a client certificate. With `2` or `3`, a `wss` URL in `--csms-endpoint` is enough. See [Station credentials](../station-credentials.mdx). |
+| `--station-id` | string | `` | Identity that the CSMS knows for the station `CP01` of the stories. Default: `CP01`. |
 | `--csms-basic-auth-endpoint` | string | `` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | string | `` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
 | `--csms-ca-file` | string | `` | PEM file with the CAs that stations trust on TLS connections. Default: the CAs of the system. |
 | `--csms-client-certificate-endpoint` | string | `` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
 | `--csms-tls-ecdsa-endpoint` | string | `` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-tls-endpoint`. |
 | `--csms-client-certificate-ecdsa-endpoint` | string | `` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
-| `--station-cert-file` | string | `` | PEM file with the client certificate of the station for security profile 3. Its commonName is the serial number of the station. Without it, stories that need it are skipped. |
+| `--station-cert-file` | string | `` | PEM file with the client certificate of the station for security profile 3. Its commonName is the serial number of the station. Without it, stories that need it are skipped, and `--security-profile 3` is an error (exit code 64). |
 | `--station-key-file` | string | `` | PEM file with the private key of `--station-cert-file`. |
 | `--station-expired-cert-file` | string | `` | PEM file with an expired certificate of the station (ADR 0041), from the same CA and for the key in `--station-key-file`. |
 | `--station-other-cert-file` | string | `` | PEM file with a certificate that has the commonName of another station (ADR 0041), from the same CA and for the key in `--station-key-file`. |
@@ -85,7 +87,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--report-format` | strings | `json,junit,robot` | Reports to write, separated by commas: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. `octane.json` is always written (ADR 0043). |
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
 | `--no-trace-on-pass` | bool | `false` | Omit wire traces from reports for stories that passed. |
-| `--own-stations` | bool | `false` | Give the stations of each story an identity of their own, such as `CP01-1f3a9c2e`, so that a story does not meet what another one left. A station of security profile 3 and the stations of a fleet keep their names, and all stories share the id tokens. The CSMS must accept the stations, or an adapter must register them (ADR 0046). |
+| `--own-stations` | bool | `false` | Give the stations of each story an identity of their own, such as `CP01-1f3a9c2e`, so that a story does not meet what another one left. A station of security profile 3 and the stations of a fleet keep their names, and all stories share the id tokens. The CSMS must accept the stations, or an adapter must register them (ADR 0046). With `--station-id`, that identity stands in place of `CP01` and has at most 39 characters. Not with `--security-profile 3`, because the certificate names one station. |
 
 **Output.** A one-line summary on stdout, followed by the report location:
 
@@ -297,6 +299,8 @@ octane adapter check [address] [flags]
 | `--connection` | string | `` | [Connection profile](../concepts/profiles.md) with the address of the adapter and of the CSMS. |
 | `--csms-endpoint` | string | `` | Base WebSocket URL of the CSMS. With it, the check also connects a station over OCPP 1.6 and checks that a command arrives. |
 | `--csms-ca-file` | string | `` | PEM file with the CAs that the station trusts on a TLS connection. Default: the CAs of the system. |
+| `--security-profile` | int | `0` | Security profile with which the station signs in, as in `octane run`. Station password in `OCTANE_STATION_PASSWORD`. |
+| `--station-cert-file`, `--station-key-file` | string | `` | PEM files with the client certificate of the station and its private key, for security profile 3. |
 | `--format` | string | `text` | `text` or `json`. |
 
 Each request has one of these results:

@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 	"github.com/evcorehq/octane/pkg/runner"
 )
 
@@ -141,6 +142,37 @@ func Test_runner_CacheHitInAnotherFolder(t *testing.T) {
 
 		if got := runCached(t, cachedCfg(storyDir, cacheDir))["cache_prereq"]; got.CacheStatus != want {
 			t.Errorf("cache %s, want %s", got.CacheStatus, want)
+		}
+	}
+}
+
+// Without an adapter a new password can change each result, and the cache holds
+// no password (ADR 0048).
+func Test_runner_CacheNotUsedForAPassword(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		profile int
+		control api.Controller
+		want    runner.CacheStatus
+	}{
+		"no password":              {api.SecurityProfileNone, nil, runner.CacheHitPass},
+		"password":                 {api.SecurityProfileBasicAuth, nil, runner.CacheBypassed},
+		"password over TLS":        {api.SecurityProfileTLS, nil, runner.CacheBypassed},
+		"certificate":              {api.SecurityProfileClientCertificate, nil, runner.CacheHitPass},
+		"password from an adapter": {api.SecurityProfileBasicAuth, &mock.Controller{}, runner.CacheHitPass},
+	} {
+		storyDir := t.TempDir()
+		writeFile(t, filepath.Join(storyDir, "cache_prereq.story"), storyPrereq)
+
+		cfg := cachedCfg(storyDir, t.TempDir())
+		cfg.Security.DefaultProfile = test.profile
+		cfg.Control = test.control
+
+		runCached(t, cfg)
+
+		if got := runCached(t, cfg)["cache_prereq"]; got.CacheStatus != test.want {
+			t.Errorf("%s: cache %s, want %s", name, got.CacheStatus, test.want)
 		}
 	}
 }

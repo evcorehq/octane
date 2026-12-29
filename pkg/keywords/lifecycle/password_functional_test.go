@@ -81,3 +81,26 @@ func Test_lifecycle_security_passwordOfTheLastRegistration(t *testing.T) {
 		t.Errorf("the station does not use the given password: %v", err)
 	}
 }
+
+// A step that names no security profile takes the password of the CSMS too (ADR
+// 0048).
+func Test_lifecycle_security_passwordOfTheCSMSByDefault(t *testing.T) {
+	t.Parallel()
+
+	state := basicAuthState(t, http.StatusUnauthorized)
+	state.SetControl(&passwordMaker{password: stationPassword})
+
+	security := state.Security()
+	security.StationPassword = security.NextPassword()
+	security.DefaultProfile = api.SecurityProfileBasicAuth
+	state.SetSecurity(security)
+
+	station := map[string]any{"station": stationHandle}
+	if err := run(t, state, "the operator has registered station {station:string}", station); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := run(t, state, patternConnect, station); err != nil {
+		t.Errorf("the station does not use the password: %v", err)
+	}
+}

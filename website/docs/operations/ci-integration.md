@@ -124,6 +124,24 @@ inputs too, under the same names: `connection`, `control-endpoint`,
 [action.yml](https://github.com/evcorehq/octane/blob/main/action/action.yml)
 has them all.
 
+#### A CSMS that wants credentials
+
+Give the [security profile](../station-credentials.mdx) and the identity as inputs, and the
+password as a secret of the repository:
+
+```yaml
+      - uses: evcorehq/octane/action@v0
+        with:
+          csms-endpoint: wss://csms.example.org/ocpp
+          stories: scenarios/v16/
+          security-profile: "2"
+          station-id: EVSE-0042
+        env:
+          OCTANE_STATION_PASSWORD: ${{ secrets.STATION_PASSWORD }}
+```
+
+Security profile 3 takes `station-cert-file` and `station-key-file` in place of the password.
+
 #### Action outputs
 
 | Output | Description |

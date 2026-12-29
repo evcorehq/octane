@@ -75,7 +75,7 @@ Output:
 | [`OCPP201`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#OCPP201) | OCPP201 represents OCPP 2.0.1 (JSON / OCPP-J 2.0.1). |
 | [`OCPP21`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#OCPP21) | OCPP21 represents OCPP 2.1 (JSON / OCPP-J 2.1). |
 | [`RequirementError`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#RequirementError) | RequirementError is the error of a keyword that knows which requirement the CSMS broke, for example that an answer repeats the message id. |
-| [`Security`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Security) | Security holds what a station needs to connect with a security profile of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037, ADR 0041). |
+| [`Security`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Security) | Security holds what a station needs to connect with a security profile of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037, ADR 0041, ADR 0048). |
 | [`State`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#State) | State is the runtime's surface as seen by keyword functions. |
 | [`Station`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Station) | Station is the wire-I/O surface for a single charging station connection. |
 | [`StationRegistration`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#StationRegistration) | StationRegistration is what the CSMS learns about a station when the operator registers it. |
@@ -85,7 +85,8 @@ Output:
 | [`SecurityProfileTLS`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#SecurityProfileTLS) | SecurityProfileTLS is TLS with HTTP Basic authentication. |
 | [`SecurityProfileClientCertificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#SecurityProfileClientCertificate) | SecurityProfileClientCertificate is TLS with a client certificate. |
 | [`ErrInvalidSecurityProfile`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#ErrInvalidSecurityProfile) | ErrInvalidSecurityProfile means a security profile is not 0 to 3. |
-| [`ErrInvalidPassword`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#ErrInvalidPassword) | ErrInvalidPassword means a station password is not the hexadecimal form of 16 to 20 bytes. |
+| [`ErrInvalidPassword`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#ErrInvalidPassword) | ErrInvalidPassword means a station password has none of the forms of Security.StationPassword. |
+| [`ErrInvalidStationID`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#ErrInvalidStationID) | ErrInvalidStationID means a station identity is too long, or has a character that a connection URL or a user name cannot carry. |
 | [`ErrInvalidStationCertificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#ErrInvalidStationCertificate) | ErrInvalidStationCertificate means the subject of a station certificate has no commonName or no organizationName, so the CSMS cannot check whose certificate it is (OCPP 1.6 Security Whitepaper, A00.FR.404 and A00.FR.405). |
 | [`ErrNotExpired`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#ErrNotExpired) | ErrNotExpired means the validity period of ExpiredCertificate has not ended. |
 | [`ErrSameStation`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#ErrSameStation) | ErrSameStation means OtherCertificate has the commonName of StationCertificate, so it does not name another station. |
