@@ -177,11 +177,18 @@ func buildProperties(rep *model.Report, version string) []property {
 		properties = append(properties, property{Name: "octane.shard", Value: rep.Shard})
 	}
 
+	if len(rep.Scores) > 0 {
+		properties = append(properties,
+			property{Name: "octane.score", Value: strconv.Itoa(rep.Score)},
+			property{Name: "octane.grade", Value: rep.Grade},
+		)
+	}
+
 	for _, one := range rep.Scores {
 		if one.OCPPVersion == version {
 			properties = append(properties,
-				property{Name: "octane.score", Value: strconv.Itoa(one.Score)},
-				property{Name: "octane.grade", Value: one.Grade},
+				property{Name: "ocpp.areas", Value: strconv.Itoa(len(one.Areas))},
+				property{Name: "ocpp.areasPassed", Value: strconv.Itoa(one.AreasPassed)},
 			)
 		}
 	}

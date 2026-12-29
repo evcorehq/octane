@@ -56,11 +56,12 @@ func writeHead(text *bytes.Buffer, rep *model.Report) {
 		return
 	}
 
-	text.WriteString("\nScore of the stories in this run. It is no certification.\n\n")
+	fmt.Fprintf(text, "\nOCTANE score of this run: **%d of 1000**, grade %s. "+
+		"An area passes when all its stories passed. The score is no certification.\n\n", rep.Score, rep.Grade)
 
 	for _, one := range rep.Scores {
-		fmt.Fprintf(text, "- OCPP %s: **%d of 1000**, grade %s, stories: %d\n",
-			one.OCPPVersion, one.Score, one.Grade, one.Stories)
+		fmt.Fprintf(text, "- OCPP %s: %d of %d areas, %d of %d stories\n",
+			one.OCPPVersion, one.AreasPassed, len(one.Areas), one.StoriesPassed, one.Stories)
 	}
 }
 

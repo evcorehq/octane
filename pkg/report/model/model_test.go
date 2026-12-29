@@ -30,8 +30,8 @@ func TestFromRunner_Summary(t *testing.T) {
 		t.Errorf("versions = %v", rep.OCPPVersions)
 	}
 
-	if len(rep.Scores) != 2 || rep.Scores[1].Score != 0 || rep.Scores[1].Stories != 1 {
-		t.Errorf("scores = %+v", rep.Scores)
+	if len(rep.Scores) != 2 || rep.Scores[1].StoriesPassed != 0 || rep.Scores[1].Stories <= 1 || rep.Grade != "E" {
+		t.Errorf("grade %q, scores = %+v; want E, and every story of OCTANE", rep.Grade, rep.Scores)
 	}
 }
 

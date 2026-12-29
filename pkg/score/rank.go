@@ -3,36 +3,9 @@
 package score
 
 import (
+	"cmp"
 	"maps"
-	"math"
 	"slices"
-
-	"github.com/evcorehq/octane/pkg/engine/rand"
-)
-
-const (
-	// samples is how often a score is calculated with other weights.
-	samples = 4000
-
-	// sampleSeed starts the random numbers. It never changes, so that the same
-	// runs always give the same range.
-	sampleSeed = 34
-
-	// minFactor is the smallest factor of a weight, and factorRange what is
-	// between it and the largest one.
-	minFactor   = 0.5
-	factorRange = 1.0
-
-	// tail is the share of the scores on each side of the 95% range.
-	tail = 0.025
-
-	// certain is the share of the calculations that a CSMS must win to rank
-	// higher.
-	certain = 0.95
-
-	// tolerance is the largest difference between two equal scores: the order
-	// of a sum changes its last digits.
-	tolerance = 1e-6
 )
 
 // Winner says which CSMS ranks higher.
@@ -45,26 +18,27 @@ const (
 	Tie          Winner = "tie"
 )
 
-// Ranking compares two CSMSs for one OCPP version.
+// Ranking compares two CSMSs for one OCPP version, over the stories that both have
+// a result for. So the numbers can differ from those of [Calculate].
 type Ranking struct {
 	OCPPVersion string `json:"ocppVersion"`
 	Winner      Winner `json:"winner"`
-	// First and Second are the scores over the stories that both CSMSs have a
-	// result for, so they can differ from the scores of [Calculate].
-	First  int `json:"first"`
-	Second int `json:"second"`
-	// FirstWins and SecondWins are the shares of the calculations with other
-	// weights that each one wins.
-	FirstWins  float64 `json:"firstWins"`
-	SecondWins float64 `json:"secondWins"`
-	// Areas holds the areas of these stories. An area that one CSMS does not have
-	// counts as 0 for it.
+	First       Side   `json:"first"`
+	Second      Side   `json:"second"`
+	// Areas holds the areas of these stories.
 	Areas   []string `json:"areas"`
 	Stories int      `json:"stories"`
 }
 
+// Side is what one of the two CSMSs passed.
+type Side struct {
+	AreasPassed   int `json:"areasPassed"`
+	StoriesPassed int `json:"storiesPassed"`
+}
+
 // Rank compares the CSMS that gave the runs first with the one that gave
-// second, for each OCPP version that both have.
+// second, for each OCPP version that both have. The one that passes more areas ranks
+// higher. When both pass as many, the number of stories decides.
 func Rank(first, second []Run) ([]Ranking, error) {
 	firsts, _, err := tallies(first)
 	if err != nil {
@@ -79,10 +53,6 @@ func Rank(first, second []Run) ([]Ranking, error) {
 	rankings := []Ranking{}
 
 	for _, version := range slices.Sorted(maps.Keys(firsts)) {
-		if seconds[version] == nil {
-			continue
-		}
-
 		one := shared(firsts[version], seconds[version])
 		other := shared(seconds[version], one)
 
@@ -106,67 +76,30 @@ func shared(stories, others []tally) []tally {
 
 // compareStories compares two lists of the same stories.
 func compareStories(version string, first, second []tally) Ranking {
-	firstModel, secondModel := newModel(first), newModel(second)
-
-	var firstWins, secondWins int
-
-	// Both get the same weights, since both have the same use cases.
-	others := secondModel.sample()
-	for index, one := range firstModel.sample() {
-		switch {
-		case one-others[index] > tolerance:
-			firstWins++
-		case others[index]-one > tolerance:
-			secondWins++
-		default:
-		}
-	}
+	one, other := scoreVersion(version, first), scoreVersion(version, second)
 
 	result := Ranking{
 		OCPPVersion: version,
 		Winner:      Tie,
-		First:       firstModel.score(lowValue),
-		Second:      secondModel.score(lowValue),
-		FirstWins:   float64(firstWins) / samples,
-		SecondWins:  float64(secondWins) / samples,
-		Stories:     len(first),
+		First:       Side{AreasPassed: one.AreasPassed, StoriesPassed: one.StoriesPassed},
+		Second:      Side{AreasPassed: other.AreasPassed, StoriesPassed: other.StoriesPassed},
+		Stories:     one.Stories,
 	}
 
+	order := cmp.Or(
+		cmp.Compare(one.AreasPassed, other.AreasPassed), cmp.Compare(one.StoriesPassed, other.StoriesPassed))
+
 	switch {
-	case result.FirstWins >= certain:
+	case order > 0:
 		result.Winner = WinnerFirst
-	case result.SecondWins >= certain:
+	case order < 0:
 		result.Winner = WinnerSecond
 	default:
 	}
 
-	for _, area := range firstModel {
-		result.Areas = append(result.Areas, area.name)
+	for _, area := range one.Areas {
+		result.Areas = append(result.Areas, area.Name)
 	}
 
 	return result
-}
-
-// sample returns the scores that other weights give.
-func (m model) sample() []float64 {
-	random := rand.Deterministic(sampleSeed)
-	factor := func() float64 { return minFactor + factorRange*random.Float64() }
-
-	scores := make([]float64, samples)
-	for index := range scores {
-		scores[index] = m.calculate(lowValue, factor)
-	}
-
-	return scores
-}
-
-// spread returns the limits of the middle 95% of the scores that other weights
-// give.
-func (m model) spread() (low, high int) {
-	scores := m.sample()
-	slices.Sort(scores)
-
-	cut := int(tail * samples)
-
-	return int(math.Round(scores[cut])), int(math.Round(scores[samples-1-cut]))
 }

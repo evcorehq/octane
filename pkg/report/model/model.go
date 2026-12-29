@@ -88,8 +88,13 @@ type Report struct {
 	// Summary holds the counts of the run.
 	Summary Summary
 
-	// Scores holds the score of this run alone for each OCPP version (ADR
-	// 0034). It is empty when no story counts for a score.
+	// Score is the score of this run alone, from 0 to 1000 over all OCPP versions
+	// (ADR 0045), and Grade its grade. Grade is empty when no story counts.
+	Score int
+	Grade string
+
+	// Scores holds the part of each OCPP version that this run has. It is empty
+	// when no story counts for a score.
 	Scores []score.VersionScore
 
 	// Stories holds the per-story reports sorted by (TestID, ScopeKey)

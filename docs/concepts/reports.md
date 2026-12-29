@@ -49,7 +49,8 @@ written with 2-space indentation and uses `schemaVersion: 1`.
 | `finishedAt`    | string  | RFC 3339 time when the run ended.                                               |
 | `durationMs`    | integer | Duration of the run in milliseconds.                                            |
 | `summary`       | object  | The counts, see below.                                                          |
-| `scores`        | array   | The score of this run for each OCPP version (ADR 0034), from its stories alone. |
+| `score`         | object  | The score of this run alone (ADR 0045), see below.                              |
+| `scores`        | array   | The part of each OCPP version that the run has.                                 |
 | `stories`       | array   | One entry for each story, sorted by `(testId, scopeKey)`.                       |
 
 ### `summary` object
@@ -65,12 +66,16 @@ written with 2-space indentation and uses `schemaVersion: 1`.
 | `cacheMisses` | integer | Stories that the result cache did not hold.                                                      |
 | `passRate`    | number  | Percentage of all stories that passed, rounded down to one decimal. Only a run in which every story passed has `100`. |
 
+### `score` object
+
+`formulaVersion`, `score` (0 to 1000) and `grade`, over OCPP 1.6, 2.0.1 and 2.1. A story
+that did not run does not pass, so a run of a few stories has a low score.
+
 ### `scores` array entries
 
-`ocppVersion`, `formulaVersion`, `score` (0 to 1000), `grade`, `supported`,
-`couldReach`, `stories` and `storySet`, as `octane score --format json` gives them. A run of a few
-stories rates those stories only. Compare two scores only when their `storySet` is
-the same.
+`ocppVersion`, `formulaVersion`, `score` (0 to 1000, for the areas of this version),
+`grade`, `areas`, `areasPassed`, `areasCouldPass`, `stories`, `storiesPassed` and
+`storySet`. Compare two scores only when their `storySet` is the same.
 
 ### `stories` array entries
 
