@@ -99,6 +99,8 @@ func TestEndpointSHA(t *testing.T) {
 		{Security: api.Security{StationCertificate: two}},
 		{Security: api.Security{ExpiredCertificate: one}},
 		{Security: api.Security{StationCertificate: one, ExpiredCertificate: two}},
+		{Security: api.Security{DefaultProfile: api.SecurityProfileBasicAuth}},
+		{Security: api.Security{StationID: "EVSE-7"}},
 	} {
 		sum, err := endpointSHA(cfg)
 		if err != nil {

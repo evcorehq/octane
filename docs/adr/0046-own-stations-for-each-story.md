@@ -6,6 +6,8 @@
 - **Constitution principles touched:** IV (Determinism) — kept; XI (Conformance
   Is Verified On the Wire) — kept; XII (No CSMS-specific adaptation) — kept
 - **Amends:** ADR 0007 (`State` also has `StationID`)
+- **Amended by:** ADR 0048 — with `--station-id`, the identity of the run stands in place
+  of `CP01`
 
 ## Context
 

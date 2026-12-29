@@ -89,7 +89,7 @@ func registerSubprotocolKeywords(version api.OCPPVersion) {
 			" {subprotocols:string} to the CSMS",
 		Layer:       api.LayerDomain,
 		OCPPVersion: version,
-		Func:        offerSubprotocols,
+		Func:        offerSubprotocols(version),
 		Requirement: handshakeRequirement(version),
 	})
 

@@ -50,6 +50,8 @@ func FuzzMatchPayload(f *testing.F) {
 		{`{"a":1.50}`, `{"a":1.5}`},
 		{`{"a":1e999999999}`, `{"a":1e999999999}`},
 		{`{"a":[null,true,[{}]]}`, `{"a":[[{}],true,null]}`},
+		// A name that the story never kept is a fault of the story, not of the CSMS.
+		{`{"a":"<two!one>"}`, `{"a":1}`},
 	} {
 		f.Add([]byte(seed[0]), []byte(seed[1]))
 	}
@@ -66,8 +68,8 @@ func FuzzMatchPayload(f *testing.F) {
 		}
 
 		err = match(mock.NewMockState(), "CP01", want, got)
-		if err != nil && !errors.Is(err, errMismatch) {
-			t.Fatalf("match error = %v, want an errMismatch", err)
+		if err != nil && !errors.Is(err, errMismatch) && !errors.Is(err, errNotKept) {
+			t.Fatalf("match error = %v, want an errMismatch or an errNotKept", err)
 		}
 
 		if err := match(mock.NewMockState(), "CP01", got, got); err != nil && !holdsName(got) {

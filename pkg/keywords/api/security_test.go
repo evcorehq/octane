@@ -10,6 +10,7 @@ import (
 	"crypto/x509/pkix"
 	"encoding/hex"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -101,16 +102,22 @@ func TestSecurityValidate(t *testing.T) {
 	t.Parallel()
 
 	for name, password := range map[string]string{
-		"not hexadecimal": "zz112233445566778899aabbccddeeff",
-		"15 bytes":        "00112233445566778899aabbccddee",
-		"21 bytes":        "00112233445566778899aabbccddeeff0011223344",
+		"15 characters":            "abcdefghijklmno",
+		"65 characters":            strings.Repeat("a", 65),
+		"space":                    "a password with spaces",
+		"not ASCII":                "contraseña-de-CP01",
+		"line end":                 "abcdefghijklmnop\n",
+		"15 bytes, no hexadecimal": "0011223344zz",
 	} {
-		if err := (api.Security{StationPassword: password}).Validate(); err == nil {
-			t.Errorf("%s: Validate gave no error", name)
+		err := (api.Security{StationPassword: password}).Validate()
+		if !errors.Is(err, api.ErrInvalidPassword) || strings.Contains(err.Error(), password) {
+			t.Errorf("%s: Validate = %v, want ErrInvalidPassword without the password", name, err)
 		}
 	}
 
-	for _, password := range []string{"", testPassword, testPassword + "00112233"} {
+	for _, password := range []string{
+		"", testPassword, testPassword + "00112233", "abcdefghijklmnop", "aA0*-_=:+|@.aA0*", strings.Repeat("a", 64),
+	} {
 		if err := (api.Security{StationPassword: password}).Validate(); err != nil {
 			t.Errorf("Validate(%q): %v", password, err)
 		}
@@ -219,15 +226,68 @@ func TestSecurityNextPassword(t *testing.T) {
 		t.Errorf("NextPassword = %q, want the hexadecimal form of printable characters", next)
 	}
 
-	if got, err := security.Password(); got != testPassword || err != nil {
-		t.Errorf("Password = %q, %v", got, err)
-	}
-
-	if _, err := (api.Security{}).Password(); !errors.Is(err, api.ErrNotSupported) || err.Error() == "" {
-		t.Errorf("Password without a password: error %v, want ErrNotSupported", err)
-	}
-
 	if got := (api.Security{}).NextPassword(); got != "" {
 		t.Errorf("NextPassword without a password = %q, want none", got)
+	}
+}
+
+// The password has one form in the settings, and the form of each OCPP version
+// on the wire (ADR 0048).
+func TestSecurityPassword(t *testing.T) {
+	t.Parallel()
+
+	const (
+		text   = "secret-of-CP01:ok"
+		long   = "a-password-of-24-letters"
+		digits = "00112233445566778899"
+	)
+
+	for name, test := range map[string]struct {
+		password string
+		version  api.OCPPVersion
+		want     string
+	}{
+		"hexadecimal, 1.6":        {testPassword, api.OCPP16, testPassword},
+		"hexadecimal, 2.0.1":      {testPassword, api.OCPP201, testPassword},
+		"text, 1.6":               {text, api.OCPP16, hex.EncodeToString([]byte(text))},
+		"text, 2.0.1":             {text, api.OCPP201, text},
+		"text, 2.1":               {text, api.OCPP21, text},
+		"long text, 2.1":          {long, api.OCPP21, long},
+		"long text, 1.6":          {long, api.OCPP16, ""},
+		"10 bytes are text, 1.6":  {digits, api.OCPP16, hex.EncodeToString([]byte(digits))},
+		"10 bytes are text, 2.1":  {digits, api.OCPP21, digits},
+		"no password":             {"", api.OCPP16, ""},
+		"no password, OCPP 2.0.1": {"", api.OCPP201, ""},
+	} {
+		got, err := api.Security{StationPassword: test.password}.Password(test.version)
+		if got != test.want || errors.Is(err, api.ErrNotSupported) != (test.want == "") {
+			t.Errorf("%s: Password = %q, %v; want %q", name, got, err, test.want)
+		}
+	}
+}
+
+func TestSecurityIdentity(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct{ id, station, want string }{
+		{"", "CP01", "CP01"},
+		{"EVSE-7", "CP01", "EVSE-7"},
+		{"EVSE-7", "CP02", "CP02"},
+	} {
+		if got := (api.Security{StationID: test.id}).Identity(test.station); got != test.want {
+			t.Errorf("Identity(%q) with StationID %q = %q, want %q", test.station, test.id, got, test.want)
+		}
+	}
+
+	for _, id := range []string{"CP:01", "CP\n01", "CP\xff", strings.Repeat("a", 49)} {
+		if err := (api.Security{StationID: id}).Validate(); !errors.Is(err, api.ErrInvalidStationID) {
+			t.Errorf("Validate with StationID %q = %v, want ErrInvalidStationID", id, err)
+		}
+	}
+
+	for _, id := range []string{"RDAM|123", "Station 7", strings.Repeat("ñ", 48)} {
+		if err := (api.Security{StationID: id}).Validate(); err != nil {
+			t.Errorf("Validate with StationID %q: %v", id, err)
+		}
 	}
 }

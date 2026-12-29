@@ -55,6 +55,11 @@ type runFlagsT struct {
 	fleetEndpoint     string
 	fleetCSMSEndpoint string
 
+	// How a station proves its identity in a step that names no security
+	// profile (ADR 0048).
+	securityProfile int
+	stationID       string
+
 	// Settings for security profiles (ADR 0027).
 	csmsBasicAuthEndpoint string
 	csmsTLSEndpoint       string
@@ -170,6 +175,7 @@ func registerStoryRunFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerRunExecutionFlags(cmd, flags)
 	registerSkipsFlag(cmd, flags)
 	registerRunConnectionFlag(cmd, flags)
+	registerRunIdentityFlags(cmd, flags)
 	registerRunSecurityFlags(cmd, flags)
 	registerRunValuesFlag(cmd, flags)
 	registerRunCertificateFlags(cmd, flags)
@@ -307,7 +313,7 @@ func registerRunReportFlags(cmd *cobra.Command, flags *runFlagsT) {
 
 	cmdFlags.BoolVar(
 		&flags.ownStations,
-		"own-stations",
+		flagOwnStations,
 		false,
 		"give the stations of each story an identity of their own, such as CP01-1f3a9c2e (ADR 0046)",
 	)
@@ -398,7 +404,7 @@ func newRunnerConfig(
 		CSMSEndpoint:  flags.csmsEndpoint,
 		Control:       newControlClient(flags),
 		Fleet:         newFleetClient(flags),
-		Security:      mustSecurity(flags),
+		Security:      mustSecurity(flags, cfg.OCPPVersion),
 		Values:        mustValues(flags.valuesFile),
 		Skips:         mustSkips(flags),
 		Parameters:    cfg.Parameters,

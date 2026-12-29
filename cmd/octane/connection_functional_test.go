@@ -26,6 +26,8 @@ csmsCaFile: tls/ca.pem
 controlEndpoint: http://adapter:5
 controlTokenEnv: MY_TOKEN
 stationPasswordEnv: MY_PASSWORD
+securityProfile: 2
+stationId: EVSE-7
 `
 
 // parseRunFlags returns the flags of "octane run" with args.
@@ -68,9 +70,29 @@ func TestApplyConnection(t *testing.T) {
 		"control":     {flags.controlEndpoint, "http://adapter:5"},
 		"token":       {secret(flags.controlTokenEnv, controlTokenEnv), "token"},
 		"password":    {secret(flags.stationPasswordEnv, stationPasswordEnv), "password"},
+		"station id":  {flags.stationID, "EVSE-7"},
 	} {
 		if pair[0] != pair[1] {
 			t.Errorf("%s = %q, want %q", name, pair[0], pair[1])
+		}
+	}
+}
+
+// The security profile of the file counts, unless the flag is there: also 0.
+func TestApplyConnection_SecurityProfile(t *testing.T) {
+	t.Setenv("MY_TOKEN", "token")
+	t.Setenv("MY_PASSWORD", "password")
+
+	path := writeFile(t, t.TempDir(), "csms.yaml", fullProfile)
+
+	for want, args := range map[int][]string{
+		2: {"--connection", path},
+		0: {"--connection", path, "--security-profile", "0"},
+	} {
+		cmd, flags := parseRunFlags(t, args...)
+
+		if err := applyConnection(cmd, flags); err != nil || flags.securityProfile != want {
+			t.Errorf("%v: security profile %d, %v; want %d", args, flags.securityProfile, err, want)
 		}
 	}
 }
