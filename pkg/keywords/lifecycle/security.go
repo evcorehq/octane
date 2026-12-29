@@ -226,7 +226,7 @@ func profileDial(
 		return "", none, err
 	}
 
-	return stationURL(base, station), options, nil
+	return stationURL(base, StationID(state, station)), options, nil
 }
 
 // prove adds the password or the certificate of the station to options.
@@ -313,7 +313,7 @@ func basicAuth(
 		}
 	}
 
-	credentials := &transport.BasicAuth{Username: station, Password: password}
+	credentials := &transport.BasicAuth{Username: StationID(state, station), Password: password}
 
 	if proof == credentialWrong {
 		// One changed bit makes another password of the same length.

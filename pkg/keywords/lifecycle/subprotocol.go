@@ -65,7 +65,7 @@ func offerSubprotocols(
 		return fmt.Errorf("lifecycle: station %q: %w", handle, errNoCSMSEndpoint)
 	}
 
-	url := stationURL(baseURL, handle)
+	url := stationURL(baseURL, StationID(state, handle))
 
 	offer := &subprotocolOffer{station: handle, requested: requested}
 

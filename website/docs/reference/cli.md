@@ -85,6 +85,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--report-format` | strings | `json,junit,robot` | Reports to write, separated by commas: `json`, `junit`, `robot`, `html`, `markdown`, `csv`, or `all`. `octane.json` is always written (ADR 0043). |
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
 | `--no-trace-on-pass` | bool | `false` | Omit wire traces from reports for stories that passed. |
+| `--own-stations` | bool | `false` | Give the stations of each story an identity of their own, such as `CP01-1f3a9c2e`, so that no story changes another one. The CSMS must accept them, or an adapter must register them (ADR 0046). |
 
 **Output.** A one-line summary on stdout, followed by the report location:
 

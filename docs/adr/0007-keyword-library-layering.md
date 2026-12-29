@@ -8,6 +8,7 @@
 - **Amended:** 2026-12-21 — by ADR 0025: `Station` also has `SendText`
   and `ExpectText`, which move one OCPP-J message as JSON text
 - **Amended:** 2026-12-25 — by ADR 0027: `State` also has `Security`
+- **Amended:** 2026-12-29 — by ADR 0046: `State` also has `StationID`
 - **Amended:** 2026-12-26 — a suggestion has a Levenshtein distance of 5 or
   less in the words of the pattern, without the values of the step, and is a step
   of the OCPP version of the story
