@@ -24,6 +24,9 @@
 //	POST /v1/stations/{stationId}/payments           pay at a payment terminal (OCPP 2.1)
 //	POST /v1/stations/{stationId}/qr-code-scans      scan the QR code of a station (OCPP 2.1)
 //
+// The query of a command has the OCPP version, because the body is the payload:
+// ?ocppVersion=2.0.1.
+//
 // The client passes OCPP values (statuses, action names, payloads) as the
 // caller gives them. It builds no OCPP message. The adapter rejects a value
 // the specification does not allow with an [*Error] whose Code is

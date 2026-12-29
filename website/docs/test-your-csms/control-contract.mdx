@@ -46,7 +46,7 @@ The CSMS knows the station, accepts its connection, and accepts its
 |---|---|---|
 | `ocppVersion` | `1.6`, `2.0.1` or `2.1` | Required. The version that the station speaks from now on. |
 | `securityProfile` | 0 to 3 | The security profile that the station must use. Without it: 0, no security. OCTANE sends the value of `--security-profile` when the story names no profile. |
-| `basicAuthPassword` | text | For profiles 1 and 2. In OCPP 1.6 the hexadecimal form of the password, as in the key `AuthorizationKey`. In OCPP 2.x the password itself. |
+| `basicAuthPassword` | text | For profiles 1 and 2. In OCPP 1.6 the 16 to 20 bytes of the password in hexadecimal digits, as in the key `AuthorizationKey`. In OCPP 2.x the password itself: 16 to 64 letters, digits and the characters `*-_=:+\|@.` |
 | `serialNumber` | text | For profile 3: the `commonName` of the client certificate |
 | `organizationName` | text | For profile 3: the `organizationName` of the client certificate |
 
@@ -64,16 +64,19 @@ Some CSMSs make the password of a station and take none from the operator. The a
 
 ## Send a command
 
-`POST /v1/stations/{stationId}/commands/{action}` → `202`
+`POST /v1/stations/{stationId}/commands/{action}?ocppVersion={version}` → `202`
 
 The CSMS sends the OCPP request `{action}` to the station, with the body as its payload.
 
 ```http
-POST /v1/stations/CP01/commands/ReserveNow
+POST /v1/stations/CP01/commands/ReserveNow?ocppVersion=1.6
 
 {"connectorId": 1, "expiryDate": "2027-01-01T12:00:00Z", "idTag": "AABBCC", "reservationId": 1}
 ```
 
+- `ocppVersion` is the version that the station speaks: `1.6`, `2.0.1` or `2.1`. Answer
+  `400` when a CSMS does not send `{action}` in that version. For example, only OCPP 1.6
+  has `ChangeConfiguration`.
 - Answer before the station does. In a story, the station answers only after this call
   has ended.
 - A station that rejects the command, or answers with a `CALLERROR`, is no error of this
@@ -116,7 +119,7 @@ The CSMS knows the token, and answers `Authorize` with this status.
 | `expiryDate` | date and time | When the token expires |
 | `type` | text | OCPP 2.x, required: the type of the token, such as `ISO14443`, `Central` or `eMAID` |
 | `parentIdTag` | text | OCPP 1.6: the parent of the token |
-| `groupId` | text | OCPP 2.x: the group of the token. OCTANE provisions the token of the group first. |
+| `groupIdToken` | object | OCPP 2.x: the group of the token. It has the required members `idToken` and `type`. |
 | `account` | object | OCPP 2.1: what the CSMS knows about the driver |
 
 A member that the version does not have gets `400 invalid_request`, and so does a value
@@ -125,7 +128,11 @@ that breaks its rules:
 | Rule | OCPP 1.6 | OCPP 2.0.1 | OCPP 2.1 |
 |---|---|---|---|
 | Longest token, and longest group | 20 characters | 36 characters | 255 characters |
-| `type` | none | `Central`, `eMAID`, `ISO14443`, `ISO15693`, `KeyCode`, `Local` or `MacAddress` | a text of at most 20 characters |
+| `type`, also of the group | none | `Central`, `eMAID`, `ISO14443`, `ISO15693`, `KeyCode`, `Local` or `MacAddress` | a text of at most 20 characters |
+
+```json
+{"ocppVersion": "2.0.1", "status": "Accepted", "type": "ISO14443", "groupIdToken": {"idToken": "GROUP01", "type": "Central"}}
+```
 
 The members of `account`: `balance` is the money on a prepaid card, `tariff` is a
 `TariffType` without `validFrom`, and `energyTransfer` is the list of the

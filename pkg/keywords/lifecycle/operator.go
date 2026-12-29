@@ -16,7 +16,7 @@ const (
 	provisionIDToken        = "the operator has provisioned id token {idTag:string}"
 	withStatus              = " with status {status:string}"
 	ofType                  = " of type {type:string}"
-	inGroup                 = " in group {group:string}"
+	inGroup                 = " in group {group:string} of type {groupType:string}"
 	andAccount              = " and account {account:any}"
 	patternProvisionIDToken = provisionIDToken + withStatus
 	patternProvisionTyped   = provisionIDToken + ofType + withStatus
@@ -70,7 +70,7 @@ func registerIDTokenKeywords(version api.OCPPVersion) {
 //	the operator has provisioned id token {idTag:string} with status {status:string}
 //	the operator has provisioned id token {idTag:string} with parentIdTag {parentIdTag:string} and status {status:string}
 //	the operator has provisioned id token {idTag:string} of type {type:string} with status {status:string}
-//	the operator has provisioned id token {idTag:string} of type {type:string} in group {group:string} with status {status:string}
+//	the operator has provisioned id token {idTag:string} of type {type:string} in group {group:string} of type {groupType:string} with status {status:string}
 //	the operator has provisioned id token {idTag:string} of type {type:string} with status {status:string} and account {account:any}
 //
 // The account is a JSON object with what the CSMS knows about the driver in
@@ -91,7 +91,8 @@ func operatorProvisionedIDTag(version api.OCPPVersion) api.Func {
 
 		if args.Has("group") {
 			token.GroupID = args.String("group")
-			what += fmt.Sprintf(", in group %q", token.GroupID)
+			token.GroupType = args.String("groupType")
+			what += fmt.Sprintf(", in group %q of type %q", token.GroupID, token.GroupType)
 		}
 
 		if args.Has("parentIdTag") {

@@ -25,6 +25,8 @@ const (
 // Command is a command that an operator asks the CSMS to send to a station.
 type Command struct {
 	Station string
+	// Version is the OCPP version of the story.
+	Version api.OCPPVersion
 	Action  string
 	Payload json.RawMessage
 	// Shown is the payload for the log, without a password.
@@ -56,7 +58,11 @@ func AskCommand(ctx context.Context, state api.State, command Command) error {
 	what := fmt.Sprintf("ask the CSMS to send %s to station %q with payload %s", command.Action, station, command.Shown)
 
 	return OperatorStep(state, what, func(control api.Controller) error {
-		ask := func() error { return control.SendCommand(ctx, station, command.Action, command.Payload) }
+		ask := func() error {
+			return control.SendCommand(ctx, station, api.Command{
+				OCPPVersion: command.Version.String(), Action: command.Action, Payload: command.Payload,
+			})
+		}
 
 		if err := PauseAfterAnswer(ctx, state, command.Station); err != nil {
 			return err

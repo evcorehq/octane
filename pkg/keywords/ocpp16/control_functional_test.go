@@ -47,7 +47,7 @@ func controlCases() []controlCase {
 			args:    map[string]any{"idTag": "AABBCC", "status": "Blocked"},
 			wantCall: mock.ControlCall{
 				Operation: "ProvisionIDToken",
-				Args:      []string{"AABBCC", "1.6", "Blocked", "", "", ""},
+				Args:      []string{"AABBCC", "1.6", "Blocked", "", "", "", ""},
 			},
 		},
 		{
@@ -75,14 +75,14 @@ func controlCases() []controlCase {
 			},
 			wantCall: mock.ControlCall{
 				Operation: "SendCommand",
-				Args:      []string{"CP01", "RemoteStartTransaction", `{"connectorId":1,"idTag":"AABBCC"}`},
+				Args:      []string{"CP01", "RemoteStartTransaction", `{"connectorId":1,"idTag":"AABBCC"}`, "1.6"},
 			},
 		},
 		{
 			name:     "ask the CSMS to send a command without fields",
 			pattern:  patternOperatorAsksCommand,
 			args:     map[string]any{"action": "ClearCache", "station": "CP01"},
-			wantCall: mock.ControlCall{Operation: "SendCommand", Args: []string{"CP01", "ClearCache", `{}`}},
+			wantCall: mock.ControlCall{Operation: "SendCommand", Args: []string{"CP01", "ClearCache", `{}`, "1.6"}},
 		},
 	}
 }

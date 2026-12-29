@@ -61,12 +61,13 @@ func (c *Controller) SetBootNotificationResponse(_ context.Context, stationID, s
 // ProvisionIDToken implements [api.Controller].
 func (c *Controller) ProvisionIDToken(_ context.Context, idTag string, token api.IDToken) error {
 	return c.record("ProvisionIDToken",
-		idTag, token.OCPPVersion, token.Status, token.Type, token.GroupID, string(token.Account))
+		idTag, token.OCPPVersion, token.Status, token.Type, token.GroupID, token.GroupType,
+		string(token.Account))
 }
 
 // SendCommand implements [api.Controller].
-func (c *Controller) SendCommand(_ context.Context, stationID, action string, payload json.RawMessage) error {
-	return c.record("SendCommand", stationID, action, string(payload))
+func (c *Controller) SendCommand(_ context.Context, stationID string, command api.Command) error {
+	return c.record("SendCommand", stationID, command.Action, string(command.Payload), command.OCPPVersion)
 }
 
 // LimitTransaction implements [api.Controller].

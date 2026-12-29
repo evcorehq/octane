@@ -51,6 +51,39 @@ async function csms(done: number, method: string, path: string, body: unknown): 
 // region operations
 const id = encodeURIComponent;
 
+// Each version of OCPP has its own commands. The file cannot say which.
+const ACTIONS_16 = [
+  'CancelReservation', 'CertificateSigned', 'ChangeAvailability', 'ChangeConfiguration',
+  'ClearCache', 'ClearChargingProfile', 'DataTransfer', 'DeleteCertificate',
+  'ExtendedTriggerMessage', 'GetCompositeSchedule', 'GetConfiguration',
+  'GetDiagnostics', 'GetInstalledCertificateIds', 'GetLocalListVersion', 'GetLog',
+  'InstallCertificate', 'RemoteStartTransaction', 'RemoteStopTransaction', 'ReserveNow',
+  'Reset', 'SendLocalList', 'SetChargingProfile', 'SignedUpdateFirmware',
+  'TriggerMessage', 'UnlockConnector', 'UpdateFirmware',
+];
+const ACTIONS_201 = [
+  'CancelReservation', 'CertificateSigned', 'ChangeAvailability', 'ClearCache',
+  'ClearChargingProfile', 'ClearDisplayMessage', 'ClearVariableMonitoring',
+  'CostUpdated', 'CustomerInformation', 'DataTransfer', 'DeleteCertificate',
+  'GetBaseReport', 'GetChargingProfiles', 'GetCompositeSchedule', 'GetDisplayMessages',
+  'GetInstalledCertificateIds', 'GetLocalListVersion', 'GetLog', 'GetMonitoringReport',
+  'GetReport', 'GetTransactionStatus', 'GetVariables', 'InstallCertificate',
+  'PublishFirmware', 'RequestStartTransaction', 'RequestStopTransaction', 'ReserveNow',
+  'Reset', 'SendLocalList', 'SetChargingProfile', 'SetDisplayMessage',
+  'SetMonitoringBase', 'SetMonitoringLevel', 'SetNetworkProfile',
+  'SetVariableMonitoring', 'SetVariables', 'TriggerMessage', 'UnlockConnector',
+  'UnpublishFirmware', 'UpdateFirmware',
+];
+const ACTIONS_21 = [
+  ...ACTIONS_201,
+  'AFRRSignal', 'AdjustPeriodicEventStream', 'ChangeTransactionTariff',
+  'ClearDERControl', 'ClearTariffs', 'GetDERControl', 'GetPeriodicEventStream',
+  'GetTariffs', 'NotifyAllowedEnergyTransfer', 'NotifyWebPaymentStarted',
+  'RequestBatterySwap', 'SetDERControl', 'SetDefaultTariff', 'UpdateDynamicSchedule',
+  'UsePriorityCharging',
+];
+const ACTIONS = new Map([['1.6', ACTIONS_16], ['2.0.1', ACTIONS_201], ['2.1', ACTIONS_21]]);
+
 // One function for each operationId of the file that My CSMS has an API for.
 const operations = {
   registerStation({request}: Context): Promise<Answer> | Answer {
@@ -85,8 +118,12 @@ const operations = {
     return csms(204, 'PUT', `/stations/${station}/boot-notification`, request.requestBody);
   },
 
-  sendCommand({request}: Context): Promise<Answer> {
+  sendCommand({request}: Context): Promise<Answer> | Answer {
     const {stationId, action} = request.params as Record<string, string>;
+    const version = request.query.ocppVersion as string;
+    if (!ACTIONS.get(version)?.includes(action)) {
+      return failure(400, 'invalid_request', `a CSMS sends no ${action} in OCPP ${version}`);
+    }
     const sent = csms(202, 'POST', `/stations/${id(stationId)}/commands/${id(action)}`, request.requestBody);
     // My CSMS answers when the station has answered, and the station answers only
     // after this call. So wait for an early refusal, and no longer.

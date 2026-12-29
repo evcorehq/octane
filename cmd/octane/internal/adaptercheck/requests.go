@@ -19,8 +19,10 @@ const (
 	// longCardPath holds an id token of 37 characters, one more than OCPP 2.0.1
 	// allows (Part 2, section 2.28).
 	longCardPath = "/v1/id-tokens/OCTANE-CHECK-0123456789-0123456789-01"
-	commandPath  = stationPath + "/commands/ClearCache"
-	unknownPath  = "/v1/stations/OCTANE-UNKNOWN/commands/ClearCache"
+	commandPath  = stationPath + "/commands/"
+	clearCache16 = commandPath + "ClearCache?ocppVersion=1.6"
+	clearCache21 = commandPath + "ClearCache?ocppVersion=2.1"
+	unknownPath  = "/v1/stations/OCTANE-UNKNOWN/commands/ClearCache?ocppVersion=2.1"
 
 	// printable is a password of OCPP 2.x, with characters that each version of
 	// OCPP allows, and hexadecimal its hexadecimal form for OCPP 1.6.
@@ -105,7 +107,7 @@ func requests() []request {
 	return []request{
 		put("Register a station of OCPP 1.6", stationPath, station16),
 		put("Register it again", stationPath, station16),
-		ask("Send a command (OCPP 1.6)", post, commandPath, `{}`, accepted),
+		ask("Send a command (OCPP 1.6)", post, clearCache16, `{}`, accepted),
 		put("Answer a BootNotification with Pending", boot, `{"status":"Pending","interval":60}`),
 		put("Answer a BootNotification with Rejected", boot, `{"status":"Rejected","interval":60}`),
 		put("Answer a BootNotification with Accepted", boot, `{"status":"Accepted","interval":300}`),
@@ -123,11 +125,14 @@ func requests() []request {
 		put("Register a station of OCPP 2.1", stationPath, `{"ocppVersion":"2.1"}`),
 		secured("Set a password (OCPP 2.1)", "2.1", printable),
 		put("Register it again without security", stationPath, `{"ocppVersion":"2.1"}`),
-		ask("Send a command (OCPP 2.1)", post, commandPath, `{}`, accepted),
+		ask("Send a command (OCPP 2.1)", post, clearCache21, `{}`, accepted),
 		put("Provision an id token of OCPP 2.0.1", cardPath,
 			`{"ocppVersion":"2.0.1","status":"Accepted","type":"ISO14443"}`),
 		put("Provision an id token of OCPP 2.1", cardPath,
 			`{"ocppVersion":"2.1","status":"Accepted","type":"ISO14443"}`),
+		put("Give an id token a group (OCPP 2.0.1)", cardPath,
+			`{"ocppVersion":"2.0.1","status":"Accepted","type":"ISO14443",`+
+				`"groupIdToken":{"idToken":"OCTANE-GROUP","type":"Central"}}`),
 		put("Give an id token an account", cardPath,
 			`{"ocppVersion":"2.1","status":"Accepted","type":"ISO14443","account":{"balance":10}}`),
 		ask("Limit a transaction", http.MethodPut, stationPath+"/transaction-limit", `{"maxCost":5}`, done),
@@ -169,7 +174,18 @@ func wrongRequests() []request {
 			`{"ocppVersion":"2.0.1","status":"Accepted","type":"ISO14443","account":{"balance":10}}`),
 		wrong("Refuse an id token of OCPP 2.0.1 with 37 characters", http.MethodPut, longCardPath,
 			`{"ocppVersion":"2.0.1","status":"Accepted","type":"Central"}`),
-		wrong("Refuse a command payload that is a list", http.MethodPost, commandPath, `[]`),
+		wrong("Refuse a group of an id token without a type", http.MethodPut, cardPath,
+			`{"ocppVersion":"2.0.1","status":"Accepted","type":"ISO14443","groupIdToken":{"idToken":"OCTANE-GROUP"}}`),
+		wrong("Refuse a password of OCPP 1.6 that is not hexadecimal", http.MethodPut, stationPath,
+			`{"ocppVersion":"1.6","securityProfile":1,"basicAuthPassword":"`+printable+`"}`),
+		wrong("Refuse a password of OCPP 2.1 with 15 characters", http.MethodPut, stationPath,
+			`{"ocppVersion":"2.1","securityProfile":1,"basicAuthPassword":"`+printable[1:]+`"}`),
+		wrong("Refuse a command payload that is a list", http.MethodPost, clearCache21, `[]`),
+		wrong("Refuse a command without an OCPP version", http.MethodPost, commandPath+"ClearCache", `{}`),
+		wrong("Refuse a command of OCPP 1.6 for OCPP 2.0.1", http.MethodPost,
+			commandPath+"ChangeConfiguration?ocppVersion=2.0.1", `{}`),
+		wrong("Refuse a command of OCPP 2.1 for OCPP 2.0.1", http.MethodPost,
+			commandPath+"SetDefaultTariff?ocppVersion=2.0.1", `{}`),
 		{
 			name: "Refuse a command for an unknown station", method: http.MethodPost, path: unknownPath, body: `{}`,
 			want: http.StatusNotFound,

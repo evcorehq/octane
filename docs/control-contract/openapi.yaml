@@ -154,7 +154,19 @@ paths:
       summary: Ask the CSMS to send a command
       description: |
         The body is the payload of the request that the CSMS sends. A station
-        that refuses the command is no error of this call.
+        that refuses the command is no error of this call. An action that a CSMS
+        does not send in ocppVersion gets `400 invalid_request`.
+      parameters:
+        - name: ocppVersion
+          in: query
+          required: true
+          description: |
+            The version of OCPP that the station speaks. It decides which actions
+            the CSMS can send: ChangeConfiguration is one of OCPP 1.6 only, and
+            SetDefaultTariff one of OCPP 2.1 only.
+          schema:
+            type: string
+            enum: ["1.6", "2.0.1", "2.1"]
       requestBody:
         required: true
         content:
@@ -376,13 +388,27 @@ components:
             The password that the station uses from now on, in the form of
             basicAuthPassword in the request.
     Station:
+      description: |
+        ocppVersion says which version of OCPP the station speaks from now on. It
+        decides the form of the password.
+      oneOf:
+        - $ref: "#/components/schemas/Station16"
+        - $ref: "#/components/schemas/Station2"
+      discriminator:
+        propertyName: ocppVersion
+        mapping:
+          "1.6": "#/components/schemas/Station16"
+          "2.0.1": "#/components/schemas/Station2"
+          "2.1": "#/components/schemas/Station2"
+    Station16:
       type: object
+      description: A station of OCPP 1.6.
       additionalProperties: false
       required: [ocppVersion]
       properties:
         ocppVersion:
           type: string
-          enum: ["1.6", "2.0.1", "2.1"]
+          enum: ["1.6"]
         securityProfile:
           type: integer
           minimum: 0
@@ -390,10 +416,42 @@ components:
           default: 0
         basicAuthPassword:
           type: string
+          pattern: "^([0-9a-fA-F]{2}){16,20}$"
           description: |
-            For security profiles 1 and 2. In OCPP 1.6, the hexadecimal form of
-            the password, as in the key AuthorizationKey. In OCPP 2.x, the
-            password.
+            For security profiles 1 and 2: the 16 to 20 bytes of the password as
+            hexadecimal digits, as in the key AuthorizationKey (Security
+            Whitepaper, A00.FR.205).
+        serialNumber:
+          type: string
+          description: |
+            For security profile 3: the commonName of the client certificate.
+        organizationName:
+          type: string
+          description: |
+            For security profile 3: the organizationName of the client
+            certificate.
+    Station2:
+      type: object
+      description: A station of OCPP 2.0.1 or OCPP 2.1.
+      additionalProperties: false
+      required: [ocppVersion]
+      properties:
+        ocppVersion:
+          type: string
+          enum: ["2.0.1", "2.1"]
+        securityProfile:
+          type: integer
+          minimum: 0
+          maximum: 3
+          default: 0
+        basicAuthPassword:
+          type: string
+          minLength: 16
+          maxLength: 64
+          pattern: "^[a-zA-Z0-9*_=:+|@.-]*$"
+          description: |
+            For security profiles 1 and 2: the password itself, a passwordString
+            of 16 to 64 characters (Part 2, A00.FR.205).
         serialNumber:
           type: string
           description: |
@@ -498,11 +556,28 @@ components:
           description: |
             An IdTokenEnumType (Part 2, section 3.43). NoAuthorization is not here:
             its idToken is empty, so there is nothing to provision.
-        groupId:
-          type: string
-          maxLength: 36
-          pattern: "^[a-zA-Z0-9*_=:+|@.-]*$"
-          description: The idToken of the groupIdToken.
+        groupIdToken:
+          type: object
+          description: |
+            The group of the id token, an IdTokenType like the token itself.
+          additionalProperties: false
+          required: [idToken, type]
+          properties:
+            idToken:
+              type: string
+              minLength: 1
+              maxLength: 36
+              pattern: "^[a-zA-Z0-9*_=:+|@.-]*$"
+            type:
+              type: string
+              enum:
+                - Central
+                - eMAID
+                - ISO14443
+                - ISO15693
+                - KeyCode
+                - Local
+                - MacAddress
     IdToken21:
       type: object
       description: |
@@ -543,11 +618,24 @@ components:
             Any text. Part 2 - Appendices, section 7.1 has the standard values,
             such as ISO14443, eMAID or VIN. The idToken of NoAuthorization is
             empty, so there is nothing to provision.
-        groupId:
-          type: string
-          maxLength: 255
-          pattern: "^[a-zA-Z0-9*_=:+|@.-]*$"
-          description: The idToken of the groupIdToken.
+        groupIdToken:
+          type: object
+          description: |
+            The group of the id token, an IdTokenType like the token itself.
+          additionalProperties: false
+          required: [idToken, type]
+          properties:
+            idToken:
+              type: string
+              minLength: 1
+              maxLength: 255
+              pattern: "^[a-zA-Z0-9*_=:+|@.-]*$"
+            type:
+              type: string
+              minLength: 1
+              maxLength: 20
+              not:
+                enum: [NoAuthorization]
         account:
           $ref: "#/components/schemas/Account"
     Account:

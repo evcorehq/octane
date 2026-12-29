@@ -14,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"path"
 	"strings"
 	"testing"
 
@@ -56,7 +57,9 @@ func allowed(req *http.Request) bool {
 		return false
 	case strings.Count(req.URL.Path, "/") == strings.Count("/v1/stations/x", "/") &&
 		strings.HasPrefix(req.URL.Path, "/v1/stations/"):
-		return body["ocppVersion"] != nil
+		return allowedStation(body)
+	case strings.Contains(req.URL.Path, "/commands/"):
+		return allowedCommand(path.Base(req.URL.Path), req.URL.Query().Get("ocppVersion"))
 	case strings.HasPrefix(req.URL.Path, "/v1/id-tokens/"):
 		return allowedToken(strings.TrimPrefix(req.URL.Path, "/v1/id-tokens/"), body)
 	default:
@@ -64,9 +67,39 @@ func allowed(req *http.Request) bool {
 	}
 }
 
+// allowedStation tells whether the password of a station has the form of its OCPP
+// version, as far as the check asks for it.
+func allowedStation(body map[string]any) bool {
+	password, hasPassword := body["basicAuthPassword"].(string)
+	if body["ocppVersion"] != "1.6" || !hasPassword {
+		return body["ocppVersion"] != nil && (!hasPassword || len(password) >= 16)
+	}
+
+	_, err := hex.DecodeString(password)
+
+	return err == nil
+}
+
+// allowedCommand tells whether a CSMS sends the action in the OCPP version, as far
+// as the check asks for it.
+func allowedCommand(action, version string) bool {
+	switch action {
+	case "ChangeConfiguration":
+		return version == "1.6"
+	case "SetDefaultTariff":
+		return version == "2.1"
+	default:
+		return version != ""
+	}
+}
+
 // allowedToken tells whether an id token follows the rules of its OCPP version,
 // as far as the check asks for them.
 func allowedToken(idToken string, body map[string]any) bool {
+	if group, ok := body["groupIdToken"].(map[string]any); ok && group["type"] == nil {
+		return false
+	}
+
 	switch body["ocppVersion"] {
 	case "1.6":
 		return body["type"] == nil
@@ -82,18 +115,18 @@ func allowedToken(idToken string, body map[string]any) bool {
 // adapter keeps the contract. It supports no payment, and its CSMS refuses a
 // command, because the station is not connected.
 func adapter(w http.ResponseWriter, req *http.Request) {
-	path := req.URL.Path
+	target := req.URL.Path
 
 	switch {
 	case req.Header.Get("Authorization") != "Bearer "+token:
 		fail(w, http.StatusUnauthorized, "unauthorized")
 	case !allowed(req):
 		fail(w, http.StatusBadRequest, "invalid_request")
-	case strings.Contains(path, "OCTANE-UNKNOWN"):
+	case strings.Contains(target, "OCTANE-UNKNOWN"):
 		fail(w, http.StatusNotFound, "unknown_station")
-	case strings.HasSuffix(path, "/payments"):
+	case strings.HasSuffix(target, "/payments"):
 		fail(w, http.StatusNotImplemented, "not_supported")
-	case strings.Contains(path, "/commands/"):
+	case strings.Contains(target, "/commands/"):
 		fail(w, http.StatusBadGateway, "csms_refused")
 	case req.Method == http.MethodPost:
 		w.WriteHeader(http.StatusAccepted)
@@ -142,9 +175,9 @@ func TestRun(t *testing.T) {
 	}
 }
 
-// An adapter that checks an id token without its OCPP version, or with the rules
-// of another one, breaks the contract.
-func TestRun_IDTokenOfItsVersion(t *testing.T) {
+// An adapter that checks a request without its OCPP version, or with the rules of
+// another one, breaks the contract.
+func TestRun_RulesOfItsVersion(t *testing.T) {
 	t.Parallel()
 
 	results := check(t, func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }, "")
@@ -156,6 +189,12 @@ func TestRun_IDTokenOfItsVersion(t *testing.T) {
 		"Refuse an id token of OCPP 2.0.1 with a type of OCPP 2.1",
 		"Refuse an id token of OCPP 2.0.1 with an account",
 		"Refuse an id token of OCPP 2.0.1 with 37 characters",
+		"Refuse a group of an id token without a type",
+		"Refuse a password of OCPP 1.6 that is not hexadecimal",
+		"Refuse a password of OCPP 2.1 with 15 characters",
+		"Refuse a command without an OCPP version",
+		"Refuse a command of OCPP 1.6 for OCPP 2.0.1",
+		"Refuse a command of OCPP 2.1 for OCPP 2.0.1",
 	} {
 		if got := results[name]; got.Status != adaptercheck.Breaks {
 			t.Errorf("%s: %+v, want %q", name, got, adaptercheck.Breaks)

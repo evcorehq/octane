@@ -198,9 +198,14 @@ func TestController_RecordsCalls(t *testing.T) {
 		control.ProvisionIDToken(
 			ctx,
 			"TAG1",
-			api.IDToken{OCPPVersion: "2.1", Status: "Accepted", Type: "Central", GroupID: "G1", Account: []byte(`{}`)},
+			api.IDToken{
+				OCPPVersion: "2.1", Status: "Accepted", Type: "Central", GroupID: "G1", GroupType: "Local",
+				Account: []byte(`{}`),
+			},
 		),
-		control.SendCommand(ctx, stationID, "Reset", []byte(`{"type":"Soft"}`)),
+		control.SendCommand(ctx, stationID, api.Command{
+			OCPPVersion: "2.1", Action: "Reset", Payload: []byte(`{"type":"Soft"}`),
+		}),
 		control.LimitTransaction(ctx, stationID, []byte(`{"maxCost":5}`)),
 		control.ProvideChargingProfiles(ctx, stationID, true),
 		control.Pay(ctx, stationID, []byte(`{"evseId":1}`)),
@@ -216,8 +221,8 @@ func TestController_RecordsCalls(t *testing.T) {
 	want := []mock.ControlCall{
 		{Operation: "RegisterStation", Args: []string{stationID, "1.6", "0", "", "", ""}},
 		{Operation: "SetBootNotificationResponse", Args: []string{stationID, "Accepted", "300"}},
-		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "2.1", "Accepted", "Central", "G1", "{}"}},
-		{Operation: "SendCommand", Args: []string{stationID, "Reset", `{"type":"Soft"}`}},
+		{Operation: "ProvisionIDToken", Args: []string{"TAG1", "2.1", "Accepted", "Central", "G1", "Local", "{}"}},
+		{Operation: "SendCommand", Args: []string{stationID, "Reset", `{"type":"Soft"}`, "2.1"}},
 		{Operation: "LimitTransaction", Args: []string{stationID, `{"maxCost":5}`}},
 		{Operation: "ProvideChargingProfiles", Args: []string{stationID, "true"}},
 		{Operation: "Pay", Args: []string{stationID, `{"evseId":1}`}},

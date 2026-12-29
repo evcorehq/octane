@@ -35,7 +35,7 @@ func Test_operator21(t *testing.T) {
 			Operation: "ScanQRCode", Args: []string{"CP01", `{"evseId":1}`},
 		},
 		`the operator has provisioned id token "A1" of type "ISO14443" with status "Accepted" and account {"balance": 25}`: {
-			Operation: "ProvisionIDToken", Args: []string{"A1", "2.1", "Accepted", "ISO14443", "", `{"balance": 25}`},
+			Operation: "ProvisionIDToken", Args: []string{"A1", "2.1", "Accepted", "ISO14443", "", "", `{"balance": 25}`},
 		},
 	} {
 		s := newScript21()

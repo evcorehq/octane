@@ -7,6 +7,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http.Features;
 
 // region server
@@ -24,9 +25,10 @@ app.Run(async context =>
             throw new Failure(401, "unauthorized", "wrong bearer token");
         }
         // The path as it was sent. ASP.NET decodes a part of the other one.
-        var path = context.Features.GetRequiredFeature<IHttpRequestFeature>().RawTarget;
-        response.StatusCode = await Server.Route(
-            context.Request.Method, path, await Server.Read(context.Request));
+        var target = context.Features.GetRequiredFeature<IHttpRequestFeature>().RawTarget;
+        string version = context.Request.Query["ocppVersion"].ToString();
+        response.StatusCode = await Server.Route(context.Request.Method,
+            target.Split('?')[0], version, await Server.Read(context.Request));
     }
     catch (Failure failure)
     {
@@ -41,7 +43,8 @@ app.Run();
 static class Server
 {
     /// <summary>Does the operation of a request, and returns the status of the answer.</summary>
-    public static Task<int> Route(string method, string path, JsonObject body)
+    public static Task<int> Route(
+        string method, string path, string version, JsonObject body)
     {
         // Split first and decode then: an id token may hold a slash.
         string[] parts = [.. path.Split('/').Select(Uri.UnescapeDataString)];
@@ -51,7 +54,7 @@ static class Server
             ("PUT", ["", "v1", "stations", var id, "boot-notification"]) =>
                 Operations.SetBootNotification(id, body),
             ("POST", ["", "v1", "stations", var id, "commands", var action]) =>
-                Operations.SendCommand(id, action, body),
+                Operations.SendCommand(id, version, action, body),
             ("PUT", ["", "v1", "id-tokens", var id]) => Operations.ProvisionIdToken(id, body),
             _ => throw Failure.NotSupported($"this adapter has no {method} {path}"),
         };
@@ -150,6 +153,10 @@ static class Csms
 static class Operations
 {
     // region register
+    // The 16 to 20 bytes of a password as hexadecimal digits, or its text.
+    const string Password16 = "^([0-9a-fA-F]{2}){16,20}$";
+    const string Password2x = "^[a-zA-Z0-9*_=:+|@.-]{16,64}$";
+
     public static async Task<int> RegisterStation(string station, JsonObject body)
     {
         Server.CheckMembers(body, "ocppVersion", "securityProfile", "basicAuthPassword",
@@ -158,6 +165,11 @@ static class Operations
         if (version is not ("1.6" or "2.0.1" or "2.1"))
         {
             throw Failure.Invalid("ocppVersion: want 1.6, 2.0.1 or 2.1");
+        }
+        if (body.ContainsKey("basicAuthPassword") && !Regex.IsMatch(
+            Server.Text(body, "basicAuthPassword"), version == "1.6" ? Password16 : Password2x))
+        {
+            throw Failure.Invalid("basicAuthPassword: not valid in this version of OCPP");
         }
         if (body["securityProfile"] is { } profile && profile.ToJsonString() != "0")
         {
@@ -188,20 +200,29 @@ static class Operations
         (int Max, string[] Statuses, string[] Members) rules = version switch
         {
             "1.6" => (20, Statuses16, ["parentIdTag"]),
-            "2.0.1" => (36, Statuses2x, ["type", "groupId"]),
-            "2.1" => (255, Statuses2x, ["type", "groupId", "account"]),
+            "2.0.1" => (36, Statuses2x, ["type", "groupIdToken"]),
+            "2.1" => (255, Statuses2x, ["type", "groupIdToken", "account"]),
             _ => throw Failure.Invalid("ocppVersion: want 1.6, 2.0.1 or 2.1"),
         };
         Server.CheckMembers(body, ["ocppVersion", "status", "expiryDate", .. rules.Members]);
-        if (token.Length > rules.Max)
-        {
-            throw Failure.Invalid($"the id token has more than {rules.Max} characters");
-        }
         if (!rules.Statuses.Contains(Server.Text(body, "status")))
         {
             throw Failure.Invalid($"status: want one of {string.Join(", ", rules.Statuses)}");
         }
-        var type = Server.Text(body, "type");
+        CheckId(version, rules.Max, token, Server.Text(body, "type"));
+        if (body["groupIdToken"] is JsonObject group)
+        {
+            Server.CheckMembers(group, "idToken", "type");
+            CheckId(version, rules.Max, Server.Text(group, "idToken"), Server.Text(group, "type"));
+        }
+    }
+
+    static void CheckId(string version, int max, string token, string type)
+    {
+        if (token.Length < 1 || token.Length > max)
+        {
+            throw Failure.Invalid($"the id token: want 1 to {max} characters");
+        }
         if (version == "2.0.1" && !Types201.Contains(type))
         {
             throw Failure.Invalid($"type: want one of {string.Join(", ", Types201)}");
@@ -215,7 +236,7 @@ static class Operations
     public static async Task<int> ProvisionIdToken(string token, JsonObject body)
     {
         CheckToken(token, body);
-        foreach (var member in new[] { "parentIdTag", "groupId", "account" })
+        foreach (var member in new[] { "parentIdTag", "groupIdToken", "account" })
         {
             if (body.ContainsKey(member))
             {
@@ -236,8 +257,63 @@ static class Operations
     // endregion
 
     // region command
-    public static async Task<int> SendCommand(string station, string action, JsonObject payload)
+    static readonly string[] Actions16 =
+    [
+        "CancelReservation", "CertificateSigned", "ChangeAvailability",
+        "ChangeConfiguration", "ClearCache", "ClearChargingProfile", "DataTransfer",
+        "DeleteCertificate", "ExtendedTriggerMessage", "GetCompositeSchedule",
+        "GetConfiguration", "GetDiagnostics", "GetInstalledCertificateIds",
+        "GetLocalListVersion", "GetLog", "InstallCertificate", "RemoteStartTransaction",
+        "RemoteStopTransaction", "ReserveNow", "Reset", "SendLocalList",
+        "SetChargingProfile", "SignedUpdateFirmware", "TriggerMessage",
+        "UnlockConnector", "UpdateFirmware",
+    ];
+    static readonly string[] Actions201 =
+    [
+        "CancelReservation", "CertificateSigned", "ChangeAvailability", "ClearCache",
+        "ClearChargingProfile", "ClearDisplayMessage", "ClearVariableMonitoring",
+        "CostUpdated", "CustomerInformation", "DataTransfer", "DeleteCertificate",
+        "GetBaseReport", "GetChargingProfiles", "GetCompositeSchedule",
+        "GetDisplayMessages", "GetInstalledCertificateIds", "GetLocalListVersion",
+        "GetLog", "GetMonitoringReport", "GetReport", "GetTransactionStatus",
+        "GetVariables", "InstallCertificate", "PublishFirmware",
+        "RequestStartTransaction", "RequestStopTransaction", "ReserveNow", "Reset",
+        "SendLocalList", "SetChargingProfile", "SetDisplayMessage", "SetMonitoringBase",
+        "SetMonitoringLevel", "SetNetworkProfile", "SetVariableMonitoring",
+        "SetVariables", "TriggerMessage", "UnlockConnector", "UnpublishFirmware",
+        "UpdateFirmware",
+    ];
+    static readonly string[] Actions21 =
+    [
+        .. Actions201,
+        "AFRRSignal", "AdjustPeriodicEventStream", "ChangeTransactionTariff",
+        "ClearDERControl", "ClearTariffs", "GetDERControl", "GetPeriodicEventStream",
+        "GetTariffs", "NotifyAllowedEnergyTransfer", "NotifyWebPaymentStarted",
+        "RequestBatterySwap", "SetDERControl", "SetDefaultTariff",
+        "UpdateDynamicSchedule", "UsePriorityCharging",
+    ];
+
+    // Each version of OCPP has its own commands.
+    static void CheckAction(string version, string action)
     {
+        var actions = version switch
+        {
+            "1.6" => Actions16,
+            "2.0.1" => Actions201,
+            "2.1" => Actions21,
+            _ => throw Failure.Invalid("ocppVersion: want 1.6, 2.0.1 or 2.1"),
+        };
+        if (!actions.Contains(action))
+        {
+            throw Failure.Invalid($"a CSMS sends no {action} in OCPP {version}");
+        }
+    }
+
+    public static async Task<int> SendCommand(
+        string station, string version, string action, JsonObject payload)
+    {
+        CheckAction(version, action);
+
         // My CSMS answers when the station has answered, and in a story the station
         // answers only after this call has ended. So wait a short time, in which an
         // early refusal arrives, and let the request go on in the background.

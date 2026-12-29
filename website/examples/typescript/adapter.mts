@@ -68,11 +68,19 @@ async function csms(method: string, path: string, body: Body): Promise<void> {
 // endregion
 
 // region register
+// The 16 to 20 bytes of a password as hexadecimal digits, or its text.
+const PASSWORD_16 = /^([0-9a-fA-F]{2}){16,20}$/;
+const PASSWORD_2X = /^[a-zA-Z0-9*_=:+|@.-]{16,64}$/;
+
 async function registerStation(station: string, body: Body): Promise<number> {
   checkMembers(body, 'ocppVersion', 'securityProfile', 'basicAuthPassword',
     'serialNumber', 'organizationName');
   if (!['1.6', '2.0.1', '2.1'].includes(body.ocppVersion as string)) {
     throw invalid('ocppVersion: want 1.6, 2.0.1 or 2.1');
+  }
+  const form = body.ocppVersion === '1.6' ? PASSWORD_16 : PASSWORD_2X;
+  if ('basicAuthPassword' in body && !form.test(body.basicAuthPassword as string)) {
+    throw invalid('basicAuthPassword: not valid in this version of OCPP');
   }
   if ((body.securityProfile ?? 0) !== 0) {
     throw notSupported('My CSMS has no API for security profiles');
@@ -97,8 +105,8 @@ const TYPES_201 = ['Central', 'eMAID', 'ISO14443', 'ISO15693', 'KeyCode', 'Local
   'MacAddress'];
 const TOKEN_RULES = new Map([
   ['1.6', {max: 20, statuses: STATUSES_16, members: ['parentIdTag']}],
-  ['2.0.1', {max: 36, statuses: STATUSES_2X, members: ['type', 'groupId']}],
-  ['2.1', {max: 255, statuses: STATUSES_2X, members: ['type', 'groupId', 'account']}],
+  ['2.0.1', {max: 36, statuses: STATUSES_2X, members: ['type', 'groupIdToken']}],
+  ['2.1', {max: 255, statuses: STATUSES_2X, members: ['type', 'groupIdToken', 'account']}],
 ]);
 
 function checkToken(token: string, body: Body): void {
@@ -108,13 +116,21 @@ function checkToken(token: string, body: Body): void {
     throw invalid('ocppVersion: want 1.6, 2.0.1 or 2.1');
   }
   checkMembers(body, 'ocppVersion', 'status', 'expiryDate', ...rules.members);
-  if (token.length > rules.max) {
-    throw invalid(`the id token has more than ${rules.max} characters`);
-  }
   if (!rules.statuses.includes(body.status as string)) {
     throw invalid(`status: want one of ${rules.statuses.join(', ')}`);
   }
-  const type = (body.type ?? '') as string;
+  checkId(version, rules.max, token, body.type as string);
+  if ('groupIdToken' in body) {
+    const group = body.groupIdToken as Body;
+    checkMembers(group, 'idToken', 'type');
+    checkId(version, rules.max, group.idToken as string, group.type as string);
+  }
+}
+
+function checkId(version: string, max: number, token = '', type = ''): void {
+  if (token.length < 1 || token.length > max) {
+    throw invalid(`the id token: want 1 to ${max} characters`);
+  }
   if (version === '2.0.1' && !TYPES_201.includes(type)) {
     throw invalid(`type: want one of ${TYPES_201.join(', ')}`);
   }
@@ -125,7 +141,7 @@ function checkToken(token: string, body: Body): void {
 
 async function provisionIdToken(token: string, body: Body): Promise<number> {
   checkToken(token, body);
-  for (const member of ['parentIdTag', 'groupId', 'account']) {
+  for (const member of ['parentIdTag', 'groupIdToken', 'account']) {
     if (member in body) {
       throw notSupported(`My CSMS has no API for ${member}`);
     }
@@ -143,7 +159,50 @@ async function provisionIdToken(token: string, body: Body): Promise<number> {
 // endregion
 
 // region command
-async function sendCommand(station: string, action: string, payload: Body): Promise<number> {
+// Each version of OCPP has its own commands.
+const ACTIONS_16 = [
+  'CancelReservation', 'CertificateSigned', 'ChangeAvailability', 'ChangeConfiguration',
+  'ClearCache', 'ClearChargingProfile', 'DataTransfer', 'DeleteCertificate',
+  'ExtendedTriggerMessage', 'GetCompositeSchedule', 'GetConfiguration',
+  'GetDiagnostics', 'GetInstalledCertificateIds', 'GetLocalListVersion', 'GetLog',
+  'InstallCertificate', 'RemoteStartTransaction', 'RemoteStopTransaction', 'ReserveNow',
+  'Reset', 'SendLocalList', 'SetChargingProfile', 'SignedUpdateFirmware',
+  'TriggerMessage', 'UnlockConnector', 'UpdateFirmware',
+];
+const ACTIONS_201 = [
+  'CancelReservation', 'CertificateSigned', 'ChangeAvailability', 'ClearCache',
+  'ClearChargingProfile', 'ClearDisplayMessage', 'ClearVariableMonitoring',
+  'CostUpdated', 'CustomerInformation', 'DataTransfer', 'DeleteCertificate',
+  'GetBaseReport', 'GetChargingProfiles', 'GetCompositeSchedule', 'GetDisplayMessages',
+  'GetInstalledCertificateIds', 'GetLocalListVersion', 'GetLog', 'GetMonitoringReport',
+  'GetReport', 'GetTransactionStatus', 'GetVariables', 'InstallCertificate',
+  'PublishFirmware', 'RequestStartTransaction', 'RequestStopTransaction', 'ReserveNow',
+  'Reset', 'SendLocalList', 'SetChargingProfile', 'SetDisplayMessage',
+  'SetMonitoringBase', 'SetMonitoringLevel', 'SetNetworkProfile',
+  'SetVariableMonitoring', 'SetVariables', 'TriggerMessage', 'UnlockConnector',
+  'UnpublishFirmware', 'UpdateFirmware',
+];
+const ACTIONS_21 = [
+  ...ACTIONS_201,
+  'AFRRSignal', 'AdjustPeriodicEventStream', 'ChangeTransactionTariff',
+  'ClearDERControl', 'ClearTariffs', 'GetDERControl', 'GetPeriodicEventStream',
+  'GetTariffs', 'NotifyAllowedEnergyTransfer', 'NotifyWebPaymentStarted',
+  'RequestBatterySwap', 'SetDERControl', 'SetDefaultTariff', 'UpdateDynamicSchedule',
+  'UsePriorityCharging',
+];
+const ACTIONS = new Map([['1.6', ACTIONS_16], ['2.0.1', ACTIONS_201], ['2.1', ACTIONS_21]]);
+
+async function sendCommand(
+  station: string, version: string, action: string, payload: Body,
+): Promise<number> {
+  const actions = ACTIONS.get(version);
+  if (!actions) {
+    throw invalid('ocppVersion: want 1.6, 2.0.1 or 2.1');
+  }
+  if (!actions.includes(action)) {
+    throw invalid(`a CSMS sends no ${action} in OCPP ${version}`);
+  }
+
   // My CSMS answers when the station has answered, and in a story the station
   // answers only after this call has ended. So wait a short time, in which an
   // early refusal arrives, and let the request go on in the background.
@@ -187,7 +246,8 @@ function decode(part: string): string {
 }
 
 /** Does the operation of a request, and returns the status of the answer. */
-function route(method: string, path: string, body: Body): Promise<number> {
+function route(method: string, target: string, body: Body): Promise<number> {
+  const [path, query] = target.split('?');
   // Split first and decode then: an id token may hold a slash.
   const [, version, kind, id, operation, action, ...rest] = path.split('/').map(decode);
   if (version === 'v1' && id && rest.length === 0) {
@@ -198,7 +258,7 @@ function route(method: string, path: string, body: Body): Promise<number> {
       case 'PUT stations boot-notification':
         return setBootNotification(id, body);
       case 'POST stations commands *':
-        return sendCommand(id, action, body);
+        return sendCommand(id, new URLSearchParams(query).get('ocppVersion') ?? '', action, body);
       case 'PUT id-tokens':
         return provisionIdToken(id, body);
     }

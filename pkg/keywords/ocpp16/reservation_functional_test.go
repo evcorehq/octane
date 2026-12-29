@@ -65,9 +65,12 @@ func reservedStation(t *testing.T, station *mock.Station) *mock.State {
 	return state
 }
 
-// requireOneCommand checks that the operator step sent one command with want.
+// requireOneCommand checks that the operator step sent one command of OCPP 1.6
+// with want: the station, the action and the payload.
 func requireOneCommand(t *testing.T, control *mock.Controller, want ...string) {
 	t.Helper()
+
+	want = append(want, "1.6")
 
 	calls := control.Calls()
 	if len(calls) != 1 || calls[0].Operation != "SendCommand" || !slices.Equal(calls[0].Args, want) {

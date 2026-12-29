@@ -73,14 +73,14 @@ func Test_lifecycle_version_provisionsTypedToken(t *testing.T) {
 
 	for _, step := range []string{
 		`the operator has provisioned id token "G" of type "Central" with status "Accepted"`,
-		`the operator has provisioned id token "TAG" of type "ISO14443" in group "G" with status "Blocked"`,
+		`the operator has provisioned id token "TAG" of type "ISO14443" in group "G" of type "Local" with status "Blocked"`,
 	} {
 		if err := run201(t, state, step); err != nil {
 			t.Fatalf("%s: %v", step, err)
 		}
 	}
 
-	want := [][]string{{"G", "2.0.1", "Accepted", "Central", "", ""}, {"TAG", "2.0.1", "Blocked", "ISO14443", "G", ""}}
+	want := [][]string{{"G", "2.0.1", "Accepted", "Central", "", "", ""}, {"TAG", "2.0.1", "Blocked", "ISO14443", "G", "Local", ""}}
 	for i, call := range control.Calls() {
 		if !slices.Equal(call.Args, want[i]) {
 			t.Errorf("call %d = %q, want %q", i, call.Args, want[i])

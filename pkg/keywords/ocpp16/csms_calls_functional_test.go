@@ -138,7 +138,7 @@ func Test_operatorAsksRemoteStopForRunningTransaction(t *testing.T) {
 		t.Fatalf("operatorAsksRemoteStopForRunningTransaction: %v", err)
 	}
 
-	want := []string{stationHandle, actionRemoteStopTransaction, `{"transactionId":42}`}
+	want := []string{stationHandle, actionRemoteStopTransaction, `{"transactionId":42}`, "1.6"}
 
 	calls := control.Calls()
 	if len(calls) != 1 || calls[0].Operation != "SendCommand" || !slices.Equal(calls[0].Args, want) {

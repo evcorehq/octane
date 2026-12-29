@@ -30,6 +30,9 @@ POST /v1/stations/{stationId}/payments           pay at a payment terminal (OCPP
 POST /v1/stations/{stationId}/qr-code-scans      scan the QR code of a station (OCPP 2.1)
 ```
 
+The query of a command has the OCPP version, because the body is the payload:
+?ocppVersion=2.0.1.
+
 The client passes OCPP values (statuses, action names, payloads) as the caller
 gives them. It builds no OCPP message. The adapter rejects a value the
 specification does not allow with an [\*Error] whose Code is "invalid_request".
@@ -42,7 +45,7 @@ wire.
 
 ```go
 adapter := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-    fmt.Println(r.Method, r.URL.Path)
+    fmt.Println(r.Method, r.URL)
     w.WriteHeader(http.StatusAccepted)
 }))
 defer adapter.Close()
@@ -54,16 +57,18 @@ if err != nil {
     return
 }
 
-payload := json.RawMessage(`{"connectorId":1,"idTag":"ABC"}`)
-
-err = client.SendCommand(context.Background(), "CP01", "RemoteStartTransaction", payload)
+err = client.SendCommand(context.Background(), "CP01", api.Command{
+    OCPPVersion: "1.6",
+    Action:      "RemoteStartTransaction",
+    Payload:     json.RawMessage(`{"connectorId":1,"idTag":"ABC"}`),
+})
 fmt.Println(err)
 ```
 
 Output:
 
 ```text
-POST /v1/stations/CP01/commands/RemoteStartTransaction
+POST /v1/stations/CP01/commands/RemoteStartTransaction?ocppVersion=1.6
 <nil>
 ```
 

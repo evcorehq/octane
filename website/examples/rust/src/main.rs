@@ -122,6 +122,19 @@ impl Adapter {
 // endregion
 
 // region register
+/// Whether a password is its 16 to 20 bytes as hexadecimal digits in OCPP 1.6, or a
+/// text of 16 to 64 characters in OCPP 2.x.
+fn is_password(version: &str, password: &str) -> bool {
+    let allowed = |c: char| c.is_ascii_alphanumeric() || "*-_=:+|@.".contains(c);
+    match version {
+        "1.6" => {
+            matches!(password.len(), 32 | 34 | 36 | 38 | 40)
+                && password.chars().all(|c| c.is_ascii_hexdigit())
+        }
+        _ => (16..=64).contains(&password.len()) && password.chars().all(allowed),
+    }
+}
+
 impl Adapter {
     async fn register_station(&self, station: &str, body: &Body) -> Result<StatusCode, Failure> {
         check_members(
@@ -137,6 +150,13 @@ impl Adapter {
         let version = text(body, "ocppVersion");
         if !["1.6", "2.0.1", "2.1"].contains(&version) {
             return Err(Failure::invalid("ocppVersion: want 1.6, 2.0.1 or 2.1"));
+        }
+        if body.contains_key("basicAuthPassword")
+            && !is_password(version, text(body, "basicAuthPassword"))
+        {
+            return Err(Failure::invalid(
+                "basicAuthPassword: not valid in this version of OCPP",
+            ));
         }
         if body
             .get("securityProfile")
@@ -183,25 +203,33 @@ fn check_token(token: &str, body: &Body) -> Result<(), Failure> {
     let version = text(body, "ocppVersion");
     let (max, statuses, members) = match version {
         "1.6" => (20, STATUSES_16, &["parentIdTag"][..]),
-        "2.0.1" => (36, STATUSES_2X, &["type", "groupId"][..]),
-        "2.1" => (255, STATUSES_2X, &["type", "groupId", "account"][..]),
+        "2.0.1" => (36, STATUSES_2X, &["type", "groupIdToken"][..]),
+        "2.1" => (255, STATUSES_2X, &["type", "groupIdToken", "account"][..]),
         _ => return Err(Failure::invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")),
     };
     check_members(
         body,
         &[&["ocppVersion", "status", "expiryDate"], members].concat(),
     )?;
-    if token.len() > max {
-        return Err(Failure::invalid(format!(
-            "the id token has more than {max} characters"
-        )));
-    }
     if !statuses.contains(&text(body, "status")) {
         return Err(Failure::invalid(format!(
             "status: want one of {statuses:?}"
         )));
     }
-    let kind = text(body, "type");
+    check_id(version, max, token, text(body, "type"))?;
+    if let Some(group) = body.get("groupIdToken").and_then(Value::as_object) {
+        check_members(group, &["idToken", "type"])?;
+        check_id(version, max, text(group, "idToken"), text(group, "type"))?;
+    }
+    Ok(())
+}
+
+fn check_id(version: &str, max: usize, token: &str, kind: &str) -> Result<(), Failure> {
+    if !(1..=max).contains(&token.len()) {
+        return Err(Failure::invalid(format!(
+            "the id token: want 1 to {max} characters"
+        )));
+    }
     if version == "2.0.1" && !TYPES_201.contains(&kind) {
         return Err(Failure::invalid(format!("type: want one of {TYPES_201:?}")));
     }
@@ -214,7 +242,7 @@ fn check_token(token: &str, body: &Body) -> Result<(), Failure> {
 impl Adapter {
     async fn provision_id_token(&self, token: &str, body: &Body) -> Result<StatusCode, Failure> {
         check_token(token, body)?;
-        for member in ["parentIdTag", "groupId", "account"] {
+        for member in ["parentIdTag", "groupIdToken", "account"] {
             if body.contains_key(member) {
                 return Err(Failure::not_supported(format!(
                     "My CSMS has no API for {member}"
@@ -237,13 +265,121 @@ impl Adapter {
 // endregion
 
 // region command
+const ACTIONS_16: &[&str] = &[
+    "CancelReservation",
+    "CertificateSigned",
+    "ChangeAvailability",
+    "ChangeConfiguration",
+    "ClearCache",
+    "ClearChargingProfile",
+    "DataTransfer",
+    "DeleteCertificate",
+    "ExtendedTriggerMessage",
+    "GetCompositeSchedule",
+    "GetConfiguration",
+    "GetDiagnostics",
+    "GetInstalledCertificateIds",
+    "GetLocalListVersion",
+    "GetLog",
+    "InstallCertificate",
+    "RemoteStartTransaction",
+    "RemoteStopTransaction",
+    "ReserveNow",
+    "Reset",
+    "SendLocalList",
+    "SetChargingProfile",
+    "SignedUpdateFirmware",
+    "TriggerMessage",
+    "UnlockConnector",
+    "UpdateFirmware",
+];
+const ACTIONS_201: &[&str] = &[
+    "CancelReservation",
+    "CertificateSigned",
+    "ChangeAvailability",
+    "ClearCache",
+    "ClearChargingProfile",
+    "ClearDisplayMessage",
+    "ClearVariableMonitoring",
+    "CostUpdated",
+    "CustomerInformation",
+    "DataTransfer",
+    "DeleteCertificate",
+    "GetBaseReport",
+    "GetChargingProfiles",
+    "GetCompositeSchedule",
+    "GetDisplayMessages",
+    "GetInstalledCertificateIds",
+    "GetLocalListVersion",
+    "GetLog",
+    "GetMonitoringReport",
+    "GetReport",
+    "GetTransactionStatus",
+    "GetVariables",
+    "InstallCertificate",
+    "PublishFirmware",
+    "RequestStartTransaction",
+    "RequestStopTransaction",
+    "ReserveNow",
+    "Reset",
+    "SendLocalList",
+    "SetChargingProfile",
+    "SetDisplayMessage",
+    "SetMonitoringBase",
+    "SetMonitoringLevel",
+    "SetNetworkProfile",
+    "SetVariableMonitoring",
+    "SetVariables",
+    "TriggerMessage",
+    "UnlockConnector",
+    "UnpublishFirmware",
+    "UpdateFirmware",
+];
+/// The commands that OCPP 2.1 has and OCPP 2.0.1 has not.
+const NEW_ACTIONS_21: &[&str] = &[
+    "AFRRSignal",
+    "AdjustPeriodicEventStream",
+    "ChangeTransactionTariff",
+    "ClearDERControl",
+    "ClearTariffs",
+    "GetDERControl",
+    "GetPeriodicEventStream",
+    "GetTariffs",
+    "NotifyAllowedEnergyTransfer",
+    "NotifyWebPaymentStarted",
+    "RequestBatterySwap",
+    "SetDERControl",
+    "SetDefaultTariff",
+    "UpdateDynamicSchedule",
+    "UsePriorityCharging",
+];
+
+/// Each version of OCPP has its own commands.
+fn check_action(version: &str, action: &str) -> Result<(), Failure> {
+    let known = match version {
+        "1.6" => ACTIONS_16.contains(&action),
+        "2.0.1" => ACTIONS_201.contains(&action),
+        "2.1" => ACTIONS_201.contains(&action) || NEW_ACTIONS_21.contains(&action),
+        _ => return Err(Failure::invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")),
+    };
+    if !known {
+        return Err(Failure::invalid(format!(
+            "a CSMS sends no {action} in OCPP {version}"
+        )));
+    }
+    Ok(())
+}
+
 impl Adapter {
     async fn send_command(
         self: Arc<Self>,
         station: String,
+        version: &str,
         action: String,
         payload: Body,
     ) -> Result<StatusCode, Failure> {
+        check_action(version, &action)?;
+
         // My CSMS answers when the station has answered, and in a story the
         // station answers only after this call has ended. So wait a short time,
         // in which an early refusal arrives, and let the request go on in the
@@ -341,9 +477,16 @@ async fn answer(
             adapter.set_boot_notification(station, body).await
         }
         ("POST", ["", "v1", "stations", station, "commands", action]) => {
+            // A version has no character that a query encodes.
+            let version = uri
+                .query()
+                .unwrap_or_default()
+                .split('&')
+                .find_map(|part| part.strip_prefix("ocppVersion="))
+                .unwrap_or_default();
             adapter
                 .clone()
-                .send_command(station.to_string(), action.to_string(), body)
+                .send_command(station.to_string(), version, action.to_string(), body)
                 .await
         }
         ("PUT", ["", "v1", "id-tokens", token]) => adapter.provision_id_token(token, &body).await,
