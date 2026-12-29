@@ -189,6 +189,11 @@ type Config struct {
 	// is part of the cache key, so a new version runs every story again.
 	OctaneVersion string
 
+	// OwnStations gives the stations of each story an identity of their own,
+	// so nothing that an earlier story left in the CSMS changes a result
+	// (ADR 0046). The CSMS must take them, or Control must register them.
+	OwnStations bool
+
 	// NoTraceOnPass, when true, suppresses wire trace
 	// capture for stories that pass. This makes the report of
 	// a green run shorter.

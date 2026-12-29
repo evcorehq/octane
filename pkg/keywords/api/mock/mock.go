@@ -191,6 +191,11 @@ func (s *State) CSMSBaseURL() string {
 	return s.csmsBaseURL
 }
 
+// StationID implements [api.State]. It returns the handle.
+func (*State) StationID(handle string) string {
+	return handle
+}
+
 // SetCSMSBaseURL sets the CSMS base URL returned by [State.CSMSBaseURL].
 // Call this in tests that exercise lifecycle keywords so they can resolve
 // the per-station WebSocket URL without a real runner config.

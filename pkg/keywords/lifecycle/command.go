@@ -54,8 +54,10 @@ func AskCommand(ctx context.Context, state api.State, command Command) error {
 		"ask the CSMS to send %s to station %q with payload %s", command.Action, command.Station, command.Shown,
 	)
 
+	station := StationID(state, command.Station)
+
 	return OperatorStep(state, what, func(control api.Controller) error {
-		ask := func() error { return control.SendCommand(ctx, command.Station, command.Action, command.Payload) }
+		ask := func() error { return control.SendCommand(ctx, station, command.Action, command.Payload) }
 
 		connection, err := state.Station(command.Station)
 		if err != nil || command.Reader == nil {

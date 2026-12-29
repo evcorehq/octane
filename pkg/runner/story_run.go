@@ -5,6 +5,8 @@ package runner
 import (
 	"cmp"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
@@ -72,6 +74,10 @@ func executeStory(ctx context.Context, params execParams) StoryResult {
 	state := newRunnerState(params.clk, cfg.CSMSEndpoint, cfg.Control, cfg.Security, cfg.Values)
 	state.fleet = newStoryFleet(cfg.Fleet)
 
+	if cfg.OwnStations {
+		state.stationSuffix = stationSuffix(node.story.Meta.ID)
+	}
+
 	version := resolveOCPPVersion(node.story.Meta.Tags, cfg.OCPPVersion)
 	events := &storyEvents{
 		emitter: params.emitter,
@@ -118,6 +124,17 @@ func executeStory(ctx context.Context, params execParams) StoryResult {
 	}
 
 	return result
+}
+
+// suffixBytes is how much of the hash of a story id a station identity has.
+const suffixBytes = 4
+
+// stationSuffix returns what the stations of a story add to their handle. It is
+// the same in each run, and short, since a CSMS can limit the identity.
+func stationSuffix(storyID string) string {
+	sum := sha256.Sum256([]byte(storyID))
+
+	return "-" + hex.EncodeToString(sum[:suffixBytes])
 }
 
 // allFindings returns the findings of the steps and the lines that keywords

@@ -16,6 +16,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   it as `octane-control-contract-v1.yaml` (ADR 0035).
 - The website has the page "Start from the OpenAPI File", with an example adapter that takes
   its routes and its checks from the file. CI checks it with `octane adapter check`.
+- `octane run --own-stations` gives the stations of each story an identity of their own, so
+  that what a story leaves in the CSMS does not change a later one (ADR 0046).
 
 ### Changed
 
