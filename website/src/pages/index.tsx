@@ -317,8 +317,8 @@ function ForWhom(): ReactNode {
           <h3 className={styles.cardTitle}>You operate charging stations</h3>
           <p>
             Run the same stories against each CSMS on your list, and read the reports
-            next to each other. There are adapters for CitrineOS, Codetics OCPP, EVtivity
-            and SteVe.
+            next to each other. There are adapters for nine CSMSs, such as CitrineOS,
+            Codetics OCPP, EVtivity and SteVe.
           </p>
           <Link to="/docs/test-your-csms/ready-adapters">See the adapters</Link>
         </div>
