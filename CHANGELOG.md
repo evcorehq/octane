@@ -22,8 +22,17 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A control adapter can answer the registration of a station with `200` and the password
   that the CSMS made. The station then uses that password (ADR 0047). `octane adapter check`
   accepts this answer.
+- A station of OCPP 2.0.1 or 2.1 reports the charging profiles that it accepted when the
+  CSMS asks for them and no step expects it. Before, it always answered `NoProfiles`. The
+  new step `station "CP01" stays online for 5 seconds` lets the station answer the CSMS
+  between two steps (ADR 0036).
 
 ### Changed
+
+- In the stories `chargingprofile_resume_powerfailure` and
+  `chargingstation_reset_resume_profile`, the station stays online for 5 seconds after it
+  accepted the charging profile. So a CSMS that keeps only the profiles that a station
+  reports, such as CitrineOS, can ask for them.
 
 - In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
   station accepts a list update that the CSMS sends by itself after it cleared the data. So

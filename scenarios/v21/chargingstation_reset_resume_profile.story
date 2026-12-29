@@ -3,6 +3,9 @@
 # The CSMS sets a charging profile for a running transaction, and resets the
 # station with ImmediateAndResume (use case B12). The transaction goes on
 # after the reset. The CSMS sends the charging profile again (use case E17).
+#
+# Before that, the station stays online for some seconds. A CSMS that keeps only
+# the profiles that a station reports can then ask for them.
 
 Meta
     Name:        Reset with a transaction that resumes
@@ -64,6 +67,7 @@ Scenario: CSMS sends the charging profile again after a reset
           "CP01" within 30 seconds [K01.FR.03]
 
     When  station "CP01" answers SetChargingProfile {"status": "Accepted"}
+    And   station "CP01" stays online for 5 seconds
 
     When  the operator asks the CSMS to send Reset {"type": "ImmediateAndResume"} to station "CP01"
     Then  the CSMS sends Reset {"type": "ImmediateAndResume"} to station "CP01" within 30 seconds [B12]

@@ -17,6 +17,7 @@
 //	station "CP01" stores the new password
 //	station "CP01" answers Reset with error "NotSupported"
 //	the CSMS sends nothing to station "CP01" for 5 seconds
+//	station "CP01" stays online for 5 seconds
 //
 // Some steps are about HTTP, one gives the story a value of the run, and one
 // checks what the CSMS asked an OCSP responder (ADR 0040):
@@ -88,4 +89,8 @@
 // station's own CALL is kept for the next step that expects a CALL of the CSMS
 // (Part 4, section 4.1.1). When an operator asks for a command, the station first
 // answers the CALLs that it kept (ADR 0036).
+//
+// The station remembers the charging profiles that it accepted. When the CSMS asks for
+// them and no step expects it, the station reports them. A station that stays online
+// for some time answers all that the CSMS sends by itself.
 package ocpp2
