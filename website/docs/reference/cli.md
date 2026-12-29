@@ -65,7 +65,7 @@ paths are given, OCTANE uses `storiesDir` from `octane.yml` (default
 | `--csms-client-certificate-endpoint` | string | `` | Base `wss` URL for security profile 3 (ADR 0028). Default: `--csms-tls-endpoint`. |
 | `--csms-tls-ecdsa-endpoint` | string | `` | Base `wss` URL for security profile 2 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-tls-endpoint`. |
 | `--csms-client-certificate-ecdsa-endpoint` | string | `` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
-| `--station-cert-file` | string | `` | PEM file with the client certificate of the station for security profile 3. Its commonName is the serial number of the station. Without it, stories that need it are skipped. |
+| `--station-cert-file` | string | `` | PEM file with the client certificate of the station for security profile 3. Its commonName is the serial number of the station. Without it, stories that need it are skipped, and `--security-profile 3` is an error (exit code 64). |
 | `--station-key-file` | string | `` | PEM file with the private key of `--station-cert-file`. |
 | `--station-expired-cert-file` | string | `` | PEM file with an expired certificate of the station (ADR 0041), from the same CA and for the key in `--station-key-file`. |
 | `--station-other-cert-file` | string | `` | PEM file with a certificate that has the commonName of another station (ADR 0041), from the same CA and for the key in `--station-key-file`. |

@@ -40,6 +40,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 - With a security profile, OCTANE checks before the first story that the password, the
   certificate and the address are there. A missing one is an error with exit code 64.
+- A run with `--security-profile 1` or `2` and without a control adapter does not use the
+  cache, because a new password can change each result.
 - A finding about a refused connection (status 401) names `--security-profile`.
 - In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
   station accepts a list update that the CSMS sends by itself after it cleared the data. So

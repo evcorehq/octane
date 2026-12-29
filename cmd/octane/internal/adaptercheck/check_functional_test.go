@@ -7,6 +7,7 @@ package adaptercheck_test
 import (
 	"context"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -568,5 +569,40 @@ func TestRunCommand_PasswordOfCSMS(t *testing.T) {
 	if got, err := adaptercheck.RunCommand(t.Context(), endpoint, security, client); err != nil ||
 		got.Status != adaptercheck.Works {
 		t.Errorf("RunCommand = %+v, %v, want it to work", got, err)
+	}
+}
+
+// An adapter can repeat the request in its error, and the check prints that error.
+func TestRunCommand_HidesPassword(t *testing.T) {
+	t.Parallel()
+
+	const password = "secret-of-station"
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		request, _ := io.ReadAll(r.Body)
+		message, _ := json.Marshal(password + strings.ToUpper(string(request)))
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = fmt.Fprintf(w, `{"code":"invalid_request","message":%s}`, message)
+	}))
+	defer server.Close()
+
+	client, err := control.New(server.URL, "", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	security := api.Security{DefaultProfile: api.SecurityProfileBasicAuth, StationPassword: password}
+
+	got, err := adaptercheck.RunCommand(t.Context(), "ws://127.0.0.1:1", security, client)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	detail := strings.ToLower(got.Detail)
+	if !strings.Contains(detail, "***") || strings.Contains(detail, password) ||
+		strings.Contains(detail, hex.EncodeToString([]byte(password))) {
+		t.Errorf("detail %q, want the error without the password", got.Detail)
 	}
 }

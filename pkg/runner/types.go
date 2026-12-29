@@ -182,7 +182,8 @@ type Config struct {
 	// NoCache, when true, bypasses the cache entirely. Every
 	// story executes unconditionally and no cache entries are
 	// read or written. The CacheStatus for all stories will
-	// be CacheBypassed.
+	// be CacheBypassed. A run with a default security profile of 1 or 2 and
+	// without Control does so too (ADR 0048).
 	NoCache bool
 
 	// OctaneVersion is the version of the program that runs the stories. It

@@ -80,7 +80,7 @@ name of the missing setting:
 
 | Default | Needs |
 | --- | --- |
-| 1 | a station password, and an address without TLS |
+| 1 | a station password, and a `ws` address |
 | 2 | a station password, and a `wss` address |
 | 3 | a station certificate with its key, and a `wss` address |
 
@@ -155,7 +155,11 @@ the address stays behind it: `ws://host/ocpp?v=1` becomes `ws://host/ocpp/CP01?v
 | `--station-id` | `stationId` | `station-id` |
 | variable `OCTANE_STATION_PASSWORD` | `stationPasswordEnv` | variable of the step |
 
-The profile and the identity are part of the cache key (ADR 0016).
+The profile and the identity are part of the cache key (ADR 0016). The password is not,
+because the cache never holds one. So a run with a default profile of 1 or 2 and no
+control adapter does not use the cache: a result from before the password changed would
+hide that the CSMS now refuses the station. With an adapter, each story sets the password
+in the CSMS, and the cache works as before.
 
 ## Consequences
 

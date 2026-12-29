@@ -110,8 +110,9 @@ controlEndpoint: http://localhost:8100
 	Bearer token of the control adapter.
 
 *OCTANE_STATION_PASSWORD*
-	Password of the stations for security profiles 1 and 2: text, or 16 to
-	20 bytes in hexadecimal form.
+	Password of the stations for security profiles 1 and 2: 16 to 20 bytes
+	in hexadecimal form, or a text of 16 to 64 characters (at most 20 for
+	OCPP 1.6) with ASCII letters, digits and \*-\_=:+|@. only.
 
 # SEE ALSO
 
