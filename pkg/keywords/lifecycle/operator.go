@@ -171,7 +171,7 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 			}
 
 			registration.BasicAuthPassword = password
-			registration.UsePassword = func(made string) { SetStationPassword(state, station, made) }
+			registration.UsePassword = func(made string) { registration.BasicAuthPassword = made }
 		case api.SecurityProfileClientCertificate:
 			certificate, err := state.Security().Certificate()
 			if err != nil {
@@ -187,7 +187,7 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 
 		identity := StationID(state, station)
 
-		return OperatorStep(
+		err := OperatorStep(
 			state,
 			fmt.Sprintf(
 				"register station %q for OCPP %s with security profile %d and the credentials of the run",
@@ -197,6 +197,11 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 				return control.RegisterStation(ctx, identity, registration)
 			},
 		)
+		if err == nil && registration.BasicAuthPassword != "" {
+			SetStationPassword(state, station, registration.BasicAuthPassword)
+		}
+
+		return err
 	}
 }
 

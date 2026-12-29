@@ -32,3 +32,30 @@ func FuzzDecodeError(f *testing.F) {
 		}
 	})
 }
+
+// FuzzUsePassword gives any answer to a registration: the station gets a
+// password that is not empty, or an error without the answer.
+func FuzzUsePassword(f *testing.F) {
+	for _, seed := range []string{
+		`{"basicAuthPassword":"made"}`, `{"basicAuthPassword":""}`, `{"basicAuthPassword":1}`,
+		`{"basicAuthPassword":"made"} made`, `{}`, `null`, `[`, ``,
+	} {
+		f.Add([]byte(seed))
+	}
+
+	f.Fuzz(func(t *testing.T, answer []byte) {
+		var got []string
+
+		err := usePassword(answer, func(password string) { got = append(got, password) })
+
+		switch {
+		case err == nil && (len(got) != 1 || got[0] == ""):
+			t.Fatalf("usePassword(%q) gives %q without an error", answer, got)
+		case err != nil && len(got) != 0:
+			t.Fatalf("usePassword(%q) gives %q and the error %v", answer, got, err)
+		case err != nil && !errors.Is(err, errNotJSON) && !errors.Is(err, errNoPassword):
+			t.Fatalf("usePassword(%q): %v", answer, err)
+		default:
+		}
+	})
+}
