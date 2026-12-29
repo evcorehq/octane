@@ -2,7 +2,7 @@ module adapter
 
 go 1.26.0
 
-require github.com/evcorehq/octane-adapters v0.2.0
+require github.com/evcorehq/octaneadapters v0.4.0
 
 require (
 	github.com/evcorehq/ocpp16types v1.2.0 // indirect

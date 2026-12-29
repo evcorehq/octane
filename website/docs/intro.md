@@ -49,7 +49,7 @@ adapter for the operator steps.
 - **Shows a run while it happens.** [`octane tui`](./operations/tui.md) is a full
   screen with the stories, their steps and every OCPP message.
 - **Rates a CSMS.** [`octane score`](./operations/score.md) gives a number from 0 to
-  1000 for each OCPP version.
+  1000, for the areas of OCPP that work.
 - **Runs the same way everywhere.** The command `octane run`, the terminal interface
   and the GitHub Action use one engine.
 

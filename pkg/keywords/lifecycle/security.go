@@ -226,11 +226,11 @@ func profileDial(
 		return "", none, err
 	}
 
-	return stationURL(base, security.Identity(station)), options, nil
+	return stationURL(base, StationID(state, station)), options, nil
 }
 
 // defaultDial returns the address and the options with which the station
-// connects in a step that names no security profile (ADR 0045).
+// connects in a step that names no security profile (ADR 0048).
 func defaultDial(state api.State, version api.OCPPVersion, station string) (string, transport.DialOptions, error) {
 	profile := state.Security().DefaultProfile
 
@@ -343,7 +343,7 @@ func basicAuth(
 		}
 	}
 
-	credentials := &transport.BasicAuth{Username: state.Security().Identity(station), Password: password}
+	credentials := &transport.BasicAuth{Username: StationID(state, station), Password: password}
 
 	if proof == credentialWrong {
 		// One changed bit makes another password of the same length.

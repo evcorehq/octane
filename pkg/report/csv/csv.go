@@ -3,6 +3,9 @@
 // Package reportcsv writes report.csv, one row for each story, for a spreadsheet
 // or another program (ADR 0043). Each row has the facts about its run, so the
 // files of several runs and shards can be put together.
+//
+// The first row has the names of the columns. A cell that a spreadsheet could
+// read as a formula is made plain text.
 package reportcsv
 
 import (

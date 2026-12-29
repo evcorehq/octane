@@ -2,6 +2,11 @@
 
 // Package reportjson writes octane.json, the native report of OCTANE. [Write]
 // turns a [model.Report] into byte-deterministic JSON.
+//
+// It is the format for programs, and the commands of OCTANE that read an earlier
+// run read this file. Its times are in seconds and its durations in
+// milliseconds, so a short duration can read 0. The member schemaVersion changes
+// when a reader has to change.
 package reportjson
 
 import (
@@ -30,6 +35,7 @@ type jsonReport struct {
 	FinishedAt    string      `json:"finishedAt"`
 	DurationMS    int64       `json:"durationMs"`
 	Summary       jsonSummary `json:"summary"`
+	Score         *jsonTotal  `json:"score,omitempty"`
 	Scores        []jsonScore `json:"scores,omitempty"`
 	Stories       []jsonStory `json:"stories"`
 }
@@ -46,14 +52,24 @@ type jsonSummary struct {
 	PassRate    float64 `json:"passRate"`
 }
 
+// jsonTotal is the JSON serialization struct for the score over all OCPP versions.
+type jsonTotal struct {
+	FormulaVersion int    `json:"formulaVersion"`
+	Score          int    `json:"score"`
+	Grade          string `json:"grade"`
+}
+
 // jsonScore is the JSON serialization struct for the score of one OCPP version.
 type jsonScore struct {
 	OCPPVersion    string `json:"ocppVersion"`
 	FormulaVersion int    `json:"formulaVersion"`
 	Score          int    `json:"score"`
 	Grade          string `json:"grade"`
-	CouldReach     int    `json:"couldReach"`
+	Areas          int    `json:"areas"`
+	AreasPassed    int    `json:"areasPassed"`
+	AreasCouldPass int    `json:"areasCouldPass"`
 	Stories        int    `json:"stories"`
+	StoriesPassed  int    `json:"storiesPassed"`
 	StorySet       string `json:"storySet"`
 }
 
@@ -130,9 +146,19 @@ func buildJSONReport(rep *model.Report) jsonReport {
 		FinishedAt:    rep.FinishedAt.UTC().Format(time.RFC3339),
 		DurationMS:    rep.Duration().Milliseconds(),
 		Summary:       jsonSummary(rep.Summary),
+		Score:         buildJSONTotal(rep),
 		Scores:        buildJSONScores(rep.Scores),
 		Stories:       buildJSONStories(rep.Stories),
 	}
+}
+
+// buildJSONTotal returns the score of a run, or nil when it has none.
+func buildJSONTotal(rep *model.Report) *jsonTotal {
+	if len(rep.Scores) == 0 {
+		return nil
+	}
+
+	return &jsonTotal{FormulaVersion: score.FormulaVersion, Score: rep.Score, Grade: rep.Grade}
 }
 
 // buildJSONScores converts the scores of a run to a slice of jsonScore.
@@ -145,8 +171,11 @@ func buildJSONScores(src []score.VersionScore) []jsonScore {
 			FormulaVersion: score.FormulaVersion,
 			Score:          one.Score,
 			Grade:          one.Grade,
-			CouldReach:     one.CouldReach,
+			Areas:          len(one.Areas),
+			AreasPassed:    one.AreasPassed,
+			AreasCouldPass: one.AreasCouldPass,
 			Stories:        one.Stories,
+			StoriesPassed:  one.StoriesPassed,
 			StorySet:       one.StorySet,
 		}
 	}

@@ -5,7 +5,7 @@ import Admonition from '@theme/Admonition';
 import {release} from './data';
 
 /** The last release without the options for the credentials of a station. */
-const WITHOUT = '0.3.0';
+const WITHOUT = '0.4.1';
 
 /** Says that the newest release does not have the options yet. The next release hides it. */
 export function CredentialsNeedNewerRelease(): ReactNode {

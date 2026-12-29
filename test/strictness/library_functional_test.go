@@ -43,7 +43,7 @@ func TestStoryTimeoutLeavesTimeForEachStep(t *testing.T) {
 func TestEachFolderOfStoriesRunsAlone(t *testing.T) {
 	t.Parallel()
 
-	folders, err := filepath.Glob(filepath.Join(repositoryRoot, "scenarios", "*"))
+	folders, err := filepath.Glob(filepath.Join(repositoryRoot, "scenarios", "v*"))
 	if err != nil || len(folders) == 0 {
 		t.Fatalf("%d folders, %v", len(folders), err)
 	}

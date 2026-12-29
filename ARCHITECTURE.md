@@ -12,8 +12,8 @@
 >
 > **Audience:** engineers, certification reviewers, and contributors.
 >
-> **Scope:** OCTANE v0. Decisions tracked through ADR 0045.
-> **Last reviewed:** 2026-12-28
+> **Scope:** OCTANE v0. Decisions tracked through ADR 0048.
+> **Last reviewed:** 2026-12-29
 
 ---
 
@@ -39,7 +39,7 @@ The published artefact set is small and stable:
 - `octane` — the CLI binary
 - `octane-action` — the GitHub Action wrapper
 - Control adapters for several CSMSs, and the Go SDK to write one, in
-  [octane-adapters](https://github.com/evcorehq/octane-adapters) (ADR 0035)
+  [octaneadapters](https://github.com/evcorehq/octaneadapters) (ADR 0035)
 
 ## 2. Foundational principles
 
@@ -614,8 +614,9 @@ each CSMS. The story then counts as failed, with the reason in the
 report. Defined in **ADR 0038**.
 
 `octane score` reads one or more `octane.json` reports and gives the CSMS a
-score from 0 to 1000 for each OCPP version. `pkg/score` holds the formula.
-Defined in **ADR 0034**.
+score from 0 to 1000: the mean of the areas of all OCPP versions, each with the
+share of its stories that passed. `pkg/score` holds the formula, and `scenarios` the stories.
+Defined in **ADR 0034** and **ADR 0045**.
 
 `octane trend` draws one bar for each run, from the same reports. It shows how
 the results of a CSMS change. Defined in **ADR 0039**.
@@ -820,7 +821,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0045. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0048. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -869,7 +870,10 @@ are Accepted.
 | 0042 | A Failed Step Names the Requirement It Enforces                                |
 | 0043 | Every Report Format Is Written From One Model                                  |
 | 0044 | The Name of the CSMS Can Stand in the commonName                               |
-| 0045 | The Operator Sets the Security Profile of the Stations                         |
+| 0045 | One Score Over All Areas                                                       |
+| 0046 | A Story Can Have Stations of Its Own                                           |
+| 0047 | The CSMS Can Make the Password of a Station                                    |
+| 0048 | The Operator Sets the Security Profile of the Stations                         |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

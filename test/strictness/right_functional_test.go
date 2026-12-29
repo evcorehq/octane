@@ -333,7 +333,7 @@ func labStories() []string {
 // prerequisites against a CSMS of its own that does what the story asks for. A
 // story that fails would blame a CSMS that follows OCPP. Each story runs against a
 // CSMS without credentials, and against one that wants a password from every
-// station and knows CP01 by another identity (ADR 0045).
+// station and knows CP01 by another identity (ADR 0048).
 func TestEachStoryPassesWithARightCSMS(t *testing.T) {
 	t.Parallel()
 

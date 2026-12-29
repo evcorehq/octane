@@ -13,6 +13,10 @@ project's conventions.
 > anything in this file conflicts with a principle or an ADR, the
 > principle or ADR wins.
 
+The [Code of Conduct](./CODE_OF_CONDUCT.md) applies to everyone who takes
+part. Report a vulnerability in private, as the
+[security policy](./SECURITY.md) says.
+
 ## Table of contents
 
 - [Developer setup](#developer-setup)

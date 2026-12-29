@@ -5,6 +5,7 @@ package control
 import (
 	"bytes"
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -39,6 +40,10 @@ const (
 // refused.
 const codeRefused = "csms_refused"
 
+// ocppVersion16 is OCPP 1.6 in the contract. It has station passwords in
+// hexadecimal form.
+const ocppVersion16 = "1.6"
+
 var (
 	// ErrInvalidEndpoint is returned by [New] when the base URL is not an
 	// absolute http or https URL.
@@ -47,6 +52,11 @@ var (
 	// ErrInvalidArgument is returned when an argument is empty or a command
 	// payload is not a JSON object. No request is sent.
 	ErrInvalidArgument = fmt.Errorf("%w: control: invalid argument", api.ErrSetup)
+
+	errNotJSON    = errors.New("the answer is not JSON")
+	errNoPassword = errors.New("the answer 200 has no basicAuthPassword")
+	errNotHex     = errors.New("the basicAuthPassword is not in hexadecimal form")
+	errNotRead    = errors.New("the body of the answer 200 could not be read")
 )
 
 // Error is the error a control call returns when the adapter answers with
@@ -159,7 +169,39 @@ func (c *Client) RegisterStation(ctx context.Context, stationID string, station 
 		OrganizationName:  station.OrganizationName,
 	}
 
-	return c.do(ctx, OpRegisterStation, http.MethodPut, http.StatusNoContent, body, "stations", stationID)
+	return c.exchange(ctx, exchange{
+		operation: OpRegisterStation, method: http.MethodPut, want: http.StatusNoContent, body: body,
+		answer: func(answer []byte) error {
+			return usePassword(answer, station)
+		},
+	}, "stations", stationID)
+}
+
+// usePassword gives the station the password in answer, which the CSMS made. For
+// OCPP 1.6 it must have the form of the configuration key AuthorizationKey. The
+// errors don't hold the answer, because that can hold a password.
+func usePassword(answer []byte, station api.StationRegistration) error {
+	var made struct {
+		BasicAuthPassword string `json:"basicAuthPassword"`
+	}
+
+	if json.Unmarshal(answer, &made) != nil {
+		return errNotJSON
+	}
+
+	if made.BasicAuthPassword == "" {
+		return errNoPassword
+	}
+
+	if _, err := hex.DecodeString(made.BasicAuthPassword); station.OCPPVersion == ocppVersion16 && err != nil {
+		return errNotHex
+	}
+
+	if station.UsePassword != nil {
+		station.UsePassword(made.BasicAuthPassword)
+	}
+
+	return nil
 }
 
 // SetBootNotificationResponse sets how the CSMS answers the next
@@ -287,7 +329,25 @@ func (c *Client) do(
 	body any,
 	segments ...string,
 ) error {
-	encoded, err := json.Marshal(body)
+	return c.exchange(ctx, exchange{operation: operation, method: method, want: want, body: body}, segments...)
+}
+
+// exchange is one request to the adapter.
+type exchange struct {
+	operation, method string
+	// body is the request body, as JSON.
+	body any
+	// answer reads the JSON body of an answer 200. Nil means that the operation
+	// has no such answer.
+	answer func([]byte) error
+	// want is the status of a success without a body.
+	want int
+}
+
+func (c *Client) exchange(ctx context.Context, call exchange, segments ...string) error {
+	operation := call.operation
+
+	encoded, err := json.Marshal(call.body)
 	if err != nil {
 		return fmt.Errorf("control: %s: encode body: %w", operation, err)
 	}
@@ -295,7 +355,7 @@ func (c *Client) do(
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(ctx, method, c.endpoint(segments...), bytes.NewReader(encoded))
+	req, err := http.NewRequestWithContext(ctx, call.method, c.endpoint(segments...), bytes.NewReader(encoded))
 	if err != nil {
 		return fmt.Errorf("control: %s: build request: %w", operation, err)
 	}
@@ -314,7 +374,23 @@ func (c *Client) do(
 
 	defer func() { _ = resp.Body.Close() }()
 
-	if resp.StatusCode == want {
+	if resp.StatusCode == http.StatusOK && call.answer != nil {
+		answer, err := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
+		if err != nil {
+			// Without the error, which can hold a part of the answer.
+			err = errNotRead
+		} else {
+			err = call.answer(answer)
+		}
+
+		if err != nil {
+			return fmt.Errorf("control: %s: %w: %w", operation, api.ErrSetup, err)
+		}
+
+		return nil
+	}
+
+	if resp.StatusCode == call.want {
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxErrorBody))
 
 		return nil

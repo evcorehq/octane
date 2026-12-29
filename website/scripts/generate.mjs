@@ -2,10 +2,11 @@
 
 // Writes src/data/octane.json: the stories, areas and keywords that the pages
 // show. They come from the octane command of this checkout, so a page cannot
-// fall behind the code. Needs Go.
+// fall behind the code. Needs Go. It also copies the OpenAPI file of the control
+// contract to its address on the site.
 
 import {execFileSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -178,6 +179,7 @@ function examples() {
     java: 'java/src/main/java/Adapter.java',
     csharp: 'csharp/adapter.cs',
     rust: 'rust/src/main.rs',
+    openapi: 'openapi/adapter.mts',
   };
   for (const [language, file] of Object.entries(files)) {
     const text = readFileSync(join(website, 'examples', file), 'utf8');
@@ -226,6 +228,11 @@ try {
       release: latestRelease(),
     }),
   );
+
+  // The address has the version of the contract, not of OCTANE.
+  const contract = join(website, 'static', 'control-contract', 'v1');
+  mkdirSync(contract, {recursive: true});
+  copyFileSync(join(root, 'docs', 'control-contract', 'openapi.yaml'), join(contract, 'openapi.yaml'));
 } finally {
   rmSync(work, {recursive: true});
 }

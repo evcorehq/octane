@@ -35,7 +35,7 @@ type openedConnection struct {
 //
 // It constructs the per-station WebSocket URL from state.CSMSBaseURL() and
 // the station handle (e.g. "ws://localhost:9210/CP01"), dials with the
-// subprotocol of version and the default security profile of the run (ADR 0045),
+// subprotocol of version and the default security profile of the run (ADR 0048),
 // registers the resulting station in the runtime
 // under the given handle, and stashes the handle and the time that it took for the
 // "the OCPP-J handshake completes" assertion step.
@@ -69,6 +69,32 @@ func connectToCSMS(version api.OCPPVersion) api.Func {
 
 		return nil
 	}
+}
+
+// ownCertificateKey is the stash key that says that the station has a client
+// certificate.
+func ownCertificateKey(station string) string {
+	return "lifecycle:keeps-handle:" + station
+}
+
+// StationID returns the identity with which the station connects to the CSMS and
+// which the control contract names. A station with a client certificate keeps
+// the identity of the run, because a CSMS can want it in the certificate (ADR
+// 0046). With security profile 3 as the default, each station has one (ADR 0048).
+func StationID(state api.State, station string) string {
+	security := state.Security()
+	if security.DefaultProfile == api.SecurityProfileClientCertificate {
+		return security.Identity(station)
+	}
+
+	key := ownCertificateKey(station)
+	if _, ok := state.Pop(key); ok {
+		state.Stash(key, true)
+
+		return security.Identity(station)
+	}
+
+	return state.StationID(station)
 }
 
 // stationURL returns the connection URL of station at a CSMS endpoint. The

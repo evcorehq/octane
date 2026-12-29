@@ -36,7 +36,8 @@ Scenario: CSMS gives the station a new password
           {"setVariableResult": [{"component": {"name": "SecurityCtrlr"}, "variable": {"name":
           "BasicAuthPassword"}, "attributeStatus": "Accepted"}]}
 
-    When  Disconnect station "CP01"
+    When  wait 1 second
+    And   Disconnect station "CP01"
     And   wait 3 seconds
     And   station "CP01" tries to connect to the CSMS with security profile 1
     Then  the CSMS refuses the connection [A01.FR.03]

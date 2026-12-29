@@ -18,6 +18,7 @@ import (
 
 	"github.com/evcorehq/octane/cmd/octane/internal/exitcode"
 	"github.com/evcorehq/octane/cmd/octane/internal/trend"
+	"github.com/evcorehq/octane/pkg/runner"
 	"github.com/evcorehq/octane/pkg/score"
 )
 
@@ -71,10 +72,11 @@ stories that only a later run has.
   ` + trend.Legend + `
 
 "SKIP" is a story that a person decided not to run ("octane skip"). It counts as
-failed in the score. "BLOCK" is a story that gave no answer: it cannot run
+failed. "BLOCK" is a story that gave no answer: it cannot run
 against this CSMS, a prerequisite failed, or the test setup is wrong.
 
-The score is that of "octane score", for the results that the bar shows.
+"SCORE" is the part of the OCPP version that works, as "octane score" gives it,
+for the results that the bar shows.
 
 The reports must be of one CSMS. A report names the connection profile of its
 run, and --connection takes the runs of one profile.
@@ -122,7 +124,12 @@ func runTrend(out io.Writer, paths []string, flags *trendFlagsT) error {
 		return err
 	}
 
-	versions, err := trend.Calculate(runs, flags.last)
+	catalog, err := runner.Catalog()
+	if err != nil {
+		return err //nolint:wrapcheck // the caller names the command
+	}
+
+	versions, err := trend.Calculate(runs, catalog, flags.last)
 	if err != nil {
 		return err //nolint:wrapcheck // the caller names the command
 	}
@@ -297,7 +304,7 @@ func printVersionTrend(out io.Writer, version trend.Version, width int) error {
 			trend.Paint(point.Bar(bar), paintSign),
 			strconv.Itoa(point.Passed), strconv.Itoa(point.Failed), strconv.Itoa(point.Skipped),
 			strconv.Itoa(point.CannotRun), strconv.Itoa(point.NotRun),
-			strconv.Itoa(point.Score) + " " + point.Grade,
+			score.Percent(point.Score) + " " + point.Grade,
 		}
 	}
 
@@ -310,8 +317,14 @@ func printVersionTrend(out io.Writer, version trend.Version, width int) error {
 	}
 
 	if len(version.Points) > 1 {
-		_, _ = fmt.Fprintf(out, "\nFirst to last: passed %+d, failed %+d, skipped %+d, score %+d\n",
-			last.Passed-first.Passed, last.Failed-first.Failed, last.Skipped-first.Skipped, last.Score-first.Score)
+		_, _ = fmt.Fprintf(
+			out,
+			"\nFirst to last: passed %+d, failed %+d, skipped %+d, score %+.1f%%\n",
+			last.Passed-first.Passed,
+			last.Failed-first.Failed,
+			last.Skipped-first.Skipped,
+			float64(last.Score-first.Score)/perPercent,
+		)
 	}
 
 	_, _ = fmt.Fprintln(out)

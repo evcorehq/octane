@@ -43,7 +43,7 @@ A list has spaces or line ends between its values.
 | `fleet-endpoint`       | no       | `""`         | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Empty skips the stories that need a fleet. Turns the cache off. |
 | `fleet-csms-endpoint`  | no       | `""`         | Base WebSocket URL of the CSMS as the stations of a fleet see it. Default: `csms-endpoint`. |
 | `control-endpoint`     | no       | `""`         | Base URL of the control adapter for operator steps (ADR 0021). Set the token in `OCTANE_CONTROL_TOKEN`. |
-| `security-profile`     | no       | `""`         | Security profile of a station when the story names none (ADR 0045): `0` to `3`. Empty means `0`, without credentials. |
+| `security-profile`     | no       | `""`         | Security profile of a station when the story names none (ADR 0048): `0` to `3`. Empty means `0`, without credentials. |
 | `station-id`           | no       | `""`         | Identity that the CSMS knows for the station `CP01` of the stories. Empty means `CP01`. |
 | `csms-basic-auth-endpoint` | no   | `""`         | Base WebSocket URL for security profile 1 (ADR 0027). Empty means `csms-endpoint`. Set the station password in `OCTANE_STATION_PASSWORD`. |
 | `csms-tls-endpoint`    | no       | `""`         | Base `wss` URL for security profile 2. Empty skips the stories that need it. |
@@ -92,7 +92,7 @@ Story parameters come from the `parameters` map in `octane.yml`.
 The action follows the GitHub convention of a movable major-version tag:
 
 - `evcorehq/octane/action@v0` — latest in the v0.x line (recommended)
-- `evcorehq/octane/action@v0.3.0` — pins the action definition
+- `evcorehq/octane/action@v0.4.1` — pins the action definition
 
 Both forms run the `v0` tag of the container image, which follows the
 latest stable v0.x release. For a fully pinned run, use the CLI image
@@ -103,7 +103,7 @@ directly at an exact version (see `docs/distribution.md`).
 Give secrets as environment variables of the step, never as inputs:
 
 - `OCTANE_STATION_PASSWORD`: the password of the stations for security profiles 1
-  and 2 (ADR 0027), as text or in hexadecimal form (ADR 0045).
+  and 2 (ADR 0027), as text or in hexadecimal form (ADR 0048).
 - `OCTANE_CONTROL_TOKEN`: the bearer token of the control adapter (ADR 0021).
 
 Security profile 3 takes the files of `station-cert-file` and `station-key-file`

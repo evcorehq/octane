@@ -232,7 +232,7 @@ func TestSecurityNextPassword(t *testing.T) {
 }
 
 // The password has one form in the settings, and the form of each OCPP version
-// on the wire (ADR 0045).
+// on the wire (ADR 0048).
 func TestSecurityPassword(t *testing.T) {
 	t.Parallel()
 

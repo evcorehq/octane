@@ -3,6 +3,12 @@
 // Package ast defines the typed abstract syntax tree produced by parsing
 // .story files. Every exported type uses ordered slices rather than maps
 // to guarantee deterministic serialization (constitution principle IV).
+//
+// The function Parse of the package story makes a [Story]. A Story has its
+// [Meta] and its scenarios, a [Scenario] has its steps, and each [Step] has its
+// text and its [Position] in the file. The package runner reads the tree. It
+// changes only Depends of [Meta], when it runs a story once for each version of
+// OCPP.
 package ast
 
 import "time"

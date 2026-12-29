@@ -32,6 +32,8 @@ build_rust() {
   cargo build --locked --manifest-path rust/Cargo.toml
 }
 
+build_openapi() { npm ci --prefix openapi --no-fund --no-audit; }
+
 builds=()
 build octane go build -C ../.. -o "${work}/octane" ./cmd/octane & builds+=($!)
 build go build_go & builds+=($!)
@@ -39,6 +41,7 @@ build java build_java & builds+=($!)
 build csharp dotnet build csharp/adapter.cs --output "${work}/csharp" \
   -p:TreatWarningsAsErrors=true & builds+=($!)
 build rust build_rust & builds+=($!)
+build openapi build_openapi & builds+=($!)
 for pid in "${builds[@]}"; do wait "${pid}"; done
 
 export CSMS_API_URL=http://127.0.0.1:18080 CSMS_API_KEY=example
@@ -83,3 +86,6 @@ check typescript 18103 node typescript/adapter.mts
 check java 18104 java -cp "java/target/classes:$(cat "${work}/java.classpath")" Adapter
 check csharp 18105 "${work}/csharp/adapter"
 check rust 18106 rust/target/debug/my-csms-adapter
+# This one reads its routes and its checks from the OpenAPI file, and stops when
+# the file is not valid.
+check openapi 18107 node openapi/adapter.mts ../../docs/control-contract/openapi.yaml

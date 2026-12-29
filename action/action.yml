@@ -41,7 +41,7 @@ inputs:
     default: ""
   security-profile:
     description: >
-      Security profile of a station when the story names none (ADR 0045): 0
+      Security profile of a station when the story names none (ADR 0048): 0
       without credentials, 1 with a password, 2 with TLS and a password, 3 with
       TLS and a client certificate. Empty means 0. Pass the station password in
       the OCTANE_STATION_PASSWORD environment variable of the step.
@@ -174,6 +174,10 @@ inputs:
     default: ""
   no-cache:
     description: "Set to 'true' to bypass the result cache entirely."
+    required: false
+    default: "false"
+  own-stations:
+    description: "Set to 'true' to give the stations of each story an identity of their own (ADR 0046)."
     required: false
     default: "false"
 

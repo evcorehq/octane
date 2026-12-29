@@ -58,7 +58,7 @@ func TestRunTrend_Text(t *testing.T) {
 OCPP 1.6   stories 2   runs 2 of 2   2026-12-01 to 2026-12-03
 
 RUN                      PASS  FAIL  SKIP  BLOCK  TODO  SCORE
-12-01 10:00  ▓▓▓▓▓·····  0     1     0     0      1     0 E
+12-01 10:00  ▓▓▓▓▓·····  0     1     0     0      1     0.0% E
 12-03 10:00  █████▒▒▒▒▒  1     0     1     0      0     `
 
 	dir := trendReports(t, map[string]string{

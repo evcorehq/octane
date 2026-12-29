@@ -140,7 +140,8 @@ func (s *State) SetNow(frozenTime time.Time) {
 // delay.
 //
 // If not called, [State.Sleep] delegates to the default deterministic
-// clock frozen at the zero time (see [NewMockState]).
+// clock frozen at the zero time (see [NewMockState]), so a Sleep of more than
+// zero waits until its context ends.
 func (s *State) SetClock(clk clock.Clock) {
 	s.clk = clk
 }
@@ -188,6 +189,11 @@ func (s *State) Pop(key string) (any, bool) {
 // not set, which causes lifecycle keywords to return a descriptive error.
 func (s *State) CSMSBaseURL() string {
 	return s.csmsBaseURL
+}
+
+// StationID implements [api.State]. It returns the handle.
+func (s *State) StationID(handle string) string {
+	return s.Security().Identity(handle)
 }
 
 // SetCSMSBaseURL sets the CSMS base URL returned by [State.CSMSBaseURL].

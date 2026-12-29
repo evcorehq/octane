@@ -26,6 +26,8 @@ func TestRedactor(t *testing.T) {
 		`{"value" : "0f0f","key":"authorizationkey"}`: `{"value":"***","key":"authorizationkey"}`,
 		`{"key":"AuthorizationKey","value":"a\"b\\"}`: `{"key":"AuthorizationKey","value":"***"}`,
 		`{"key":"HeartbeatInterval","value":"0f0f"}`:  `{"key":"HeartbeatInterval","value":"0f0f"}`,
+		`{"variable":{"name":"BasicAuthPassword"},"attributeValue":"made by the CSMS"}`: `{"variable":` +
+			`{"name":"BasicAuthPassword"},"attributeValue":"***"}`,
 		"nothing to hide": "nothing to hide",
 	} {
 		if got := string(redact.text([]byte(input))); got != want {
@@ -39,7 +41,7 @@ func TestRedactor(t *testing.T) {
 }
 
 // A password that is text travels as text in OCPP 2.x and in hexadecimal form in
-// OCPP 1.6 (ADR 0045).
+// OCPP 1.6 (ADR 0048).
 func TestRedactor_textPassword(t *testing.T) {
 	t.Parallel()
 

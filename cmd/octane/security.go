@@ -22,17 +22,18 @@ import (
 
 // stationPasswordEnv names the environment variable that holds the password
 // of the stations: a text, or the hexadecimal form of the configuration key
-// AuthorizationKey (ADR 0027, ADR 0045).
+// AuthorizationKey (ADR 0027, ADR 0048).
 const stationPasswordEnv = "OCTANE_STATION_PASSWORD"
 
 // usageCAFile is the help of --csms-ca-file.
 const usageCAFile = "PEM file with the CAs that stations trust on TLS connections (default: the CAs of the system)"
 
 // Names of the flags for security profiles (ADR 0027, ADR 0028,
-// ADR 0037, ADR 0041, ADR 0045).
+// ADR 0037, ADR 0041, ADR 0048).
 const (
 	flagSecurityProfile = "security-profile"
 	flagStationID       = "station-id"
+	flagOwnStations     = "own-stations"
 
 	flagBasicAuthEndpoint = "csms-basic-auth-endpoint"
 	flagTLSEndpoint       = "csms-tls-endpoint"
@@ -58,11 +59,13 @@ var (
 	errNeedsPlainURL   = errors.New("has no TLS, but the address is a wss URL; use 2")
 	errNeedsTLSURL     = errors.New("needs a wss URL in --" + flagCSMSEndpoint)
 	errNeedsPassword   = errors.New("needs a station password; set " + stationPasswordEnv)
+	errNeedsShared     = errors.New("the certificate names one station; run without --" + flagOwnStations)
+	errNeedsShortID    = errors.New("must have at most 39 characters with --" + flagOwnStations)
 	errNeedsStationKey = errors.New("needs --" + flagStationCertFile + " and --" + flagStationKeyFile)
 )
 
 // registerRunIdentityFlags registers the flags of "octane run" that say how a
-// station proves its identity (ADR 0045).
+// station proves its identity (ADR 0048).
 func registerRunIdentityFlags(cmd *cobra.Command, flags *runFlagsT) {
 	registerSecurityProfileFlag(cmd, flags)
 
@@ -74,13 +77,13 @@ func registerRunIdentityFlags(cmd *cobra.Command, flags *runFlagsT) {
 	)
 }
 
-// registerSecurityProfileFlag registers --security-profile (ADR 0045).
+// registerSecurityProfileFlag registers --security-profile (ADR 0048).
 func registerSecurityProfileFlag(cmd *cobra.Command, flags *runFlagsT) {
 	cmd.Flags().IntVar(
 		&flags.securityProfile,
 		flagSecurityProfile,
 		api.SecurityProfileNone,
-		"security profile of a station when the story names none (ADR 0045): 0 without credentials, "+
+		"security profile of a station when the story names none (ADR 0048): 0 without credentials, "+
 			"1 with a password, 2 with TLS and a password, 3 with TLS and a client certificate; "+
 			"station password from "+stationPasswordEnv,
 	)
@@ -241,7 +244,29 @@ func newSecurity(flags *runFlagsT) (api.Security, error) {
 		return api.Security{}, fmt.Errorf("--%s %d: %w", flagSecurityProfile, security.DefaultProfile, err)
 	}
 
+	if err := checkOwnStations(security, flags); err != nil {
+		return api.Security{}, err
+	}
+
 	return security, nil
+}
+
+// checkOwnStations checks that each story can have its own stations with the
+// identity and the default security profile of the run (ADR 0048).
+func checkOwnStations(security api.Security, flags *runFlagsT) error {
+	// A story adds a hyphen and 8 digits to the identity (ADR 0046).
+	longest := api.Security{StationID: security.StationID + "-00000000"}
+
+	switch {
+	case !flags.ownStations:
+		return nil
+	case security.DefaultProfile == api.SecurityProfileClientCertificate:
+		return fmt.Errorf("--%s %d: %w", flagSecurityProfile, security.DefaultProfile, errNeedsShared)
+	case longest.Validate() != nil:
+		return fmt.Errorf("--%s: %w", flagStationID, errNeedsShortID)
+	default:
+		return nil
+	}
 }
 
 // settingOf returns the setting that an error of [api.Security.Validate] is

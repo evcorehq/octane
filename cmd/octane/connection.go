@@ -40,7 +40,7 @@ var (
 )
 
 // connectionProfile holds the addresses of one CSMS (ADR 0035) and how a station
-// proves its identity there (ADR 0045). Its keys are
+// proves its identity there (ADR 0048). Its keys are
 // the names of the flags that it stands for. It never holds a secret.
 type connectionProfile struct {
 	CSMSEndpoint                       string `yaml:"csmsEndpoint"`

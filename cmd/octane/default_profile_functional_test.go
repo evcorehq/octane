@@ -22,7 +22,7 @@ import (
 
 const textStationPassword = "secret-of-CP01-ok" //nolint:gosec // for tests only
 
-// One address is enough for the default security profile (ADR 0045).
+// One address is enough for the default security profile (ADR 0048).
 func TestNewSecurity_defaultProfileAddress(t *testing.T) {
 	t.Setenv(stationPasswordEnv, textStationPassword)
 
@@ -224,4 +224,32 @@ func readAll(t *testing.T, dir string) string {
 	}
 
 	return all.String()
+}
+
+// Each story can have its own stations when the identity leaves room for them,
+// and when no certificate names the station (ADR 0048).
+func TestNewSecurity_ownStations(t *testing.T) {
+	t.Setenv(stationPasswordEnv, textStationPassword)
+
+	files := stationFiles(t, "SN-0001")
+
+	for name, test := range map[string]struct {
+		flags runFlagsT
+		want  error
+	}{
+		"password":       {runFlagsT{csmsEndpoint: "ws://csms:1", securityProfile: 1, stationID: "EVSE-7"}, nil},
+		"39 characters":  {runFlagsT{stationID: strings.Repeat("a", 39)}, nil},
+		"40 characters":  {runFlagsT{stationID: strings.Repeat("a", 40)}, errNeedsShortID},
+		"no own station": {runFlagsT{stationID: strings.Repeat("a", 48)}, nil},
+		"certificate": {runFlagsT{
+			csmsEndpoint: "wss://csms:1", securityProfile: 3,
+			stationCertFile: files.certificate, stationKeyFile: files.key,
+		}, errNeedsShared},
+	} {
+		test.flags.ownStations = name != "no own station"
+
+		if _, err := newSecurity(&test.flags); !errors.Is(err, test.want) {
+			t.Errorf("%s: %v, want %v", name, err, test.want)
+		}
+	}
 }

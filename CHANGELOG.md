@@ -11,11 +11,23 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Added
 
+- The OpenAPI file of the control contract has a fixed address,
+  `https://evcorehq.github.io/octane/control-contract/v1/openapi.yaml`, and each release has
+  it as `octane-control-contract-v1.yaml` (ADR 0035).
+- The website has the page "Start from the OpenAPI File", with an example adapter that takes
+  its routes and its checks from the file. CI checks it with `octane adapter check`.
+- `octane run --own-stations` gives the stations of each story an identity of their own, so
+  that what a story leaves in the CSMS does not change a later one (ADR 0046). The action
+  has the input `own-stations`.
+- A control adapter can answer the registration of a station with `200` and the password
+  that the CSMS made. The station then uses that password (ADR 0047). `octane adapter check`
+  accepts this answer.
 - `--security-profile` sets how a station signs in when the story names no security profile:
   with a password (1), with TLS and a password (2), or with TLS and a client certificate (3).
   A CSMS that refuses stations without credentials can now run every story. A story that
-  names its own security profile keeps it (ADR 0045).
+  names its own security profile keeps it (ADR 0048).
 - `--station-id` gives the station `CP01` of the stories the identity that the CSMS knows.
+  With `--own-stations`, each story adds a part of its own to it, such as `EVSE-7-1f3a9c2e`.
 - `OCTANE_STATION_PASSWORD` can be text, not only 16 to 20 bytes in hexadecimal form.
 - A connection profile has the keys `securityProfile` and `stationId`, and the GitHub Action
   the inputs `security-profile` and `station-id`.
@@ -23,7 +35,96 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `--station-key-file`, so it works with a CSMS that wants credentials.
 - The README, the home page and a page of the website show how to sign in to a CSMS that
   wants a password or a client certificate.
+
+### Changed
+
+- With a security profile, OCTANE checks before the first story that the password, the
+  certificate and the address are there. A missing one is an error with exit code 64.
+- A finding about a refused connection (status 401) names `--security-profile`.
+- In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
+  station accepts a list update that the CSMS sends by itself after it cleared the data. So
+  a CSMS that is faster than the operator no longer fails.
+- The boot stories no longer send NotifyEvent. Almost every story of OCPP
+  2.0.1 and 2.1 starts with it, so a CSMS without that message got no result at all. The
+  stories that are about the state of a connector still send it.
+- `chargingstation_boot_pending` accepts each interval that the CSMS answers with Pending,
+  because some CSMSs have a shortest or a fixed interval. The operator asks for 30 seconds
+  in place of 5, also in `chargingstation_boot_messages_refused`.
+- `the CSMS sends nothing ...` does not count `SetVariables` and `TriggerMessage`: a CSMS
+  can configure a station and read its state at any time after the boot (ADR 0036).
+- In the stories `station_password_update_accepted` and `basicauthpassword_update_accepted`,
+  the station keeps the connection open for a second after its answer, so that the CSMS can
+  read it.
+- In `chargingprofile_multiple_accepted` and `chargingprofile_externalconstraints_id`, each
+  charging profile has a schedule id of its own. CitrineOS keeps a schedule id once for each
+  station.
+- The story `transactionlimit_cost_csms` has an id token of its own, so that open
+  transactions of other stories take nothing off its credit.
+- Traces hide the value of the variable `BasicAuthPassword`, as they do with the key
+  `AuthorizationKey`.
+- A step that waits for `SetVariables`, `GetVariables`, `ChangeConfiguration` or
+  `GetConfiguration` no longer fails when the CSMS first sends one for other variables or
+  keys. The station answers it by itself, as it does with other actions (ADR 0036). This
+  is so for a new `AuthorizationKey` too, and for a `ChangeConfiguration` with another value.
+- The operator asks for a command, and the station sends a message, at the earliest one
+  second after a step in which the station answered a command. A CSMS that was still
+  reading the answer could lose a story, such as `displaymessage_get_all`, which reports
+  what the CSMS asked for (ADR 0036).
+- `octane score` has a new formula (ADR 0045): the mean of the 47 areas of OCPP 1.6, 2.0.1
+  and 2.1, from 0 to 1000. An area counts by the share of its stories that passed in every
+  run. A story that was skipped or did not run did not pass, so only a CSMS that
+  passes every story of every version gets 1000. The formula version is now 2: calculate
+  old scores again before you compare them.
+- `octane trend` shows the score of the OCPP version as a percentage.
+- `octane.json` has the object `score`, for all OCPP versions. The entries of `scores` have
+  `areas`, `areasPassed`, `areasCouldPass` and `storiesPassed`. The JUnit properties
+  `octane.score` and `octane.grade` are for all versions, and `ocpp.score`, `ocpp.areas` and
+  `ocpp.areasPassed` are new.
+- The OpenAPI file of the control contract names each error status of an operation, in place
+  of one `default` answer, and lists the statuses of an id token. So generated code has
+  them. The contract itself stays the same.
+
+### Fixed
+
+- The identity of the station stands before the query of `--csms-endpoint`, not after it.
+- `octane score` names the stories of an OCPP version that it cannot rate, also when no other
+  story of that version ran.
+
+### Removed
+
+- The flag `--out-of-scope` of `octane score`, `couldReach` in the JSON output, the range
+  with other weights, and the score of a certificate (ADR 0045). In `pkg/score` this
+  removes `Area`, `ErrScope` and `Options.OutOfScope`, and changes `Ranking`.
+
+## [0.4.1] - 2026-12-28
+
+This version changes the documentation. The stories and the results stay as in v0.4.0.
+
+### Added
+
+- A code of conduct, a security policy, and templates for issues and pull requests.
+- Examples for the packages that a program can import: stories, keywords, the runner,
+  the reports, the cache and the transport. The tests run them.
+- A README in each package, made from its Go comments and examples. `make readmes` writes
+  them, and CI checks them.
+
+### Changed
+
+- The docs and the Go example adapter use `github.com/evcorehq/octaneadapters`, the new
+  name of `github.com/evcorehq/octane-adapters`. Its container images keep their names.
+- The website uses Docusaurus 3.10.2, React 19.3.1 and TypeScript 7.1.2. Dependabot now
+  updates its packages in one pull request, because they only build with matching versions.
+
+## [0.4.0] - 2026-12-28
+
+Octane tests ISO 15118 for OCPP 2.0.1 too. A CSMS for OCPP 2.0.1 without ISO 15118 gets a
+lower score than with v0.3.0, and one story has a new id. See Changed.
+
+### Added
+
 - The website has a page that shows how to set the URLs of a CSMS, with a video.
+- The page of the adapters on the website shows how to start the lab, the program that plays
+  the other parties of the ISO 15118 stories.
 - The website measures its visits with Google Tag Manager if the visitor accepts it, and
   has a privacy notice.
   The `octane` program is not affected.
@@ -32,6 +133,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   OCSP status of a certificate (M06), charging schedules of an EV (K15 to K17) and customer
   data of a certificate (N10). 17 of them were stories for OCPP 2.1 only, and now test both
   versions: they moved from `scenarios/v21` to `scenarios/v201`.
+- Dependabot looks for new versions of the Go modules, the npm packages of the website, the
+  GitHub Actions and the base image, on the first day of every other month.
 
 ### Changed
 
@@ -39,13 +142,6 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `v2gcertificate_renew_accepted_ocpp21`. The id `v2gcertificate_renew_accepted` is the story
   for OCPP 2.0.1, which has no `requestId`.
 - A CSMS for OCPP 2.0.1 that does not support ISO 15118 gets a lower score, as in OCPP 2.1.
-- With a security profile, OCTANE checks before the first story that the password, the
-  certificate and the address are there. A missing one is an error with exit code 64.
-- A finding about a refused connection (status 401) names `--security-profile`.
-
-### Fixed
-
-- The identity of the station stands before the query of `--csms-endpoint`, not after it.
 
 ## [0.3.0] - 2026-12-27
 

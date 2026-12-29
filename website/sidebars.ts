@@ -17,6 +17,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'test-your-csms/build-an-adapter',
         'test-your-csms/control-contract',
+        'test-your-csms/openapi',
         'test-your-csms/coding-agent',
         'test-your-csms/ready-adapters',
       ],

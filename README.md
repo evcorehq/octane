@@ -58,7 +58,7 @@ stories:
 
 ```bash
 go install github.com/evcorehq/octane/cmd/octane@latest
-git clone --branch v0.3.0 https://github.com/evcorehq/octane
+git clone --branch v0.4.1 https://github.com/evcorehq/octane
 cd octane
 
 octane run scenarios/v16 --story boot_sequence_accepted \
@@ -103,10 +103,10 @@ decides whether a story passes: OCTANE does, from the OCPP messages.
 
 | Your CSMS | What to do |
 | --- | --- |
-| CitrineOS, Codetics OCPP, EVtivity or SteVe | Use the adapter in [octane-adapters](https://github.com/evcorehq/octane-adapters#adapters) |
-| Another CSMS, adapter in Go | Copy the template and follow [Write a control adapter](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md). The SDK serves the contract, so you write only the calls to your API |
-| Another CSMS, adapter in another language | Implement the [OpenAPI file](./docs/control-contract/openapi.yaml) of the contract |
-| Another CSMS, written by a coding agent | Use the prompt and the steps in [Agentic](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md#agentic) |
+| CitrineOS, Codetics OCPP, EVtivity or SteVe | Use the adapter in [octaneadapters](https://github.com/evcorehq/octaneadapters#adapters) |
+| Another CSMS, adapter in Go | Copy the template and follow [Write a control adapter](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md). The SDK serves the contract, so you write only the calls to your API |
+| Another CSMS, adapter in another language | [Start from the OpenAPI file](https://evcorehq.github.io/octane/docs/test-your-csms/openapi) of the contract |
+| Another CSMS, written by a coding agent | Use the prompt and the steps in [Agentic](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md#agentic) |
 
 [Build an adapter](https://evcorehq.github.io/octane/docs/test-your-csms/build-an-adapter)
 is the full guide, with a complete example.
@@ -168,7 +168,7 @@ one about a wrong password, keeps it. Reports and logs do not show the password.
 forms of the password, the connection profile and the errors.
 
 > [!NOTE]
-> v0.3.0 does not have `--security-profile` and `--station-id`. They come with the next
+> v0.4.1 does not have `--security-profile` and `--station-id`. They come with the next
 > release. To use them now: `go install github.com/evcorehq/octane/cmd/octane@main`.
 
 ## Command line
@@ -181,7 +181,7 @@ forms of the password, the connection profile and the errors.
 | `octane list [paths...]` | Prints the stories that a filter selects |
 | `octane tui [paths...]` | Chooses, runs and watches stories on a full screen |
 | `octane adapter check [address]` | Tests whether a control adapter keeps the contract |
-| `octane score <report>...` | Rates a CSMS from 0 to 1000 for each OCPP version |
+| `octane score <report>...` | Rates a CSMS from 0 to 1000 |
 | `octane trend [report]...` | Shows how the results change from run to run |
 | `octane compare <base> <other>` | Compares two run reports on the wire |
 | `octane skip add`, `remove`, `list` | Records which stories not to run. They count as failed |
@@ -274,13 +274,17 @@ Each run writes its reports to `reports/<run-id>/`. The first three come by defa
 from A to E. `octane trend` draws one bar for each run, so you see whether your CSMS
 gets better.
 
+The score is the mean of the 47 areas of OCPP 1.6, 2.0.1 and 2.1. An area counts by the
+share of its stories that passed, so only a complete CSMS gets 1000.
+
 ```bash
 octane score reports/<run-1> reports/<run-2> reports/<run-3>
 octane trend reports
 ```
 
 The score is OCTANE's own measure, not a certificate.
-[ADR 0034](./docs/adr/0034-octane-score.md) explains the formula.
+[ADR 0034](./docs/adr/0034-octane-score.md) and
+[ADR 0045](./docs/adr/0045-score-over-all-areas.md) explain the formula.
 
 ## Continuous integration
 
@@ -356,27 +360,27 @@ each system. The packages for Linux also install the man pages and the shell com
 Debian and Ubuntu:
 
 ```bash
-curl -fLO https://github.com/evcorehq/octane/releases/download/v0.3.0/octane_0.3.0_amd64.deb
-sudo apt install ./octane_0.3.0_amd64.deb
+curl -fLO https://github.com/evcorehq/octane/releases/download/v0.4.1/octane_0.4.1_amd64.deb
+sudo apt install ./octane_0.4.1_amd64.deb
 ```
 
 Fedora and RHEL:
 
 ```bash
-sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.3.0/octane-0.3.0-1.x86_64.rpm
+sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.4.1/octane-0.4.1-1.x86_64.rpm
 ```
 
 macOS:
 
 ```bash
-curl -fL https://github.com/evcorehq/octane/releases/download/v0.3.0/octane_0.3.0_darwin_arm64.tar.gz | tar xz octane
+curl -fL https://github.com/evcorehq/octane/releases/download/v0.4.1/octane_0.4.1_darwin_arm64.tar.gz | tar xz octane
 sudo mkdir -p /usr/local/bin && sudo mv octane /usr/local/bin/
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.3.0/octane_0.3.0_windows_amd64.zip -OutFile octane.zip
+Invoke-WebRequest https://github.com/evcorehq/octane/releases/download/v0.4.1/octane_0.4.1_windows_amd64.zip -OutFile octane.zip
 Expand-Archive octane.zip -DestinationPath octane
 .\octane\octane.exe --version
 ```
@@ -400,7 +404,7 @@ The stories are not in the packages or in the image. Clone the repository, and u
 Git tag of your version:
 
 ```bash
-git clone --branch v0.3.0 https://github.com/evcorehq/octane
+git clone --branch v0.4.1 https://github.com/evcorehq/octane
 ```
 
 ### Source
@@ -423,7 +427,7 @@ To change OCTANE itself, build it with `make build`, which writes `bin/octane`. 
 | --- | --- |
 | [Website](https://evcorehq.github.io/octane/) | Learn OCTANE with guides and references |
 | [Getting started](./docs/getting-started.md) | Make a first run |
-| [Write a control adapter](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md) | Connect OCTANE to your CSMS |
+| [Write a control adapter](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md) | Connect OCTANE to your CSMS |
 | [CLI reference](./docs/cli-reference.md) | Look up a command or a flag |
 | [Configuration](./docs/configuration.md) | Set up `octane.yml` and the environment |
 | [Architecture](./ARCHITECTURE.md) | Understand the design and its principles |
@@ -443,7 +447,13 @@ make help             # every other target
 ```
 
 By opening a pull request you accept the
-[Contributor License Agreement](./CLA.md).
+[Contributor License Agreement](./CLA.md). The [Code of Conduct](./CODE_OF_CONDUCT.md)
+applies to everyone who takes part.
+
+## Security
+
+Report a vulnerability in private, as the [security policy](./SECURITY.md) says. Do not
+open an issue for it.
 
 ## License
 

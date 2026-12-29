@@ -23,6 +23,7 @@ Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
     And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
+    And   station "CP01" is ready to answer SendLocalList {"status": "Accepted"}
 
 Scenario: CSMS clears a customer and updates the list
     When  the operator asks the CSMS to send SendLocalList
