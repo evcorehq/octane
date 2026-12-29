@@ -6,15 +6,14 @@ import "github.com/evcorehq/octane/pkg/score"
 
 Package score rates a CSMS from the results of its runs (ADR 0034, ADR 0045).
 
-[Calculate] gives each OCPP version one score from 0 to 1000. It goes from the
-stories to their use cases, from there to the areas of the specification, and
-from there to the version. A weak area costs more than in a plain mean, and an
-area that the CSMS does not have counts as 0. A second number says how well the
-areas work that it has. [Rank] says which of two CSMSs has the higher score, or
-that they tie.
+An area of the specification passes when every one of its stories passed in
+every run. [Calculate] gives a CSMS one score from 0 to 1000: the share of the
+areas of OCPP 1.6, 2.0.1 and 2.1 that passed. A story that was skipped, or that
+no run has, did not pass. So only a CSMS that passes every story gets 1000.
 
-The package reads no files and asks for no random numbers of its own: the same
-results always give the same score.
+[Rank] says which of two CSMSs passes more, or that they tie.
+
+The package reads no files: the same results always give the same score.
 
 ## Example
 
@@ -40,26 +39,26 @@ if err != nil {
 }
 
 version := report.Versions[0]
-fmt.Printf("OCPP %s: %d, grade %s\n", version.OCPPVersion, version.Score, version.Grade)
+fmt.Printf("OCPP %s: %d of %d areas passed\n", version.OCPPVersion, version.AreasPassed, len(version.Areas))
 
 for _, area := range version.Areas {
-    fmt.Println(area.Name, area.Score)
+    fmt.Println(area.Name, area.Passed)
 }
 ```
 
 Output:
 
 ```text
-OCPP 1.6: 343, grade E
-Core 1000
-Reservation 0
+OCPP 1.6: 1 of 2 areas passed
+Core true
+Reservation false
 ```
 
 ## Options
 
 | Field | Type | What it holds |
 | --- | --- | --- |
-| `OutOfScope` | `[]Area` | OutOfScope holds the areas that the developers of the CSMS leave out. They leave [VersionScore.Supported], and still count for the score. |
+| `Catalog` | `[]Story` | Catalog holds the stories that the score expects. One that no run has counts as 0, like one that every run skipped. |
 | `Certificates` | `[]Certificate` | Certificates holds the certificates to rate the CSMS for. |
 
 ## Reference
@@ -68,8 +67,7 @@ Reservation 0
 | --- | --- |
 | [`AreaName`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#AreaName) | AreaName returns the name of the area that the Spec-Ref of a story belongs to, such as "Smart charging". |
 | [`IsRated`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#IsRated) | IsRated reports whether the Spec-Ref of result names a section or a use case that the score knows. |
-| [`Area`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Area) | Area names an area of an OCPP version. |
-| [`AreaScore`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#AreaScore) | AreaScore is the score of one area of the specification. |
+| [`AreaScore`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#AreaScore) | AreaScore says whether one area of the specification works. |
 | [`Case`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Case) | Case is one test case of a certificate. |
 | [`Certificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Certificate) | Certificate lists what a certificate asks of a CSMS. |
 | [`CertificateScore`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#CertificateScore) | CertificateScore says how close a CSMS is to a certificate. |
@@ -80,22 +78,23 @@ Reservation 0
 | [`Absent`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Absent) | Absent means that the story cannot run against this CSMS. |
 | [`NotProven`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#NotProven) | NotProven means that a wrong test setup, or the failure of another story, kept the story from giving an answer. |
 | [`Failed`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Failed) | Failed means that the wire showed a failure. |
-| [`Ranking`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Ranking) | Ranking compares two CSMSs for one OCPP version. |
+| [`Ranking`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Ranking) | Ranking compares two CSMSs for one OCPP version, over the stories that both have a result for. |
 | [`Rank`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Rank) | Rank compares the CSMS that gave the runs first with the one that gave second, for each OCPP version that both have. |
-| [`Report`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Report) | Report is the score of a CSMS for each OCPP version. |
+| [`Report`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Report) | Report is the score of a CSMS. |
 | [`Calculate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Calculate) | Calculate returns the score of the CSMS that gave these runs. |
 | [`Result`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Result) | Result is the result of one story in one run. |
 | [`Run`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Run) | Run holds the results of one run. |
-| [`VersionScore`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#VersionScore) | VersionScore is the score for one OCPP version. |
+| [`Side`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Side) | Side is what one of the two CSMSs passed. |
+| [`Story`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Story) | Story names a story that a CSMS can run. |
+| [`VersionScore`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#VersionScore) | VersionScore is the part of one OCPP version. |
 | [`Winner`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Winner) | Winner says which CSMS ranks higher. |
 | [`WinnerFirst`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#WinnerFirst) | The values of a Winner. |
 | [`WinnerSecond`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#WinnerSecond) | The values of a Winner. |
 | [`Tie`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Tie) | The values of a Winner. |
 | [`FormulaVersion`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#FormulaVersion) | FormulaVersion is the version of the formula. |
 | [`PublishedRuns`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#PublishedRuns) | PublishedRuns is the number of runs that a published score needs. |
-| [`ErrNoStory`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#ErrNoStory) | ErrNoStory is returned when no run has a story that counts. |
-| [`ErrScope`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#ErrScope) | ErrScope is returned for an area that cannot be left out of the score. |
 | [`ErrCertificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#ErrCertificate) | ErrCertificate is returned for a certificate of an OCPP version that does not exist. |
+| [`ErrNoStory`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#ErrNoStory) | ErrNoStory is returned when no run has a story that counts. |
 | [`ErrSpecRef`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#ErrSpecRef) | ErrSpecRef is returned for a story whose Spec-Ref names no section or use case that belongs to an area. |
 
 The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score).
@@ -106,4 +105,3 @@ then run `make readmes`._
 
 [Calculate]: https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Calculate
 [Rank]: https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Rank
-[VersionScore.Supported]: https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#VersionScore.Supported

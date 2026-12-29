@@ -50,20 +50,16 @@ func scoreFile(t *testing.T, text string) string {
 func TestRunScore_Text(t *testing.T) {
 	t.Parallel()
 
-	const want = `OCPP 1.6   103   grade E   could reach 598   supported areas 172 (3 of 4)
-
-  AREA            SCORE  COULD REACH  STORIES
-  Core            1000   1000         1
-  Local list      0      0            1
-  Reservation     0      1000         1
-  Smart charging  0      1000         1
-
-  CERTIFICATE  SCORE  MANDATORY CASES  READY
-  Core         343    1 of 2           no
-
-  Out of scope, counted as 0: Reservation
-  Not proven: profile
-`
+	want := []string{
+		"OCTANE score 0 of 1000   grade E   areas passed 0 of 47\n\nOCPP 1.6   grade E   areas passed 0 of 10, could pass 9 ",
+		"  AREA              PASSED  STORIES PASSED\n  Certificates      no      0 of 4\n  Core              no      1 of ",
+		"  CERTIFICATE  MANDATORY CASES  READY\n  Core         1 of 2           no\n",
+		"Not proven: profile, reserve\n",
+		"No results, so no area passed: OCPP 2.0.1, OCPP 2.1\n",
+		"Runs: 1. Stories: ",
+		"needs 3 runs",
+		"The score is no certification.",
+	}
 
 	var out bytes.Buffer
 
@@ -74,11 +70,7 @@ func TestRunScore_Text(t *testing.T) {
 		t.Fatalf("runScore: %v", err)
 	}
 
-	if !strings.HasPrefix(out.String(), want) {
-		t.Errorf("got\n%s\nwant it to start with\n%s", out.String(), want)
-	}
-
-	for _, line := range []string{"Runs: 1. Stories: 4, set ", "needs 3 runs", "The score is no certification."} {
+	for _, line := range want {
 		if !strings.Contains(out.String(), line) {
 			t.Errorf("no %q in\n%s", line, out.String())
 		}
@@ -112,8 +104,8 @@ func TestRunScore_JSON(t *testing.T) {
 		t.Fatalf("read the output: %v", err)
 	}
 
-	if got.FormulaVersion != score.FormulaVersion || got.Versions[0].Score != 103 {
-		t.Errorf("got %+v, want score 103", got.Report)
+	if got.FormulaVersion != score.FormulaVersion || got.Areas != 47 || got.Versions[0].StoriesPassed != 1 {
+		t.Errorf("got %+v, want 47 areas and 1 passed story", got.Report)
 	}
 
 	if len(got.Rankings) != 1 || got.Rankings[0].Winner != score.WinnerSecond {
@@ -163,16 +155,6 @@ func TestRunScore_WrongInput(t *testing.T) {
 		"missing report": {paths: []string{missing}, want: os.ErrNotExist},
 		"same run twice": {paths: []string{report, report}, want: errSameRun},
 		"old report":     {paths: []string{scoreFile(t, `{"stories": [{"testId": "boot"}]}`)}, want: errOldReport},
-		"scope form": {
-			paths: []string{report},
-			flags: scoreFlagsT{outOfScope: []string{"Reservation"}},
-			want:  errScopeForm,
-		},
-		"essential area": {
-			paths: []string{report},
-			flags: scoreFlagsT{outOfScope: []string{"1.6: core"}},
-			want:  score.ErrScope,
-		},
 		"no certificates": {
 			paths: []string{report},
 			flags: scoreFlagsT{certificates: missing},

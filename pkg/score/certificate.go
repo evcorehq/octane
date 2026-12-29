@@ -28,9 +28,6 @@ type Case struct {
 // certificate.
 type CertificateScore struct {
 	Name string `json:"name"`
-	// Score is the score over the stories of the certificate. It is nil when
-	// no report has one of them.
-	Score *int `json:"score"`
 	// Mandatory is the number of mandatory cases, and Passed how many passed
 	// in every run.
 	Mandatory int `json:"mandatory"`
@@ -49,7 +46,7 @@ var ErrCertificate = errors.New("the certificate has an unknown OCPP version")
 // no run has is no mistake: one file can hold the certificates of all versions.
 func checkCertificates(certificates []Certificate) error {
 	for _, one := range certificates {
-		if !slices.Contains([]string{ocpp16, ocpp201, ocpp21}, one.OCPPVersion) {
+		if !slices.Contains(allVersions(), one.OCPPVersion) {
 			return fmt.Errorf("%w: %s has %q", ErrCertificate, one.Name, one.OCPPVersion)
 		}
 	}
@@ -65,31 +62,26 @@ func scoreCertificates(
 ) []CertificateScore {
 	passed := map[string]bool{}
 	for _, story := range stories {
-		passed[story.id] = story.passed == story.runs()
+		passed[story.id] = story.allPassed()
 	}
 
 	var results []CertificateScore
 
 	for _, certificate := range certificates {
 		if certificate.OCPPVersion == version {
-			results = append(results, certificate.score(stories, passed))
+			results = append(results, certificate.score(passed))
 		}
 	}
 
 	return results
 }
 
-// score rates the stories for one certificate. The map passed holds every
+// score rates the CSMS for one certificate. The map passed holds every
 // story that passed in every run.
-func (c Certificate) score(stories []tally, passed map[string]bool) CertificateScore {
+func (c Certificate) score(passed map[string]bool) CertificateScore {
 	result := CertificateScore{Name: c.Name, Missing: []string{}}
-	members := map[string]bool{}
 
 	for _, one := range c.Cases {
-		for _, id := range one.Stories {
-			members[id] = true
-		}
-
 		if !one.Mandatory {
 			continue
 		}
@@ -104,12 +96,6 @@ func (c Certificate) score(stories []tally, passed map[string]bool) CertificateS
 	}
 
 	result.Ready = result.Mandatory > 0 && result.Passed == result.Mandatory
-
-	counted := slices.DeleteFunc(slices.Clone(stories), func(story tally) bool { return !members[story.id] })
-	if len(counted) > 0 {
-		value := newModel(counted).score(lowValue)
-		result.Score = &value
-	}
 
 	return result
 }

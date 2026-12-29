@@ -51,7 +51,7 @@ type Counts struct {
 	// Failed leaves out the stories that a person decided to skip.
 	Failed int `json:"failed"`
 	// Skipped is the number of stories that a person decided to skip. They
-	// count as failed in the score.
+	// count as failed for their area.
 	Skipped int `json:"skipped"`
 	// CannotRun is the number of stories that gave no answer: they do not work
 	// with this CSMS, a prerequisite failed, or the test setup is wrong.
@@ -67,8 +67,9 @@ type Point struct {
 
 	Counts
 
-	Score int    `json:"score"`
-	Grade string `json:"grade"`
+	// AreasPassed is the number of areas in which every story passed.
+	AreasPassed int `json:"areasPassed"`
+	Areas       int `json:"areas"`
 }
 
 // Version is the trend for one OCPP version.
@@ -91,8 +92,9 @@ type ran struct {
 
 // Calculate returns the trend for each OCPP version. A point uses the last
 // result of every story up to its run, so a run of a few stories is no drop.
-// Each version has at most last points; 0 means all.
-func Calculate(runs []Run, last int) ([]Version, error) {
+// Each version has at most last points; 0 means all. An area with a
+// story of the catalog that no run has does not pass.
+func Calculate(runs []Run, catalog []score.Story, last int) ([]Version, error) {
 	runs = slices.SortedStableFunc(slices.Values(runs), func(a, b Run) int {
 		return cmp.Or(a.StartedAt.Compare(b.StartedAt), cmp.Compare(a.ID, b.ID))
 	})
@@ -112,7 +114,7 @@ func Calculate(runs []Run, last int) ([]Version, error) {
 	versions := make([]Version, 0, len(byVersion))
 
 	for _, name := range slices.Sorted(maps.Keys(byVersion)) {
-		version, err := follow(name, byVersion[name], last)
+		version, err := follow(name, byVersion[name], catalog, last)
 		if err != nil {
 			return nil, err
 		}
@@ -152,7 +154,7 @@ func merge(results []score.Result) map[string]map[string]score.Result {
 }
 
 // follow returns the trend of one OCPP version over its runs.
-func follow(name string, runs []ran, last int) (Version, error) {
+func follow(name string, runs []ran, catalog []score.Story, last int) (Version, error) {
 	// At first no story did run.
 	state, todo := map[string]score.Result{}, map[string]bool{}
 
@@ -177,14 +179,15 @@ func follow(name string, runs []ran, last int) (Version, error) {
 			continue
 		}
 
-		report, err := score.Calculate([]score.Run{slices.Collect(maps.Values(state))}, score.Options{})
+		report, err := score.Calculate(
+			[]score.Run{slices.Collect(maps.Values(state))}, score.Options{Catalog: catalog})
 		if err != nil {
 			return version, fmt.Errorf("run %s: %w", run.id, err)
 		}
 
 		version.Points = append(version.Points, Point{
 			RunID: run.id, StartedAt: run.at, Counts: count(state, len(todo)),
-			Score: report.Versions[0].Score, Grade: report.Versions[0].Grade,
+			Areas: len(report.Versions[0].Areas), AreasPassed: report.Versions[0].AreasPassed,
 		})
 	}
 

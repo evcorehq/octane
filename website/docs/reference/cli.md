@@ -362,46 +362,49 @@ when a report cannot be read or is not a report, or when both are the same run.
 
 ## `octane score`
 
-Rate a CSMS from its run reports: one score from 0 to 1000 for each OCPP
-version, and a grade from A to E (ADR 0034). It runs no story and contacts no
-CSMS.
+Rate a CSMS from its run reports: one score from 0 to 1000, and a grade from A to E
+(ADR 0045). It runs no story and contacts no CSMS.
+
+The score is 1000 times the areas that passed, divided by the areas of OCPP 1.6, 2.0.1
+and 2.1. An area passes when every one of its stories passed in every run.
 
 ```text
 octane score <report>... [flags]
 ```
 
 Each argument is an `octane.json` file, or a report directory. A directory with
-the reports of more runs gives its last run. Give every run of the CSMS: a story
-then counts with the share of the runs that it passed.
+the reports of more runs gives its last run. Give the runs of all OCPP versions.
+A version without results adds no area that passed.
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--out-of-scope` | stringArray | `` | Area that the CSMS leaves out on purpose. It leaves the supported areas, and still counts for the score. Written as `<version>:<area>`, for example `1.6:Reservation`. Refused for an area with essential use cases, or in which a story passed. May be repeated. |
 | `--certificates` | string | `` | JSON file with the cases of each certificate and the stories that prove them. ADR 0034 section 6 has the format. |
 | `--against` | stringArray | `` | Report of another CSMS to compare with. May be repeated, once for each run. |
 | `--format` | string | `text` | `text` or `json`. |
 
 ```text
 $ octane score reports/run-1 reports/run-2 reports/run-3
-OCPP 1.6   447   grade D   could reach 978   supported areas 955 (6 of 10)
+OCTANE score 106 of 1000   grade E   areas passed 5 of 47
 
-  AREA              SCORE  COULD REACH  STORIES
-  Certificates      0      1000         4
-  Core              908    934          41
-  Firmware          1000   1000         2
-  Local list        1000   1000         6
-  Remote trigger    1000   1000         2
-  Reservation       1000   1000         10
-  Security log      0      1000         1
-  Signed firmware   0      1000         2
-  Smart charging    1000   1000         4
-  Station security  0      1000         7
+OCPP 1.6   grade D   areas passed 5 of 10, could pass 9   stories passed 61 of 79
 
-  Out of scope, counted as 0: Certificates, Security log, Signed firmware, Station security
+  AREA              PASSED  STORIES PASSED
+  Certificates      no      0 of 4
+  Core              no      37 of 41
+  Firmware          yes     2 of 2
+  Local list        yes     6 of 6
+  Remote trigger    yes     2 of 2
+  Reservation       yes     10 of 10
+  Security log      no      0 of 1
+  Signed firmware   no      0 of 2
+  Smart charging    yes     4 of 4
+  Station security  no      0 of 7
+
   Essential stories that did not pass: authorize_idtag_blocked, authorize_idtag_expired, authorize_idtag_invalid, transaction_offlinestart_deauthorized
-  Not proven: authorize_idtag_blocked, authorize_idtag_expired
-  From 325 to 574 when the weights change
+  Not proven: authorize_idtag_blocked, authorize_idtag_expired, certificate_delete_accepted, certificate_install_centralsystem_accepted, certificate_install_manufacturer_accepted, certificate_install_rejected, certificate_renew_accepted, certificate_renew_rejected, firmware_signed_update_accepted, firmware_signed_update_signature_invalid, log_security_upload_accepted, station_basicauth_accepted, station_clientcertificate_accepted, station_password_update_accepted, station_securityprofile_upgrade_accepted, station_tls_accepted
   Runs: 3. Stories: 79, set ba3d6ca8
+
+No results, so no area passed: OCPP 2.0.1, OCPP 2.1
 
 Formula version 2. The score is no certification.
 ```
@@ -409,18 +412,15 @@ Formula version 2. The score is no certification.
 | In the output | Means |
 |---|---|
 | Grade | A from 900 when every essential story passed, B from 750, C from 600, D from 400, E below. |
-| Could reach | The score when every story that is not proven passes. |
+| Could pass | The number of areas that pass when every story that is not proven does. |
 | Skipped on purpose | Stories with a recorded skip (`octane skip`). They count as failed. |
-| Not proven | Stories that were skipped, or that failed because the test setup is wrong. They add 0. |
+| Not proven | Stories that were skipped, or that failed because the test setup is wrong. Their area does not pass. |
+| Stories that did not run | Stories of OCTANE that no report has. Their area does not pass. |
 | Not rated | Stories whose `Spec-Ref` names no known section. They do not count. |
-| Supported areas | The score without the areas that are out of scope, and how many areas are left. It says how well the CSMS does what it supports. |
-| Out of scope | Areas that count as 0, because every story of them was skipped or `--out-of-scope` names them. They do not count for the supported areas. |
-| From ... to ... | 95% of the scores that other weights give, up to 50% higher or lower. |
 | Set | A short hash of the story ids. Compare two scores only when it is the same. |
 
-With `--against`, one CSMS ranks higher only when it wins at least 95% of the
-calculations with other weights. Otherwise the two tie. Only the stories that
-both reports have count. An area that one CSMS does not have counts as 0 for it.
+With `--against`, the CSMS that passes more areas ranks higher. When both pass as many,
+the number of stories that passed decides. Only the stories that both reports have count.
 
 **Exit codes.** `0` when there is a score, whatever it is; `64` for a wrong
 report, file or flag.
@@ -450,22 +450,23 @@ $ octane trend
 
 OCPP 1.6   stories 79   runs 3 of 3   2026-12-01 to 2026-12-16
 
-RUN                                                    PASS  FAIL  SKIP  BLOCK  TODO  SCORE
-12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    46 E
-12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     288 E
-12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     578 D
+RUN                                                    PASS  FAIL  SKIP  BLOCK  TODO  AREAS
+12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    0 of 10
+12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     0 of 10
+12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     2 of 10
 
-First to last: passed +37, failed +3, skipped +6, score +532
+First to last: passed +37, failed +3, skipped +6, areas +2
 ```
 
 A bar shows the last result of every story up to that run. So a run of a few
 stories changes only these stories, and is no drop.
 
 - `SKIP` is a story that a person decided not to run (`octane skip`). It counts as
-  failed in the score.
+  failed.
 - `BLOCK` is a story that gave no answer: it cannot run against this CSMS, a
   prerequisite failed, or the test setup is wrong.
 - `TODO` is a story that only a later run has.
+- `AREAS` is how many areas of the OCPP version passed, as `octane score` counts them.
 
 The chart goes back as far as the reports that you keep.
 
