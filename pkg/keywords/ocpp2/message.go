@@ -67,7 +67,7 @@ func answerRule(action string) string {
 		return "K21.FR.09"
 	case "SecurityEventNotification":
 		return "A04.FR.03"
-	case "TransactionEvent":
+	case actionTransaction:
 		return "J02.FR.19"
 	default:
 		return ""
@@ -105,6 +105,7 @@ const (
 	valuePrefix    = "ocpp2:value:"
 	askedPrefix    = "ocpp2:asked:"
 	ongoingPrefix  = "ocpp2:ongoing:"
+	profilesPrefix = "ocpp2:profiles:"
 )
 
 func valueKey(name string) string { return valuePrefix + name }
@@ -117,6 +118,8 @@ func heldKey(station string) string { return heldPrefix + station }
 func ongoingKey(station, transaction string) string {
 	return ongoingPrefix + station + ":" + strings.ToLower(transaction)
 }
+
+func profilesKey(station string) string { return profilesPrefix + station }
 
 func askedKey(station, action string) string { return askedPrefix + station + ":" + action }
 

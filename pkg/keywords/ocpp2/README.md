@@ -22,6 +22,7 @@ station "CP01" answers Reset {"status": "Accepted"}
 station "CP01" stores the new password
 station "CP01" answers Reset with error "NotSupported"
 the CSMS sends nothing to station "CP01" for 5 seconds
+station "CP01" stays online for 5 seconds
 ```
 
 Some steps are about HTTP, one gives the story a value of the run, and one
