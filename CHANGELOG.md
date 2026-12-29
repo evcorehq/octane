@@ -22,9 +22,27 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - A control adapter can answer the registration of a station with `200` and the password
   that the CSMS made. The station then uses that password (ADR 0047). `octane adapter check`
   accepts this answer.
+- `--security-profile` sets how a station signs in when the story names no security profile:
+  with a password (1), with TLS and a password (2), or with TLS and a client certificate (3).
+  A CSMS that refuses stations without credentials can now run every story. A story that
+  names its own security profile keeps it (ADR 0048).
+- `--station-id` gives the station `CP01` of the stories the identity that the CSMS knows.
+  With `--own-stations`, each story adds a part of its own to it, such as `EVSE-7-1f3a9c2e`.
+- `OCTANE_STATION_PASSWORD` can be text, not only 16 to 20 bytes in hexadecimal form.
+- A connection profile has the keys `securityProfile` and `stationId`, and the GitHub Action
+  the inputs `security-profile` and `station-id`.
+- `octane adapter check` has the flags `--security-profile`, `--station-cert-file` and
+  `--station-key-file`, so it works with a CSMS that wants credentials.
+- The README, the home page and a page of the website show how to sign in to a CSMS that
+  wants a password or a client certificate.
 
 ### Changed
 
+- With a security profile, OCTANE checks before the first story that the password, the
+  certificate and the address are there. A missing one is an error with exit code 64.
+- A run with `--security-profile 1` or `2` and without a control adapter does not use the
+  cache, because a new password can change each result.
+- A finding about a refused connection (status 401) names `--security-profile`.
 - In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
   station accepts a list update that the CSMS sends by itself after it cleared the data. So
   a CSMS that is faster than the operator no longer fails.
@@ -70,6 +88,7 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Fixed
 
+- The identity of the station stands before the query of `--csms-endpoint`, not after it.
 - `octane score` names the stories of an OCPP version that it cannot rate, also when no other
   story of that version ran.
 

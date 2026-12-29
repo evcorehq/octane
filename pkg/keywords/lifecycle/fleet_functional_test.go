@@ -40,6 +40,9 @@ func Test_lifecycle_fleetCharges(t *testing.T) {
 	state := fleetState(server)
 	state.SetControl(operator)
 
+	// The stations of a fleet have no credentials, whatever the default is.
+	state.SetSecurity(api.Security{StationPassword: stationPassword, DefaultProfile: api.SecurityProfileBasicAuth})
+
 	if err := run(t, state, patternFleet, twoStations()); err != nil {
 		t.Fatal(err)
 	}
@@ -53,6 +56,10 @@ func Test_lifecycle_fleetCharges(t *testing.T) {
 
 	for index, call := range calls {
 		operations[index] = call.Operation + " " + call.Args[0]
+
+		if call.Operation == "RegisterStation" && call.Args[2] != "0" {
+			t.Errorf("%s has security profile %s, want 0", call.Args[0], call.Args[2])
+		}
 	}
 
 	want := []string{

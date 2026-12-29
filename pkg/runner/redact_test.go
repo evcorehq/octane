@@ -5,6 +5,8 @@
 package runner
 
 import (
+	"encoding/hex"
+	"strings"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -35,5 +37,22 @@ func TestRedactor(t *testing.T) {
 
 	if got := newRedactor(api.Security{}).text([]byte("abc")); string(got) != "abc" {
 		t.Errorf("without a password: text = %q, want it unchanged", got)
+	}
+}
+
+// A password that is text travels as text in OCPP 2.x and in hexadecimal form in
+// OCPP 1.6 (ADR 0048).
+func TestRedactor_textPassword(t *testing.T) {
+	t.Parallel()
+
+	const password = "secret|of+CP01.ok" //nolint:gosec // for tests only
+
+	redact := newRedactor(api.Security{StationPassword: password})
+	digits := hex.EncodeToString([]byte(password))
+
+	for _, secret := range []string{password, digits, strings.ToUpper(digits)} {
+		if got := string(redact.text([]byte("a " + secret + " b"))); got != "a *** b" {
+			t.Errorf("text with %q = %q, want it hidden", secret, got)
+		}
 	}
 }

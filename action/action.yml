@@ -39,6 +39,18 @@ inputs:
       means csms-endpoint.
     required: false
     default: ""
+  security-profile:
+    description: >
+      Security profile of a station when the story names none (ADR 0048): 0
+      without credentials, 1 with a password, 2 with TLS and a password, 3 with
+      TLS and a client certificate. Empty means 0. Pass the station password in
+      the OCTANE_STATION_PASSWORD environment variable of the step.
+    required: false
+    default: ""
+  station-id:
+    description: "Identity that the CSMS knows for the station CP01 of the stories. Empty means CP01."
+    required: false
+    default: ""
   csms-basic-auth-endpoint:
     description: >
       Base WebSocket URL for OCPP 1.6 security profile 1. Empty means

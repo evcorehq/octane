@@ -24,8 +24,8 @@ your CSMS has already. Your CSMS stays as it is.
 ## 1. Run one story, without an adapter
 
 [Install OCTANE](../installation.md), go to the directory of its repository, and
-register the station `CP01` in your CSMS,
-without a password. Then run the start of a station:
+register the station `CP01` in your CSMS.
+Then run the start of a station:
 
 ```bash
 octane run scenarios/v16 --story station_boot_accepted \
@@ -36,6 +36,10 @@ The address is the one that your stations use, without the station id. OCTANE ad
 `/CP01`. To write it only once, [use a connection profile](../set-the-urls.mdx). For OCPP 2.0.1 and 2.1, the story is
 `chargingstation_boot_accepted` in `scenarios/v201`, with `--ocpp-version 2.0.1`
 (`chargingstation_boot_accepted@2.1` with `--ocpp-version 2.1`).
+
+If your CSMS wants a password or a client certificate, or knows the station by another
+identity, add the options in [Station credentials](../station-credentials.mdx). They work
+for every story and for the check of your adapter.
 
 :::warning Use a test installation
 The stories register stations, store id tokens, install certificates and send

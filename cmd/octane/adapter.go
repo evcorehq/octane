@@ -4,7 +4,6 @@ package main
 
 import (
 	"context"
-	"crypto/x509"
 	"fmt"
 	"io"
 
@@ -44,7 +43,8 @@ It uses its own station and id tokens, whose names start with OCTANE. The CSMS
 keeps them after the check.
 
 With --csms-endpoint, or a connection profile, it also connects the station over
-OCPP 1.6, and checks that a command arrives.
+OCPP 1.6, and checks that a command arrives. The station signs in as in a run:
+with --security-profile, and the password from ` + stationPasswordEnv + `.
 
 The check says nothing about the conformance of the CSMS. The bearer token
 comes from ` + controlTokenEnv + `.
@@ -70,6 +70,8 @@ run; 64 for a wrong flag or address.`,
 	cmd.Flags().StringVar(&flags.csmsEndpoint, flagCSMSEndpoint, "",
 		"base WebSocket URL of the CSMS, to check that a command arrives at a station")
 	cmd.Flags().StringVar(&flags.csmsCAFile, flagCAFile, "", usageCAFile)
+	registerSecurityProfileFlag(cmd, flags)
+	registerStationCertificateFlags(cmd, flags)
 	cmd.Flags().StringVar(&format, "format", formatText, `output format: "text" or "json"`)
 
 	return cmd
@@ -86,7 +88,7 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 			flagConnection)
 	}
 
-	roots := mustStationRoots(flags)
+	security := mustCheckSecurity(flags)
 	controller := newControlClient(flags)
 
 	results, err := adaptercheck.Run(ctx, flags.controlEndpoint, secret(flags.controlTokenEnv, controlTokenEnv))
@@ -95,7 +97,7 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 	}
 
 	if flags.csmsEndpoint != "" {
-		result, err := adaptercheck.RunCommand(ctx, flags.csmsEndpoint, roots, controller)
+		result, err := adaptercheck.RunCommand(ctx, flags.csmsEndpoint, security, controller)
 		if err != nil {
 			return fmt.Errorf("adapter check: %w", err)
 		}
@@ -116,19 +118,14 @@ func checkAdapter(ctx context.Context, out io.Writer, flags *runFlagsT, format s
 	return nil
 }
 
-// mustStationRoots checks the address of the CSMS, and returns the CAs that the
-// station of the check trusts. It exits with code 64 when one of them is wrong.
-func mustStationRoots(flags *runFlagsT) *x509.CertPool {
+// mustCheckSecurity checks the address of the CSMS, and returns how the station of
+// the check signs in there. It exits with code 64 when a setting is wrong.
+func mustCheckSecurity(flags *runFlagsT) api.Security {
 	if err := checkEndpoint(flags.csmsEndpoint, csmsSchemes()...); err != nil {
 		dieErrf(exitcode.ConfigError, "octane: --%s: %v\n", flagCSMSEndpoint, err)
 	}
 
-	var trusted api.Security
-	if err := loadRoots(&trusted, flags.csmsCAFile); err != nil {
-		dieErrf(exitcode.ConfigError, "octane: --%s: %v\n", flagCAFile, err)
-	}
-
-	return trusted.RootCAs
+	return mustSecurity(flags, "")
 }
 
 // printChecks writes the results in the format.

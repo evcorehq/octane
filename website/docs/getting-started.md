@@ -47,6 +47,9 @@ OCTANE appends `/CP01`, `/CP02`, … per simulated station automatically.
 The commands below use `ws://localhost:9210`, the address of CitrineOS. Replace it with
 the address of your CSMS. [Set the URLs of your CSMS](./set-the-urls.mdx) shows how, and
 how to write it only once.
+
+If your CSMS wants a password or a client certificate, add the options in
+[Station credentials](./station-credentials.mdx) to each command.
 :::
 
 ## 3. Look at `octane.yml`

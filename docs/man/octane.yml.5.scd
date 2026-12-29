@@ -62,6 +62,12 @@ of the user, then of */etc/octane*. The other flags win over the profile.
 *csmsBasicAuthEndpoint*, *csmsTlsEndpoint*, *csmsClientCertificateEndpoint*
 	Base WebSocket URLs for security profiles 1, 2 and 3.
 
+*securityProfile*
+	Security profile of a station when the story names none: 0 (default) to 3.
+
+*stationId*
+	Identity that the CSMS knows for the station CP01 of the stories.
+
 *csmsTlsEcdsaEndpoint*, *csmsClientCertificateEcdsaEndpoint*
 	The addresses where the CSMS presents its ECDSA certificate.
 
@@ -104,8 +110,9 @@ controlEndpoint: http://localhost:8100
 	Bearer token of the control adapter.
 
 *OCTANE_STATION_PASSWORD*
-	Password of the stations for security profiles 1 and 2, in hexadecimal
-	form.
+	Password of the stations for security profiles 1 and 2: 16 to 20 bytes
+	in hexadecimal form, or a text of 16 to 64 characters (at most 20 for
+	OCPP 1.6) with ASCII letters, digits and \*-\_=:+|@. only.
 
 # SEE ALSO
 

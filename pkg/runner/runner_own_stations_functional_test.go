@@ -30,7 +30,7 @@ Scenario: Register and connect
 
 // stationsOf runs two stories and returns the identities that the adapter and
 // the CSMS got, each once.
-func stationsOf(t *testing.T, own bool) (registered, connected map[string]bool) {
+func stationsOf(t *testing.T, own bool, identity string) (registered, connected map[string]bool) {
 	t.Helper()
 
 	registered, connected = map[string]bool{}, map[string]bool{}
@@ -57,6 +57,7 @@ func stationsOf(t *testing.T, own bool) (registered, connected map[string]bool) 
 	cfg.CSMSEndpoint = "ws" + strings.TrimPrefix(csms.URL, "http")
 	cfg.Control = adapter
 	cfg.OwnStations = own
+	cfg.Security.StationID = identity
 
 	if _, err := runner.Run(t.Context(), cfg); err != nil {
 		t.Fatal(err)
@@ -70,22 +71,26 @@ func stationsOf(t *testing.T, own bool) (registered, connected map[string]bool) 
 }
 
 // Nothing that a story leaves in the CSMS may change another one, so each story
-// can have its own stations (ADR 0046).
+// can have its own stations (ADR 0046), also with an identity of the operator (ADR
+// 0048).
 func TestRun_OwnStations(t *testing.T) {
 	t.Parallel()
 
 	for _, test := range []struct {
-		name string
-		own  bool
-		want []string
+		name     string
+		own      bool
+		identity string
+		want     []string
 	}{
 		{name: "shared", want: []string{"CP01"}},
 		{name: "own", own: true, want: []string{"CP01-a7937b64", "CP01-16367aac"}},
+		{name: "shared with an identity", identity: "EVSE-7", want: []string{"EVSE-7"}},
+		{name: "own with an identity", own: true, identity: "EVSE-7", want: []string{"EVSE-7-a7937b64", "EVSE-7-16367aac"}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			registered, connected := stationsOf(t, test.own)
+			registered, connected := stationsOf(t, test.own, test.identity)
 			for _, station := range test.want {
 				if !registered[station] || !connected[station] {
 					t.Errorf("registered %v, connected %v; want %s", registered, connected, station)
