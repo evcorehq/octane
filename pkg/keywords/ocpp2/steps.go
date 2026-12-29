@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -235,7 +236,8 @@ func shown(state api.State, payload []byte) string {
 // It passes when the CSMS sends a CALL of action, with a valid request that
 // matches payload. The station has to answer it with a later step. A CSMS may send
 // any command at any moment, so the station first answers each other CALL by
-// itself (ADR 0036).
+// itself (ADR 0036). A SetVariables or GetVariables with none of the variables of
+// payload is another CALL too.
 func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args) error {
 	station, action := args.String("station"), args.String("action")
 
@@ -263,7 +265,12 @@ func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args)
 			return nil
 		}
 
-		answered, err := k.answerReady(ctx, state, station, action, call)
+		expected := action
+		if call.Action == action && asksOtherVariables(args, call) {
+			expected = otherVariables
+		}
+
+		answered, err := k.answerReady(ctx, state, station, expected, call)
 		if err != nil {
 			return fmt.Errorf("station %q: answer to %s: %w", station, call.Action, err)
 		}
@@ -272,8 +279,117 @@ func (k keywords) csmsSends(ctx context.Context, state api.State, args api.Args)
 			return fmt.Errorf("station %q: %s: %w", station, action, wrong)
 		}
 
+		if expected == otherVariables {
+			call.Action += " for " + otherVariables
+		}
+
 		others = append(others, call.Action)
 	}
+}
+
+// otherVariables is the action that a step expects when a CALL of the same action
+// has none of its variables. No CALL has this name.
+const otherVariables = "other variables"
+
+// variableRequest is what a SetVariables or a GetVariables asks for. A CSMS also
+// sends both for its own needs, for example after a boot.
+type variableRequest struct {
+	Get variableItems `json:"getVariableData"`
+	Set variableItems `json:"setVariableData"`
+}
+
+// variableItems are the elements of a [variableRequest], without the markers of
+// a list, "<each>" and "<none>". An element that a story replaces with another
+// expectation, such as "<any>", fits each variable.
+type variableItems []variableItem
+
+// UnmarshalJSON implements [json.Unmarshaler].
+func (items *variableItems) UnmarshalJSON(data []byte) error {
+	var elements []json.RawMessage
+
+	if err := json.Unmarshal(data, &elements); err != nil {
+		return fmt.Errorf("read the variables: %w", err)
+	}
+
+	for _, element := range elements {
+		var (
+			item   variableItem
+			marker string
+		)
+
+		if json.Unmarshal(element, &marker) != nil {
+			if err := json.Unmarshal(element, &item); err != nil {
+				return fmt.Errorf("read a variable: %w", err)
+			}
+		}
+
+		if marker == "<each>" || marker == "<none>" {
+			continue
+		}
+
+		*items = append(*items, item)
+	}
+
+	return nil
+}
+
+// variableItem is an element of a [variableRequest].
+type variableItem struct {
+	Component named `json:"component"`
+	Variable  named `json:"variable"`
+}
+
+// named is a component or a variable. Only a component has an EVSE.
+type named struct {
+	Name string          `json:"name"`
+	EVSE json.RawMessage `json:"evse"`
+}
+
+// evseID returns the id of the EVSE, or "" without one. In a story, the EVSE or
+// its id can also be an expectation, which has no id.
+func (want named) evseID() json.Number {
+	var evse struct {
+		ID json.Number `json:"id"`
+	}
+
+	if json.Unmarshal(want.EVSE, &evse) != nil {
+		return ""
+	}
+
+	return evse.ID
+}
+
+// fits reports whether got can be the name that a story asks for, on the EVSE
+// that it asks for. What the story leaves out fits everything, and so does an
+// expectation such as "<any>". Names have no upper and lower case.
+func (want named) fits(got named) bool {
+	evse := want.evseID()
+
+	return (want.Name == "" || strings.HasPrefix(want.Name, "<") || strings.EqualFold(want.Name, got.Name)) &&
+		(evse == "" || equalNumbers(evse, got.evseID()))
+}
+
+// sameVariable reports whether both items can name the same variable.
+func (want variableItem) sameVariable(got variableItem) bool {
+	return want.Component.fits(got.Component) && want.Variable.fits(got.Variable)
+}
+
+// asksOtherVariables reports whether call has none of the variables that the step
+// names. The CSMS then did not mean it as the answer to the operator.
+func asksOtherVariables(args api.Args, call Frame) bool {
+	var want, got variableRequest
+
+	if !args.Has("payload") || json.Unmarshal([]byte(args.String("payload")), &want) != nil ||
+		json.Unmarshal(call.Payload, &got) != nil {
+		return false
+	}
+
+	items := slices.Concat(got.Get, got.Set)
+	wanted := slices.Concat(want.Get, want.Set)
+
+	return len(wanted) > 0 && len(items) > 0 && !slices.ContainsFunc(wanted, func(item variableItem) bool {
+		return slices.ContainsFunc(items, item.sameVariable)
+	})
 }
 
 // stationReadyToAnswer implements:

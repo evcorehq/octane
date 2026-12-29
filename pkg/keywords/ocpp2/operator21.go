@@ -58,7 +58,9 @@ func withObject(what string, call func(api.Controller, context.Context, string, 
 		return lifecycle.OperatorStep( //nolint:wrapcheck // the error names the step
 			state,
 			fmt.Sprintf("%s station %q with %s", what, station, payload),
-			func(control api.Controller) error { return call(control, ctx, station, payload) },
+			func(control api.Controller) error {
+				return call(control, ctx, lifecycle.StationID(state, station), payload)
+			},
 		)
 	}
 }
@@ -77,7 +79,9 @@ func turnChargingProfiles(provide bool) api.Func {
 		return lifecycle.OperatorStep( //nolint:wrapcheck // the error names the step
 			state,
 			fmt.Sprintf("set that charging needs at station %q get a charging profile: %t", station, provide),
-			func(control api.Controller) error { return control.ProvideChargingProfiles(ctx, station, provide) },
+			func(control api.Controller) error {
+				return control.ProvideChargingProfiles(ctx, lifecycle.StationID(state, station), provide)
+			},
 		)
 	}
 }

@@ -52,7 +52,7 @@ func connectToCSMS(version api.OCPPVersion) api.Func {
 			)
 		}
 
-		address := stationURL(baseURL, handle)
+		address := stationURL(baseURL, StationID(state, handle))
 
 		start := state.Now()
 
@@ -75,6 +75,26 @@ func connectToCSMS(version api.OCPPVersion) api.Func {
 
 		return nil
 	}
+}
+
+// ownCertificateKey is the stash key that says that the station has a client
+// certificate.
+func ownCertificateKey(station string) string {
+	return "lifecycle:keeps-handle:" + station
+}
+
+// StationID returns the identity with which the station connects to the CSMS and
+// which the control contract names. A station with a client certificate keeps
+// its handle, because a CSMS can want the identity in the certificate (ADR 0046).
+func StationID(state api.State, station string) string {
+	key := ownCertificateKey(station)
+	if _, ok := state.Pop(key); ok {
+		state.Stash(key, true)
+
+		return station
+	}
+
+	return state.StationID(station)
 }
 
 // stationURL returns the connection URL of station at a CSMS endpoint. The

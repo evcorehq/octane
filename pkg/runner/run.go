@@ -88,6 +88,10 @@ type runnerState struct {
 	// lifecycle domain keywords.
 	csmsBaseURL string
 
+	// stationSuffix makes the identity of a station its own in this story
+	// (ADR 0046). It is empty when the stories share their stations.
+	stationSuffix string
+
 	// control is the control contract client (ADR 0021), or nil when
 	// no control endpoint is configured.
 	control api.Controller
@@ -242,6 +246,11 @@ func (rs *runnerState) Logf(format string, args ...any) {
 // the CSMS under test, as sourced from Config.CSMSEndpoint at run time.
 func (rs *runnerState) CSMSBaseURL() string {
 	return rs.csmsBaseURL
+}
+
+// StationID implements api.State.
+func (rs *runnerState) StationID(handle string) string {
+	return handle + rs.stationSuffix
 }
 
 // Control implements api.State. It returns Config.Control, which is nil

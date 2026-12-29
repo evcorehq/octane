@@ -128,7 +128,7 @@ func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Arg
 // precondition for a person.
 func operatorRegistersStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
-		return registerStation(ctx, state, args.String("station"), version)
+		return registerStation(ctx, state, StationID(state, args.String("station")), version)
 	}
 }
 
@@ -176,6 +176,8 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 				return fmt.Errorf("lifecycle: register station %q: %w", station, err)
 			}
 
+			state.Stash(ownCertificateKey(station), true)
+
 			registration.SerialNumber = certificate.Leaf.Subject.CommonName
 			registration.OrganizationName = certificate.Leaf.Subject.Organization[0]
 		default:
@@ -187,7 +189,9 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 				"register station %q for OCPP %s with security profile %d and the credentials of the run",
 				station, version.String(), registration.SecurityProfile,
 			),
-			func(control api.Controller) error { return control.RegisterStation(ctx, station, registration) },
+			func(control api.Controller) error {
+				return control.RegisterStation(ctx, StationID(state, station), registration)
+			},
 		)
 	}
 }
@@ -209,7 +213,7 @@ func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args)
 		state,
 		fmt.Sprintf("answer BootNotification of station %q with status %q and interval %d", station, status, interval),
 		func(control api.Controller) error {
-			return control.SetBootNotificationResponse(ctx, station, status, interval)
+			return control.SetBootNotificationResponse(ctx, StationID(state, station), status, interval)
 		},
 	)
 }
