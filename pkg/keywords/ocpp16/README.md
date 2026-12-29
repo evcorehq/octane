@@ -63,6 +63,7 @@ CP01
 | Name | What it is |
 | --- | --- |
 | [`Register`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp16#Register) | Register adds every OCPP 1.6 domain keyword to the global registry. |
+| [`OtherValueError`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp16#OtherValueError) | OtherValueError is returned when the CSMS set the wanted configuration key only to another value. |
 
 The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/ocpp16).
 This package is part of [`octane`](../../../README.md).
