@@ -9,6 +9,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/evcorehq/octane/pkg/keywords/api"
 	"github.com/evcorehq/octane/pkg/keywords/api/mock"
 )
 
@@ -148,6 +149,35 @@ func FuzzEvidence(f *testing.F) {
 		if serials, err := serialNumbers(map[string]any{fieldSerialNumber: text}); err != nil &&
 			(serials != nil || !errors.Is(err, errNotHashData)) {
 			t.Fatalf("serialNumbers(%q) = %v, %v", text, serials, err)
+		}
+	})
+}
+
+// FuzzAsksOtherVariables compares the variables of any request with the ones of
+// any story. A request never has other variables than itself, or than a story
+// that takes any variable.
+func FuzzAsksOtherVariables(f *testing.F) {
+	const enabled = `{"component":{"name":"AuthCtrlr"},"variable":{"name":"Enabled"}}`
+
+	for _, seed := range [][2]string{
+		{`{"getVariableData":[` + enabled + `,"<none>"]}`, `{"getVariableData":[` + enabled + `]}`},
+		{`{"setVariableData":["<each>",` + enabled + `]}`, `{"setVariableData":[{"component":{"name":"X"}}]}`},
+		{`{"getVariableData":["<any>"]}`, `{"getVariableData":[{}]}`},
+		{`{"getVariableData":[1,null,[]]}`, `{"getVariableData":"<any>"}`},
+		{`{"getVariableData":[{"component":1}]}`, `{"getVariableData":[{"variable":{"name":2}}]}`},
+	} {
+		f.Add(seed[0], seed[1])
+	}
+
+	f.Fuzz(func(t *testing.T, story, csms string) {
+		call := Frame{Payload: json.RawMessage(csms)}
+
+		asksOtherVariables(api.NewArgs(map[string]any{"payload": story}), call)
+
+		for _, same := range []string{csms, `{"getVariableData":["<any>"]}`} {
+			if asksOtherVariables(api.NewArgs(map[string]any{"payload": same}), call) {
+				t.Fatalf("%q asks for other variables than %q", csms, same)
+			}
 		}
 	})
 }

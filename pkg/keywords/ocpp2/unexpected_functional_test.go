@@ -207,6 +207,10 @@ func Test_unexpectedCall_otherVariables_expectations(t *testing.T) {
 	s.fail(t, fmt.Sprintf(step, `{"component":{"name":"<any>"},"variable":{"name":"Enabled"}`+target),
 		"the payload does not match")
 
+	s = newScript()
+	s.csms(t, other)
+	s.fail(t, fmt.Sprintf(step, enabled+`},"<any>","<none>"`), "the payload does not match")
+
 	for _, list := range []string{enabled + `},"<none>"`, `"<each>",` + enabled + `}`} {
 		s := newScript()
 		s.csms(t, other)
