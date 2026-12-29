@@ -273,7 +273,7 @@ func printVersion(out io.Writer, version score.VersionScore) error {
 	for index, area := range version.Areas {
 		rows[index] = []string{
 			"  " + area.Name,
-			yesNo(area.Passed),
+			yesNo()[area.Passed],
 			fmt.Sprintf("%d of %d", area.StoriesPassed, area.Stories),
 		}
 	}
@@ -299,13 +299,9 @@ func printVersion(out io.Writer, version score.VersionScore) error {
 	return nil
 }
 
-// yesNo returns the word for value in a table.
-func yesNo(value bool) string {
-	if value {
-		return "yes"
-	}
-
-	return "no"
+// yesNo returns the words of a table for true and false.
+func yesNo() map[bool]string {
+	return map[bool]string{true: "yes", false: "no"}
 }
 
 // printCertificates writes a line for each certificate to out.
@@ -316,7 +312,7 @@ func printCertificates(out io.Writer, certificates []score.CertificateScore) err
 
 	rows := make([][]string, len(certificates))
 	for index, one := range certificates {
-		rows[index] = []string{"  " + one.Name, fmt.Sprintf("%d of %d", one.Passed, one.Mandatory), yesNo(one.Ready)}
+		rows[index] = []string{"  " + one.Name, fmt.Sprintf("%d of %d", one.Passed, one.Mandatory), yesNo()[one.Ready]}
 	}
 
 	err := printTable(out, []string{"  CERTIFICATE", "MANDATORY CASES", "READY"}, rows)

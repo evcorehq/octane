@@ -125,9 +125,11 @@ func catalog() []score.Story {
 
 // everything returns a run in which every story of the catalog passed.
 func everything() score.Run {
-	run := score.Run{}
-	for _, one := range catalog() {
-		run = append(run, score.Result{ID: one.ID, OCPPVersion: one.OCPPVersion, SpecRef: one.SpecRef})
+	stories := catalog()
+
+	run := make(score.Run, len(stories))
+	for index, one := range stories {
+		run[index] = score.Result{ID: one.ID, OCPPVersion: one.OCPPVersion, SpecRef: one.SpecRef}
 	}
 
 	return run
@@ -202,14 +204,18 @@ func TestCalculate_NotRun(t *testing.T) {
 func TestCalculate_EssentialStoryHoldsTheGrade(t *testing.T) {
 	t.Parallel()
 
-	run := score.Run{story("reset", refReset, score.Failed)}
-	for index, ref := range []string{
+	refs := []string{
 		refReserve, refLocalList, "OCPP-J 1.6 -5.5 Clear", "OCPP-J 1.6 -5.17 Trigger", "OCPP-J 1.6 -5.19 Update",
 		"OCPP 1.6 Security Whitepaper -2.6 A05 Upgrade", "OCPP 1.6 Security Whitepaper -5.21 SignedUpdateFirmware",
 		"OCPP 1.6 Security Whitepaper -5.11 InstallCertificate", "OCPP 1.6 Security Whitepaper -5.9 GetLog",
-	} {
-		run = append(run, story(fmt.Sprintf("story_%d", index), ref, score.Passed))
 	}
+
+	run := make(score.Run, len(refs), len(refs)+1)
+	for index, ref := range refs {
+		run[index] = story(fmt.Sprintf("story_%d", index), ref, score.Passed)
+	}
+
+	run = append(run, story("reset", refReset, score.Failed))
 
 	got := calculate(t, score.Options{}, run)
 	if got.Score != 900 || got.Grade != "B" || !slices.Equal(got.EssentialNotPassed, []string{"reset"}) {
