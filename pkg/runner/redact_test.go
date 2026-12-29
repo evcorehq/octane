@@ -24,6 +24,8 @@ func TestRedactor(t *testing.T) {
 		`{"value" : "0f0f","key":"authorizationkey"}`: `{"value":"***","key":"authorizationkey"}`,
 		`{"key":"AuthorizationKey","value":"a\"b\\"}`: `{"key":"AuthorizationKey","value":"***"}`,
 		`{"key":"HeartbeatInterval","value":"0f0f"}`:  `{"key":"HeartbeatInterval","value":"0f0f"}`,
+		`{"variable":{"name":"BasicAuthPassword"},"attributeValue":"made by the CSMS"}`: `{"variable":` +
+			`{"name":"BasicAuthPassword"},"attributeValue":"***"}`,
 		"nothing to hide": "nothing to hide",
 	} {
 		if got := string(redact.text([]byte(input))); got != want {

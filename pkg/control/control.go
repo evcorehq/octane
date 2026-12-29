@@ -159,7 +159,22 @@ func (c *Client) RegisterStation(ctx context.Context, stationID string, station 
 		OrganizationName:  station.OrganizationName,
 	}
 
-	return c.do(ctx, OpRegisterStation, http.MethodPut, http.StatusNoContent, body, "stations", stationID)
+	var made struct {
+		BasicAuthPassword string `json:"basicAuthPassword"`
+	}
+
+	err := c.exchange(ctx, exchange{
+		operation: OpRegisterStation, method: http.MethodPut, want: http.StatusNoContent, body: body, answer: &made,
+	}, "stations", stationID)
+	if err != nil {
+		return err
+	}
+
+	if made.BasicAuthPassword != "" && station.UsePassword != nil {
+		station.UsePassword(made.BasicAuthPassword)
+	}
+
+	return nil
 }
 
 // SetBootNotificationResponse sets how the CSMS answers the next
@@ -287,7 +302,25 @@ func (c *Client) do(
 	body any,
 	segments ...string,
 ) error {
-	encoded, err := json.Marshal(body)
+	return c.exchange(ctx, exchange{operation: operation, method: method, want: want, body: body}, segments...)
+}
+
+// exchange is one request to the adapter.
+type exchange struct {
+	operation, method string
+	// body is the request body, as JSON.
+	body any
+	// answer gets the JSON body of an answer 200. Nil means that the operation
+	// has no such answer.
+	answer any
+	// want is the status of a success without a body.
+	want int
+}
+
+func (c *Client) exchange(ctx context.Context, call exchange, segments ...string) error {
+	operation := call.operation
+
+	encoded, err := json.Marshal(call.body)
 	if err != nil {
 		return fmt.Errorf("control: %s: encode body: %w", operation, err)
 	}
@@ -295,7 +328,7 @@ func (c *Client) do(
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(ctx, method, c.endpoint(segments...), bytes.NewReader(encoded))
+	req, err := http.NewRequestWithContext(ctx, call.method, c.endpoint(segments...), bytes.NewReader(encoded))
 	if err != nil {
 		return fmt.Errorf("control: %s: build request: %w", operation, err)
 	}
@@ -314,7 +347,16 @@ func (c *Client) do(
 
 	defer func() { _ = resp.Body.Close() }()
 
-	if resp.StatusCode == want {
+	if resp.StatusCode == http.StatusOK && call.answer != nil {
+		if err := json.NewDecoder(io.LimitReader(resp.Body, maxErrorBody)).Decode(call.answer); err != nil {
+			// Without the body, which can hold a password.
+			return fmt.Errorf("control: %s: %w: the answer is not JSON", operation, api.ErrSetup)
+		}
+
+		return nil
+	}
+
+	if resp.StatusCode == call.want {
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxErrorBody))
 
 		return nil

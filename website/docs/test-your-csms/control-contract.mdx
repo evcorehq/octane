@@ -56,6 +56,12 @@ The CSMS knows the station, accepts its connection, and accepts its
 
 A request without `securityProfile` also removes the password of an earlier story.
 
+Some CSMSs make the password of a station and take none from the operator. The adapter then answers `200` with that password, in the same form, and the station uses it:
+
+```json
+{"basicAuthPassword": "the-password-of-the-csms"}
+```
+
 ## Send a command
 
 `POST /v1/stations/{stationId}/commands/{action}` → `202`
