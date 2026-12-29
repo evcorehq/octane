@@ -28,6 +28,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - In the stories `customerinformation_clear_localauthlist` and its form for OCPP 2.1, the
   station accepts a list update that the CSMS sends by itself after it cleared the data. So
   a CSMS that is faster than the operator no longer fails.
+- `chargingstation_boot_pending` accepts each interval that the CSMS answers with Pending,
+  because some CSMSs have a shortest or a fixed interval. The operator asks for 30 seconds
+  in place of 5, also in `chargingstation_boot_messages_refused`.
 - `the CSMS sends nothing ...` does not count `SetVariables` and `TriggerMessage`: a CSMS
   can configure a station and read its state at any time after the boot (ADR 0036).
 - In the stories `station_password_update_accepted` and `basicauthpassword_update_accepted`,

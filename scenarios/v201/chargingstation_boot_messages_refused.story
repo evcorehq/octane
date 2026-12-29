@@ -18,7 +18,7 @@ Meta
 Background
     Given the CSMS is reachable
     And   the operator has registered station "CP01"
-    And   the operator has set the BootNotification answer for station "CP01" to status "Pending" with interval 5
+    And   the operator has set the BootNotification answer for station "CP01" to status "Pending" with interval 30
 
 Scenario: CSMS refuses the messages of a station that it did not accept
     When  station "CP01" connects to the CSMS
@@ -39,8 +39,8 @@ Scenario: CSMS refuses the messages of a station that it did not accept
           "variable": {"name": "AvailabilityState"}}]}
     Then  the CSMS answers with error "SecurityError" within 10 seconds [B02.FR.09]
 
-    Given the operator has set the BootNotification answer for station "CP01" to status "Rejected" with interval 5
-    And   wait 5 seconds
+    Given the operator has set the BootNotification answer for station "CP01" to status "Rejected" with interval 30
+    And   wait 30 seconds
 
     When  station "CP01" sends BootNotification
           {"reason": "PowerUp", "chargingStation": {"model": "OCTANE", "vendorName": "EVCore"}}
