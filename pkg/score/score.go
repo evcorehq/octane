@@ -148,7 +148,8 @@ type VersionScore struct {
 	Score       int    `json:"score"`
 	Grade       string `json:"grade"`
 	AreasPassed int    `json:"areasPassed"`
-	// AreasCouldPass is AreasPassed when every story that is not proven passes.
+	// AreasCouldPass is AreasPassed when every story passes that is not proven or
+	// that no run has.
 	AreasCouldPass int         `json:"areasCouldPass"`
 	Areas          []AreaScore `json:"areas"`
 	// Runs is how often the story with the fewest runs did run.
@@ -256,18 +257,23 @@ func Calculate(runs []Run, options Options) (Report, error) {
 	}
 
 	report.Grade = grade(report.Score, essential)
-	report.NotRated = withVersion(notRated, versions)
+	report.NotRated = withVersion(notRated, report.Versions)
 
 	return report, nil
 }
 
 // withVersion returns the version and the id of the stories that are not rated and
 // whose version has no score.
-func withVersion(notRated map[string][]string, versions map[string][]tally) []string {
+func withVersion(notRated map[string][]string, versions []VersionScore) []string {
+	rated := map[string]bool{}
+	for _, one := range versions {
+		rated[one.OCPPVersion] = true
+	}
+
 	var names []string
 
 	for _, version := range slices.Sorted(maps.Keys(notRated)) {
-		if versions[version] != nil {
+		if rated[version] {
 			continue
 		}
 

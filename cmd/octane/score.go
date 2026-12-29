@@ -65,8 +65,9 @@ the reports of more runs gives its last run. Give the runs of all OCPP versions.
 A published score needs three runs of each story.
 
 A story that could not run, or that failed because the test setup is wrong, is
-"not proven". "Could be" is the number of complete areas when they pass. A story that a person
-decided to skip ("octane skip") counts as failed.
+"not proven". "Could be" is the number of complete areas when these stories and the
+ones that did not run pass. A story that a person decided to skip ("octane skip")
+counts as failed.
 
 The score is no certification.
 

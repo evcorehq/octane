@@ -33,6 +33,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   of one `default` answer, and lists the statuses of an id token. So generated code has
   them. The contract itself stays the same.
 
+### Fixed
+
+- `octane score` names the stories of an OCPP version that it cannot rate, also when no other
+  story of that version ran.
+
 ### Removed
 
 - The flag `--out-of-scope` of `octane score`, `couldReach` in the JSON output, the range

@@ -95,6 +95,7 @@ score over them ranks higher, and the number of stories decides when both have t
 
 `formulaVersion` is 2. A score of version 1 cannot be compared with it.
 `octane score` calculates the new score from old reports, so no run has to be repeated.
+The reports need the field `specRef`, which they have since ADR 0034.
 
 `octane.json` gets the object `score`, with the score over all versions. An entry of
 `scores` is for one version. It gets `areas`, `areasPassed`, `areasCouldPass` and

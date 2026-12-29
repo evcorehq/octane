@@ -355,6 +355,14 @@ func TestCalculate_NotRated(t *testing.T) {
 	if err != nil || !slices.Equal(report.NotRated, []string{"2.1 own"}) || len(report.Versions) != 1 {
 		t.Errorf("report %+v, error %v; want 2.1 own as not rated", report, err)
 	}
+
+	// Also when the catalog has stories of that version.
+	missing := score.Story{ID: "reset", SpecRef: "OCPP 2.1 Part 2 -K01 SetChargingProfile", OCPPVersion: "2.1"}
+
+	report, err = score.Calculate([]score.Run{{own, boot}}, score.Options{Catalog: []score.Story{missing}})
+	if err != nil || !slices.Equal(report.NotRated, []string{"2.1 own"}) {
+		t.Errorf("not rated %v, error %v; want 2.1 own", report.NotRated, err)
+	}
 }
 
 // A mistyped version would leave a certificate out without a word.
