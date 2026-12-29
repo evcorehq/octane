@@ -90,7 +90,9 @@ func prepareFleetStation(ctx context.Context, state api.State, identity api.Flee
 		state,
 		fmt.Sprintf("provision idTag %q with status %q", identity.IDToken, statusAccepted),
 		func(control api.Controller) error {
-			return control.ProvisionIDToken(ctx, identity.IDToken, api.IDToken{Status: statusAccepted})
+			return control.ProvisionIDToken(ctx, identity.IDToken, api.IDToken{
+				OCPPVersion: versionOfFleet.String(), Status: statusAccepted,
+			})
 		},
 	)
 }

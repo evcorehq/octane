@@ -60,7 +60,8 @@ func (c *Controller) SetBootNotificationResponse(_ context.Context, stationID, s
 
 // ProvisionIDToken implements [api.Controller].
 func (c *Controller) ProvisionIDToken(_ context.Context, idTag string, token api.IDToken) error {
-	return c.record("ProvisionIDToken", idTag, token.Status, token.Type, token.GroupID, string(token.Account))
+	return c.record("ProvisionIDToken",
+		idTag, token.OCPPVersion, token.Status, token.Type, token.GroupID, string(token.Account))
 }
 
 // SendCommand implements [api.Controller].

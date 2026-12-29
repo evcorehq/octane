@@ -226,11 +226,15 @@ func (c *Client) SetBootNotificationResponse(ctx context.Context, stationID, sta
 	)
 }
 
-// ProvisionIDToken makes the CSMS know idTag (OCPP 1.6 section 7.28) with the
-// given AuthorizationStatus (OCPP 1.6 section 7.2), for example "Blocked".
+// ProvisionIDToken makes the CSMS know idTag with a status, for example
+// "Blocked". The token names the version of OCPP that it belongs to (ADR 0049).
 func (c *Client) ProvisionIDToken(ctx context.Context, idTag string, token api.IDToken) error {
-	if idTag == "" || token.Status == "" {
-		return fmt.Errorf("%w: %s: id tag and status are required", ErrInvalidArgument, OpProvisionIDToken)
+	if idTag == "" || token.OCPPVersion == "" || token.Status == "" {
+		return fmt.Errorf(
+			"%w: %s: id tag, OCPP version and status are required",
+			ErrInvalidArgument,
+			OpProvisionIDToken,
+		)
 	}
 
 	if token.Account != nil && !isObject(token.Account) {
@@ -238,13 +242,17 @@ func (c *Client) ProvisionIDToken(ctx context.Context, idTag string, token api.I
 	}
 
 	body := struct {
-		Status  string `json:"status"`
-		Type    string `json:"type,omitempty"`
-		GroupID string `json:"groupId,omitempty"`
-		Parent  string `json:"parentIdTag,omitempty"`
+		OCPPVersion string `json:"ocppVersion"`
+		Status      string `json:"status"`
+		Type        string `json:"type,omitempty"`
+		GroupID     string `json:"groupId,omitempty"`
+		Parent      string `json:"parentIdTag,omitempty"`
 		// Account is a JSON object of OCPP 2.1 (ADR 0031).
 		Account json.RawMessage `json:"account,omitempty"`
-	}{Status: token.Status, Type: token.Type, GroupID: token.GroupID, Parent: token.ParentIDTag, Account: token.Account}
+	}{
+		OCPPVersion: token.OCPPVersion, Status: token.Status, Type: token.Type,
+		GroupID: token.GroupID, Parent: token.ParentIDTag, Account: token.Account,
+	}
 
 	return c.do(ctx, OpProvisionIDToken, http.MethodPut, http.StatusNoContent, body, "id-tokens", idTag)
 }

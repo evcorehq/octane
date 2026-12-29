@@ -168,30 +168,52 @@ const STATUSES_2X: &[&str] = &[
     "NotAtThisTime",
     "Unknown",
 ];
+const TYPES_201: &[&str] = &[
+    "Central",
+    "eMAID",
+    "ISO14443",
+    "ISO15693",
+    "KeyCode",
+    "Local",
+    "MacAddress",
+];
+
+/// Each version of OCPP has its own rules for an id token.
+fn check_token(token: &str, body: &Body) -> Result<(), Failure> {
+    let version = text(body, "ocppVersion");
+    let (max, statuses, members) = match version {
+        "1.6" => (20, STATUSES_16, &["parentIdTag"][..]),
+        "2.0.1" => (36, STATUSES_2X, &["type", "groupId"][..]),
+        "2.1" => (255, STATUSES_2X, &["type", "groupId", "account"][..]),
+        _ => return Err(Failure::invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")),
+    };
+    check_members(
+        body,
+        &[&["ocppVersion", "status", "expiryDate"], members].concat(),
+    )?;
+    if token.len() > max {
+        return Err(Failure::invalid(format!(
+            "the id token has more than {max} characters"
+        )));
+    }
+    if !statuses.contains(&text(body, "status")) {
+        return Err(Failure::invalid(format!(
+            "status: want one of {statuses:?}"
+        )));
+    }
+    let kind = text(body, "type");
+    if version == "2.0.1" && !TYPES_201.contains(&kind) {
+        return Err(Failure::invalid(format!("type: want one of {TYPES_201:?}")));
+    }
+    if version == "2.1" && !(1..=20).contains(&kind.len()) {
+        return Err(Failure::invalid("type: want 1 to 20 characters"));
+    }
+    Ok(())
+}
 
 impl Adapter {
     async fn provision_id_token(&self, token: &str, body: &Body) -> Result<StatusCode, Failure> {
-        check_members(
-            body,
-            &[
-                "status",
-                "expiryDate",
-                "parentIdTag",
-                "type",
-                "groupId",
-                "account",
-            ],
-        )?;
-        let statuses = if body.contains_key("type") {
-            STATUSES_2X
-        } else {
-            STATUSES_16
-        };
-        if !statuses.contains(&text(body, "status")) {
-            return Err(Failure::invalid(format!(
-                "status: want one of {statuses:?}"
-            )));
-        }
+        check_token(token, body)?;
         for member in ["parentIdTag", "groupId", "account"] {
             if body.contains_key(member) {
                 return Err(Failure::not_supported(format!(

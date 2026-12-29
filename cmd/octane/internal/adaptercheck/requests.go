@@ -16,8 +16,11 @@ const (
 	// oddCardPath holds the id token OCTANE/CHECK?%, with characters that an
 	// adapter has to decode and that a CSMS may not take.
 	oddCardPath = "/v1/id-tokens/OCTANE%2FCHECK%3F%25"
-	commandPath = stationPath + "/commands/ClearCache"
-	unknownPath = "/v1/stations/OCTANE-UNKNOWN/commands/ClearCache"
+	// longCardPath holds an id token of 37 characters, one more than OCPP 2.0.1
+	// allows (Part 2, section 2.28).
+	longCardPath = "/v1/id-tokens/OCTANE-CHECK-0123456789-0123456789-01"
+	commandPath  = stationPath + "/commands/ClearCache"
+	unknownPath  = "/v1/stations/OCTANE-UNKNOWN/commands/ClearCache"
 
 	// printable is a password of OCPP 2.x, with characters that each version of
 	// OCPP allows, and hexadecimal its hexadecimal form for OCPP 1.6.
@@ -109,22 +112,24 @@ func requests() []request {
 		secured("Set a password (OCPP 1.6)", "1.6", hexadecimal),
 		put("Accept a client certificate (OCPP 1.6)", stationPath,
 			`{"ocppVersion":"1.6","securityProfile":3,"serialNumber":"SN-1","organizationName":"OCTANE"}`),
-		put("Provision an id token: Accepted", cardPath, `{"status":"Accepted"}`),
-		put("Provision an id token: Blocked", cardPath, `{"status":"Blocked"}`),
-		put("Provision an id token: Expired", cardPath, `{"status":"Expired"}`),
-		put("Provision an id token: Invalid", cardPath, `{"status":"Invalid"}`),
+		put("Provision an id token: Accepted", cardPath, `{"ocppVersion":"1.6","status":"Accepted"}`),
+		put("Provision an id token: Blocked", cardPath, `{"ocppVersion":"1.6","status":"Blocked"}`),
+		put("Provision an id token: Expired", cardPath, `{"ocppVersion":"1.6","status":"Expired"}`),
+		put("Provision an id token: Invalid", cardPath, `{"ocppVersion":"1.6","status":"Invalid"}`),
 		put("Give an id token an expiry date", cardPath,
-			`{"status":"Accepted","expiryDate":"`+expiry.UTC().Format(time.RFC3339)+`"}`),
-		put("Provision an id token with special characters", oddCardPath, `{"status":"Accepted"}`),
+			`{"ocppVersion":"1.6","status":"Accepted","expiryDate":"`+expiry.UTC().Format(time.RFC3339)+`"}`),
+		put("Provision an id token with special characters", oddCardPath, `{"ocppVersion":"1.6","status":"Accepted"}`),
 		put("Register a station of OCPP 2.0.1", stationPath, `{"ocppVersion":"2.0.1"}`),
 		put("Register a station of OCPP 2.1", stationPath, `{"ocppVersion":"2.1"}`),
 		secured("Set a password (OCPP 2.1)", "2.1", printable),
 		put("Register it again without security", stationPath, `{"ocppVersion":"2.1"}`),
 		ask("Send a command (OCPP 2.1)", post, commandPath, `{}`, accepted),
-		put("Provision an id token with a type", cardPath,
-			`{"status":"Accepted","type":"ISO14443"}`),
+		put("Provision an id token of OCPP 2.0.1", cardPath,
+			`{"ocppVersion":"2.0.1","status":"Accepted","type":"ISO14443"}`),
+		put("Provision an id token of OCPP 2.1", cardPath,
+			`{"ocppVersion":"2.1","status":"Accepted","type":"ISO14443"}`),
 		put("Give an id token an account", cardPath,
-			`{"status":"Accepted","type":"ISO14443","account":{"balance":10}}`),
+			`{"ocppVersion":"2.1","status":"Accepted","type":"ISO14443","account":{"balance":10}}`),
 		ask("Limit a transaction", http.MethodPut, stationPath+"/transaction-limit", `{"maxCost":5}`, done),
 		ask("Turn charging profiles off", http.MethodPut, stationPath+"/charging-profiles", `{"provide":false}`, done),
 		ask("Turn charging profiles on", http.MethodPut, stationPath+"/charging-profiles", `{"provide":true}`, done),
@@ -146,8 +151,24 @@ func wrongRequests() []request {
 			`{"ocppVersion":"1.6","color":"red"}`),
 		wrong("Refuse a station without an OCPP version", http.MethodPut, stationPath, `{}`),
 		wrong("Refuse an unknown BootNotification status", http.MethodPut, boot, `{"status":"Maybe","interval":60}`),
-		wrong("Refuse an unknown id token status", http.MethodPut, cardPath, `{"status":"Maybe"}`),
-		wrong("Refuse the id token status ConcurrentTx", http.MethodPut, cardPath, `{"status":"ConcurrentTx"}`),
+		wrong("Refuse an unknown id token status", http.MethodPut, cardPath, `{"ocppVersion":"1.6","status":"Maybe"}`),
+		wrong(
+			"Refuse the id token status ConcurrentTx",
+			http.MethodPut,
+			cardPath,
+			`{"ocppVersion":"1.6","status":"ConcurrentTx"}`,
+		),
+		wrong("Refuse an id token without an OCPP version", http.MethodPut, cardPath, `{"status":"Accepted"}`),
+		wrong("Refuse an id token of OCPP 1.6 with a type", http.MethodPut, cardPath,
+			`{"ocppVersion":"1.6","status":"Accepted","type":"ISO14443"}`),
+		wrong("Refuse an id token of OCPP 2.0.1 without a type", http.MethodPut, cardPath,
+			`{"ocppVersion":"2.0.1","status":"Accepted"}`),
+		wrong("Refuse an id token of OCPP 2.0.1 with a type of OCPP 2.1", http.MethodPut, cardPath,
+			`{"ocppVersion":"2.0.1","status":"Accepted","type":"VIN"}`),
+		wrong("Refuse an id token of OCPP 2.0.1 with an account", http.MethodPut, cardPath,
+			`{"ocppVersion":"2.0.1","status":"Accepted","type":"ISO14443","account":{"balance":10}}`),
+		wrong("Refuse an id token of OCPP 2.0.1 with 37 characters", http.MethodPut, longCardPath,
+			`{"ocppVersion":"2.0.1","status":"Accepted","type":"Central"}`),
 		wrong("Refuse a command payload that is a list", http.MethodPost, commandPath, `[]`),
 		{
 			name: "Refuse a command for an unknown station", method: http.MethodPost, path: unknownPath, body: `{}`,

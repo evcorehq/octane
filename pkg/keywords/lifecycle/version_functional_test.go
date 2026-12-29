@@ -80,7 +80,7 @@ func Test_lifecycle_version_provisionsTypedToken(t *testing.T) {
 		}
 	}
 
-	want := [][]string{{"G", "Accepted", "Central", "", ""}, {"TAG", "Blocked", "ISO14443", "G", ""}}
+	want := [][]string{{"G", "2.0.1", "Accepted", "Central", "", ""}, {"TAG", "2.0.1", "Blocked", "ISO14443", "G", ""}}
 	for i, call := range control.Calls() {
 		if !slices.Equal(call.Args, want[i]) {
 			t.Errorf("call %d = %q, want %q", i, call.Args, want[i])
@@ -89,6 +89,20 @@ func Test_lifecycle_version_provisionsTypedToken(t *testing.T) {
 
 	if len(control.Calls()) != len(want) {
 		t.Errorf("calls = %d, want %d", len(control.Calls()), len(want))
+	}
+}
+
+// The type of an id token is required in OCPP 2.x (IdTokenType, OCPP 2.0.1 Part
+// 2 section 2.28, OCPP 2.1 Part 2 section 2.61), so there is no step without one.
+func Test_lifecycle_version_tokenNeedsType(t *testing.T) {
+	t.Parallel()
+
+	const step = `the operator has provisioned id token "TAG" with status "Accepted"`
+
+	for version, want := range map[api.OCPPVersion]bool{api.OCPP16: true, api.OCPP201: false, api.OCPP21: false} {
+		if _, err := registry.Resolve(step, version); (err == nil) != want {
+			t.Errorf("OCPP %s: step resolves = %t, want %t", version, err == nil, want)
+		}
 	}
 }
 

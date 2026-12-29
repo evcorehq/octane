@@ -92,13 +92,39 @@ const STATUSES_2X = [
   'NotAtThisTime', 'Unknown',
 ];
 
-async function provisionIdToken(token: string, body: Body): Promise<number> {
-  checkMembers(body, 'status', 'expiryDate', 'parentIdTag', 'type', 'groupId',
-    'account');
-  const statuses = 'type' in body ? STATUSES_2X : STATUSES_16;
-  if (!statuses.includes(body.status as string)) {
-    throw invalid(`status: want one of ${statuses.join(', ')}`);
+// Each version of OCPP has its own rules for an id token.
+const TYPES_201 = ['Central', 'eMAID', 'ISO14443', 'ISO15693', 'KeyCode', 'Local',
+  'MacAddress'];
+const TOKEN_RULES = new Map([
+  ['1.6', {max: 20, statuses: STATUSES_16, members: ['parentIdTag']}],
+  ['2.0.1', {max: 36, statuses: STATUSES_2X, members: ['type', 'groupId']}],
+  ['2.1', {max: 255, statuses: STATUSES_2X, members: ['type', 'groupId', 'account']}],
+]);
+
+function checkToken(token: string, body: Body): void {
+  const version = body.ocppVersion as string;
+  const rules = TOKEN_RULES.get(version);
+  if (!rules) {
+    throw invalid('ocppVersion: want 1.6, 2.0.1 or 2.1');
   }
+  checkMembers(body, 'ocppVersion', 'status', 'expiryDate', ...rules.members);
+  if (token.length > rules.max) {
+    throw invalid(`the id token has more than ${rules.max} characters`);
+  }
+  if (!rules.statuses.includes(body.status as string)) {
+    throw invalid(`status: want one of ${rules.statuses.join(', ')}`);
+  }
+  const type = (body.type ?? '') as string;
+  if (version === '2.0.1' && !TYPES_201.includes(type)) {
+    throw invalid(`type: want one of ${TYPES_201.join(', ')}`);
+  }
+  if (version === '2.1' && (type.length < 1 || type.length > 20)) {
+    throw invalid('type: want 1 to 20 characters');
+  }
+}
+
+async function provisionIdToken(token: string, body: Body): Promise<number> {
+  checkToken(token, body);
   for (const member of ['parentIdTag', 'groupId', 'account']) {
     if (member in body) {
       throw notSupported(`My CSMS has no API for ${member}`);

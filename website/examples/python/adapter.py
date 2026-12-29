@@ -104,12 +104,37 @@ STATUSES_2X = STATUSES_16 | {
 }
 
 
-def provision_id_token(token, body):
-    check_members(body, "status", "expiryDate", "parentIdTag", "type",
-                  "groupId", "account")
-    statuses = STATUSES_2X if "type" in body else STATUSES_16
+# Each version of OCPP has its own rules for an id token.
+TYPES_201 = {"Central", "eMAID", "ISO14443", "ISO15693", "KeyCode", "Local",
+             "MacAddress"}
+MAX_TOKEN = {"1.6": 20, "2.0.1": 36, "2.1": 255}
+TOKEN_MEMBERS = {
+    "1.6": ("parentIdTag",),
+    "2.0.1": ("type", "groupId"),
+    "2.1": ("type", "groupId", "account"),
+}
+
+
+def check_token(token, body):
+    version = body.get("ocppVersion")
+    if version not in MAX_TOKEN:
+        raise invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")
+    check_members(body, "ocppVersion", "status", "expiryDate",
+                  *TOKEN_MEMBERS[version])
+    if len(token) > MAX_TOKEN[version]:
+        raise invalid(f"the id token has more than {MAX_TOKEN[version]} characters")
+    statuses = STATUSES_16 if version == "1.6" else STATUSES_2X
     if body.get("status") not in statuses:
         raise invalid(f"status: want one of {sorted(statuses)}")
+    kind = body.get("type", "")
+    if version == "2.0.1" and kind not in TYPES_201:
+        raise invalid(f"type: want one of {sorted(TYPES_201)}")
+    if version == "2.1" and not 1 <= len(kind) <= 20:
+        raise invalid("type: want 1 to 20 characters")
+
+
+def provision_id_token(token, body):
+    check_token(token, body)
     for member in ("parentIdTag", "groupId", "account"):
         if member in body:
             raise not_supported(f"My CSMS has no API for {member}")

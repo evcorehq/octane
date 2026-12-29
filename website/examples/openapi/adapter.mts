@@ -62,7 +62,12 @@ const operations = {
   },
 
   provisionIdToken({request}: Context): Promise<Answer> | Answer {
-    const {status, type, expiryDate, ...others} = request.requestBody;
+    const {ocppVersion, status, type, expiryDate, ...others} = request.requestBody;
+    // The file gives the longest id token of OCPP 2.1. The others are shorter.
+    const max = new Map([['1.6', 20], ['2.0.1', 36]]).get(ocppVersion) ?? 255;
+    if (request.params.idToken.length > max) {
+      return failure(400, 'invalid_request', `the id token has more than ${max} characters`);
+    }
     const [other] = Object.keys(others);
     if (other) {
       return notSupported(`My CSMS has no API for ${other}`);

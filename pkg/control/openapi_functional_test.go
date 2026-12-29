@@ -54,6 +54,8 @@ type schema struct {
 	Ref        string            `yaml:"$ref"`
 	Properties map[string]schema `yaml:"properties"`
 	Required   []string          `yaml:"required"`
+	OneOf      []schema          `yaml:"oneOf"`
+	Enum       []string          `yaml:"enum"`
 }
 
 func readContract(t *testing.T) contract {
@@ -125,11 +127,18 @@ func TestClient_FollowsTheOpenAPIFile(t *testing.T) {
 		}, http.StatusNoContent},
 		"id token": {func(client *control.Client) error {
 			return client.ProvisionIDToken(t.Context(), "A/B", api.IDToken{
-				Status: "Accepted", Type: "Central", GroupID: "G1", Account: json.RawMessage(`{"balance":1}`),
+				OCPPVersion: "2.1", Status: "Accepted", Type: "Central", GroupID: "G1", Account: json.RawMessage(`{"balance":1}`),
+			})
+		}, http.StatusNoContent},
+		"id token of 2.0.1": {func(client *control.Client) error {
+			return client.ProvisionIDToken(t.Context(), "A1", api.IDToken{
+				OCPPVersion: "2.0.1", Status: "Accepted", Type: "Central", GroupID: "G1",
 			})
 		}, http.StatusNoContent},
 		"id token of 1.6": {func(client *control.Client) error {
-			return client.ProvisionIDToken(t.Context(), "A1", api.IDToken{Status: "Accepted", ParentIDTag: "P1"})
+			return client.ProvisionIDToken(t.Context(), "A1", api.IDToken{
+				OCPPVersion: "1.6", Status: "Accepted", ParentIDTag: "P1",
+			})
 		}, http.StatusNoContent},
 		"command": {func(client *control.Client) error {
 			return client.SendCommand(t.Context(), "CP01", "Reset", json.RawMessage(`{}`))
@@ -207,6 +216,15 @@ func TestOpenAPIFile_NamesEachErrorStatus(t *testing.T) {
 	}
 }
 
+// resolve returns the schema that a reference names, or the schema itself.
+func (c contract) resolve(of schema) schema {
+	if of.Ref == "" {
+		return of
+	}
+
+	return c.Components.Schemas[strings.TrimPrefix(of.Ref, "#/components/schemas/")]
+}
+
 // checkBody compares the members of body with the schema of the operation.
 func (c contract) checkBody(t *testing.T, name string, op *operation, body string) {
 	t.Helper()
@@ -216,9 +234,21 @@ func (c contract) checkBody(t *testing.T, name string, op *operation, body strin
 		t.Fatalf("%s: %v", name, err)
 	}
 
-	want := op.RequestBody.Content["application/json"].Schema
-	if want.Ref != "" {
-		want = c.Components.Schemas[strings.TrimPrefix(want.Ref, "#/components/schemas/")]
+	want := c.resolve(op.RequestBody.Content["application/json"].Schema)
+
+	// The schema of an id token depends on its OCPP version.
+	for _, one := range want.OneOf {
+		var version string
+
+		_ = json.Unmarshal(members["ocppVersion"], &version)
+
+		if one = c.resolve(one); slices.Contains(one.Properties["ocppVersion"].Enum, version) {
+			want = one
+		}
+	}
+
+	if want.OneOf != nil {
+		t.Fatalf("%s: openapi.yaml has no schema for %s", name, body)
 	}
 
 	for member := range members {

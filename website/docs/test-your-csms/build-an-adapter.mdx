@@ -209,7 +209,7 @@ stories use, with the number of stories. Start at the top.
 ```http
 PUT /v1/id-tokens/BLOCKED01
 
-{"status": "Blocked"}
+{"ocppVersion": "1.6", "status": "Blocked"}
 ```
 
 After your `204`, the CSMS answers an `Authorize` for this token with that status.
@@ -218,13 +218,16 @@ A token of OCPP 2.x also has a `type`:
 ```http
 PUT /v1/id-tokens/04A1B2C3
 
-{"status": "Accepted", "type": "ISO14443"}
+{"ocppVersion": "2.0.1", "status": "Accepted", "type": "ISO14443"}
 ```
 
 <Example part="token" />
 
 What to watch for:
 
+- **Each OCPP version has its own rules.** `ocppVersion` names it. A token has at most 20
+  characters in OCPP 1.6, 36 in OCPP 2.0.1 and 255 in OCPP 2.1. The type `VIN` is valid
+  in OCPP 2.1 only. Answer `400` when the token breaks a rule of its version.
 - **A token can hold `/`, `?` and `%`**, encoded in the path. Decode it once, after
   you split the path.
 - **A field that is missing must go away.** If an earlier story gave the token an
@@ -284,7 +287,7 @@ Then block a token:
 
 ```bash
 curl -i -X PUT http://127.0.0.1:8100/v1/id-tokens/BLOCKED01 \
-  -d '{"status":"Blocked"}'
+  -d '{"ocppVersion":"1.6","status":"Blocked"}'
 ```
 
 You get `204`, or a body that says what failed. Look in your CSMS, through its own web

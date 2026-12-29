@@ -149,11 +149,15 @@ func TestClientOperations(t *testing.T) {
 			name:   "provision id token with reserved characters",
 			status: http.StatusNoContent,
 			call: func(c *control.Client) error {
-				return c.ProvisionIDToken(context.Background(), "a/b?c%d", api.IDToken{Status: "Blocked"})
+				return c.ProvisionIDToken(
+					context.Background(),
+					"a/b?c%d",
+					api.IDToken{OCPPVersion: "1.6", Status: "Blocked"},
+				)
 			},
 			method:   http.MethodPut,
 			rawPath:  "/base/v1/id-tokens/a%2Fb%3Fc%25d",
-			wantBody: `{"status":"Blocked"}`,
+			wantBody: `{"ocppVersion":"1.6","status":"Blocked"}`,
 		},
 		{
 			name:   "send command",
@@ -171,12 +175,15 @@ func TestClientOperations(t *testing.T) {
 			status: http.StatusNoContent,
 			call: func(c *control.Client) error {
 				return c.ProvisionIDToken(context.Background(), "ABC", api.IDToken{
-					Status: "Accepted", Type: "ISO14443", Account: json.RawMessage(`{"balance":25}`),
+					OCPPVersion: "2.1",
+					Status:      "Accepted",
+					Type:        "ISO14443",
+					Account:     json.RawMessage(`{"balance":25}`),
 				})
 			},
 			method:   http.MethodPut,
 			rawPath:  "/base/v1/id-tokens/ABC",
-			wantBody: `{"status":"Accepted","type":"ISO14443","account":{"balance":25}}`,
+			wantBody: `{"ocppVersion":"2.1","status":"Accepted","type":"ISO14443","account":{"balance":25}}`,
 		},
 		{
 			name:   "limit transaction",
@@ -353,7 +360,7 @@ func TestClientUnreachable(t *testing.T) {
 		t.Fatalf("New: %v", err)
 	}
 
-	err = client.ProvisionIDToken(context.Background(), "ABC", api.IDToken{Status: "Accepted"})
+	err = client.ProvisionIDToken(context.Background(), "ABC", api.IDToken{OCPPVersion: "1.6", Status: "Accepted"})
 	if err == nil {
 		t.Fatal("ProvisionIDToken: want error for a closed endpoint")
 	}
@@ -395,9 +402,14 @@ func TestClientInvalidArguments(t *testing.T) {
 		"station without version":    func() error { return client.RegisterStation(ctx, "CP01", api.StationRegistration{}) },
 		"boot answer without status": func() error { return client.SetBootNotificationResponse(ctx, "CP01", "", 1) },
 		"boot answer negative":       func() error { return client.SetBootNotificationResponse(ctx, "CP01", "Accepted", -1) },
-		"token without status":       func() error { return client.ProvisionIDToken(ctx, "ABC", api.IDToken{}) },
+		"token without status":       func() error { return client.ProvisionIDToken(ctx, "ABC", api.IDToken{OCPPVersion: "1.6"}) },
+		"token without version":      func() error { return client.ProvisionIDToken(ctx, "ABC", api.IDToken{Status: "Accepted"}) },
 		"token with a list as account": func() error {
-			return client.ProvisionIDToken(ctx, "ABC", api.IDToken{Status: "Accepted", Account: json.RawMessage(`[1]`)})
+			return client.ProvisionIDToken(
+				ctx,
+				"ABC",
+				api.IDToken{OCPPVersion: "2.1", Status: "Accepted", Account: json.RawMessage(`[1]`)},
+			)
 		},
 		"limit without a station":   func() error { return client.LimitTransaction(ctx, "", json.RawMessage(`{}`)) },
 		"payment without an object": func() error { return client.Pay(ctx, "CP01", nil) },
@@ -488,7 +500,7 @@ func TestNew_SharesNoConnection(t *testing.T) {
 
 		ctx := httptrace.WithClientTrace(t.Context(), trace)
 
-		if err := client.ProvisionIDToken(ctx, "ABC", api.IDToken{Status: "Accepted"}); err != nil {
+		if err := client.ProvisionIDToken(ctx, "ABC", api.IDToken{OCPPVersion: "1.6", Status: "Accepted"}); err != nil {
 			t.Fatalf("ProvisionIDToken: %v", err)
 		}
 

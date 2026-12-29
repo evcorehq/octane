@@ -178,15 +178,43 @@ static class Operations
         "NotAtThisTime", "Unknown",
     ];
 
+    static readonly string[] Types201 =
+        ["Central", "eMAID", "ISO14443", "ISO15693", "KeyCode", "Local", "MacAddress"];
+
+    // Each version of OCPP has its own rules for an id token.
+    static void CheckToken(string token, JsonObject body)
+    {
+        var version = Server.Text(body, "ocppVersion");
+        (int Max, string[] Statuses, string[] Members) rules = version switch
+        {
+            "1.6" => (20, Statuses16, ["parentIdTag"]),
+            "2.0.1" => (36, Statuses2x, ["type", "groupId"]),
+            "2.1" => (255, Statuses2x, ["type", "groupId", "account"]),
+            _ => throw Failure.Invalid("ocppVersion: want 1.6, 2.0.1 or 2.1"),
+        };
+        Server.CheckMembers(body, ["ocppVersion", "status", "expiryDate", .. rules.Members]);
+        if (token.Length > rules.Max)
+        {
+            throw Failure.Invalid($"the id token has more than {rules.Max} characters");
+        }
+        if (!rules.Statuses.Contains(Server.Text(body, "status")))
+        {
+            throw Failure.Invalid($"status: want one of {string.Join(", ", rules.Statuses)}");
+        }
+        var type = Server.Text(body, "type");
+        if (version == "2.0.1" && !Types201.Contains(type))
+        {
+            throw Failure.Invalid($"type: want one of {string.Join(", ", Types201)}");
+        }
+        if (version == "2.1" && type.Length is < 1 or > 20)
+        {
+            throw Failure.Invalid("type: want 1 to 20 characters");
+        }
+    }
+
     public static async Task<int> ProvisionIdToken(string token, JsonObject body)
     {
-        Server.CheckMembers(body, "status", "expiryDate", "parentIdTag", "type", "groupId",
-            "account");
-        var statuses = body.ContainsKey("type") ? Statuses2x : Statuses16;
-        if (!statuses.Contains(Server.Text(body, "status")))
-        {
-            throw Failure.Invalid($"status: want one of {string.Join(", ", statuses)}");
-        }
+        CheckToken(token, body);
         foreach (var member in new[] { "parentIdTag", "groupId", "account" })
         {
             if (body.ContainsKey(member))

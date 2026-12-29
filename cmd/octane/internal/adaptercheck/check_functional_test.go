@@ -57,8 +57,25 @@ func allowed(req *http.Request) bool {
 	case strings.Count(req.URL.Path, "/") == strings.Count("/v1/stations/x", "/") &&
 		strings.HasPrefix(req.URL.Path, "/v1/stations/"):
 		return body["ocppVersion"] != nil
+	case strings.HasPrefix(req.URL.Path, "/v1/id-tokens/"):
+		return allowedToken(strings.TrimPrefix(req.URL.Path, "/v1/id-tokens/"), body)
 	default:
 		return true
+	}
+}
+
+// allowedToken tells whether an id token follows the rules of its OCPP version,
+// as far as the check asks for them.
+func allowedToken(idToken string, body map[string]any) bool {
+	switch body["ocppVersion"] {
+	case "1.6":
+		return body["type"] == nil
+	case "2.0.1":
+		return len(idToken) <= 36 && body["type"] != nil && body["type"] != "VIN" && body["account"] == nil
+	case "2.1":
+		return body["type"] != nil
+	default:
+		return false
 	}
 }
 
@@ -121,6 +138,27 @@ func TestRun(t *testing.T) {
 
 		if result.Status != want {
 			t.Errorf("%s: %+v, want %q", name, result, want)
+		}
+	}
+}
+
+// An adapter that checks an id token without its OCPP version, or with the rules
+// of another one, breaks the contract.
+func TestRun_IDTokenOfItsVersion(t *testing.T) {
+	t.Parallel()
+
+	results := check(t, func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }, "")
+
+	for _, name := range []string{
+		"Refuse an id token without an OCPP version",
+		"Refuse an id token of OCPP 1.6 with a type",
+		"Refuse an id token of OCPP 2.0.1 without a type",
+		"Refuse an id token of OCPP 2.0.1 with a type of OCPP 2.1",
+		"Refuse an id token of OCPP 2.0.1 with an account",
+		"Refuse an id token of OCPP 2.0.1 with 37 characters",
+	} {
+		if got := results[name]; got.Status != adaptercheck.Breaks {
+			t.Errorf("%s: %+v, want %q", name, got, adaptercheck.Breaks)
 		}
 	}
 }

@@ -8,6 +8,7 @@
   (Scenarios Are Declarative) — kept
 - **Amends:** ADR 0010 (the schema, the flags and the samples of connection
   profiles), ADR 0021 (where the contract is written down)
+- **Amended by:** ADR 0049 (a required member in version 1)
 
 ## Context
 
@@ -45,7 +46,7 @@ useful from a `default` answer. CI starts an example adapter from the file and
 checks it with `octane adapter check`.
 
 An addition that an adapter can answer with `501` stays in version 1. Every other
-change needs a version 2 under `/v2`.
+change needs a version 2 under `/v2`. ADR 0049 makes one exception.
 
 ### 2. A connection profile holds the addresses of one CSMS
 

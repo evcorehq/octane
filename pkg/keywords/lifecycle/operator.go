@@ -30,21 +30,10 @@ const (
 )
 
 func registerOperatorKeywords(version api.OCPPVersion) {
-	// The 2.x tokens have a group in place of a parentIdTag.
-	if version == api.OCPP16 {
-		registry.Register(api.Keyword{
-			Pattern:     patternProvisionMember,
-			Layer:       api.LayerDomain,
-			OCPPVersion: version,
-			Func:        operatorProvisionedIDTag,
-		})
-	}
-
 	for pattern, keyword := range map[string]api.Func{
-		patternProvisionIDToken: operatorProvisionedIDTag,
-		patternRegisterStation:  operatorRegistersStation(version),
-		patternRegisterSecure:   operatorRegistersSecureStation(version),
-		patternSetBootAnswer:    operatorSetsBootAnswer,
+		patternRegisterStation: operatorRegistersStation(version),
+		patternRegisterSecure:  operatorRegistersSecureStation(version),
+		patternSetBootAnswer:   operatorSetsBootAnswer,
 	} {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,
@@ -55,25 +44,28 @@ func registerOperatorKeywords(version api.OCPPVersion) {
 	}
 }
 
-// registerIDTokenKeywords adds the steps that provision an id token with a
-// type, which OCPP 1.6 does not have.
+// registerIDTokenKeywords adds the steps that provision an id token of version.
+// An idTag of OCPP 1.6 has no type and can have a parentIdTag. An id token of
+// OCPP 2.x always has a type, and can have a group.
 func registerIDTokenKeywords(version api.OCPPVersion) {
-	patterns := []string{patternProvisionTyped, patternProvisionGrouped}
-	if version == api.OCPP21 {
-		patterns = append(patterns, patternProvisionAccount)
+	patterns := map[api.OCPPVersion][]string{
+		api.OCPP16:  {patternProvisionIDToken, patternProvisionMember},
+		api.OCPP201: {patternProvisionTyped, patternProvisionGrouped},
+		api.OCPP21:  {patternProvisionTyped, patternProvisionGrouped, patternProvisionAccount},
 	}
 
-	for _, pattern := range patterns {
+	for _, pattern := range patterns[version] {
 		registry.Register(api.Keyword{
 			Pattern:     pattern,
 			Layer:       api.LayerDomain,
 			OCPPVersion: version,
-			Func:        operatorProvisionedIDTag,
+			Func:        operatorProvisionedIDTag(version),
 		})
 	}
 }
 
-// operatorProvisionedIDTag implements:
+// operatorProvisionedIDTag returns the keyword function, for id tokens of version,
+// of:
 //
 //	the operator has provisioned id token {idTag:string} with status {status:string}
 //	the operator has provisioned id token {idTag:string} with parentIdTag {parentIdTag:string} and status {status:string}
@@ -86,36 +78,38 @@ func registerIDTokenKeywords(version api.OCPPVersion) {
 //
 // With a control endpoint it provisions the id token through the control
 // contract (ADR 0021). Without one it logs the precondition for a person.
-func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Args) error {
-	idTag := args.String("idTag")
-	token := api.IDToken{Status: args.String("status")}
-	what := fmt.Sprintf("provision idTag %q with status %q", idTag, token.Status)
+func operatorProvisionedIDTag(version api.OCPPVersion) api.Func {
+	return func(ctx context.Context, state api.State, args api.Args) error {
+		idTag := args.String("idTag")
+		token := api.IDToken{OCPPVersion: version.String(), Status: args.String("status")}
+		what := fmt.Sprintf("provision id token %q of OCPP %s with status %q", idTag, version, token.Status)
 
-	if args.Has("type") {
-		token.Type = args.String("type")
-		what += fmt.Sprintf(", of type %q", token.Type)
+		if args.Has("type") {
+			token.Type = args.String("type")
+			what += fmt.Sprintf(", of type %q", token.Type)
+		}
+
+		if args.Has("group") {
+			token.GroupID = args.String("group")
+			what += fmt.Sprintf(", in group %q", token.GroupID)
+		}
+
+		if args.Has("parentIdTag") {
+			token.ParentIDTag = args.String("parentIdTag")
+			what += fmt.Sprintf(", with parentIdTag %q", token.ParentIDTag)
+		}
+
+		if args.Has("account") {
+			token.Account = json.RawMessage(args.String("account"))
+			what += fmt.Sprintf(", with account %s", token.Account)
+		}
+
+		return OperatorStep(
+			state,
+			what,
+			func(control api.Controller) error { return control.ProvisionIDToken(ctx, idTag, token) },
+		)
 	}
-
-	if args.Has("group") {
-		token.GroupID = args.String("group")
-		what += fmt.Sprintf(", in group %q", token.GroupID)
-	}
-
-	if args.Has("parentIdTag") {
-		token.ParentIDTag = args.String("parentIdTag")
-		what += fmt.Sprintf(", with parentIdTag %q", token.ParentIDTag)
-	}
-
-	if args.Has("account") {
-		token.Account = json.RawMessage(args.String("account"))
-		what += fmt.Sprintf(", with account %s", token.Account)
-	}
-
-	return OperatorStep(
-		state,
-		what,
-		func(control api.Controller) error { return control.ProvisionIDToken(ctx, idTag, token) },
-	)
 }
 
 // operatorRegistersStation returns the keyword function, for stations of

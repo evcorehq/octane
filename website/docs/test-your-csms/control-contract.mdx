@@ -111,19 +111,28 @@ The CSMS knows the token, and answers `Authorize` with this status.
 
 | Member | Type | Meaning |
 |---|---|---|
+| `ocppVersion` | `1.6`, `2.0.1` or `2.1` | Required. The version whose rules the token follows. |
 | `status` | text | Required. OCPP 1.6: `Accepted`, `Blocked`, `Expired` or `Invalid`. OCPP 2.x: a value of `AuthorizationStatusEnumType`. Never `ConcurrentTx`, which comes from a transaction. |
 | `expiryDate` | date and time | When the token expires |
-| `type` | text | OCPP 2.x: the type of the token, such as `ISO14443`, `Central` or `eMAID`. A token without a type is one of OCPP 1.6. |
+| `type` | text | OCPP 2.x, required: the type of the token, such as `ISO14443`, `Central` or `eMAID` |
 | `parentIdTag` | text | OCPP 1.6: the parent of the token |
 | `groupId` | text | OCPP 2.x: the group of the token. OCTANE provisions the token of the group first. |
 | `account` | object | OCPP 2.1: what the CSMS knows about the driver |
+
+A member that the version does not have gets `400 invalid_request`, and so does a value
+that breaks its rules:
+
+| Rule | OCPP 1.6 | OCPP 2.0.1 | OCPP 2.1 |
+|---|---|---|---|
+| Longest token, and longest group | 20 characters | 36 characters | 255 characters |
+| `type` | none | `Central`, `eMAID`, `ISO14443`, `ISO15693`, `KeyCode`, `Local` or `MacAddress` | a text of at most 20 characters |
 
 The members of `account`: `balance` is the money on a prepaid card, `tariff` is a
 `TariffType` without `validFrom`, and `energyTransfer` is the list of the
 `EnergyTransferModeEnumType` values that the driver may use.
 
 ```json
-{"status": "Accepted", "type": "eMAID", "account": {"energyTransfer": ["AC_three_phase", "AC_BPT"]}}
+{"ocppVersion": "2.1", "status": "Accepted", "type": "eMAID", "account": {"energyTransfer": ["AC_three_phase", "AC_BPT"]}}
 ```
 
 ## Set the BootNotification answer

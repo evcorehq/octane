@@ -92,6 +92,6 @@ Whichever way you take, `octane adapter check` tells you what is still wrong:
 octane adapter check http://127.0.0.1:8100
 ```
 
-The file cannot say everything. A token without `type` is one of OCPP 1.6, for example, and
-has only four statuses. [The contract](./control-contract.mdx) has these rules in words.
+The file cannot say everything. The longest id token, for example, depends on the
+`ocppVersion` in the body, and the token is in the path. [The contract](./control-contract.mdx) has these rules in words.
 Then go on with [the first stories](./build-an-adapter.mdx#10-run-the-first-stories).

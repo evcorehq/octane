@@ -305,13 +305,18 @@ type Controller interface {
 
 // IDToken is what the CSMS stores about an id token.
 type IDToken struct {
+	// OCPPVersion is the version of OCPP whose rules the id token follows:
+	// "1.6", "2.0.1" or "2.1" (ADR 0049).
+	OCPPVersion string
 	// Status is the authorization status, for example "Blocked" (OCPP 1.6
 	// section 7.2, OCPP 2.0.1 Part 2, AuthorizationStatusEnumType).
 	Status string
-	// Type is the type of an OCPP 2.0.1 id token, for example "ISO14443"
-	// (IdTokenEnumType). It is empty for OCPP 1.6, which has no types.
+	// Type is the type of an OCPP 2.x id token, for example "ISO14443": an
+	// IdTokenEnumType in OCPP 2.0.1 (Part 2, section 3.43), and a text of at
+	// most 20 characters in OCPP 2.1 (Part 2, section 2.61). It is empty for
+	// OCPP 1.6, which has no types.
 	Type string
-	// GroupID is the group of an OCPP 2.0.1 id token (groupIdToken), or empty.
+	// GroupID is the group of an OCPP 2.x id token (groupIdToken), or empty.
 	GroupID string
 	// ParentIDTag is the parentIdTag of an OCPP 1.6 idTag (section 7.27), or
 	// empty.

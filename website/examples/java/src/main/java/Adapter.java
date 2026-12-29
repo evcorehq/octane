@@ -128,12 +128,47 @@ public final class Adapter {
   static final List<String> STATUSES_2X = List.of("Accepted", "Blocked", "Expired", "Invalid",
       "NoCredit", "NotAllowedTypeEVSE", "NotAtThisLocation", "NotAtThisTime", "Unknown");
 
-  static int provisionIdToken(String token, ObjectNode body) {
-    checkMembers(body, "status", "expiryDate", "parentIdTag", "type", "groupId", "account");
-    var statuses = body.has("type") ? STATUSES_2X : STATUSES_16;
+  static final List<String> TYPES_201 = List.of("Central", "eMAID", "ISO14443", "ISO15693",
+      "KeyCode", "Local", "MacAddress");
+
+  /** Each version of OCPP has its own rules for an id token. */
+  static void checkToken(String token, ObjectNode body) {
+    String version = text(body, "ocppVersion");
+    int max;
+    switch (version) {
+      case "1.6":
+        max = 20;
+        checkMembers(body, "ocppVersion", "status", "expiryDate", "parentIdTag");
+        break;
+      case "2.0.1":
+        max = 36;
+        checkMembers(body, "ocppVersion", "status", "expiryDate", "type", "groupId");
+        break;
+      case "2.1":
+        max = 255;
+        checkMembers(body, "ocppVersion", "status", "expiryDate", "type", "groupId", "account");
+        break;
+      default:
+        throw invalid("ocppVersion: want 1.6, 2.0.1 or 2.1");
+    }
+    if (token.length() > max) {
+      throw invalid("the id token has more than " + max + " characters");
+    }
+    var statuses = version.equals("1.6") ? STATUSES_16 : STATUSES_2X;
     if (!statuses.contains(text(body, "status"))) {
       throw invalid("status: want one of " + statuses);
     }
+    String type = text(body, "type");
+    if (version.equals("2.0.1") && !TYPES_201.contains(type)) {
+      throw invalid("type: want one of " + TYPES_201);
+    }
+    if (version.equals("2.1") && (type.isEmpty() || type.length() > 20)) {
+      throw invalid("type: want 1 to 20 characters");
+    }
+  }
+
+  static int provisionIdToken(String token, ObjectNode body) {
+    checkToken(token, body);
     for (String member : List.of("parentIdTag", "groupId", "account")) {
       if (body.has(member)) {
         throw notSupported("My CSMS has no API for " + member);
