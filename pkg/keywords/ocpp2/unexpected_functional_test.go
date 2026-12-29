@@ -224,24 +224,31 @@ func Test_unexpectedCall_otherVariables_evse(t *testing.T) {
 	t.Parallel()
 
 	const (
-		call = `[2,"%s","GetVariables",{"getVariableData":[{"component":{"name":"EVSE","evse":{"id":%s}},` +
+		call = `[2,"%s","GetVariables",{"getVariableData":[{"component":{"name":"%s","evse":{"id":%s}},` +
 			`"variable":{"name":"Power"}}]}]`
 		step = `the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "EVSE", ` +
-			`"evse": {"id": %s}}, "variable": {"name": "Power"}}]} to station "CP01" within 1 second`
+			`"evse": %s}, "variable": {"name": "Power"}%s}]} to station "CP01" within 1 second`
 	)
 
-	s := newScript()
-	s.csms(t, fmt.Sprintf(call, "c1", "2"))
-	s.csms(t, fmt.Sprintf(call, "c2", "1"))
-	s.pass(t, fmt.Sprintf(step, "1"))
+	for evse, other := range map[string]string{
+		`{"id": 1}`:       fmt.Sprintf(call, "c1", "EVSE", "2"),
+		`{"id": "<any>"}`: fmt.Sprintf(call, "c1", "Connector", "1"),
+		`"<any>"`:         fmt.Sprintf(call, "c1", "Connector", "1"),
+	} {
+		s := newScript()
+		s.csms(t, other)
+		s.csms(t, fmt.Sprintf(call, "c2", "EVSE", "1"))
+		s.pass(t, fmt.Sprintf(step, evse, ""))
 
-	if got := s.sent(t); !strings.Contains(got, `"c1"`) {
-		t.Errorf("sent %s, want the answer to c1", got)
+		if got := s.sent(t); !strings.Contains(got, `"c1"`) {
+			t.Errorf("%s: sent %s, want the answer to c1", evse, got)
+		}
 	}
 
-	s = newScript()
-	s.csms(t, fmt.Sprintf(call, "c1", "2"))
-	s.pass(t, fmt.Sprintf(step, `"<any>"`))
+	// 1.0 is the same EVSE as 1, so this is the expected CALL with a fault.
+	s := newScript()
+	s.csms(t, fmt.Sprintf(call, "c1", "EVSE", "1"))
+	s.fail(t, fmt.Sprintf(step, `{"id": 1.0}`, `, "attributeType": "Target"`), "the payload does not match")
 }
 
 // When the expected CALL does not come, the step names the ones that came.
