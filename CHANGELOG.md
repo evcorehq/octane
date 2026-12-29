@@ -39,6 +39,9 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - In the stories `station_password_update_accepted` and `basicauthpassword_update_accepted`,
   the station keeps the connection open for a second after its answer, so that the CSMS can
   read it.
+- In `chargingprofile_multiple_accepted` and `chargingprofile_externalconstraints_id`, each
+  charging profile has a schedule id of its own. CitrineOS keeps a schedule id once for each
+  station.
 - The story `transactionlimit_cost_csms` has an id token of its own, so that open
   transactions of other stories take nothing off its credit.
 - Traces hide the value of the variable `BasicAuthPassword`, as they do with the key
