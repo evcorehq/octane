@@ -18,9 +18,10 @@ import (
 //	the CSMS sends ChangeConfiguration with key {key:string} and value {value:string} to station {station:string} within {timeout:duration}
 //
 // It waits for a ChangeConfiguration CALL, reads it as
-// ChangeConfiguration.req (OCPP 1.6 section 6.9), checks key and value,
+// ChangeConfiguration.req (OCPP 1.6 section 6.9), checks the value,
 // and stashes the uniqueID for the subsequent response keyword. Keys are
-// compared without regard to case: key is a CiString50Type (section 2.2).
+// compared without regard to case: key is a CiString50Type (section 2.2). The
+// station answers a change of another key by itself (ADR 0036).
 func csmsSendsChangeConfiguration(
 	ctx context.Context,
 	state api.State,
@@ -31,18 +32,12 @@ func csmsSendsChangeConfiguration(
 	station := args.String("station")
 	timeout := args.Duration("timeout")
 
-	req, err := receiveCSMSRequest[changeconfiguration.Req](
+	req, err := receiveWantedRequest(
 		ctx, state, station, ocpp16json.ActionChangeConfiguration, timeout,
+		func(req changeconfiguration.Req) bool { return equalCiString(req.Key().Value(), key) },
 	)
 	if err != nil {
-		return err
-	}
-
-	if got := req.Key().Value(); !equalCiString(got, key) {
-		return fmt.Errorf(
-			"ocpp16: station %q: ChangeConfiguration key: want %q, got %q",
-			station, key, got,
-		)
+		return fmt.Errorf("%w (want the key %q)", err, key)
 	}
 
 	if got := req.Value().Value(); got != value {

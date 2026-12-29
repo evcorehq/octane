@@ -17,10 +17,14 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 - The website has the page "Start from the OpenAPI File", with an example adapter that takes
   its routes and its checks from the file. CI checks it with `octane adapter check`.
 - `octane run --own-stations` gives the stations of each story an identity of their own, so
-  that what a story leaves in the CSMS does not change a later one (ADR 0046).
+  that what a story leaves in the CSMS does not change a later one (ADR 0046). The action
+  has the input `own-stations`.
 
 ### Changed
 
+- A step that waits for `SetVariables`, `GetVariables`, `ChangeConfiguration` or
+  `GetConfiguration` no longer fails when the CSMS first sends one for other variables or
+  keys. The station answers it by itself, as it does with other actions (ADR 0036).
 - `octane score` has a new formula (ADR 0045): the mean of the 47 areas of OCPP 1.6, 2.0.1
   and 2.1, from 0 to 1000. An area counts by the share of its stories that passed in every
   run. A story that was skipped or did not run did not pass, so only a CSMS that
