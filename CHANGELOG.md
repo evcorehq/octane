@@ -9,6 +9,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+A station can sign in to every CSMS: with a password, with a client certificate, and with
+the identity that the CSMS knows. The Octane Score has a new formula, so scores of earlier
+versions do not compare with the new ones. See Changed and Removed.
+
 ### Added
 
 - The OpenAPI file of the control contract has a fixed address,

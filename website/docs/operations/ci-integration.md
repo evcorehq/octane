@@ -2,8 +2,6 @@
 sidebar_position: 1
 ---
 
-import {CredentialsNeedNewerRelease} from '@site/src/components/NewOptions';
-
 # CI Integration
 
 OCTANE is built to gate pull requests on OCPP conformance. It runs as the
@@ -143,8 +141,6 @@ password as a secret of the repository:
 ```
 
 Security profile 3 takes `station-cert-file` and `station-key-file` in place of the password.
-
-<CredentialsNeedNewerRelease />
 
 #### Action outputs
 
