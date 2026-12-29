@@ -47,6 +47,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `GetConfiguration` no longer fails when the CSMS first sends one for other variables or
   keys. The station answers it by itself, as it does with other actions (ADR 0036). This
   is so for a new `AuthorizationKey` too, and for a `ChangeConfiguration` with another value.
+- The operator asks for a command, and the station sends a message, at the earliest one
+  second after a step in which the station answered a command. A CSMS that was still
+  reading the answer could lose a story, such as `displaymessage_get_all`, which reports
+  what the CSMS asked for (ADR 0036).
 - `octane score` has a new formula (ADR 0045): the mean of the 47 areas of OCPP 1.6, 2.0.1
   and 2.1, from 0 to 1000. An area counts by the share of its stories that passed in every
   run. A story that was skipped or did not run did not pass, so only a CSMS that

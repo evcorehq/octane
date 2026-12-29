@@ -26,6 +26,10 @@ func (k keywords) stationSends(ctx context.Context, state api.State, args api.Ar
 	station, action := args.String("station"), args.String("action")
 	call := &pending{station: station, action: action, messageID: nextMessageID(state, action)}
 
+	if err := lifecycle.PauseAfterAnswer(ctx, state, station); err != nil {
+		return err //nolint:wrapcheck // the error names the station
+	}
+
 	message, err := k.request(state, args, call)
 	if err == nil {
 		err = k.send(ctx, state, station, message)
@@ -536,6 +540,7 @@ func (k keywords) stationAnswers(ctx context.Context, state api.State, args api.
 		return fmt.Errorf("station %q: answer to %s: %w", station, action, err)
 	}
 
+	lifecycle.Answered(state, station)
 	state.Logf("station %q answered %s", station, action)
 
 	return nil

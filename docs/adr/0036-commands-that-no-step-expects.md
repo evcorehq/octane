@@ -43,6 +43,10 @@ control contract. A CSMS sends no command while an earlier one has no answer
 CSMS that reads the configuration after a boot would refuse the operator.
 
 - Before the operator asks, the station answers the commands that it kept.
+- After a step in which the station answers a command, the operator and the station wait
+  until that answer is one second old, before the next command or message. The CSMS gives
+  no sign that it has read the answer. What follows can depend on it: a report belongs to
+  the request that the station answered. In the field nobody goes on within milliseconds.
 - While the operator asks, the station reads on and answers.
 - When the CSMS refuses, the operator asks again, at most three times in all. The
   CSMS may have refused before it read the answer of the station.
