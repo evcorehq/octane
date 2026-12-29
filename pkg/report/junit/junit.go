@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/evcorehq/octane/pkg/report/model"
+	"github.com/evcorehq/octane/pkg/score"
 )
 
 // timeLayout is the form of a timestamp: ISO 8601 without a zone. It is UTC.
@@ -187,6 +188,7 @@ func buildProperties(rep *model.Report, version string) []property {
 	for _, one := range rep.Scores {
 		if one.OCPPVersion == version {
 			properties = append(properties,
+				property{Name: "ocpp.score", Value: score.Percent(one.Score)},
 				property{Name: "ocpp.areas", Value: strconv.Itoa(len(one.Areas))},
 				property{Name: "ocpp.areasPassed", Value: strconv.Itoa(one.AreasPassed)},
 			)

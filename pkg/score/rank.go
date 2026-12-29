@@ -32,13 +32,14 @@ type Ranking struct {
 
 // Side is what one of the two CSMSs passed.
 type Side struct {
-	AreasPassed   int `json:"areasPassed"`
+	// Score is the mean of the areas, from 0 to 1000.
+	Score         int `json:"score"`
 	StoriesPassed int `json:"storiesPassed"`
 }
 
 // Rank compares the CSMS that gave the runs first with the one that gave
-// second, for each OCPP version that both have. The one that passes more areas ranks
-// higher. When both pass as many, the number of stories decides.
+// second, for each OCPP version that both have. The one with the higher score ranks
+// higher. When both have the same, the number of stories decides.
 func Rank(first, second []Run) ([]Ranking, error) {
 	firsts, _, err := tallies(first)
 	if err != nil {
@@ -81,13 +82,13 @@ func compareStories(version string, first, second []tally) Ranking {
 	result := Ranking{
 		OCPPVersion: version,
 		Winner:      Tie,
-		First:       Side{AreasPassed: one.AreasPassed, StoriesPassed: one.StoriesPassed},
-		Second:      Side{AreasPassed: other.AreasPassed, StoriesPassed: other.StoriesPassed},
+		First:       Side{Score: one.Score, StoriesPassed: one.StoriesPassed},
+		Second:      Side{Score: other.Score, StoriesPassed: other.StoriesPassed},
 		Stories:     one.Stories,
 	}
 
 	order := cmp.Or(
-		cmp.Compare(one.AreasPassed, other.AreasPassed), cmp.Compare(one.StoriesPassed, other.StoriesPassed))
+		cmp.Compare(one.Score, other.Score), cmp.Compare(one.StoriesPassed, other.StoriesPassed))
 
 	switch {
 	case order > 0:

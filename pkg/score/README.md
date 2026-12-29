@@ -6,12 +6,12 @@ import "github.com/evcorehq/octane/pkg/score"
 
 Package score rates a CSMS from the results of its runs (ADR 0034, ADR 0045).
 
-An area of the specification passes when every one of its stories passed in
-every run. [Calculate] gives a CSMS one score from 0 to 1000: the share of the
-areas of OCPP 1.6, 2.0.1 and 2.1 that passed. A story that was skipped, or that
-no run has, did not pass. So only a CSMS that passes every story gets 1000.
+An area of the specification counts by the share of its stories that passed in
+every run. [Calculate] gives a CSMS one score from 0 to 1000: the mean of the
+areas of OCPP 1.6, 2.0.1 and 2.1. A story that was skipped, or that no run has,
+did not pass. So only a CSMS that passes every story gets 1000.
 
-[Rank] says which of two CSMSs passes more, or that they tie.
+[Rank] says which of two CSMSs does better, or that they tie.
 
 The package reads no files: the same results always give the same score.
 
@@ -39,19 +39,19 @@ if err != nil {
 }
 
 version := report.Versions[0]
-fmt.Printf("OCPP %s: %d of %d areas passed\n", version.OCPPVersion, version.AreasPassed, len(version.Areas))
+fmt.Printf("OCPP %s: %s\n", version.OCPPVersion, score.Percent(version.Score))
 
 for _, area := range version.Areas {
-    fmt.Println(area.Name, area.Passed)
+    fmt.Println(area.Name, score.Percent(area.Score))
 }
 ```
 
 Output:
 
 ```text
-OCPP 1.6: 1 of 2 areas passed
-Core true
-Reservation false
+OCPP 1.6: 50.0%
+Core 100.0%
+Reservation 0.0%
 ```
 
 ## Options
@@ -67,6 +67,7 @@ Reservation false
 | --- | --- |
 | [`AreaName`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#AreaName) | AreaName returns the name of the area that the Spec-Ref of a story belongs to, such as "Smart charging". |
 | [`IsRated`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#IsRated) | IsRated reports whether the Spec-Ref of result names a section or a use case that the score knows. |
+| [`Percent`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Percent) | Percent returns points from 0 to 1000 as a percentage. |
 | [`AreaScore`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#AreaScore) | AreaScore says whether one area of the specification works. |
 | [`Case`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Case) | Case is one test case of a certificate. |
 | [`Certificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/score#Certificate) | Certificate lists what a certificate asks of a CSMS. |

@@ -75,8 +75,8 @@ stories that only a later run has.
 failed. "BLOCK" is a story that gave no answer: it cannot run
 against this CSMS, a prerequisite failed, or the test setup is wrong.
 
-"AREAS" is how many areas of the OCPP version passed, as "octane score" counts
-them, for the results that the bar shows.
+"SCORE" is the part of the OCPP version that works, as "octane score" gives it,
+for the results that the bar shows.
 
 The reports must be of one CSMS. A report names the connection profile of its
 run, and --connection takes the runs of one profile.
@@ -304,14 +304,14 @@ func printVersionTrend(out io.Writer, version trend.Version, width int) error {
 			trend.Paint(point.Bar(bar), paintSign),
 			strconv.Itoa(point.Passed), strconv.Itoa(point.Failed), strconv.Itoa(point.Skipped),
 			strconv.Itoa(point.CannotRun), strconv.Itoa(point.NotRun),
-			fmt.Sprintf("%d of %d", point.AreasPassed, point.Areas),
+			score.Percent(point.Score) + " " + point.Grade,
 		}
 	}
 
 	_, _ = fmt.Fprintf(out, "OCPP %s   stories %d   runs %d of %d   %s to %s\n\n", version.OCPPVersion,
 		version.Stories, len(version.Points), version.Runs, first.StartedAt.Format(day), last.StartedAt.Format(day))
 
-	err := printTable(out, []string{"RUN", "", "PASS", "FAIL", "SKIP", "BLOCK", "TODO", areasColumn}, rows)
+	err := printTable(out, []string{"RUN", "", "PASS", "FAIL", "SKIP", "BLOCK", "TODO", scoreColumn}, rows)
 	if err != nil {
 		return err
 	}
@@ -319,11 +319,11 @@ func printVersionTrend(out io.Writer, version trend.Version, width int) error {
 	if len(version.Points) > 1 {
 		_, _ = fmt.Fprintf(
 			out,
-			"\nFirst to last: passed %+d, failed %+d, skipped %+d, areas %+d\n",
+			"\nFirst to last: passed %+d, failed %+d, skipped %+d, score %+.1f%%\n",
 			last.Passed-first.Passed,
 			last.Failed-first.Failed,
 			last.Skipped-first.Skipped,
-			last.AreasPassed-first.AreasPassed,
+			float64(last.Score-first.Score)/perPercent,
 		)
 	}
 

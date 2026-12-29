@@ -13,12 +13,12 @@ octane-score - Rate a CSMS from its run reports
 score gives a CSMS one score from 0 to 1000, and a grade from A to E:
 
 .PP
-score = 1000 x areas passed / areas of OCPP 1.6, 2.0.1 and 2.1
+area  = stories that passed in every run / stories of the area
+  score = 1000 x the mean of all areas of OCPP 1.6, 2.0.1 and 2.1
 
 .PP
-An area of the specification passes when every one of its stories passed in every
-run. A story that was skipped, or that no report has, did not pass. So only a CSMS
-that passes every story of every version gets 1000.
+A story that was skipped, or that no report has, did not pass. So only a CSMS that
+passes every story of every version gets 1000.
 
 .PP
 Each argument is an octane.json report, or a report directory. A directory with
@@ -27,8 +27,8 @@ A published score needs three runs of each story.
 
 .PP
 A story that could not run, or that failed because the test setup is wrong, is
-"not proven". "Could pass" is the number of areas that pass when these stories do. A
-story that a person decided to skip ("octane skip") counts as failed.
+"not proven". "Could be" is the number of complete areas when they pass. A story that a person
+decided to skip ("octane skip") counts as failed.
 
 .PP
 The score is no certification.

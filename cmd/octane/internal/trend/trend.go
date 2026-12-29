@@ -51,7 +51,7 @@ type Counts struct {
 	// Failed leaves out the stories that a person decided to skip.
 	Failed int `json:"failed"`
 	// Skipped is the number of stories that a person decided to skip. They
-	// count as failed for their area.
+	// count as failed.
 	Skipped int `json:"skipped"`
 	// CannotRun is the number of stories that gave no answer: they do not work
 	// with this CSMS, a prerequisite failed, or the test setup is wrong.
@@ -67,9 +67,9 @@ type Point struct {
 
 	Counts
 
-	// AreasPassed is the number of areas in which every story passed.
-	AreasPassed int `json:"areasPassed"`
-	Areas       int `json:"areas"`
+	// Score is the score of the OCPP version, from 0 to 1000.
+	Score int    `json:"score"`
+	Grade string `json:"grade"`
 }
 
 // Version is the trend for one OCPP version.
@@ -92,8 +92,8 @@ type ran struct {
 
 // Calculate returns the trend for each OCPP version. A point uses the last
 // result of every story up to its run, so a run of a few stories is no drop.
-// Each version has at most last points; 0 means all. An area with a
-// story of the catalog that no run has does not pass.
+// Each version has at most last points; 0 means all. A story of the
+// catalog that no run has counts as 0 for the score.
 func Calculate(runs []Run, catalog []score.Story, last int) ([]Version, error) {
 	runs = slices.SortedStableFunc(slices.Values(runs), func(a, b Run) int {
 		return cmp.Or(a.StartedAt.Compare(b.StartedAt), cmp.Compare(a.ID, b.ID))
@@ -187,7 +187,7 @@ func follow(name string, runs []ran, catalog []score.Story, last int) (Version, 
 
 		version.Points = append(version.Points, Point{
 			RunID: run.id, StartedAt: run.at, Counts: count(state, len(todo)),
-			Areas: len(report.Versions[0].Areas), AreasPassed: report.Versions[0].AreasPassed,
+			Score: report.Versions[0].Score, Grade: report.Versions[0].Grade,
 		})
 	}
 

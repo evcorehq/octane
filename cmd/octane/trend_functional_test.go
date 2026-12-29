@@ -57,8 +57,8 @@ func TestRunTrend_Text(t *testing.T) {
 
 OCPP 1.6   stories 2   runs 2 of 2   2026-12-01 to 2026-12-03
 
-RUN                      PASS  FAIL  SKIP  BLOCK  TODO  AREAS
-12-01 10:00  ▓▓▓▓▓·····  0     1     0     0      1     0 of 10
+RUN                      PASS  FAIL  SKIP  BLOCK  TODO  SCORE
+12-01 10:00  ▓▓▓▓▓·····  0     1     0     0      1     0.0% E
 12-03 10:00  █████▒▒▒▒▒  1     0     1     0      0     `
 
 	dir := trendReports(t, map[string]string{
@@ -75,7 +75,7 @@ RUN                      PASS  FAIL  SKIP  BLOCK  TODO  AREAS
 	}
 
 	for _, line := range []string{
-		"First to last: passed +1, failed -1, skipped +1, areas +", "Reports without a Spec-Ref, left out: 1",
+		"First to last: passed +1, failed -1, skipped +1, score +", "Reports without a Spec-Ref, left out: 1",
 	} {
 		if !strings.Contains(got, line) {
 			t.Errorf("no %q in\n%s", line, got)

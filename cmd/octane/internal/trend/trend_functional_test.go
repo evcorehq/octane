@@ -69,9 +69,8 @@ func TestCalculate(t *testing.T) {
 	}
 
 	first, last := versions[0].Points[0], versions[0].Points[2]
-	if first.AreasPassed != 0 || last.AreasPassed != 1 || first.Areas != 3 || last.Areas != 3 {
-		t.Errorf("areas %d of %d and %d of %d, want 0 and 1 of 3",
-			first.AreasPassed, first.Areas, last.AreasPassed, last.Areas)
+	if first.Score != 0 || last.Score != 333 || last.Grade != "E" {
+		t.Errorf("scores %d and %d %q, want 0 and 333 E", first.Score, last.Score, last.Grade)
 	}
 
 	short, err := trend.Calculate(runs, nil, 1)

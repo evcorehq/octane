@@ -1,4 +1,4 @@
-# ADR 0045: The Score Counts the Areas That Pass
+# ADR 0045: One Score Over All Areas
 
 - **Status:** Accepted
 - **Date:** 2026-12-29
@@ -35,31 +35,31 @@ The score of ADR 0034 misleads in three ways.
 ### 1. The formula
 
 An **area** is a functional block of OCPP 2.x, or a feature profile of OCPP 1.6 with
-the areas of its Security Whitepaper (ADR 0034, section 3). It **passes** when every
-one of its stories passed in every run. Otherwise it does not pass, and there are no
-partial points.
+the areas of its Security Whitepaper (ADR 0034, section 3). Its value is the share of
+its stories that passed in every run. The score is the mean of all areas:
 
 ```text
-score = 1000 * areas passed / areas of OCPP 1.6, 2.0.1 and 2.1
+area  = stories that passed in every run / stories of the area
+score = 1000 * sum of the areas / areas of OCPP 1.6, 2.0.1 and 2.1
 ```
 
-The result is rounded down. OCPP 1.6 has 10 areas, 2.0.1 has 17 and 2.1 has 20, so
-there are 47 at the date of this ADR. There are no weights.
+The result is rounded down. An area is **complete** when all its stories passed. OCPP 1.6 has 10 areas, 2.0.1 has 17 and 2.1 has 20, so
+there are 47 at the date of this ADR. Every area has the same weight.
 
 A story does not pass when it failed, when it was skipped for any reason, when the
 test setup was wrong, or when no report has it.
 
 ### 2. One score for all versions
 
-A CSMS has one score. The areas of a version without results do not pass. So 1000
+A CSMS has one score. The areas of a version without results count as 0. So 1000
 means one thing: a CSMS that passes every story of every OCPP version, in every run.
 
 A few stories have no `Spec-Ref`, for example one that only opens the connection.
 They belong to no area. The score is 999 at most when one of them did not pass.
 
-The output also gives each version its number of areas and of stories that passed, and
-the number of stories that passed in each area. A person sees there how far an area is
-from passing.
+The output also gives a percentage for each version and each area, the number of
+complete areas, and the number of stories that passed. Percentages keep these values
+apart from the score, which alone goes to 1000.
 
 ### 3. The stories come from OCTANE
 
@@ -73,21 +73,21 @@ story set then differs.
 ### 4. What goes away
 
 - `--out-of-scope`, since nothing leaves the score.
-- "Could reach" and the range with other weights. For each version, "could pass" gives
-  the number of areas in which no story failed.
+- "Could reach" and the range with other weights. For each version, "could be" gives
+  the number of complete areas when every story that is not proven passes.
 - The score of a certificate. The number of mandatory cases that passed says the same.
 
 ### 5. Grades
 
 The limits stay: A from 900, B from 750, C from 600, D from 400. An A still needs every
 essential story, so a CSMS with a broken Core profile gets a B at most. Each version
-has a grade too, from its own share of areas.
+has a grade too, from its own areas.
 
 ### 6. Comparison and trend
 
-`--against` compares the stories that both CSMSs have. The one that passes more areas
-ranks higher, and the number of stories decides when both pass as many. `octane trend`
-shows the areas that passed.
+`--against` compares the stories that both CSMSs have. The one with the higher
+score over them ranks higher, and the number of stories decides when both have the same.
+`octane trend` shows the percentage of the OCPP version.
 
 ### 7. Reports and formula version
 
@@ -97,16 +97,16 @@ shows the areas that passed.
 `octane.json` gets the object `score`, with the score over all versions. An entry of
 `scores` is for one version. It gets `areas`, `areasPassed`, `areasCouldPass` and
 `storiesPassed`, and loses `couldReach`. The JUnit properties `octane.score` and
-`octane.grade` hold the score over all versions, and `ocpp.areas` and
+`octane.grade` hold the score over all versions, and `ocpp.score`, `ocpp.areas` and
 `ocpp.areasPassed` are new.
 
 ## Alternatives considered
 
 - **Keep the weighted formula, and count a skipped area as 0.** Rejected: it repairs
   the first problem alone, and nobody can check the number by hand.
-- **Give an area the share of its stories that passed.** Rejected: an area that half
-  works would add points, and a CSMS could collect them without one complete area.
-  The output shows the share next to the area.
+- **Count only complete areas, without partial points.** Rejected: the result has too few
+  steps. One failed story of the 41 in Core costs as much as a missing Core, and five of
+  eleven CSMSs got 0.
 - **One score for each version.** Rejected: a CSMS for OCPP 1.6 alone could then reach
   1000.
 - **Count the stories, without areas.** Rejected: Core has 41 of the 79 stories of OCPP
@@ -123,10 +123,9 @@ shows the areas that passed.
 ### Negative
 
 - A CSMS for one OCPP version has a low score: 212 at most for OCPP 1.6 alone.
-- One failed story costs its whole area. In a large area, such as Core, much can
-  improve before the score moves.
-- An area also fails when the adapter or the test setup, and not the CSMS, lacks a way
-  to run a story.
+- A story of a small area counts more than one of a large area.
+- A story also does not pass when the adapter or the test setup, and not the CSMS, lacks a way
+  to run it.
 - A new story in a release of OCTANE can lower a score. Compare two scores only when
   their story sets are the same.
 - A program that reads `couldReach`, or a script with `--out-of-scope`, must change.

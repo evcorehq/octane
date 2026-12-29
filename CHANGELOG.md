@@ -19,15 +19,15 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
-- `octane score` has a new formula (ADR 0045): 1000 times the areas that passed, divided by
-  the 47 areas of OCPP 1.6, 2.0.1 and 2.1. An area passes when all its stories passed in
-  every run. A story that was skipped or did not run does not pass, so only a CSMS that
+- `octane score` has a new formula (ADR 0045): the mean of the 47 areas of OCPP 1.6, 2.0.1
+  and 2.1, from 0 to 1000. An area counts by the share of its stories that passed in every
+  run. A story that was skipped or did not run did not pass, so only a CSMS that
   passes every story of every version gets 1000. The formula version is now 2: calculate
   old scores again before you compare them.
-- `octane trend` shows the areas that passed in place of the score.
+- `octane trend` shows the score of the OCPP version as a percentage.
 - `octane.json` has the object `score`, for all OCPP versions. The entries of `scores` have
   `areas`, `areasPassed`, `areasCouldPass` and `storiesPassed`. The JUnit properties
-  `octane.score` and `octane.grade` are for all versions, and `ocpp.areas` and
+  `octane.score` and `octane.grade` are for all versions, and `ocpp.score`, `ocpp.areas` and
   `ocpp.areasPassed` are new.
 - The OpenAPI file of the control contract names each error status of an operation, in place
   of one `default` answer, and lists the statuses of an id token. So generated code has

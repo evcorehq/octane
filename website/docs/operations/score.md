@@ -8,10 +8,11 @@ The OCTANE score is a number from 0 to 1000 for a CSMS, and a grade from A to E.
 how much of OCPP the CSMS does without a fault.
 
 ```text
-score = 1000 * areas passed / areas of OCPP 1.6, 2.0.1 and 2.1
+area  = stories that passed in every run / stories of the area
+score = 1000 * sum of the areas / areas of OCPP 1.6, 2.0.1 and 2.1
 ```
 
-An area passes when **every** one of its stories passed, in every run. So only a CSMS that
+Every area has the same weight, and a story that did not run counts as 0. So only a CSMS that
 passes every story of every OCPP version gets 1000.
 
 ```bash
@@ -37,29 +38,29 @@ coverage](../reference/ocpp-coverage.mdx) lists the areas and their stories.
 ## An example
 
 ```text
-OCTANE score 106 of 1000   grade E   areas passed 5 of 47
+OCTANE score 125 of 1000   grade E   areas complete 5 of 47
 
-OCPP 1.6   grade D   areas passed 5 of 10, could pass 9   stories passed 61 of 79
+OCPP 1.6   59.0%   grade D   areas complete 5 of 10, could be 9   stories passed 61 of 79
 ```
 
-This CSMS passes 5 areas of OCPP 1.6, and has no results for OCPP 2.0.1 and 2.1. Its
-score is 1000 * 5 / 47 = 106, rounded down.
+In OCPP 1.6 this CSMS passes every story of 5 areas, 37 of the 41 stories of Core, and none
+of the other 4 areas. That is 5 + 37/41 = 5.90 areas. It has no results for OCPP 2.0.1 and
+2.1, so its score is 1000 * 5.90 / 47 = 125, rounded down.
 
-"Could pass" is the number of areas that pass when every story that proves nothing does.
+"Could be" is the number of complete areas when every story that proves nothing passes.
 Here one area has a story that failed.
 
 A CSMS for OCPP 1.6 alone gets 212 at most. Look at the line of its version to see how
 well it does OCPP 1.6.
 
-## What does not pass
+## What counts as 0
 
-| The story | Its area |
-|---|---|
-| failed on the wire | does not pass |
-| could not run, or failed because the test setup is wrong | does not pass, and could pass |
-| is one of OCTANE that no report has | does not pass, and could pass |
-| is one that you decided to [skip](../reference/cli.md#octane-skip) | does not pass |
-| passed in one run and failed in another | does not pass |
+A story counts as 1 when it passed in every run. It counts as 0 when it:
+
+- failed on the wire, in one run or in all of them
+- could not run, or failed because the test setup is wrong
+- is one of OCTANE that no report has
+- is one that you decided to [skip](../reference/cli.md#octane-skip)
 
 A few stories belong to no area, for example one that only opens the connection. When one of
 them does not pass, the score is 999 at most.
@@ -78,21 +79,21 @@ Each OCPP version has a grade too, from its own areas.
 
 ## How far to trust it
 
-- An area also fails when the adapter or the test setup, and not the CSMS, lacks a way to
-  run a story.
+- A story also counts as 0 when the adapter or the test setup, and not the CSMS, lacks a way
+  to run it.
 - Compare two scores only when they have the same formula version and the same set
   of stories. The output prints both.
 - A score that you publish needs three runs.
 - `--against` compares two CSMSs over the stories that both have.
 
 The score is no certification, and it does not measure speed or capacity.
-[ADR 0045](https://github.com/evcorehq/octane/blob/main/docs/adr/0045-score-counts-passed-areas.md)
+[ADR 0045](https://github.com/evcorehq/octane/blob/main/docs/adr/0045-score-over-all-areas.md)
 has the reasons for each rule.
 
 ## Next
 
 - **[`octane score`](../reference/cli.md#octane-score)** — an example output, and
   every flag.
-- **[`octane trend`](../reference/cli.md#octane-trend)** — the areas that pass from run to
+- **[`octane trend`](../reference/cli.md#octane-trend)** — the score from run to
   run.
 - **[OCPP coverage](../reference/ocpp-coverage.mdx)** — the areas and their stories.
