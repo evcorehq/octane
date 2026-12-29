@@ -36,16 +36,15 @@ The score of ADR 0034 misleads in three ways.
 
 An **area** is a functional block of OCPP 2.x, or a feature profile of OCPP 1.6 with
 the areas of its Security Whitepaper (ADR 0034, section 3). Its value is the share of
-its stories that passed in every run, divided by one more than the number of the other
-stories. The score is the mean of all areas:
+its stories that passed in every run. The score is the mean of all areas:
 
 ```text
-area  = (passed / all) / (not passed + 1)
+area  = stories that passed in every run / stories of the area
 score = 1000 * sum of the areas / areas of OCPP 1.6, 2.0.1 and 2.1
 ```
 
-The result is rounded down. An area is **complete** when all its stories passed. It then
-has the value 1. An area in which nothing passed has the value 0. OCPP 1.6 has 10 areas,
+So the score is proportional: in one area, every story counts the same. The result is
+rounded down. An area is **complete** when all its stories passed. OCPP 1.6 has 10 areas,
 2.0.1 has 17 and 2.1 has 20, so there are 47 at the date of this ADR. Every area has the
 same weight.
 
@@ -107,10 +106,9 @@ score over them ranks higher, and the number of stories decides when both have t
 
 - **Keep the weighted formula, and count a skipped area as 0.** Rejected: it repairs
   the first problem alone, and nobody can check the number by hand.
-- **The share alone, without the divisor.** Rejected: a broken story would hardly show in
-  a large area. A CSMS with 40 of 41 stories of Core would get 98% for it.
-- **The divisor alone, `1 / (not passed + 1)`.** Rejected: a CSMS that passes nothing would
-  still get 148 of 1000.
+- **Divide the share by one more than the number of stories that did not pass.**
+  Rejected: it is not proportional. One failed story of the 41 in Core takes half of the
+  area, and the tenth one takes almost nothing.
 - **Count only complete areas, without partial points.** Rejected: the result has too few
   steps. One failed story of the 41 in Core costs as much as a missing Core, and four of
   eleven CSMSs got 0.
@@ -130,8 +128,7 @@ score over them ranks higher, and the number of stories decides when both have t
 ### Negative
 
 - A CSMS for one OCPP version has a low score: 212 at most for OCPP 1.6 alone.
-- The first story that does not pass takes half of an area, also of a large one such as
-  Core. The tenth one changes little.
+- A story of a small area counts more than one of a large area.
 - A story also does not pass when the adapter or the test setup, and not the CSMS, lacks a way
   to run it.
 - A new story in a release of OCTANE can lower a score. Compare two scores only when

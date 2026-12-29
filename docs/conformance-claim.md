@@ -75,8 +75,8 @@ passed=87 failed=0 skipped=12 cache-hits=0
 ### A score is not a certificate
 
 `octane score` turns the results into a score from 0 to 1000 (ADR 0045). It is
-OCTANE's own measure: the mean of the areas of OCPP, each lowered by every
-story that did not pass.
+OCTANE's own measure: the mean of the areas of OCPP, each with the share of its
+stories that passed.
 "Ready" for a certificate means that the
 stories behind its mandatory cases passed. Only the OCA gives a certificate.
 
