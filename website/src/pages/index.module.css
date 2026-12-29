@@ -331,10 +331,6 @@
   text-align: left;
 }
 
-.release {
-  margin-top: 2rem;
-}
-
 /* ---------- Is and is not ---------- */
 .listTitle {
   font-family: var(--octane-mono);

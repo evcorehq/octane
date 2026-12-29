@@ -84,6 +84,8 @@ Each OCPP version has a grade too, from its own areas.
 - Compare two scores only when they have the same formula version and the same set
   of stories. The output prints both.
 - A score that you publish needs three runs.
+- With [`--own-stations`](../reference/cli.md#octane-run), what a story leaves in the CSMS
+  does not change the result of a later one.
 - `--against` compares two CSMSs over the stories that both have.
 
 The score is no certification, and it does not measure speed or capacity.
@@ -96,4 +98,6 @@ has the reasons for each rule.
   every flag.
 - **[`octane trend`](../reference/cli.md#octane-trend)** — the score from run to
   run.
+- **[Reproduce a score](https://github.com/evcorehq/octaneadapters/blob/main/docs/reproduce-a-score.md)** —
+  one command that starts an open-source CSMS with Docker and rates it.
 - **[OCPP coverage](../reference/ocpp-coverage.mdx)** — the areas and their stories.

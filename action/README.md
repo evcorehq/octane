@@ -73,6 +73,7 @@ A list has spaces or line ends between its values.
 | `progress`             | no       | `""`         | Watch the run in the log: `text` or `json` (ADR 0033).         |
 | `max-parallel`         | no       | `""`         | Maximum number of stories run concurrently. Empty takes `maxParallel` of `octane.yml`, or 1. |
 | `no-cache`             | no       | `false`      | Set to `true` to bypass the result cache.                      |
+| `own-stations`         | no       | `false`      | Set to `true` to give the stations of each story an identity of their own, so that a story does not meet what another one left (ADR 0046). |
 | `compare-to`           | no       | `""`         | Baseline `octane.json` or report directory. After the run, `octane compare` checks the new report against it; the step fails when they differ. |
 | `score`                | no       | `false`      | Set to `true` to rate the CSMS after the run (`octane score`, ADR 0034). The score goes to the log, to the summary of the job and to `score.json` in `report-dir`. It never fails the step. |
 
@@ -92,7 +93,7 @@ Story parameters come from the `parameters` map in `octane.yml`.
 The action follows the GitHub convention of a movable major-version tag:
 
 - `evcorehq/octane/action@v0` — latest in the v0.x line (recommended)
-- `evcorehq/octane/action@v0.4.1` — pins the action definition
+- `evcorehq/octane/action@v0.5.0` — pins the action definition
 
 Both forms run the `v0` tag of the container image, which follows the
 latest stable v0.x release. For a fully pinned run, use the CLI image
