@@ -22,6 +22,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   `chargingstation_reset_resume_profile`, the station stays online for 5 seconds after it
   accepted the charging profile. So a CSMS that keeps only the profiles that a station
   reports, such as CitrineOS, can ask for them.
+- In the story `transaction_remotestop_rejected`, the CSMS stops the running transaction and
+  the station rejects it. Before, the CSMS had to send the command for a transaction that it
+  does not know, which section 5.12 of OCPP 1.6 does not ask for. So a CSMS that checks the
+  transaction first, such as SteVe, can pass. The parameter `unknown_transactionId` is gone
+  from `octane.yml`.
 
 ## [0.5.0] - 2026-12-29
 
