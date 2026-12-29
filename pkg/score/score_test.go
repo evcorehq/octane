@@ -173,10 +173,10 @@ func TestCalculate_Scope(t *testing.T) {
 		inScope  bool
 		wantErr  bool
 	}{
-		"absent area counts as 0":                {outcome: score.Absent},
+		"absent area counts as 0":           {outcome: score.Absent},
 		"a failure keeps the area":          {outcome: score.Failed, inScope: true},
 		"a wrong setup keeps the area":      {outcome: score.NotProven, inScope: true},
-		"declared area counts as 0":              {outcome: score.Failed, declared: declared},
+		"declared area counts as 0":         {outcome: score.Failed, declared: declared},
 		"declared area with a passed story": {outcome: score.Passed, declared: declared, wantErr: true},
 	}
 
