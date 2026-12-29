@@ -5,6 +5,7 @@ package ocpp16
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
 	"github.com/evcorehq/ocpp16messages/getconfiguration"
@@ -68,7 +69,8 @@ func csmsSendsGetConfigurationWithNoKey(
 //
 // It is csmsSendsGetConfiguration, and it also checks that the request
 // lists exactly the given key. Keys are compared without regard to case:
-// key is a CiString50Type (section 2.2).
+// key is a CiString50Type (section 2.2). The station answers a request without
+// the key by itself (ADR 0036).
 func csmsSendsGetConfigurationWithKey(
 	ctx context.Context,
 	state api.State,
@@ -77,11 +79,16 @@ func csmsSendsGetConfigurationWithKey(
 	station := args.String("station")
 	key := args.String("key")
 
-	req, err := receiveCSMSRequest[getconfiguration.Req](
+	req, err := receiveWantedRequest(
 		ctx, state, station, ocpp16json.ActionGetConfiguration, args.Duration("timeout"),
+		func(req getconfiguration.Req) bool {
+			return slices.ContainsFunc(req.Key(), func(got ocpp16types.CiString50Type) bool {
+				return equalCiString(got.Value(), key)
+			})
+		},
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w (want the key %q)", err, key)
 	}
 
 	keys := req.Key()

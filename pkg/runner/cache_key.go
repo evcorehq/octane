@@ -74,6 +74,7 @@ func endpointSHA(cfg Config) (string, error) {
 		certificates,
 		cfg.Security.RootCAsHash,
 		cfg.Control != nil,
+		cfg.OwnStations,
 	})
 }
 

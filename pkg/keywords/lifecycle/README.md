@@ -92,6 +92,7 @@ CP01
 | [`Register`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#Register) | Register adds every lifecycle keyword to the global registry. |
 | [`SetStationCertificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#SetStationCertificate) | SetStationCertificate makes the station use certificate for its next connections in this story. |
 | [`SetStationPassword`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#SetStationPassword) | SetStationPassword makes the station use password for its next connections in this story: for OCPP 1.6 in the hexadecimal form of the configuration key AuthorizationKey, for OCPP 2.0.1 the password itself. |
+| [`StationID`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#StationID) | StationID returns the identity with which the station connects to the CSMS and which the control contract names. |
 | [`TestCertificate`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#TestCertificate) | TestCertificate returns the self-signed root certificate, in PEM form, that the operator steps ask the CSMS to send. |
 | [`CallReader`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#CallReader) | CallReader answers the CALLs of the CSMS that no step expects. |
 | [`Command`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/lifecycle#Command) | Command is a command that an operator asks the CSMS to send to a station. |
