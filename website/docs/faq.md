@@ -39,8 +39,8 @@ and one to store an id token.
 
 ## Does an adapter for my CSMS exist?
 
-There are adapters for [CitrineOS, Codetics OCPP, EVtivity and
-SteVe](./test-your-csms/ready-adapters.md).
+There are [adapters for nine CSMSs](./test-your-csms/ready-adapters.md), such as CitrineOS,
+Codetics OCPP, EVtivity and SteVe.
 
 ## A story fails, but I think that my CSMS is right. What now?
 
