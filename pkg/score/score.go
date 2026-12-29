@@ -177,7 +177,8 @@ type VersionScore struct {
 // AreaScore says whether one area of the specification works.
 type AreaScore struct {
 	Name string `json:"name"`
-	// Score is the share of the stories that passed in every run, from 0 to 1000.
+	// Score goes from 0 to 1000. It is the share of the stories that passed in every
+	// run, divided by one more than the number of the others.
 	Score int `json:"score"`
 	// Passed is true when every story of the area passed in every run.
 	Passed bool `json:"passed"`
@@ -185,6 +186,14 @@ type AreaScore struct {
 	CouldPass     bool `json:"couldPass"`
 	Stories       int  `json:"stories"`
 	StoriesPassed int  `json:"storiesPassed"`
+}
+
+// value returns the area from 0 to 1. Each story that did not pass lowers it twice:
+// the share of the passed stories falls, and the divisor grows.
+func (a AreaScore) value() float64 {
+	missed := a.Stories - a.StoriesPassed
+
+	return float64(a.StoriesPassed) / float64(a.Stories) / float64(missed+1)
 }
 
 // tally is what all runs say about one story.
@@ -509,14 +518,15 @@ func scoreAreas(stories []tally) []AreaScore {
 	for _, name := range slices.Sorted(maps.Keys(areas)) {
 		members := areas[name]
 		passed := count(members, tally.allPassed)
-		results = append(results, AreaScore{
+		area := AreaScore{
 			Name:          name,
-			Score:         maxScore * passed / len(members),
 			Passed:        passed == len(members),
 			CouldPass:     !slices.ContainsFunc(members, func(story tally) bool { return story.failed > 0 }),
 			Stories:       len(members),
 			StoriesPassed: passed,
-		})
+		}
+		area.Score = points(area.value())
+		results = append(results, area)
 	}
 
 	return results
@@ -535,8 +545,7 @@ func count[T any](items []T, matches func(T) bool) int {
 	return total
 }
 
-// mean returns the mean of the shares of the areas, from 0 to 1000. It rounds down,
-// so only a complete result has the highest score.
+// mean returns the mean of the areas, from 0 to 1000.
 func mean(areas []AreaScore) int {
 	if len(areas) == 0 {
 		return 0
@@ -544,10 +553,16 @@ func mean(areas []AreaScore) int {
 
 	var sum float64
 	for _, area := range areas {
-		sum += float64(area.StoriesPassed) / float64(area.Stories)
+		sum += area.value()
 	}
 
-	return int(maxScore*sum/float64(len(areas)) + lastDigits)
+	return points(sum / float64(len(areas)))
+}
+
+// points returns a value from 0 to 1 on the scale to 1000. It rounds down, so only a
+// complete result has the highest score.
+func points(value float64) int {
+	return int(maxScore*value + lastDigits)
 }
 
 // Percent returns points from 0 to 1000 as a percentage. An area and an OCPP version

@@ -68,19 +68,20 @@ func TestCalculate(t *testing.T) {
 			},
 			score: 666, couldPass: 2, grade: "C",
 		},
-		"an area counts by its share of passed stories": {
+		// Core is 1/2 divided by 2: (0.25 + 1) / 2
+		"a failed story takes more than its share": {
 			run: score.Run{
 				story(bootStory, refBoot, score.Passed), story("reset", refReset, score.Failed),
 				story(reserveStory, refReserve, score.Passed),
 			},
-			score: 750, couldPass: 1, grade: "B",
+			score: 625, couldPass: 1, grade: "C",
 		},
 		"what is not proven did not pass": {
 			run: score.Run{
 				story(bootStory, refBoot, score.Passed), story(reserveStory, refReserve, score.Passed),
 				story("reservation_expired", refReserve, score.Absent),
 			},
-			score: 750, couldPass: 2, grade: "B",
+			score: 625, couldPass: 2, grade: "C",
 		},
 		"a wrong test setup is not proven": {
 			run:   score.Run{story(bootStory, refBoot, score.NotProven)},
@@ -193,7 +194,7 @@ func TestCalculate_NotRun(t *testing.T) {
 	}}
 
 	got := calculate(t, options, score.Run{story(bootStory, refBoot, score.Passed)})
-	if got.Score != 500 || got.AreasCouldPass != 1 || got.Runs != 1 || len(got.NotProven) != 0 ||
+	if got.Score != 250 || got.AreasCouldPass != 1 || got.Runs != 1 || len(got.NotProven) != 0 ||
 		!slices.Equal(got.NotRun, []string{"reset"}) || got.StoriesPassed != 1 || got.Stories != 2 {
 		t.Errorf("got %+v, want 1 of 2 stories passed, and reset as not run", got)
 	}
@@ -223,8 +224,8 @@ func TestCalculate_EssentialStoryHoldsTheGrade(t *testing.T) {
 	}
 }
 
-// Three areas with 7 of 10 stories have the mean 0.7. The rounding down does not take
-// a point from it.
+// Three areas with 7 of 10 stories have the mean 0.7 / 4. The rounding down does not
+// take a point from it.
 func TestCalculate_Rounding(t *testing.T) {
 	t.Parallel()
 
@@ -245,8 +246,8 @@ func TestCalculate_Rounding(t *testing.T) {
 	}
 
 	got := calculate(t, score.Options{}, run)
-	if got.Score != 700 || got.Areas[0].Score != 700 || got.AreasPassed != 0 {
-		t.Errorf("score %d, first area %d, complete areas %d; want 700, 700, 0",
+	if got.Score != 175 || got.Areas[0].Score != 175 || got.AreasPassed != 0 {
+		t.Errorf("score %d, first area %d, complete areas %d; want 175, 175, 0",
 			got.Score, got.Areas[0].Score, got.AreasPassed)
 	}
 }

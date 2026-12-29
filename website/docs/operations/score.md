@@ -8,12 +8,13 @@ The OCTANE score is a number from 0 to 1000 for a CSMS, and a grade from A to E.
 how much of OCPP the CSMS does without a fault.
 
 ```text
-area  = stories that passed in every run / stories of the area
+area  = (passed / all) / (not passed + 1)
 score = 1000 * sum of the areas / areas of OCPP 1.6, 2.0.1 and 2.1
 ```
 
-Every area has the same weight, and a story that did not run counts as 0. So only a CSMS that
-passes every story of every OCPP version gets 1000.
+`passed` is the number of stories of the area that passed in every run. `not passed` is the
+number of all others, also the ones that did not run. Every area has the same weight. So
+only a CSMS that passes every story of every OCPP version gets 1000.
 
 ```bash
 octane score reports/run-1 reports/run-2 reports/run-3
@@ -38,14 +39,14 @@ coverage](../reference/ocpp-coverage.mdx) lists the areas and their stories.
 ## An example
 
 ```text
-OCTANE score 125 of 1000   grade E   areas complete 5 of 47
+OCTANE score 110 of 1000   grade E   areas complete 5 of 47
 
-OCPP 1.6   59.0%   grade D   areas complete 5 of 10, could be 9   stories passed 61 of 79
+OCPP 1.6   51.8%   grade D   areas complete 5 of 10, could be 9   stories passed 61 of 79
 ```
 
-In OCPP 1.6 this CSMS passes every story of 5 areas, 37 of the 41 stories of Core, and none
-of the other 4 areas. That is 5 + 37/41 = 5.90 areas. It has no results for OCPP 2.0.1 and
-2.1, so its score is 1000 * 5.90 / 47 = 125, rounded down.
+In OCPP 1.6 this CSMS passes every story of 5 areas, and none of 4 others. In Core it passes
+37 of 41 stories, so Core has the value (37 / 41) / (4 + 1) = 0.18. It has no results for
+OCPP 2.0.1 and 2.1, so its score is 1000 * 5.18 / 47 = 110, rounded down.
 
 "Could be" is the number of complete areas when every story that proves nothing passes.
 Here one area has a story that failed.
@@ -53,9 +54,20 @@ Here one area has a story that failed.
 A CSMS for OCPP 1.6 alone gets 212 at most. Look at the line of its version to see how
 well it does OCPP 1.6.
 
-## What counts as 0
+## How much a story counts
 
-A story counts as 1 when it passed in every run. It counts as 0 when it:
+Each story that did not pass lowers its area twice: the share falls, and the divisor grows.
+In an area with 10 stories:
+
+| Passed | Value of the area |
+|---|---|
+| 10 | 100% |
+| 9 | 45% |
+| 8 | 26% |
+| 5 | 8% |
+| 0 | 0% |
+
+A story did not pass when it:
 
 - failed on the wire, in one run or in all of them
 - could not run, or failed because the test setup is wrong
@@ -79,7 +91,7 @@ Each OCPP version has a grade too, from its own areas.
 
 ## How far to trust it
 
-- A story also counts as 0 when the adapter or the test setup, and not the CSMS, lacks a way
+- A story also does not pass when the adapter or the test setup, and not the CSMS, lacks a way
   to run it.
 - Compare two scores only when they have the same formula version and the same set
   of stories. The output prints both.

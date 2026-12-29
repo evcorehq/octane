@@ -54,10 +54,11 @@ func newScoreCmd() *cobra.Command {
 		Short: "Rate a CSMS from its run reports",
 		Long: `score gives a CSMS one score from 0 to 1000, and a grade from A to E:
 
-  area  = stories that passed in every run / stories of the area
+  area  = (stories that passed / all stories of the area) / (other stories + 1)
   score = 1000 x the mean of all areas of OCPP 1.6, 2.0.1 and 2.1
 
-A story that was skipped, or that no report has, did not pass. So only a CSMS that
+A story counts as passed when it passed in every run. One that was skipped, or that
+no report has, is one of the other stories. So only a CSMS that
 passes every story of every version gets 1000.
 
 Each argument is an octane.json report, or a report directory. A directory with

@@ -51,8 +51,8 @@ func TestRunScore_Text(t *testing.T) {
 	t.Parallel()
 
 	want := []string{
-		"OCTANE score 0 of 1000   grade E   areas complete 0 of 47\n\nOCPP 1.6   0.2%   grade E   areas complete 0 of 10, could be 9 ",
-		"  AREA              SCORE  STORIES PASSED\n  Certificates      0.0%   0 of 4\n  Core              2.3%   1 of ",
+		"OCTANE score 0 of 1000   grade E   areas complete 0 of 47\n\nOCPP 1.6   0.0%   grade E   areas complete 0 of 10, could be 9 ",
+		"  AREA              SCORE  STORIES PASSED\n  Certificates      0.0%   0 of 4\n  Core              0.0%   1 of ",
 		"  CERTIFICATE  MANDATORY CASES  READY\n  Core         1 of 2           no\n",
 		"Not proven: profile, reserve\n",
 		"No results, counted as 0: OCPP 2.0.1, OCPP 2.1\n",
