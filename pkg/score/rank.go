@@ -49,23 +49,23 @@ const (
 type Ranking struct {
 	OCPPVersion string `json:"ocppVersion"`
 	Winner      Winner `json:"winner"`
-	// First and Second are the scores over the stories and areas that both
-	// CSMSs have, so they can differ from the scores of [Calculate].
+	// First and Second are the scores over the stories that both CSMSs have a
+	// result for, so they can differ from the scores of [Calculate].
 	First  int `json:"first"`
 	Second int `json:"second"`
 	// FirstWins and SecondWins are the shares of the calculations with other
 	// weights that each one wins.
 	FirstWins  float64 `json:"firstWins"`
 	SecondWins float64 `json:"secondWins"`
-	// Areas holds the areas that are in the scope of both.
+	// Areas holds the areas of these stories. An area that one CSMS does not have
+	// counts as 0 for it.
 	Areas   []string `json:"areas"`
 	Stories int      `json:"stories"`
 }
 
 // Rank compares the CSMS that gave the runs first with the one that gave
-// second, for each OCPP version that both have. The areas that declared holds
-// are out of the scope of the first one.
-func Rank(first, second []Run, declared []Area) ([]Ranking, error) {
+// second, for each OCPP version that both have.
+func Rank(first, second []Run) ([]Ranking, error) {
 	firsts, _, err := tallies(first)
 	if err != nil {
 		return nil, err
@@ -83,18 +83,8 @@ func Rank(first, second []Run, declared []Area) ([]Ranking, error) {
 			continue
 		}
 
-		out, err := outOfScope(version, firsts[version], declared)
-		if err != nil {
-			return nil, err
-		}
-
-		otherOut, err := outOfScope(version, seconds[version], nil)
-		if err != nil {
-			return nil, err
-		}
-
-		one := shared(inScope(firsts[version], out), inScope(seconds[version], otherOut))
-		other := shared(inScope(seconds[version], otherOut), one)
+		one := shared(firsts[version], seconds[version])
+		other := shared(seconds[version], one)
 
 		if len(one) > 0 {
 			rankings = append(rankings, compareStories(version, one, other))

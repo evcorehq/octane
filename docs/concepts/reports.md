@@ -67,8 +67,8 @@ written with 2-space indentation and uses `schemaVersion: 1`.
 
 ### `scores` array entries
 
-`ocppVersion`, `formulaVersion`, `score` (0 to 1000), `grade`, `couldReach`,
-`stories` and `storySet`, as `octane score --format json` gives them. A run of a few
+`ocppVersion`, `formulaVersion`, `score` (0 to 1000), `grade`, `supported`,
+`couldReach`, `stories` and `storySet`, as `octane score --format json` gives them. A run of a few
 stories rates those stories only. Compare two scores only when their `storySet` is
 the same.
 

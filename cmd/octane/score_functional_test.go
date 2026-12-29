@@ -50,17 +50,18 @@ func scoreFile(t *testing.T, text string) string {
 func TestRunScore_Text(t *testing.T) {
 	t.Parallel()
 
-	const want = `OCPP 1.6   172   grade E   could reach 500   scope 3 of 4 areas
+	const want = `OCPP 1.6   103   grade E   could reach 598   supported areas 172 (3 of 4)
 
   AREA            SCORE  COULD REACH  STORIES
   Core            1000   1000         1
   Local list      0      0            1
+  Reservation     0      1000         1
   Smart charging  0      1000         1
 
   CERTIFICATE  SCORE  MANDATORY CASES  READY
-  Core         1000   1 of 2           no
+  Core         343    1 of 2           no
 
-  Out of scope: Reservation
+  Out of scope, counted as 0: Reservation
   Not proven: profile
 `
 
@@ -111,8 +112,8 @@ func TestRunScore_JSON(t *testing.T) {
 		t.Fatalf("read the output: %v", err)
 	}
 
-	if got.FormulaVersion != score.FormulaVersion || got.Versions[0].Score != 172 {
-		t.Errorf("got %+v, want score 172", got.Report)
+	if got.FormulaVersion != score.FormulaVersion || got.Versions[0].Score != 103 {
+		t.Errorf("got %+v, want score 103", got.Report)
 	}
 
 	if len(got.Rankings) != 1 || got.Rankings[0].Winner != score.WinnerSecond {

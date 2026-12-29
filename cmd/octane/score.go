@@ -67,10 +67,11 @@ than in a plain mean, and the essential use cases count double.
 A story that was skipped, or that failed because the test setup is wrong,
 proves nothing and adds 0. "Could reach" is the score when all of them pass.
 A story that a person decided to skip ("octane skip") counts as failed.
-An area whose stories were all skipped is out of scope and does not count.
+An area whose stories were all skipped is out of scope. It counts as 0.
+"Supported areas" is the score without the areas that are out of scope.
 
 The range says where 95% of the scores are when the weights change by up to
-50%. ADR 0034 has the formula.
+50%. ADR 0034 and ADR 0045 have the formula.
 
 The score is no certification.
 
@@ -155,7 +156,7 @@ func calculateScore(paths []string, flags *scoreFlagsT) (scoreResult, error) {
 		return result, fmt.Errorf("--against: %w", err)
 	}
 
-	result.Rankings, err = score.Rank(runs, others, options.OutOfScope)
+	result.Rankings, err = score.Rank(runs, others)
 	if err != nil {
 		return result, fmt.Errorf("--against: %w", err)
 	}
@@ -282,21 +283,20 @@ func printVersion(out io.Writer, version score.VersionScore) error {
 
 	rows := make([][]string, 0, len(version.Areas))
 	for _, area := range version.Areas {
-		if !area.InScope {
+		if area.InScope {
+			scope++
+		} else {
 			left = append(left, area.Name)
-
-			continue
 		}
-
-		scope++
 
 		rows = append(rows, []string{
 			"  " + area.Name, strconv.Itoa(area.Score), strconv.Itoa(area.CouldReach), strconv.Itoa(area.Stories),
 		})
 	}
 
-	_, _ = fmt.Fprintf(out, "OCPP %s   %d   grade %s   could reach %d   scope %d of %d areas\n\n",
-		version.OCPPVersion, version.Score, version.Grade, version.CouldReach, scope, len(version.Areas))
+	_, _ = fmt.Fprintf(out, "OCPP %s   %d   grade %s   could reach %d   supported areas %d (%d of %d)\n\n",
+		version.OCPPVersion, version.Score, version.Grade, version.CouldReach,
+		version.Supported, scope, len(version.Areas))
 
 	err := printTable(out, []string{"  AREA", scoreColumn, "COULD REACH", "STORIES"}, rows)
 	if err != nil {
@@ -348,7 +348,7 @@ func printCertificates(out io.Writer, certificates []score.CertificateScore) err
 // printNotes writes what the score of a version depends on to out.
 func printNotes(out io.Writer, version score.VersionScore, left []string) {
 	if len(left) > 0 {
-		_, _ = fmt.Fprintf(out, "  Out of scope: %s\n", strings.Join(left, ", "))
+		_, _ = fmt.Fprintf(out, "  Out of scope, counted as 0: %s\n", strings.Join(left, ", "))
 	}
 
 	if len(version.EssentialNotPassed) > 0 {

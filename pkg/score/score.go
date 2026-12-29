@@ -16,7 +16,7 @@ import (
 
 // FormulaVersion is the version of the formula. Two scores are comparable only
 // when they have the same one. A change needs an ADR.
-const FormulaVersion = 1
+const FormulaVersion = 2
 
 // PublishedRuns is the number of runs that a published score needs.
 const PublishedRuns = 3
@@ -108,7 +108,8 @@ type Area struct {
 
 // Options change what [Calculate] does.
 type Options struct {
-	// OutOfScope holds the areas that the developers of the CSMS leave out.
+	// OutOfScope holds the areas that the developers of the CSMS leave out. They
+	// leave [VersionScore.Supported], and still count for the score.
 	OutOfScope []Area
 
 	// Certificates holds the certificates to rate the CSMS for.
@@ -127,8 +128,12 @@ type Report struct {
 // VersionScore is the score for one OCPP version.
 type VersionScore struct {
 	OCPPVersion string `json:"ocppVersion"`
-	Score       int    `json:"score"`
-	Grade       string `json:"grade"`
+	// Score counts every area, also one that the CSMS does not have.
+	Score int    `json:"score"`
+	Grade string `json:"grade"`
+	// Supported is the score of the areas in the scope alone: how well the CSMS
+	// does what it supports.
+	Supported int `json:"supported"`
 	// CouldReach is the score when every story that is not proven passes.
 	CouldReach int `json:"couldReach"`
 	// Low and High hold 95% of the scores that other weights give.
@@ -159,7 +164,8 @@ type VersionScore struct {
 // AreaScore is the score of one area of the specification.
 type AreaScore struct {
 	Name string `json:"name"`
-	// InScope is false for an area that does not count.
+	// InScope is false for an area that the CSMS does not have. It counts as 0
+	// for the score, and does not count for [VersionScore.Supported].
 	InScope bool `json:"inScope"`
 	// Score is the share of the area that works, from 0 to 1000.
 	Score      int `json:"score"`
@@ -218,7 +224,7 @@ func Calculate(runs []Run, options Options) (Report, error) {
 
 		one := scoreVersion(version, stories, out)
 		one.NotRated = notRated[version]
-		one.Certificates = scoreCertificates(version, stories, out, options.Certificates)
+		one.Certificates = scoreCertificates(version, stories, options.Certificates)
 		report.Versions = append(report.Versions, one)
 	}
 
@@ -360,8 +366,8 @@ func (t *tally) add(result Result) {
 	}
 }
 
-// outOfScope returns the names of the areas that do not count: those that
-// declared holds, and those of which no story could ever run.
+// outOfScope returns the names of the areas that the CSMS does not have: those
+// that declared holds, and those of which no story could ever run.
 func outOfScope(version string, stories []tally, declared []Area) (map[string]bool, error) {
 	out := map[string]bool{}
 	areas := groupByArea(stories)
@@ -432,20 +438,21 @@ func hasEssential(stories []tally) bool {
 	return slices.ContainsFunc(stories, func(story tally) bool { return story.useCase.essential })
 }
 
-// inScope returns the stories of the areas that count.
+// inScope returns the stories of the areas that the CSMS has.
 func inScope(stories []tally, out map[string]bool) []tally {
 	return slices.DeleteFunc(slices.Clone(stories), func(story tally) bool { return out[story.useCase.area] })
 }
 
 // scoreVersion returns the score of the stories of one version.
 func scoreVersion(version string, stories []tally, out map[string]bool) VersionScore {
-	counted := inScope(stories, out)
-	model := newModel(counted)
+	supported := inScope(stories, out)
+	model := newModel(stories)
 	low, high := model.spread()
 
 	result := VersionScore{
 		OCPPVersion: version,
 		Score:       model.score(lowValue),
+		Supported:   newModel(supported).score(lowValue),
 		CouldReach:  model.score(highValue),
 		Low:         low,
 		High:        high,
@@ -471,7 +478,7 @@ func scoreVersion(version string, stories []tally, out map[string]bool) VersionS
 		})
 	}
 
-	for _, story := range counted {
+	for _, story := range supported {
 		if story.useCase.essential && story.passed < story.runs() {
 			result.EssentialNotPassed = append(result.EssentialNotPassed, story.id)
 		}

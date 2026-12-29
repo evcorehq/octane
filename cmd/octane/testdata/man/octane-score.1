@@ -24,11 +24,12 @@ than in a plain mean, and the essential use cases count double.
 A story that was skipped, or that failed because the test setup is wrong,
 proves nothing and adds 0. "Could reach" is the score when all of them pass.
 A story that a person decided to skip ("octane skip") counts as failed.
-An area whose stories were all skipped is out of scope and does not count.
+An area whose stories were all skipped is out of scope. It counts as 0.
+"Supported areas" is the score without the areas that are out of scope.
 
 .PP
 The range says where 95% of the scores are when the weights change by up to
-50%. ADR 0034 has the formula.
+50%. ADR 0034 and ADR 0045 have the formula.
 
 .PP
 The score is no certification.

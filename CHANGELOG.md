@@ -19,6 +19,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- `octane score` counts every area of the OCPP version (ADR 0045). An area whose stories were
+  all skipped counts as 0. Before, it left the score, so a CSMS with few features could get
+  a higher score than a complete one. The new number `supported` holds the score of the
+  areas that the CSMS has. The formula version is now 2: calculate old scores again before
+  you compare them. This changes the function `Rank` of `pkg/score` too.
 - The OpenAPI file of the control contract names each error status of an operation, in place
   of one `default` answer, and lists the statuses of an id token. So generated code has
   them. The contract itself stays the same.

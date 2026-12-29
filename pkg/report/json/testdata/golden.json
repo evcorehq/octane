@@ -22,9 +22,10 @@
   "scores": [
     {
       "ocppVersion": "1.6",
-      "formulaVersion": 1,
+      "formulaVersion": 2,
       "score": 0,
       "grade": "E",
+      "supported": 0,
       "couldReach": 0,
       "stories": 1,
       "storySet": "c1b29b0a"
