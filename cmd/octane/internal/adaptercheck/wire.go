@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
 	"time"
 
 	ocpp16json "github.com/evcorehq/ocpp16j"
@@ -60,13 +61,25 @@ func RunCommand(
 	case errors.Is(err, errConnect):
 		return Result{}, err
 	case errors.Is(err, api.ErrNotSupported):
-		result.Status, result.Detail = NotSupported, err.Error()
+		result.Status, result.Detail = NotSupported, hidePassword(err.Error(), security.StationPassword)
 	case err != nil:
-		result.Status, result.Detail = Breaks, err.Error()
+		result.Status, result.Detail = Breaks, hidePassword(err.Error(), security.StationPassword)
 	default:
 	}
 
 	return result, nil
+}
+
+// hidePassword hides the password in text, also in the hexadecimal form of OCPP
+// 1.6: an adapter can repeat the request in its error (constitution principle X).
+func hidePassword(text, password string) string {
+	if password == "" {
+		return text
+	}
+
+	forms := regexp.QuoteMeta(password) + "|" + hex.EncodeToString([]byte(password))
+
+	return regexp.MustCompile("(?i)"+forms).ReplaceAllLiteralString(text, "***")
 }
 
 func commandArrives(ctx context.Context, endpoint string, security api.Security, adapter api.Controller) error {

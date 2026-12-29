@@ -93,14 +93,16 @@ func TestRunCommand_DefaultProfileErrors(t *testing.T) {
 		args     []string
 		want     string
 	}{
-		"unknown profile":     {textStationPassword, []string{"--security-profile", "4"}, "--security-profile: "},
-		"no password":         {"", []string{"--security-profile", "1", "--csms-endpoint", "ws://csms"}, stationPasswordEnv},
-		"profile 1 with TLS":  {textStationPassword, []string{"--security-profile", "1", "--csms-endpoint", "wss://csms"}, "use 2"},
-		"profile 2, no TLS":   {textStationPassword, []string{"--security-profile", "2", "--csms-endpoint", "ws://csms"}, "wss URL"},
-		"profile 3, no TLS":   {"", []string{"--security-profile", "3", "--csms-endpoint", "ws://csms"}, "wss URL"},
-		"no certificate":      {"", []string{"--security-profile", "3", "--csms-endpoint", "wss://csms"}, "--station-cert-file"},
-		"user in the URL":     {textStationPassword, []string{"--security-profile", "1", "--csms-endpoint", "ws://u:s3cret@csms"}, "has a user"},
-		"identity with colon": {"", []string{"--station-id", "CP:01"}, "--station-id: "},
+		"unknown profile":       {textStationPassword, []string{"--security-profile", "4"}, "--security-profile: "},
+		"no password":           {"", []string{"--security-profile", "1", "--csms-endpoint", "ws://csms"}, stationPasswordEnv},
+		"profile 1 with TLS":    {textStationPassword, []string{"--security-profile", "1", "--csms-endpoint", "wss://csms"}, "use 2"},
+		"profile 1, https":      {textStationPassword, []string{"--security-profile", "1", "--csms-endpoint", "https://csms"}, "a ws URL"},
+		"profile 1, no address": {textStationPassword, []string{"--security-profile", "1"}, "a ws URL"},
+		"profile 2, no TLS":     {textStationPassword, []string{"--security-profile", "2", "--csms-endpoint", "ws://csms"}, "wss URL"},
+		"profile 3, no TLS":     {"", []string{"--security-profile", "3", "--csms-endpoint", "ws://csms"}, "wss URL"},
+		"no certificate":        {"", []string{"--security-profile", "3", "--csms-endpoint", "wss://csms"}, "--station-cert-file"},
+		"user in the URL":       {textStationPassword, []string{"--security-profile", "1", "--csms-endpoint", "ws://u:s3cret@csms"}, "has a user"},
+		"identity with colon":   {"", []string{"--station-id", "CP:01"}, "--station-id: "},
 		"long password, 1.6": {
 			"a-password-of-24-letters",
 			[]string{"--security-profile", "1", "--csms-endpoint", "ws://csms", "--ocpp-version", "1.6"},
@@ -155,7 +157,14 @@ Teardown
 			return
 		}
 
-		_, _ = websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{"ocpp2.0.1"}})
+		conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{"ocpp2.0.1"}})
+		if err != nil {
+			return
+		}
+
+		// Reading answers the close frame of the station.
+		_, _, _ = conn.Read(r.Context())
+		_ = conn.CloseNow()
 	}))
 	defer csms.Close()
 

@@ -57,6 +57,7 @@ var (
 
 	errUserInURL       = errors.New("the URL has a user; give the password in " + stationPasswordEnv)
 	errNeedsPlainURL   = errors.New("has no TLS, but the address is a wss URL; use 2")
+	errNeedsWSURL      = errors.New("needs a ws URL in --" + flagCSMSEndpoint)
 	errNeedsTLSURL     = errors.New("needs a wss URL in --" + flagCSMSEndpoint)
 	errNeedsPassword   = errors.New("needs a station password; set " + stationPasswordEnv)
 	errNeedsShared     = errors.New("the certificate names one station; run without --" + flagOwnStations)
@@ -302,6 +303,8 @@ func applyDefaultProfile(security *api.Security, flags *runFlagsT) error {
 		return errNeedsTLSURL
 	case profile == api.SecurityProfileBasicAuth && hasScheme(endpoint, "wss"):
 		return errNeedsPlainURL
+	case profile == api.SecurityProfileBasicAuth && !hasScheme(endpoint, "ws"):
+		return errNeedsWSURL
 	default:
 	}
 

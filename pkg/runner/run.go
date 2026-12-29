@@ -294,6 +294,15 @@ func Run(ctx context.Context, cfg Config) (*RunResult, error) {
 		cfg.MaxParallel = 1
 	}
 
+	// Without an adapter, the password decides whether the CSMS lets a station in.
+	// The cache never holds a password, so it cannot tell when that changes (ADR
+	// 0048).
+	switch cfg.Security.DefaultProfile {
+	case api.SecurityProfileBasicAuth, api.SecurityProfileTLS:
+		cfg.NoCache = cfg.NoCache || cfg.Control == nil
+	default:
+	}
+
 	cacheDir, storyCache, err := openRunCache(cfg)
 	if err != nil {
 		return nil, err

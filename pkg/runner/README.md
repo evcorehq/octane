@@ -92,7 +92,7 @@ station_waits passed
 | `ShardIndex` | `int` | ShardIndex is the zero-based index of this shard in a sharded CI fan-out. Only stories whose sha256(test_id)\[:8\] mod ShardTotal == ShardIndex are executed. Ignored when ShardTotal is zero. |
 | `ShardTotal` | `int` | ShardTotal is the total number of shards. Zero disables sharding. |
 | `CacheDir` | `string` | CacheDir is the root directory for the content-addressed cache tree. When empty, the runner uses $OCTANE_CACHE_DIR, or $XDG_CACHE_HOME/octane/cache/ (falling back to $HOME/.cache/octane/cache/ on POSIX systems). See ADR 0016. |
-| `NoCache` | `bool` | NoCache, when true, bypasses the cache entirely. Every story executes unconditionally and no cache entries are read or written. The CacheStatus for all stories will be CacheBypassed. |
+| `NoCache` | `bool` | NoCache, when true, bypasses the cache entirely. Every story executes unconditionally and no cache entries are read or written. The CacheStatus for all stories will be CacheBypassed. A run with a default security profile of 1 or 2 and without Control does so too (ADR 0048). |
 | `OctaneVersion` | `string` | OctaneVersion is the version of the program that runs the stories. It is part of the cache key, so a new version runs every story again. |
 | `OwnStations` | `bool` | OwnStations gives the stations of each story an identity of their own, so nothing that an earlier story left in the CSMS changes a result (ADR 0046). The CSMS must take them, or Control must register them. A station of security profile 3 and the stations of a fleet keep their names, and all stories share the id tokens. |
 | `NoTraceOnPass` | `bool` | NoTraceOnPass, when true, suppresses wire trace capture for stories that pass. This makes the report of a green run shorter. |

@@ -74,7 +74,7 @@ A key that is not in this table is an error with exit code 64.
 | `OCTANE_OCPP_VERSION` | string | `--ocpp-version` | `ocppVersion` | Restrict run to this OCPP version. |
 | `OCTANE_LOCK_TIMEOUT` | duration | `--lock-timeout` | `lockTimeout` | Cache-lock acquisition timeout. |
 | `OCTANE_CONTROL_TOKEN` | string | — | — | Bearer token for the control adapter set with `--control-endpoint` (ADR 0021). Never written to reports or the cache. |
-| `OCTANE_STATION_PASSWORD` | string | — | — | Password of the stations for security profiles 1 and 2 (ADR 0027, ADR 0048): a text of 16 to 64 characters (at most 20 for OCPP 1.6), or 16 to 20 bytes in hexadecimal form, as in the configuration key `AuthorizationKey`. Never written to reports or the cache. |
+| `OCTANE_STATION_PASSWORD` | string | — | — | Password of the stations for security profiles 1 and 2 (ADR 0027, ADR 0048): a text of 16 to 64 characters (at most 20 for OCPP 1.6) with ASCII letters, digits and `*-_=:+\|@.` only, or 16 to 20 bytes in hexadecimal form, as in the configuration key `AuthorizationKey`. Never written to reports or the cache. |
 
 Duration variables use Go's duration syntax: `60s`, `5m`, `1h30m`.
 
