@@ -17,6 +17,7 @@ import (
 	"unicode"
 
 	"github.com/evcorehq/octane/pkg/report/model"
+	"github.com/evcorehq/octane/pkg/score"
 )
 
 // The limits keep the report under the 65,536 characters of a GitHub comment.
@@ -56,11 +57,12 @@ func writeHead(text *bytes.Buffer, rep *model.Report) {
 		return
 	}
 
-	text.WriteString("\nScore of the stories in this run. It is no certification.\n\n")
+	fmt.Fprintf(text, "\nOCTANE score of this run: **%d of 1000**, grade %s. "+
+		"It is the mean of all areas of OCPP 1.6, 2.0.1 and 2.1. The score is no certification.\n\n", rep.Score, rep.Grade)
 
 	for _, one := range rep.Scores {
-		fmt.Fprintf(text, "- OCPP %s: **%d of 1000**, grade %s, stories: %d\n",
-			one.OCPPVersion, one.Score, one.Grade, one.Stories)
+		fmt.Fprintf(text, "- OCPP %s: %s, complete areas: %d of %d, stories: %d of %d\n",
+			one.OCPPVersion, score.Percent(one.Score), one.AreasPassed, len(one.Areas), one.StoriesPassed, one.Stories)
 	}
 }
 

@@ -46,7 +46,7 @@ type subprotocolOffer struct {
 // the CSMS's answer: it records the outcome for the next step to check.
 // When the CSMS selects one of the offered subprotocols, the
 // connection stays open and the station is registered, so later steps
-// can use it. The station has the default security profile of the run (ADR 0045).
+// can use it. The station has the default security profile of the run (ADR 0048).
 func offerSubprotocols(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
 		return offer(ctx, state, args, version)

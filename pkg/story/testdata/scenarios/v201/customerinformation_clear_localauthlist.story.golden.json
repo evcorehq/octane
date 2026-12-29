@@ -53,6 +53,14 @@
         "line": 22,
         "column": 5
       }
+    },
+    {
+      "kind": 4,
+      "text": "station \"CP01\" is ready to answer SendLocalList {\"status\": \"Accepted\"}",
+      "position": {
+        "line": 23,
+        "column": 5
+      }
     }
   ],
   "setup": null,
@@ -64,7 +72,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 4, \"updateType\": \"Full\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}, \"idTokenInfo\": {\"status\": \"Accepted\"}}]} to station \"CP01\"",
           "position": {
-            "line": 25,
+            "line": 26,
             "column": 5
           }
         },
@@ -75,7 +83,7 @@
             "D01"
           ],
           "position": {
-            "line": 28,
+            "line": 29,
             "column": 5
           }
         },
@@ -83,7 +91,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers SendLocalList {\"status\": \"Accepted\"}",
           "position": {
-            "line": 32,
+            "line": 33,
             "column": 5
           }
         },
@@ -91,7 +99,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send CustomerInformation {\"requestId\": 701, \"report\": true, \"clear\": true, \"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}} to station \"CP01\"",
           "position": {
-            "line": 34,
+            "line": 35,
             "column": 5
           }
         },
@@ -102,7 +110,7 @@
             "N10.FR.08"
           ],
           "position": {
-            "line": 37,
+            "line": 38,
             "column": 5
           }
         },
@@ -110,7 +118,7 @@
           "kind": 2,
           "text": "station \"CP01\" answers CustomerInformation {\"status\": \"Accepted\"}",
           "position": {
-            "line": 41,
+            "line": 42,
             "column": 5
           }
         },
@@ -118,7 +126,7 @@
           "kind": 2,
           "text": "station \"CP01\" sends NotifyCustomerInformation {\"data\": \"Id token 04A1B2C3: 3 transactions\", \"seqNo\": 0, \"generatedAt\": \"\u003cnow\u003e\", \"requestId\": \"\u003ccustomer-request\u003e\"}",
           "position": {
-            "line": 43,
+            "line": 44,
             "column": 5
           }
         },
@@ -126,7 +134,7 @@
           "kind": 3,
           "text": "the CSMS answers within 10 seconds",
           "position": {
-            "line": 46,
+            "line": 47,
             "column": 5
           }
         },
@@ -134,7 +142,7 @@
           "kind": 2,
           "text": "the operator asks the CSMS to send SendLocalList {\"versionNumber\": 5, \"updateType\": \"Differential\", \"localAuthorizationList\": [{\"idToken\": {\"idToken\": \"04A1B2C3\", \"type\": \"ISO14443\"}}]} to station \"CP01\"",
           "position": {
-            "line": 48,
+            "line": 49,
             "column": 5
           }
         },
@@ -145,7 +153,7 @@
             "N10.FR.02"
           ],
           "position": {
-            "line": 51,
+            "line": 52,
             "column": 5
           }
         },
@@ -153,13 +161,13 @@
           "kind": 2,
           "text": "station \"CP01\" answers SendLocalList {\"status\": \"Accepted\"}",
           "position": {
-            "line": 55,
+            "line": 56,
             "column": 5
           }
         }
       ],
       "position": {
-        "line": 24,
+        "line": 25,
         "column": 1
       }
     }
@@ -169,7 +177,7 @@
       "kind": 6,
       "text": "Disconnect station \"CP01\"",
       "position": {
-        "line": 58,
+        "line": 59,
         "column": 5
       }
     }

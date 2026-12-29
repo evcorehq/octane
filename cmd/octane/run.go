@@ -49,13 +49,14 @@ type runFlagsT struct {
 	reportFormats     []string
 	progress          string
 	noTraceOnPass     bool
+	ownStations       bool
 	csmsEndpoint      string
 	controlEndpoint   string
 	fleetEndpoint     string
 	fleetCSMSEndpoint string
 
 	// How a station proves its identity in a step that names no security
-	// profile (ADR 0045).
+	// profile (ADR 0048).
 	securityProfile int
 	stationID       string
 
@@ -309,6 +310,13 @@ func registerRunReportFlags(cmd *cobra.Command, flags *runFlagsT) {
 		false,
 		"omit wire-trace data from reports for stories that passed",
 	)
+
+	cmdFlags.BoolVar(
+		&flags.ownStations,
+		flagOwnStations,
+		false,
+		"give the stations of each story an identity of their own, such as CP01-1f3a9c2e (ADR 0046)",
+	)
 }
 
 // runStories is the RunE function for "octane run". It loads
@@ -391,6 +399,7 @@ func newRunnerConfig(
 		NoCache:       globalFlags.noCache,
 		OctaneVersion: version + " " + commit,
 		NoTraceOnPass: flags.noTraceOnPass,
+		OwnStations:   flags.ownStations,
 		OCPPVersion:   cfg.OCPPVersion,
 		CSMSEndpoint:  flags.csmsEndpoint,
 		Control:       newControlClient(flags),

@@ -73,8 +73,10 @@ func fleetCharges(ctx context.Context, state api.State, args api.Args) error {
 // adapter that cannot register a station may stand before a CSMS that takes
 // unknown stations, so the fleet still tries.
 func prepareFleetStation(ctx context.Context, state api.State, identity api.FleetIdentity) error {
-	// The fleet server connects its stations without credentials (ADR 0045).
-	err := registerStation(ctx, state, identity.StationID, versionOfFleet, api.SecurityProfileNone)
+	// The fleet server connects its stations without credentials (ADR 0048).
+	err := registerIdentity(ctx, state, identity.StationID, api.StationRegistration{
+		OCPPVersion: versionOfFleet.String(), SecurityProfile: api.SecurityProfileNone,
+	})
 
 	switch {
 	case errors.Is(err, api.ErrNotSupported):

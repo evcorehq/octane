@@ -124,7 +124,7 @@ func operatorProvisionedIDTag(ctx context.Context, state api.State, args api.Arg
 //	the operator has registered station {station:string}
 //
 // With a control endpoint it registers the station identity, with the default
-// security profile of the run (ADR 0045), with the CSMS through the control
+// security profile of the run (ADR 0048), with the CSMS through the control
 // contract (ADR 0021). Without one it logs the precondition for a person.
 func operatorRegistersStation(version api.OCPPVersion) api.Func {
 	return func(ctx context.Context, state api.State, args api.Args) error {
@@ -147,7 +147,8 @@ func operatorRegistersSecureStation(version api.OCPPVersion) api.Func {
 }
 
 // registerStation registers station, with the credentials of the run for profile,
-// with the CSMS.
+// with the CSMS. For profiles 1 and 2 the station then uses the password of
+// OCTANE_STATION_PASSWORD (ADR 0027), unless the CSMS made one itself (ADR 0047).
 func registerStation(
 	ctx context.Context,
 	state api.State,
@@ -160,14 +161,35 @@ func registerStation(
 		return fmt.Errorf("lifecycle: register station %q: %w", station, err)
 	}
 
-	what := fmt.Sprintf("register station %q for OCPP %s", station, version)
-	if profile != api.SecurityProfileNone {
-		what += fmt.Sprintf(" with security profile %d and the credentials of the run", profile)
+	if profile == api.SecurityProfileClientCertificate {
+		state.Stash(ownCertificateKey(station), true)
+	}
+
+	hasPassword := registration.BasicAuthPassword != ""
+	if hasPassword {
+		registration.UsePassword = func(made string) { registration.BasicAuthPassword = made }
+	}
+
+	err = registerIdentity(ctx, state, StationID(state, station), registration)
+	if err == nil && hasPassword {
+		SetStationPassword(state, station, registration.BasicAuthPassword)
+	}
+
+	return err
+}
+
+// registerIdentity registers the station that the CSMS knows by identity.
+func registerIdentity(
+	ctx context.Context, state api.State, identity string, registration api.StationRegistration,
+) error {
+	what := fmt.Sprintf("register station %q for OCPP %s", identity, registration.OCPPVersion)
+	if registration.SecurityProfile != api.SecurityProfileNone {
+		what += fmt.Sprintf(" with security profile %d and the credentials of the run", registration.SecurityProfile)
 	}
 
 	return OperatorStep(
 		state, what,
-		func(control api.Controller) error { return control.RegisterStation(ctx, station, registration) },
+		func(control api.Controller) error { return control.RegisterStation(ctx, identity, registration) },
 	)
 }
 
@@ -180,7 +202,7 @@ func registerStation(
 // through the control contract (ADR 0021). Without one it logs the
 // precondition for a person.
 func operatorSetsBootAnswer(ctx context.Context, state api.State, args api.Args) error {
-	station := args.String("station")
+	station := StationID(state, args.String("station"))
 	status := args.String("status")
 	interval := args.Int("interval")
 

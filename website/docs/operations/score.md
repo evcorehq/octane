@@ -4,10 +4,16 @@ sidebar_position: 5
 
 # The OCTANE Score
 
-The share of passed stories is a poor measure of a CSMS. Smart charging has many
-stories and booting has few, so the share follows the number of stories, not what
-matters. The OCTANE score is a number from 0 to 1000, and a grade from A to E, for
-each OCPP version.
+The OCTANE score is a number from 0 to 1000 for a CSMS, and a grade from A to E. It says
+how much of OCPP the CSMS does without a fault.
+
+```text
+area  = stories that passed in every run / stories of the area
+score = 1000 * sum of the areas / areas of OCPP 1.6, 2.0.1 and 2.1
+```
+
+Every area has the same weight, and a story that did not run counts as 0. So only a CSMS
+that passes every story of every OCPP version gets 1000.
 
 ```bash
 octane score reports/run-1 reports/run-2 reports/run-3
@@ -16,23 +22,48 @@ octane score reports/run-1 reports/run-2 reports/run-3
 It reads reports only. It contacts no CSMS, and the same reports always give the
 same score.
 
-## How it is calculated
+## The areas
 
-1. **Story.** 1 when it passed, 0 when it did not. With more runs, the share of
-   the runs that passed.
-2. **Use case.** The mean of its stories.
-3. **Area.** The mean of its use cases. An essential use case counts double: the
-   Core profile of OCPP 1.6, and the basic implementation that the specification
-   names for OCPP 2.x.
-4. **Version.** The areas together, with `w` the square root of the weight of an
-   area and `s` its value:
+An area is a functional block of OCPP 2.x, such as Reservation. In OCPP 1.6 it is a
+feature profile, such as Core, or a part of the Security Whitepaper. [OCPP
+coverage](../reference/ocpp-coverage.mdx) lists the areas and their stories.
 
-   ```text
-   score = 1000 * ( sum(w * sqrt(s)) / sum(w) )^2
-   ```
+| OCPP version | Areas |
+|---|---|
+| 1.6 | 10 |
+| 2.0.1 | 17 |
+| 2.1 | 20 |
+| **All** | **47** |
 
-So a weak area costs more than in a plain mean. An area that does not work cannot
-hide behind the ones that do.
+## An example
+
+```text
+OCTANE score 125 of 1000   grade E   areas complete 5 of 47
+
+OCPP 1.6   59.0%   grade D   areas complete 5 of 10, could be 9   stories passed 61 of 79
+```
+
+In OCPP 1.6 this CSMS passes every story of 5 areas, 37 of the 41 stories of Core, and none
+of the other 4 areas. That is 5 + 37/41 = 5.90 areas. It has no results for OCPP 2.0.1 and
+2.1, so its score is 1000 * 5.90 / 47 = 125, rounded down.
+
+"Could be" is the number of complete areas when every story that proves nothing passes.
+Here one area has a story that failed.
+
+A CSMS for OCPP 1.6 alone gets 212 at most. Look at the line of its version to see how
+well it does OCPP 1.6.
+
+## What counts as 0
+
+A story counts as 1 when it passed in every run. It counts as 0 when it:
+
+- failed on the wire, in one run or in all of them
+- could not run, or failed because the test setup is wrong
+- is one of OCTANE that no report has
+- is one that you decided to [skip](../reference/cli.md#octane-skip)
+
+A few stories belong to no area, for example one that only opens the connection. When one of
+them does not pass, the score is 999 at most.
 
 ## Grades
 
@@ -44,31 +75,19 @@ hide behind the ones that do.
 | D | 400 or more |
 | E | less than 400 |
 
-A CSMS that fails an essential story gets a B at most.
-
-## What counts against a CSMS
-
-| The story | Counts as |
-|---|---|
-| failed on the wire | 0 |
-| could not run, or failed because the test setup is wrong | 0, and "could reach" says what the score would be if it passed |
-| is one that you decided to [skip](../reference/cli.md#octane-skip) | failed |
-| is in an area that the CSMS does not have at all | nothing. The area is out of scope, and the score names it. |
-
-An area with an essential use case is never out of scope.
+Each OCPP version has a grade too, from its own areas.
 
 ## How far to trust it
 
-- The weights are a choice. So OCTANE also calculates the score with 4,000 other
-  sets of weights, and prints the range that holds 95% of the results.
+- A story also counts as 0 when the adapter or the test setup, and not the CSMS, lacks a way
+  to run it.
 - Compare two scores only when they have the same formula version and the same set
   of stories. The output prints both.
 - A score that you publish needs three runs.
-- `--against` compares two CSMSs over the stories and areas that both have. It
-  calls a tie a tie.
+- `--against` compares two CSMSs over the stories that both have.
 
 The score is no certification, and it does not measure speed or capacity.
-[ADR 0034](https://github.com/evcorehq/octane/blob/main/docs/adr/0034-octane-score.md)
+[ADR 0045](https://github.com/evcorehq/octane/blob/main/docs/adr/0045-score-over-all-areas.md)
 has the reasons for each rule.
 
 ## Next

@@ -13,6 +13,7 @@ import (
 	"github.com/evcorehq/ocpp16types"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
+	"github.com/evcorehq/octane/pkg/keywords/lifecycle"
 )
 
 // The helpers in this file move OCPP 1.6 messages between a keyword and the
@@ -60,6 +61,10 @@ func sendCall[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	req P,
 ) (string, error) {
+	if err := lifecycle.PauseAfterAnswer(ctx, state, station); err != nil {
+		return "", err //nolint:wrapcheck // the error names the station
+	}
+
 	msgID := nextMsgID(state, station, string(action))
 
 	if err := sendRequest(ctx, state, station, msgID, action, req); err != nil {
@@ -351,6 +356,7 @@ func expectCall(
 	state api.State,
 	station string,
 	action ocpp16json.Action,
+	wanted func(ocpp16json.Call) bool,
 ) (ocpp16json.Call, error) {
 	var answered []string
 
@@ -365,7 +371,7 @@ func expectCall(
 			return ocpp16json.Call{}, fmt.Errorf("want a %s CALL: %w", action, unexpectedAnswer(station, message))
 		}
 
-		if call.Action() == action {
+		if call.Action() == action && wanted(call) {
 			return call, nil
 		}
 
@@ -458,12 +464,32 @@ func receiveCSMSRequest[P ocpp16json.Payload](
 	action ocpp16json.Action,
 	timeout time.Duration,
 ) (P, error) {
+	return receiveWantedRequest(ctx, state, station, action, timeout, func(P) bool { return true })
+}
+
+// receiveWantedRequest is [receiveCSMSRequest] for an action that a CSMS also
+// sends for its own needs, such as ChangeConfiguration after a boot. The station
+// answers a request that is not wanted by itself, like any other command that no
+// step expects (ADR 0036).
+func receiveWantedRequest[P ocpp16json.Payload](
+	ctx context.Context,
+	state api.State,
+	station string,
+	action ocpp16json.Action,
+	timeout time.Duration,
+	wanted func(P) bool,
+) (P, error) {
 	var none P
 
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	call, err := expectCall(ctx, state, station, action)
+	call, err := expectCall(ctx, state, station, action, func(call ocpp16json.Call) bool {
+		req, err := ocpp16json.DecodePayload[P](call.Payload())
+
+		// The caller reports a request that breaks its message definition.
+		return err != nil || wanted(req)
+	})
 	if err != nil {
 		return none, err
 	}
@@ -502,6 +528,7 @@ func answerCSMSRequest[P ocpp16json.Payload](
 		return err
 	}
 
+	lifecycle.Answered(state, station)
 	state.Logf("station %q sent %s.conf (uniqueID=%s)", station, action, uniqueID)
 
 	return nil

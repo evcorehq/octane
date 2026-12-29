@@ -98,21 +98,17 @@ func operatorGivesNewPassword(ctx context.Context, state api.State, args api.Arg
 // It waits for a ChangeConfiguration CALL for the key AuthorizationKey whose
 // value is 16 to 20 bytes in hexadecimal form (requirement A00.FR.205). It
 // keeps the password for the keyword that stores it, and the uniqueID for
-// the subsequent response keyword.
+// the subsequent response keyword. The station answers a change of another key
+// by itself (ADR 0036).
 func csmsSendsNewPassword(ctx context.Context, state api.State, args api.Args) error {
 	station := args.String("station")
 
-	req, err := receiveCSMSRequest[changeconfiguration.Req](
+	req, err := receiveWantedRequest(
 		ctx, state, station, ocpp16json.ActionChangeConfiguration, args.Duration("timeout"),
+		func(req changeconfiguration.Req) bool { return equalCiString(req.Key().Value(), authorizationKey) },
 	)
 	if err != nil {
-		return err
-	}
-
-	if got := req.Key().Value(); !equalCiString(got, authorizationKey) {
-		return fmt.Errorf(
-			"ocpp16: station %q: ChangeConfiguration key: want %q, got %q", station, authorizationKey, got,
-		)
+		return fmt.Errorf("%w (want the key %q)", err, authorizationKey)
 	}
 
 	password := req.Value().Value()

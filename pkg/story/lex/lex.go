@@ -3,6 +3,10 @@
 // Package lex defines the token types and lexer interface for the .story
 // DSL. This package is a leaf in the dependency graph: it imports nothing
 // from the octane module and relies only on the standard library.
+//
+// Most programs need the function Parse of the package story, not this package.
+// Use a [Tokenizer] for a tool that needs each token and its position, such as
+// one that colors the text of a story.
 package lex
 
 import (

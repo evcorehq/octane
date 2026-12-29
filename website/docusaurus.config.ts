@@ -178,7 +178,7 @@ const config: Config = {
             { label: 'GitHub', href: 'https://github.com/evcorehq/octane' },
             {
               label: 'CSMS adapters',
-              href: 'https://github.com/evcorehq/octane-adapters',
+              href: 'https://github.com/evcorehq/octaneadapters',
             },
             {
               label: 'Open Charge Alliance',

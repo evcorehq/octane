@@ -1,0 +1,97 @@
+---
+title: Start from the OpenAPI File
+---
+
+import CodeBlock from '@theme/CodeBlock';
+import {examples} from '@site/src/components/data';
+
+# Start from the OpenAPI File
+
+The control contract is one OpenAPI 3.1 file. OCTANE sends these requests to every
+adapter, so the file is the same for every CSMS:
+
+```text
+https://evcorehq.github.io/octane/control-contract/v1/openapi.yaml
+```
+
+This is the newest state of version 1. A change of version 1 only adds what an adapter can
+answer with `501`. Each release of OCTANE also has the file, with the name
+`octane-control-contract-v1.yaml`. Take that one when your build must not change.
+
+There are two ways to make an adapter from it:
+
+| | A library reads the file when the adapter starts | A generator writes code from the file |
+|---|---|---|
+| You write | one function for each operation that your CSMS has | the same, and [what the generator leaves out](#generate-code) |
+| Requests are checked | by the library, against the file | as far as the generator supports it |
+| A new version of the file | replace the file | generate again |
+
+## Let a library read the file
+
+The whole adapter is one program of about 130 lines:
+[adapter.mts](https://github.com/evcorehq/octane/blob/main/website/examples/openapi/adapter.mts).
+It needs Node.js 22.18 and [openapi-backend](https://openapistack.co/docs/openapi-backend/intro/).
+Copy its
+[folder](https://github.com/evcorehq/octane/tree/main/website/examples/openapi), get the
+OpenAPI file, and start it:
+
+```bash
+curl -O https://evcorehq.github.io/octane/control-contract/v1/openapi.yaml
+npm install
+CSMS_API_URL=http://localhost:8080 CSMS_API_KEY="$MY_KEY" node adapter.mts openapi.yaml
+```
+
+The name of each function is an `operationId` of the file. This is the part to change for
+your CSMS:
+
+<CodeBlock language="typescript" title="adapter.mts">
+  {examples.openapi.operations}
+</CodeBlock>
+
+The rest gives the failures of the library the error answers of the contract. An operation
+without a function answers `501`, and OCTANE skips the story:
+
+<CodeBlock language="typescript" title="adapter.mts">
+  {examples.openapi.server}
+</CodeBlock>
+
+The other examples of [Build an Adapter](./build-an-adapter.mdx) do the same without a
+library. Read that guide for what each operation must do in your CSMS.
+
+## Generate code
+
+[openapi-generator](https://openapi-generator.tech/) makes a server for many languages and
+frameworks:
+
+```bash
+npx @openapitools/openapi-generator-cli generate -g spring -o my-adapter \
+  -i https://evcorehq.github.io/octane/control-contract/v1/openapi.yaml
+```
+
+For Go, use the [SDK](https://pkg.go.dev/github.com/evcorehq/octaneadapters/control). It
+serves the contract and checks each request, so there is nothing to generate.
+
+A generated server is a start, and does not keep the contract yet. Look at these points,
+which differ between generators:
+
+- **An operation without code answers `501`** with the code `not_supported`. Many generators
+  answer `200` or `500`.
+- **Success is `204` or `202`,** as the file says, and not `200`.
+- **Every error has the body of the contract,** also the errors that the framework finds
+  itself. Python with FastAPI answers `422` with its own body, for example.
+- **A member that the file does not name gets `400`.** Many frameworks ignore it.
+- **The bearer token is optional.** Check it only when you set one.
+- **An id token may hold `/`,** encoded as `%2F`. Some frameworks decode the path before they
+  look for the route.
+
+## Check it
+
+Whichever way you take, `octane adapter check` tells you what is still wrong:
+
+```bash
+octane adapter check http://127.0.0.1:8100
+```
+
+The file cannot say everything. A token without `type` is one of OCPP 1.6, for example, and
+has only four statuses. [The contract](./control-contract.mdx) has these rules in words.
+Then go on with [the first stories](./build-an-adapter.mdx#10-run-the-first-stories).

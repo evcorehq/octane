@@ -41,7 +41,7 @@ var (
 // the adapter for ClearCache, and checks that it arrives on the wire. A CSMS
 // may send other requests to a new station, such as its own configuration: the
 // station answers them with NotImplemented. The station signs in with the default
-// profile of security (ADR 0045). RunCommand returns an error when the station
+// profile of security (ADR 0048). RunCommand returns an error when the station
 // cannot connect, because the adapter is not to blame for that.
 func RunCommand(
 	ctx context.Context,
@@ -73,6 +73,11 @@ func commandArrives(ctx context.Context, endpoint string, security api.Security,
 	registration, err := security.Registration(api.OCPP16, security.DefaultProfile)
 	if err != nil {
 		return fmt.Errorf("register the station: %w", err)
+	}
+
+	if registration.BasicAuthPassword != "" {
+		// The CSMS can make the password itself (ADR 0047).
+		registration.UsePassword = func(made string) { registration.BasicAuthPassword = made }
 	}
 
 	if err := adapter.RegisterStation(ctx, Station, registration); err != nil {

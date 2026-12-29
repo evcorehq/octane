@@ -36,7 +36,7 @@ func runSteps(t *testing.T, state *mock.State, steps ...string) {
 	}
 }
 
-// A step that names no profile connects with the default one (ADR 0045).
+// A step that names no profile connects with the default one (ADR 0048).
 func Test_lifecycle_defaultProfile_connects(t *testing.T) {
 	t.Parallel()
 

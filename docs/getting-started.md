@@ -11,7 +11,7 @@ stories:
 
 ```bash
 go install github.com/evcorehq/octane/cmd/octane@latest
-git clone --branch v0.3.0 https://github.com/evcorehq/octane
+git clone --branch v0.4.1 https://github.com/evcorehq/octane
 cd octane
 ```
 
@@ -69,8 +69,8 @@ Many stories need an operator step, such as "the CSMS sends a Reset now". A cont
 adapter does these steps through the API of your CSMS.
 
 1. Take the adapter of your CSMS from
-   [octane-adapters](https://github.com/evcorehq/octane-adapters#adapters), or
-   [write one](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md).
+   [octaneadapters](https://github.com/evcorehq/octaneadapters#adapters), or
+   [write one](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md).
 2. Write the addresses into `connections/my-csms.yaml`:
 
    ```yaml

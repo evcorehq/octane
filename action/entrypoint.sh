@@ -109,6 +109,10 @@ if [[ "${INPUT_IGNORE_SKIPS:-false}" == "true" ]]; then
     RUN_ARGS+=(--ignore-skips)
 fi
 
+if [[ "${INPUT_OWN_STATIONS:-false}" == "true" ]]; then
+    RUN_ARGS+=(--own-stations)
+fi
+
 add_flag --progress "${INPUT_PROGRESS:-}"
 add_flag --shard "${INPUT_SHARD:-}"
 add_flag --max-parallel "${INPUT_MAX_PARALLEL:-}"

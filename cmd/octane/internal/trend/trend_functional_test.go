@@ -48,7 +48,7 @@ func TestCalculate(t *testing.T) {
 	// The runs are not in the order of their time.
 	runs := []trend.Run{run(4, passed), run(1, failed), run(3, failed, skipped, absent), helper}
 
-	versions, err := trend.Calculate(runs, 0)
+	versions, err := trend.Calculate(runs, nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,11 +69,11 @@ func TestCalculate(t *testing.T) {
 	}
 
 	first, last := versions[0].Points[0], versions[0].Points[2]
-	if first.Score != 0 || last.Score <= first.Score || last.Grade == "" {
-		t.Errorf("scores %d and %d %q, want 0 and more", first.Score, last.Score, last.Grade)
+	if first.Score != 0 || last.Score != 333 || last.Grade != "E" {
+		t.Errorf("scores %d and %d %q, want 0 and 333 E", first.Score, last.Score, last.Grade)
 	}
 
-	short, err := trend.Calculate(runs, 1)
+	short, err := trend.Calculate(runs, nil, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func TestCalculate_NotRated(t *testing.T) {
 	alone := run(2, failed)
 	alone.Results[0].SpecRef, alone.Results[0].OCPPVersion = "our rule 7", "2.0.1"
 
-	versions, err := trend.Calculate([]trend.Run{own, alone}, 0)
+	versions, err := trend.Calculate([]trend.Run{own, alone}, nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +107,7 @@ func TestCalculate_NotRated(t *testing.T) {
 func TestCalculate_NoRun(t *testing.T) {
 	t.Parallel()
 
-	_, err := trend.Calculate(nil, 0)
+	_, err := trend.Calculate(nil, nil, 0)
 	if !errors.Is(err, trend.ErrNoRun) {
 		t.Errorf("got %v, want %v", err, trend.ErrNoRun)
 	}

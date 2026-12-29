@@ -6,6 +6,8 @@ package ocpp2_test
 
 import (
 	"encoding/json"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/evcorehq/octane/pkg/keywords/api"
@@ -161,6 +163,92 @@ func Test_unexpectedCall_answered(t *testing.T) {
 			})
 		}
 	}
+}
+
+// A CSMS also sets and reads variables for its own needs.
+func Test_unexpectedCall_otherVariables(t *testing.T) {
+	t.Parallel()
+
+	const (
+		wanted = `{"component":{"name":"AuthCtrlr"},"variable":{"name":"Enabled"}}`
+		other  = `{"component":{"name":"OCPPCommCtrlr"},"variable":{"name":"HeartbeatInterval"}}`
+		step   = `the CSMS sends GetVariables {"getVariableData": [` + wanted + `]} to station "CP01" within `
+	)
+
+	s := newScript()
+	s.csms(t, `[2,"c1","GetVariables",{"getVariableData":[`+other+`]}]`)
+	s.csms(t, `[2,"c2","GetVariables",{"getVariableData":[`+wanted+`]}]`)
+	s.pass(t, step+`1 second`)
+
+	if got := s.sent(t); !strings.Contains(got, `"c1"`) {
+		t.Errorf("sent %s, want the answer to c1", got)
+	}
+
+	s.csms(t, `[2,"c3","GetVariables",{"getVariableData":[`+other+`]}]`)
+	s.fail(t, step+`500 milliseconds`, "the CSMS sent only: GetVariables for other variables")
+}
+
+// A CALL that can be the expected one is checked, also when the story names the
+// variable with an expectation, or closes the list with a marker.
+func Test_unexpectedCall_otherVariables_expectations(t *testing.T) {
+	t.Parallel()
+
+	const (
+		enabled = `{"component":{"name":"AuthCtrlr"},"variable":{"name":"Enabled"}`
+		other   = `[2,"c1","GetVariables",{"getVariableData":[{"component":{"name":"OCPPCommCtrlr"},` +
+			`"variable":{"name":"HeartbeatInterval"}}]}]`
+		step = `the CSMS sends GetVariables {"getVariableData": [%s]} to station "CP01" within 500 milliseconds`
+	)
+
+	target := `,"attributeType":"Target"}`
+
+	s := newScript()
+	s.csms(t, `[2,"c1","GetVariables",{"getVariableData":[`+enabled+`}]}]`)
+	s.fail(t, fmt.Sprintf(step, `{"component":{"name":"<any>"},"variable":{"name":"Enabled"}`+target),
+		"the payload does not match")
+
+	s = newScript()
+	s.csms(t, other)
+	s.fail(t, fmt.Sprintf(step, enabled+`},"<any>","<none>"`), "the payload does not match")
+
+	for _, list := range []string{enabled + `},"<none>"`, `"<each>",` + enabled + `}`} {
+		s := newScript()
+		s.csms(t, other)
+		s.csms(t, `[2,"c2","GetVariables",{"getVariableData":[`+enabled+`}]}]`)
+		s.pass(t, fmt.Sprintf(step, list))
+	}
+}
+
+// The same variable of another EVSE is another variable.
+func Test_unexpectedCall_otherVariables_evse(t *testing.T) {
+	t.Parallel()
+
+	const (
+		call = `[2,"%s","GetVariables",{"getVariableData":[{"component":{"name":"%s","evse":{"id":%s}},` +
+			`"variable":{"name":"Power"}}]}]`
+		step = `the CSMS sends GetVariables {"getVariableData": [{"component": {"name": "EVSE", ` +
+			`"evse": %s}, "variable": {"name": "Power"}%s}]} to station "CP01" within 1 second`
+	)
+
+	for evse, other := range map[string]string{
+		`{"id": 1}`:       fmt.Sprintf(call, "c1", "EVSE", "2"),
+		`{"id": "<any>"}`: fmt.Sprintf(call, "c1", "Connector", "1"),
+		`"<any>"`:         fmt.Sprintf(call, "c1", "Connector", "1"),
+	} {
+		s := newScript()
+		s.csms(t, other)
+		s.csms(t, fmt.Sprintf(call, "c2", "EVSE", "1"))
+		s.pass(t, fmt.Sprintf(step, evse, ""))
+
+		if got := s.sent(t); !strings.Contains(got, `"c1"`) {
+			t.Errorf("%s: sent %s, want the answer to c1", evse, got)
+		}
+	}
+
+	// 1.0 is the same EVSE as 1, so this is the expected CALL with a fault.
+	s := newScript()
+	s.csms(t, fmt.Sprintf(call, "c1", "EVSE", "1"))
+	s.fail(t, fmt.Sprintf(step, `{"id": 1.0}`, `, "attributeType": "Target"`), "the payload does not match")
 }
 
 // When the expected CALL does not come, the step names the ones that came.

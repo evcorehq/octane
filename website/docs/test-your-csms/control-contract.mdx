@@ -10,8 +10,8 @@ import {CommandTable} from '@site/src/components/Adapter';
 Every request that OCTANE can send to an adapter, with each field. To write your first
 adapter, read [Build an adapter](./build-an-adapter.mdx) before this page.
 
-The same contract as an OpenAPI file, from which many tools make server code:
-[openapi.yaml](https://github.com/evcorehq/octane/blob/main/docs/control-contract/openapi.yaml).
+The same contract is an OpenAPI file.
+[Start from the OpenAPI File](./openapi.mdx) shows how to make an adapter from it.
 
 ## Rules for every request
 
@@ -55,6 +55,12 @@ The CSMS knows the station, accepts its connection, and accepts its
 ```
 
 A request without `securityProfile` also removes the password of an earlier story.
+
+Some CSMSs make the password of a station and take none from the operator. The adapter then answers `200` with that password, in the same form, and the station uses it:
+
+```json
+{"basicAuthPassword": "the-password-of-the-csms"}
+```
 
 ## Send a command
 
@@ -155,5 +161,5 @@ missing. [`octane run`](../reference/cli.md#octane-run) has each option.
 | Passwords, security profile 1 | `OCTANE_STATION_PASSWORD`, and `--csms-basic-auth-endpoint` when it has its own address |
 | TLS, security profile 2 | `--csms-tls-endpoint` and `--csms-ca-file` |
 | Client certificates, security profile 3 | `--station-cert-file`, `--station-key-file`, and `--csms-client-certificate-endpoint` when it has its own address |
-| Contract certificates and OCSP of OCPP 2.0.1 and 2.1, and logs of OCPP 2.1 | `--values-file`. The [lab](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md) plays these parties and writes the file. |
+| Contract certificates and OCSP of OCPP 2.0.1 and 2.1, and logs of OCPP 2.1 | `--values-file`. The [lab](https://github.com/evcorehq/octaneadapters/blob/main/docs/lab.md) plays these parties and writes the file. |
 | A CSMS with other stations at work | `--fleet-endpoint` |

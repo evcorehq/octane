@@ -238,6 +238,11 @@ type State interface {
 	// attempting a connection.
 	CSMSBaseURL() string
 
+	// StationID returns the identity with which the station of the handle
+	// connects to the CSMS. It is the handle itself, or an identity of this
+	// story alone when the run gives each story its own stations (ADR 0046).
+	StationID(handle string) string
+
 	// Control returns the client for the control contract (ADR 0021),
 	// or nil when no control endpoint is configured. Keywords that
 	// stand for an operator step call it when it is not nil; when it is

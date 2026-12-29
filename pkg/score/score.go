@@ -16,7 +16,7 @@ import (
 
 // FormulaVersion is the version of the formula. Two scores are comparable only
 // when they have the same one. A change needs an ADR.
-const FormulaVersion = 1
+const FormulaVersion = 2
 
 // PublishedRuns is the number of runs that a published score needs.
 const PublishedRuns = 3
@@ -25,13 +25,21 @@ const (
 	// maxScore is the highest score.
 	maxScore = 1000
 
-	// essentialWeight and otherWeight are the weights of a use case.
-	essentialWeight = 2.0
-	otherWeight     = 1.0
+	// perPercent is how many points one percent has.
+	perPercent = 10
+
+	// lastDigits is more than what the order of a sum changes in a score, and less
+	// than what one story changes.
+	lastDigits = 1e-6
 
 	// hashLength is how much of the hash of the story set is shown.
 	hashLength = 8
 )
+
+// allVersions returns the OCPP versions that the score of a CSMS counts.
+func allVersions() []string {
+	return []string{ocpp16, ocpp201, ocpp21}
+}
 
 // The lowest score of each grade.
 const (
@@ -41,13 +49,8 @@ const (
 	minD = 400
 )
 
-var (
-	// ErrNoStory is returned when no run has a story that counts.
-	ErrNoStory = errors.New("no story has a Spec-Ref")
-
-	// ErrScope is returned for an area that cannot be left out of the score.
-	ErrScope = errors.New("the area cannot be out of scope")
-)
+// ErrNoStory is returned when no run has a story that counts.
+var ErrNoStory = errors.New("no story has a Spec-Ref")
 
 // Outcome is what one run says about a story. A later value decides over an
 // earlier one when a run has more results for one story.
@@ -100,55 +103,71 @@ type Result struct {
 // Run holds the results of one run.
 type Run []Result
 
-// Area names an area of an OCPP version.
-type Area struct {
+// Story names a story that a CSMS can run.
+type Story struct {
+	ID          string
 	OCPPVersion string
-	Name        string
+	SpecRef     string
 }
 
 // Options change what [Calculate] does.
 type Options struct {
-	// OutOfScope holds the areas that the developers of the CSMS leave out.
-	OutOfScope []Area
+	// Catalog holds the stories that the score expects. One that no run has
+	// counts as 0, like one that every run skipped.
+	Catalog []Story
 
 	// Certificates holds the certificates to rate the CSMS for.
 	Certificates []Certificate
 }
 
-// Report is the score of a CSMS for each OCPP version.
+// Report is the score of a CSMS.
 type Report struct {
-	FormulaVersion int            `json:"formulaVersion"`
-	Versions       []VersionScore `json:"versions"`
+	FormulaVersion int `json:"formulaVersion"`
+	// Score is the mean of all areas of all OCPP versions, from 0 to 1000. It is
+	// 1000 only when every story of [Options.Catalog] passed in every
+	// run.
+	Score int    `json:"score"`
+	Grade string `json:"grade"`
+	// AreasPassed is the number of areas in which every story passed.
+	AreasPassed int `json:"areasPassed"`
+	Areas       int `json:"areas"`
+	// Versions holds the OCPP versions that the runs have.
+	Versions []VersionScore `json:"versions"`
+	// NoResults holds the versions of [Options.Catalog] that no run has. Their
+	// areas count as 0.
+	NoResults []string `json:"noResults"`
 	// NotRated holds the version and the id of the stories that do not count, as
 	// in [VersionScore], when their version has no score.
 	NotRated []string `json:"notRated,omitempty"`
 }
 
-// VersionScore is the score for one OCPP version.
+// VersionScore is the part of one OCPP version.
 type VersionScore struct {
 	OCPPVersion string `json:"ocppVersion"`
+	// Score is the mean of the areas of this version, from 0 to 1000.
 	Score       int    `json:"score"`
 	Grade       string `json:"grade"`
-	// CouldReach is the score when every story that is not proven passes.
-	CouldReach int `json:"couldReach"`
-	// Low and High hold 95% of the scores that other weights give.
-	Low  int `json:"low"`
-	High int `json:"high"`
+	AreasPassed int    `json:"areasPassed"`
+	// AreasCouldPass is AreasPassed when every story passes that is not proven or
+	// that no run has.
+	AreasCouldPass int         `json:"areasCouldPass"`
+	Areas          []AreaScore `json:"areas"`
 	// Runs is how often the story with the fewest runs did run.
 	Runs int `json:"runs"`
-	// Stories is the number of stories that count, and StorySet a short hash
-	// of their ids.
-	Stories  int         `json:"stories"`
-	StorySet string      `json:"storySet"`
-	Areas    []AreaScore `json:"areas"`
+	// Stories is the number of stories that count, StoriesPassed how many of them
+	// passed in every run, and StorySet a short hash of their ids.
+	Stories       int    `json:"stories"`
+	StoriesPassed int    `json:"storiesPassed"`
+	StorySet      string `json:"storySet"`
 	// EssentialNotPassed holds the essential stories that did not pass in
 	// every run.
 	EssentialNotPassed []string `json:"essentialNotPassed"`
-	// NotProven holds the stories in the scope that at least one run could
-	// not prove.
+	// NotProven holds the stories that at least one run could not prove.
 	NotProven []string `json:"notProven"`
-	// Skipped holds the stories in the scope that a person decided not to run
-	// in at least one run. They count as failed.
+	// NotRun holds the stories of [Options.Catalog] that no run has.
+	NotRun []string `json:"notRun,omitempty"`
+	// Skipped holds the stories that a person decided not to run in at least one
+	// run. They count as failed.
 	Skipped []string `json:"skipped,omitempty"`
 	// NotRated holds the stories whose Spec-Ref names no known section or use
 	// case. They do not count.
@@ -156,15 +175,17 @@ type VersionScore struct {
 	Certificates []CertificateScore `json:"certificates,omitempty"`
 }
 
-// AreaScore is the score of one area of the specification.
+// AreaScore says whether one area of the specification works.
 type AreaScore struct {
 	Name string `json:"name"`
-	// InScope is false for an area that does not count.
-	InScope bool `json:"inScope"`
-	// Score is the share of the area that works, from 0 to 1000.
-	Score      int `json:"score"`
-	CouldReach int `json:"couldReach"`
-	Stories    int `json:"stories"`
+	// Score is the share of the stories that passed in every run, from 0 to 1000.
+	Score int `json:"score"`
+	// Passed is true when every story of the area passed in every run.
+	Passed bool `json:"passed"`
+	// CouldPass is true when no story of the area failed.
+	CouldPass     bool `json:"couldPass"`
+	Stories       int  `json:"stories"`
+	StoriesPassed int  `json:"storiesPassed"`
 }
 
 // tally is what all runs say about one story.
@@ -177,6 +198,8 @@ type tally struct {
 	failed  int
 	fresh   int
 	skipped int
+	// notRun is true for a story of the catalog that no run has.
+	notRun bool
 }
 
 // runs returns the number of results.
@@ -184,14 +207,9 @@ func (t tally) runs() int {
 	return t.passed + t.absent + t.unsure + t.failed
 }
 
-// low returns the share of the runs in which the story passed.
-func (t tally) low() float64 {
-	return float64(t.passed) / float64(t.runs())
-}
-
-// high returns the share of the runs in which the story did not fail.
-func (t tally) high() float64 {
-	return 1 - float64(t.failed)/float64(t.runs())
+// allPassed reports whether the story passed in every run.
+func (t tally) allPassed() bool {
+	return !t.notRun && t.passed == t.runs()
 }
 
 // Calculate returns the score of the CSMS that gave these runs.
@@ -206,38 +224,118 @@ func Calculate(runs []Run, options Options) (Report, error) {
 		return Report{}, err
 	}
 
-	report := Report{FormulaVersion: FormulaVersion}
+	addNotRun(versions, options.Catalog)
+
+	report := Report{FormulaVersion: FormulaVersion, NoResults: []string{}}
+	essential := true
+
+	var areas []AreaScore
 
 	for _, version := range slices.Sorted(maps.Keys(versions)) {
 		stories := versions[version]
 
-		out, err := outOfScope(version, stories, options.OutOfScope)
-		if err != nil {
-			return Report{}, err
-		}
-
-		one := scoreVersion(version, stories, out)
+		one := scoreVersion(version, stories)
 		one.NotRated = notRated[version]
-		one.Certificates = scoreCertificates(version, stories, out, options.Certificates)
-		report.Versions = append(report.Versions, one)
+		one.Certificates = scoreCertificates(version, stories, options.Certificates)
+
+		areas = append(areas, one.Areas...)
+		report.AreasPassed += one.AreasPassed
+		essential = essential && len(one.EssentialNotPassed) == 0
+
+		if len(one.NotRun) == one.Stories {
+			report.NoResults = append(report.NoResults, version)
+		} else {
+			report.Versions = append(report.Versions, one)
+		}
 	}
 
+	report.Areas = len(areas)
+	report.Score = mean(areas)
+
+	if !everyStoryPassed(runs, options.Catalog) {
+		report.Score = min(report.Score, maxScore-1)
+	}
+
+	report.Grade = grade(report.Score, essential)
+	report.NotRated = withVersion(notRated, report.Versions)
+
+	return report, nil
+}
+
+// withVersion returns the version and the id of the stories that are not rated and
+// whose version has no score.
+func withVersion(notRated map[string][]string, versions []VersionScore) []string {
+	rated := map[string]bool{}
+	for _, one := range versions {
+		rated[one.OCPPVersion] = true
+	}
+
+	var names []string
+
 	for _, version := range slices.Sorted(maps.Keys(notRated)) {
-		if versions[version] != nil {
+		if rated[version] {
 			continue
 		}
 
 		for _, id := range notRated[version] {
-			report.NotRated = append(report.NotRated, version+" "+id)
+			names = append(names, version+" "+id)
 		}
 	}
 
-	err = checkVersions(options.OutOfScope, versions)
-	if err != nil {
-		return Report{}, err
+	return names
+}
+
+// everyStoryPassed reports whether every story of the catalog passed in every run
+// that has it. It also looks at the stories without a Spec-Ref, which belong to no
+// area.
+func everyStoryPassed(runs []Run, catalog []Story) bool {
+	passed := map[storyKey]bool{}
+
+	for _, run := range runs {
+		for _, result := range run {
+			key := storyKey{version: result.OCPPVersion, id: result.ID}
+			before, known := passed[key]
+			passed[key] = result.Outcome == Passed && (before || !known)
+		}
 	}
 
-	return report, nil
+	return !slices.ContainsFunc(catalog, func(story Story) bool {
+		return !passed[storyKey{version: story.OCPPVersion, id: story.ID}]
+	})
+}
+
+// addNotRun adds the stories of the catalog that no run has.
+func addNotRun(versions map[string][]tally, catalog []Story) {
+	known := map[storyKey]bool{}
+
+	for version, stories := range versions {
+		for _, story := range stories {
+			known[storyKey{version: version, id: story.id}] = true
+		}
+	}
+
+	for _, story := range catalog {
+		if known[storyKey{version: story.OCPPVersion, id: story.ID}] {
+			continue
+		}
+
+		named, err := classify(story.OCPPVersion, story.SpecRef)
+		if err != nil {
+			continue // such a story belongs to no area
+		}
+
+		versions[story.OCPPVersion] = append(versions[story.OCPPVersion],
+			tally{id: story.ID, useCase: named, absent: 1, notRun: true})
+	}
+
+	for _, stories := range versions {
+		sortByID(stories)
+	}
+}
+
+// sortByID sorts stories by their ids.
+func sortByID(stories []tally) {
+	slices.SortFunc(stories, func(a, b tally) int { return cmp.Compare(a.id, b.id) })
 }
 
 // IsRated reports whether the Spec-Ref of result names a section or a use case
@@ -290,7 +388,7 @@ func tallies(runs []Run) (map[string][]tally, map[string][]string, error) {
 	}
 
 	for _, stories := range versions {
-		slices.SortFunc(stories, func(a, b tally) int { return cmp.Compare(a.id, b.id) })
+		sortByID(stories)
 	}
 
 	return versions, notRated(unknown, counts), nil
@@ -360,63 +458,6 @@ func (t *tally) add(result Result) {
 	}
 }
 
-// outOfScope returns the names of the areas that do not count: those that
-// declared holds, and those of which no story could ever run.
-func outOfScope(version string, stories []tally, declared []Area) (map[string]bool, error) {
-	out := map[string]bool{}
-	areas := groupByArea(stories)
-
-	for name, members := range areas {
-		out[name] = !hasEssential(members) && !slices.ContainsFunc(members, func(story tally) bool {
-			return story.absent < story.runs()
-		})
-	}
-
-	for _, area := range declared {
-		if area.OCPPVersion != version {
-			continue
-		}
-
-		name, members := findArea(areas, area.Name)
-
-		switch {
-		case members == nil:
-			return nil, fmt.Errorf("%w: OCPP %s has no area %q, only %s",
-				ErrScope, version, area.Name, strings.Join(slices.Sorted(maps.Keys(areas)), ", "))
-		case hasEssential(members):
-			return nil, fmt.Errorf("%w: %s of OCPP %s is essential", ErrScope, name, version)
-		case slices.ContainsFunc(members, func(story tally) bool { return story.passed > 0 }):
-			return nil, fmt.Errorf("%w: a story of %s passed with OCPP %s", ErrScope, name, version)
-		default:
-			out[name] = true
-		}
-	}
-
-	return out, nil
-}
-
-// checkVersions returns an error for an area of a version that did not run.
-func checkVersions(declared []Area, versions map[string][]tally) error {
-	for _, area := range declared {
-		if versions[area.OCPPVersion] == nil {
-			return fmt.Errorf("%w: no run has a story of OCPP %q", ErrScope, area.OCPPVersion)
-		}
-	}
-
-	return nil
-}
-
-// findArea returns the area with this name. Case does not count.
-func findArea(areas map[string][]tally, wanted string) (string, []tally) {
-	for name, members := range areas {
-		if strings.EqualFold(name, wanted) {
-			return name, members
-		}
-	}
-
-	return wanted, nil
-}
-
 // groupByArea returns the stories of each area.
 func groupByArea(stories []tally) map[string][]tally {
 	areas := map[string][]tally{}
@@ -427,57 +468,30 @@ func groupByArea(stories []tally) map[string][]tally {
 	return areas
 }
 
-// hasEssential reports whether one of the stories is of an essential use case.
-func hasEssential(stories []tally) bool {
-	return slices.ContainsFunc(stories, func(story tally) bool { return story.useCase.essential })
-}
-
-// inScope returns the stories of the areas that count.
-func inScope(stories []tally, out map[string]bool) []tally {
-	return slices.DeleteFunc(slices.Clone(stories), func(story tally) bool { return out[story.useCase.area] })
-}
-
 // scoreVersion returns the score of the stories of one version.
-func scoreVersion(version string, stories []tally, out map[string]bool) VersionScore {
-	counted := inScope(stories, out)
-	model := newModel(counted)
-	low, high := model.spread()
-
+func scoreVersion(version string, stories []tally) VersionScore {
 	result := VersionScore{
-		OCPPVersion: version,
-		Score:       model.score(lowValue),
-		CouldReach:  model.score(highValue),
-		Low:         low,
-		High:        high,
-		Runs: slices.MinFunc(
-			stories,
-			func(a, b tally) int { return cmp.Compare(a.fresh, b.fresh) },
-		).fresh,
+		OCPPVersion:        version,
+		Areas:              scoreAreas(stories),
+		Runs:               fewestRuns(stories),
 		Stories:            len(stories),
+		StoriesPassed:      count(stories, tally.allPassed),
 		StorySet:           storySet(stories),
 		EssentialNotPassed: []string{},
 		NotProven:          []string{},
 	}
 
-	areas := groupByArea(stories)
-	for _, name := range slices.Sorted(maps.Keys(areas)) {
-		one := newModel(areas[name])
-		result.Areas = append(result.Areas, AreaScore{
-			Name:       name,
-			InScope:    !out[name],
-			Score:      one.score(lowValue),
-			CouldReach: one.score(highValue),
-			Stories:    len(areas[name]),
-		})
-	}
-
-	for _, story := range counted {
-		if story.useCase.essential && story.passed < story.runs() {
+	for _, story := range stories {
+		if story.useCase.essential && !story.allPassed() {
 			result.EssentialNotPassed = append(result.EssentialNotPassed, story.id)
 		}
 
-		if story.absent+story.unsure > 0 {
+		switch {
+		case story.notRun:
+			result.NotRun = append(result.NotRun, story.id)
+		case story.absent+story.unsure > 0:
 			result.NotProven = append(result.NotProven, story.id)
+		default:
 		}
 
 		if story.skipped > 0 {
@@ -485,9 +499,81 @@ func scoreVersion(version string, stories []tally, out map[string]bool) VersionS
 		}
 	}
 
+	result.AreasPassed = count(result.Areas, func(area AreaScore) bool { return area.Passed })
+	result.Score = mean(result.Areas)
+	result.AreasCouldPass = count(result.Areas, func(area AreaScore) bool { return area.CouldPass })
 	result.Grade = grade(result.Score, len(result.EssentialNotPassed) == 0)
 
 	return result
+}
+
+// scoreAreas returns the areas of the stories, in the order of their names.
+func scoreAreas(stories []tally) []AreaScore {
+	areas := groupByArea(stories)
+	results := make([]AreaScore, 0, len(areas))
+
+	for _, name := range slices.Sorted(maps.Keys(areas)) {
+		members := areas[name]
+		passed := count(members, tally.allPassed)
+		results = append(results, AreaScore{
+			Name:          name,
+			Score:         maxScore * passed / len(members),
+			Passed:        passed == len(members),
+			CouldPass:     !slices.ContainsFunc(members, func(story tally) bool { return story.failed > 0 }),
+			Stories:       len(members),
+			StoriesPassed: passed,
+		})
+	}
+
+	return results
+}
+
+// count returns how many items match.
+func count[T any](items []T, matches func(T) bool) int {
+	total := 0
+
+	for _, item := range items {
+		if matches(item) {
+			total++
+		}
+	}
+
+	return total
+}
+
+// mean returns the mean of the shares of the areas, from 0 to 1000. It rounds down,
+// so only a complete result has the highest score.
+func mean(areas []AreaScore) int {
+	if len(areas) == 0 {
+		return 0
+	}
+
+	var sum float64
+	for _, area := range areas {
+		sum += float64(area.StoriesPassed) / float64(area.Stories)
+	}
+
+	return int(maxScore*sum/float64(len(areas)) + lastDigits)
+}
+
+// Percent returns points from 0 to 1000 as a percentage. An area and an OCPP version
+// are shown this way, since only the score of all versions counts to 1000.
+func Percent(points int) string {
+	return fmt.Sprintf("%d.%d%%", points/perPercent, points%perPercent)
+}
+
+// fewestRuns returns how often the story with the fewest runs did run. A story that
+// no run has does not count.
+func fewestRuns(stories []tally) int {
+	fewest := math.MaxInt
+
+	for _, story := range stories {
+		if !story.notRun {
+			fewest = min(fewest, story.fresh)
+		}
+	}
+
+	return fewest
 }
 
 // grade returns the grade of a score. Only a CSMS that passes every essential
@@ -517,96 +603,4 @@ func storySet(stories []tally) string {
 	sum := sha256.Sum256([]byte(strings.Join(ids, "\n")))
 
 	return hex.EncodeToString(sum[:])[:hashLength]
-}
-
-// model holds the areas of a score, in the order of their names.
-type model []modelArea
-
-// modelArea holds the use cases of an area, in the order of their names.
-type modelArea struct {
-	name  string
-	cases []modelCase
-}
-
-// modelCase is the mean of the stories of one use case.
-type modelCase struct {
-	weight float64
-	low    float64
-	high   float64
-}
-
-// newModel returns the model of these stories.
-func newModel(stories []tally) model {
-	areas := groupByArea(stories)
-	result := make(model, 0, len(areas))
-
-	for _, name := range slices.Sorted(maps.Keys(areas)) {
-		cases := map[string][]tally{}
-		for _, story := range areas[name] {
-			cases[story.useCase.name] = append(cases[story.useCase.name], story)
-		}
-
-		area := modelArea{name: name}
-		for _, name := range slices.Sorted(maps.Keys(cases)) {
-			area.cases = append(area.cases, newCase(cases[name]))
-		}
-
-		result = append(result, area)
-	}
-
-	return result
-}
-
-// newCase returns the mean of the stories of a use case.
-func newCase(stories []tally) modelCase {
-	result := modelCase{weight: otherWeight}
-	if hasEssential(stories) {
-		result.weight = essentialWeight
-	}
-
-	for _, story := range stories {
-		result.low += story.low() / float64(len(stories))
-		result.high += story.high() / float64(len(stories))
-	}
-
-	return result
-}
-
-// lowValue returns what is proven.
-func lowValue(one modelCase) float64 { return one.low }
-
-// highValue returns what is left when everything that is not proven passes.
-func highValue(one modelCase) float64 { return one.high }
-
-// score returns the score with the weights of the formula.
-func (m model) score(value func(modelCase) float64) int {
-	return int(math.Round(m.calculate(value, func() float64 { return 1 })))
-}
-
-// calculate returns the power mean of the areas. It multiplies each weight by
-// what factor returns.
-func (m model) calculate(value func(modelCase) float64, factor func() float64) float64 {
-	var total, weights float64
-
-	for _, area := range m {
-		var sum, size float64
-
-		for _, one := range area.cases {
-			weight := one.weight * factor()
-			sum += weight * value(one)
-			size += weight
-		}
-
-		weight := math.Sqrt(size) * factor()
-		total += weight * math.Sqrt(sum/size)
-		weights += weight
-	}
-
-	if weights == 0 {
-		return 0
-	}
-
-	mean := total / weights
-
-	return maxScore * mean * mean
 }

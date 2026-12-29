@@ -50,6 +50,7 @@ are searched recursively. When no paths are given, OCTANE searches the
 | `--progress` | string | `` | Watch the run on stdout. `text` prints a line when a story ends, `json` one JSON object for each event. |
 | `--report-dir` | string | `reports/` | Directory for the reports. Each run writes a new subdirectory. Empty writes no report. |
 | `--no-trace-on-pass` | bool | `false` | Leave the OCPP messages of passed stories out of the reports. |
+| `--own-stations` | bool | `false` | Give the stations of each story an identity of their own, such as `CP01-1f3a9c2e`, so that a story does not meet what another one left. A station of security profile 3 and the stations of a fleet keep their names, and all stories share the id tokens. The CSMS must accept the stations, or an adapter must register them (ADR 0046). With `--station-id`, that identity stands in place of `CP01` and has at most 39 characters. Not with `--security-profile 3`, because the certificate names one station. |
 
 **Flags for the addresses and the certificates**
 
@@ -61,7 +62,7 @@ A [connection profile](../website/docs/concepts/profiles.md) can hold the addres
 | `--control-endpoint` | Base URL of the control adapter for operator steps (ADR 0021). Token in `OCTANE_CONTROL_TOKEN`. |
 | `--fleet-endpoint` | Host and port of a `vevse serve --backend docker` that runs fleets of stations (ADR 0032). Without it, stories that need a fleet are skipped. Turns the cache off. |
 | `--fleet-csms-endpoint` | Base WebSocket URL of the CSMS as the stations of a fleet see it. Default: `--csms-endpoint`. |
-| `--security-profile` | Security profile of a station when the story names none (ADR 0045): `0` without credentials, `1` with a password, `2` with TLS and a password, `3` with TLS and a client certificate. With `2` or `3`, a `wss` URL in `--csms-endpoint` is enough. See [Station credentials](../website/docs/station-credentials.mdx). |
+| `--security-profile` | Security profile of a station when the story names none (ADR 0048): `0` without credentials, `1` with a password, `2` with TLS and a password, `3` with TLS and a client certificate. With `2` or `3`, a `wss` URL in `--csms-endpoint` is enough. See [Station credentials](../website/docs/station-credentials.mdx). |
 | `--station-id` | Identity that the CSMS knows for the station `CP01` of the stories. Default: `CP01`. |
 | `--csms-basic-auth-endpoint` | Base WebSocket URL for security profile 1 (ADR 0027). Default: `--csms-endpoint`. Station password in `OCTANE_STATION_PASSWORD`. |
 | `--csms-tls-endpoint` | Base `wss` URL for security profile 2. Without it, stories that need it are skipped. |
@@ -71,7 +72,7 @@ A [connection profile](../website/docs/concepts/profiles.md) can hold the addres
 | `--csms-client-certificate-ecdsa-endpoint` | Base `wss` URL for security profile 3 where the CSMS presents its ECDSA certificate (ADR 0037). Default: `--csms-client-certificate-endpoint`, or `--csms-tls-ecdsa-endpoint` without it. |
 | `--station-cert-file`, `--station-key-file` | PEM files with the client certificate of the station and its private key, for security profile 3. Without them, stories that need them are skipped. |
 | `--station-expired-cert-file`, `--station-other-cert-file` | PEM files with an expired certificate of the station and one with the commonName of another station (ADR 0041). Both come from the same CA and are for the key in `--station-key-file`. Without them, `chargingstation_clientcertificate_invalid` is skipped. |
-| `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. The program [`lab`](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md) gives the values of the certificate and log stories; `vat-number`, a VAT number that the CSMS accepts, comes from you. |
+| `--values-file` | JSON file with the values of this run, one object with a value for each name (ADR 0031). A story that needs a missing value is skipped. The values are in the reports: use test values only. The program [`lab`](https://github.com/evcorehq/octaneadapters/blob/main/docs/lab.md) gives the values of the certificate and log stories; `vat-number`, a VAT number that the CSMS accepts, comes from you. |
 
 **Output**
 
@@ -343,61 +344,66 @@ the same run.
 
 ## octane score
 
-Rate a CSMS from its run reports: one score from 0 to 1000 for each OCPP
-version, and a grade from A to E (ADR 0034). It runs no story and contacts no
-CSMS.
+Rate a CSMS from its run reports: one score from 0 to 1000, and a grade from A to E
+(ADR 0045). It runs no story and contacts no CSMS.
+
+The score is 1000 times the mean of all areas of OCPP 1.6, 2.0.1 and 2.1. The value of an
+area is the share of its stories that passed in every run.
 
 ```text
 octane score <report>... [flags]
 ```
 
 Each argument is an `octane.json` file, or a report directory. A directory with
-the reports of more runs gives its last run. Give every run of the CSMS: a story
-then counts with the share of the runs that it passed.
+the reports of more runs gives its last run. Give the runs of all OCPP versions.
+The areas of a version without results count as 0.
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--out-of-scope` | stringArray | `` | Area that the CSMS leaves out on purpose, as `<version>:<area>`, for example `1.6:Reservation`. Refused for an area with essential use cases, or in which a story passed. May be repeated. |
 | `--certificates` | string | `` | JSON file with the cases of each certificate and the stories that prove them. ADR 0034 section 6 has the format. |
 | `--against` | stringArray | `` | Report of another CSMS to compare with. May be repeated, once for each run. |
 | `--format` | string | `text` | `text` or `json`. |
 
 ```text
 $ octane score reports/run-1 reports/run-2 reports/run-3
-OCPP 1.6   677   grade C   could reach 724   scope 7 of 10 areas
+OCTANE score 125 of 1000   grade E   areas complete 5 of 47
 
-  AREA              SCORE  COULD REACH  STORIES
-  Core              947    947          41
-  Firmware          1000   1000         2
-  Local list        1000   1000         6
-  Remote trigger    1000   1000         2
-  Signed firmware   0      0            2
-  Smart charging    1000   1000         3
-  Station security  167    333          7
+OCPP 1.6   59.0%   grade D   areas complete 5 of 10, could be 9   stories passed 61 of 79
 
-  Out of scope: Certificates, Reservation, Security log
-  Essential stories that did not pass: datatransfer_vendor_unknown
-  Not proven: certificate_renew_accepted, certificate_renew_rejected
-  From 550 to 785 when the weights change
-  Runs: 3. Stories: 78, set 48a54a86
+  AREA              SCORE   STORIES PASSED
+  Certificates      0.0%    0 of 4
+  Core              90.2%   37 of 41
+  Firmware          100.0%  2 of 2
+  Local list        100.0%  6 of 6
+  Remote trigger    100.0%  2 of 2
+  Reservation       100.0%  10 of 10
+  Security log      0.0%    0 of 1
+  Signed firmware   0.0%    0 of 2
+  Smart charging    100.0%  4 of 4
+  Station security  0.0%    0 of 7
 
-Formula version 1. The score is no certification.
+  Essential stories that did not pass: authorize_idtag_blocked, authorize_idtag_expired, authorize_idtag_invalid, transaction_offlinestart_deauthorized
+  Not proven: authorize_idtag_blocked, authorize_idtag_expired, certificate_delete_accepted, certificate_install_centralsystem_accepted, certificate_install_manufacturer_accepted, certificate_install_rejected, certificate_renew_accepted, certificate_renew_rejected, firmware_signed_update_accepted, firmware_signed_update_signature_invalid, log_security_upload_accepted, station_basicauth_accepted, station_clientcertificate_accepted, station_password_update_accepted, station_securityprofile_upgrade_accepted, station_tls_accepted
+  Runs: 3. Stories: 79, set ba3d6ca8
+
+No results, counted as 0: OCPP 2.0.1, OCPP 2.1
+
+Formula version 2. The score is no certification.
 ```
 
 | In the output | Means |
 |---|---|
 | Grade | A from 900 when every essential story passed, B from 750, C from 600, D from 400, E below. |
-| Could reach | The score when every story that is not proven passes. |
+| Areas complete, could be | The areas in which every story passed, and how many there are when every story that is not proven passes. |
 | Skipped on purpose | Stories with a recorded skip (`octane skip`). They count as failed. |
 | Not proven | Stories that were skipped, or that failed because the test setup is wrong. They add 0. |
+| Stories that did not run | Stories of OCTANE that no report has. They add 0. |
 | Not rated | Stories whose `Spec-Ref` names no known section. They do not count. |
-| Out of scope | Areas that do not count, because every story of them was skipped or `--out-of-scope` names them. |
-| From ... to ... | 95% of the scores that other weights give, up to 50% higher or lower. |
 | Set | A short hash of the story ids. Compare two scores only when it is the same. |
 
-With `--against`, one CSMS ranks higher only when it wins at least 95% of the
-calculations with other weights. Otherwise the two tie. Only the stories and
-areas that both have count.
+`--against` compares the two CSMSs for each OCPP version, not over all versions. The one
+with the higher score of the version ranks higher. When both have the same, the
+number of stories that passed decides. Only the stories that both reports have count.
 
 **Exit codes.** `0` when there is a score, whatever it is; `64` for a wrong
 report, file or flag.
@@ -430,21 +436,23 @@ $ octane trend
 OCPP 1.6   stories 79   runs 3 of 3   2026-12-01 to 2026-12-16
 
 RUN                                                    PASS  FAIL  SKIP  BLOCK  TODO  SCORE
-12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    46 E
-12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     288 E
-12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     578 D
+12-01 10:00  █████▓▓▓▓▓▓▓▓▓▓░························  9     20    0     1      49    4.6% E
+12-06 10:00  ███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  29    40    0     10     0     28.8% E
+12-16 10:00  ███████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒░░  46    23    6     4      0     57.8% D
 
-First to last: passed +37, failed +3, skipped +6, score +532
+First to last: passed +37, failed +3, skipped +6, score +53.2%
 ```
 
 A bar shows the last result of every story up to that run. So a run of a few
 stories changes only these stories, and is no drop.
 
 - `SKIP` is a story that a person decided not to run (`octane skip`). It counts as
-  failed in the score.
+  failed.
 - `BLOCK` is a story that gave no answer: it cannot run against this CSMS, a
   prerequisite failed, or the test setup is wrong.
 - `TODO` is a story that only a later run has.
+- `SCORE` is the part of the OCPP version that works. It has the formula of `octane score`,
+  with the last result of each story up to that run.
 
 The chart goes back as far as the reports that you keep.
 

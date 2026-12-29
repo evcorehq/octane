@@ -64,6 +64,8 @@ func FromRunner(result *runner.RunResult, options Options) *Report {
 		return cmp.Or(cmp.Compare(a.TestID, b.TestID), cmp.Compare(a.ScopeKey, b.ScopeKey))
 	})
 
+	rated := rate(stories)
+
 	return &Report{
 		SchemaVersion: schemaVersion,
 		OctaneVersion: cmp.Or(options.OctaneVersion, defaultOctaneVersion),
@@ -76,7 +78,9 @@ func FromRunner(result *runner.RunResult, options Options) *Report {
 		StartedAt:     result.StartedAt,
 		FinishedAt:    result.FinishedAt,
 		Summary:       summarize(stories),
-		Scores:        scoresOf(stories),
+		Score:         rated.Score,
+		Grade:         rated.Grade,
+		Scores:        rated.Versions,
 		Stories:       stories,
 	}
 }
@@ -121,9 +125,13 @@ func versionsOf(stories []StoryReport) []string {
 	return slices.Compact(versions)
 }
 
-// scoresOf returns the score of the stories for each OCPP version (ADR 0034). It
-// returns nil when they give none, for example because no story has a Spec-Ref.
-func scoresOf(stories []StoryReport) []score.VersionScore {
+// rate returns the score of the stories (ADR 0034, ADR 0045). It has no version when
+// they give none, for example because no story has a Spec-Ref.
+func rate(stories []StoryReport) score.Report {
+	if len(stories) == 0 {
+		return score.Report{}
+	}
+
 	run := make(score.Run, len(stories))
 	for index, story := range stories {
 		run[index] = score.Result{
@@ -135,12 +143,17 @@ func scoresOf(stories []StoryReport) []score.VersionScore {
 		}
 	}
 
-	report, err := score.Calculate([]score.Run{run}, score.Options{})
+	catalog, err := runner.Catalog()
 	if err != nil {
-		return nil
+		return score.Report{}
 	}
 
-	return report.Versions
+	report, err := score.Calculate([]score.Run{run}, score.Options{Catalog: catalog})
+	if err != nil {
+		return score.Report{}
+	}
+
+	return report
 }
 
 // projectStory converts a single runner.StoryResult to a model.StoryReport.

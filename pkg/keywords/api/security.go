@@ -107,7 +107,7 @@ var (
 
 // Security holds what a station needs to connect with a security profile
 // of the OCPP 1.6 Security Whitepaper (ADR 0027, ADR 0028, ADR 0037, ADR 0041, ADR
-// 0045). The zero value connects without security only.
+// 0048). The zero value connects without security only.
 type Security struct {
 	// DefaultProfile is the security profile of a step that names none. A
 	// step that names one does not use it.
@@ -418,4 +418,9 @@ type StationRegistration struct {
 	// OrganizationName is the owner of the station for profile 3: the
 	// organizationName of its certificate.
 	OrganizationName string
+
+	// UsePassword gets the password that the CSMS made for the station, in the
+	// form of BasicAuthPassword, when the CSMS does not take BasicAuthPassword
+	// (ADR 0047). RegisterStation calls it before it returns. It can be nil.
+	UsePassword func(password string)
 }

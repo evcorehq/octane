@@ -1,14 +1,14 @@
-# ADR 0045: The Operator Sets the Security Profile of the Stations
+# ADR 0048: The Operator Sets the Security Profile of the Stations
 
 - **Status:** Accepted
-- **Date:** 2026-12-28
+- **Date:** 2026-12-29
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** II (Two Surfaces, One Engine) — kept; X
   (Security) — kept; XI (Conformance Is Verified On the Wire) — kept; XII
   (Scenarios Are Declarative) — kept
 - **Amends:** ADR 0027, sections 2 and 6 (the form of the password, and the
   profile of a step that names none); ADR 0035, section 2 (the keys of a
-  connection profile)
+  connection profile); ADR 0046 (the identity of a story's own station)
 
 ## Context
 
@@ -89,6 +89,10 @@ Without this check, each story would end as `skipped`.
 A default from 1 to 3 together with a user in a URL is an error too, for the second
 fault in the context.
 
+The password is needed also when the CSMS makes the passwords itself (ADR 0047). The
+station then uses the one of the CSMS after its registration, in the steps without a
+profile too, and in `octane adapter check`.
+
 When the CSMS answers `401` to a station without credentials, the finding names
 `--security-profile`.
 
@@ -119,6 +123,13 @@ The runner hides both forms in traces and findings.
 `CP01`. It is in the connection URL, in the user name (A00.FR.204) and in each request
 to the control adapter. Stories, findings and reports keep the name `CP01`. A station
 with another name in a story keeps that name.
+
+With `--own-stations` (ADR 0046), the two add up: the station of a story connects as
+`<identity>-<hash>`, so an operator can still choose how the identities start. This
+leaves 39 characters for the identity.
+
+`--own-stations` with a default profile of 3 is a configuration error. The certificate
+names one station, so each story would use that station and the option would do nothing.
 
 The identity has 1 to 48 characters, and no colon and no control character: the
 limits of OCPP 2.0.1 Part 4 and of HTTP Basic authentication.
@@ -174,4 +185,4 @@ The profile and the identity are part of the cache key (ADR 0016).
 - OCPP 1.6 Security Whitepaper, section 2 and A00.FR.203 to A00.FR.205
 - OCPP 2.0.1 Part 2, use case A00; Part 4, section 3.1
 - ADR 0016 (cache key), ADR 0021 (control contract), ADR 0027, ADR 0028, ADR 0032,
-  ADR 0035
+  ADR 0035, ADR 0046, ADR 0047

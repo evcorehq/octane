@@ -159,6 +159,13 @@ action() {
   grep -q -- "--ignore-skips" calls
 }
 
+@test "own stations go to the run, and only when they are set" {
+  action
+  run ! grep -q -- "--own-stations" args
+  action own-stations=true
+  grep -q -- "--own-stations" args
+}
+
 @test "max-parallel goes to the run when it is set, also as 1" {
   run action
   [[ "$(cat args)" != *"--max-parallel"* ]]

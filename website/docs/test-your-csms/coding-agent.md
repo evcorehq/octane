@@ -29,7 +29,7 @@ Language:              the language of my CSMS
 Read these first:
 https://evcorehq.github.io/octane/docs/test-your-csms/build-an-adapter
 https://evcorehq.github.io/octane/docs/test-your-csms/control-contract
-https://raw.githubusercontent.com/evcorehq/octane/main/docs/control-contract/openapi.yaml
+https://evcorehq.github.io/octane/control-contract/v1/openapi.yaml
 
 Rules:
 - Have evidence for each call: the operation in the OpenAPI file, or the file and
@@ -49,8 +49,8 @@ Work in this order:
 5. Report what works, what never ran, what is not supported, and the faults of the CSMS.
 ```
 
-For an adapter in Go, the guide of octane-adapters has
-[more detailed steps for the agent](https://github.com/evcorehq/octane-adapters/blob/main/docs/write-an-adapter.md#agentic).
+For an adapter in Go, the guide of octaneadapters has
+[more detailed steps for the agent](https://github.com/evcorehq/octaneadapters/blob/main/docs/write-an-adapter.md#agentic).
 
 ## What to check yourself
 

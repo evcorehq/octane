@@ -77,6 +77,7 @@ func endpointSHA(cfg Config) (string, error) {
 		cfg.Security.DefaultProfile,
 		cfg.Security.StationID,
 		cfg.Control != nil,
+		cfg.OwnStations,
 	})
 }
 
