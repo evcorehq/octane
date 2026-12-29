@@ -45,7 +45,7 @@ func calculate(t *testing.T, options score.Options, runs ...score.Run) score.Ver
 	return report.Versions[0]
 }
 
-// The expected values follow the formula of ADR 0034 by hand. Core has the
+// The expected values follow the formula of ADR 0034 and ADR 0045 by hand. Core has the
 // use cases 4.2 and 5.14 with weight 2 each, so its weight is 2. The other
 // areas have one use case of weight 1, so their weight is 1.
 func TestCalculate(t *testing.T) {
@@ -173,10 +173,10 @@ func TestCalculate_Scope(t *testing.T) {
 		inScope  bool
 		wantErr  bool
 	}{
-		"absent area leaves":                {outcome: score.Absent},
+		"absent area counts as 0":                {outcome: score.Absent},
 		"a failure keeps the area":          {outcome: score.Failed, inScope: true},
 		"a wrong setup keeps the area":      {outcome: score.NotProven, inScope: true},
-		"declared area leaves":              {outcome: score.Failed, declared: declared},
+		"declared area counts as 0":              {outcome: score.Failed, declared: declared},
 		"declared area with a passed story": {outcome: score.Passed, declared: declared, wantErr: true},
 	}
 
@@ -204,14 +204,24 @@ func TestCalculate_Scope(t *testing.T) {
 				t.Errorf("area %+v, want %s with inScope %v", area, reservation, test.inScope)
 			}
 
-			if !test.inScope && report.Versions[0].Score != 1000 {
-				t.Errorf("score %d, want 1000 without the area", report.Versions[0].Score)
+			// (sqrt(2) / (sqrt(2) + 1))^2: the area counts as 0, in the scope or not.
+			if got := report.Versions[0]; got.Score != 343 {
+				t.Errorf("score %d, want 343", got.Score)
+			}
+
+			want := 1000
+			if test.inScope {
+				want = 343
+			}
+
+			if got := report.Versions[0]; got.Supported != want {
+				t.Errorf("supported areas %d, want %d", got.Supported, want)
 			}
 		})
 	}
 }
 
-// The Core profile never leaves the score, and a wrong name is no silent
+// The Core profile never leaves the scope, and a wrong name is no silent
 // no-op.
 func TestCalculate_WrongScope(t *testing.T) {
 	t.Parallel()
@@ -363,8 +373,8 @@ func TestCalculate_Certificates(t *testing.T) {
 		t.Errorf("Boot: %+v, want ready with score 343", boot)
 	}
 
-	if reserve.Ready || reserve.Score != nil || !slices.Equal(reserve.Missing, []string{"case-3", "case-4", "case-5"}) {
-		t.Errorf("Reserve: %+v, want no score and every case missing", reserve)
+	if reserve.Ready || reserve.Score == nil || *reserve.Score != 0 || !slices.Equal(reserve.Missing, []string{"case-3", "case-4", "case-5"}) {
+		t.Errorf("Reserve: %+v, want score 0 and every case missing", reserve)
 	}
 }
 
@@ -401,7 +411,12 @@ func TestRank(t *testing.T) {
 		"equal": {
 			first: both(score.Passed, score.Failed), second: both(score.Passed, score.Failed), winner: score.Tie,
 		},
-		"only the shared areas count": {
+		"an area that only one has counts": {
+			first:  both(score.Passed, score.Failed, story(reserveStory, refReserve, score.Passed)),
+			second: both(score.Passed, score.Failed, story(reserveStory, refReserve, score.Absent)),
+			winner: score.WinnerFirst,
+		},
+		"a missing area is no better than a broken one": {
 			first:  both(score.Passed, score.Passed, story(reserveStory, refReserve, score.Failed)),
 			second: both(score.Passed, score.Passed, story(reserveStory, refReserve, score.Absent)),
 			winner: score.Tie,
@@ -415,7 +430,7 @@ func TestRank(t *testing.T) {
 	}
 
 	for name, test := range tests {
-		got, err := score.Rank(test.first, test.second, nil)
+		got, err := score.Rank(test.first, test.second)
 		if err != nil {
 			t.Fatalf("%s: Rank: %v", name, err)
 		}
@@ -450,7 +465,7 @@ func TestRank_SameSharesInOtherStories(t *testing.T) {
 		return all
 	}
 
-	got, err := score.Rank(runs(1, 2, 3), runs(3, 2, 1), nil)
+	got, err := score.Rank(runs(1, 2, 3), runs(3, 2, 1))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -465,24 +480,19 @@ func TestRank_WrongInput(t *testing.T) {
 
 	runs := []score.Run{{story(bootStory, refBoot, score.Passed)}}
 
-	_, err := score.Rank(nil, runs, nil)
+	_, err := score.Rank(nil, runs)
 	if !errors.Is(err, score.ErrNoStory) {
 		t.Errorf("no first run: %v", err)
 	}
 
-	_, err = score.Rank(runs, nil, nil)
+	_, err = score.Rank(runs, nil)
 	if !errors.Is(err, score.ErrNoStory) {
 		t.Errorf("no second run: %v", err)
 	}
 
-	_, err = score.Rank(runs, runs, []score.Area{{OCPPVersion: "1.6", Name: "Core"}})
-	if !errors.Is(err, score.ErrScope) {
-		t.Errorf("Core out of scope: %v", err)
-	}
-
 	other := []score.Run{{{ID: "one", OCPPVersion: "2.1", SpecRef: "OCPP 2.1 Part 2 -B01 Boot"}}}
 
-	got, err := score.Rank(runs, other, nil)
+	got, err := score.Rank(runs, other)
 	if err != nil || len(got) != 0 {
 		t.Errorf("no shared version: got %+v, %v", got, err)
 	}

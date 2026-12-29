@@ -353,31 +353,34 @@ then counts with the share of the runs that it passed.
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--out-of-scope` | stringArray | `` | Area that the CSMS leaves out on purpose, as `<version>:<area>`, for example `1.6:Reservation`. Refused for an area with essential use cases, or in which a story passed. May be repeated. |
+| `--out-of-scope` | stringArray | `` | Area that the CSMS leaves out on purpose. It leaves the supported areas, and still counts for the score. Written as `<version>:<area>`, for example `1.6:Reservation`. Refused for an area with essential use cases, or in which a story passed. May be repeated. |
 | `--certificates` | string | `` | JSON file with the cases of each certificate and the stories that prove them. ADR 0034 section 6 has the format. |
 | `--against` | stringArray | `` | Report of another CSMS to compare with. May be repeated, once for each run. |
 | `--format` | string | `text` | `text` or `json`. |
 
 ```text
 $ octane score reports/run-1 reports/run-2 reports/run-3
-OCPP 1.6   677   grade C   could reach 724   scope 7 of 10 areas
+OCPP 1.6   447   grade D   could reach 978   supported areas 955 (6 of 10)
 
   AREA              SCORE  COULD REACH  STORIES
-  Core              947    947          41
+  Certificates      0      1000         4
+  Core              908    934          41
   Firmware          1000   1000         2
   Local list        1000   1000         6
   Remote trigger    1000   1000         2
-  Signed firmware   0      0            2
-  Smart charging    1000   1000         3
-  Station security  167    333          7
+  Reservation       1000   1000         10
+  Security log      0      1000         1
+  Signed firmware   0      1000         2
+  Smart charging    1000   1000         4
+  Station security  0      1000         7
 
-  Out of scope: Certificates, Reservation, Security log
-  Essential stories that did not pass: datatransfer_vendor_unknown
-  Not proven: certificate_renew_accepted, certificate_renew_rejected
-  From 550 to 785 when the weights change
-  Runs: 3. Stories: 78, set 48a54a86
+  Out of scope, counted as 0: Certificates, Security log, Signed firmware, Station security
+  Essential stories that did not pass: authorize_idtag_blocked, authorize_idtag_expired, authorize_idtag_invalid, transaction_offlinestart_deauthorized
+  Not proven: authorize_idtag_blocked, authorize_idtag_expired
+  From 325 to 574 when the weights change
+  Runs: 3. Stories: 79, set ba3d6ca8
 
-Formula version 1. The score is no certification.
+Formula version 2. The score is no certification.
 ```
 
 | In the output | Means |
@@ -387,13 +390,14 @@ Formula version 1. The score is no certification.
 | Skipped on purpose | Stories with a recorded skip (`octane skip`). They count as failed. |
 | Not proven | Stories that were skipped, or that failed because the test setup is wrong. They add 0. |
 | Not rated | Stories whose `Spec-Ref` names no known section. They do not count. |
-| Out of scope | Areas that do not count, because every story of them was skipped or `--out-of-scope` names them. |
+| Supported areas | The score without the areas that are out of scope, and how many areas are left. It says how well the CSMS does what it supports. |
+| Out of scope | Areas that count as 0, because every story of them was skipped or `--out-of-scope` names them. They do not count for the supported areas. |
 | From ... to ... | 95% of the scores that other weights give, up to 50% higher or lower. |
 | Set | A short hash of the story ids. Compare two scores only when it is the same. |
 
 With `--against`, one CSMS ranks higher only when it wins at least 95% of the
-calculations with other weights. Otherwise the two tie. Only the stories and
-areas that both have count.
+calculations with other weights. Otherwise the two tie. Only the stories that
+both reports have count. An area that one CSMS does not have counts as 0 for it.
 
 **Exit codes.** `0` when there is a score, whatever it is; `64` for a wrong
 report, file or flag.

@@ -246,7 +246,8 @@ octane trend reports
 ```
 
 The score is OCTANE's own measure, not a certificate.
-[ADR 0034](./docs/adr/0034-octane-score.md) explains the formula.
+[ADR 0034](./docs/adr/0034-octane-score.md) and
+[ADR 0045](./docs/adr/0045-every-area-counts.md) explain the formula.
 
 ## Continuous integration
 

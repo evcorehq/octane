@@ -57,6 +57,7 @@ type jsonScore struct {
 	FormulaVersion int    `json:"formulaVersion"`
 	Score          int    `json:"score"`
 	Grade          string `json:"grade"`
+	Supported      int    `json:"supported"`
 	CouldReach     int    `json:"couldReach"`
 	Stories        int    `json:"stories"`
 	StorySet       string `json:"storySet"`
@@ -150,6 +151,7 @@ func buildJSONScores(src []score.VersionScore) []jsonScore {
 			FormulaVersion: score.FormulaVersion,
 			Score:          one.Score,
 			Grade:          one.Grade,
+			Supported:      one.Supported,
 			CouldReach:     one.CouldReach,
 			Stories:        one.Stories,
 			StorySet:       one.StorySet,

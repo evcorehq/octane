@@ -7,6 +7,8 @@
   unknown OCPP version is an error (section 6). A `502` without `csms_refused`,
   a value that the control contract does not take, and a step that finds no
   earlier step are setup failures (section 2)
+- **Amended by:** ADR 0045 — every area counts for the score, also one that is out
+  of scope. The score of this ADR is now the second number, `supported`
 - **Deciders:** Project maintainer, Architect
 - **Constitution principles touched:** II (Two Surfaces, One Engine) — kept;
   IV (Determinism) — kept, see section 7; V (Stdlib-Heavy) — kept, no new

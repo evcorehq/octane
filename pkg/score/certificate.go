@@ -29,7 +29,7 @@ type Case struct {
 type CertificateScore struct {
 	Name string `json:"name"`
 	// Score is the score over the stories of the certificate. It is nil when
-	// all of them are out of scope.
+	// no report has one of them.
 	Score *int `json:"score"`
 	// Mandatory is the number of mandatory cases, and Passed how many passed
 	// in every run.
@@ -61,7 +61,6 @@ func checkCertificates(certificates []Certificate) error {
 func scoreCertificates(
 	version string,
 	stories []tally,
-	out map[string]bool,
 	certificates []Certificate,
 ) []CertificateScore {
 	passed := map[string]bool{}
@@ -73,7 +72,7 @@ func scoreCertificates(
 
 	for _, certificate := range certificates {
 		if certificate.OCPPVersion == version {
-			results = append(results, certificate.score(inScope(stories, out), passed))
+			results = append(results, certificate.score(stories, passed))
 		}
 	}
 

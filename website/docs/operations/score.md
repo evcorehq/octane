@@ -34,6 +34,22 @@ same score.
 So a weak area costs more than in a plain mean. An area that does not work cannot
 hide behind the ones that do.
 
+## The two numbers
+
+```text
+OCPP 1.6   447   grade D   could reach 978   supported areas 955 (6 of 10)
+```
+
+- **The score**, here 447, counts every area of the OCPP version. An area that the
+  CSMS does not have counts as 0. The grade comes from this number. Use it to
+  compare one CSMS with another.
+- **Supported areas**, here 955, leaves out the areas that the CSMS does not have. It
+  says how well the CSMS does what it supports. Never quote it without the number of
+  areas.
+
+OCPP 1.6 has 10 areas, OCPP 2.0.1 has 17 and OCPP 2.1 has 20. So do not compare the
+score of one version with the score of another.
+
 ## Grades
 
 | Grade | Score |
@@ -53,7 +69,7 @@ A CSMS that fails an essential story gets a B at most.
 | failed on the wire | 0 |
 | could not run, or failed because the test setup is wrong | 0, and "could reach" says what the score would be if it passed |
 | is one that you decided to [skip](../reference/cli.md#octane-skip) | failed |
-| is in an area that the CSMS does not have at all | nothing. The area is out of scope, and the score names it. |
+| is in an area that the CSMS does not have at all | 0. The area is out of scope, so it does not count for the supported areas. |
 
 An area with an essential use case is never out of scope.
 
@@ -64,12 +80,14 @@ An area with an essential use case is never out of scope.
 - Compare two scores only when they have the same formula version and the same set
   of stories. The output prints both.
 - A score that you publish needs three runs.
-- `--against` compares two CSMSs over the stories and areas that both have. It
+- `--against` compares two CSMSs over the stories that both have. It
   calls a tie a tie.
 
 The score is no certification, and it does not measure speed or capacity.
 [ADR 0034](https://github.com/evcorehq/octane/blob/main/docs/adr/0034-octane-score.md)
-has the reasons for each rule.
+and
+[ADR 0045](https://github.com/evcorehq/octane/blob/main/docs/adr/0045-every-area-counts.md)
+have the reasons for each rule.
 
 ## Next
 
