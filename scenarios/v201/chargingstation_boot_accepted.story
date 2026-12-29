@@ -2,9 +2,9 @@
 #
 # A station that starts sends BootNotification. The CSMS accepts it, and
 # gives its time and the heartbeat interval (use case B01). The station
-# then reports its connector, with StatusNotification and as the variable
-# AvailabilityState in NotifyEvent, and sends a Heartbeat, which the CSMS
-# answers with its time (use case G02).
+# then reports its connector, and sends a Heartbeat, which the CSMS answers
+# with its time (use case G02). Almost every story starts with this one, so
+# it has only messages that each CSMS must know.
 
 Meta
     Name:        Charging station boot accepted
@@ -28,13 +28,6 @@ Scenario: CSMS accepts a station that starts
 
     When  station "CP01" sends StatusNotification
           {"timestamp": "<now>", "connectorStatus": "Available", "evseId": 1, "connectorId": 1}
-    Then  the CSMS answers within 10 seconds
-
-    When  station "CP01" sends NotifyEvent
-          {"generatedAt": "<now>", "seqNo": 0, "eventData": [{"eventId": 0, "timestamp": "<now>",
-          "trigger": "Delta", "actualValue": "Available", "eventNotificationType": "HardWiredNotification",
-          "component": {"name": "Connector", "evse": {"id": 1, "connectorId": 1}},
-          "variable": {"name": "AvailabilityState"}}]}
     Then  the CSMS answers within 10 seconds
 
     When  station "CP01" sends Heartbeat
