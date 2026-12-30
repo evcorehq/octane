@@ -154,8 +154,8 @@ static class Operations
 {
     // region register
     // The 16 to 20 bytes of a password as hexadecimal digits, or its text.
-    const string Password16 = "^([0-9a-fA-F]{2}){16,20}$";
-    const string Password2x = "^[a-zA-Z0-9*_=:+|@.-]{16,64}$";
+    const string Password16 = @"^([0-9a-fA-F]{2}){16,20}\z";
+    const string Password2x = @"^[a-zA-Z0-9*_=:+|@.-]{16,64}\z";
 
     public static async Task<int> RegisterStation(string station, JsonObject body)
     {
@@ -193,6 +193,9 @@ static class Operations
     static readonly string[] Types201 =
         ["Central", "eMAID", "ISO14443", "ISO15693", "KeyCode", "Local", "MacAddress"];
 
+    // An identifierString of OCPP 2.0.1 and 2.1.
+    const string Identifier = @"^[a-zA-Z0-9*_=:+|@.-]+\z";
+
     // Each version of OCPP has its own rules for an id token.
     static void CheckToken(string token, JsonObject body)
     {
@@ -210,8 +213,12 @@ static class Operations
             throw Failure.Invalid($"status: want one of {string.Join(", ", rules.Statuses)}");
         }
         CheckId(version, rules.Max, token, Server.Text(body, "type"));
-        if (body["groupIdToken"] is JsonObject group)
+        if (body.ContainsKey("groupIdToken"))
         {
+            if (body["groupIdToken"] is not JsonObject group)
+            {
+                throw Failure.Invalid("groupIdToken: want an object");
+            }
             Server.CheckMembers(group, "idToken", "type");
             CheckId(version, rules.Max, Server.Text(group, "idToken"), Server.Text(group, "type"));
         }
@@ -223,6 +230,10 @@ static class Operations
         {
             throw Failure.Invalid($"the id token: want 1 to {max} characters");
         }
+        if (version != "1.6" && !Regex.IsMatch(token, Identifier))
+        {
+            throw Failure.Invalid("the id token: want an identifierString");
+        }
         if (version == "2.0.1" && !Types201.Contains(type))
         {
             throw Failure.Invalid($"type: want one of {string.Join(", ", Types201)}");
@@ -230,6 +241,11 @@ static class Operations
         if (version == "2.1" && type.Length is < 1 or > 20)
         {
             throw Failure.Invalid("type: want 1 to 20 characters");
+        }
+        // Its idToken is empty, so there is nothing to provision.
+        if (type == "NoAuthorization")
+        {
+            throw Failure.Invalid("type: NoAuthorization has no id token");
         }
     }
 

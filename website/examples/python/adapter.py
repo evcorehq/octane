@@ -91,16 +91,18 @@ PASSWORD_2X = re.compile(r"[a-zA-Z0-9*_=:+|@.-]{16,64}")
 def register_station(station_id, body):
     check_members(body, "ocppVersion", "securityProfile",
                   "basicAuthPassword", "serialNumber", "organizationName")
-    if body.get("ocppVersion") not in ("1.6", "2.0.1", "2.1"):
+    version = text(body, "ocppVersion")
+    if version not in ("1.6", "2.0.1", "2.1"):
         raise invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")
-    form = PASSWORD_16 if body["ocppVersion"] == "1.6" else PASSWORD_2X
-    if not form.fullmatch(body.get("basicAuthPassword", "0" * 32)):
+    form = PASSWORD_16 if version == "1.6" else PASSWORD_2X
+    password = text(body, "basicAuthPassword")
+    if "basicAuthPassword" in body and not form.fullmatch(password):
         raise invalid("basicAuthPassword: not valid in this version of OCPP")
     if body.get("securityProfile", 0) != 0:
         raise not_supported("My CSMS has no API for security profiles")
 
     csms("PUT", f"/stations/{encode(station_id)}",
-         {"ocppVersion": body["ocppVersion"]})
+         {"ocppVersion": version})
     return 204
 # endregion
 
@@ -116,6 +118,8 @@ STATUSES_2X = STATUSES_16 | {
 # Each version of OCPP has its own rules for an id token.
 TYPES_201 = {"Central", "eMAID", "ISO14443", "ISO15693", "KeyCode", "Local",
              "MacAddress"}
+# An identifierString of OCPP 2.0.1 and 2.1.
+IDENTIFIER = re.compile(r"[a-zA-Z0-9*_=:+|@.-]+")
 MAX_TOKEN = {"1.6": 20, "2.0.1": 36, "2.1": 255}
 TOKEN_MEMBERS = {
     "1.6": ("parentIdTag",),
@@ -125,28 +129,35 @@ TOKEN_MEMBERS = {
 
 
 def check_token(token, body):
-    version = body.get("ocppVersion")
+    version = text(body, "ocppVersion")
     if version not in MAX_TOKEN:
         raise invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")
     check_members(body, "ocppVersion", "status", "expiryDate",
                   *TOKEN_MEMBERS[version])
     statuses = STATUSES_16 if version == "1.6" else STATUSES_2X
-    if body.get("status") not in statuses:
+    if text(body, "status") not in statuses:
         raise invalid(f"status: want one of {sorted(statuses)}")
-    check_id(version, token, body.get("type", ""))
+    check_id(version, token, text(body, "type"))
     if "groupIdToken" in body:
         group = body["groupIdToken"]
+        if not isinstance(group, dict):
+            raise invalid("groupIdToken: want an object")
         check_members(group, "idToken", "type")
-        check_id(version, group.get("idToken", ""), group.get("type", ""))
+        check_id(version, text(group, "idToken"), text(group, "type"))
 
 
 def check_id(version, token, kind):
     if not 1 <= len(token) <= MAX_TOKEN[version]:
         raise invalid(f"the id token: want 1 to {MAX_TOKEN[version]} characters")
+    if version != "1.6" and not IDENTIFIER.fullmatch(token):
+        raise invalid("the id token: want an identifierString")
     if version == "2.0.1" and kind not in TYPES_201:
         raise invalid(f"type: want one of {sorted(TYPES_201)}")
     if version == "2.1" and not 1 <= len(kind) <= 20:
         raise invalid("type: want 1 to 20 characters")
+    # Its idToken is empty, so there is nothing to provision.
+    if kind == "NoAuthorization":
+        raise invalid("type: NoAuthorization has no id token")
 
 
 def provision_id_token(token, body):
@@ -247,6 +258,12 @@ def check_members(body, *known):
     for member in body:
         if member not in known:
             raise invalid(f"{member}: the contract has no such member")
+
+
+def text(body, member):
+    """Return the text of a member, or "" when it is absent or no text."""
+    value = body.get(member)
+    return value if isinstance(value, str) else ""
 
 
 def route(method, target, body):

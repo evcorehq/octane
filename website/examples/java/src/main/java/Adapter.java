@@ -139,6 +139,9 @@ public final class Adapter {
   static final List<String> TYPES_201 = List.of("Central", "eMAID", "ISO14443", "ISO15693",
       "KeyCode", "Local", "MacAddress");
 
+  /** An identifierString of OCPP 2.0.1 and 2.1. */
+  static final String IDENTIFIER = "[a-zA-Z0-9*_=:+|@.-]+";
+
   /** Each version of OCPP has its own rules for an id token. */
   static void checkToken(String token, ObjectNode body) {
     String version = text(body, "ocppVersion");
@@ -164,7 +167,10 @@ public final class Adapter {
       throw invalid("status: want one of " + statuses);
     }
     checkId(version, max, token, text(body, "type"));
-    if (body.get("groupIdToken") instanceof ObjectNode group) {
+    if (body.has("groupIdToken")) {
+      if (!(body.get("groupIdToken") instanceof ObjectNode group)) {
+        throw invalid("groupIdToken: want an object");
+      }
       checkMembers(group, "idToken", "type");
       checkId(version, max, text(group, "idToken"), text(group, "type"));
     }
@@ -174,11 +180,18 @@ public final class Adapter {
     if (token.isEmpty() || token.length() > max) {
       throw invalid("the id token: want 1 to " + max + " characters");
     }
+    if (!version.equals("1.6") && !token.matches(IDENTIFIER)) {
+      throw invalid("the id token: want an identifierString");
+    }
     if (version.equals("2.0.1") && !TYPES_201.contains(type)) {
       throw invalid("type: want one of " + TYPES_201);
     }
     if (version.equals("2.1") && (type.isEmpty() || type.length() > 20)) {
       throw invalid("type: want 1 to 20 characters");
+    }
+    // Its idToken is empty, so there is nothing to provision.
+    if (type.equals("NoAuthorization")) {
+      throw invalid("type: NoAuthorization has no id token");
     }
   }
 

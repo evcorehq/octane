@@ -101,6 +101,9 @@ const operations = {
     if (request.params.idToken.length > max) {
       return failure(400, 'invalid_request', `the id token has more than ${max} characters`);
     }
+    if (ocppVersion !== '1.6' && !/^[a-zA-Z0-9*_=:+|@.-]+$/.test(request.params.idToken as string)) {
+      return failure(400, 'invalid_request', 'the id token is not an identifierString');
+    }
     const [other] = Object.keys(others);
     if (other) {
       return notSupported(`My CSMS has no API for ${other}`);

@@ -79,7 +79,7 @@ async function registerStation(station: string, body: Body): Promise<number> {
     throw invalid('ocppVersion: want 1.6, 2.0.1 or 2.1');
   }
   const form = body.ocppVersion === '1.6' ? PASSWORD_16 : PASSWORD_2X;
-  if ('basicAuthPassword' in body && !form.test(body.basicAuthPassword as string)) {
+  if ('basicAuthPassword' in body && !form.test(text(body, 'basicAuthPassword'))) {
     throw invalid('basicAuthPassword: not valid in this version of OCPP');
   }
   if ((body.securityProfile ?? 0) !== 0) {
@@ -103,6 +103,8 @@ const STATUSES_2X = [
 // Each version of OCPP has its own rules for an id token.
 const TYPES_201 = ['Central', 'eMAID', 'ISO14443', 'ISO15693', 'KeyCode', 'Local',
   'MacAddress'];
+// An identifierString of OCPP 2.0.1 and 2.1.
+const IDENTIFIER = /^[a-zA-Z0-9*_=:+|@.-]+$/;
 const TOKEN_RULES = new Map([
   ['1.6', {max: 20, statuses: STATUSES_16, members: ['parentIdTag']}],
   ['2.0.1', {max: 36, statuses: STATUSES_2X, members: ['type', 'groupIdToken']}],
@@ -119,23 +121,33 @@ function checkToken(token: string, body: Body): void {
   if (!rules.statuses.includes(body.status as string)) {
     throw invalid(`status: want one of ${rules.statuses.join(', ')}`);
   }
-  checkId(version, rules.max, token, body.type as string);
+  checkId(version, rules.max, token, text(body, 'type'));
   if ('groupIdToken' in body) {
-    const group = body.groupIdToken as Body;
+    if (!isObject(body.groupIdToken)) {
+      throw invalid('groupIdToken: want an object');
+    }
+    const group = body.groupIdToken;
     checkMembers(group, 'idToken', 'type');
-    checkId(version, rules.max, group.idToken as string, group.type as string);
+    checkId(version, rules.max, text(group, 'idToken'), text(group, 'type'));
   }
 }
 
-function checkId(version: string, max: number, token = '', type = ''): void {
+function checkId(version: string, max: number, token: string, type: string): void {
   if (token.length < 1 || token.length > max) {
     throw invalid(`the id token: want 1 to ${max} characters`);
+  }
+  if (version !== '1.6' && !IDENTIFIER.test(token)) {
+    throw invalid('the id token: want an identifierString');
   }
   if (version === '2.0.1' && !TYPES_201.includes(type)) {
     throw invalid(`type: want one of ${TYPES_201.join(', ')}`);
   }
   if (version === '2.1' && (type.length < 1 || type.length > 20)) {
     throw invalid('type: want 1 to 20 characters');
+  }
+  // Its idToken is empty, so there is nothing to provision.
+  if (type === 'NoAuthorization') {
+    throw invalid('type: NoAuthorization has no id token');
   }
 }
 
@@ -237,6 +249,16 @@ function checkMembers(body: Body, ...known: string[]): void {
   }
 }
 
+/** Returns the text of a member, or '' when it is absent or no text. */
+function text(body: Body, member: string): string {
+  const value = body[member];
+  return typeof value === 'string' ? value : '';
+}
+
+function isObject(value: unknown): value is Body {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function decode(part: string): string {
   try {
     return decodeURIComponent(part);
@@ -277,10 +299,10 @@ async function read(request: IncomingMessage): Promise<Body> {
   } catch (error) {
     throw invalid(`the body is not JSON: ${error}`);
   }
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+  if (!isObject(body)) {
     throw invalid('the body is not a JSON object');
   }
-  return body as Body;
+  return body;
 }
 
 const server = createServer(async (request, response) => {

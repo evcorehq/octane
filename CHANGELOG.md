@@ -35,7 +35,7 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   0049).
 - `octane adapter check` sends id tokens of each OCPP version. It also sends tokens,
   commands and passwords that break the rules of their version, such as the type `VIN` in
-  OCPP 2.0.1.
+  OCPP 2.0.1, the type `NoAuthorization`, or a member that is `null`.
 - The step `the operator has provisioned id token "..." with status "..."` exists only in
   OCPP 1.6. In OCPP 2.0.1 and 2.1 an id token always has a type (ADR 0049).
 - In the stories `chargingprofile_resume_powerfailure` and

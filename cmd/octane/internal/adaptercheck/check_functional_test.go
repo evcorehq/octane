@@ -70,7 +70,13 @@ func allowed(req *http.Request) bool {
 // allowedStation tells whether the password of a station has the form of its OCPP
 // version, as far as the check asks for it.
 func allowedStation(body map[string]any) bool {
-	password, hasPassword := body["basicAuthPassword"].(string)
+	password, isText := body["basicAuthPassword"].(string)
+	_, hasPassword := body["basicAuthPassword"]
+
+	if hasPassword && !isText || strings.HasSuffix(password, "\n") {
+		return false
+	}
+
 	if body["ocppVersion"] != "1.6" || !hasPassword {
 		return body["ocppVersion"] != nil && (!hasPassword || len(password) >= 16)
 	}
@@ -84,9 +90,9 @@ func allowedStation(body map[string]any) bool {
 // as the check asks for it.
 func allowedCommand(action, version string) bool {
 	switch action {
-	case "ChangeConfiguration":
+	case "GetConfiguration":
 		return version == "1.6"
-	case "SetDefaultTariff":
+	case "ClearTariffs":
 		return version == "2.1"
 	default:
 		return version != ""
@@ -96,17 +102,21 @@ func allowedCommand(action, version string) bool {
 // allowedToken tells whether an id token follows the rules of its OCPP version,
 // as far as the check asks for them.
 func allowedToken(idToken string, body map[string]any) bool {
-	if group, ok := body["groupIdToken"].(map[string]any); ok && group["type"] == nil {
-		return false
+	if value, hasGroup := body["groupIdToken"]; hasGroup {
+		group, isObject := value.(map[string]any)
+		if !isObject || group["type"] == nil || group["idToken"] != "OCTANE-GROUP" {
+			return false
+		}
 	}
 
 	switch body["ocppVersion"] {
 	case "1.6":
 		return body["type"] == nil
 	case "2.0.1":
-		return len(idToken) <= 36 && body["type"] != nil && body["type"] != "VIN" && body["account"] == nil
+		return len(idToken) <= 36 && !strings.Contains(idToken, "/") &&
+			body["type"] != nil && body["type"] != "VIN" && body["account"] == nil
 	case "2.1":
-		return body["type"] != nil
+		return body["type"] != nil && body["type"] != "NoAuthorization"
 	default:
 		return false
 	}
@@ -189,9 +199,15 @@ func TestRun_RulesOfItsVersion(t *testing.T) {
 		"Refuse an id token of OCPP 2.0.1 with a type of OCPP 2.1",
 		"Refuse an id token of OCPP 2.0.1 with an account",
 		"Refuse an id token of OCPP 2.0.1 with 37 characters",
+		"Refuse an id token of OCPP 2.0.1 with a slash",
+		"Refuse an id token with the type NoAuthorization",
 		"Refuse a group of an id token without a type",
+		"Refuse a group of an id token that is null",
+		"Refuse a group of an id token with a space",
 		"Refuse a password of OCPP 1.6 that is not hexadecimal",
 		"Refuse a password of OCPP 2.1 with 15 characters",
+		"Refuse a password with a line feed at its end",
+		"Refuse a password that is null",
 		"Refuse a command without an OCPP version",
 		"Refuse a command of OCPP 1.6 for OCPP 2.0.1",
 		"Refuse a command of OCPP 2.1 for OCPP 2.0.1",

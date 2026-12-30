@@ -122,16 +122,21 @@ impl Adapter {
 // endregion
 
 // region register
+/// Whether each character is one of an identifierString or a passwordString of OCPP 2.x.
+fn is_identifier(text: &str) -> bool {
+    text.chars()
+        .all(|c| c.is_ascii_alphanumeric() || "*-_=:+|@.".contains(c))
+}
+
 /// Whether a password is its 16 to 20 bytes as hexadecimal digits in OCPP 1.6, or a
 /// text of 16 to 64 characters in OCPP 2.x.
 fn is_password(version: &str, password: &str) -> bool {
-    let allowed = |c: char| c.is_ascii_alphanumeric() || "*-_=:+|@.".contains(c);
     match version {
         "1.6" => {
             matches!(password.len(), 32 | 34 | 36 | 38 | 40)
                 && password.chars().all(|c| c.is_ascii_hexdigit())
         }
-        _ => (16..=64).contains(&password.len()) && password.chars().all(allowed),
+        _ => (16..=64).contains(&password.len()) && is_identifier(password),
     }
 }
 
@@ -217,7 +222,10 @@ fn check_token(token: &str, body: &Body) -> Result<(), Failure> {
         )));
     }
     check_id(version, max, token, text(body, "type"))?;
-    if let Some(group) = body.get("groupIdToken").and_then(Value::as_object) {
+    if let Some(group) = body.get("groupIdToken") {
+        let Some(group) = group.as_object() else {
+            return Err(Failure::invalid("groupIdToken: want an object"));
+        };
         check_members(group, &["idToken", "type"])?;
         check_id(version, max, text(group, "idToken"), text(group, "type"))?;
     }
@@ -230,11 +238,18 @@ fn check_id(version: &str, max: usize, token: &str, kind: &str) -> Result<(), Fa
             "the id token: want 1 to {max} characters"
         )));
     }
+    if version != "1.6" && !is_identifier(token) {
+        return Err(Failure::invalid("the id token: want an identifierString"));
+    }
     if version == "2.0.1" && !TYPES_201.contains(&kind) {
         return Err(Failure::invalid(format!("type: want one of {TYPES_201:?}")));
     }
     if version == "2.1" && !(1..=20).contains(&kind.len()) {
         return Err(Failure::invalid("type: want 1 to 20 characters"));
+    }
+    // Its idToken is empty, so there is nothing to provision.
+    if kind == "NoAuthorization" {
+        return Err(Failure::invalid("type: NoAuthorization has no id token"));
     }
     Ok(())
 }
