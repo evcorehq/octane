@@ -83,7 +83,7 @@ jobs:
       # The version is pinned so a new release cannot turn CI red without a
       # code change. Bump it deliberately. It includes staticcheck.
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15.0
           args: --config golangci.yml --build-tags=e2e --timeout 5m
