@@ -35,7 +35,9 @@ updates:
       - "aasanchez"
 
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "cron"
       cronjob: "0 0 1 */2 *"
