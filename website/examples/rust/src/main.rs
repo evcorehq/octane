@@ -233,7 +233,7 @@ fn check_token(token: &str, body: &Body) -> Result<(), Failure> {
 }
 
 fn check_id(version: &str, max: usize, token: &str, kind: &str) -> Result<(), Failure> {
-    if !(1..=max).contains(&token.len()) {
+    if !(1..=max).contains(&token.chars().count()) {
         return Err(Failure::invalid(format!(
             "the id token: want 1 to {max} characters"
         )));
@@ -244,7 +244,7 @@ fn check_id(version: &str, max: usize, token: &str, kind: &str) -> Result<(), Fa
     if version == "2.0.1" && !TYPES_201.contains(&kind) {
         return Err(Failure::invalid(format!("type: want one of {TYPES_201:?}")));
     }
-    if version == "2.1" && !(1..=20).contains(&kind.len()) {
+    if version == "2.1" && !(1..=20).contains(&kind.chars().count()) {
         return Err(Failure::invalid("type: want 1 to 20 characters"));
     }
     // Its idToken is empty, so there is nothing to provision.

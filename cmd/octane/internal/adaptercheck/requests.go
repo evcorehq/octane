@@ -16,6 +16,9 @@ const (
 	// oddCardPath holds the id token OCTANE/CHECK?%, with characters that an
 	// adapter has to decode and that a CSMS may not take.
 	oddCardPath = "/v1/id-tokens/OCTANE%2FCHECK%3F%25"
+	// slashCardPath holds the id token OCTANE/CHECK. The slash is its only
+	// character that an identifierString does not allow.
+	slashCardPath = "/v1/id-tokens/OCTANE%2FCHECK"
 	// longCardPath holds an id token of 37 characters, one more than OCPP 2.0.1
 	// allows (Part 2, section 2.28).
 	longCardPath = "/v1/id-tokens/OCTANE-CHECK-0123456789-0123456789-01"
@@ -174,7 +177,7 @@ func wrongRequests() []request {
 			`{"ocppVersion":"2.0.1","status":"Accepted","type":"ISO14443","account":{"balance":10}}`),
 		wrong("Refuse an id token of OCPP 2.0.1 with 37 characters", http.MethodPut, longCardPath,
 			`{"ocppVersion":"2.0.1","status":"Accepted","type":"Central"}`),
-		wrong("Refuse an id token of OCPP 2.0.1 with a slash", http.MethodPut, oddCardPath,
+		wrong("Refuse an id token of OCPP 2.0.1 with a slash", http.MethodPut, slashCardPath,
 			`{"ocppVersion":"2.0.1","status":"Accepted","type":"Central"}`),
 		wrong("Refuse an id token with the type NoAuthorization", http.MethodPut, cardPath,
 			`{"ocppVersion":"2.1","status":"Accepted","type":"NoAuthorization"}`),
