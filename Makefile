@@ -33,6 +33,7 @@ SHELL       := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
 PKG := ./...
+STRICTNESS := ./test/strictness
 BIN := ./bin/octane
 
 .DEFAULT_GOAL := help
@@ -104,6 +105,10 @@ test-coverage: ## Every level once, under -race, each package held to COVER_FLOO
 	TESTDB_REQUIRE_DOCKER=1 OCTANE_REQUIRE_XMLLINT=1 $(GO) test -mod=readonly -race -count=1 -covermode=atomic \
 		-coverprofile=reports/coverage.out $(PKG) | tee reports/test.txt
 	$(COVERFLOOR) -floor $(COVER_FLOOR) -cmd-floor $(COVER_FLOOR_CMD) -skip '$(COVER_SKIP)' reports/test.txt
+
+.PHONY: test-strictness
+test-strictness: ## The strictness suite only, under -race: each story against right and wrong CSMSs.
+	$(GO) test -mod=readonly -race -count=1 $(STRICTNESS)
 
 .PHONY: test-coverage-html
 test-coverage-html: test-coverage ## Write the coverage report to reports/coverage.html.
