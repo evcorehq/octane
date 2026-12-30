@@ -382,7 +382,12 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(ctx, call.method, c.endpoint(call.query, segments...), bytes.NewReader(encoded))
+	req, err := http.NewRequestWithContext(
+		ctx,
+		call.method,
+		c.endpoint(call.query, segments...),
+		bytes.NewReader(encoded),
+	)
 	if err != nil {
 		return fmt.Errorf("control: %s: build request: %w", operation, err)
 	}

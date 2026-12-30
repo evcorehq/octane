@@ -378,10 +378,10 @@ func TestClientUnreachable(t *testing.T) {
 	t.Parallel()
 
 	server := httptest.NewServer(http.NotFoundHandler())
-	url := server.URL
+	address := server.URL
 	server.Close()
 
-	client, err := control.New(url, "", nil)
+	client, err := control.New(address, "", nil)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -453,10 +453,18 @@ func TestClientInvalidArguments(t *testing.T) {
 			})
 		},
 		"command with array payload": func() error {
-			return client.SendCommand(ctx, "CP01", api.Command{OCPPVersion: "1.6", Action: "Reset", Payload: json.RawMessage(`[1]`)})
+			return client.SendCommand(
+				ctx,
+				"CP01",
+				api.Command{OCPPVersion: "1.6", Action: "Reset", Payload: json.RawMessage(`[1]`)},
+			)
 		},
 		"command with null payload": func() error {
-			return client.SendCommand(ctx, "CP01", api.Command{OCPPVersion: "1.6", Action: "Reset", Payload: json.RawMessage(`null`)})
+			return client.SendCommand(
+				ctx,
+				"CP01",
+				api.Command{OCPPVersion: "1.6", Action: "Reset", Payload: json.RawMessage(`null`)},
+			)
 		},
 	}
 

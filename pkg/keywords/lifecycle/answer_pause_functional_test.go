@@ -36,7 +36,11 @@ func Test_AskCommand_afterAnswer(t *testing.T) {
 			begin := time.Now()
 
 			err := lifecycle.AskCommand(ctx, state, lifecycle.Command{
-				Station: stationHandle, Version: api.OCPP16, Action: "ClearCache", Payload: json.RawMessage(`{}`), Shown: `{}`,
+				Station: stationHandle,
+				Version: api.OCPP16,
+				Action:  "ClearCache",
+				Payload: json.RawMessage(`{}`),
+				Shown:   `{}`,
 			})
 
 			return time.Since(begin), err
