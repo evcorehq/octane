@@ -213,9 +213,9 @@ static class Operations
             throw Failure.Invalid($"status: want one of {string.Join(", ", rules.Statuses)}");
         }
         CheckId(version, rules.Max, token, Server.Text(body, "type"));
-        if (body.ContainsKey("groupIdToken"))
+        if (body.TryGetPropertyValue("groupIdToken", out var value))
         {
-            if (body["groupIdToken"] is not JsonObject group)
+            if (value is not JsonObject group)
             {
                 throw Failure.Invalid("groupIdToken: want an object");
             }
