@@ -24,6 +24,9 @@ Each link opens the program, whose first lines list its settings. An adapter her
 nothing about how well the CSMS follows OCPP. To measure that with Docker only, see
 [Reproduce a score](https://github.com/evcorehq/octaneadapters/blob/main/docs/reproduce-a-score.md).
 
+OCTANE v0.6.0 needs octaneadapters v0.6.0 or later, because the requests name the OCPP
+version of each id token and command. An older adapter refuses every id token.
+
 ## Use one
 
 1. Start the CSMS, then its adapter. This example is for EVtivity:

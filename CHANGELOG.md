@@ -9,6 +9,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+OCTANE and its control adapters follow the rules of each OCPP version for id tokens,
+commands and passwords. This version needs adapters that do the same: octaneadapters v0.6.0
+or later, or an adapter of your own with the changes below.
+
 ### Added
 
 - A station of OCPP 2.0.1 or 2.1 reports the charging profiles that it accepted when the
