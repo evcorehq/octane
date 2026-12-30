@@ -74,8 +74,8 @@ github.com/dlclark/regexp2 v1.11.0 h1:G/nrcoOa7ZXlpoa/91N3X7mM3r8eIlMBBJZvsz/mxK
 github.com/dlclark/regexp2 v1.11.0/go.mod h1:DHkYz0B9wPfa6wondMfaivmHpzrQ3v9q8cnmRbL6yW8=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
-github.com/evcorehq/ocpp16j v1.1.1-0.20261225000056-aa6f7dc6751c h1:eMxWeSWdPln0KC+vbVSrmlbkyf0QfobIoesn36QuHY8=
-github.com/evcorehq/ocpp16j v1.1.1-0.20261225000056-aa6f7dc6751c/go.mod h1:2Q+sM8CyQFWOdsxwGqp/h/AkBg+b5wNOzXDHByhdPnY=
+github.com/evcorehq/ocpp16j v1.2.0 h1:MBLDpJTfD187uCM0T6hcZvRTH0g8psVH20x8MWDblkM=
+github.com/evcorehq/ocpp16j v1.2.0/go.mod h1:2Q+sM8CyQFWOdsxwGqp/h/AkBg+b5wNOzXDHByhdPnY=
 github.com/evcorehq/ocpp16messages v1.3.0 h1:K+hdKToe30+EAZrEU2YOStqet4NMnd1UJXtPgWtHfLk=
 github.com/evcorehq/ocpp16messages v1.3.0/go.mod h1:Cc/hUcK+WlazZKgxEJYijISXFCMwA+XYd3zzt8nihQ0=
 github.com/evcorehq/ocpp16types v1.2.0 h1:HK7fqyYlL7GiGoeNqcDhKw3Ni8yIqxtC3JNaJ0wDDY4=
