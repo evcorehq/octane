@@ -11,7 +11,7 @@ stories:
 
 ```bash
 go install github.com/evcorehq/octane/cmd/octane@latest
-git clone --branch v0.5.0 https://github.com/evcorehq/octane
+git clone --branch v0.6.0 https://github.com/evcorehq/octane
 cd octane
 ```
 
