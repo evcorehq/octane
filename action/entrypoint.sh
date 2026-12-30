@@ -18,6 +18,9 @@
 
 set -euo pipefail
 
+# Bash 3.2 of macOS takes an empty array for an unset variable. A list that can
+# be empty is therefore written as ${LIST[@]+"${LIST[@]}"}.
+
 # The tests of this script set another program.
 OCTANE_BIN="${OCTANE_BIN:-/usr/local/bin/octane}"
 
@@ -93,7 +96,7 @@ add_flag --ocpp-version "${INPUT_OCPP_VERSION:-}"
 add_filter() {
     local flag="$1" values value
     read -r -d '' -a values <<< "$2" || true
-    for value in "${values[@]}"; do
+    for value in ${values[@]+"${values[@]}"}; do
         RUN_ARGS+=("${flag}" "${value}")
     done
 }
@@ -139,7 +142,8 @@ reports() {
 REPORTS_BEFORE="$(reports)"
 
 set +e
-"${OCTANE_BIN}" "${GLOBAL_ARGS[@]}" run "${RUN_ARGS[@]}" "${STORY_PATHS[@]}"
+"${OCTANE_BIN}" ${GLOBAL_ARGS[@]+"${GLOBAL_ARGS[@]}"} run "${RUN_ARGS[@]}" \
+    ${STORY_PATHS[@]+"${STORY_PATHS[@]}"}
 OCTANE_EXIT=$?
 set -e
 

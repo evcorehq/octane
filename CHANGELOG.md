@@ -9,6 +9,12 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Fixed
+
+- `make check` and `make test-scripts` pass with the Bash 3.2 of macOS. Before, 19 of the 32
+  tests of the shell scripts failed, because `action/entrypoint.sh` read empty lists in a
+  way that only later versions of Bash accept.
+
 ## [0.6.0] - 2026-12-30
 
 OCTANE and its control adapters follow the rules of each OCPP version for id tokens,
