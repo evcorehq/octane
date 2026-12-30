@@ -428,8 +428,8 @@ type StationRegistration struct {
 // The rules for the password of a station: security profile 1 and 2 have a
 // requirement each, in all OCPP versions.
 const (
-	passwordRequirement    = "A00.FR.205"
-	passwordRequirementTLS = "A00.FR.304"
+	requirementProfile1 = "A00.FR.205"
+	requirementProfile2 = "A00.FR.304"
 )
 
 var (
@@ -441,9 +441,9 @@ var (
 // form of BasicAuthPassword. One that breaks the rules of OCPPVersion gives a
 // [RequirementError] without the password (ADR 0050).
 func (r StationRegistration) CheckPassword(password string) error {
-	broken := &RequirementError{Requirement: passwordRequirement, Err: errMadeText}
+	broken := &RequirementError{Requirement: requirementProfile1, Err: errMadeText}
 	if r.SecurityProfile == SecurityProfileTLS {
-		broken.Requirement = passwordRequirementTLS
+		broken.Requirement = requirementProfile2
 	}
 
 	if r.OCPPVersion != OCPP16.String() {

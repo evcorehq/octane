@@ -51,7 +51,8 @@ func TestClientRegisterStation_passwordOfTheCSMS(t *testing.T) {
 				t.Errorf("password %q, error %v; want %q, %v", got, err, test.want, test.err)
 			}
 
-			if err != nil && (strings.Contains(err.Error(), "made") || strings.Contains(err.Error(), "6d6164652d62792d7468652d63736d73")) {
+			if err != nil &&
+				(strings.Contains(err.Error(), "made") || strings.Contains(err.Error(), "6d6164652d62792d7468652d63736d73")) {
 				t.Errorf("the error has the answer: %v", err)
 			}
 
@@ -66,7 +67,12 @@ func TestClientRegisterStation_passwordOfTheCSMS(t *testing.T) {
 func TestClientRegisterStation_passwordNotUsed(t *testing.T) {
 	t.Parallel()
 
-	client := newClient(t, &fakeAdapter{status: http.StatusOK, body: `{"basicAuthPassword":"6d6164652d62792d7468652d63736d73"}`}, "", "")
+	client := newClient(
+		t,
+		&fakeAdapter{status: http.StatusOK, body: `{"basicAuthPassword":"6d6164652d62792d7468652d63736d73"}`},
+		"",
+		"",
+	)
 
 	if err := client.RegisterStation(t.Context(), "CP01", version16()); err != nil {
 		t.Errorf("RegisterStation: %v", err)
@@ -77,7 +83,12 @@ func TestClientRegisterStation_passwordNotUsed(t *testing.T) {
 func TestClientRegisterStation_textPassword(t *testing.T) {
 	t.Parallel()
 
-	client := newClient(t, &fakeAdapter{status: http.StatusOK, body: `{"basicAuthPassword":"made-by-the-csms"}`}, "", "")
+	client := newClient(
+		t,
+		&fakeAdapter{status: http.StatusOK, body: `{"basicAuthPassword":"made-by-the-csms"}`},
+		"",
+		"",
+	)
 
 	got := ""
 

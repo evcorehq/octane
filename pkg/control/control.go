@@ -380,22 +380,7 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode == http.StatusOK && call.answer != nil {
-		answer, err := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
-		if err != nil {
-			// Without the error, which can hold a part of the answer.
-			err = errNotRead
-		} else {
-			err = call.answer(answer)
-		}
-
-		switch {
-		case err == nil:
-			return nil
-		case len(api.BrokenRequirements(err)) > 0:
-			return fmt.Errorf("control: %s: %w", operation, err)
-		default:
-			return fmt.Errorf("control: %s: %w: %w", operation, api.ErrSetup, err)
-		}
+		return call.readAnswer(resp.Body)
 	}
 
 	if resp.StatusCode == call.want {
@@ -405,6 +390,27 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 	}
 
 	return decodeError(operation, resp)
+}
+
+// readAnswer reads the body of an answer 200. An answer that breaks the
+// specification is a fault of the CSMS, and any other error one of the setup.
+func (e exchange) readAnswer(body io.Reader) error {
+	answer, err := io.ReadAll(io.LimitReader(body, maxErrorBody))
+	if err != nil {
+		// Without the error, which can hold a part of the answer.
+		return fmt.Errorf("control: %s: %w: %w", e.operation, api.ErrSetup, errNotRead)
+	}
+
+	err = e.answer(answer)
+
+	switch {
+	case err == nil:
+		return nil
+	case len(api.BrokenRequirements(err)) > 0:
+		return fmt.Errorf("control: %s: %w", e.operation, err)
+	default:
+		return fmt.Errorf("control: %s: %w: %w", e.operation, api.ErrSetup, err)
+	}
 }
 
 // endpoint joins escaped path segments to the base URL under /v1.
