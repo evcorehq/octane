@@ -9,6 +9,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Fixed
+
+- The script of the action, `action/entrypoint.sh`, runs with the Bash 3.2 of macOS. So
+  `make check` passes there without another Bash.
+
 ## [0.6.0] - 2026-12-30
 
 OCTANE and its control adapters follow the rules of each OCPP version for id tokens,
