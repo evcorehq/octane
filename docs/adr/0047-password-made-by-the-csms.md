@@ -7,6 +7,7 @@
   adaptation) — kept
 - **Amends:** ADR 0021 (the answer to the registration of a station), ADR 0027
   (where the password of a station comes from)
+- **Amended by:** ADR 0050 (the password follows the rules of the OCPP version)
 
 ## Context
 

@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/evcorehq/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // maxAnswer is the largest answer that the check reads.
@@ -196,6 +197,16 @@ func judgePassword(want request, body []byte) (Status, string) {
 
 	if _, err := hex.DecodeString(answer.Password); want.hexadecimal && err != nil {
 		return Breaks, "the basicAuthPassword is not in hexadecimal form"
+	}
+
+	version := api.OCPP21
+	if want.hexadecimal {
+		version = api.OCPP16
+	}
+
+	registration := api.StationRegistration{OCPPVersion: version.String()}
+	if err := registration.CheckPassword(answer.Password); err != nil {
+		return Breaks, strings.Join(api.BrokenRequirements(err), ", ") + ": " + err.Error()
 	}
 
 	return Works, "the CSMS made the password itself"
