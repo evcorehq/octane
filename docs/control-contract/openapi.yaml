@@ -386,7 +386,10 @@ components:
           minLength: 1
           description: |
             The password that the station uses from now on, in the form of
-            basicAuthPassword in the request.
+            basicAuthPassword in the request. For OCPP 1.6 that is the value
+            of AuthorizationKey: 32 to 40 hexadecimal digits, for 16 to 20
+            bytes. For OCPP 2.x it is a passwordString of 16 to 64
+            characters.
     Station:
       description: |
         ocppVersion says which version of OCPP the station speaks from now on. It

@@ -214,6 +214,10 @@ func TestRun_PasswordOfCSMS(t *testing.T) {
 	for body, want := range map[string]struct{ ocpp16, ocpp21 adaptercheck.Status }{
 		`{"basicAuthPassword":"made-by-the-csms"}`:                 {breaks, works},
 		`{"basicAuthPassword":"6d6164652d62792d7468652d63736d73"}`: {works, works},
+		// 40 bytes: too long for OCPP 1.6.
+		`{"basicAuthPassword":"` + strings.Repeat("6d", 40) + `"}`: {breaks, breaks},
+		`{"basicAuthPassword":"made by the csms"}`:                 {breaks, breaks},
+		`{"basicAuthPassword":"6d616465"}`:                         {breaks, breaks},
 		`{"basicAuthPassword":""}`:                                 {breaks, breaks},
 		`{}`:                                                       {breaks, breaks},
 		``:                                                         {breaks, breaks},

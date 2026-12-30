@@ -12,7 +12,7 @@
 >
 > **Audience:** engineers, certification reviewers, and contributors.
 >
-> **Scope:** OCTANE v0. Decisions tracked through ADR 0049.
+> **Scope:** OCTANE v0. Decisions tracked through ADR 0050.
 > **Last reviewed:** 2026-12-29
 
 ---
@@ -821,7 +821,7 @@ octane/
 
 ## 15. ADR index
 
-The ADRs are numbered 0001–0049. Number 0017 is not used. ADR 0001 is
+The ADRs are numbered 0001–0050. Number 0017 is not used. ADR 0001 is
 superseded by ADR 0023. ADRs 0002–0004 have status Proposed; the others
 are Accepted.
 
@@ -875,6 +875,7 @@ are Accepted.
 | 0047 | The CSMS Can Make the Password of a Station                                    |
 | 0048 | The Operator Sets the Security Profile of the Stations                         |
 | 0049 | The Control Contract Follows the OCPP Version                                  |
+| 0050 | A Password That the CSMS Made Follows the Specification                        |
 
 Decisions that are implemented but not yet recorded as ADRs:
 

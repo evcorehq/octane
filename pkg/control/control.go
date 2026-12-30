@@ -178,7 +178,8 @@ func (c *Client) RegisterStation(ctx context.Context, stationID string, station 
 }
 
 // usePassword gives the station the password in answer, which the CSMS made. For
-// OCPP 1.6 it must have the form of the configuration key AuthorizationKey. The
+// OCPP 1.6 it must have the form of the configuration key AuthorizationKey. A
+// password that breaks the specification is a fault of the CSMS (ADR 0050). The
 // errors don't hold the answer, because that can hold a password.
 func usePassword(answer []byte, station api.StationRegistration) error {
 	var made struct {
@@ -195,6 +196,10 @@ func usePassword(answer []byte, station api.StationRegistration) error {
 
 	if _, err := hex.DecodeString(made.BasicAuthPassword); station.OCPPVersion == ocppVersion16 && err != nil {
 		return errNotHex
+	}
+
+	if err := station.CheckPassword(made.BasicAuthPassword); err != nil {
+		return err //nolint:wrapcheck // exchange names the operation
 	}
 
 	if station.UsePassword != nil {
@@ -407,19 +412,7 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode == http.StatusOK && call.answer != nil {
-		answer, err := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
-		if err != nil {
-			// Without the error, which can hold a part of the answer.
-			err = errNotRead
-		} else {
-			err = call.answer(answer)
-		}
-
-		if err != nil {
-			return fmt.Errorf("control: %s: %w: %w", operation, api.ErrSetup, err)
-		}
-
-		return nil
+		return call.readAnswer(resp.Body)
 	}
 
 	if resp.StatusCode == call.want {
@@ -429,6 +422,27 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 	}
 
 	return decodeError(operation, resp)
+}
+
+// readAnswer reads the body of an answer 200. An answer that breaks the
+// specification is a fault of the CSMS, and any other error one of the setup.
+func (e exchange) readAnswer(body io.Reader) error {
+	answer, err := io.ReadAll(io.LimitReader(body, maxErrorBody))
+	if err != nil {
+		// Without the error, which can hold a part of the answer.
+		return fmt.Errorf("control: %s: %w: %w", e.operation, api.ErrSetup, errNotRead)
+	}
+
+	err = e.answer(answer)
+
+	switch {
+	case err == nil:
+		return nil
+	case len(api.BrokenRequirements(err)) > 0:
+		return fmt.Errorf("control: %s: %w", e.operation, err)
+	default:
+		return fmt.Errorf("control: %s: %w: %w", e.operation, api.ErrSetup, err)
+	}
 }
 
 // endpoint joins escaped path segments to the base URL under /v1, and adds query.

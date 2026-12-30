@@ -47,6 +47,10 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
   does not know, which section 5.12 of OCPP 1.6 does not ask for. So a CSMS that checks the
   transaction first, such as SteVe, can pass. The parameter `unknown_transactionId` is gone
   from `octane.yml`.
+- OCTANE checks the password that a CSMS makes for a station: 16 to 20 bytes for OCPP 1.6,
+  and a passwordString of 16 to 64 characters for OCPP 2.0.1 and 2.1. A password that breaks
+  these rules fails the step, and the report names the requirement A00.FR.205 or A00.FR.304.
+  `octane adapter check` reports it too (ADR 0050).
 
 ## [0.5.0] - 2026-12-29
 
