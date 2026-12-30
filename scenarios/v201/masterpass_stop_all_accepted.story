@@ -20,7 +20,7 @@ Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
     And   the operator has provisioned id token "MASTERPASS01" of type "Central" with status "Accepted"
-    And   the operator has provisioned id token "04CCCC01" of type "ISO14443" in group "MASTERPASS01" with status "Accepted"
+    And   the operator has provisioned id token "04CCCC01" of type "ISO14443" in group "MASTERPASS01" of type "Central" with status "Accepted"
     And   the operator has provisioned id token "04A1B2C3" of type "ISO14443" with status "Accepted"
     And   the operator has provisioned id token "04D4E5F6" of type "ISO14443" with status "Accepted"
 

@@ -111,7 +111,11 @@ func commandArrives(ctx context.Context, endpoint string, security api.Security,
 	asked := make(chan error, 1)
 
 	// The adapter may answer only after the station has answered the command.
-	go func() { asked <- adapter.SendCommand(ctx, Station, command, json.RawMessage("{}")) }()
+	go func() {
+		asked <- adapter.SendCommand(ctx, Station, api.Command{
+			OCPPVersion: api.OCPP16.String(), Action: command, Payload: json.RawMessage("{}"),
+		})
+	}()
 
 	arrived := make(chan error, 1)
 

@@ -111,14 +111,17 @@ func runOctane(t *testing.T, args ...string) cliResult {
 func writeFile(t *testing.T, dir, name, content string) string {
 	t.Helper()
 
-	path := filepath.Join(dir, name)
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatalf("open %s: %v", dir, err)
+	}
+	defer root.Close()
 
-	//nolint:gosec // G306/G703: the path is a test temp directory.
-	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+	if err := root.WriteFile(name, []byte(content), 0o600); err != nil {
 		t.Fatalf("write %s: %v", name, err)
 	}
 
-	return path
+	return filepath.Join(dir, name)
 }
 
 // validStoryPath is a story of the scenario library that parses.

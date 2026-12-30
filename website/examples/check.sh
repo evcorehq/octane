@@ -69,7 +69,7 @@ check() {
   # A station answers a command only after the adapter has answered.
   status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
     --max-time 3.5 --header "Authorization: Bearer ${CONTROL_TOKEN}" --data '{}' \
-    "http://127.0.0.1:${port}/v1/stations/OCTANE-CHECK/commands/TriggerMessage")" || true
+    "http://127.0.0.1:${port}/v1/stations/OCTANE-CHECK/commands/TriggerMessage?ocppVersion=2.1")" || true
   if [[ "${status}" != 202 ]]; then
     echo "${name}: a command with a late answer got ${status}, want 202" >&2
     return 1

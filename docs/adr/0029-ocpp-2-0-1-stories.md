@@ -92,8 +92,8 @@ text. They are in `pkg/keywords/lifecycle`, registered once for each version. A
 `501 not_supported`, and the story ends as `skipped` (ADR 0026).
 
 OCPP 2.0.1 gives an id token a type and a group. So the step that provisions
-one has the forms `of type "<type>"` and `of type "<type>" in group "<group>"`,
-and the control contract the optional fields `type` and `groupId`.
+one has the forms `of type "<type>"` and `of type "<type>" in group "<group>" of type
+"<type>"`, and the control contract the fields `type` and `groupIdToken` (ADR 0049).
 
 ### 6. The password of a 2.0.1 station is text
 

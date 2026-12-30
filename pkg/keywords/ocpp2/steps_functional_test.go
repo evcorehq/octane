@@ -105,7 +105,7 @@ func Test_csmsSends_andStationAnswers(t *testing.T) {
 	s := newScript()
 	s.pass(t, `the operator asks the CSMS to send Reset {"type": "OnIdle"} to station "CP01"`)
 
-	want := []string{"CP01", "Reset", `{"type":"OnIdle"}`}
+	want := []string{"CP01", "Reset", `{"type":"OnIdle"}`, "2.0.1"}
 	if calls := s.control.Calls(); len(calls) != 1 || !slices.Equal(calls[0].Args, want) {
 		t.Errorf("control calls = %v, want one with %v", calls, want)
 	}

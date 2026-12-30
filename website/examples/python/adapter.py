@@ -6,11 +6,12 @@ The guide "Build an adapter" on the OCTANE website explains each part.
 
 import json
 import os
+import re
 import threading
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import quote, unquote
+from urllib.parse import parse_qs, quote, unquote
 
 # region settings
 CSMS_URL = os.environ["CSMS_API_URL"].rstrip("/")
@@ -82,16 +83,26 @@ def csms(method, path, body):
 
 
 # region register
+# The 16 to 20 bytes of a password as hexadecimal digits, or its text.
+PASSWORD_16 = re.compile(r"([0-9a-fA-F]{2}){16,20}")
+PASSWORD_2X = re.compile(r"[a-zA-Z0-9*_=:+|@.-]{16,64}")
+
+
 def register_station(station_id, body):
     check_members(body, "ocppVersion", "securityProfile",
                   "basicAuthPassword", "serialNumber", "organizationName")
-    if body.get("ocppVersion") not in ("1.6", "2.0.1", "2.1"):
+    version = text(body, "ocppVersion")
+    if version not in ("1.6", "2.0.1", "2.1"):
         raise invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")
+    form = PASSWORD_16 if version == "1.6" else PASSWORD_2X
+    password = text(body, "basicAuthPassword")
+    if "basicAuthPassword" in body and not form.fullmatch(password):
+        raise invalid("basicAuthPassword: not valid in this version of OCPP")
     if body.get("securityProfile", 0) != 0:
         raise not_supported("My CSMS has no API for security profiles")
 
     csms("PUT", f"/stations/{encode(station_id)}",
-         {"ocppVersion": body["ocppVersion"]})
+         {"ocppVersion": version})
     return 204
 # endregion
 
@@ -104,13 +115,54 @@ STATUSES_2X = STATUSES_16 | {
 }
 
 
-def provision_id_token(token, body):
-    check_members(body, "status", "expiryDate", "parentIdTag", "type",
-                  "groupId", "account")
-    statuses = STATUSES_2X if "type" in body else STATUSES_16
-    if body.get("status") not in statuses:
+# Each version of OCPP has its own rules for an id token.
+TYPES_201 = {"Central", "eMAID", "ISO14443", "ISO15693", "KeyCode", "Local",
+             "MacAddress"}
+# An identifierString of OCPP 2.0.1 and 2.1.
+IDENTIFIER = re.compile(r"[a-zA-Z0-9*_=:+|@.-]+")
+MAX_TOKEN = {"1.6": 20, "2.0.1": 36, "2.1": 255}
+TOKEN_MEMBERS = {
+    "1.6": ("parentIdTag",),
+    "2.0.1": ("type", "groupIdToken"),
+    "2.1": ("type", "groupIdToken", "account"),
+}
+
+
+def check_token(token, body):
+    version = text(body, "ocppVersion")
+    if version not in MAX_TOKEN:
+        raise invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")
+    check_members(body, "ocppVersion", "status", "expiryDate",
+                  *TOKEN_MEMBERS[version])
+    statuses = STATUSES_16 if version == "1.6" else STATUSES_2X
+    if text(body, "status") not in statuses:
         raise invalid(f"status: want one of {sorted(statuses)}")
-    for member in ("parentIdTag", "groupId", "account"):
+    check_id(version, token, text(body, "type"))
+    if "groupIdToken" in body:
+        group = body["groupIdToken"]
+        if not isinstance(group, dict):
+            raise invalid("groupIdToken: want an object")
+        check_members(group, "idToken", "type")
+        check_id(version, text(group, "idToken"), text(group, "type"))
+
+
+def check_id(version, token, kind):
+    if not 1 <= len(token) <= MAX_TOKEN[version]:
+        raise invalid(f"the id token: want 1 to {MAX_TOKEN[version]} characters")
+    if version != "1.6" and not IDENTIFIER.fullmatch(token):
+        raise invalid("the id token: want an identifierString")
+    if version == "2.0.1" and kind not in TYPES_201:
+        raise invalid(f"type: want one of {sorted(TYPES_201)}")
+    if version == "2.1" and not 1 <= len(kind) <= 20:
+        raise invalid("type: want 1 to 20 characters")
+    # Its idToken is empty, so there is nothing to provision.
+    if kind == "NoAuthorization":
+        raise invalid("type: NoAuthorization has no id token")
+
+
+def provision_id_token(token, body):
+    check_token(token, body)
+    for member in ("parentIdTag", "groupIdToken", "account"):
         if member in body:
             raise not_supported(f"My CSMS has no API for {member}")
 
@@ -126,7 +178,47 @@ def provision_id_token(token, body):
 
 
 # region command
-def send_command(station_id, action, payload):
+# Each version of OCPP has its own commands.
+ACTIONS_16 = {
+    "CancelReservation", "CertificateSigned", "ChangeAvailability",
+    "ChangeConfiguration", "ClearCache", "ClearChargingProfile", "DataTransfer",
+    "DeleteCertificate", "ExtendedTriggerMessage", "GetCompositeSchedule",
+    "GetConfiguration", "GetDiagnostics", "GetInstalledCertificateIds",
+    "GetLocalListVersion", "GetLog", "InstallCertificate",
+    "RemoteStartTransaction", "RemoteStopTransaction", "ReserveNow", "Reset",
+    "SendLocalList", "SetChargingProfile", "SignedUpdateFirmware",
+    "TriggerMessage", "UnlockConnector", "UpdateFirmware",
+}
+ACTIONS_201 = {
+    "CancelReservation", "CertificateSigned", "ChangeAvailability",
+    "ClearCache", "ClearChargingProfile", "ClearDisplayMessage",
+    "ClearVariableMonitoring", "CostUpdated", "CustomerInformation",
+    "DataTransfer", "DeleteCertificate", "GetBaseReport", "GetChargingProfiles",
+    "GetCompositeSchedule", "GetDisplayMessages", "GetInstalledCertificateIds",
+    "GetLocalListVersion", "GetLog", "GetMonitoringReport", "GetReport",
+    "GetTransactionStatus", "GetVariables", "InstallCertificate",
+    "PublishFirmware", "RequestStartTransaction", "RequestStopTransaction",
+    "ReserveNow", "Reset", "SendLocalList", "SetChargingProfile",
+    "SetDisplayMessage", "SetMonitoringBase", "SetMonitoringLevel",
+    "SetNetworkProfile", "SetVariableMonitoring", "SetVariables",
+    "TriggerMessage", "UnlockConnector", "UnpublishFirmware", "UpdateFirmware",
+}
+ACTIONS_21 = ACTIONS_201 | {
+    "AFRRSignal", "AdjustPeriodicEventStream", "ChangeTransactionTariff",
+    "ClearDERControl", "ClearTariffs", "GetDERControl",
+    "GetPeriodicEventStream", "GetTariffs", "NotifyAllowedEnergyTransfer",
+    "NotifyWebPaymentStarted", "RequestBatterySwap", "SetDERControl",
+    "SetDefaultTariff", "UpdateDynamicSchedule", "UsePriorityCharging",
+}
+ACTIONS = {"1.6": ACTIONS_16, "2.0.1": ACTIONS_201, "2.1": ACTIONS_21}
+
+
+def send_command(station_id, version, action, payload):
+    if version not in ACTIONS:
+        raise invalid("ocppVersion: want 1.6, 2.0.1 or 2.1")
+    if action not in ACTIONS[version]:
+        raise invalid(f"a CSMS sends no {action} in OCPP {version}")
+
     # My CSMS answers when the station has answered, and in a story the station
     # answers only after this call has ended. So wait a short time, in which an
     # early refusal arrives, and let the request go on in the background.
@@ -168,8 +260,15 @@ def check_members(body, *known):
             raise invalid(f"{member}: the contract has no such member")
 
 
-def route(method, path, body):
+def text(body, member):
+    """Return the text of a member, or "" when it is absent or no text."""
+    value = body.get(member)
+    return value if isinstance(value, str) else ""
+
+
+def route(method, target, body):
     """Do the operation of a request, and return the status of the answer."""
+    path, _, query = target.partition("?")
     # Split first and decode then: an id token may hold a slash.
     match method, [unquote(part) for part in path.split("/")]:
         case "PUT", ["", "v1", "stations", station]:
@@ -177,7 +276,8 @@ def route(method, path, body):
         case "PUT", ["", "v1", "stations", station, "boot-notification"]:
             return set_boot_notification(station, body)
         case "POST", ["", "v1", "stations", station, "commands", action]:
-            return send_command(station, action, body)
+            version = parse_qs(query).get("ocppVersion", [""])[0]
+            return send_command(station, version, action, body)
         case "PUT", ["", "v1", "id-tokens", token]:
             return provision_id_token(token, body)
     raise not_supported(f"this adapter has no {method} {path}")

@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/http/httptrace"
+	"net/url"
 	"sync"
 	"testing"
 
@@ -23,6 +24,8 @@ import (
 // request is one request seen by the fake adapter.
 type request struct {
 	method, path, rawPath, auth, contentType, body string
+
+	query url.Values
 }
 
 // fakeAdapter is a control adapter that records requests and answers with
@@ -42,6 +45,7 @@ func (f *fakeAdapter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		method:      r.Method,
 		path:        r.URL.Path,
 		rawPath:     r.URL.EscapedPath(),
+		query:       r.URL.Query(),
 		auth:        r.Header.Get("Authorization"),
 		contentType: r.Header.Get("Content-Type"),
 		body:        string(raw),
@@ -149,18 +153,25 @@ func TestClientOperations(t *testing.T) {
 			name:   "provision id token with reserved characters",
 			status: http.StatusNoContent,
 			call: func(c *control.Client) error {
-				return c.ProvisionIDToken(context.Background(), "a/b?c%d", api.IDToken{Status: "Blocked"})
+				return c.ProvisionIDToken(
+					context.Background(),
+					"a/b?c%d",
+					api.IDToken{OCPPVersion: "1.6", Status: "Blocked"},
+				)
 			},
 			method:   http.MethodPut,
 			rawPath:  "/base/v1/id-tokens/a%2Fb%3Fc%25d",
-			wantBody: `{"status":"Blocked"}`,
+			wantBody: `{"ocppVersion":"1.6","status":"Blocked"}`,
 		},
 		{
 			name:   "send command",
 			status: http.StatusAccepted,
 			call: func(c *control.Client) error {
-				return c.SendCommand(context.Background(), "CP01", "RemoteStartTransaction",
-					json.RawMessage(`{"connectorId":1,"idTag":"ABC"}`))
+				return c.SendCommand(context.Background(), "CP01", api.Command{
+					OCPPVersion: "1.6",
+					Action:      "RemoteStartTransaction",
+					Payload:     json.RawMessage(`{"connectorId":1,"idTag":"ABC"}`),
+				})
 			},
 			method:   http.MethodPost,
 			rawPath:  "/base/v1/stations/CP01/commands/RemoteStartTransaction",
@@ -171,12 +182,32 @@ func TestClientOperations(t *testing.T) {
 			status: http.StatusNoContent,
 			call: func(c *control.Client) error {
 				return c.ProvisionIDToken(context.Background(), "ABC", api.IDToken{
-					Status: "Accepted", Type: "ISO14443", Account: json.RawMessage(`{"balance":25}`),
+					OCPPVersion: "2.1",
+					Status:      "Accepted",
+					Type:        "ISO14443",
+					Account:     json.RawMessage(`{"balance":25}`),
 				})
 			},
 			method:   http.MethodPut,
 			rawPath:  "/base/v1/id-tokens/ABC",
-			wantBody: `{"status":"Accepted","type":"ISO14443","account":{"balance":25}}`,
+			wantBody: `{"ocppVersion":"2.1","status":"Accepted","type":"ISO14443","account":{"balance":25}}`,
+		},
+		{
+			name:   "provision id token with a group",
+			status: http.StatusNoContent,
+			call: func(c *control.Client) error {
+				return c.ProvisionIDToken(context.Background(), "ABC", api.IDToken{
+					OCPPVersion: "2.0.1",
+					Status:      "Accepted",
+					Type:        "ISO14443",
+					GroupID:     "G1",
+					GroupType:   "Central",
+				})
+			},
+			method:  http.MethodPut,
+			rawPath: "/base/v1/id-tokens/ABC",
+			wantBody: `{"ocppVersion":"2.0.1","status":"Accepted","type":"ISO14443",` +
+				`"groupIdToken":{"idToken":"G1","type":"Central"}}`,
 		},
 		{
 			name:   "limit transaction",
@@ -313,7 +344,9 @@ func TestClientAdapterError(t *testing.T) {
 			adapter := &fakeAdapter{status: tt.status, body: tt.body}
 			client := newClient(t, adapter, "", "")
 
-			err := client.SendCommand(context.Background(), "CP01", "ReserveNow", json.RawMessage(`{}`))
+			err := client.SendCommand(context.Background(), "CP01", api.Command{
+				OCPPVersion: "1.6", Action: "ReserveNow", Payload: json.RawMessage(`{}`),
+			})
 
 			var ctrlErr *control.Error
 			if !errors.As(err, &ctrlErr) {
@@ -345,15 +378,15 @@ func TestClientUnreachable(t *testing.T) {
 	t.Parallel()
 
 	server := httptest.NewServer(http.NotFoundHandler())
-	url := server.URL
+	address := server.URL
 	server.Close()
 
-	client, err := control.New(url, "", nil)
+	client, err := control.New(address, "", nil)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
 
-	err = client.ProvisionIDToken(context.Background(), "ABC", api.IDToken{Status: "Accepted"})
+	err = client.ProvisionIDToken(context.Background(), "ABC", api.IDToken{OCPPVersion: "1.6", Status: "Accepted"})
 	if err == nil {
 		t.Fatal("ProvisionIDToken: want error for a closed endpoint")
 	}
@@ -395,18 +428,43 @@ func TestClientInvalidArguments(t *testing.T) {
 		"station without version":    func() error { return client.RegisterStation(ctx, "CP01", api.StationRegistration{}) },
 		"boot answer without status": func() error { return client.SetBootNotificationResponse(ctx, "CP01", "", 1) },
 		"boot answer negative":       func() error { return client.SetBootNotificationResponse(ctx, "CP01", "Accepted", -1) },
-		"token without status":       func() error { return client.ProvisionIDToken(ctx, "ABC", api.IDToken{}) },
+		"token without status":       func() error { return client.ProvisionIDToken(ctx, "ABC", api.IDToken{OCPPVersion: "1.6"}) },
+		"token without version":      func() error { return client.ProvisionIDToken(ctx, "ABC", api.IDToken{Status: "Accepted"}) },
 		"token with a list as account": func() error {
-			return client.ProvisionIDToken(ctx, "ABC", api.IDToken{Status: "Accepted", Account: json.RawMessage(`[1]`)})
+			return client.ProvisionIDToken(
+				ctx,
+				"ABC",
+				api.IDToken{OCPPVersion: "2.1", Status: "Accepted", Account: json.RawMessage(`[1]`)},
+			)
 		},
 		"limit without a station":   func() error { return client.LimitTransaction(ctx, "", json.RawMessage(`{}`)) },
 		"payment without an object": func() error { return client.Pay(ctx, "CP01", nil) },
-		"command without action":    func() error { return client.SendCommand(ctx, "CP01", "", json.RawMessage(`{}`)) },
+		"command without a version": func() error {
+			return client.SendCommand(ctx, "CP01", api.Command{Action: "Reset", Payload: json.RawMessage(`{}`)})
+		},
+		"group without a type": func() error {
+			return client.ProvisionIDToken(ctx, "ABC", api.IDToken{
+				OCPPVersion: "2.0.1", Status: "Accepted", Type: "Central", GroupID: "G",
+			})
+		},
+		"command without action": func() error {
+			return client.SendCommand(ctx, "CP01", api.Command{
+				OCPPVersion: "1.6", Payload: json.RawMessage(`{}`),
+			})
+		},
 		"command with array payload": func() error {
-			return client.SendCommand(ctx, "CP01", "Reset", json.RawMessage(`[1]`))
+			return client.SendCommand(
+				ctx,
+				"CP01",
+				api.Command{OCPPVersion: "1.6", Action: "Reset", Payload: json.RawMessage(`[1]`)},
+			)
 		},
 		"command with null payload": func() error {
-			return client.SendCommand(ctx, "CP01", "Reset", json.RawMessage(`null`))
+			return client.SendCommand(
+				ctx,
+				"CP01",
+				api.Command{OCPPVersion: "1.6", Action: "Reset", Payload: json.RawMessage(`null`)},
+			)
 		},
 	}
 
@@ -488,7 +546,7 @@ func TestNew_SharesNoConnection(t *testing.T) {
 
 		ctx := httptrace.WithClientTrace(t.Context(), trace)
 
-		if err := client.ProvisionIDToken(ctx, "ABC", api.IDToken{Status: "Accepted"}); err != nil {
+		if err := client.ProvisionIDToken(ctx, "ABC", api.IDToken{OCPPVersion: "1.6", Status: "Accepted"}); err != nil {
 			t.Fatalf("ProvisionIDToken: %v", err)
 		}
 

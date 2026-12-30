@@ -58,6 +58,7 @@ Output:
 | [`BrokenRequirements`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#BrokenRequirements) | BrokenRequirements returns the requirement of each RequirementError in the tree of err, in the order of the tree. |
 | [`Args`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Args) | Args holds the named parameter values extracted by the pattern matcher when a step text is resolved against a keyword pattern. |
 | [`NewArgs`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#NewArgs) | NewArgs creates an Args from the given key-value pairs. |
+| [`Command`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Command) | Command is a request that the operator asks the CSMS to send to a station. |
 | [`Controller`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#Controller) | Controller is the control contract of ADR 0021, as keywords see it. |
 | [`FleetIdentity`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#FleetIdentity) | FleetIdentity is a station of a fleet and the id token that its driver presents. |
 | [`FleetServer`](https://pkg.go.dev/github.com/evcorehq/octane/pkg/keywords/api#FleetServer) | FleetServer runs a fleet of virtual charging stations next to the story (ADR 0032). |

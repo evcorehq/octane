@@ -20,8 +20,8 @@ Background
     Given the CSMS is reachable
     And   station "CP01" is registered to the CSMS
     And   the operator has provisioned id token "GROUP01" of type "Central" with status "Accepted"
-    And   the operator has provisioned id token "04AAAA01" of type "ISO14443" in group "GROUP01" with status "Accepted"
-    And   the operator has provisioned id token "04AAAA02" of type "ISO14443" in group "GROUP01" with status "Accepted"
+    And   the operator has provisioned id token "04AAAA01" of type "ISO14443" in group "GROUP01" of type "Central" with status "Accepted"
+    And   the operator has provisioned id token "04AAAA02" of type "ISO14443" in group "GROUP01" of type "Central" with status "Accepted"
 
 Scenario: A second id token of the group stops the transaction
     When  station "CP01" sends StatusNotification

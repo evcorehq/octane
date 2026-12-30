@@ -6,7 +6,6 @@ package ocpp2_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"slices"
 	"strings"
@@ -31,7 +30,7 @@ type busyCSMS struct {
 	refused int
 }
 
-func (c *busyCSMS) SendCommand(_ context.Context, _, _ string, _ json.RawMessage) error {
+func (c *busyCSMS) SendCommand(context.Context, string, api.Command) error {
 	if len(c.station.SentFrames()) > 0 {
 		return nil
 	}

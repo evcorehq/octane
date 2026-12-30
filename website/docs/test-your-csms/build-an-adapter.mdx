@@ -43,7 +43,8 @@ OCTANE                          adapter                  your CSMS
   │ OCPP: connect, BootNotification                           │
   │<─────────────────────────────────────────────────────────>│
   │                                                           │
-  │ POST /v1/stations/CP01/commands/Reset   {"type":"Soft"}   │
+  │ POST /v1/stations/CP01/commands/Reset?ocppVersion=1.6     │
+  │ {"type":"Soft"}                                           │
   │───────────────────────────────>│ your API: send a Reset   │
   │                            202 │─────────────────────────>│
   │<───────────────────────────────│                          │
@@ -173,10 +174,10 @@ What to watch for:
 
 ## 4. Send a command
 
-The action is in the path, and the body is the payload that your CSMS must send:
+The action is in the path, its OCPP version in the query, and the body is the payload that your CSMS must send:
 
 ```http
-POST /v1/stations/CP01/commands/RemoteStartTransaction
+POST /v1/stations/CP01/commands/RemoteStartTransaction?ocppVersion=1.6
 
 {"connectorId": 1, "idTag": "AABBCC"}
 ```
@@ -188,6 +189,8 @@ call it and return. If it waits for the station, let it wait in the background:
 
 What to watch for:
 
+- **Each OCPP version has its own commands.** Answer `400` for an action that a CSMS does
+  not send in `ocppVersion`.
 - **Send the payload as it is.** Do not repair it, add a default value or drop a
   member. If your API has no place for a member, answer `501`. The story would
   otherwise test something else than it says.
@@ -209,7 +212,7 @@ stories use, with the number of stories. Start at the top.
 ```http
 PUT /v1/id-tokens/BLOCKED01
 
-{"status": "Blocked"}
+{"ocppVersion": "1.6", "status": "Blocked"}
 ```
 
 After your `204`, the CSMS answers an `Authorize` for this token with that status.
@@ -218,13 +221,16 @@ A token of OCPP 2.x also has a `type`:
 ```http
 PUT /v1/id-tokens/04A1B2C3
 
-{"status": "Accepted", "type": "ISO14443"}
+{"ocppVersion": "2.0.1", "status": "Accepted", "type": "ISO14443"}
 ```
 
 <Example part="token" />
 
 What to watch for:
 
+- **Each OCPP version has its own rules.** `ocppVersion` names it. A token has at most 20
+  characters in OCPP 1.6, 36 in OCPP 2.0.1 and 255 in OCPP 2.1. The type `VIN` is valid
+  in OCPP 2.1 only. Answer `400` when the token breaks a rule of its version.
 - **A token can hold `/`, `?` and `%`**, encoded in the path. Decode it once, after
   you split the path.
 - **A field that is missing must go away.** If an earlier story gave the token an
@@ -284,7 +290,7 @@ Then block a token:
 
 ```bash
 curl -i -X PUT http://127.0.0.1:8100/v1/id-tokens/BLOCKED01 \
-  -d '{"status":"Blocked"}'
+  -d '{"ocppVersion":"1.6","status":"Blocked"}'
 ```
 
 You get `204`, or a body that says what failed. Look in your CSMS, through its own web

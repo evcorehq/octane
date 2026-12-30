@@ -282,9 +282,8 @@ type Controller interface {
 	// token says about it.
 	ProvisionIDToken(ctx context.Context, idTag string, token IDToken) error
 
-	// SendCommand asks the CSMS to send action to the station with the
-	// given request payload, a JSON object.
-	SendCommand(ctx context.Context, stationID, action string, payload json.RawMessage) error
+	// SendCommand asks the CSMS to send command to the station.
+	SendCommand(ctx context.Context, stationID string, command Command) error
 
 	// LimitTransaction makes the CSMS limit the transaction of the station to
 	// limit, a TransactionLimitType of OCPP 2.1 (use case E16).
@@ -303,16 +302,36 @@ type Controller interface {
 	ScanQRCode(ctx context.Context, stationID string, scan json.RawMessage) error
 }
 
+// Command is a request that the operator asks the CSMS to send to a station.
+type Command struct {
+	// OCPPVersion is the version of OCPP that the station speaks: "1.6", "2.0.1"
+	// or "2.1". It decides which actions a CSMS can send (ADR 0049).
+	OCPPVersion string
+	// Action is the name of the message, for example "Reset".
+	Action string
+	// Payload is the payload of the request, a JSON object.
+	Payload json.RawMessage
+}
+
 // IDToken is what the CSMS stores about an id token.
 type IDToken struct {
+	// OCPPVersion is the version of OCPP whose rules the id token follows:
+	// "1.6", "2.0.1" or "2.1" (ADR 0049).
+	OCPPVersion string
 	// Status is the authorization status, for example "Blocked" (OCPP 1.6
 	// section 7.2, OCPP 2.0.1 Part 2, AuthorizationStatusEnumType).
 	Status string
-	// Type is the type of an OCPP 2.0.1 id token, for example "ISO14443"
-	// (IdTokenEnumType). It is empty for OCPP 1.6, which has no types.
+	// Type is the type of an OCPP 2.x id token, for example "ISO14443": an
+	// IdTokenEnumType in OCPP 2.0.1 (Part 2, section 3.43), and a text of at
+	// most 20 characters in OCPP 2.1 (Part 2, section 2.61). It is empty for
+	// OCPP 1.6, which has no types.
 	Type string
-	// GroupID is the group of an OCPP 2.0.1 id token (groupIdToken), or empty.
+	// GroupID is the group of an OCPP 2.x id token: the idToken of its
+	// groupIdToken, or empty.
 	GroupID string
+	// GroupType is the type of the groupIdToken, which is an IdTokenType too. It
+	// is required with GroupID (ADR 0049).
+	GroupType string
 	// ParentIDTag is the parentIdTag of an OCPP 1.6 idTag (section 7.27), or
 	// empty.
 	ParentIDTag string

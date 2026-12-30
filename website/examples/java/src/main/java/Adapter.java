@@ -106,12 +106,20 @@ public final class Adapter {
   // endregion
 
   // region register
+  // The 16 to 20 bytes of a password as hexadecimal digits, or its text.
+  static final String PASSWORD_16 = "([0-9a-fA-F]{2}){16,20}";
+  static final String PASSWORD_2X = "[a-zA-Z0-9*_=:+|@.-]{16,64}";
+
   static int registerStation(String station, ObjectNode body) {
     checkMembers(body, "ocppVersion", "securityProfile", "basicAuthPassword",
         "serialNumber", "organizationName");
     String version = text(body, "ocppVersion");
     if (!Set.of("1.6", "2.0.1", "2.1").contains(version)) {
       throw invalid("ocppVersion: want 1.6, 2.0.1 or 2.1");
+    }
+    if (body.has("basicAuthPassword") && !text(body, "basicAuthPassword")
+        .matches(version.equals("1.6") ? PASSWORD_16 : PASSWORD_2X)) {
+      throw invalid("basicAuthPassword: not valid in this version of OCPP");
     }
     if (body.path("securityProfile").intValue(0) != 0) {
       throw notSupported("My CSMS has no API for security profiles");
@@ -128,13 +136,68 @@ public final class Adapter {
   static final List<String> STATUSES_2X = List.of("Accepted", "Blocked", "Expired", "Invalid",
       "NoCredit", "NotAllowedTypeEVSE", "NotAtThisLocation", "NotAtThisTime", "Unknown");
 
-  static int provisionIdToken(String token, ObjectNode body) {
-    checkMembers(body, "status", "expiryDate", "parentIdTag", "type", "groupId", "account");
-    var statuses = body.has("type") ? STATUSES_2X : STATUSES_16;
+  static final List<String> TYPES_201 = List.of("Central", "eMAID", "ISO14443", "ISO15693",
+      "KeyCode", "Local", "MacAddress");
+
+  /** An identifierString of OCPP 2.0.1 and 2.1. */
+  static final String IDENTIFIER = "[a-zA-Z0-9*_=:+|@.-]+";
+
+  /** Each version of OCPP has its own rules for an id token. */
+  static void checkToken(String token, ObjectNode body) {
+    String version = text(body, "ocppVersion");
+    int max;
+    switch (version) {
+      case "1.6":
+        max = 20;
+        checkMembers(body, "ocppVersion", "status", "expiryDate", "parentIdTag");
+        break;
+      case "2.0.1":
+        max = 36;
+        checkMembers(body, "ocppVersion", "status", "expiryDate", "type", "groupIdToken");
+        break;
+      case "2.1":
+        max = 255;
+        checkMembers(body, "ocppVersion", "status", "expiryDate", "type", "groupIdToken", "account");
+        break;
+      default:
+        throw invalid("ocppVersion: want 1.6, 2.0.1 or 2.1");
+    }
+    var statuses = version.equals("1.6") ? STATUSES_16 : STATUSES_2X;
     if (!statuses.contains(text(body, "status"))) {
       throw invalid("status: want one of " + statuses);
     }
-    for (String member : List.of("parentIdTag", "groupId", "account")) {
+    checkId(version, max, token, text(body, "type"));
+    if (body.has("groupIdToken")) {
+      if (!(body.get("groupIdToken") instanceof ObjectNode group)) {
+        throw invalid("groupIdToken: want an object");
+      }
+      checkMembers(group, "idToken", "type");
+      checkId(version, max, text(group, "idToken"), text(group, "type"));
+    }
+  }
+
+  static void checkId(String version, int max, String token, String type) {
+    if (token.isEmpty() || token.length() > max) {
+      throw invalid("the id token: want 1 to " + max + " characters");
+    }
+    if (!version.equals("1.6") && !token.matches(IDENTIFIER)) {
+      throw invalid("the id token: want an identifierString");
+    }
+    if (version.equals("2.0.1") && !TYPES_201.contains(type)) {
+      throw invalid("type: want one of " + TYPES_201);
+    }
+    if (version.equals("2.1") && (type.isEmpty() || type.length() > 20)) {
+      throw invalid("type: want 1 to 20 characters");
+    }
+    // Its idToken is empty, so there is nothing to provision.
+    if (type.equals("NoAuthorization")) {
+      throw invalid("type: NoAuthorization has no id token");
+    }
+  }
+
+  static int provisionIdToken(String token, ObjectNode body) {
+    checkToken(token, body);
+    for (String member : List.of("parentIdTag", "groupIdToken", "account")) {
       if (body.has(member)) {
         throw notSupported("My CSMS has no API for " + member);
       }
@@ -152,7 +215,52 @@ public final class Adapter {
   // endregion
 
   // region command
-  static int sendCommand(String station, String action, ObjectNode payload) {
+  static final Set<String> ACTIONS_16 = Set.of(
+      "CancelReservation", "CertificateSigned", "ChangeAvailability",
+      "ChangeConfiguration", "ClearCache", "ClearChargingProfile", "DataTransfer",
+      "DeleteCertificate", "ExtendedTriggerMessage", "GetCompositeSchedule",
+      "GetConfiguration", "GetDiagnostics", "GetInstalledCertificateIds",
+      "GetLocalListVersion", "GetLog", "InstallCertificate", "RemoteStartTransaction",
+      "RemoteStopTransaction", "ReserveNow", "Reset", "SendLocalList",
+      "SetChargingProfile", "SignedUpdateFirmware", "TriggerMessage", "UnlockConnector",
+      "UpdateFirmware");
+  static final Set<String> ACTIONS_201 = Set.of(
+      "CancelReservation", "CertificateSigned", "ChangeAvailability", "ClearCache",
+      "ClearChargingProfile", "ClearDisplayMessage", "ClearVariableMonitoring",
+      "CostUpdated", "CustomerInformation", "DataTransfer", "DeleteCertificate",
+      "GetBaseReport", "GetChargingProfiles", "GetCompositeSchedule",
+      "GetDisplayMessages", "GetInstalledCertificateIds", "GetLocalListVersion",
+      "GetLog", "GetMonitoringReport", "GetReport", "GetTransactionStatus",
+      "GetVariables", "InstallCertificate", "PublishFirmware",
+      "RequestStartTransaction", "RequestStopTransaction", "ReserveNow", "Reset",
+      "SendLocalList", "SetChargingProfile", "SetDisplayMessage", "SetMonitoringBase",
+      "SetMonitoringLevel", "SetNetworkProfile", "SetVariableMonitoring",
+      "SetVariables", "TriggerMessage", "UnlockConnector", "UnpublishFirmware",
+      "UpdateFirmware");
+  /** The commands that OCPP 2.1 has and OCPP 2.0.1 has not. */
+  static final Set<String> NEW_ACTIONS_21 = Set.of(
+      "AFRRSignal", "AdjustPeriodicEventStream", "ChangeTransactionTariff",
+      "ClearDERControl", "ClearTariffs", "GetDERControl", "GetPeriodicEventStream",
+      "GetTariffs", "NotifyAllowedEnergyTransfer", "NotifyWebPaymentStarted",
+      "RequestBatterySwap", "SetDERControl", "SetDefaultTariff",
+      "UpdateDynamicSchedule", "UsePriorityCharging");
+
+  /** Each version of OCPP has its own commands. */
+  static void checkAction(String version, String action) {
+    boolean known = switch (version) {
+      case "1.6" -> ACTIONS_16.contains(action);
+      case "2.0.1" -> ACTIONS_201.contains(action);
+      case "2.1" -> ACTIONS_201.contains(action) || NEW_ACTIONS_21.contains(action);
+      default -> throw invalid("ocppVersion: want 1.6, 2.0.1 or 2.1");
+    };
+    if (!known) {
+      throw invalid("a CSMS sends no " + action + " in OCPP " + version);
+    }
+  }
+
+  static int sendCommand(String station, String version, String action, ObjectNode payload) {
+    checkAction(version, action);
+
     // My CSMS answers when the station has answered, and in a story the station
     // answers only after this call has ended. So wait a short time, in which an
     // early refusal arrives, and let the request go on in the background.
@@ -204,6 +312,16 @@ public final class Adapter {
     return body.path(member).stringValue("");
   }
 
+  /** Returns the ocppVersion of a query, which is null without one. */
+  static String version(String query) {
+    for (String part : query == null ? new String[0] : query.split("&")) {
+      if (part.startsWith("ocppVersion=")) {
+        return part.substring("ocppVersion=".length());
+      }
+    }
+    return "";
+  }
+
   static String decode(String part) {
     try {
       return URLDecoder.decode(part.replace("+", "%2B"), StandardCharsets.UTF_8);
@@ -213,7 +331,7 @@ public final class Adapter {
   }
 
   /** Does the operation of a request, and returns the status of the answer. */
-  static int route(String method, String path, ObjectNode body) {
+  static int route(String method, String path, String query, ObjectNode body) {
     // Split first and decode then: an id token may hold a slash.
     var parts = new ArrayList<String>();
     for (String part : path.split("/", -1)) {
@@ -229,7 +347,7 @@ public final class Adapter {
         case "PUT stations boot-notification 5":
           return setBootNotification(id, body);
         case "POST stations commands 6":
-          return sendCommand(id, parts.get(5), body);
+          return sendCommand(id, version(query), parts.get(5), body);
         case "PUT id-tokens 4":
           return provisionIdToken(id, body);
         default:
@@ -261,7 +379,7 @@ public final class Adapter {
         throw new Failure(401, "unauthorized", "wrong bearer token");
       }
       status = route(exchange.getRequestMethod(), exchange.getRequestURI().getRawPath(),
-          read(exchange));
+          exchange.getRequestURI().getQuery(), read(exchange));
     } catch (Failure failure) {
       status = failure.status;
       content = JSON.writeValueAsBytes(JSON.createObjectNode()

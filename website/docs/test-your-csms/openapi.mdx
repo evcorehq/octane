@@ -28,7 +28,7 @@ There are two ways to make an adapter from it:
 
 ## Let a library read the file
 
-The whole adapter is one program of about 130 lines:
+The whole adapter is one program of about 170 lines:
 [adapter.mts](https://github.com/evcorehq/octane/blob/main/website/examples/openapi/adapter.mts).
 It needs Node.js 22.18 and [openapi-backend](https://openapistack.co/docs/openapi-backend/intro/).
 Copy its
@@ -92,6 +92,7 @@ Whichever way you take, `octane adapter check` tells you what is still wrong:
 octane adapter check http://127.0.0.1:8100
 ```
 
-The file cannot say everything. A token without `type` is one of OCPP 1.6, for example, and
-has only four statuses. [The contract](./control-contract.mdx) has these rules in words.
+The file cannot say everything. The longest id token, for example, depends on the
+`ocppVersion` in the body, and the token is in the path. The commands of each version are not in the file either.
+[The contract](./control-contract.mdx) has these rules in words.
 Then go on with [the first stories](./build-an-adapter.mdx#10-run-the-first-stories).

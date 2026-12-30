@@ -208,6 +208,7 @@ func (k keywords) operatorAsks(ctx context.Context, state api.State, args api.Ar
 
 	err = lifecycle.AskCommand(ctx, state, lifecycle.Command{
 		Station: station,
+		Version: k.protocol.Version,
 		Action:  action,
 		Payload: payload,
 		Shown:   shown(state, payload),

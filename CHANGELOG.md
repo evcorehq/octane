@@ -18,6 +18,26 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ### Changed
 
+- **Breaking:** the control contract names the OCPP version of an id token. The body of
+  `PUT /v1/id-tokens/{idToken}` has the required member `ocppVersion`, and an adapter
+  checks the token by the rules of that version. Before, an adapter could not tell a token
+  of OCPP 2.0.1 from one of OCPP 2.1. An adapter without this change refuses every id
+  token (ADR 0049).
+- **Breaking:** the request for a command has the required query parameter `ocppVersion`. An
+  adapter refuses an action that a CSMS does not send in that version, such as
+  `ChangeConfiguration` in OCPP 2.0.1. In Go, `api.Controller.SendCommand` takes an
+  `api.Command` (ADR 0049).
+- **Breaking:** the group of an id token has a type, which OCPP 2.0.1 and 2.1 require. The
+  member `groupIdToken`, an object with `idToken` and `type`, replaces `groupId`. The step
+  is now `the operator has provisioned id token "..." of type "..." in group "..." of type
+  "..." with status "..."` (ADR 0049).
+- An adapter checks `basicAuthPassword` by the rules of the version of the station (ADR
+  0049).
+- `octane adapter check` sends id tokens of each OCPP version. It also sends tokens,
+  commands and passwords that break the rules of their version, such as the type `VIN` in
+  OCPP 2.0.1, the type `NoAuthorization`, or a member that is `null`.
+- The step `the operator has provisioned id token "..." with status "..."` exists only in
+  OCPP 1.6. In OCPP 2.0.1 and 2.1 an id token always has a type (ADR 0049).
 - In the stories `chargingprofile_resume_powerfailure` and
   `chargingstation_reset_resume_profile`, the station stays online for 5 seconds after it
   accepted the charging profile. So a CSMS that keeps only the profiles that a station

@@ -13,8 +13,6 @@ import (
 func Register() {
 	registerPreconditionKeywords()
 	registerFleetKeywords()
-	registerIDTokenKeywords(api.OCPP201)
-	registerIDTokenKeywords(api.OCPP21)
 
 	for _, version := range []api.OCPPVersion{api.OCPP16, api.OCPP201, api.OCPP21} {
 		registerConnectKeywords(version)
@@ -22,6 +20,7 @@ func Register() {
 		registerSecurityKeywords(version)
 		registerRenewalKeywords(version)
 		registerOperatorKeywords(version)
+		registerIDTokenKeywords(version)
 	}
 }
 

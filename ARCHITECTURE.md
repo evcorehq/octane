@@ -874,6 +874,7 @@ are Accepted.
 | 0046 | A Story Can Have Stations of Its Own                                           |
 | 0047 | The CSMS Can Make the Password of a Station                                    |
 | 0048 | The Operator Sets the Security Profile of the Stations                         |
+| 0049 | The Control Contract Follows the OCPP Version                                  |
 | 0050 | A Password That the CSMS Made Follows the Specification                        |
 
 Decisions that are implemented but not yet recorded as ADRs:

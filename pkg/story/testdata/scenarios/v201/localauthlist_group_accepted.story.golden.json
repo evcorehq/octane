@@ -56,7 +56,7 @@
     },
     {
       "kind": 4,
-      "text": "the operator has provisioned id token \"04AAAA01\" of type \"ISO14443\" in group \"GROUP01\" with status \"Accepted\"",
+      "text": "the operator has provisioned id token \"04AAAA01\" of type \"ISO14443\" in group \"GROUP01\" of type \"Central\" with status \"Accepted\"",
       "position": {
         "line": 22,
         "column": 5
@@ -64,7 +64,7 @@
     },
     {
       "kind": 4,
-      "text": "the operator has provisioned id token \"04AAAA02\" of type \"ISO14443\" in group \"GROUP01\" with status \"Accepted\"",
+      "text": "the operator has provisioned id token \"04AAAA02\" of type \"ISO14443\" in group \"GROUP01\" of type \"Central\" with status \"Accepted\"",
       "position": {
         "line": 23,
         "column": 5

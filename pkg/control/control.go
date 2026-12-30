@@ -231,46 +231,71 @@ func (c *Client) SetBootNotificationResponse(ctx context.Context, stationID, sta
 	)
 }
 
-// ProvisionIDToken makes the CSMS know idTag (OCPP 1.6 section 7.28) with the
-// given AuthorizationStatus (OCPP 1.6 section 7.2), for example "Blocked".
+// ProvisionIDToken makes the CSMS know idTag with a status, for example
+// "Blocked". The token names the version of OCPP that it belongs to (ADR 0049).
 func (c *Client) ProvisionIDToken(ctx context.Context, idTag string, token api.IDToken) error {
-	if idTag == "" || token.Status == "" {
-		return fmt.Errorf("%w: %s: id tag and status are required", ErrInvalidArgument, OpProvisionIDToken)
+	if idTag == "" || token.OCPPVersion == "" || token.Status == "" {
+		return fmt.Errorf(
+			"%w: %s: id tag, OCPP version and status are required",
+			ErrInvalidArgument,
+			OpProvisionIDToken,
+		)
 	}
 
 	if token.Account != nil && !isObject(token.Account) {
 		return fmt.Errorf("%w: %s: the account must be a JSON object", ErrInvalidArgument, OpProvisionIDToken)
 	}
 
+	if (token.GroupID == "") != (token.GroupType == "") {
+		return fmt.Errorf("%w: %s: a group has an id and a type", ErrInvalidArgument, OpProvisionIDToken)
+	}
+
 	body := struct {
-		Status  string `json:"status"`
-		Type    string `json:"type,omitempty"`
-		GroupID string `json:"groupId,omitempty"`
-		Parent  string `json:"parentIdTag,omitempty"`
+		OCPPVersion string `json:"ocppVersion"`
+		Status      string `json:"status"`
+		Type        string `json:"type,omitempty"`
+		// Group is an IdTokenType, as in the IdTokenInfoType of OCPP 2.x.
+		Group  *groupIDToken `json:"groupIdToken,omitempty"`
+		Parent string        `json:"parentIdTag,omitempty"`
 		// Account is a JSON object of OCPP 2.1 (ADR 0031).
 		Account json.RawMessage `json:"account,omitempty"`
-	}{Status: token.Status, Type: token.Type, GroupID: token.GroupID, Parent: token.ParentIDTag, Account: token.Account}
+	}{
+		OCPPVersion: token.OCPPVersion, Status: token.Status, Type: token.Type,
+		Parent: token.ParentIDTag, Account: token.Account,
+	}
+
+	if token.GroupID != "" {
+		body.Group = &groupIDToken{IDToken: token.GroupID, Type: token.GroupType}
+	}
 
 	return c.do(ctx, OpProvisionIDToken, http.MethodPut, http.StatusNoContent, body, "id-tokens", idTag)
 }
 
-// SendCommand asks the CSMS to send the OCPP 1.6 action, for example
-// "RemoteStartTransaction", to the station. payload is the request payload,
-// a JSON object. A nil error means the adapter accepted the request. It says
-// nothing about what the CSMS sends: the story checks that on the wire.
-func (c *Client) SendCommand(ctx context.Context, stationID, action string, payload json.RawMessage) error {
-	if stationID == "" || action == "" {
-		return fmt.Errorf("%w: %s: station id and action are required", ErrInvalidArgument, OpSendCommand)
+// groupIDToken is the group of an id token of OCPP 2.x.
+type groupIDToken struct {
+	IDToken string `json:"idToken"`
+	Type    string `json:"type"`
+}
+
+// SendCommand asks the CSMS to send command, for example
+// "RemoteStartTransaction" of OCPP 1.6, to the station. The version goes in the
+// query, because the body is the payload (ADR 0049). A nil error means the
+// adapter accepted the request. It says nothing about what the CSMS sends: the
+// story checks that on the wire.
+func (c *Client) SendCommand(ctx context.Context, stationID string, command api.Command) error {
+	if stationID == "" || command.OCPPVersion == "" || command.Action == "" {
+		return fmt.Errorf(
+			"%w: %s: station id, OCPP version and action are required", ErrInvalidArgument, OpSendCommand)
 	}
 
-	if !isObject(payload) {
+	if !isObject(command.Payload) {
 		return fmt.Errorf("%w: %s: payload must be a JSON object", ErrInvalidArgument, OpSendCommand)
 	}
 
-	return c.do(
-		ctx, OpSendCommand, http.MethodPost, http.StatusAccepted, payload,
-		"stations", stationID, "commands", action,
-	)
+	return c.exchange(ctx, exchange{
+		operation: OpSendCommand, method: http.MethodPost, want: http.StatusAccepted, body: command.Payload,
+		query: url.Values{"ocppVersion": {command.OCPPVersion}},
+	}, "stations", stationID, "commands", command.Action)
 }
 
 // LimitTransaction makes the CSMS limit the transaction of the station to
@@ -345,6 +370,8 @@ type exchange struct {
 	// answer reads the JSON body of an answer 200. Nil means that the operation
 	// has no such answer.
 	answer func([]byte) error
+	// query are the parameters after the path. Nil means none.
+	query url.Values
 	// want is the status of a success without a body.
 	want int
 }
@@ -360,7 +387,12 @@ func (c *Client) exchange(ctx context.Context, call exchange, segments ...string
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(ctx, call.method, c.endpoint(segments...), bytes.NewReader(encoded))
+	req, err := http.NewRequestWithContext(
+		ctx,
+		call.method,
+		c.endpoint(call.query, segments...),
+		bytes.NewReader(encoded),
+	)
 	if err != nil {
 		return fmt.Errorf("control: %s: build request: %w", operation, err)
 	}
@@ -413,8 +445,8 @@ func (e exchange) readAnswer(body io.Reader) error {
 	}
 }
 
-// endpoint joins escaped path segments to the base URL under /v1.
-func (c *Client) endpoint(segments ...string) string {
+// endpoint joins escaped path segments to the base URL under /v1, and adds query.
+func (c *Client) endpoint(query url.Values, segments ...string) string {
 	escaped := make([]string, 0, len(segments)+1)
 	escaped = append(escaped, "v1")
 
@@ -428,6 +460,10 @@ func (c *Client) endpoint(segments ...string) string {
 	path, err := url.PathUnescape(target.RawPath)
 	if err == nil {
 		target.Path = path
+	}
+
+	if query != nil {
+		target.RawQuery = query.Encode()
 	}
 
 	return target.String()

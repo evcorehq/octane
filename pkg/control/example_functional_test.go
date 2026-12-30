@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 
 	"github.com/evcorehq/octane/pkg/control"
+	"github.com/evcorehq/octane/pkg/keywords/api"
 )
 
 // This example asks the CSMS, through a control adapter, to send
@@ -19,7 +20,7 @@ import (
 // the wire.
 func Example() {
 	adapter := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Println(r.Method, r.URL.Path)
+		fmt.Println(r.Method, r.URL)
 		w.WriteHeader(http.StatusAccepted)
 	}))
 	defer adapter.Close()
@@ -31,12 +32,14 @@ func Example() {
 		return
 	}
 
-	payload := json.RawMessage(`{"connectorId":1,"idTag":"ABC"}`)
-
-	err = client.SendCommand(context.Background(), "CP01", "RemoteStartTransaction", payload)
+	err = client.SendCommand(context.Background(), "CP01", api.Command{
+		OCPPVersion: "1.6",
+		Action:      "RemoteStartTransaction",
+		Payload:     json.RawMessage(`{"connectorId":1,"idTag":"ABC"}`),
+	})
 	fmt.Println(err)
 
 	// Output:
-	// POST /v1/stations/CP01/commands/RemoteStartTransaction
+	// POST /v1/stations/CP01/commands/RemoteStartTransaction?ocppVersion=1.6
 	// <nil>
 }

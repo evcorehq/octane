@@ -1,4 +1,4 @@
-# The control contract of OCTANE, version 1 (ADR 0021, ADR 0031, ADR 0035).
+# The control contract of OCTANE, version 1 (ADR 0021, ADR 0031, ADR 0035, ADR 0049).
 openapi: 3.1.0
 info:
   title: OCTANE control contract
@@ -21,7 +21,7 @@ info:
     - Each `PUT` replaces what an earlier one set. The same request twice leaves
       the same state.
     - An id in the path is percent-encoded (RFC 3986 section 3.3). An id token
-      may hold `/`, `?` or `%`.
+      of OCPP 1.6 may hold `/`, `?` or `%`.
     - OCTANE ends a call after 10 seconds. In a story, the station answers a
       command only after the call has ended, so do not wait for the station.
 servers:
@@ -107,7 +107,8 @@ paths:
         required: true
         description: |
           The idTag of OCPP 1.6 (section 7.28), or the idToken of an IdTokenType
-          of OCPP 2.x.
+          of OCPP 2.x. The longest one has 20 characters in OCPP 1.6, 36 in OCPP
+          2.0.1 and 255 in OCPP 2.1.
         schema:
           type: string
           minLength: 1
@@ -153,7 +154,19 @@ paths:
       summary: Ask the CSMS to send a command
       description: |
         The body is the payload of the request that the CSMS sends. A station
-        that refuses the command is no error of this call.
+        that refuses the command is no error of this call. An action that a CSMS
+        does not send in ocppVersion gets `400 invalid_request`.
+      parameters:
+        - name: ocppVersion
+          in: query
+          required: true
+          description: |
+            The version of OCPP that the station speaks. It decides which actions
+            the CSMS can send: ChangeConfiguration is one of OCPP 1.6 only, and
+            SetDefaultTariff one of OCPP 2.1 only.
+          schema:
+            type: string
+            enum: ["1.6", "2.0.1", "2.1"]
       requestBody:
         required: true
         content:
@@ -378,13 +391,27 @@ components:
             bytes. For OCPP 2.x it is a passwordString of 16 to 64
             characters.
     Station:
+      description: |
+        ocppVersion says which version of OCPP the station speaks from now on. It
+        decides the form of the password.
+      oneOf:
+        - $ref: "#/components/schemas/Station16"
+        - $ref: "#/components/schemas/Station2"
+      discriminator:
+        propertyName: ocppVersion
+        mapping:
+          "1.6": "#/components/schemas/Station16"
+          "2.0.1": "#/components/schemas/Station2"
+          "2.1": "#/components/schemas/Station2"
+    Station16:
       type: object
+      description: A station of OCPP 1.6.
       additionalProperties: false
       required: [ocppVersion]
       properties:
         ocppVersion:
           type: string
-          enum: ["1.6", "2.0.1", "2.1"]
+          enum: ["1.6"]
         securityProfile:
           type: integer
           minimum: 0
@@ -392,10 +419,42 @@ components:
           default: 0
         basicAuthPassword:
           type: string
+          pattern: "^([0-9a-fA-F]{2}){16,20}$"
           description: |
-            For security profiles 1 and 2. In OCPP 1.6, the hexadecimal form of
-            the password, as in the key AuthorizationKey. In OCPP 2.x, the
-            password.
+            For security profiles 1 and 2: the 16 to 20 bytes of the password as
+            hexadecimal digits, as in the key AuthorizationKey (Security
+            Whitepaper, A00.FR.205).
+        serialNumber:
+          type: string
+          description: |
+            For security profile 3: the commonName of the client certificate.
+        organizationName:
+          type: string
+          description: |
+            For security profile 3: the organizationName of the client
+            certificate.
+    Station2:
+      type: object
+      description: A station of OCPP 2.0.1 or OCPP 2.1.
+      additionalProperties: false
+      required: [ocppVersion]
+      properties:
+        ocppVersion:
+          type: string
+          enum: ["2.0.1", "2.1"]
+        securityProfile:
+          type: integer
+          minimum: 0
+          maximum: 3
+          default: 0
+        basicAuthPassword:
+          type: string
+          minLength: 16
+          maxLength: 64
+          pattern: "^[a-zA-Z0-9*_=:+|@.-]*$"
+          description: |
+            For security profiles 1 and 2: the password itself, a passwordString
+            of 16 to 64 characters (Part 2, A00.FR.205).
         serialNumber:
           type: string
           description: |
@@ -418,10 +477,56 @@ components:
           minimum: 0
           description: In seconds, as in the BootNotification response.
     IdToken:
+      description: |
+        ocppVersion says which version of OCPP the id token follows. An id token
+        that is not valid in that version gets `400 invalid_request`. ConcurrentTx
+        is no status here: it comes from a transaction.
+      oneOf:
+        - $ref: "#/components/schemas/IdToken16"
+        - $ref: "#/components/schemas/IdToken201"
+        - $ref: "#/components/schemas/IdToken21"
+      discriminator:
+        propertyName: ocppVersion
+        mapping:
+          "1.6": "#/components/schemas/IdToken16"
+          "2.0.1": "#/components/schemas/IdToken201"
+          "2.1": "#/components/schemas/IdToken21"
+    IdToken16:
       type: object
+      description: |
+        An idTag of OCPP 1.6 with its IdTagInfo (section 7.27). It has at most 20
+        characters.
       additionalProperties: false
-      required: [status]
+      required: [ocppVersion, status]
       properties:
+        ocppVersion:
+          type: string
+          enum: ["1.6"]
+        status:
+          type: string
+          enum:
+            - Accepted
+            - Blocked
+            - Expired
+            - Invalid
+          description: An AuthorizationStatus (section 7.2).
+        expiryDate:
+          type: string
+          format: date-time
+        parentIdTag:
+          type: string
+          maxLength: 20
+    IdToken201:
+      type: object
+      description: |
+        An IdTokenType of OCPP 2.0.1 (Part 2, section 2.28). Its idToken is an
+        identifierString of at most 36 characters.
+      additionalProperties: false
+      required: [ocppVersion, status, type]
+      properties:
+        ocppVersion:
+          type: string
+          enum: ["2.0.1"]
         status:
           type: string
           enum:
@@ -434,27 +539,106 @@ components:
             - NotAtThisLocation
             - NotAtThisTime
             - Unknown
-          description: |
-            An AuthorizationStatus of OCPP 1.6 (section 7.2) or an
-            AuthorizationStatusEnumType of OCPP 2.x. A token without `type` is one
-            of OCPP 1.6, and has only the first four. ConcurrentTx is not here: it
-            comes from a transaction.
+          description: An AuthorizationStatusEnumType (Part 2, section 3.3).
         expiryDate:
           type: string
           format: date-time
-        parentIdTag:
-          type: string
-          maxLength: 20
-          description: OCPP 1.6 only.
+          description: |
+            The cacheExpiryDateTime of the IdTokenInfoType, with at most 3 decimal
+            places in the seconds.
         type:
           type: string
+          enum:
+            - Central
+            - eMAID
+            - ISO14443
+            - ISO15693
+            - KeyCode
+            - Local
+            - MacAddress
           description: |
-            The type of the IdTokenType, such as ISO14443, Central or eMAID. Its
-            presence makes the token one of OCPP 2.x.
-        groupId:
+            An IdTokenEnumType (Part 2, section 3.43). NoAuthorization is not here:
+            its idToken is empty, so there is nothing to provision.
+        groupIdToken:
+          type: object
+          description: |
+            The group of the id token, an IdTokenType like the token itself.
+          additionalProperties: false
+          required: [idToken, type]
+          properties:
+            idToken:
+              type: string
+              minLength: 1
+              maxLength: 36
+              pattern: "^[a-zA-Z0-9*_=:+|@.-]*$"
+            type:
+              type: string
+              enum:
+                - Central
+                - eMAID
+                - ISO14443
+                - ISO15693
+                - KeyCode
+                - Local
+                - MacAddress
+    IdToken21:
+      type: object
+      description: |
+        An IdTokenType of OCPP 2.1 (Part 2, section 2.61). Its idToken is an
+        identifierString of at most 255 characters.
+      additionalProperties: false
+      required: [ocppVersion, status, type]
+      properties:
+        ocppVersion:
           type: string
-          maxLength: 255
-          description: OCPP 2.x only. The idToken of the groupIdToken.
+          enum: ["2.1"]
+        status:
+          type: string
+          enum:
+            - Accepted
+            - Blocked
+            - Expired
+            - Invalid
+            - NoCredit
+            - NotAllowedTypeEVSE
+            - NotAtThisLocation
+            - NotAtThisTime
+            - Unknown
+          description: An AuthorizationStatusEnumType (Part 2, section 3.3).
+        expiryDate:
+          type: string
+          format: date-time
+          description: |
+            The cacheExpiryDateTime of the IdTokenInfoType, with at most 3 decimal
+            places in the seconds.
+        type:
+          type: string
+          minLength: 1
+          maxLength: 20
+          not:
+            enum: [NoAuthorization]
+          description: |
+            Any text. Part 2 - Appendices, section 7.1 has the standard values,
+            such as ISO14443, eMAID or VIN. The idToken of NoAuthorization is
+            empty, so there is nothing to provision.
+        groupIdToken:
+          type: object
+          description: |
+            The group of the id token, an IdTokenType like the token itself.
+          additionalProperties: false
+          required: [idToken, type]
+          properties:
+            idToken:
+              type: string
+              minLength: 1
+              maxLength: 255
+              pattern: "^[a-zA-Z0-9*_=:+|@.-]*$"
+            type:
+              type: string
+              minLength: 1
+              maxLength: 20
+              not:
+                enum: [NoAuthorization]
         account:
           $ref: "#/components/schemas/Account"
     Account:

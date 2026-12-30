@@ -25,7 +25,7 @@ func askCommand(
 	shown string,
 ) error {
 	command := lifecycle.Command{
-		Station: station, Action: string(action), Payload: payload, Shown: shown, Reader: nil,
+		Station: station, Version: api.OCPP16, Action: string(action), Payload: payload, Shown: shown, Reader: nil,
 	}
 
 	// The next step reads the answer to a CALL of the station.

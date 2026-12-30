@@ -1,6 +1,8 @@
 github.com/evcorehq/ocpp16types v1.2.0 h1:HK7fqyYlL7GiGoeNqcDhKw3Ni8yIqxtC3JNaJ0wDDY4=
 github.com/evcorehq/ocpp16types v1.2.0/go.mod h1:cLktvs0djJfvocNf6Wvh1k64V5xzHIuKf6L0bbjYc2Q=
+github.com/evcorehq/ocpp201types v1.2.0 h1:FlnY42ZJNuZJTBD3zHMAI4ZX3hSwF56fEYnuKn4IYFU=
+github.com/evcorehq/ocpp201types v1.2.0/go.mod h1:I8j/uSNguYnusCeYx3DDpcf6uBhDC1XKwdC+H12UOp0=
 github.com/evcorehq/ocpp21types v1.1.0 h1:65X3fvgXSLsN9g2t6cgYwSJoukyTxDTpqkSwPT/Yegg=
 github.com/evcorehq/ocpp21types v1.1.0/go.mod h1:SKZA+Wh6Tg1ELixu9jKhFDfxkK0hBjoh+jJw0v4qFV8=
-github.com/evcorehq/octaneadapters v0.5.0 h1:RlHzEGsd5/Zifg2hS1UBWypJ9mZNKTl36+TeJGGnCOw=
-github.com/evcorehq/octaneadapters v0.5.0/go.mod h1:uyth54WYUu0Cduo4a7rbTIn4/zQg75K9zqtfj+KsPmM=
+github.com/evcorehq/octaneadapters v0.5.1-0.20261230052130-f22f8b148f70 h1:aw3GQftGQaxUjeB06hH02KAX7bKkaez+z9MiHkh5Nok=
+github.com/evcorehq/octaneadapters v0.5.1-0.20261230052130-f22f8b148f70/go.mod h1:qa/TMbXRTZb6H5/7xlcJPtKRqKNlZKTSJz92RIe3cno=
