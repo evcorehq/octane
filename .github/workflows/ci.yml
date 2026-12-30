@@ -6,17 +6,65 @@ on:
   pull_request:
     branches: [main]
 
+# A new push to a pull request cancels the run of the older commit. Runs on
+# main are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A merge of an up-to-date pull request gives main the files that the pull
+  # request already tested. The other jobs then skip their work. They still run
+  # when main has no Go cache for this week or for the current dependencies,
+  # because pull requests read the cache of main.
+  tested:
+    name: Tested files
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      skip: ${{ steps.tested.outputs.skip }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Look for a pull request that passed with the same files
+        id: tested
+        env:
+          HASH: ${{ hashFiles('go.mod', 'go.sum') }}
+        run: |
+          set -euo pipefail
+          run_id="$(bash scripts/tested-run.sh)"
+          if [[ -z "${run_id}" ]]; then
+            echo "::notice::No pull request passed with these files."
+            exit 0
+          fi
+          for job in lint test fuzz e2e; do
+            key="go-${job}-$(date -u +%G-%V)-${HASH}"
+            count="$(gh api "repos/{owner}/{repo}/actions/caches?key=${key}&ref=${GITHUB_REF}" --jq .total_count)"
+            if [[ "${count}" == 0 ]]; then
+              echo "::notice::main has no cache ${key}, so every job runs."
+              exit 0
+            fi
+          done
+          echo "::notice::Run ${run_id} passed with these files."
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+
   lint:
     name: Lint
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7
+      - uses: ./.github/actions/setup-go
         with:
-          go-version-file: go.mod
-          cache: true
+          job: lint
 
       # The e2e build tag adds the end-to-end files; the plain build holds
       # every other level, so vet and lint see every test file.
@@ -43,13 +91,14 @@ jobs:
 
   test:
     name: Test
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7
+      - uses: ./.github/actions/setup-go
         with:
-          go-version-file: go.mod
-          cache: true
+          job: test
 
       # The report tests check output.xml and junit.xml against their
       # schemas with it.
@@ -67,9 +116,6 @@ jobs:
         if: always()
         run: go tool cover -func=reports/coverage.out | tail -1
 
-      - name: Run fuzzers (short)
-        run: make test-fuzz
-
       - name: Upload reports
         uses: actions/upload-artifact@v7
         if: always()
@@ -77,10 +123,27 @@ jobs:
           name: reports
           path: reports/
 
+  # The fuzzers take as long as the tests, so they have a runner of their own.
+  fuzz:
+    name: Fuzz
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-go
+        with:
+          job: fuzz
+
+      - name: Run fuzzers (short)
+        run: make test-fuzz
+
   # The lock of the cache is another implementation on Windows, and the release
   # has a program for Windows.
   windows:
     name: Cache on Windows
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -94,14 +157,15 @@ jobs:
 
   e2e:
     name: End-to-end
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7
+      - uses: ./.github/actions/setup-go
         with:
-          go-version-file: go.mod
-          cache: true
+          job: e2e
 
       # Starts the pinned CitrineOS and runs the octane program against it.
       - name: Run the end-to-end tests
@@ -109,6 +173,8 @@ jobs:
 
   scripts:
     name: Script tests
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1

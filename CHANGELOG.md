@@ -9,6 +9,11 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 ## [Unreleased]
 
+### Changed
+
+- CI runs the fuzzers beside the tests, keeps compiled code between runs, and skips its jobs
+  on `main` when a pull request passed with the same files.
+
 ### Fixed
 
 - `make check` and `make test-scripts` pass with the Bash 3.2 of macOS. Before, 19 of the 32
