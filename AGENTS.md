@@ -89,6 +89,7 @@ for all of them.
 - `make test-race`, `make test-coverage`, `make test-fuzz`,
   `make test-bench` — the race run, the coverage run, each fuzz target for
   `FUZZ_TIME`, the benchmarks
+- `make test-strictness` — the strictness suite only, under `-race`
 - `make test-e2e` — end-to-end tests against pinned CitrineOS (Docker
   required)
 - `make test-scripts` — bats tests of the shell scripts (`bats` required)
