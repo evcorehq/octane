@@ -44,7 +44,7 @@ jobs:
             echo "::notice::No pull request passed with these files."
             exit 0
           fi
-          for job in lint test fuzz e2e; do
+          for job in lint test strictness fuzz e2e; do
             key="go-${job}-$(date -u +%G-%V)-${HASH}"
             count="$(gh api "repos/{owner}/{repo}/actions/caches?key=${key}&ref=${GITHUB_REF}" --jq .total_count)"
             if [[ "${count}" == 0 ]]; then
@@ -108,9 +108,13 @@ jobs:
       # Every level once, under -race, each package held to its coverage
       # floor (docs/testing.md section 8). The integration test needs
       # Docker, which the runner has. The profile goes to
-      # reports/coverage.out.
+      # reports/coverage.out. The strictness suite covers no statements of
+      # its own package and has a job of its own.
       - name: Run every test level with coverage
-        run: make test-coverage
+        run: |
+          set -euo pipefail
+          packages="$(go list ./... | grep -v '/test/strictness$' | tr '\n' ' ')"
+          make test-coverage PKG="${packages}"
 
       - name: Coverage summary
         if: always()
@@ -122,6 +126,22 @@ jobs:
         with:
           name: reports
           path: reports/
+
+  # The strictness suite takes longer than all other tests together, so it has
+  # a runner of its own.
+  strictness:
+    name: Strictness
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-go
+        with:
+          job: strictness
+
+      - name: Run the strictness suite
+        run: make test-strictness
 
   # The fuzzers take as long as the tests, so they have a runner of their own.
   fuzz:
