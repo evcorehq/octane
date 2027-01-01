@@ -18,7 +18,7 @@ require (
 	github.com/evcorehq/ocpp201j v1.2.1
 	github.com/evcorehq/ocpp201messages v1.1.0
 	github.com/evcorehq/ocpp21j v1.1.0
-	github.com/evcorehq/ocpp21messages v1.1.0
+	github.com/evcorehq/ocpp21messages v1.1.1
 	github.com/evcorehq/virtual-evse v0.0.0-20261226002015-297404fb5d63
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
