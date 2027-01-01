@@ -13,6 +13,8 @@ This project adheres to [Keep a Changelog 1.1.0][kac] and
 
 - CI runs the fuzzers and the strictness suite beside the tests, keeps compiled code
   between runs, and skips its jobs on `main` when a pull request passed with the same files.
+- The testing guide names PostgreSQL 16, the oldest version that EVCore supports, in
+  place of 19.
 
 ### Fixed
 
