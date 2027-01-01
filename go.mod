@@ -12,7 +12,7 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.2
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/coder/websocket v1.8.17
-	github.com/evcorehq/ocpp16j v1.2.0
+	github.com/evcorehq/ocpp16j v1.2.1
 	github.com/evcorehq/ocpp16messages v1.3.0
 	github.com/evcorehq/ocpp16types v1.2.0
 	github.com/evcorehq/ocpp201j v1.2.0
