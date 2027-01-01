@@ -356,24 +356,29 @@ each system. The packages for Linux also install the man pages and the shell com
 | Windows | `octane_<version>_windows_amd64.zip` |
 | Other Linux | `octane_<version>_linux_amd64.tar.gz`, `octane_<version>_linux_arm64.tar.gz` |
 
-Debian and Ubuntu:
+Debian 13 and Ubuntu 24.04, from the [repository of evcorehq](https://github.com/evcorehq/packages),
+which also updates OCTANE:
 
 ```bash
-curl -fLO https://github.com/evcorehq/octane/releases/download/v0.6.0/octane_0.6.0_amd64.deb
-sudo apt install ./octane_0.6.0_amd64.deb
+sudo curl -fsSLo /etc/apt/keyrings/evcorehq.asc https://evcorehq.github.io/packages/evcorehq.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/evcorehq.sources https://evcorehq.github.io/packages/evcorehq.sources
+sudo apt update
+sudo apt install octane
 ```
 
 Fedora and RHEL:
 
 ```bash
-sudo dnf install https://github.com/evcorehq/octane/releases/download/v0.6.0/octane-0.6.0-1.x86_64.rpm
+sudo curl -fsSLo /etc/yum.repos.d/evcorehq.repo https://evcorehq.github.io/packages/evcorehq.repo
+sudo dnf install octane
 ```
 
-macOS:
+macOS, with [Homebrew](https://brew.sh/):
 
 ```bash
-curl -fL https://github.com/evcorehq/octane/releases/download/v0.6.0/octane_0.6.0_darwin_arm64.tar.gz | tar xz octane
-sudo mkdir -p /usr/local/bin && sudo mv octane /usr/local/bin/
+brew tap evcorehq/tap
+brew trust evcorehq/tap
+brew install octane
 ```
 
 Windows, in PowerShell:
