@@ -19,7 +19,7 @@ require (
 	github.com/evcorehq/ocpp201messages v1.1.1
 	github.com/evcorehq/ocpp21j v1.2.0
 	github.com/evcorehq/ocpp21messages v1.2.0
-	github.com/evcorehq/virtual-evse v0.0.0-20261226002015-297404fb5d63
+	github.com/evcorehq/virtual-evse v0.2.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	go.yaml.in/yaml/v3 v3.0.6
@@ -48,7 +48,7 @@ require (
 	github.com/cpuguy83/go-md2man/v2 v2.0.6 // indirect
 	github.com/dlclark/regexp2 v1.11.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
-	github.com/evcorehq/ocpp201types v1.2.0 // indirect
+	github.com/evcorehq/ocpp201types v1.2.1 // indirect
 	github.com/evcorehq/ocpp21types v1.1.0 // indirect
 	github.com/gorilla/css v1.0.1 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
