@@ -682,9 +682,9 @@ The full field reference is in `docs/configuration.md`.
 
 | Channel          | Artefact                                                  |
 |------------------|-----------------------------------------------------------|
-| Debian/Ubuntu    | `.deb` package (nfpm)                                     |
-| Fedora/RHEL      | `.rpm` package (nfpm)                                     |
-| macOS / Linux    | Homebrew formula in `evcorehq/homebrew-octane` (tap not created yet) |
+| Debian/Ubuntu    | `.deb` package (nfpm), also in `evcorehq/packages` for `apt` |
+| Fedora/RHEL      | `.rpm` package (nfpm), also in `evcorehq/packages` for `dnf` |
+| macOS / Linux    | Homebrew formula `octane` in `evcorehq/homebrew-tap`      |
 | Docker           | `ghcr.io/evcorehq/octane` images for amd64 and arm64   |
 | Direct           | archives with SBOMs and cosign-signed checksums           |
 | Go               | `go install github.com/evcorehq/octane/cmd/octane@latest` |
@@ -901,7 +901,7 @@ Decisions that are implemented but not yet recorded as ADRs:
 | OCPP 2.0.1 stories in `scenarios/v201/`                                | 227 stories, 215 of them for OCPP 2.1 too      |
 | OCPP 2.1 stories in `scenarios/v21/`                                   | 92 stories                                     |
 | CI: lint, tests, CodeQL, website deployment                            | Done                                           |
-| Releases (`.goreleaser.yaml`)                                            | Published from `v0.1.1`; no Homebrew tap yet   |
+| Releases (`.goreleaser.yaml`)                                            | Published from `v0.1.1`                        |
 | GitHub Action (`action/`)                                              | `evcorehq/octane/action@v0`                 |
 | Docusaurus website                                                     | Deployed to GitHub Pages                       |
 | Connection profiles (ADR 0010, 0035)                                   | Done (`octane run --connection`, ADR 0035)    |

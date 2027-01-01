@@ -13,8 +13,12 @@ program.
 
 <Install />
 
+`apt`, `dnf` and `brew` then also update OCTANE. They get a new release within a day.
+The Linux repository is [evcorehq/packages](https://github.com/evcorehq/packages), and
+the Homebrew tap is [evcorehq/homebrew-tap](https://github.com/evcorehq/homebrew-tap).
+
 The packages are for Linux and macOS on amd64 and arm64, and for Windows on amd64.
-The `.deb` and `.rpm` packages also install the man pages and the completion for bash
+The Linux packages and Homebrew also install the man pages and the completion for bash
 and zsh. The archives contain both. The Go command needs Go 1.26 or newer.
 
 For another Linux distribution, take the `linux` archive from
@@ -124,10 +128,6 @@ man 7 octane          # concepts overview
 
 ## Not available
 
-- **Homebrew:** the release can update a tap at
-  `evcorehq/homebrew-octane`, but the tap does not exist yet.
-- **APT and DNF repositories:** packages are attached to each release; there
-  is no package repository to add.
 - **Scoop:** not configured.
 
 ## Next steps

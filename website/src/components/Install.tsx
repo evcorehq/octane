@@ -7,6 +7,7 @@ import Tabs from '@theme/Tabs';
 import {release} from './data';
 
 const REPO = 'https://github.com/evcorehq/octane';
+const PACKAGES = 'https://evcorehq.github.io/packages';
 const FILES = `${REPO}/releases/download/v${release}`;
 
 const SYSTEMS = [
@@ -14,22 +15,25 @@ const SYSTEMS = [
     value: 'debian',
     label: 'Debian, Ubuntu',
     language: 'bash',
-    code: `curl -fLO "${FILES}/octane_${release}_$(dpkg --print-architecture).deb"
-sudo apt install ./octane_${release}_*.deb`,
+    code: `sudo curl -fsSLo /etc/apt/keyrings/evcorehq.asc ${PACKAGES}/evcorehq.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/evcorehq.sources ${PACKAGES}/evcorehq.sources
+sudo apt update
+sudo apt install octane`,
   },
   {
     value: 'fedora',
     label: 'Fedora, RHEL',
     language: 'bash',
-    code: `sudo dnf install "${FILES}/octane-${release}-1.$(uname -m).rpm"`,
+    code: `sudo curl -fsSLo /etc/yum.repos.d/evcorehq.repo ${PACKAGES}/evcorehq.repo
+sudo dnf install octane`,
   },
   {
     value: 'macos',
     label: 'macOS',
     language: 'bash',
-    code: `curl -fL "${FILES}/octane_${release}_darwin_$(uname -m | sed s/x86_64/amd64/).tar.gz" | tar xz octane
-sudo mkdir -p /usr/local/bin
-sudo mv octane /usr/local/bin/`,
+    code: `brew tap evcorehq/tap
+brew trust evcorehq/tap
+brew install octane`,
   },
   {
     value: 'windows',

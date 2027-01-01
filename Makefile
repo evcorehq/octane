@@ -207,7 +207,7 @@ recordings: build ## Record docs/assets/*.gif with vhs (docs/recordings/README.m
 	gifsicle --batch -O3 --lossy=40 docs/assets/*.gif
 
 .PHONY: package
-package: build man completions ## Snapshot release: binaries + .deb + .rpm + Homebrew formula.
+package: build man completions ## Snapshot release: binaries + .deb + .rpm.
 	goreleaser release --snapshot --clean
 
 .PHONY: clean
